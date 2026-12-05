@@ -21,6 +21,11 @@
 仓库只留文末那张「报告索引」表 ——
 每份报告的主题和结论都写在表里，读表就够；要细节再回本地开原文。
 
+> **另有 [`qemu-fr/`](qemu-fr/)**：把 frbox 的 FR30 CPU 与 D300 机器模型移植成
+> QEMU 8.2+ 的 C 版系统模拟器（`qemu-system-fr`，大端）。
+> 目前完成**阶段 1**（`fr-softmmu` 构建骨架 + 从 `emu/fr30.cpu` 自动生成 decodetree，
+> 指令语义留在阶段 2），状态与编译步骤见 [`qemu-fr/README.md`](qemu-fr/README.md)。
+
 ---
 
 ## 30 秒上手
