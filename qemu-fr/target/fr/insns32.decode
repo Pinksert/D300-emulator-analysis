@@ -1,0 +1,22 @@
+# 由 tools/gen_decodetree.py 从 emu/fr30.cpu 自动生成，请勿手改。
+# 指令宽度 32 位，共 5 条编码。
+
+&fr_ldi20  i20h ri i20l
+@f_ldi20  ........ i20h:4 ri:4 i20l:16  &fr_ldi20
+ldi20  1 00 11 0 11........................  @f_ldi20
+
+&fr_copop  u4c ccc crj cri
+@f_copop  ............ u4c:4 ccc:8 crj:4 cri:4  &fr_copop
+copop  1 00 1111111 00....................  @f_copop
+
+&fr_copld  u4c ccc rjc cri
+@f_copld  ............ u4c:4 ccc:8 rjc:4 cri:4  &fr_copld
+copld  1 00 1111111 0 1....................  @f_copld
+
+&fr_copst  u4c ccc crj ric
+@f_copst  ............ u4c:4 ccc:8 crj:4 ric:4  &fr_copst
+copst  1 00 11111111 0....................  @f_copst
+
+&fr_copsv  u4c ccc crj ric
+@f_copsv  ............ u4c:4 ccc:8 crj:4 ric:4  &fr_copsv
+copsv  1 00 111111111....................  @f_copsv

@@ -1,0 +1,3316 @@
+[
+ {
+  "name": "add",
+  "cgen_name": "add",
+  "mnemonic": "add",
+  "syntax": "add $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A600",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "addi",
+  "cgen_name": "addi",
+  "mnemonic": "add",
+  "syntax": "add $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A400",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "add2",
+  "cgen_name": "add2",
+  "mnemonic": "add2",
+  "syntax": "add2 $m4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A500",
+  "fields": [
+   {
+    "arg": "m4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "addc",
+  "cgen_name": "addc",
+  "mnemonic": "addc",
+  "syntax": "addc $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A700",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "addn",
+  "cgen_name": "addn",
+  "mnemonic": "addn",
+  "syntax": "addn $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A200",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "addni",
+  "cgen_name": "addni",
+  "mnemonic": "addn",
+  "syntax": "addn $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A000",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "addn2",
+  "cgen_name": "addn2",
+  "mnemonic": "addn2",
+  "syntax": "addn2 $m4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A100",
+  "fields": [
+   {
+    "arg": "m4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "sub",
+  "cgen_name": "sub",
+  "mnemonic": "sub",
+  "syntax": "sub $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000AC00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "subc",
+  "cgen_name": "subc",
+  "mnemonic": "subc",
+  "syntax": "subc $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000AD00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "subn",
+  "cgen_name": "subn",
+  "mnemonic": "subn",
+  "syntax": "subn $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000AE00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "cmp",
+  "cgen_name": "cmp",
+  "mnemonic": "cmp",
+  "syntax": "cmp $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000AA00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "cmpi",
+  "cgen_name": "cmpi",
+  "mnemonic": "cmp",
+  "syntax": "cmp $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A800",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "cmp2",
+  "cgen_name": "cmp2",
+  "mnemonic": "cmp2",
+  "syntax": "cmp2 $m4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A900",
+  "fields": [
+   {
+    "arg": "m4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "and",
+  "cgen_name": "and",
+  "mnemonic": "and",
+  "syntax": "and $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008200",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "or",
+  "cgen_name": "or",
+  "mnemonic": "or",
+  "syntax": "or $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009200",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "eor",
+  "cgen_name": "eor",
+  "mnemonic": "eor",
+  "syntax": "eor $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009A00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "andm",
+  "cgen_name": "andm",
+  "mnemonic": "and",
+  "syntax": "and $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008400",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "andh",
+  "cgen_name": "andh",
+  "mnemonic": "andh",
+  "syntax": "andh $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008500",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "andb",
+  "cgen_name": "andb",
+  "mnemonic": "andb",
+  "syntax": "andb $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008600",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "orm",
+  "cgen_name": "orm",
+  "mnemonic": "or",
+  "syntax": "or $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009400",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "orh",
+  "cgen_name": "orh",
+  "mnemonic": "orh",
+  "syntax": "orh $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009500",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "orb",
+  "cgen_name": "orb",
+  "mnemonic": "orb",
+  "syntax": "orb $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009600",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "eorm",
+  "cgen_name": "eorm",
+  "mnemonic": "eor",
+  "syntax": "eor $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009C00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "eorh",
+  "cgen_name": "eorh",
+  "mnemonic": "eorh",
+  "syntax": "eorh $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009D00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "eorb",
+  "cgen_name": "eorb",
+  "mnemonic": "eorb",
+  "syntax": "eorb $Rj,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009E00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bandl",
+  "cgen_name": "bandl",
+  "mnemonic": "bandl",
+  "syntax": "bandl $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008000",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "borl",
+  "cgen_name": "borl",
+  "mnemonic": "borl",
+  "syntax": "borl $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009000",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "beorl",
+  "cgen_name": "beorl",
+  "mnemonic": "beorl",
+  "syntax": "beorl $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009800",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bandh",
+  "cgen_name": "bandh",
+  "mnemonic": "bandh",
+  "syntax": "bandh $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008100",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "borh",
+  "cgen_name": "borh",
+  "mnemonic": "borh",
+  "syntax": "borh $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009100",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "beorh",
+  "cgen_name": "beorh",
+  "mnemonic": "beorh",
+  "syntax": "beorh $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009900",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "btstl",
+  "cgen_name": "btstl",
+  "mnemonic": "btstl",
+  "syntax": "btstl $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008800",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "btsth",
+  "cgen_name": "btsth",
+  "mnemonic": "btsth",
+  "syntax": "btsth $u4,@$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008900",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "mul",
+  "cgen_name": "mul",
+  "mnemonic": "mul",
+  "syntax": "mul $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000AF00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "mulu",
+  "cgen_name": "mulu",
+  "mnemonic": "mulu",
+  "syntax": "mulu $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000AB00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "mulh",
+  "cgen_name": "mulh",
+  "mnemonic": "mulh",
+  "syntax": "mulh $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000BF00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "muluh",
+  "cgen_name": "muluh",
+  "mnemonic": "muluh",
+  "syntax": "muluh $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000BB00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "div0s",
+  "cgen_name": "div0s",
+  "mnemonic": "div0s",
+  "syntax": "div0s $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009740",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "div0u",
+  "cgen_name": "div0u",
+  "mnemonic": "div0u",
+  "syntax": "div0u $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009750",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "div1",
+  "cgen_name": "div1",
+  "mnemonic": "div1",
+  "syntax": "div1 $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009760",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "div2",
+  "cgen_name": "div2",
+  "mnemonic": "div2",
+  "syntax": "div2 $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009770",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "div3",
+  "cgen_name": "div3",
+  "mnemonic": "div3",
+  "syntax": "div3",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009F60",
+  "fields": []
+ },
+ {
+  "name": "div4s",
+  "cgen_name": "div4s",
+  "mnemonic": "div4s",
+  "syntax": "div4s",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009F70",
+  "fields": []
+ },
+ {
+  "name": "lsl",
+  "cgen_name": "lsl",
+  "mnemonic": "lsl",
+  "syntax": "lsl $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B600",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "lsli",
+  "cgen_name": "lsli",
+  "mnemonic": "lsl",
+  "syntax": "lsl $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B400",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "lsl2",
+  "cgen_name": "lsl2",
+  "mnemonic": "lsl2",
+  "syntax": "lsl2 $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B500",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "lsr",
+  "cgen_name": "lsr",
+  "mnemonic": "lsr",
+  "syntax": "lsr $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B200",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "lsri",
+  "cgen_name": "lsri",
+  "mnemonic": "lsr",
+  "syntax": "lsr $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B000",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "lsr2",
+  "cgen_name": "lsr2",
+  "mnemonic": "lsr2",
+  "syntax": "lsr2 $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B100",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "asr",
+  "cgen_name": "asr",
+  "mnemonic": "asr",
+  "syntax": "asr $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000BA00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "asri",
+  "cgen_name": "asri",
+  "mnemonic": "asr",
+  "syntax": "asr $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B800",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "asr2",
+  "cgen_name": "asr2",
+  "mnemonic": "asr2",
+  "syntax": "asr2 $u4,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B900",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldi8",
+  "cgen_name": "ldi8",
+  "mnemonic": "ldi:8",
+  "syntax": "ldi:8 $i8,$Ri",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x00000000C000",
+  "fields": [
+   {
+    "arg": "i8",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldi20",
+  "cgen_name": "ldi20",
+  "mnemonic": "ldi:20",
+  "syntax": "ldi:20 $i20,$Ri",
+  "width": 32,
+  "mask": "0x0000FF000000",
+  "base": "0x00009B000000",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 16
+   },
+   {
+    "arg": "i20h",
+    "msb": 8,
+    "len": 4,
+    "lsb": 20
+   },
+   {
+    "arg": "i20l",
+    "msb": 16,
+    "len": 16,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldi32",
+  "cgen_name": "ldi32",
+  "mnemonic": "ldi:32",
+  "syntax": "ldi:32 $i32,$Ri",
+  "width": 48,
+  "mask": "0xFFF000000000",
+  "base": "0x9F8000000000",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 32
+   },
+   {
+    "arg": "i32",
+    "msb": 16,
+    "len": 32,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ld",
+  "cgen_name": "ld",
+  "mnemonic": "ld",
+  "syntax": "ld @$Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000400",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "lduh",
+  "cgen_name": "lduh",
+  "mnemonic": "lduh",
+  "syntax": "lduh @$Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000500",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldub",
+  "cgen_name": "ldub",
+  "mnemonic": "ldub",
+  "syntax": "ldub @$Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000600",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr13",
+  "cgen_name": "ldr13",
+  "mnemonic": "ld",
+  "syntax": "ld @($R13,$Rj),$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000000",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr13uh",
+  "cgen_name": "ldr13uh",
+  "mnemonic": "lduh",
+  "syntax": "lduh @($R13,$Rj),$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000100",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr13ub",
+  "cgen_name": "ldr13ub",
+  "mnemonic": "ldub",
+  "syntax": "ldub @($R13,$Rj),$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000200",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr14",
+  "cgen_name": "ldr14",
+  "mnemonic": "ld",
+  "syntax": "ld @($R14,$disp10),$Ri",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x000000002000",
+  "fields": [
+   {
+    "arg": "disp10",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr14uh",
+  "cgen_name": "ldr14uh",
+  "mnemonic": "lduh",
+  "syntax": "lduh @($R14,$disp9),$Ri",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x000000004000",
+  "fields": [
+   {
+    "arg": "disp9",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr14ub",
+  "cgen_name": "ldr14ub",
+  "mnemonic": "ldub",
+  "syntax": "ldub @($R14,$disp8),$Ri",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x000000006000",
+  "fields": [
+   {
+    "arg": "disp8",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr15",
+  "cgen_name": "ldr15",
+  "mnemonic": "ld",
+  "syntax": "ld @($R15,$udisp6),$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000300",
+  "fields": [
+   {
+    "arg": "udisp6",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr15gr",
+  "cgen_name": "ldr15gr",
+  "mnemonic": "ld",
+  "syntax": "ld @$R15+,$Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000000700",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr15dr",
+  "cgen_name": "ldr15dr",
+  "mnemonic": "ld",
+  "syntax": "ld @$R15+,$Rs2",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000000780",
+  "fields": [
+   {
+    "arg": "rs2",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldr15ps",
+  "cgen_name": "ldr15ps",
+  "mnemonic": "ld",
+  "syntax": "ld @$R15+,$ps",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000000790",
+  "fields": []
+ },
+ {
+  "name": "st",
+  "cgen_name": "st",
+  "mnemonic": "st",
+  "syntax": "st $Ri,@$Rj",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001400",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "sth",
+  "cgen_name": "sth",
+  "mnemonic": "sth",
+  "syntax": "sth $Ri,@$Rj",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001500",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "stb",
+  "cgen_name": "stb",
+  "mnemonic": "stb",
+  "syntax": "stb $Ri,@$Rj",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001600",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str13",
+  "cgen_name": "str13",
+  "mnemonic": "st",
+  "syntax": "st $Ri,@($R13,$Rj)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001000",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str13h",
+  "cgen_name": "str13h",
+  "mnemonic": "sth",
+  "syntax": "sth $Ri,@($R13,$Rj)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001100",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str13b",
+  "cgen_name": "str13b",
+  "mnemonic": "stb",
+  "syntax": "stb $Ri,@($R13,$Rj)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001200",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str14",
+  "cgen_name": "str14",
+  "mnemonic": "st",
+  "syntax": "st $Ri,@($R14,$disp10)",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x000000003000",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "disp10",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str14h",
+  "cgen_name": "str14h",
+  "mnemonic": "sth",
+  "syntax": "sth $Ri,@($R14,$disp9)",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x000000005000",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "disp9",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str14b",
+  "cgen_name": "str14b",
+  "mnemonic": "stb",
+  "syntax": "stb $Ri,@($R14,$disp8)",
+  "width": 16,
+  "mask": "0x00000000F000",
+  "base": "0x000000007000",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   },
+   {
+    "arg": "disp8",
+    "msb": 4,
+    "len": 8,
+    "lsb": 4
+   }
+  ]
+ },
+ {
+  "name": "str15",
+  "cgen_name": "str15",
+  "mnemonic": "st",
+  "syntax": "st $Ri,@($R15,$udisp6)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001300",
+  "fields": [
+   {
+    "arg": "udisp6",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "str15gr",
+  "cgen_name": "str15gr",
+  "mnemonic": "st",
+  "syntax": "st $Ri,@-$R15",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000001700",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "str15dr",
+  "cgen_name": "str15dr",
+  "mnemonic": "st",
+  "syntax": "st $Rs2,@-$R15",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000001780",
+  "fields": [
+   {
+    "arg": "rs2",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "str15ps",
+  "cgen_name": "str15ps",
+  "mnemonic": "st",
+  "syntax": "st $ps,@-$R15",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000001790",
+  "fields": []
+ },
+ {
+  "name": "mov",
+  "cgen_name": "mov",
+  "mnemonic": "mov",
+  "syntax": "mov $Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008B00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "movdr",
+  "cgen_name": "movdr",
+  "mnemonic": "mov",
+  "syntax": "mov $Rs1,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B700",
+  "fields": [
+   {
+    "arg": "rs1",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "movps",
+  "cgen_name": "movps",
+  "mnemonic": "mov",
+  "syntax": "mov $ps,$Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000001710",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "mov2dr",
+  "cgen_name": "mov2dr",
+  "mnemonic": "mov",
+  "syntax": "mov $Ri,$Rs1",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000B300",
+  "fields": [
+   {
+    "arg": "rs1",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "mov2ps",
+  "cgen_name": "mov2ps",
+  "mnemonic": "mov",
+  "syntax": "mov $Ri,$ps",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000000710",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "jmp",
+  "cgen_name": "jmp",
+  "mnemonic": "jmp",
+  "syntax": "jmp @$Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009700",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "jmpd",
+  "cgen_name": "jmpd",
+  "mnemonic": "jmp:d",
+  "syntax": "jmp:d @$Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009F00",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "callr",
+  "cgen_name": "callr",
+  "mnemonic": "call",
+  "syntax": "call @$Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009710",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "callrd",
+  "cgen_name": "callrd",
+  "mnemonic": "call:d",
+  "syntax": "call:d @$Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009F10",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "call",
+  "cgen_name": "call",
+  "mnemonic": "call",
+  "syntax": "call $label12",
+  "width": 16,
+  "mask": "0x00000000F800",
+  "base": "0x00000000D000",
+  "fields": [
+   {
+    "arg": "label12",
+    "msb": 5,
+    "len": 11,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "calld",
+  "cgen_name": "calld",
+  "mnemonic": "call:d",
+  "syntax": "call:d $label12",
+  "width": 16,
+  "mask": "0x00000000F800",
+  "base": "0x00000000D800",
+  "fields": [
+   {
+    "arg": "label12",
+    "msb": 5,
+    "len": 11,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ret",
+  "cgen_name": "ret",
+  "mnemonic": "ret",
+  "syntax": "ret",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009720",
+  "fields": []
+ },
+ {
+  "name": "ret_d",
+  "cgen_name": "ret:d",
+  "mnemonic": "ret:d",
+  "syntax": "ret:d",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009F20",
+  "fields": []
+ },
+ {
+  "name": "int",
+  "cgen_name": "int",
+  "mnemonic": "int",
+  "syntax": "int $u8",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001F00",
+  "fields": [
+   {
+    "arg": "u8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "inte",
+  "cgen_name": "inte",
+  "mnemonic": "inte",
+  "syntax": "inte",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009F30",
+  "fields": []
+ },
+ {
+  "name": "reti",
+  "cgen_name": "reti",
+  "mnemonic": "reti",
+  "syntax": "reti",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009730",
+  "fields": []
+ },
+ {
+  "name": "brad",
+  "cgen_name": "brad",
+  "mnemonic": "bra:d",
+  "syntax": "bra:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F000",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bra",
+  "cgen_name": "bra",
+  "mnemonic": "bra",
+  "syntax": "bra $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E000",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bnod",
+  "cgen_name": "bnod",
+  "mnemonic": "bno:d",
+  "syntax": "bno:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F100",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bno",
+  "cgen_name": "bno",
+  "mnemonic": "bno",
+  "syntax": "bno $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E100",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "beqd",
+  "cgen_name": "beqd",
+  "mnemonic": "beq:d",
+  "syntax": "beq:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F200",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "beq",
+  "cgen_name": "beq",
+  "mnemonic": "beq",
+  "syntax": "beq $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E200",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bned",
+  "cgen_name": "bned",
+  "mnemonic": "bne:d",
+  "syntax": "bne:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F300",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bne",
+  "cgen_name": "bne",
+  "mnemonic": "bne",
+  "syntax": "bne $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E300",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bcd",
+  "cgen_name": "bcd",
+  "mnemonic": "bc:d",
+  "syntax": "bc:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F400",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bc",
+  "cgen_name": "bc",
+  "mnemonic": "bc",
+  "syntax": "bc $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E400",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bncd",
+  "cgen_name": "bncd",
+  "mnemonic": "bnc:d",
+  "syntax": "bnc:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F500",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bnc",
+  "cgen_name": "bnc",
+  "mnemonic": "bnc",
+  "syntax": "bnc $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E500",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bnd",
+  "cgen_name": "bnd",
+  "mnemonic": "bn:d",
+  "syntax": "bn:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F600",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bn",
+  "cgen_name": "bn",
+  "mnemonic": "bn",
+  "syntax": "bn $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E600",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bpd",
+  "cgen_name": "bpd",
+  "mnemonic": "bp:d",
+  "syntax": "bp:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F700",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bp",
+  "cgen_name": "bp",
+  "mnemonic": "bp",
+  "syntax": "bp $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E700",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bvd",
+  "cgen_name": "bvd",
+  "mnemonic": "bv:d",
+  "syntax": "bv:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F800",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bv",
+  "cgen_name": "bv",
+  "mnemonic": "bv",
+  "syntax": "bv $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E800",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bnvd",
+  "cgen_name": "bnvd",
+  "mnemonic": "bnv:d",
+  "syntax": "bnv:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000F900",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bnv",
+  "cgen_name": "bnv",
+  "mnemonic": "bnv",
+  "syntax": "bnv $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000E900",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bltd",
+  "cgen_name": "bltd",
+  "mnemonic": "blt:d",
+  "syntax": "blt:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000FA00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "blt",
+  "cgen_name": "blt",
+  "mnemonic": "blt",
+  "syntax": "blt $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000EA00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bged",
+  "cgen_name": "bged",
+  "mnemonic": "bge:d",
+  "syntax": "bge:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000FB00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bge",
+  "cgen_name": "bge",
+  "mnemonic": "bge",
+  "syntax": "bge $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000EB00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bled",
+  "cgen_name": "bled",
+  "mnemonic": "ble:d",
+  "syntax": "ble:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000FC00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ble",
+  "cgen_name": "ble",
+  "mnemonic": "ble",
+  "syntax": "ble $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000EC00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bgtd",
+  "cgen_name": "bgtd",
+  "mnemonic": "bgt:d",
+  "syntax": "bgt:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000FD00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bgt",
+  "cgen_name": "bgt",
+  "mnemonic": "bgt",
+  "syntax": "bgt $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000ED00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "blsd",
+  "cgen_name": "blsd",
+  "mnemonic": "bls:d",
+  "syntax": "bls:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000FE00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bls",
+  "cgen_name": "bls",
+  "mnemonic": "bls",
+  "syntax": "bls $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000EE00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bhid",
+  "cgen_name": "bhid",
+  "mnemonic": "bhi:d",
+  "syntax": "bhi:d $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000FF00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "bhi",
+  "cgen_name": "bhi",
+  "mnemonic": "bhi",
+  "syntax": "bhi $label9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000EF00",
+  "fields": [
+   {
+    "arg": "label9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr13",
+  "cgen_name": "dmovr13",
+  "mnemonic": "dmov",
+  "syntax": "dmov $R13,@$dir10",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001800",
+  "fields": [
+   {
+    "arg": "dir10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr13h",
+  "cgen_name": "dmovr13h",
+  "mnemonic": "dmovh",
+  "syntax": "dmovh $R13,@$dir9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001900",
+  "fields": [
+   {
+    "arg": "dir9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr13b",
+  "cgen_name": "dmovr13b",
+  "mnemonic": "dmovb",
+  "syntax": "dmovb $R13,@$dir8",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001A00",
+  "fields": [
+   {
+    "arg": "dir8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr13pi",
+  "cgen_name": "dmovr13pi",
+  "mnemonic": "dmov",
+  "syntax": "dmov @$R13+,@$dir10",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001C00",
+  "fields": [
+   {
+    "arg": "dir10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr13pih",
+  "cgen_name": "dmovr13pih",
+  "mnemonic": "dmovh",
+  "syntax": "dmovh @$R13+,@$dir9",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001D00",
+  "fields": [
+   {
+    "arg": "dir9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr13pib",
+  "cgen_name": "dmovr13pib",
+  "mnemonic": "dmovb",
+  "syntax": "dmovb @$R13+,@$dir8",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001E00",
+  "fields": [
+   {
+    "arg": "dir8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmovr15pi",
+  "cgen_name": "dmovr15pi",
+  "mnemonic": "dmov",
+  "syntax": "dmov @$R15+,@$dir10",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000001B00",
+  "fields": [
+   {
+    "arg": "dir10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r13",
+  "cgen_name": "dmov2r13",
+  "mnemonic": "dmov",
+  "syntax": "dmov @$dir10,$R13",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000800",
+  "fields": [
+   {
+    "arg": "dir10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r13h",
+  "cgen_name": "dmov2r13h",
+  "mnemonic": "dmovh",
+  "syntax": "dmovh @$dir9,$R13",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000900",
+  "fields": [
+   {
+    "arg": "dir9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r13b",
+  "cgen_name": "dmov2r13b",
+  "mnemonic": "dmovb",
+  "syntax": "dmovb @$dir8,$R13",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000A00",
+  "fields": [
+   {
+    "arg": "dir8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r13pi",
+  "cgen_name": "dmov2r13pi",
+  "mnemonic": "dmov",
+  "syntax": "dmov @$dir10,@$R13+",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000C00",
+  "fields": [
+   {
+    "arg": "dir10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r13pih",
+  "cgen_name": "dmov2r13pih",
+  "mnemonic": "dmovh",
+  "syntax": "dmovh @$dir9,@$R13+",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000D00",
+  "fields": [
+   {
+    "arg": "dir9",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r13pib",
+  "cgen_name": "dmov2r13pib",
+  "mnemonic": "dmovb",
+  "syntax": "dmovb @$dir8,@$R13+",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000E00",
+  "fields": [
+   {
+    "arg": "dir8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "dmov2r15pd",
+  "cgen_name": "dmov2r15pd",
+  "mnemonic": "dmov",
+  "syntax": "dmov @$dir10,@-$R15",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000B00",
+  "fields": [
+   {
+    "arg": "dir10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldres",
+  "cgen_name": "ldres",
+  "mnemonic": "ldres",
+  "syntax": "ldres @$Ri+,$u4",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000BC00",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "stres",
+  "cgen_name": "stres",
+  "mnemonic": "stres",
+  "syntax": "stres $u4,@$Ri+",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000BD00",
+  "fields": [
+   {
+    "arg": "u4",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "copop",
+  "cgen_name": "copop",
+  "mnemonic": "copop",
+  "syntax": "copop $u4c,$ccc,$CRj,$CRi",
+  "width": 32,
+  "mask": "0x0000FFF00000",
+  "base": "0x00009FC00000",
+  "fields": [
+   {
+    "arg": "u4c",
+    "msb": 12,
+    "len": 4,
+    "lsb": 16
+   },
+   {
+    "arg": "ccc",
+    "msb": 16,
+    "len": 8,
+    "lsb": 8
+   },
+   {
+    "arg": "crj",
+    "msb": 24,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "cri",
+    "msb": 28,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "copld",
+  "cgen_name": "copld",
+  "mnemonic": "copld",
+  "syntax": "copld $u4c,$ccc,$Rjc,$CRi",
+  "width": 32,
+  "mask": "0x0000FFF00000",
+  "base": "0x00009FD00000",
+  "fields": [
+   {
+    "arg": "u4c",
+    "msb": 12,
+    "len": 4,
+    "lsb": 16
+   },
+   {
+    "arg": "ccc",
+    "msb": 16,
+    "len": 8,
+    "lsb": 8
+   },
+   {
+    "arg": "rjc",
+    "msb": 24,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "cri",
+    "msb": 28,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "copst",
+  "cgen_name": "copst",
+  "mnemonic": "copst",
+  "syntax": "copst $u4c,$ccc,$CRj,$Ric",
+  "width": 32,
+  "mask": "0x0000FFF00000",
+  "base": "0x00009FE00000",
+  "fields": [
+   {
+    "arg": "u4c",
+    "msb": 12,
+    "len": 4,
+    "lsb": 16
+   },
+   {
+    "arg": "ccc",
+    "msb": 16,
+    "len": 8,
+    "lsb": 8
+   },
+   {
+    "arg": "crj",
+    "msb": 24,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ric",
+    "msb": 28,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "copsv",
+  "cgen_name": "copsv",
+  "mnemonic": "copsv",
+  "syntax": "copsv $u4c,$ccc,$CRj,$Ric",
+  "width": 32,
+  "mask": "0x0000FFF00000",
+  "base": "0x00009FF00000",
+  "fields": [
+   {
+    "arg": "u4c",
+    "msb": 12,
+    "len": 4,
+    "lsb": 16
+   },
+   {
+    "arg": "ccc",
+    "msb": 16,
+    "len": 8,
+    "lsb": 8
+   },
+   {
+    "arg": "crj",
+    "msb": 24,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ric",
+    "msb": 28,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "nop",
+  "cgen_name": "nop",
+  "mnemonic": "nop",
+  "syntax": "nop",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009FA0",
+  "fields": []
+ },
+ {
+  "name": "andccr",
+  "cgen_name": "andccr",
+  "mnemonic": "andccr",
+  "syntax": "andccr $u8",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008300",
+  "fields": [
+   {
+    "arg": "u8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "orccr",
+  "cgen_name": "orccr",
+  "mnemonic": "orccr",
+  "syntax": "orccr $u8",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000009300",
+  "fields": [
+   {
+    "arg": "u8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "stilm",
+  "cgen_name": "stilm",
+  "mnemonic": "stilm",
+  "syntax": "stilm $u8",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008700",
+  "fields": [
+   {
+    "arg": "u8",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "addsp",
+  "cgen_name": "addsp",
+  "mnemonic": "addsp",
+  "syntax": "addsp $s10",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x00000000A300",
+  "fields": [
+   {
+    "arg": "s10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "extsb",
+  "cgen_name": "extsb",
+  "mnemonic": "extsb",
+  "syntax": "extsb $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009780",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "extub",
+  "cgen_name": "extub",
+  "mnemonic": "extub",
+  "syntax": "extub $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x000000009790",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "extsh",
+  "cgen_name": "extsh",
+  "mnemonic": "extsh",
+  "syntax": "extsh $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x0000000097A0",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "extuh",
+  "cgen_name": "extuh",
+  "mnemonic": "extuh",
+  "syntax": "extuh $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x0000000097B0",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldm0",
+  "cgen_name": "ldm0",
+  "mnemonic": "ldm0",
+  "syntax": "ldm0 ($reglist_low_ld)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008C00",
+  "fields": [
+   {
+    "arg": "reglistlowld",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "ldm1",
+  "cgen_name": "ldm1",
+  "mnemonic": "ldm1",
+  "syntax": "ldm1 ($reglist_hi_ld)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008D00",
+  "fields": [
+   {
+    "arg": "reglisthild",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "stm0",
+  "cgen_name": "stm0",
+  "mnemonic": "stm0",
+  "syntax": "stm0 ($reglist_low_st)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008E00",
+  "fields": [
+   {
+    "arg": "reglistlowst",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "stm1",
+  "cgen_name": "stm1",
+  "mnemonic": "stm1",
+  "syntax": "stm1 ($reglist_hi_st)",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008F00",
+  "fields": [
+   {
+    "arg": "reglisthist",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "enter",
+  "cgen_name": "enter",
+  "mnemonic": "enter",
+  "syntax": "enter $u10",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000000F00",
+  "fields": [
+   {
+    "arg": "u10",
+    "msb": 8,
+    "len": 8,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "leave",
+  "cgen_name": "leave",
+  "mnemonic": "leave",
+  "syntax": "leave",
+  "width": 16,
+  "mask": "0x00000000FFFF",
+  "base": "0x000000009F90",
+  "fields": []
+ },
+ {
+  "name": "xchb",
+  "cgen_name": "xchb",
+  "mnemonic": "xchb",
+  "syntax": "xchb @$Rj,$Ri",
+  "width": 16,
+  "mask": "0x00000000FF00",
+  "base": "0x000000008A00",
+  "fields": [
+   {
+    "arg": "rj",
+    "msb": 8,
+    "len": 4,
+    "lsb": 4
+   },
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "srch0",
+  "cgen_name": "srch0",
+  "mnemonic": "srch0",
+  "syntax": "srch0 $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x0000000097C0",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "srch1",
+  "cgen_name": "srch1",
+  "mnemonic": "srch1",
+  "syntax": "srch1 $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x0000000097D0",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ },
+ {
+  "name": "srchc",
+  "cgen_name": "srchc",
+  "mnemonic": "srchc",
+  "syntax": "srchc $Ri",
+  "width": 16,
+  "mask": "0x00000000FFF0",
+  "base": "0x0000000097E0",
+  "fields": [
+   {
+    "arg": "ri",
+    "msb": 12,
+    "len": 4,
+    "lsb": 0
+   }
+  ]
+ }
+]

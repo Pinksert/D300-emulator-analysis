@@ -1,0 +1,163 @@
+/*
+ * FR30/FR60 目标定义（QEMU 8.2，大端序）
+ *
+ * 寄存器模型逐位对齐 emu/fr_emu.py 的 class Fr：
+ *
+ *   r[0..15]         通用寄存器
+ *   ps               整字保存，布局 = (ILM << 16) | (SCR << 8) | CCR
+ *                       CCR: C0 V1 Z2 N3 I4 S5
+ *                       SCR: T0 D0(1) D1(2)
+ *   tbr / rp / mdh / mdl   dr[0] / dr[1] / dr[4] / dr[5]
+ *   ssp / usp         dr[2] / dr[3]，**权威值**
+ *
+ * 关键不变量（fr_emu.py:201、fr_emu.py:242-252）：
+ *   R15 永远等于 S 位选中的那一支；SSP/USP 里存的是另一支和被换下的旧值。
+ *   任何修改 PS.S 的路径都必须走 fr_set_ps()，否则 R15 会留在错误的栈上
+ *   —— fr_emu 的注释把这条列为 V10 之前"任务起不来"的根因。
+ *
+ * 包含顺序（QEMU 8.2 硬性要求，写错就是本轮那三条报错）：
+ *   1. "cpu-param.h"    定义 TARGET_LONG_BITS / TARGET_PAGE_BITS
+ *   2. "exec/cpu-defs.h" 由它引入 target_ulong、TARGET_LONG_SIZE，
+ *                        并校验上面两个宏（缺一个就 #error）
+ *   3. 定义 struct CPUArchState
+ *   4. "exec/cpu-all.h" 最后引入：它直接用 TARGET_LONG_SIZE /
+ *                        TARGET_PAGE_BITS / TARGET_PAGE_MASK，必须等 1、2 完成
+ */
+
+#ifndef FR_CPU_H
+#define FR_CPU_H
+
+#include "cpu-param.h"
+
+#include "exec/cpu-defs.h"
+
+#include "cpu-qom.h"
+
+/* ---- PS 位域（与 fr_emu.py:227-252 完全同构） ---- */
+#define FR_PS_C(ps)     ((ps) & 1u)
+#define FR_PS_V(ps)     (((ps) >> 1) & 1u)
+#define FR_PS_Z(ps)     (((ps) >> 2) & 1u)
+#define FR_PS_N(ps)     (((ps) >> 3) & 1u)
+#define FR_PS_I(ps)     (((ps) >> 4) & 1u)
+#define FR_PS_S(ps)     (((ps) >> 5) & 1u)
+#define FR_PS_T(ps)     (((ps) >> 8) & 1u)
+#define FR_PS_D0(ps)    (((ps) >> 9) & 1u)
+#define FR_PS_D1(ps)    (((ps) >> 10) & 1u)
+#define FR_PS_ILM(ps)   (((ps) >> 16) & 0x1Fu)
+#define FR_PS_MASK      0x001F073Fu
+
+/*
+ * 与其它 target 一致：struct 的 tag 固定叫 CPUArchState
+ * （qemu/typedefs.h 里已有 typedef struct CPUArchState CPUArchState），
+ * 这里给出完整定义并把 typedef 名字定为 FRCPUState。
+ */
+typedef struct CPUArchState {
+    uint32_t r[16];
+    uint32_t pc;
+    uint32_t ps;        /* ILM[20:16] | SCR[10:8] | CCR[5:0] */
+
+    uint32_t rp;        /* dr1 */
+    uint32_t mdh;       /* dr4 */
+    uint32_t mdl;       /* dr5 */
+    uint32_t usp;       /* dr3 */
+
+    /* Fields up to this point are cleared by a CPU reset.
+     * fr_cpu_reset_hold() 用 offsetof(FRCPUState, end_reset_fields) 做
+     * memset，所以板级配置（tbr/ssp）必须放在它后面，否则 -M 传进来的
+     * 值会被复位清零。 */
+    struct {} end_reset_fields;
+
+    uint32_t tbr;       /* dr0，由板级 property 给出 */
+    uint32_t ssp;       /* dr2，由板级 property 给出 */
+} FRCPUState;
+
+static inline uint32_t fr_get_ps(const CPUArchState *env)
+{
+    return env->ps & FR_PS_MASK;
+}
+
+/*
+ * 写 PS：S 位变化时在 SSP/USP 之间换栈。
+ * 与 fr_emu.py 的 @ps.setter 逐句一致：
+ *   旧 S=0 → dr[2] = R15；旧 S=1 → dr[3] = R15
+ *   新 S=1 → R15 = dr[3]；新 S=0 → R15 = dr[2]
+ */
+static inline void fr_set_ps(CPUArchState *env, uint32_t v)
+{
+    unsigned old_s = FR_PS_S(env->ps);
+    unsigned new_s = FR_PS_S(v);
+
+    if (new_s != old_s) {
+        if (old_s == 0) {
+            env->ssp = env->r[15];
+        } else {
+            env->usp = env->r[15];
+        }
+        env->r[15] = new_s ? env->usp : env->ssp;
+    }
+    env->ps = v & FR_PS_MASK;
+}
+
+/* bank: 0 = SSP, 1 = USP（fr_emu.py:255-267） */
+static inline uint32_t fr_get_sp(const CPUArchState *env, int bank)
+{
+    if ((int)FR_PS_S(env->ps) == bank) {
+        return env->r[15];
+    }
+    return bank ? env->usp : env->ssp;
+}
+
+static inline void fr_set_sp(CPUArchState *env, int bank, uint32_t val)
+{
+    if ((int)FR_PS_S(env->ps) == bank) {
+        env->r[15] = val;
+    } else if (bank == 0) {
+        env->ssp = val;
+    } else {
+        env->usp = val;
+    }
+}
+
+/*
+ * FRCPU:
+ * @env: #FRCPUState
+ */
+struct ArchCPU {
+    CPUState parent_obj;
+
+    FRCPUState env;
+};
+
+struct FRCPUClass {
+    CPUClass parent_class;
+
+    DeviceRealize parent_realize;
+    ResettablePhases parent_phases;
+};
+
+#define CPU_RESOLVING_TYPE TYPE_FR_CPU
+
+/* ---- TCG 侧接口（translate.c 提供） ---- */
+void fr_translate_init(void);
+void fr_restore_state_to_opc(CPUState *cs, const TranslationBlock *tb,
+                             const uint64_t *data);
+
+/* ---- CPU 侧接口（cpu.c 提供） ---- */
+void fr_cpu_dump_state(CPUState *cs, FILE *f, int flags);
+void fr_cpu_list(void);
+
+#ifndef CONFIG_USER_ONLY
+/* ---- 异常与中断（helper.c 提供） ---- */
+void fr_cpu_do_interrupt(CPUState *cs);
+bool fr_cpu_exec_interrupt(CPUState *cs, int int_req);
+hwaddr fr_cpu_get_phys_page_debug(CPUState *cs, vaddr addr);
+#endif
+
+#define cpu_list fr_cpu_list
+
+/*
+ * 必须最后包含：cpu-all.h 直接使用 TARGET_LONG_SIZE / TARGET_PAGE_BITS。
+ */
+#include "exec/cpu-all.h"
+
+#endif /* FR_CPU_H */

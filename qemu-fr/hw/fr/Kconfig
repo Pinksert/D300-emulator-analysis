@@ -1,0 +1,2 @@
+config FR_D300
+    bool

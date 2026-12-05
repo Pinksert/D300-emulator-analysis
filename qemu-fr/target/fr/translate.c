@@ -1,0 +1,242 @@
+/*
+ * FR30/FR60 TCG 翻译前端（阶段 1：骨架 + 自动生成的解码器接入）
+ *
+ * 8.2 适配要点：
+ *   1. helper 三件套的顺序必须是
+ *          exec/helper-proto.h   (原型)
+ *          exec/helper-gen.h     (gen_helper_*)
+ *          #define HELPER_H "helper.h"
+ *          exec/helper-info.c.inc (TCGHelperInfo 表)
+ *          #undef  HELPER_H
+ *      且 helper.h 本身不能有 include guard / 不能回头包含 helper-proto.h。
+ *   2. gen_intermediate_code() 的 pc 参数类型是 target_ulong（8.2 的
+ *      translator.h 原型），**不是** vaddr —— 8.2 起 vaddr 是 uint64_t，
+ *      写成 vaddr 会与头文件原型冲突，gcc 就报 "no previous prototype"。
+ *      translator.h 已经提供了原型，这里不要再声明一遍，否则会触发
+ *      -Wredundant-decls（QEMU 默认开启且 -Werror）。
+ *   3. decode_insn16/32/48 由 meson 的 --static-decode 生成 static 函数，
+ *      所以不存在 -Wmissing-prototypes。
+ */
+
+#ifndef NEED_CPU_H
+#define NEED_CPU_H
+#endif
+
+#include "qemu/osdep.h"
+#include "cpu.h"
+#include "exec/exec-all.h"
+#include "tcg/tcg-op.h"
+#include "exec/cpu_ldst.h"
+#include "exec/helper-proto.h"
+#include "exec/helper-gen.h"
+#include "exec/translator.h"
+#include "exec/log.h"
+
+#define HELPER_H "helper.h"
+#include "exec/helper-info.c.inc"
+#undef HELPER_H
+
+#include "insn-width.h"
+
+enum {
+    DISAS_JUMP = DISAS_TARGET_0,
+    DISAS_UPDATE,
+    DISAS_EXIT,
+};
+
+typedef struct DisasContext {
+    DisasContextBase base;
+    CPUArchState *env;
+} DisasContext;
+
+static TCGv_i32 cpu_r[16];
+static TCGv_i32 cpu_pc;
+static TCGv_i32 cpu_ps;
+static TCGv_i32 cpu_tbr;
+static TCGv_i32 cpu_rp;
+static TCGv_i32 cpu_ssp;
+static TCGv_i32 cpu_usp;
+static TCGv_i32 cpu_mdh;
+static TCGv_i32 cpu_mdl;
+
+void fr_translate_init(void)
+{
+    static const char *const regnames[16] = {
+        "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7",
+        "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15"
+    };
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        cpu_r[i] = tcg_global_mem_new_i32(tcg_env,
+                                          offsetof(CPUArchState, r[i]),
+                                          regnames[i]);
+    }
+    cpu_pc = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, pc), "PC");
+    cpu_ps = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, ps), "PS");
+    cpu_tbr = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, tbr), "TBR");
+    cpu_rp = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, rp), "RP");
+    cpu_ssp = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, ssp), "SSP");
+    cpu_usp = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, usp), "USP");
+    cpu_mdh = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, mdh), "MDH");
+    cpu_mdl = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, mdl), "MDL");
+}
+
+/*
+ * decodetree 为 48 位窗口生成的 decode_insn48_load() 会调用本函数：
+ *   decode_insn48_load_bytes(ctx, insn, 0, 6)
+ * 只读 6 字节，按大端塞进 uint64_t 高 48 位（低 16 位留 0），
+ * 与 fr_emu.py 的 int.from_bytes(..., "big") 口径一致。
+ */
+static uint64_t decode_insn48_load_bytes(DisasContext *ctx, uint64_t insn,
+                                         int ofs, int len)
+{
+    int i;
+
+    for (i = ofs; i + 2 <= len; i += 2) {
+        uint16_t h = translator_lduw(ctx->env, &ctx->base,
+                                     ctx->base.pc_next + i);
+        insn |= (uint64_t)h << (64 - (i + 2) * 8);
+    }
+    return insn;
+}
+
+#include "decode-insns16.c.inc"
+#include "decode-insns32.c.inc"
+#include "decode-insns48.c.inc"
+
+static bool fr_trans_unimplemented(DisasContext *ctx, void *a,
+                                   const char *mnemonic, int width)
+{
+    (void)a;
+    qemu_log_mask(LOG_GUEST_ERROR,
+                  "FR: %s（%d 位）尚未实现 @0x%08x\n",
+                  mnemonic, width, (uint32_t)ctx->base.pc_next);
+    gen_helper_fr_illegal(tcg_env);
+    ctx->base.is_jmp = DISAS_NORETURN;
+    return true;
+}
+
+#include "insns-stubs.h"
+
+static void fr_tr_init_disas_context(DisasContextBase *dcbase, CPUState *cs)
+{
+    DisasContext *ctx = container_of(dcbase, DisasContext, base);
+
+    ctx->env = cpu_env(cs);
+}
+
+static void fr_tr_tb_start(DisasContextBase *dcbase, CPUState *cs)
+{
+}
+
+static void fr_tr_insn_start(DisasContextBase *dcbase, CPUState *cs)
+{
+    /* 8.2 的 tcg_gen_insn_start() 直接吃 target_ulong，不需要 TCGv，
+     * 也不用 container_of()，因此不存在"ctx 未使用"的 -Werror。 */
+    tcg_gen_insn_start(dcbase->pc_next);
+}
+
+static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
+{
+    DisasContext *ctx = container_of(dcbase, DisasContext, base);
+    uint32_t pc = ctx->base.pc_next;
+    uint16_t half = translator_lduw(ctx->env, &ctx->base, pc);
+    unsigned len = fr_insn_width[half >> 4];
+    bool ok = false;
+
+    switch (len) {
+    case 2:
+        ok = decode_insn16(ctx, half);
+        break;
+    case 4:
+        ok = decode_insn32(ctx, translator_ldl(ctx->env, &ctx->base, pc));
+        break;
+    case 6:
+        /* 48 位窗口：必须先由生成的 loader 取出 6 字节，再交给解码树。
+         * 直接传 0 会永远落到 return false。 */
+        ok = decode_insn48(ctx, decode_insn48_load(ctx));
+        break;
+    default:
+        break;
+    }
+
+    if (!ok) {
+        qemu_log_mask(LOG_GUEST_ERROR,
+                      "FR: 无法解码 0x%04x @0x%08x\n", half, pc);
+        gen_helper_fr_illegal(tcg_env);
+        ctx->base.is_jmp = DISAS_NORETURN;
+        len = 2;
+    }
+    ctx->base.pc_next = pc + len;
+}
+
+static void fr_tr_tb_stop(DisasContextBase *dcbase, CPUState *cs)
+{
+    DisasContext *ctx = container_of(dcbase, DisasContext, base);
+
+    switch (ctx->base.is_jmp) {
+    case DISAS_NEXT:
+    case DISAS_TOO_MANY:
+        tcg_gen_movi_i32(cpu_pc, dcbase->pc_next);
+        tcg_gen_exit_tb(NULL, 0);
+        break;
+    case DISAS_JUMP:
+        tcg_gen_lookup_and_goto_ptr();
+        break;
+    case DISAS_UPDATE:
+        tcg_gen_movi_i32(cpu_pc, dcbase->pc_next);
+        /* fall through */
+    case DISAS_EXIT:
+        tcg_gen_exit_tb(NULL, 0);
+        break;
+    case DISAS_NORETURN:
+        break;
+    default:
+        g_assert_not_reached();
+    }
+}
+
+static void fr_tr_disas_log(const DisasContextBase *dcbase,
+                            CPUState *cs, FILE *logfile)
+{
+    fprintf(logfile, "IN: %s\n", lookup_symbol(dcbase->pc_first));
+    target_disas(logfile, cs, dcbase->pc_first, dcbase->tb->size);
+}
+
+static const TranslatorOps fr_tr_ops = {
+    .init_disas_context = fr_tr_init_disas_context,
+    .tb_start           = fr_tr_tb_start,
+    .insn_start         = fr_tr_insn_start,
+    .translate_insn     = fr_tr_translate_insn,
+    .tb_stop            = fr_tr_tb_stop,
+    .disas_log          = fr_tr_disas_log,
+};
+
+/*
+ * 原型在 exec/translator.h（8.2）：
+ *   void gen_intermediate_code(CPUState *cpu, TranslationBlock *tb,
+ *                              int *max_insns, target_ulong pc, void *host_pc);
+ * 参数类型必须写成 target_ulong，不能写 vaddr。
+ */
+void gen_intermediate_code(CPUState *cs, TranslationBlock *tb, int *max_insns,
+                           target_ulong pc, void *host_pc)
+{
+    DisasContext dc;
+
+    translator_loop(cs, tb, max_insns, pc, host_pc, &fr_tr_ops, &dc.base);
+}
+
+/*
+ * TCGCPUOps.restore_state_to_opc 的实体（cpu.c 只引用，不定义）。
+ * cpu.h 里已有非 static 声明，因此不会触发 -Wmissing-prototypes。
+ * data[0] 来自 fr_tr_insn_start() 压入的 pc_next。
+ */
+void fr_restore_state_to_opc(CPUState *cs, const TranslationBlock *tb,
+                             const uint64_t *data)
+{
+    CPUArchState *env = cpu_env(cs);
+
+    (void)tb;
+    env->pc = (uint32_t)data[0];
+}

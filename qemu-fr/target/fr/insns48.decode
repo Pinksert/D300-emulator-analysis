@@ -1,0 +1,6 @@
+# 由 tools/gen_decodetree.py 从 emu/fr30.cpu 自动生成，请勿手改。
+# 指令宽度 48 位，共 1 条编码。由 -w 64 --varinsnwidth 64 承载（decodetree 不支持 48）。
+
+&fr_ldi32  ri i32
+@f_ldi32  ............ ri:4 i32:32  &fr_ldi32
+ldi32  1 00 111111 000....................................  @f_ldi32

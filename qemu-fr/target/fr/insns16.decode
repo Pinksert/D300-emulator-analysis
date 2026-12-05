@@ -1,0 +1,650 @@
+# 由 tools/gen_decodetree.py 从 emu/fr30.cpu 自动生成，请勿手改。
+# 指令宽度 16 位，共 162 条编码。
+
+&fr_add  rj ri
+@f_add  ........ rj:4 ri:4  &fr_add
+add  1 0 1 00 11 0........  @f_add
+
+&fr_addi  u4 ri
+@f_addi  ........ u4:4 ri:4  &fr_addi
+addi  1 0 1 00 1 00........  @f_addi
+
+&fr_add2  m4 ri
+@f_add2  ........ m4:4 ri:4  &fr_add2
+add2  1 0 1 00 1 0 1........  @f_add2
+
+&fr_addc  rj ri
+@f_addc  ........ rj:4 ri:4  &fr_addc
+addc  1 0 1 00 111........  @f_addc
+
+&fr_addn  rj ri
+@f_addn  ........ rj:4 ri:4  &fr_addn
+addn  1 0 1 000 1 0........  @f_addn
+
+&fr_addni  u4 ri
+@f_addni  ........ u4:4 ri:4  &fr_addni
+addni  1 0 1 00000........  @f_addni
+
+&fr_addn2  m4 ri
+@f_addn2  ........ m4:4 ri:4  &fr_addn2
+addn2  1 0 1 0000 1........  @f_addn2
+
+&fr_sub  rj ri
+@f_sub  ........ rj:4 ri:4  &fr_sub
+sub  1 0 1 0 11 00........  @f_sub
+
+&fr_subc  rj ri
+@f_subc  ........ rj:4 ri:4  &fr_subc
+subc  1 0 1 0 11 0 1........  @f_subc
+
+&fr_subn  rj ri
+@f_subn  ........ rj:4 ri:4  &fr_subn
+subn  1 0 1 0 111 0........  @f_subn
+
+&fr_cmp  rj ri
+@f_cmp  ........ rj:4 ri:4  &fr_cmp
+cmp  1 0 1 0 1 0 1 0........  @f_cmp
+
+&fr_cmpi  u4 ri
+@f_cmpi  ........ u4:4 ri:4  &fr_cmpi
+cmpi  1 0 1 0 1 000........  @f_cmpi
+
+&fr_cmp2  m4 ri
+@f_cmp2  ........ m4:4 ri:4  &fr_cmp2
+cmp2  1 0 1 0 1 00 1........  @f_cmp2
+
+&fr_and  rj ri
+@f_and  ........ rj:4 ri:4  &fr_and
+and  1 00000 1 0........  @f_and
+
+&fr_or  rj ri
+@f_or  ........ rj:4 ri:4  &fr_or
+or  1 00 1 00 1 0........  @f_or
+
+&fr_eor  rj ri
+@f_eor  ........ rj:4 ri:4  &fr_eor
+eor  1 00 11 0 1 0........  @f_eor
+
+&fr_andm  rj ri
+@f_andm  ........ rj:4 ri:4  &fr_andm
+andm  1 0000 1 00........  @f_andm
+
+&fr_andh  rj ri
+@f_andh  ........ rj:4 ri:4  &fr_andh
+andh  1 0000 1 0 1........  @f_andh
+
+&fr_andb  rj ri
+@f_andb  ........ rj:4 ri:4  &fr_andb
+andb  1 0000 11 0........  @f_andb
+
+&fr_orm  rj ri
+@f_orm  ........ rj:4 ri:4  &fr_orm
+orm  1 00 1 0 1 00........  @f_orm
+
+&fr_orh  rj ri
+@f_orh  ........ rj:4 ri:4  &fr_orh
+orh  1 00 1 0 1 0 1........  @f_orh
+
+&fr_orb  rj ri
+@f_orb  ........ rj:4 ri:4  &fr_orb
+orb  1 00 1 0 11 0........  @f_orb
+
+&fr_eorm  rj ri
+@f_eorm  ........ rj:4 ri:4  &fr_eorm
+eorm  1 00 111 00........  @f_eorm
+
+&fr_eorh  rj ri
+@f_eorh  ........ rj:4 ri:4  &fr_eorh
+eorh  1 00 111 0 1........  @f_eorh
+
+&fr_eorb  rj ri
+@f_eorb  ........ rj:4 ri:4  &fr_eorb
+eorb  1 00 1111 0........  @f_eorb
+
+&fr_bandl  u4 ri
+@f_bandl  ........ u4:4 ri:4  &fr_bandl
+bandl  1 0000000........  @f_bandl
+
+&fr_borl  u4 ri
+@f_borl  ........ u4:4 ri:4  &fr_borl
+borl  1 00 1 0000........  @f_borl
+
+&fr_beorl  u4 ri
+@f_beorl  ........ u4:4 ri:4  &fr_beorl
+beorl  1 00 11 000........  @f_beorl
+
+&fr_bandh  u4 ri
+@f_bandh  ........ u4:4 ri:4  &fr_bandh
+bandh  1 000000 1........  @f_bandh
+
+&fr_borh  u4 ri
+@f_borh  ........ u4:4 ri:4  &fr_borh
+borh  1 00 1 000 1........  @f_borh
+
+&fr_beorh  u4 ri
+@f_beorh  ........ u4:4 ri:4  &fr_beorh
+beorh  1 00 11 00 1........  @f_beorh
+
+&fr_btstl  u4 ri
+@f_btstl  ........ u4:4 ri:4  &fr_btstl
+btstl  1 000 1 000........  @f_btstl
+
+&fr_btsth  u4 ri
+@f_btsth  ........ u4:4 ri:4  &fr_btsth
+btsth  1 000 1 00 1........  @f_btsth
+
+&fr_mul  rj ri
+@f_mul  ........ rj:4 ri:4  &fr_mul
+mul  1 0 1 0 1111........  @f_mul
+
+&fr_mulu  rj ri
+@f_mulu  ........ rj:4 ri:4  &fr_mulu
+mulu  1 0 1 0 1 0 11........  @f_mulu
+
+&fr_mulh  rj ri
+@f_mulh  ........ rj:4 ri:4  &fr_mulh
+mulh  1 0 111111........  @f_mulh
+
+&fr_muluh  rj ri
+@f_muluh  ........ rj:4 ri:4  &fr_muluh
+muluh  1 0 111 0 11........  @f_muluh
+
+&fr_div0s  ri
+@f_div0s  ............ ri:4  &fr_div0s
+div0s  1 00 1 0 111 0 1 00....  @f_div0s
+
+&fr_div0u  ri
+@f_div0u  ............ ri:4  &fr_div0u
+div0u  1 00 1 0 111 0 1 0 1....  @f_div0u
+
+&fr_div1  ri
+@f_div1  ............ ri:4  &fr_div1
+div1  1 00 1 0 111 0 11 0....  @f_div1
+
+&fr_div2  ri
+@f_div2  ............ ri:4  &fr_div2
+div2  1 00 1 0 111 0 111....  @f_div2
+
+&fr_div3  
+@f_div3  ................  &fr_div3
+div3  1 00 11111 0 11 00000  @f_div3
+
+&fr_div4s  
+@f_div4s  ................  &fr_div4s
+div4s  1 00 11111 0 111 0000  @f_div4s
+
+&fr_lsl  rj ri
+@f_lsl  ........ rj:4 ri:4  &fr_lsl
+lsl  1 0 11 0 11 0........  @f_lsl
+
+&fr_lsli  u4 ri
+@f_lsli  ........ u4:4 ri:4  &fr_lsli
+lsli  1 0 11 0 1 00........  @f_lsli
+
+&fr_lsl2  u4 ri
+@f_lsl2  ........ u4:4 ri:4  &fr_lsl2
+lsl2  1 0 11 0 1 0 1........  @f_lsl2
+
+&fr_lsr  rj ri
+@f_lsr  ........ rj:4 ri:4  &fr_lsr
+lsr  1 0 11 00 1 0........  @f_lsr
+
+&fr_lsri  u4 ri
+@f_lsri  ........ u4:4 ri:4  &fr_lsri
+lsri  1 0 11 0000........  @f_lsri
+
+&fr_lsr2  u4 ri
+@f_lsr2  ........ u4:4 ri:4  &fr_lsr2
+lsr2  1 0 11 000 1........  @f_lsr2
+
+&fr_asr  rj ri
+@f_asr  ........ rj:4 ri:4  &fr_asr
+asr  1 0 111 0 1 0........  @f_asr
+
+&fr_asri  u4 ri
+@f_asri  ........ u4:4 ri:4  &fr_asri
+asri  1 0 111 000........  @f_asri
+
+&fr_asr2  u4 ri
+@f_asr2  ........ u4:4 ri:4  &fr_asr2
+asr2  1 0 111 00 1........  @f_asr2
+
+&fr_ldi8  i8 ri
+@f_ldi8  .... i8:8 ri:4  &fr_ldi8
+ldi8  11 00............  @f_ldi8
+
+&fr_ld  rj ri
+@f_ld  ........ rj:4 ri:4  &fr_ld
+ld  00000 1 00........  @f_ld
+
+&fr_lduh  rj ri
+@f_lduh  ........ rj:4 ri:4  &fr_lduh
+lduh  00000 1 0 1........  @f_lduh
+
+&fr_ldub  rj ri
+@f_ldub  ........ rj:4 ri:4  &fr_ldub
+ldub  00000 11 0........  @f_ldub
+
+&fr_ldr13  rj ri
+@f_ldr13  ........ rj:4 ri:4  &fr_ldr13
+ldr13  00000000........  @f_ldr13
+
+&fr_ldr13uh  rj ri
+@f_ldr13uh  ........ rj:4 ri:4  &fr_ldr13uh
+ldr13uh  0000000 1........  @f_ldr13uh
+
+&fr_ldr13ub  rj ri
+@f_ldr13ub  ........ rj:4 ri:4  &fr_ldr13ub
+ldr13ub  000000 1 0........  @f_ldr13ub
+
+&fr_ldr14  disp10 ri
+@f_ldr14  .... disp10:8 ri:4  &fr_ldr14
+ldr14  00 1 0............  @f_ldr14
+
+&fr_ldr14uh  disp9 ri
+@f_ldr14uh  .... disp9:8 ri:4  &fr_ldr14uh
+ldr14uh  0 1 00............  @f_ldr14uh
+
+&fr_ldr14ub  disp8 ri
+@f_ldr14ub  .... disp8:8 ri:4  &fr_ldr14ub
+ldr14ub  0 11 0............  @f_ldr14ub
+
+&fr_ldr15  udisp6 ri
+@f_ldr15  ........ udisp6:4 ri:4  &fr_ldr15
+ldr15  000000 11........  @f_ldr15
+
+&fr_ldr15gr  ri
+@f_ldr15gr  ............ ri:4  &fr_ldr15gr
+ldr15gr  00000 111 0000....  @f_ldr15gr
+
+&fr_ldr15dr  rs2
+@f_ldr15dr  ............ rs2:4  &fr_ldr15dr
+ldr15dr  00000 1111 000....  @f_ldr15dr
+
+&fr_ldr15ps  
+@f_ldr15ps  ................  &fr_ldr15ps
+ldr15ps  00000 1111 00 1 0000  @f_ldr15ps
+
+&fr_st  rj ri
+@f_st  ........ rj:4 ri:4  &fr_st
+st  000 1 0 1 00........  @f_st
+
+&fr_sth  rj ri
+@f_sth  ........ rj:4 ri:4  &fr_sth
+sth  000 1 0 1 0 1........  @f_sth
+
+&fr_stb  rj ri
+@f_stb  ........ rj:4 ri:4  &fr_stb
+stb  000 1 0 11 0........  @f_stb
+
+&fr_str13  rj ri
+@f_str13  ........ rj:4 ri:4  &fr_str13
+str13  000 1 0000........  @f_str13
+
+&fr_str13h  rj ri
+@f_str13h  ........ rj:4 ri:4  &fr_str13h
+str13h  000 1 000 1........  @f_str13h
+
+&fr_str13b  rj ri
+@f_str13b  ........ rj:4 ri:4  &fr_str13b
+str13b  000 1 00 1 0........  @f_str13b
+
+&fr_str14  disp10 ri
+@f_str14  .... disp10:8 ri:4  &fr_str14
+str14  00 11............  @f_str14
+
+&fr_str14h  disp9 ri
+@f_str14h  .... disp9:8 ri:4  &fr_str14h
+str14h  0 1 0 1............  @f_str14h
+
+&fr_str14b  disp8 ri
+@f_str14b  .... disp8:8 ri:4  &fr_str14b
+str14b  0 111............  @f_str14b
+
+&fr_str15  udisp6 ri
+@f_str15  ........ udisp6:4 ri:4  &fr_str15
+str15  000 1 00 11........  @f_str15
+
+&fr_str15gr  ri
+@f_str15gr  ............ ri:4  &fr_str15gr
+str15gr  000 1 0 111 0000....  @f_str15gr
+
+&fr_str15dr  rs2
+@f_str15dr  ............ rs2:4  &fr_str15dr
+str15dr  000 1 0 1111 000....  @f_str15dr
+
+&fr_str15ps  
+@f_str15ps  ................  &fr_str15ps
+str15ps  000 1 0 1111 00 1 0000  @f_str15ps
+
+&fr_mov  rj ri
+@f_mov  ........ rj:4 ri:4  &fr_mov
+mov  1 000 1 0 11........  @f_mov
+
+&fr_movdr  rs1 ri
+@f_movdr  ........ rs1:4 ri:4  &fr_movdr
+movdr  1 0 11 0 111........  @f_movdr
+
+&fr_movps  ri
+@f_movps  ............ ri:4  &fr_movps
+movps  000 1 0 111 000 1....  @f_movps
+
+&fr_mov2dr  rs1 ri
+@f_mov2dr  ........ rs1:4 ri:4  &fr_mov2dr
+mov2dr  1 0 11 00 11........  @f_mov2dr
+
+&fr_mov2ps  ri
+@f_mov2ps  ............ ri:4  &fr_mov2ps
+mov2ps  00000 111 000 1....  @f_mov2ps
+
+&fr_jmp  ri
+@f_jmp  ............ ri:4  &fr_jmp
+jmp  1 00 1 0 111 0000....  @f_jmp
+
+&fr_jmpd  ri
+@f_jmpd  ............ ri:4  &fr_jmpd
+jmpd  1 00 11111 0000....  @f_jmpd
+
+&fr_callr  ri
+@f_callr  ............ ri:4  &fr_callr
+callr  1 00 1 0 111 000 1....  @f_callr
+
+&fr_callrd  ri
+@f_callrd  ............ ri:4  &fr_callrd
+callrd  1 00 11111 000 1....  @f_callrd
+
+&fr_call  label12
+@f_call  ..... label12:11  &fr_call
+call  11 0 1 0...........  @f_call
+
+&fr_calld  label12
+@f_calld  ..... label12:11  &fr_calld
+calld  11 0 11...........  @f_calld
+
+&fr_ret  
+@f_ret  ................  &fr_ret
+ret  1 00 1 0 111 00 1 00000  @f_ret
+
+&fr_ret_d  
+@f_ret_d  ................  &fr_ret_d
+ret_d  1 00 11111 00 1 00000  @f_ret_d
+
+&fr_int  u8
+@f_int  ........ u8:8  &fr_int
+int  000 11111........  @f_int
+
+&fr_inte  
+@f_inte  ................  &fr_inte
+inte  1 00 11111 00 11 0000  @f_inte
+
+&fr_reti  
+@f_reti  ................  &fr_reti
+reti  1 00 1 0 111 00 11 0000  @f_reti
+
+&fr_brad  label9
+@f_brad  ........ label9:8  &fr_brad
+brad  1111 0000........  @f_brad
+
+&fr_bra  label9
+@f_bra  ........ label9:8  &fr_bra
+bra  111 00000........  @f_bra
+
+&fr_bnod  label9
+@f_bnod  ........ label9:8  &fr_bnod
+bnod  1111 000 1........  @f_bnod
+
+&fr_bno  label9
+@f_bno  ........ label9:8  &fr_bno
+bno  111 0000 1........  @f_bno
+
+&fr_beqd  label9
+@f_beqd  ........ label9:8  &fr_beqd
+beqd  1111 00 1 0........  @f_beqd
+
+&fr_beq  label9
+@f_beq  ........ label9:8  &fr_beq
+beq  111 000 1 0........  @f_beq
+
+&fr_bned  label9
+@f_bned  ........ label9:8  &fr_bned
+bned  1111 00 11........  @f_bned
+
+&fr_bne  label9
+@f_bne  ........ label9:8  &fr_bne
+bne  111 000 11........  @f_bne
+
+&fr_bcd  label9
+@f_bcd  ........ label9:8  &fr_bcd
+bcd  1111 0 1 00........  @f_bcd
+
+&fr_bc  label9
+@f_bc  ........ label9:8  &fr_bc
+bc  111 00 1 00........  @f_bc
+
+&fr_bncd  label9
+@f_bncd  ........ label9:8  &fr_bncd
+bncd  1111 0 1 0 1........  @f_bncd
+
+&fr_bnc  label9
+@f_bnc  ........ label9:8  &fr_bnc
+bnc  111 00 1 0 1........  @f_bnc
+
+&fr_bnd  label9
+@f_bnd  ........ label9:8  &fr_bnd
+bnd  1111 0 11 0........  @f_bnd
+
+&fr_bn  label9
+@f_bn  ........ label9:8  &fr_bn
+bn  111 00 11 0........  @f_bn
+
+&fr_bpd  label9
+@f_bpd  ........ label9:8  &fr_bpd
+bpd  1111 0 111........  @f_bpd
+
+&fr_bp  label9
+@f_bp  ........ label9:8  &fr_bp
+bp  111 00 111........  @f_bp
+
+&fr_bvd  label9
+@f_bvd  ........ label9:8  &fr_bvd
+bvd  11111 000........  @f_bvd
+
+&fr_bv  label9
+@f_bv  ........ label9:8  &fr_bv
+bv  111 0 1 000........  @f_bv
+
+&fr_bnvd  label9
+@f_bnvd  ........ label9:8  &fr_bnvd
+bnvd  11111 00 1........  @f_bnvd
+
+&fr_bnv  label9
+@f_bnv  ........ label9:8  &fr_bnv
+bnv  111 0 1 00 1........  @f_bnv
+
+&fr_bltd  label9
+@f_bltd  ........ label9:8  &fr_bltd
+bltd  11111 0 1 0........  @f_bltd
+
+&fr_blt  label9
+@f_blt  ........ label9:8  &fr_blt
+blt  111 0 1 0 1 0........  @f_blt
+
+&fr_bged  label9
+@f_bged  ........ label9:8  &fr_bged
+bged  11111 0 11........  @f_bged
+
+&fr_bge  label9
+@f_bge  ........ label9:8  &fr_bge
+bge  111 0 1 0 11........  @f_bge
+
+&fr_bled  label9
+@f_bled  ........ label9:8  &fr_bled
+bled  111111 00........  @f_bled
+
+&fr_ble  label9
+@f_ble  ........ label9:8  &fr_ble
+ble  111 0 11 00........  @f_ble
+
+&fr_bgtd  label9
+@f_bgtd  ........ label9:8  &fr_bgtd
+bgtd  111111 0 1........  @f_bgtd
+
+&fr_bgt  label9
+@f_bgt  ........ label9:8  &fr_bgt
+bgt  111 0 11 0 1........  @f_bgt
+
+&fr_blsd  label9
+@f_blsd  ........ label9:8  &fr_blsd
+blsd  1111111 0........  @f_blsd
+
+&fr_bls  label9
+@f_bls  ........ label9:8  &fr_bls
+bls  111 0 111 0........  @f_bls
+
+&fr_bhid  label9
+@f_bhid  ........ label9:8  &fr_bhid
+bhid  11111111........  @f_bhid
+
+&fr_bhi  label9
+@f_bhi  ........ label9:8  &fr_bhi
+bhi  111 0 1111........  @f_bhi
+
+&fr_dmovr13  dir10
+@f_dmovr13  ........ dir10:8  &fr_dmovr13
+dmovr13  000 11 000........  @f_dmovr13
+
+&fr_dmovr13h  dir9
+@f_dmovr13h  ........ dir9:8  &fr_dmovr13h
+dmovr13h  000 11 00 1........  @f_dmovr13h
+
+&fr_dmovr13b  dir8
+@f_dmovr13b  ........ dir8:8  &fr_dmovr13b
+dmovr13b  000 11 0 1 0........  @f_dmovr13b
+
+&fr_dmovr13pi  dir10
+@f_dmovr13pi  ........ dir10:8  &fr_dmovr13pi
+dmovr13pi  000 111 00........  @f_dmovr13pi
+
+&fr_dmovr13pih  dir9
+@f_dmovr13pih  ........ dir9:8  &fr_dmovr13pih
+dmovr13pih  000 111 0 1........  @f_dmovr13pih
+
+&fr_dmovr13pib  dir8
+@f_dmovr13pib  ........ dir8:8  &fr_dmovr13pib
+dmovr13pib  000 1111 0........  @f_dmovr13pib
+
+&fr_dmovr15pi  dir10
+@f_dmovr15pi  ........ dir10:8  &fr_dmovr15pi
+dmovr15pi  000 11 0 11........  @f_dmovr15pi
+
+&fr_dmov2r13  dir10
+@f_dmov2r13  ........ dir10:8  &fr_dmov2r13
+dmov2r13  0000 1 000........  @f_dmov2r13
+
+&fr_dmov2r13h  dir9
+@f_dmov2r13h  ........ dir9:8  &fr_dmov2r13h
+dmov2r13h  0000 1 00 1........  @f_dmov2r13h
+
+&fr_dmov2r13b  dir8
+@f_dmov2r13b  ........ dir8:8  &fr_dmov2r13b
+dmov2r13b  0000 1 0 1 0........  @f_dmov2r13b
+
+&fr_dmov2r13pi  dir10
+@f_dmov2r13pi  ........ dir10:8  &fr_dmov2r13pi
+dmov2r13pi  0000 11 00........  @f_dmov2r13pi
+
+&fr_dmov2r13pih  dir9
+@f_dmov2r13pih  ........ dir9:8  &fr_dmov2r13pih
+dmov2r13pih  0000 11 0 1........  @f_dmov2r13pih
+
+&fr_dmov2r13pib  dir8
+@f_dmov2r13pib  ........ dir8:8  &fr_dmov2r13pib
+dmov2r13pib  0000 111 0........  @f_dmov2r13pib
+
+&fr_dmov2r15pd  dir10
+@f_dmov2r15pd  ........ dir10:8  &fr_dmov2r15pd
+dmov2r15pd  0000 1 0 11........  @f_dmov2r15pd
+
+&fr_ldres  u4 ri
+@f_ldres  ........ u4:4 ri:4  &fr_ldres
+ldres  1 0 1111 00........  @f_ldres
+
+&fr_stres  u4 ri
+@f_stres  ........ u4:4 ri:4  &fr_stres
+stres  1 0 1111 0 1........  @f_stres
+
+&fr_nop  
+@f_nop  ................  &fr_nop
+nop  1 00 111111 0 1 00000  @f_nop
+
+&fr_andccr  u8
+@f_andccr  ........ u8:8  &fr_andccr
+andccr  1 00000 11........  @f_andccr
+
+&fr_orccr  u8
+@f_orccr  ........ u8:8  &fr_orccr
+orccr  1 00 1 00 11........  @f_orccr
+
+&fr_stilm  u8
+@f_stilm  ........ u8:8  &fr_stilm
+stilm  1 0000 111........  @f_stilm
+
+&fr_addsp  s10
+@f_addsp  ........ s10:8  &fr_addsp
+addsp  1 0 1 000 11........  @f_addsp
+
+&fr_extsb  ri
+@f_extsb  ............ ri:4  &fr_extsb
+extsb  1 00 1 0 1111 000....  @f_extsb
+
+&fr_extub  ri
+@f_extub  ............ ri:4  &fr_extub
+extub  1 00 1 0 1111 00 1....  @f_extub
+
+&fr_extsh  ri
+@f_extsh  ............ ri:4  &fr_extsh
+extsh  1 00 1 0 1111 0 1 0....  @f_extsh
+
+&fr_extuh  ri
+@f_extuh  ............ ri:4  &fr_extuh
+extuh  1 00 1 0 1111 0 11....  @f_extuh
+
+&fr_ldm0  reglistlowld
+@f_ldm0  ........ reglistlowld:8  &fr_ldm0
+ldm0  1 000 11 00........  @f_ldm0
+
+&fr_ldm1  reglisthild
+@f_ldm1  ........ reglisthild:8  &fr_ldm1
+ldm1  1 000 11 0 1........  @f_ldm1
+
+&fr_stm0  reglistlowst
+@f_stm0  ........ reglistlowst:8  &fr_stm0
+stm0  1 000 111 0........  @f_stm0
+
+&fr_stm1  reglisthist
+@f_stm1  ........ reglisthist:8  &fr_stm1
+stm1  1 000 1111........  @f_stm1
+
+&fr_enter  u10
+@f_enter  ........ u10:8  &fr_enter
+enter  0000 1111........  @f_enter
+
+&fr_leave  
+@f_leave  ................  &fr_leave
+leave  1 00 111111 00 1 0000  @f_leave
+
+&fr_xchb  rj ri
+@f_xchb  ........ rj:4 ri:4  &fr_xchb
+xchb  1 000 1 0 1 0........  @f_xchb
+
+&fr_srch0  ri
+@f_srch0  ............ ri:4  &fr_srch0
+srch0  1 00 1 0 11111 00....  @f_srch0
+
+&fr_srch1  ri
+@f_srch1  ............ ri:4  &fr_srch1
+srch1  1 00 1 0 11111 0 1....  @f_srch1
+
+&fr_srchc  ri
+@f_srchc  ............ ri:4  &fr_srchc
+srchc  1 00 1 0 111111 0....  @f_srchc

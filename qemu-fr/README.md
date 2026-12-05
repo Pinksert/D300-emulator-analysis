@@ -1,0 +1,198 @@
+# 阶段 1 交付：QEMU 8.2+ `fr-softmmu` 骨架 + 自动 decodetree 生成器
+
+来源仓库：`Pinksert/D300-emulator-analysis`（frbox 0.97.0）
+目标：把纯 Python 的 FR30 模拟器迁到 QEMU 系统模拟器，**大端序**、`qemu-system-fr`。
+
+本目录只包含阶段 1 的内容，可直接覆盖进 QEMU 8.2.x 源码树（见文末步骤）。
+
+仓库内位置：`qemu-fr/`（阶段 2、3 会继续在这个目录里累加，不另开目录）。
+
+---
+
+## 0. 先纠正三个会影响实现的事实（不是猜的，都从源码读出）
+
+| 你的描述 | 源码实际 | 影响 |
+|---|---|---|
+| `emu/fr30.cpu` 含 64,682 个可执行编码 | 它是 **1863 行 CGEN Scheme 描述**（字段、枚举、`define-pmacro`、`dni`）；64,682 是 `fr_cover.py` 扫 65,536 个 16 位字的**统计口径**（16 位 64,346 + 32 位首字 320 + 48 位首字 16） | 生成器必须实现 CGEN 宏展开；64,682 被用作验收基线，而不是输入规模 |
+| `machine.py` / `bus.py` / `icu.py` / `dev_timer.py` 在 `emu/` 下 | 它们在 `emu/frbox/` 包里；`emu/` 根下是 `fr_emu.py`、`fr30.cpu`、`fr30-opc.c`、`fr_selftest.py` 等 | 阶段 1 从 `frbox/machine.py` 取 TBR/SSP；阶段 3 再从 `bus.py`/`icu.py`/`dev_timer.py` 移植外设 |
+| decodetree 可编译任意宽度 | `scripts/decodetree.py` 的 `--varinsnwidth` **只接受 16/32/64**（源码 1535-1547 行） | 48 位 `ldi:32` 用 `-w 64` 窗口承载，低 16 位不参与匹配；取指仍只读 6 字节 |
+
+另外：`fr30.cpu` 里没有 `define-ifmt`，格式掩码是 CGEN 从 `(+ OP1_x OP2_y …)` 推出来的。生成器直接做同样的推导，再用 `fr30-opc.c` 交叉验证。
+
+---
+
+## 1. 目录与文件
+
+```
+qemu-fr-phase1/
+├── configs/
+│   ├── targets/fr-softmmu.mak            # TARGET_ARCH=fr, TARGET_BIG_ENDIAN=y
+│   └── devices/fr-softmmu/default.mak    # CONFIG_FR_D300=y
+├── target/fr/
+│   ├── meson.build                       # 三棵 decodetree + translate/helper/cpu
+│   ├── cpu-param.h                       # 32 位地址、4KB 页、无 MMU
+│   ├── cpu-qom.h                         # TYPE_FR_CPU "fr-cpu"
+│   ├── cpu.h                             # R0-R15/PC/PS/TBR/RP/SSP/USP/MDH/MDL + 换栈内联函数
+│   ├── cpu.c                             # 复位（ILM=0x1F、R15=SSP、PC=向量 0）、TCGCPUOps
+│   ├── translate.c                       # 取指长度表 → 三棵解码树 → 阶段 1 占位 trans_*
+│   ├── helper.c                          # HELPER(fr_illegal)、fr_cpu_do_interrupt（EIT 压栈）
+│   ├── helper.h
+│   ├── insns16.decode                    # 生成物：162 条
+│   ├── insns32.decode                    # 生成物：5 条
+│   ├── insns48.decode                    # 生成物：1 条（ldi:32）
+│   ├── insn-width.h                      # 生成物：前 12 位 → 指令长度（4096 项）
+│   ├── insns-stubs.h                     # 生成物：168 个 trans_* 占位（阶段 2 替换）
+│   └── insns-meta.json                   # 生成物：name/mnemonic/width/mask/base/字段
+├── hw/fr/
+│   ├── meson.build
+│   ├── Kconfig                           # FR_D300
+│   └── nikon_d300.c                      # -M d300-a / d300-b：内存映射 + 固件装载
+└── tools/
+    ├── gen_decodetree.py                 # 核心：fr30.cpu → decodetree（含三重验证）
+    ├── install_into_qemu.py              # 幂等装入 QEMU 源码树
+    └── check_phase1.py                   # 静态自检（不需要 QEMU 树；解码树校验用 QEMU 自带的 decodetree.py）
+```
+
+> 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
+> 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `~/qemu/scripts/decodetree.py` 找。
+
+
+---
+
+## 2. `gen_decodetree.py` 做了什么
+
+输入只有 `emu/fr30.cpu`：
+
+1. **S 表达式解析** + **CGEN 最小展开器**
+   支持 `define-pmacro`、`.str`、`.sym`、`begin` 四种构造，把 `binary-int-op`、
+   `cond-branch`、`cop-stub`、`ext-op` 等 8 个 pmacro 展开成具体指令。
+2. **编码推导**：`(+ OP1_8 OP2_0 u4 Ri)` → 固定位写进 mask/base，变量位成为 decodetree 字段；
+   位号按 `(insn-lsb0? #f)` 从 MSB 换算成 QEMU 的 LSB 位号：
+   `lsb = width - msb - len`（与 `fr_emu.py` 的 `w >> (bitsize - st - ln)` 同一公式）。
+3. **宽度分段**：16 / 32 / 48 位各出一份 `.decode`，避免 decodetree 的宽度限制。
+4. **生成 `insn-width.h`**：长度只由前 12 位（OP1/OP2/OP3）决定，生成 4096 项表，**没有手写判断树**。
+5. **生成 `insns-stubs.h`**：168 个 `trans_*` 占位，签名与 decodetree 生成的 `arg_<name>` 严格一致。
+
+### 三重验证（`--verify`）
+
+```
+opc 编码条目 165，生成条目 168
+[补充] FR80/81 指令：srch0, srch1, srchc（来自 fr_emu.FR80_ONLY，非手写编码）
+扫描结果：16 位 64346 / 32 位首字 320 / 48 位首字 16 / 未定义 854
+可解码合计 64682（参考 64,682），逐字差异 0
+文本回读比对：65,536 半字，差异 0
+decodetree OK  insns16.decode / insns32.decode / insns48.decode
+```
+
+- **165 条** 与 `fr30-opc.c` 的 `idx` 键 `(bitsize, mask, base)` 逐条对齐，助记符也一致；
+  额外的 3 条是 `fr_emu.FR80_ONLY` 里的 `srch0/1/c`（binutils 的 fr30 表里没有，D300 固件真的执行）。
+- **65,536 字扫描** 与 `fr_cover.py` 的基线分类完全一致，逐字差异 0。
+- **文本回读**：把生成的 `.decode` 重新解析成掩码/字段，再和 `fr_emu.TABLE.decode`
+  逐字比对**助记符 + 每个操作数的值**，差异 0 —— 这条能抓住"生成器内部对、写出来的文本错"。
+- **decodetree 本身**（8.2 的 `decodetree.py`）接受三个文件，无警告。
+
+---
+
+## 3. 硬件事实（全部取自附加源码，未臆测）
+
+| 项 | 值 | 出处 |
+|---|---|---|
+| 寄存器 | R0–R15、PC、PS、TBR、RP、SSP、USP、MDH、MDL | `fr_emu.py:189-206` |
+| PS 布局 | `(ILM<<16) \| (SCR<<8) \| CCR`；CCR `C0 V1 Z2 N3 I4 S5`；SCR `T0 D0_1 D1_2` | `fr_emu.py:224-252` |
+| S 位换栈 | 改 PS.S 时旧栈存回，R15 切到新栈；绕过 setter 会导致 REALOS 任务起不来 | `fr_emu.py:242-248` |
+| 向量槽 | `TBR + (255 - vec) * 4`（倒序表） | `fr_emu.py:306-333` |
+| EIT 压栈 | 旧 PS 先、PC 后；栈顶是 PC，`reti` 先弹 PC 再弹 PS | `fr_emu.py:310-333` |
+| 中断受理 | 级别号小优先，受理条件 `lvl < ILM`（阈值型，ILM=0 一条都不收） | `fr_emu.py:339-359` |
+| d300-a | ROM `0x00080000` 起 `0x80002`；RAM `0x1000–0x7FFFF`；TBR `0x000FFC00`；SSP `0x0007F000` | `machine.py:8, 959-966` |
+| d300-b | ROM `0x00040000` 起 `0x700000`；RAM `0x1000–0x3FFFF`；TBR `0x000EFC00`；SSP `0x0003F000`；另加 `0x68000000` 64KB、`0x9F800000` 256KB | `machine.py:9, 975-982, README 关键数字` |
+| 复位 | S=0、I=0、ILM=0x1F、R15=SSP、PC=向量 0 | `machine.py:264-290` |
+
+---
+
+## 4. 在 WSL2 (Ubuntu) 里编译
+
+```bash
+# 依赖
+sudo apt update
+sudo apt install -y build-essential ninja-build pkg-config git \
+                    libglib2.0-dev libpixman-1-dev python3-venv
+
+# 1) 装进 QEMU 树（以 8.2.0 为例）
+git clone -b v8.2.0 --depth 1 https://github.com/qemu/qemu.git ~/qemu
+python3 tools/install_into_qemu.py ~/qemu
+
+# 2) 编译（默认开 -Werror，本版已按 8.2 头文件规范修好，不要加 --disable-werror）
+cd ~/qemu
+./configure --target-list=fr-softmmu
+ninja -C build
+
+# 3) 跑 A 段
+./build/qemu-system-fr -M d300-a \
+    -bios /path/to/D300-emulator-analysis/data/A3000111.bin \
+    -d unimp -D qemu-fr.log -nographic
+```
+
+`install_into_qemu.py` 只做四处插入，锚点找不到就报错，绝不盲改：
+
+```
+target/meson.build : subdir('fr')      （插在 subdir('cris') 后）
+hw/meson.build     : subdir('fr')      （插在 subdir('cris') 后）
+hw/Kconfig         : source fr/Kconfig （插在 source dma/Kconfig 后）
+include/sysemu/arch_init.h : QEMU_ARCH_FR = (1 << 24)（插在最后一个 QEMU_ARCH_x 之后）
+```
+
+### 4.1 本轮 5 类编译错误的根因（都已在文件里修掉）
+
+| # | 报错 | 根因（8.2 源码依据） | 修复位置 |
+|---|---|---|---|
+| 1 | `QEMU_ARCH_FR undeclared`、`TARGET_LONG_SIZE not defined`、`TARGET_PAGE_BITS undeclared` | meson 用 `TARGET_BASE_ARCH=fr` 生成 `#define QEMU_ARCH QEMU_ARCH_FR`（meson.build:3008），枚举必须先存在；`cpu.h` 原先没有先包含 `exec/cpu-defs.h`，而 `TARGET_LONG_SIZE` 由它引入的 `exec/target_long.h` 定义，`cpu-all.h` 直接拿来用（cpu-all.h:41、167） | `arch_init.h` 补枚举（安装脚本自动插）；`cpu.h` 改为 cpu-param.h → cpu-defs.h → 结构体 → cpu-all.h |
+| 2 | `fr_tcg_ops has initializer but incomplete type`、`static declaration follows non-static`、`fr_cpu_props undeclared` | `struct TCGCPUOps` 定义在 `hw/core/tcg-cpu-ops.h`（只有前向声明在 hw/core/cpu.h:93）；`fr_restore_state_to_opc` 在 cpu.h 已非 static 声明、cpu.c 又写 static；属性表被删了但 `device_class_set_props()` 还在用 | cpu.c 补三个 include、恢复 `fr_cpu_props[]`、删掉 static 定义（实体移到 translate.c） |
+| 3 | `implicit declaration of gen_helper_fr_illegal`、`helper-info.c.inc:86 #include expects FILENAME` | `helper.h` 加了 `#ifndef` 又反向包含 `exec/helper-proto.h`：第二次（helper-gen）和第三次（helper-info）展开被 guard 跳过，且内层 helper-proto.h 的 `#undef HELPER_H` 把外层宏抹掉 | `helper.h` 改成纯 `DEF_HELPER_*` 列表；translate.c 保持 proto → gen → `#define HELPER_H` → info → `#undef` |
+| 4 | `no previous prototype for decode_insn16/32/48/48_load` | decodetree 默认 `decode_scope = 'static '` 只有在 `--static-decode` 时才把函数名赋进去，用 `--decode` 反而生成**非 static** 函数（decodetree.py:1518-1531） | meson 三个 `extra_args` 全改 `--static-decode=` |
+| 5 | `implicit declaration of tcg_gen_insn_start`、`gen_intermediate_code no previous prototype` | 8.2 起 `vaddr` 是 **uint64_t**（cpu-common.h:21），而 `gen_intermediate_code` 原型用 `target_ulong`（translator.h:36）；写成 `vaddr pc` 就是类型冲突，GCC 会连带报"没有原型" | translate.c 改成 `target_ulong pc`；`tcg_gen_insn_start(dcbase->pc_next)` 直接吃 target_ulong，不再 container_of，避免 unused-variable |
+
+> 另外：`gen_intermediate_code` 的原型已在 `exec/translator.h`，**不要**在 cpu.h 再声明一遍——QEMU 默认开 `-Wredundant-decls` + `-Werror`，重复声明同样会失败。
+
+
+### 阶段 1 的预期输出（重要）
+
+A 段复位入口是 `0x000FC000`，第一条指令是 **`ldi:32 R15,0x0004616C`**（48 位）。
+阶段 1 的 `trans_*` 全是占位，所以运行会停在：
+
+```
+FR: ldi:32（48 位）尚未实现 @0x000fc000
+```
+
+这条信息同时证明：**取指 → 长度表 → 48 位解码窗口 → trans 派发** 四段链路都是通的。
+`-M d300-b` 同理（入口 `0x00040000`）。阶段 2 把 168 个 `trans_*` 换成真实语义后，
+A 段应跑满 **43,446 步** 停在 `0x000FE50C`（`frbox` 的断点口径），与 Python 版对齐。
+
+---
+
+## 5. 阶段 1 的已知边界（都是显式选择，不是遗漏）
+
+1. **`trans_*` 全是占位**：语义、延迟槽状态机、CCR、EIT 精确跳转属阶段 2。
+   `fr_cpu_do_interrupt` 已按 `fr_emu.eit` 写好压栈顺序，但中断级别（ICR）留给阶段 3 的 ICU。
+2. **ROM 区建成可写 RAM**：方便 `load_image_targphys` 直接装载。阶段 3 换成
+   `memory_region_init_rom` + `rom_add_file_fixed`，并补直接页寄存器、`0x44` 软中断、
+   优先级编码器、`INT 0x2B` 周期时钟、串口与 TCP 虚拟镜头。
+3. **没有外设**：`0x00000000–0x00000FFF` 现在是普通 RAM（读 0、写保留），
+   与 `fr_emu.Mem` 的"未建模外设读 0、写丢弃"在阶段 1 等价。
+4. **48 位指令走 64 位窗口**：`decode_insn48_load_bytes()` 只读 6 字节，不会跨读下一页。
+
+---
+
+## 6. 自检
+
+```bash
+python3 tools/check_phase1.py --qemu ~/qemu
+```
+
+不需要 QEMU 源码树也能跑前 1、5、6 步；给了 `--qemu`（或 `$QEMU_DECODETREE`）才会
+额外执行 decodetree 编译、`trans_*` 原型对齐、static 解码器三项。找不到就打印 SKIP，
+不会假装通过。
+
+它会重跑生成器、验证 65,536 字，并检查本轮 5 类编译错误的护栏（static 解码器、
+48 位 `_load` 接线、`cpu.h` 包含顺序、`helper.h` 必须无 guard、`HELPER_H` 展开顺序、
+`tcg-cpu-ops.h`、属性表、`target_ulong pc`）。
+当前结果：`阶段 1 静态自检通过。`
