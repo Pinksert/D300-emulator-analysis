@@ -55,6 +55,8 @@ qemu-fr-phase1/
     ├── gen_decodetree.py                 # 核心：fr30.cpu → decodetree（含三重验证）
     ├── install_into_qemu.py              # 幂等装入 QEMU 源码树
     ├── check_phase1.py                   # 静态自检（不需要 QEMU 树；解码树校验用 QEMU 自带的 decodetree.py）
+    ├── wsl_build.sh                      # WSL 一条命令：环境检查 → 装入 → configure → ninja
+    ├── wsl_smoke.sh                      # 烟雾测试：跑 A 段，验证取指/解码链路
     ├── parity_baseline.py                # 用 frbox 采集黄金快照 → tests/golden/
     └── parity_diff.py                    # 逐字段比对快照（QEMU 验收判据）
 ```
@@ -123,26 +125,49 @@ decodetree OK  insns16.decode / insns32.decode / insns48.decode
 
 ## 4. 在 WSL2 (Ubuntu) 里编译
 
+### 4.1 两条命令
+
 ```bash
-# 依赖
+# 依赖（只需一次）
 sudo apt update
 sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
-# 1) 装进 QEMU 树（以 8.2.0 为例）
+# 装入 + configure + ninja（--clone 会在 ~/qemu 不存在时浅克隆 v8.2.0）
+bash tools/wsl_build.sh --clone
+
+# 烟雾测试：跑 A 段，看是否停在第一条 48 位 ldi:32
+bash tools/wsl_smoke.sh
+```
+
+`wsl_build.sh` 做的事与手工步骤一一对应，只是把检查提到前面：
+
+| 步骤 | 脚本内行为 |
+|---|---|
+| 环境 | 缺 `gcc/ninja/pkg-config` 或 glib/pixman 就**只打印 apt 命令**，不自动 sudo（避免卡密码） |
+| 装目标 | `python3 tools/install_into_qemu.py $QEMU_SRC`（幂等，含 `QEMU_ARCH_FR`） |
+| configure | `--target-list=fr-softmmu --disable-docs`；默认**保留 -Werror**，`--no-werror` 才降级 |
+| 编译 | `ninja -C $QEMU_SRC/build-fr -j$(nproc) qemu-system-fr` |
+
+### 4.2 手工步骤（等价）
+
+```bash
 git clone -b v8.2.0 --depth 1 https://github.com/qemu/qemu.git ~/qemu
 python3 tools/install_into_qemu.py ~/qemu
 
-# 2) 编译（默认开 -Werror，本版已按 8.2 头文件规范修好，不要加 --disable-werror）
 cd ~/qemu
-./configure --target-list=fr-softmmu
-ninja -C build
+./configure --target-list=fr-softmmu --disable-docs
+ninja -C build qemu-system-fr
 
-# 3) 跑 A 段
 ./build/qemu-system-fr -M d300-a \
     -bios /path/to/D300-emulator-analysis/data/A3000111.bin \
-    -d unimp -D qemu-fr.log -nographic
+    -display none -serial none -monitor none -d unimp -D qemu-fr.log
 ```
+
+> 这里的 `wsl.exe` 在本机被工具安全策略列入 Program Blacklist，
+> 自动化流程无法直接调用；两条脚本按「在 WSL 里手动执行」写好，
+> 语法已用 `bash -n` 校验，不依赖调用方的路径。
+
 
 `install_into_qemu.py` 只做四处插入，锚点找不到就报错，绝不盲改：
 

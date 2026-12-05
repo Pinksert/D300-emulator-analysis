@@ -251,7 +251,7 @@ def main():
         "hw/fr/meson.build", "hw/fr/Kconfig", "hw/fr/nikon_d300.c",
         "tools/gen_decodetree.py", "tools/install_into_qemu.py",
         "tools/check_phase1.py", "tools/parity_baseline.py",
-        "tools/parity_diff.py",
+        "tools/parity_diff.py", "tools/wsl_build.sh", "tools/wsl_smoke.sh",
         "tests/golden/d300-a.000fe50c.json",
         "tests/golden/d300-b.000407d8.json",
     ]
