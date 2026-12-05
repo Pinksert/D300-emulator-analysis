@@ -1,0 +1,10 @@
+# 仓库在 Windows 上开发、在 WSL/Linux 里跑脚本，行尾必须固定在 LF，
+# 否则 checkout 出来的 .sh 带 CRLF，bash 会报 "$'\r': command not found"。
+*.sh        text eol=lf
+*.py        text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.decode    text eol=lf
+*.mak       text eol=lf
+Kconfig     text eol=lf
+*.json      text eol=lf
