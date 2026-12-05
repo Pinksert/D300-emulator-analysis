@@ -165,6 +165,16 @@ def check_headers():
         bad += fail("cpu.c 不能重复定义 static fr_restore_state_to_opc")
     if "Property fr_cpu_props[]" not in cc:
         bad += fail("cpu.c 缺 fr_cpu_props 定义")
+
+    # 语义原语：阶段 2 的所有 trans_* 都建在这四个函数上
+    ops = read(os.path.join(TFR, "fr_ops.h"))
+    for fn in ("fr_set_zn", "fr_add", "fr_sub", "fr_eit", "fr_reti",
+               "fr_get_dr", "fr_set_dr"):
+        if fn + "(" not in ops:
+            bad += fail(f"fr_ops.h 缺 {fn}()")
+    hc = read(os.path.join(TFR, "helper.c"))
+    if "fr_eit(" not in hc:
+        bad += fail("helper.c 的 do_interrupt 没有走 fr_eit()")
     return bad
 
 
@@ -234,12 +244,16 @@ def main():
         "target/fr/meson.build", "target/fr/cpu.h", "target/fr/cpu.c",
         "target/fr/cpu-param.h", "target/fr/cpu-qom.h",
         "target/fr/translate.c", "target/fr/helper.c", "target/fr/helper.h",
+        "target/fr/fr_ops.h",
         "target/fr/insns16.decode", "target/fr/insns32.decode",
         "target/fr/insns48.decode", "target/fr/insn-width.h",
         "target/fr/insns-stubs.h", "target/fr/insns-meta.json",
         "hw/fr/meson.build", "hw/fr/Kconfig", "hw/fr/nikon_d300.c",
         "tools/gen_decodetree.py", "tools/install_into_qemu.py",
-        "tools/check_phase1.py",
+        "tools/check_phase1.py", "tools/parity_baseline.py",
+        "tools/parity_diff.py",
+        "tests/golden/d300-a.000fe50c.json",
+        "tests/golden/d300-b.000407d8.json",
     ]
     missing = [p for p in need if not os.path.exists(os.path.join(ROOT, p))]
     if missing:

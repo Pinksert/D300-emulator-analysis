@@ -7,6 +7,9 @@
 
 仓库内位置：`qemu-fr/`（阶段 2、3 会继续在这个目录里累加，不另开目录）。
 
+> **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
+> 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
+
 ---
 
 ## 0. 先纠正三个会影响实现的事实（不是猜的，都从源码读出）
@@ -33,6 +36,7 @@ qemu-fr-phase1/
 │   ├── cpu-param.h                       # 32 位地址、4KB 页、无 MMU
 │   ├── cpu-qom.h                         # TYPE_FR_CPU "fr-cpu"
 │   ├── cpu.h                             # R0-R15/PC/PS/TBR/RP/SSP/USP/MDH/MDL + 换栈内联函数
+│   ├── fr_ops.h                          # 语义原语：CCR / dr / EIT / reti（阶段 2 共用）
 │   ├── cpu.c                             # 复位（ILM=0x1F、R15=SSP、PC=向量 0）、TCGCPUOps
 │   ├── translate.c                       # 取指长度表 → 三棵解码树 → 阶段 1 占位 trans_*
 │   ├── helper.c                          # HELPER(fr_illegal)、fr_cpu_do_interrupt（EIT 压栈）
@@ -50,7 +54,15 @@ qemu-fr-phase1/
 └── tools/
     ├── gen_decodetree.py                 # 核心：fr30.cpu → decodetree（含三重验证）
     ├── install_into_qemu.py              # 幂等装入 QEMU 源码树
-    └── check_phase1.py                   # 静态自检（不需要 QEMU 树；解码树校验用 QEMU 自带的 decodetree.py）
+    ├── check_phase1.py                   # 静态自检（不需要 QEMU 树；解码树校验用 QEMU 自带的 decodetree.py）
+    ├── parity_baseline.py                # 用 frbox 采集黄金快照 → tests/golden/
+    └── parity_diff.py                    # 逐字段比对快照（QEMU 验收判据）
+```
+
+```
+tests/golden/
+├── d300-a.000fe50c.json                  # 43,445 步 / 45 助记符 / 最终 35 个字段
+└── d300-b.000407d8.json                  # 191,519 步 / 55 助记符
 ```
 
 > 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
@@ -196,3 +208,59 @@ python3 tools/check_phase1.py --qemu ~/qemu
 48 位 `_load` 接线、`cpu.h` 包含顺序、`helper.h` 必须无 guard、`HELPER_H` 展开顺序、
 `tcg-cpu-ops.h`、属性表、`target_ulong pc`）。
 当前结果：`阶段 1 静态自检通过。`
+
+---
+
+## 7. 运行时契约：QEMU 唯一（2026-12-06 起）
+
+### 7.1 决定
+
+| | 之前 | 现在 |
+|---|---|---|
+| 运行时 | frbox（Python）为主，QEMU 移植并行 | **只有 `qemu-system-fr`** |
+| frbox 的用途 | 模拟器 | **只做 oracle**：产快照、出题、对照 |
+| 「跑通」的定义 | frbox 能跑到某个 PC | QEMU 跑到同一个 PC，且**逐字段相同** |
+
+### 7.2 验收基准（实测，`tools/parity_baseline.py` 采集）
+
+两台机器各自跑到固定断点，记录步数 / PC / R0–R15 / PS 每一位 / TBR·RP·SSP·USP·MDH·MDL：
+
+| 机器 | 目标 PC | 步数 | 动态助记符 | 快照 |
+|---|---|---|---|---|
+| d300-a | `0x000FE50C`（空闲任务） | **43,445** | 45 | `tests/golden/d300-a.000fe50c.json` |
+| d300-b | `0x000407D8`（复位链尽头） | **191,519** | 55 | `tests/golden/d300-b.000407d8.json` |
+
+两段并集 **59 个助记符**，就是阶段 2 的 P2.1 必须覆盖的语义集合；
+只差 4 / 14 个（A 独有：`bandh, blt:d, bnc, extub`；B 独有：`beorl, bgt:d, btstl,
+enter, extsh, int, leave, lsr2, nop, orb, orh, reti, stm0, stm1`）。
+
+比对方式：
+
+```bash
+python3 tools/parity_baseline.py                  # frbox → tests/golden/*.json
+python3 tools/parity_diff.py tests/golden/d300-a.000fe50c.json <qemu 导出的快照>
+```
+
+`parity_diff.py` 逐字段比对 35 个值（`r0..r15` + `pc` + `steps` + PS 的 10 位 +
+6 个专用寄存器），缺字段直接算失败，不做「读不到就算过」。退出码 0 才算 QEMU 赢。
+
+### 7.3 语义底座
+
+`target/fr/fr_ops.h` 把 fr_emu 的三个不变量做成 C 原语，后续每条 `trans_*` 只调用它们：
+
+| 原语 | 对应 fr_emu | 说明 |
+|---|---|---|
+| `fr_add` / `fr_sub` | `_add` / `_sub`（322-335） | C 是**借位**；`_sub` 用 `a + (b^M32) + (1-bin)`，照抄不改 |
+| `fr_set_zn` / `fr_set_c` / `fr_set_v` | `_set_zn` 等 | 只动指定位，其余保留 |
+| `fr_get_dr` / `fr_set_dr` | `_dr` / `_set_dr`（402-414） | dr2/dr3 即 SSP/USP，绑当前 S 位 |
+| `fr_eit` / `fr_reti` | `eit` / `reti`（306-333） | PS 先、PC 后；一律切系统栈；`level<0` 不改 ILM |
+
+`fr_cpu_do_interrupt` 已改为调用 `fr_eit`，入栈口径与 fr_emu 的 IRQ 路径一致
+（TB 边界把 `env->pc` 当返回地址，不再 `+2`）。
+
+### 7.4 P2.1 的边界
+
+- **做**：执行机制（延迟槽、CCR、换栈、EIT）+ 上述 59 条助记符。
+- **不做**：另外 109 条编码仍走 `fr_trans_unimplemented`，遇到就 `LOG_GUEST_ERROR` + 停机。
+- **判据**：两台机器跑满上表步数、命中目标 PC、`parity_diff.py` 差异为 0。
+

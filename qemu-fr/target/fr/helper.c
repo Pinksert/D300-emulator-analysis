@@ -10,6 +10,7 @@
 #include "qemu/osdep.h"
 #include "qemu/log.h"
 #include "cpu.h"
+#include "fr_ops.h"
 #include "exec/exec-all.h"
 #include "exec/cpu_ldst.h"
 #include "exec/helper-proto.h"
@@ -38,34 +39,16 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
 void fr_cpu_do_interrupt(CPUState *cs)
 {
     CPUArchState *env = cpu_env(cs);
-    int vec = cs->exception_index & 0xFF;
-    uint32_t old_ps = fr_get_ps(env);
-    uint32_t sp = fr_get_sp(env, 0);
-
-    /* PS 先、PC 后（fr_emu.py:318-320） */
-    sp -= 4;
-    cpu_stl_data(env, sp, old_ps);
-    sp -= 4;
-    cpu_stl_data(env, sp, env->pc + 2);
-    fr_set_sp(env, 0, sp);
-
-    if (FR_PS_S(env->ps)) {
-        /* 从用户栈进中断：把 USP 存回 dr[3]，然后切到 SSP */
-        env->usp = env->r[15];
-        env->ps &= ~(1u << 5);
-        env->r[15] = env->ssp;
-    }
-
-    /* 中断允许位清零（与 REALOS 入口一致，fr_emu.py:328） */
-    env->ps &= ~(1u << 4);
+    unsigned vec = (unsigned)cs->exception_index & 0xFFu;
 
     /*
-     * ILM 取中断级别：fr_emu 的 eit() 用调用方给的 level；
-     * 硬件中断的级别来自 ICR，阶段 3 由 hw/intc/fr_icu.c 提供。
-     * 这里先保留 ILM 不动（软件 int #n 在 fr_emu 里 level=None）。
+     * 硬件中断在 TB 边界受理，此时 env->pc 已经是下一条待执行指令，
+     * 与 fr_emu 的 IRQ 路径（step() 里 pc 未推进就 eit）同口径。
+     * 软件 int #n 在阶段 2 由 helper 直接调 fr_eit(..., pc + size)。
+     *
+     * level = -1：ILM 不改。中断级别来自 ICR，阶段 3 由 hw/intc/fr_icu.c 提供。
      */
-
-    env->pc = cpu_ldl_data(env, env->tbr + (255 - (vec & 0xFF)) * 4);
+    fr_eit(env, vec, -1, env->pc);
 }
 
 hwaddr fr_cpu_get_phys_page_debug(CPUState *cs, vaddr addr)
