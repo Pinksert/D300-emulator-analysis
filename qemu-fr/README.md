@@ -653,6 +653,52 @@ OK   setup0   640x480  颜色 7      非主色 25.9%
 | 浮层打开 | ![popup](docs/ui-popup.png) | 背景压到 1/3，浮层成为焦点 |
 | SETUP 第 1 行 | ![setup](docs/ui-setup.png) | 页签跟随菜单切换 |
 
+### 9.6 画面"看得见"：这版 QEMU 没有 gtk/sdl，但有 VNC（2026-12-07）
+
+上面那些图都是 `-display none` 下导出文件得到的。要**真的开窗口**，先查后端：
+
+```bash
+$ qemu-system-fr -display help
+Available display backend types:
+none
+dbus
+```
+
+**没有 gtk、也没有 sdl** —— 所以 `qemu-system-fr` 默认根本开不出窗口。
+这是"显示输出不完整"的真实原因之一，不是渲染的问题。
+
+但 `CONFIG_VNC=y` 是编进去的。VNC **不是 `-display` 的后端**，而是独立的
+`-vnc` 选项，所以 `-display help` 里看不到它 —— 很容易误判成"没有图形支持"。
+
+验证过：`-vnc :1` 正常监听 5901，`screendump` 出来的 640x480 与
+`d300-ui.dump-file` 逐像素一致。
+
+#### 两个脚本
+
+| 脚本 | 作用 |
+|---|---|
+| `tools/run-ui.sh` | 起模拟器：有 gtk/sdl 就直接开窗，否则退回 `-vnc :1` 并打印连接方法 |
+| `tools/d300_view.py` | **自带极简 RFB 客户端**（3.8 握手 + None 认证 + Raw 编码），Tk 窗口显示 640x480，方向键/Enter/Esc/PgUp/PgDn 转发成 X keysym |
+
+```bash
+# 终端 1（WSL）
+bash tools/run-ui.sh
+
+# 终端 2（Windows，WSL2 会把 localhost:5901 转发出来）
+python qemu-fr/tools/d300_view.py
+python qemu-fr/tools/d300_view.py --grab shot.png    # 只抓一张，不开窗口
+```
+
+#### 只有真跑才暴露的坑
+
+请求像素格式时按 `r=16 g=8 b=0` 要，再按 `"BGRX"` 解，Pillow 13 直接
+`ValueError: unrecognized image mode` —— 它不认这个 raw 模式。改成请求
+`r=0 g=8 b=16`（32 位值 `0x00BBGGRR` 小端存成 `R,G,B,X`），用标准的
+`"RGBX"` 就对了，还顺带避免了通道顺序搞反。
+
+> 依赖：`pip install pillow`。VNC 无认证，只适合本机/内网；要暴露到别处请
+> 给 `-vnc` 加密码或用 `-vnc unix:` 走本地 socket。
+
 ---
 
 ## 10. 中断注入：第一次让固件"被叫醒"（2026-12-06）

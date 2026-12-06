@@ -157,6 +157,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_checkpoints.py` / `parity_checkpoints.sh` | 多点回归闸门：13 个 (机器, 步数) 检查点（含 idle 自旋后的 300k），判"是不是一路都对" |
 | `parity_ui.sh` / `parity_ui.py` | 屏显文本验收：**六个菜单**（17/23/24/15/24/24 条）与 Oracle 逐条比 |
 | `ui_shots.sh` | **画面闸门**：四个界面状态各导 640x480 PPM，断言尺寸、颜色数、非主色占比 |
+| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1` |
+| `d300_view.py` | **自带 VNC 客户端**（RFB 3.8 + Raw）：Windows 侧看画面、转发方向键 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |
 | `irq_baseline.py` / `parity_irq.sh` | 中断注入验收：12 个 (机器, 向量, 级别, 偏移) 用例，含"被 ILM 挡掉"的负例 |
