@@ -137,6 +137,32 @@ struct FRCPUClass {
 
 #define CPU_RESOLVING_TYPE TYPE_FR_CPU
 
+/*
+ * TB 起始状态（QEMU 8.2 要求每个 target 在 cpu.h 里提供）。
+ * 少这一个内联函数，accel/tcg/cpu-exec.c 与 translate-all.c 会报
+ * implicit declaration of 'cpu_get_tb_cpu_state'（加 -Werror 后直接失败）。
+ *
+ * 现在没有需要参与 TB 键的 CPU 状态位：PC 是 16 位对齐的字节地址，
+ * 无 MMU、无用户态、无 FPU 上下文。阶段 2 引入延迟槽时，如果要把
+ * "当前处于延迟槽"写进 flags，改这里并在 translate.c 里读 dc->base.flags。
+ */
+static inline void cpu_get_tb_cpu_state(CPUArchState *env, vaddr *pc,
+                                        uint64_t *cs_base, uint32_t *flags)
+{
+    *pc = env->pc;
+    *cs_base = 0;
+    *flags = 0;
+}
+
+/*
+ * 无 MMU：cputlb.c 的 get_page_addr_code_hostp() 会调 cpu_mmu_index(env, true)。
+ * 返回 0 表示永远走"物理地址即虚拟地址"的内核态路径。
+ */
+static inline int cpu_mmu_index(CPUArchState *env, bool ifetch)
+{
+    return 0;
+}
+
 /* ---- TCG 侧接口（translate.c 提供） ---- */
 void fr_translate_init(void);
 void fr_restore_state_to_opc(CPUState *cs, const TranslationBlock *tb,

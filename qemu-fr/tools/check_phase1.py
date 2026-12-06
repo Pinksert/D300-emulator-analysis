@@ -175,6 +175,38 @@ def check_headers():
     hc = read(os.path.join(TFR, "helper.c"))
     if "fr_eit(" not in hc:
         bad += fail("helper.c 的 do_interrupt 没有走 fr_eit()")
+
+    # 8.2 的 accel/tcg/{cpu-exec,translate-all}.c 直接调 cpu_get_tb_cpu_state，
+    # 每个 target 必须在自己的 cpu.h 里给出 static inline，否则 -Werror 下编不过。
+    if "static inline void cpu_get_tb_cpu_state" not in h:
+        bad += fail("cpu.h 缺 static inline cpu_get_tb_cpu_state()")
+    if not re.search(r"static inline void cpu_get_tb_cpu_state\s*\(\s*"
+                     r"CPUArchState\s*\*\s*env\s*,\s*vaddr\s*\*\s*pc\s*,\s*"
+                     r"uint64_t\s*\*\s*cs_base\s*,\s*uint32_t\s*\*\s*flags\s*\)",
+                     h):
+        bad += fail("cpu_get_tb_cpu_state 必须是 "
+                    "static inline void (CPUArchState *env, vaddr *pc, "
+                    "uint64_t *cs_base, uint32_t *flags)")
+    if not re.search(r"static inline int cpu_mmu_index\s*\(\s*"
+                     r"CPUArchState\s*\*\s*env\s*,\s*bool\s*ifetch\s*\)", h):
+        bad += fail("cpu.h 缺 static inline cpu_mmu_index(CPUArchState *, bool)"
+                    "（cputlb.c 会调，-Werror 下编不过）")
+
+    # 板级两个启动期陷阱（2026-12-06 在 WSL 上实跑撞到的）
+    hw = read(os.path.join(ROOT, "hw", "fr", "nikon_d300.c"))
+    if "memory_region_init_ram_nomigrate(" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 建 RAM 必须用 "
+                    "memory_region_init_ram_nomigrate()；普通版本会 "
+                    "DEVICE(owner) 断言：MachineState 不是 DeviceState")
+    if "OBJECT(machine), name" in hw:
+        bad += fail("hw/fr/nikon_d300.c 把 OBJECT(machine) 当 memory region "
+                    "owner 了，启动即 abort")
+    if "address_space_write_rom(" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 必须直接写内存装固件；"
+                    "load_image_targphys 要等 rom_reset，CPU 复位时读不到向量")
+    if "env->tbr + 0x3FC" not in read(os.path.join(TFR, "cpu.c")):
+        bad += fail("cpu.c 复位向量槽必须是 TBR+0x3FC（= TBR+1020，"
+                    "frbox machine.vector 的 255*4）")
     return bad
 
 
@@ -241,7 +273,8 @@ def main():
     need = [
         "configs/targets/fr-softmmu.mak",
         "configs/devices/fr-softmmu/default.mak",
-        "target/fr/meson.build", "target/fr/cpu.h", "target/fr/cpu.c",
+        "target/fr/meson.build", "target/fr/Kconfig",
+        "target/fr/cpu.h", "target/fr/cpu.c",
         "target/fr/cpu-param.h", "target/fr/cpu-qom.h",
         "target/fr/translate.c", "target/fr/helper.c", "target/fr/helper.h",
         "target/fr/fr_ops.h",
@@ -258,6 +291,11 @@ def main():
     missing = [p for p in need if not os.path.exists(os.path.join(ROOT, p))]
     if missing:
         return fail("缺: %s" % missing)
+    inst = read(os.path.join(ROOT, "tools", "install_into_qemu.py"))
+    if '"target/Kconfig"' not in inst:
+        return fail("install_into_qemu.py 未注册 target/Kconfig；"
+                    "缺 `source fr/Kconfig` 会让 configure 在 minikconf 处"
+                    "报 undefined symbol FR")
     print(f"  OK：{len(need)} 个文件齐全")
     print("\n阶段 1 静态自检通过。")
     return 0

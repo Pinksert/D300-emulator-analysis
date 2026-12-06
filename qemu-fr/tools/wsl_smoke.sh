@@ -13,6 +13,11 @@
 
 set -uo pipefail
 
+# 同 wsl_build.sh：清掉从 Windows 继承的 PATH，避免 /mnt/* 下的 shim 抢先
+if printf '%s' "${PATH:-}" | grep -q '/mnt/'; then
+    export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+fi
+
 QEMU_SRC="${QEMU_SRC:-$HOME/qemu}"
 BUILD="${BUILD:-$QEMU_SRC/build-fr}"
 QEMU="$BUILD/qemu-system-fr"
@@ -39,17 +44,19 @@ echo "qemu = $QEMU"
 echo "firm  = $FW"
 echo "log   = $LOG"
 
+# 必须带 guest_errors：未实现指令走的是 qemu_log_mask(LOG_GUEST_ERROR)，
+# 只开 unimp 是看不到 "尚未实现" 的（固件装载那条才是 LOG_UNIMP）。
 timeout "$TIMEOUT" "$QEMU" \
     -M d300-a -bios "$FW" \
     -display none -serial none -monitor none \
-    -d unimp -D "$LOG"
+    -d unimp,guest_errors -D "$LOG"
 rc=$?
 # 124 = 被 timeout 杀掉，说明 CPU 停住了（阶段 1 的正常结局）
 echo "退出码 $rc（124 = 超时杀掉，正常）"
 
 say "日志摘录"
 if [ -s "$LOG" ]; then
-    grep -n "FR:" "$LOG" | head -10 || tail -5 "$LOG"
+    grep -n "FR:\|D300:" "$LOG" | head -10 || tail -5 "$LOG"
 else
     echo "(日志为空)"
 fi
@@ -63,7 +70,8 @@ elif grep -q "尚未实现" "$LOG"; then
     exit 0
 else
     echo "UNKNOWN：没有出现未实现提示。阶段 2 之后这属于预期，"
-    echo "         阶段 1 请检查 -bios 是否真的装上了（日志里有 D300: 固件 ... 已装载）"
+    echo "         阶段 1 请先确认 D300: 固件 ... 已装载 出现在日志里，"
+    echo "         且 -d 带了 guest_errors（否则 FR: 尚未实现 不会被打印）"
     grep -n "D300:" "$LOG" | head -5
-    exit 0
+    exit 1
 fi

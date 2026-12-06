@@ -13,6 +13,12 @@
 
 set -euo pipefail
 
+# 清掉从 Windows 继承的 PATH。WorkBuddy / PortableGit 的 shim 目录会被带进
+# WSL，可能让 pkg-config、git、sh 解析到 /mnt/* 下的 Windows 版本。
+if printf '%s' "${PATH:-}" | grep -q '/mnt/'; then
+    export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+fi
+
 QEMU_VER="${QEMU_VER:-v8.2.0}"
 QEMU_SRC="${QEMU_SRC:-$HOME/qemu}"
 JOBS="${JOBS:-$(nproc)}"

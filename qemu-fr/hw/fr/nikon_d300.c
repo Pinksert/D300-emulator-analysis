@@ -54,7 +54,19 @@ static void d300_map_ram(MachineState *machine, const char *name,
 {
     MemoryRegion *mr = g_new(MemoryRegion, 1);
 
-    memory_region_init_ram(mr, OBJECT(machine), name, size, &error_fatal);
+    /*
+     * 必须用 _nomigrate 变体：memory_region_init_ram() 末尾会做
+     *   owner_dev = DEVICE(owner);  vmstate_register_ram(mr, owner_dev);
+     * 它要求 owner 是 DeviceState（QEMU 源码注释原话："This will assert
+     * if owner is neither NULL nor a DeviceState"）。MachineState 只是
+     * Object，传进去就是启动时那条
+     *   qdev-core.h:77:DEVICE: Object ... is not an instance of type device
+     * 直接 abort。
+     *
+     * 这台机器不支持迁移，RAM 不需要 vmstate 命名，所以 owner 传 NULL、
+     * 走 nomigrate。
+     */
+    memory_region_init_ram_nomigrate(mr, NULL, name, size, &error_fatal);
     memory_region_add_subregion(get_system_memory(), base, mr);
 }
 
@@ -63,6 +75,10 @@ static void d300_load_firmware(MachineState *machine, const char *default_fw,
 {
     bool explicit_fw = machine->firmware != NULL;
     const char *fw = machine->firmware;
+    gchar *data = NULL;
+    gsize len = 0;
+    GError *err = NULL;
+    MemTxResult res;
 
     if (fw == NULL) {
         fw = default_fw;
@@ -72,15 +88,49 @@ static void d300_load_firmware(MachineState *machine, const char *default_fw,
             return;
         }
     }
-    if (load_image_targphys(fw, rom_base, rom_size) < 0) {
-        error_report("D300: 无法装载固件 %s（需要 %" PRIu64 " 字节空间）",
-                     fw, (uint64_t)rom_size);
+
+    if (!g_file_get_contents(fw, &data, &len, &err)) {
+        error_report("D300: 无法读取固件 %s：%s", fw, err->message);
+        g_clear_error(&err);
         if (explicit_fw) {
             exit(1);
         }
+        return;
     }
-    qemu_log_mask(LOG_UNIMP, "D300: 固件 %s 已装载到 0x%08" HWADDR_PRIx "\n",
-                  fw, (hwaddr)rom_base);
+    if (len > rom_size) {
+        warn_report("D300: 固件 %s 有 %" G_GSIZE_FORMAT " 字节，ROM 区只有 %"
+                    PRIu64 "，截断装载", fw, len, (uint64_t)rom_size);
+        len = rom_size;
+    }
+
+    /*
+     * 直接写进内存，而不是 load_image_targphys()/rom_add_file_fixed()。
+     *
+     * 后者只是把一个 ROM blob 挂进队列，真正的字节要等 qemu_devices_reset()
+     * 里的 rom_reset() 才落盘。而 CPU 在 fr_cpu_realize() 里就会 reset 一次并
+     * 从 TBR+0xFFC 读复位向量 —— 那一刻内存里还是全 0，PC 于是被设成 0，
+     * 整个启动链就跑飞了（in_asm 日志里第一条 TB 是 IN: 0x00000000）。
+     *
+     * 阶段 1 本来就把 ROM 区建成可写 RAM，直接写既符合当前模型，也让
+     * "装固件 → 读向量 → 取指" 的顺序是确定的。阶段 3 换成真正的 ROM
+     * 设备时，这里再改回 rom_add_file_fixed + 显式 rom_reset。
+     */
+    res = address_space_write_rom(&address_space_memory, rom_base,
+                                  MEMTXATTRS_UNSPECIFIED, data, len);
+    g_free(data);
+    if (res != MEMTX_OK) {
+        error_report("D300: 写入固件到 0x%08" HWADDR_PRIx " 失败（MemTxResult=%d）",
+                     (hwaddr)rom_base, (int)res);
+        if (explicit_fw) {
+            exit(1);
+        }
+        return;
+    }
+
+    qemu_log_mask(LOG_UNIMP,
+                  "D300: 固件 %s 已装载到 0x%08" HWADDR_PRIx "（%" G_GSIZE_FORMAT
+                  " 字节，直接写入 RAM 区）\n",
+                  fw, (hwaddr)rom_base, len);
 }
 
 static FRCPU *d300_create_cpu(MachineState *machine, uint32_t tbr, uint32_t ssp)

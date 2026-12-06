@@ -123,7 +123,7 @@ decodetree OK  insns16.decode / insns32.decode / insns48.decode
 
 ---
 
-## 4. 在 WSL2 (Ubuntu) 里编译
+## 4. 在 WSL2 (Ubuntu/Debian) 里编译
 
 ### 4.1 两条命令
 
@@ -145,9 +145,24 @@ bash tools/wsl_smoke.sh
 | 步骤 | 脚本内行为 |
 |---|---|
 | 环境 | 缺 `gcc/ninja/pkg-config` 或 glib/pixman 就**只打印 apt 命令**，不自动 sudo（避免卡密码） |
-| 装目标 | `python3 tools/install_into_qemu.py $QEMU_SRC`（幂等，含 `QEMU_ARCH_FR`） |
+| 装目标 | `python3 tools/install_into_qemu.py $QEMU_SRC`（幂等，含 `QEMU_ARCH_FR` 与 `target/Kconfig` 注册） |
 | configure | `--target-list=fr-softmmu --disable-docs`；默认**保留 -Werror**，`--no-werror` 才降级 |
 | 编译 | `ninja -C $QEMU_SRC/build-fr -j$(nproc) qemu-system-fr` |
+
+> **已实测（2026-12-06）**：Debian 13 trixie / gcc 14.2.0 / ninja 1.12.1 /
+> glib 2.84.4 / pixman 0.44.0 / QEMU v8.2.0，`-Werror` 全绿，
+> `qemu-system-fr -M d300-a` 启动 → 装固件 → 停在第一条 48 位 `ldi:32 @0x000fc000`。
+
+从 Windows 侧调用 `wsl.exe` 时，Git Bash 会改写以 `/` 开头的参数
+（`/mnt/d/...` 会被拼成 `D:/Soft/.../PortableGit/mnt/d/...`），先关掉：
+
+```bash
+export MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1
+wsl -- bash /mnt/d/.../qemu-fr/tools/wsl_smoke.sh
+```
+
+脚本内部还会做一次 PATH 清理：WorkBuddy / PortableGit 的 shim 目录会随 Windows
+PATH 进入 WSL，让 `pkg-config`、`git` 抢先解析到 `/mnt/*` 下的 Windows 版本。
 
 ### 4.2 手工步骤（等价）
 
@@ -161,24 +176,44 @@ ninja -C build qemu-system-fr
 
 ./build/qemu-system-fr -M d300-a \
     -bios /path/to/D300-emulator-analysis/data/A3000111.bin \
-    -display none -serial none -monitor none -d unimp -D qemu-fr.log
+    -display none -serial none -monitor none \
+    -d unimp,guest_errors -D qemu-fr.log
 ```
 
-> 这里的 `wsl.exe` 在本机被工具安全策略列入 Program Blacklist，
-> 自动化流程无法直接调用；两条脚本按「在 WSL 里手动执行」写好，
-> 语法已用 `bash -n` 校验，不依赖调用方的路径。
+> `-d` 必须同时带 `guest_errors`：未实现指令走的是 `LOG_GUEST_ERROR`，
+> 只开 `unimp` 看不到 `FR: ... 尚未实现` 那一行。
 
 
-`install_into_qemu.py` 只做四处插入，锚点找不到就报错，绝不盲改：
+`install_into_qemu.py` 只做五处插入，锚点找不到就报错，绝不盲改：
 
 ```
 target/meson.build : subdir('fr')      （插在 subdir('cris') 后）
 hw/meson.build     : subdir('fr')      （插在 subdir('cris') 后）
 hw/Kconfig         : source fr/Kconfig （插在 source dma/Kconfig 后）
+target/Kconfig     : source fr/Kconfig （插在 source cris/Kconfig 后）
 include/sysemu/arch_init.h : QEMU_ARCH_FR = (1 << 24)（插在最后一个 QEMU_ARCH_x 之后）
 ```
 
-### 4.1 本轮 5 类编译错误的根因（都已在文件里修掉）
+`target/Kconfig` 这一处不能省：meson 会把 `CONFIG_<TARGET_ARCH>=y` 直接喂给
+minikconf（meson.build:3021-3027），没有 `config FR` 就会
+`undefined symbol FR` + `ERROR: meson setup failed`。同一棵树里
+`target/rx/Kconfig` 就是两行 `config RX / bool`。
+
+### 4.3 2026-12-06 首次真编译撞到的 4 个问题（都已修，且写进自检）
+
+静态自检能挡住前 5 类语法/头文件问题，但挡不住下面这些——只有真编译、真启动才暴露：
+
+| # | 现象 | 根因 | 修复 |
+|---|---|---|---|
+| 6 | `configure` 报 `undefined symbol FR` / `meson setup failed` | 缺 `target/fr/Kconfig` 与 `target/Kconfig` 里的 `source fr/Kconfig` | 新增 `target/fr/Kconfig`；安装脚本补注册 |
+| 7 | `implicit declaration of cpu_get_tb_cpu_state`、`cpu_mmu_index`（`-Werror` 直接失败） | 8.2 的 `accel/tcg/cpu-exec.c:416`、`cputlb.c:1604` 直接调这两个函数，每个 target 必须在自己的 `cpu.h` 里给出 `static inline` | `cpu.h` 补两个内联（无 MMU：`cpu_mmu_index` 恒返回 0） |
+| 8 | 启动即 `qdev-core.h:77:DEVICE: Object ... is not an instance of type device` | `memory_region_init_ram()` 末尾做 `DEVICE(owner)` + `vmstate_register_ram()`，要求 owner 是 DeviceState；`MachineState` 只是 Object | 改用 `memory_region_init_ram_nomigrate(mr, NULL, ...)`（本机不迁移） |
+| 9 | PC 停在 `0x00000000`，`in_asm` 里第一条 TB 是 `IN: 0x00000000` | `load_image_targphys()` 只是登记 ROM blob，字节要等 `qemu_devices_reset()` 的 `rom_reset()` 才落盘；CPU 在 `fr_cpu_realize()` 里就先 reset 并读向量，此时内存全 0 | 固件用 `g_file_get_contents` + `address_space_write_rom()` 直接写进 RAM 区（阶段 1 的 ROM 本来就是可写 RAM） |
+
+> 复位向量槽是 `TBR + 0xFFC`（= `TBR + 255*4`），不是 `+0x3FC` 之外的别处；
+> 对 A 段即 `0x000FFC00 + 0xFFC = 0x000FFFFC`，读到 `0x000FC000`。
+
+### 4.4 阶段 1 首轮 5 类编译错误的根因（静态自检已覆盖）
 
 | # | 报错 | 根因（8.2 源码依据） | 修复位置 |
 |---|---|---|---|
@@ -210,8 +245,10 @@ A 段应跑满 **43,446 步** 停在 `0x000FE50C`（`frbox` 的断点口径）�
 
 1. **`trans_*` 全是占位**：语义、延迟槽状态机、CCR、EIT 精确跳转属阶段 2。
    `fr_cpu_do_interrupt` 已按 `fr_emu.eit` 写好压栈顺序，但中断级别（ICR）留给阶段 3 的 ICU。
-2. **ROM 区建成可写 RAM**：方便 `load_image_targphys` 直接装载。阶段 3 换成
-   `memory_region_init_rom` + `rom_add_file_fixed`，并补直接页寄存器、`0x44` 软中断、
+2. **ROM 区建成可写 RAM**：装固件直接 `address_space_write_rom()` 写入，CPU 复位
+   立刻就能在 `TBR+0xFFC` 读到向量。阶段 3 换成
+   `memory_region_init_rom` + `rom_add_file_fixed`（那时要自己保证 rom_reset
+   先于 CPU 复位），并补直接页寄存器、`0x44` 软中断、
    优先级编码器、`INT 0x2B` 周期时钟、串口与 TCP 虚拟镜头。
 3. **没有外设**：`0x00000000–0x00000FFF` 现在是普通 RAM（读 0、写保留），
    与 `fr_emu.Mem` 的"未建模外设读 0、写丢弃"在阶段 1 等价。

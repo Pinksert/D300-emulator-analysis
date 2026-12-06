@@ -8,8 +8,12 @@
 做五件事（全部幂等，重复执行不会重复插入）：
   1. 复制 configs/targets/fr-softmmu.mak
   2. 复制 configs/devices/fr-softmmu/default.mak
-  3. 复制 target/fr/ 与 hw/fr/
-  4. 在 target/meson.build、hw/meson.build、hw/Kconfig 三处注册
+  3. 复制 target/fr/（含 Kconfig）与 hw/fr/
+  4. 在 target/meson.build、hw/meson.build、hw/Kconfig、target/Kconfig
+     四处注册：target/Kconfig 里的 `source fr/Kconfig` 是必需的，否则
+     meson 传给 minikconf 的 CONFIG_FR=y 是未定义符号，configure 会在
+     "Configuring fr-softmmu-config-devices.mak" 失败（同一棵树里
+     target/rx/Kconfig 就是 `config RX / bool`）。
   5. 在 include/sysemu/arch_init.h 里补 QEMU_ARCH_FR
      （meson 会把 TARGET_BASE_ARCH=fr 变成 QEMU_ARCH_FR 写进
       fr-softmmu-config-target.h，这个枚举不存在就编不过）
@@ -98,7 +102,8 @@ def main():
         raise SystemExit(__doc__)
     qemu = os.path.abspath(sys.argv[1])
     for must in ("target/meson.build", "hw/meson.build", "hw/Kconfig",
-                 "scripts/decodetree.py", "include/sysemu/arch_init.h"):
+                 "target/Kconfig", "scripts/decodetree.py",
+                 "include/sysemu/arch_init.h"):
         if not os.path.exists(os.path.join(qemu, must)):
             raise SystemExit(f"{qemu} 不像 QEMU 源码树：缺 {must}")
 
@@ -121,6 +126,8 @@ def main():
                 "subdir('fr')", "subdir('cris')")
     insert_line(os.path.join(qemu, "hw/Kconfig"),
                 "source fr/Kconfig", "source dma/Kconfig")
+    insert_line(os.path.join(qemu, "target/Kconfig"),
+                "source fr/Kconfig", "source cris/Kconfig")
 
     print("[4/5] arch_init.h 补 QEMU_ARCH_FR")
     patch_arch_init(qemu)
