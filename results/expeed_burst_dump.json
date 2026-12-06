@@ -1,0 +1,17 @@
+{
+ "machine": "d300-b",
+ "firmware": "B3000111.bin",
+ "steps_run": 200000,
+ "final_pc": 264156,
+ "inject": null,
+ "ctrl50": {
+  "ser_writes": 3,
+  "cs_writes": 3,
+  "rising_edges": 1,
+  "frames": []
+ },
+ "expeed": {
+  "writes": 8,
+  "windows": []
+ }
+}
