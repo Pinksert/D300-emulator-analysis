@@ -2,3 +2,6 @@ __pycache__/
 *.py[cod]
 *.pyo
 .pytest_cache/
+
+# QEMU 快照输出（parity_run.sh 生成，不入库）
+qemu-fr/tests/actual/

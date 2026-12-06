@@ -320,9 +320,52 @@ python3 tools/parity_diff.py tests/golden/d300-a.000fe50c.json <qemu 导出的�
 `fr_cpu_do_interrupt` 已改为调用 `fr_eit`，入栈口径与 fr_emu 的 IRQ 路径一致
 （TB 边界把 `env->pc` 当返回地址，不再 `+2`）。
 
-### 7.4 P2.1 的边界
+### 7.4 验收台：QEMU 侧快照导出（2026-12-06 已打通）
+
+黄金数据一直是 frbox 出的题，但 QEMU 侧原先**没法导出同一份 JSON**，所以"语义写完了也验收不了"。
+现在这个问题解决了，只用两个 CPU property，没改 QEMU 核心：
+
+```
+-global fr-cpu.dump-at=0x000fe50c      快照停机 PC（0 = 关闭）
+-global fr-cpu.dump-file=/path/out.json 快照输出路径
+```
+
+实现分散在四处，都在 `target/fr/` 里：
+
+| 位置 | 作用 |
+|---|---|
+| `cpu.h` | `insn_count`（放在复位清零区，每次 reset 归零）+ `dump_at` / `dump_file`（放在 `end_reset_fields` 之后，避免被复位清掉） |
+| `cpu.c` | 两个 property：`dump-at` / `dump-file` |
+| `translate.c` | 翻译到 `pc == dump_at` 那条指令时插入 `gen_helper_fr_dump()`；`insn_count` 每条指令自增一次 |
+| `helper.c` | `HELPER(fr_dump)` 按 `parity_baseline.py` 的 schema 写 JSON 后 `exit(0)` |
+
+两个容易踩的实现细节：
+
+1. **探针必须插在 `insn_count` 自增之前**，否则 `steps` 会把目标那条指令算进去，
+   与 frbox 的 `Machine.run(stop_pcs=...)` 差 1。
+2. **探针那条 TB 必须推进 `pc_next`**。`translate-all.c:280` 有
+   `assert(tb->size != 0)`，直接 `return` 会 abort —— 所以探针分支里仍写
+   `ctx->base.pc_next = pc + len`（helper 是 noreturn，这个值不会被用到）。
+
+一条命令跑完两段并比对：
+
+```bash
+bash tools/parity_run.sh              # A + B
+TIMEOUT=8 bash tools/parity_run.sh d300-a
+```
+
+它按黄金快照里的 `stop_pc` 设 `dump-at`，跑完自动 `parity_diff.py`，退出码 0 = 35/35 全等。
+
+**已验证的锚点**：用 `-global fr-cpu.dump-at=0xfc000` 在复位入口导出快照，
+与 frbox 在同一 PC 的快照逐字段比 → **35/35 字段一致，差异 0**
+（`pc=0x000FC000, steps=0, r15=0x0007F000, ssp=0x0007F000, tbr=0x000FFC00, ILM=31`）。
+这证明导出器本身是可信的，剩下的差异只可能来自语义。
+
+### 7.5 P2.1 的边界
 
 - **做**：执行机制（延迟槽、CCR、换栈、EIT）+ 上述 59 条助记符。
 - **不做**：另外 109 条编码仍走 `fr_trans_unimplemented`，遇到就 `LOG_GUEST_ERROR` + 停机。
 - **判据**：两台机器跑满上表步数、命中目标 PC、`parity_diff.py` 差异为 0。
+- **当前状态**：A 段停在 `0x000FC000` 的 `ldi:32`、B 段停在 `0x00040000`，
+  `parity_run.sh` 会把这个位置直接打印出来（`[MISS] … 最后 3 条 FR: 日志`）。
 

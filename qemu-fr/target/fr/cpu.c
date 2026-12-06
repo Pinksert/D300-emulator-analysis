@@ -155,6 +155,8 @@ static const struct SysemuCPUOps fr_sysemu_ops = {
 static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("tbr", FRCPU, env.tbr, 0),
     DEFINE_PROP_UINT32("ssp", FRCPU, env.ssp, 0),
+    DEFINE_PROP_UINT32("dump-at", FRCPU, env.dump_at, 0),
+    DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),
     DEFINE_PROP_END_OF_LIST(),
 };
 

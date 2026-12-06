@@ -207,6 +207,22 @@ def check_headers():
     if "env->tbr + 0x3FC" not in read(os.path.join(TFR, "cpu.c")):
         bad += fail("cpu.c 复位向量槽必须是 TBR+0x3FC（= TBR+1020，"
                     "frbox machine.vector 的 255*4）")
+
+    # 快照探针（阶段 2 的验收手段）：四个部件必须同时在位
+    hh = read(os.path.join(TFR, "helper.h"))
+    if "fr_dump" not in hh:
+        bad += fail("helper.h 缺 DEF_HELPER_1(fr_dump, noreturn, env)")
+    if "gen_helper_fr_dump(tcg_env)" not in tr:
+        bad += fail("translate.c 没有在目标 PC 处插入 fr_dump() 探针")
+    if "tcg_gen_addi_i64(cpu_insn, cpu_insn, 1)" not in tr:
+        bad += fail("translate.c 没有为 insn_count 自增（快照的 steps）")
+    if tr.find("gen_helper_fr_dump") > tr.find("tcg_gen_addi_i64"):
+        bad += fail("fr_dump 探针必须在 insn_count 自增之前，"
+                    "否则 steps 会多算目标那条指令")
+    if "insn_count" not in h:
+        bad += fail("cpu.h 缺 insn_count 字段")
+    if "stop_pc" not in hc or "steps" not in hc:
+        bad += fail("helper.c 的 fr_dump 没写出 parity_diff 需要的 stop_pc/steps")
     return bad
 
 
@@ -284,7 +300,8 @@ def main():
         "hw/fr/meson.build", "hw/fr/Kconfig", "hw/fr/nikon_d300.c",
         "tools/gen_decodetree.py", "tools/install_into_qemu.py",
         "tools/check_phase1.py", "tools/parity_baseline.py",
-        "tools/parity_diff.py", "tools/wsl_build.sh", "tools/wsl_smoke.sh",
+        "tools/parity_diff.py", "tools/wsl_build.sh", "tools/wsl_smoke.sh", "tools/wsl_probe.sh",
+        "tools/parity_run.sh",
         "tests/golden/d300-a.000fe50c.json",
         "tests/golden/d300-b.000407d8.json",
     ]

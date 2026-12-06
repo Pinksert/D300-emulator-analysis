@@ -21,3 +21,7 @@
 /* 非法/未实现指令：记录日志并停机。noreturn 由 helper-head.h 映射为
  * G_NORETURN void + TCG_CALL_NO_RETURN。 */
 DEF_HELPER_1(fr_illegal, noreturn, env)
+
+/* 快照探针：把 R0-R15/PC/PS/6 个专用寄存器写成 JSON 后退出。
+ * 由 translate.c 在 pc == env->dump_at 那条指令前插入。 */
+DEF_HELPER_1(fr_dump, noreturn, env)

@@ -58,6 +58,7 @@ static TCGv_i32 cpu_ssp;
 static TCGv_i32 cpu_usp;
 static TCGv_i32 cpu_mdh;
 static TCGv_i32 cpu_mdl;
+static TCGv_i64 cpu_insn;   /* 已执行指令数，快照里的 steps */
 
 void fr_translate_init(void)
 {
@@ -80,6 +81,9 @@ void fr_translate_init(void)
     cpu_usp = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, usp), "USP");
     cpu_mdh = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, mdh), "MDH");
     cpu_mdl = tcg_global_mem_new_i32(tcg_env, offsetof(CPUArchState, mdl), "MDL");
+    cpu_insn = tcg_global_mem_new_i64(tcg_env,
+                                      offsetof(CPUArchState, insn_count),
+                                      "insn_count");
 }
 
 /*
@@ -144,6 +148,24 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     uint16_t half = translator_lduw(ctx->env, &ctx->base, pc);
     unsigned len = fr_insn_width[half >> 4];
     bool ok = false;
+
+    /*
+     * 快照探针：翻译到「目标 PC 那一条」时插入 fr_dump()。
+     * 探针在自增 insn_count 之前、在 trans_* 之前，所以快照里的 steps
+     * 等于「执行到这条之前已经执行过的指令数」，与 frbox 的
+     * Machine.run(stop_pcs=...) 口径完全一致。
+     * dump_at 在启动时由 -global 设好，翻译期读它即可（TB 只翻译一次）。
+     */
+    if (unlikely(ctx->env->dump_at != 0 && pc == ctx->env->dump_at)) {
+        gen_helper_fr_dump(tcg_env);
+        /* 必须推进 pc_next：translate-all.c 会断言 tb->size != 0。
+         * helper 本身 noreturn，这个值不会被真正用到。 */
+        ctx->base.pc_next = pc + len;
+        ctx->base.is_jmp = DISAS_NORETURN;
+        return;
+    }
+
+    tcg_gen_addi_i64(cpu_insn, cpu_insn, 1);
 
     switch (len) {
     case 2:

@@ -61,6 +61,10 @@ typedef struct CPUArchState {
     uint32_t mdl;       /* dr5 */
     uint32_t usp;       /* dr3 */
 
+    /* 已执行指令数。放在复位清零区内：每次 cpu_reset 从 0 重新计数，
+     * 这样「跑到某个 PC 时的步数」与 frbox 的 cpu.steps 同口径。 */
+    uint64_t insn_count;
+
     /* Fields up to this point are cleared by a CPU reset.
      * fr_cpu_reset_hold() 用 offsetof(FRCPUState, end_reset_fields) 做
      * memset，所以板级配置（tbr/ssp）必须放在它后面，否则 -M 传进来的
@@ -69,6 +73,12 @@ typedef struct CPUArchState {
 
     uint32_t tbr;       /* dr0，由板级 property 给出 */
     uint32_t ssp;       /* dr2，由板级 property 给出 */
+
+    /* 快照探针：dump_at 非 0 时，翻译到 pc == dump_at 那条指令就调用
+     * fr_dump()，把 35 个字段写成 JSON 并退出。放在 end_reset_fields 之后，
+     * 同样是为了不被复位清掉。 */
+    uint32_t dump_at;   /* property dump-at（-global fr-cpu.dump-at=0xfe50c） */
+    char *dump_file;    /* property dump-file */
 } FRCPUState;
 
 static inline uint32_t fr_get_ps(const CPUArchState *env)
