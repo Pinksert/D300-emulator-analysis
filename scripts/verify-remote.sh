@@ -32,8 +32,13 @@ SLUG="$(printf '%s' "$REMOTE_URL" | sed -E 's#.*github\.com[:/]([^/]+/[^/.]+)(\.
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 LOCAL_SHA="$(git rev-parse HEAD)"
 
-# 本机代理对 GitHub 的 POST 会 502，GET 也偶发，统一走直连
-curl_api() { curl -fsS --noproxy '*' -H 'Accept: application/vnd.github+json' "$@"; }
+# 网络口径：本机直连与代理**会交替失效**（2026-12-06 实测：15:57 直连能推，
+# 16:13 直连 github:443 超时、必须走默认代理）。所以这里不再二选一，统一
+# "先直连、失败再走环境代理"，两个方向都试过才算失败。
+curl_api() {
+    curl -fsS --noproxy '*' -H 'Accept: application/vnd.github+json' "$@" 2>/dev/null \
+        || curl -fsS -H 'Accept: application/vnd.github+json' "$@"
+}
 
 echo "仓库      : $SLUG"
 echo "本地分支  : $BRANCH"
@@ -45,9 +50,15 @@ ok()   { printf '  OK   %s\n' "$1"; }
 bad()  { printf '  FAIL %s\n' "$1"; fail=$((fail + 1)); }
 
 # ---- 1. 远端 ref ----------------------------------------------------------
+# 先直连（-c http.proxy= 清掉代理），不行再走环境代理
 REMOTE_SHA="$(HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= \
     git -c http.proxy= -c https.proxy= ls-remote origin "refs/heads/$BRANCH" 2>/dev/null \
     | awk '{print $1}' | head -1)"
+if [ -z "$REMOTE_SHA" ]; then
+    REMOTE_SHA="$(git ls-remote origin "refs/heads/$BRANCH" 2>/dev/null \
+        | awk '{print $1}' | head -1)"
+    [ -n "$REMOTE_SHA" ] && echo "       （直连不通，本次经代理取 ref）"
+fi
 
 if [ -z "$REMOTE_SHA" ]; then
     bad "取不到 refs/heads/$BRANCH（网络或权限）"
