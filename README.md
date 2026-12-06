@@ -232,7 +232,13 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 
 唯一与 500 多个探测码 100% 吻合的解释：**传输层按 `GetDeviceInfo` 宣告的
 44 条操作码做过滤，不在表里就 stall**。所以把门置 1 并不能解锁 `0x90E8` ——
-命令根本进不到分发器。要挖服务模式，得找"谁拼 DeviceInfo 的操作码表"。
+命令根本进不到分发器。
+
+进一步复查（`emu/probe/verify_deviceinfo.py`）把这条也钉死了：DeviceInfo 的
+构造函数 `0x16BC7E` **写死**遍历三张表（`0x1CA028` 19 条 + `0x1C9F78` 21 条 +
+`0x1C9F50` 4 条 = 44 条），复现结果与真机**逐条同序完全一致**；而 `0x1CADB0`
+那 16 条**一条都没被宣告**。也就是说这不是"开关没拨"，是**结构上不可能** ——
+USB-PTP 这一侧没有服务模式可进。
 
 顺带补上了 QEMU 漏建的 `0x9F580000` 2.5MB SDRAM，并加了 boot stub
 （`D300_BOOT_STUB=1`，替身不是原始字节），用 `tools/parity_boot.sh` 证明

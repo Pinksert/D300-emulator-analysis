@@ -220,8 +220,8 @@ DSC_7400.NEF … DSC_7438.NEF   38 张，11–15 MB
 | # | 路径 | 可行性 | 说明 |
 |---|---|---|---|
 | 1 | **硬件直读 flash** | 高 | 拆机夹 SPI/NAND 读取，是唯一能拿到 boot 区全量的办法。风险：拆机。 |
-| 2 | **服务模式** | 中 | 假设 `0x90E8–0x90F8` 是服务模式命令表。下一步是在 QEMU 里追 `0x9F59EE68` 这个会话上下文的写入点，找出置位条件（哪个按键组合/启动分支把权限门打开），再去真机复现。 |
-| 3 | **仿真器补全** | 高 | Bootloader 的**行为**可以在 QEMU 里用现有 A/B 镜像 + 手写 boot stub 复现，不必拿到原始字节。对模拟器目标而言，这比 dump 真机更有价值。 |
+| 2 | ~~服务模式~~ | **已排除** | 2026-12-07 复查（见 [`qemu-fr/docs/gate-and-boot-stub.md`](../qemu-fr/docs/gate-and-boot-stub.md)）：DeviceInfo 的构造函数 `0x16BC7E` 被写死成三张表（`0x1CA028` 19 条 + `0x1C9F78` 21 条 + `0x1C9F50` 4 条 = 44 条），结构上不可能宣告 `0x90E8–0x90F8`。`0x1CADB0` 是死表，USB-PTP 侧没有开关可拨。 |
+| 3 | **仿真器补全** | 高 | Bootloader 的**行为**可以在 QEMU 里用现有 A/B 镜像 + boot stub 复现，不必拿到原始字节。已落地：`D300_BOOT_STUB=1` + `tools/parity_boot.sh`。 |
 | 4 | PTP 漏洞利用 | 低 | `SendObjectInfo` 伪造句柄指向内存属于漏洞利用，越界且不可控，不建议。 |
 
 ---
@@ -243,6 +243,9 @@ python emu/probe/ptp_dump_d300.py --probe-opcodes --probe-list 0x90C0-0x90CF
 
 # 手工发一条看返回码
 python emu/probe/ptp_dump_d300.py --raw 0x90CA
+
+# 用固件里的三张表复现真机 DeviceInfo，并逐项比对
+python emu/probe/verify_deviceinfo.py
 ```
 
 原始输出存档：
