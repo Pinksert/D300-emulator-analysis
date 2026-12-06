@@ -1,0 +1,12 @@
+# 位串行抓包 —— d300-b / B3000111.bin，跑到 320000 步，dispatch=True
+# 末 PC = 0x001A4FA0
+#
+# [0x50000000 三通道位串行] +05 写 54 笔，CS 写 6 笔，上升沿 19 次
+#   信源: +05 bit5=CLK / bit3=DATA，+06 bit2=CS；每次传输 17 时钟（首拍起始位）
+#   设备侧已解帧数: ch0=1 ch1=0 ch2=0，时钟数: [17, 1, 1]
+#
+# [0x70000000 CS/CLK/DATA 链路] 写 250 笔，CS 窗口 2 个
+#
+frame 000  ch0  steps 183..292909  clocks=17  bits=16  start_bit=0  cs=0  MSB=0x2000  LSB=0x0004
+xx    000  steps 231..252438  bits=9  MSB=0x0000  LSB=0x0
+xx    001  steps 257041..278551  bits=44  MSB=-  LSB=0x0

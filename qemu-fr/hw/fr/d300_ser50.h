@@ -1,0 +1,46 @@
+/*
+ * 0x50000000 三通道位串行口（板级设备）—— 对外接口。
+ *
+ * 只有 d300-b 有这块；d300-a 的对应窗口是 0x480–0x48F 的时钟寄存器组
+ * （见 nikon_d300.c 的 d300_clk_*），两者不是同一个东西。
+ */
+#ifndef HW_FR_D300_SER50_H
+#define HW_FR_D300_SER50_H
+
+#include "hw/boards.h"
+#include "exec/memory.h"
+
+#define D300_SER50_BASE 0x50000000
+#define D300_SER50_CHANNELS 3
+
+typedef struct D300Ser50State {
+    MemoryRegion iomem;
+    uint8_t regs[0x400];
+
+    int clk[D300_SER50_CHANNELS];
+    bool armed[D300_SER50_CHANNELS];
+    uint16_t shift[D300_SER50_CHANNELS];
+    int nbits[D300_SER50_CHANNELS];
+
+    uint64_t clocks[D300_SER50_CHANNELS];
+    uint64_t start_bits[D300_SER50_CHANNELS];
+    uint64_t cs_edges[D300_SER50_CHANNELS];
+    uint64_t frames[D300_SER50_CHANNELS];
+    uint16_t last_frame[D300_SER50_CHANNELS];
+
+    /* 可选握手位（默认关闭 = 与 frbox/oracle 逐位一致） */
+    bool handshake;
+    uint8_t txe[D300_SER50_CHANNELS];
+    uint8_t rxne[D300_SER50_CHANNELS];
+
+    uint8_t status_cfg;
+    uint8_t status_cmd;
+    uint8_t status_rdy;
+} D300Ser50State;
+
+D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base);
+void d300_ser50_set_handshake(D300Ser50State *s, bool on);
+uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch);
+uint64_t d300_ser50_frames(D300Ser50State *s, int ch);
+
+#endif /* HW_FR_D300_SER50_H */

@@ -76,6 +76,11 @@ struct D300UIState {
     QEMUPutKbdEntry *kbd;
     int tab;            /* 0..4，对应五个选项卡 */
     uint32_t sel;       /* 当前选中行（property sel，默认 0） */
+    bool popup;         /* Enter 打开的子选项浮层（浅底黑字） */
+
+    /* 每个槽位的描述符字段（真实固件数据，用于浮层里显示） */
+    uint32_t desc_type[MAX_ITEMS];
+    uint32_t desc_fn[MAX_ITEMS];
 
     /* 解析结果 */
     char items[MAX_ITEMS][ITEM_MAX];
@@ -121,6 +126,10 @@ static void d300_ui_read_desc(D300UIState *s)
          */
         (void)k;
         len = ldl_be_p(raw + 4);        /* 第 2 个字 = 文本长度 */
+        if (i < MAX_ITEMS) {
+            s->desc_type[i] = ldl_be_p(raw + 8);    /* 样式 */
+            s->desc_fn[i] = ldl_be_p(raw + 12);     /* 绘制函数 */
+        }
         if (len) {
             s->nonempty++;
             s->text_bytes += len;
@@ -337,21 +346,39 @@ static void draw_icon(DisplaySurface *sf, int x, int y, bool filled)
  * EXPEED 画的点阵图标，固件里没有图元数据 —— 图标是合成的方框，
  * 列里的短名是固件字符串的截断。
  */
-static const char *const d300_ui_tabs[5] = {
-    "PLAY", "SHOOT", "SETUP", "CUSTOM", "MY",
+/*
+ * 六个选项卡，顺序按实机：播放 / 拍摄 / 个人设定 / 设定 / 润饰 / 我的菜单。
+ * 六段都能在固件文案池里定位到（RETOUCH MENU 也在池里，24 条）。
+ */
+#define D300_UI_TABS 6
+static const char *const d300_ui_tabs[D300_UI_TABS] = {
+    "PLAY", "SHOOT", "CUSTOM", "SETUP", "RETOUCH", "MY",
 };
-static const char *const d300_ui_menus[5] = {
-    "PLAYBACK MENU", "SHOOTING MENU", "SETUP MENU",
-    "CUSTOM SETTING MENU", "MY MENU",
+static const char *const d300_ui_menus[D300_UI_TABS] = {
+    "PLAYBACK MENU", "SHOOTING MENU", "CUSTOM SETTING MENU",
+    "SETUP MENU", "RETOUCH MENU", "MY MENU",
 };
+
+/*
+ * 右侧"当前设定值"栏：实机上这一列是右对齐的短值（--、AUTO、OFF、A、简 …）。
+ * 值不在描述符表里（描述符只有 文本指针/长度/样式/绘制函数），也不在文案池里
+ * 可归属，所以这里只画占位 "--" —— 这是实机"该项当前无值"的合法显示，
+ * 不是编造的具体设定。等 EXPEED 帧解出来后再填真值。
+ */
+static void draw_value(DisplaySurface *sf, int x_right, int y, const char *v)
+{
+    int w = (int)strlen(v) * (FR_FONT_W + 1);
+
+    draw_text_clip(sf, x_right - w, y, v, 1, COL_DIM, x_right);
+}
 
 static void d300_ui_render(D300UIState *s)
 {
     DisplaySurface *sf = qemu_console_surface(s->con);
-    char line[128];
-    int tab_w = 68, tab_h = 62, tab_y0 = 8;
-    int list_x = tab_w + 12, list_y = 10, row_h = 34;
-    int visible, i, y, cur = 0;
+    char line[160];
+    int tab_w = 68, tab_h = 56, tab_y0 = 6;
+    int list_x = tab_w + 12, list_y = 8, row_h = 32;
+    int visible, i, y, cur;
 
     if (!sf) {
         return;
@@ -359,81 +386,101 @@ static void d300_ui_render(D300UIState *s)
     fill_rect(sf, 0, 0, D300_UI_W, D300_UI_H, COL_BG);
 
     cur = s->tab;
+    if (cur < 0 || cur >= D300_UI_TABS) {
+        cur = 0;
+    }
     if (s->n_items && s->sel >= (uint32_t)s->n_items) {
         s->sel = s->n_items - 1;
     }
 
-    /*
-     * 左侧选项卡竖列（对应说明书「选项卡」那一栏）：
-     * 选中项反白并在左缘留一条强调线，其余为暗色图标 + 暗色小字。
-     */
-    for (i = 0; i < 5; i++) {
+    /* 左侧六个选项卡：选中项反白 + 左缘强调线，其余暗色 */
+    for (i = 0; i < D300_UI_TABS; i++) {
         int ty = tab_y0 + i * tab_h;
 
         if (i == cur) {
             fill_rect(sf, 0, ty, tab_w, tab_h - 4, COL_SEL);
             fill_rect(sf, 0, ty, 3, tab_h - 4, COL_ACCENT);
-            /* 反白页上的图标要画深色，否则看不出有图标 */
-            fill_rect(sf, 26, ty + 8, 12, 12, COL_EDGE);
-            fill_rect(sf, 29, ty + 11, 6, 6, COL_BG);
-            draw_text(sf, 6, ty + 30, d300_ui_tabs[i], 1, COL_BG);
+            fill_rect(sf, 26, ty + 6, 12, 12, COL_EDGE);
+            fill_rect(sf, 29, ty + 9, 6, 6, COL_BG);
+            draw_text(sf, 6, ty + 26, d300_ui_tabs[i], 1, COL_BG);
         } else {
             fill_rect(sf, 2, ty, tab_w - 4, tab_h - 6, COL_BAR);
-            draw_icon(sf, 26, ty + 8, false);
-            draw_text(sf, 6, ty + 30, d300_ui_tabs[i], 1, COL_DIM);
+            draw_icon(sf, 26, ty + 6, false);
+            draw_text(sf, 6, ty + 26, d300_ui_tabs[i], 1, COL_DIM);
         }
     }
-    /* 选项卡列与列表之间的一条竖分隔线 */
-    fill_rect(sf, tab_w - 2, 0, 2, D300_UI_H, COL_EDGE);
+    fill_rect(sf, tab_w - 2, 0, 2, D300_UI_H - 48, COL_EDGE);
 
-    /* 右侧选项列表：选中行反白（实机口径），文字按列表宽度裁剪 */
-    visible = (D300_UI_H - 52 - list_y) / row_h;
+    /* 右侧列表：选中行反白，右端是设定值栏 */
+    visible = (D300_UI_H - 56 - list_y) / row_h;
+    if (visible < 1) {
+        visible = 1;
+    }
     for (i = 0; i < s->n_items && i < visible; i++) {
         y = list_y + i * row_h;
 
-        if (i == s->sel) {
-            fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 22,
+        if (i == (int)s->sel) {
+            fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 20,
                       row_h - 4, COL_SEL);
-            fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 22, 1, COL_EDGE);
-            fill_rect(sf, list_x - 4, y + row_h - 8,
-                      D300_UI_W - list_x - 22, 1, COL_EDGE);
+            fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 20, 1, COL_EDGE);
+            fill_rect(sf, list_x - 4, y + row_h - 7,
+                      D300_UI_W - list_x - 20, 1, COL_EDGE);
         }
-        draw_text_clip(sf, list_x + 6, y, s->items[i], 2,
-                       i == s->sel ? COL_BG : COL_INK, D300_UI_W - 30);
+        draw_text_clip(sf, list_x + 4, y, s->items[i], 2,
+                       i == (int)s->sel ? COL_BG : COL_INK, D300_UI_W - 96);
+        draw_value(sf, D300_UI_W - 30, y + 6, "--");
     }
 
-    /* 右侧滚动位置（说明书「滑动块显示了当前菜单中的位置」） */
+    /* 右侧滚动条：滑块位置跟随选中行 */
     if (s->n_items > visible) {
-        int track_y = list_y - 3;
-        int track_h = visible * row_h - 4;
-
+        int track_y = list_y - 2;
+        int track_h = visible * row_h - 6;
         int thumb = MAX(8, track_h * visible / s->n_items);
         int span = MAX(1, s->n_items - visible);
-        int off = (track_h - thumb) * MIN(s->sel, span) / span;
+        int off = (track_h - thumb) * MIN((int)s->sel, span) / span;
 
         fill_rect(sf, D300_UI_W - 12, track_y, 6, track_h, COL_BAR);
         fill_rect(sf, D300_UI_W - 12, track_y + off, 6, thumb, COL_DIM);
     }
 
-    /* 右下角 MENU / ? 角标（实机固定显示） */
-    draw_text(sf, D300_UI_W - 62, D300_UI_H - 62, "MENU", 1, COL_DIM);
-    fill_rect(sf, D300_UI_W - 18, D300_UI_H - 64, 12, 12, COL_EDGE);
-    draw_text(sf, D300_UI_W - 15, D300_UI_H - 63, "?", 1, COL_BG);
-
-    /* 底部声明：文字来自固件，像素/字体/图标是我们补的 */
     /*
-     * 底部两行必须塞进 640px：7x12 点阵每字符 8px，两行各限 78 字符。
-     * 早先那版把"keys + ROM 池地址 + synthesized"塞进一行，被右边界裁掉
-     * （截图里能看到 0x0 就断了）。
+     * 子选项浮层（Enter 打开）：实机是浅底黑字的弹出框。
+     * 框里的"槽位 type/fn"是描述符表里的真实字段；子选项内容不在固件数据里，
+     * 所以只写一行说明，不伪造选项列表。
      */
+    if (s->popup && s->n_items) {
+        int px = 104, py = 116, pw = D300_UI_W - 208, ph = 196;
+        uint32_t idx = s->sel;
+
+        fill_rect(sf, px, py, pw, ph, COL_SEL);
+        fill_rect(sf, px, py, pw, 2, COL_EDGE);
+        fill_rect(sf, px, py + ph - 2, pw, 2, COL_EDGE);
+
+        draw_text_clip(sf, px + 14, py + 14, s->items[idx], 2, COL_BG, px + pw - 14);
+        snprintf(line, sizeof(line), "slot %u   type=%u   fn=0x%06X",
+                 (unsigned)idx, (unsigned)s->desc_type[idx],
+                 (unsigned)s->desc_fn[idx]);
+        draw_text(sf, px + 14, py + 56, line, 1, COL_BG);
+        draw_text(sf, px + 14, py + 76,
+                  "submenu contents live on the EXPEED side", 1, COL_DIM);
+        draw_text(sf, px + 14, py + 96,
+                  "not in the descriptor table or the text pool", 1, COL_DIM);
+        draw_text(sf, px + 14, py + ph - 30,
+                  "OK / ESC to close", 1, COL_BG);
+    }
+
+    /* 底部：分隔线 + 左下角 ? 帮助图标 + 提示 */
+    fill_rect(sf, 0, D300_UI_H - 48, D300_UI_W, 1, COL_EDGE);
+    fill_rect(sf, 10, D300_UI_H - 40, 14, 14, COL_EDGE);
+    draw_text(sf, 14, D300_UI_H - 39, "?", 1, COL_BG);
+    draw_text(sf, 32, D300_UI_H - 38,
+              "up/down select   left/right tab   OK: open   ESC: back",
+              1, COL_DIM);
+
     snprintf(line, sizeof(line),
              "reconstruction: font+icons synthesized | desc %u/%u, %u text bytes",
              (unsigned)s->nonempty, (unsigned)s->desc_count,
              (unsigned)s->text_bytes);
-    draw_text(sf, 12, D300_UI_H - 40, line, 1, COL_DIM);
-    snprintf(line, sizeof(line),
-             "keys: up/down select, left/right tab, esc reset | %d items",
-             s->n_items);
     draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
 }
 
@@ -463,7 +510,7 @@ static void d300_ui_render(D300UIState *s)
 
 static void d300_ui_set_tab(D300UIState *s, int tab)
 {
-    s->tab = (tab + 5) % 5;
+    s->tab = (tab + D300_UI_TABS) % D300_UI_TABS;
     snprintf(s->cur_menu, sizeof(s->cur_menu), "%s", d300_ui_menus[s->tab]);
     s->sel = 0;
     d300_ui_parse(s);
@@ -478,8 +525,19 @@ static void d300_ui_kbd(void *opaque, int keycode)
     int key = keycode & 0x7F;
 
     if (keycode & 0x80) {
+        return;                     /* break code：只在按下时动作 */
+    }
+
+    /* 浮层打开时，方向键不再移动列表，避免"看着弹窗、底下在滚" */
+    if (s->popup) {
+        if (key == K_RET || key == K_ESC) {
+            s->popup = false;
+            d300_ui_render(s);
+            dpy_gfx_update_full(s->con);
+        }
         return;
     }
+
     switch (key) {
     case K_UP:
         if (s->sel > 0) {
@@ -487,7 +545,7 @@ static void d300_ui_kbd(void *opaque, int keycode)
         }
         break;
     case K_DOWN:
-        if (s->sel + 1 < s->n_items) {
+        if (s->sel + 1 < (uint32_t)s->n_items) {
             s->sel++;
         }
         break;
@@ -498,14 +556,18 @@ static void d300_ui_kbd(void *opaque, int keycode)
         d300_ui_set_tab(s, s->tab + 1);
         return;
     case K_ESC:
-        s->sel = 0;                 /* 菜单键：回到列表首行 */
+        s->sel = 0;                 /* MENU 键：回到列表首行 */
         break;
     case K_RET:
         /*
-         * 回车：实机是"进入子菜单"。子菜单内容不在描述符表/文案池里
-         * （它们在 EXPEED 侧），所以这里只保留位置，不伪造下一页。
+         * OK 键：打开子选项浮层。框里只放固件真实拥有的字段
+         * （槽位号 / 描述符 type / 绘制函数），子选项内容在 EXPEED 侧，
+         * 不在这里编造。
          */
-        return;
+        if (s->n_items) {
+            s->popup = true;
+        }
+        break;
     default:
         return;
     }
@@ -619,7 +681,7 @@ static void d300_ui_realize(DeviceState *dev, Error **errp)
         snprintf(s->cur_menu, sizeof(s->cur_menu), "%s", d300_ui_menus[0]);
     }
     s->tab = 0;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < D300_UI_TABS; i++) {
         if (!strcmp(s->cur_menu, d300_ui_menus[i])) {
             s->tab = i;
             break;
@@ -645,6 +707,7 @@ static Property d300_ui_props[] = {
     DEFINE_PROP_STRING("dump-file", D300UIState, dump_file),
     DEFINE_PROP_STRING("menu", D300UIState, menu),
     DEFINE_PROP_UINT32("sel", D300UIState, sel, 0),
+    DEFINE_PROP_BOOL("popup", D300UIState, popup, false),
     DEFINE_PROP_UINT32("desc-base", D300UIState, desc_base, 0x001BC020),
     DEFINE_PROP_UINT32("desc-count", D300UIState, desc_count, 70),
     DEFINE_PROP_UINT32("pool-base", D300UIState, pool_base, 0x003A7FC0),

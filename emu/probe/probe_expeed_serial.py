@@ -223,6 +223,10 @@ def main():
     ap.add_argument("--vec", type=lambda s: int(s, 0), default=0x3F)
     ap.add_argument("--level", type=lambda s: int(s, 0), default=0x1E)
     ap.add_argument("--machine", default="d300-b")
+    ap.add_argument("--dispatch", action="store_true",
+                    help="打开 0x44 请求锁存（blive.boot 的口径）："
+                         "固件自己的调度器会跑，任务 5 的显示初始化 "
+                         "0x12E006 才会执行")
     ap.add_argument("--fw", default=None)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -235,7 +239,7 @@ def main():
     out_txt = a.out or os.path.join(EMU, "..", "results", "expeed_burst_dump.txt")
     out_json = os.path.splitext(out_txt)[0] + ".json"
 
-    m = create(a.machine)
+    m = create(a.machine, dispatch=True) if a.dispatch else create(a.machine)
     m.load(fw)
     m.reset()
     rec = Recorder(m)
@@ -252,8 +256,9 @@ def main():
 
     os.makedirs(os.path.dirname(os.path.abspath(out_txt)), exist_ok=True)
     with open(out_txt, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# 位串行抓包 —— %s / %s，跑到 %d 步%s\n"
+        f.write("# 位串行抓包 —— %s / %s，跑到 %d 步%s%s\n"
                 % (a.machine, os.path.basename(fw), m.step_count,
+                   "，dispatch=True" if a.dispatch else "",
                    ("，第 %d 步注入 vec=0x%02X lvl=0x%02X"
                     % (a.inject_at, a.vec, a.level)) if a.inject_at else ""))
         f.write("# 末 PC = 0x%08X\n" % m.cpu.pc)

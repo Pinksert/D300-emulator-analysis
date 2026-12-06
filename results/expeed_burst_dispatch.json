@@ -1,0 +1,47 @@
+{
+ "machine": "d300-b",
+ "firmware": "B3000111.bin",
+ "steps_run": 320000,
+ "final_pc": 1724320,
+ "inject": null,
+ "ctrl50": {
+  "ser_writes": 54,
+  "cs_writes": 6,
+  "rising_edges": 19,
+  "frames": [
+   {
+    "ch": 0,
+    "step_start": 183,
+    "step_end": 292909,
+    "clocks": 17,
+    "bits": 16,
+    "start_bit": 0,
+    "cs": false,
+    "msb": 8192,
+    "lsb": 4,
+    "partial": false
+   }
+  ]
+ },
+ "expeed": {
+  "writes": 250,
+  "windows": [
+   {
+    "step_start": 231,
+    "step_end": 252438,
+    "bits": 9,
+    "msb": 0,
+    "lsb": 0,
+    "raw_bits": "000000000"
+   },
+   {
+    "step_start": 257041,
+    "step_end": 278551,
+    "bits": 44,
+    "msb": null,
+    "lsb": 0,
+    "raw_bits": "00000000000000000000000000000000000000000000"
+   }
+  ]
+ }
+}

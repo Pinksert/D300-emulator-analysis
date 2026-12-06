@@ -3,12 +3,13 @@
 # 屏显验收：跑 qemu-system-fr -M d300-b，把 d300-ui 重建出的画面导成
 # PPM + .txt，再交给 parity_ui.py 与 Oracle（frbox.bdisp）逐条比对。
 #
-#   bash tools/parity_ui.sh                       # 默认跑全部 5 个菜单
+#   bash tools/parity_ui.sh                       # 默认跑全部 6 个菜单
 #   MENU="PLAYBACK MENU" bash tools/parity_ui.sh  # 只跑一个
 #   STEPS=191519 bash tools/parity_ui.sh          # 顺便跑满整段再导出
 #
-# 五个菜单 = 固件文案池里的五段（PLAYBACK / SHOOTING / SETUP /
-# CUSTOM SETTING / MY MENU），每段都要求「描述符统计 3 项 + 词条逐条」为 0 差异。
+# 六个菜单 = 实机六个选项卡，也是固件文案池里的六段（PLAYBACK / SHOOTING /
+# CUSTOM SETTING / SETUP / RETOUCH / MY MENU），每段都要求
+# 「描述符统计 3 项 + 词条逐条」为 0 差异。
 #
 # 说明：屏幕内容全部来自固件 ROM（描述符表 0x1BC020、文案池 0x3A7FC0），
 # 是静态数据，所以导出发生在设备 realize 时（固件装载之后），
@@ -55,7 +56,8 @@ FW="$(find_fw B3000111.bin)" || {
     exit 2
 }
 
-MENUS=("PLAYBACK MENU" "SHOOTING MENU" "SETUP MENU" "CUSTOM SETTING MENU" "MY MENU")
+MENUS=("PLAYBACK MENU" "SHOOTING MENU" "CUSTOM SETTING MENU" \
+       "SETUP MENU" "RETOUCH MENU" "MY MENU")
 if [ -n "${MENU:-}" ]; then
     MENUS=("$MENU")
 fi

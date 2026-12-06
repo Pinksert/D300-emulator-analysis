@@ -239,6 +239,24 @@ def check_headers():
     # ---- 屏显设备（hw/fr/d300_ui.c）：三条都是实测踩出来的 ----
     ui = read(os.path.join(HWFR, "d300_ui.c")) if \
         os.path.exists(os.path.join(HWFR, "d300_ui.c")) else ""
+    # ---- 0x50000000 位串行口：16 位帧 + 起始位 + 默认不驱动握手位 ----
+    ser = read(os.path.join(HWFR, "d300_ser50.c")) if \
+        os.path.exists(os.path.join(HWFR, "d300_ser50.c")) else ""
+    if "BITS_PER_WORD 16" not in ser:
+        bad += fail("d300_ser50.c 的帧长必须是 16 位")
+    if "armed[ch]" not in ser:
+        bad += fail("d300_ser50.c 缺起始位处理（CS 后第一个上升沿不计数据）")
+    if "if (s->handshake)" not in ser:
+        bad += fail("d300_ser50.c 的握手位必须可关（默认关闭才能与 oracle 逐位一致）")
+    if "FR-SER50" not in ser:
+        bad += fail("d300_ser50.c 收到 16 位字时必须打日志（否则抓不到帧）")
+    if "d300_add_serial50(machine" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 没有挂 0x50000000 位串行口")
+    if "D300_UI_TABS 6" not in ui:
+        bad += fail("d300_ui.c 的选项卡必须是 6 个（实机：播放/拍摄/个人设定/设定/润饰/我的）")
+    if "s->popup" not in ui:
+        bad += fail("d300_ui.c 缺子选项浮层（popup）")
+
     if "graphic_console_init(" not in ui:
         bad += fail("d300_ui.c 没有建 QEMU 图形控制台")
     if "ldl_be_p(" not in ui:
@@ -387,6 +405,7 @@ def main():
         "tests/golden/checkpoints/index.json",
         "target/fr/implemented.txt", "target/fr/insns-impl.c",
         "hw/fr/d300_ui.c", "hw/fr/d300_ui.h", "hw/fr/font7x12.h",
+        "hw/fr/d300_ser50.c", "hw/fr/d300_ser50.h",
         "tools/gen_font.py", "tools/parity_ui.py",
         "tools/irq_baseline.py", "tools/parity_irq.sh",
         "tests/golden/irq/index.json",

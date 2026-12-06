@@ -27,6 +27,7 @@
 #include "exec/address-spaces.h"
 
 #include "d300_ui.h"
+#include "d300_ser50.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -342,6 +343,13 @@ static void d300_b_init(MachineState *machine)
     d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
+    /*
+     * 0x50000000 三通道位串行口。QEMU 早先完全没有这块地址，固件的每一笔写
+     * 都落到 unassigned（Invalid write ... rejected），读回恒 0；而 oracle
+     * 侧有 dev_ctrl50，读回是"写入值 + 状态位"。补上之后两边口径一致，
+     * 并且每收满 16 个时钟会打印一行 FR-SER50（实测整场只有 1 个字 0x2000）。
+     */
+    d300_add_serial50(machine, D300_SER50_BASE);
     d300_map_erased_flash(machine, "d300-b.flash",
                           D300B_FLASH_BASE, D300B_FLASH_SIZE);
     d300_add_clk(machine);
