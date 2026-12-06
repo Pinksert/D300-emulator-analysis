@@ -678,16 +678,20 @@ dbus
 | 脚本 | 作用 |
 |---|---|
 | `tools/run-ui.sh` | 起模拟器：有 gtk/sdl 就直接开窗，否则退回 `-vnc :1` 并打印连接方法 |
-| `tools/d300_view.py` | **自带极简 RFB 客户端**（3.8 握手 + None 认证 + Raw 编码），Tk 窗口显示 640x480，方向键/Enter/Esc/PgUp/PgDn 转发成 X keysym |
+| `tools/d300_view.py` | **自带极简 RFB 客户端**（3.8 握手 + None 认证 + Raw 编码）。默认起本地 HTTP + 浏览器页面（零 GUI 依赖），`--tk` 才用 Tk 窗口 |
 
 ```bash
 # 终端 1（WSL）
 bash tools/run-ui.sh
 
 # 终端 2（Windows，WSL2 会把 localhost:5901 转发出来）
-python qemu-fr/tools/d300_view.py
+python qemu-fr/tools/d300_view.py                    # 默认开浏览器
 python qemu-fr/tools/d300_view.py --grab shot.png    # 只抓一张，不开窗口
 ```
+
+**为什么默认走浏览器而不是 Tk**：本机 Windows 的 Python（WorkBuddy 自带的
+那个）**没有 tkinter**，`import tkinter` 直接 `ModuleNotFoundError`。浏览器
+方案只用标准库 + Pillow，任何机器都能跑，键盘也不需要额外处理。
 
 #### 只有真跑才暴露的坑
 
