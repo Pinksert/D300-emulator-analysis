@@ -28,6 +28,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+HWFR = os.path.join(ROOT, "hw", "fr")
 TFR = os.path.join(ROOT, "target", "fr")
 
 # 与 target/fr/meson.build 严格一致
@@ -206,6 +207,25 @@ def check_headers():
                     "建只读区（阶段 3 的边界，不要退回可写 RAM）")
     if "d300_map_rom(" not in hw:
         bad += fail("hw/fr/nikon_d300.c 缺 d300_map_rom()")
+    if "d300_ui_create(machine" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 没有建屏显设备（d300_ui_create）")
+
+    # ---- 屏显设备（hw/fr/d300_ui.c）：三条都是实测踩出来的 ----
+    ui = read(os.path.join(HWFR, "d300_ui.c")) if \
+        os.path.exists(os.path.join(HWFR, "d300_ui.c")) else ""
+    if "graphic_console_init(" not in ui:
+        bad += fail("d300_ui.c 没有建 QEMU 图形控制台")
+    if "ldl_be_p(" not in ui:
+        bad += fail("d300_ui.c 读客户机内存必须按大端转换（ldl_be_p）；"
+                    "直接读进 uint32_t 会得到字节颠倒的值")
+    if "pstrcpy(s->items[" in ui:
+        bad += fail("d300_ui.c 的词条拷贝必须按长度 memcpy 并补 0；"
+                    "pstrcpy 会读到上一条的残字")
+    font = read(os.path.join(HWFR, "font7x12.h")) if \
+        os.path.exists(os.path.join(HWFR, "font7x12.h")) else ""
+    if "fr_font7x12[95]" not in font:
+        bad += fail("hw/fr/font7x12.h 必须是 95 个字形（32..126）；"
+                    "改了就用 python tools/gen_font.py 重新生成")
     if "address_space_write_rom(" not in hw:
         bad += fail("hw/fr/nikon_d300.c 必须直接写内存装固件；"
                     "load_image_targphys 要等 rom_reset，CPU 复位时读不到向量")
@@ -332,6 +352,9 @@ def main():
         "tools/parity_checkpoints.py", "tools/parity_checkpoints.sh",
         "tests/golden/checkpoints/index.json",
         "target/fr/implemented.txt", "target/fr/insns-impl.c",
+        "hw/fr/d300_ui.c", "hw/fr/d300_ui.h", "hw/fr/font7x12.h",
+        "tools/gen_font.py", "tools/parity_ui.py",
+        "tools/parity_ui.sh",
         "tests/golden/d300-a.000fe50c.json",
         "tests/golden/d300-b.000407d8.json",
     ]

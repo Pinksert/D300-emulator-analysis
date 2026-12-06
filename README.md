@@ -128,6 +128,7 @@ A 段复位入口是 `0x000FC000`，第一条指令是 48 位 `ldi:32 R15,0x0004
 | **1** 骨架 | `fr-softmmu` 目标、`cpu.h` 寄存器模型（R0–R15/PC/PS/TBR/RP/SSP/USP/MDH/MDL）、三棵 decodetree 自动生成、`-M d300-a/b` 内存映射、`-Werror` 编译 | `qemu-system-fr` 编译零警告；A 段停在 `ldi:32 @0x000FC000` | **已完成**（2026-12-06 实机验证） |
 | **2** 语义 | 执行机制（延迟槽、CCR、换栈、EIT）+ A/B 两段动态并集 **59 条助记符**；实际已扩到全部 168 条编码 | 用 `tools/parity_diff.py` 对齐黄金快照的 **35 个字段**：A 段 **43,445 步 @ `0x000FE50C`**、B 段 **191,519 步 @ `0x000407D8`**，差异为 0 | **已完成**（2026-12-06）：两段均 35/35、步数精确一致 |
 | **3** 外设 | ROM 只读 ✅、ICU/优先级编码器、定时器、串口、直接页寄存器、双核联调 | 中断路径可复现、B 段调度器起任务、A/B 协同跑通；同时 `parity_checkpoints.sh` 保持 13/13 | **进行中**：ROM 已改只读（Oracle 实测 0 次写 ROM），两段仍 35/35 |
+| **4** 屏显 | QEMU 窗口出画面：`d300-ui` 结构化重建（描述符表 + 文案池）、`tools/parity_ui.sh` 文本对齐 Oracle | 屏上词条与 Oracle 逐条相同；真像素需 EXPEED 协议 | **L1 已完成**：17/17 词条一致，见 [qemu-fr/README §9](qemu-fr/README.md) |
 
 阶段 2 的判据是可执行的，不是描述性的：
 
@@ -154,6 +155,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_pcs.py` / `parity_steps.py` | 按 PC / 按步数取检查点（用于二分定位分歧） |
 | `parity_stepcmp.sh` / `parity_bisect*.sh` | 逐点比对，找第一处不一致 |
 | `parity_checkpoints.py` / `parity_checkpoints.sh` | 多点回归闸门：13 个 (机器, 步数) 检查点（含 idle 自旋后的 300k），判"是不是一路都对" |
+| `parity_ui.sh` / `parity_ui.py` | 屏显文本验收：QEMU 重建出的菜单词条与 Oracle 逐条比 |
+| `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
 
 调试开关（都是 CPU property，不改 QEMU 核心）：
 

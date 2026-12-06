@@ -26,6 +26,8 @@
 #include "hw/qdev-properties.h"
 #include "exec/address-spaces.h"
 
+#include "d300_ui.h"
+
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
 #include "cpu.h"
@@ -45,6 +47,11 @@
 #define D300B_RAM_SIZE 0x0003F000
 #define D300B_TBR      0x000EFC00
 #define D300B_SSP      0x0003F000
+
+/* 界面数据（阶段 3）：描述符表 70 条 × 16B + 文案池，都在固件 ROM 里 */
+#define D300B_DESC_BASE 0x001BC020
+#define D300B_POOL_BASE 0x003A7FC0
+#define D300B_POOL_END  0x003AD000
 
 #define D300B_KERN_BASE 0x68000000
 #define D300B_KERN_SIZE 0x00010000
@@ -309,6 +316,11 @@ static void d300_b_init(MachineState *machine)
     d300_add_clk(machine);
     d300_load_firmware(machine, "B3000111.bin",
                        D300B_ROM_BASE, D300B_ROM_SIZE);
+    /*
+     * 屏显设备要在固件装载之后建：它 realize 时就读 ROM 里的描述符表与文案池。
+     * A 段没有界面数据，不建。
+     */
+    d300_ui_create(machine, D300B_DESC_BASE, D300B_POOL_BASE, D300B_POOL_END);
     d300_create_cpu(machine, D300B_TBR, D300B_SSP);
 }
 
