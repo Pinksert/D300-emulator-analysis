@@ -201,6 +201,11 @@ def check_headers():
     if "OBJECT(machine), name" in hw:
         bad += fail("hw/fr/nikon_d300.c 把 OBJECT(machine) 当 memory region "
                     "owner 了，启动即 abort")
+    if "memory_region_init_rom(" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 的 ROM 区必须用 memory_region_init_rom()"
+                    "建只读区（阶段 3 的边界，不要退回可写 RAM）")
+    if "d300_map_rom(" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 缺 d300_map_rom()")
     if "address_space_write_rom(" not in hw:
         bad += fail("hw/fr/nikon_d300.c 必须直接写内存装固件；"
                     "load_image_targphys 要等 rom_reset，CPU 复位时读不到向量")
@@ -324,6 +329,8 @@ def main():
         "tools/parity_diff.py", "tools/wsl_build.sh", "tools/wsl_smoke.sh", "tools/wsl_probe.sh",
         "tools/parity_run.sh", "tools/parity_pcs.py",
         "tools/parity_steps.py", "tools/parity_stepcmp.sh",
+        "tools/parity_checkpoints.py", "tools/parity_checkpoints.sh",
+        "tests/golden/checkpoints/index.json",
         "target/fr/implemented.txt", "target/fr/insns-impl.c",
         "tests/golden/d300-a.000fe50c.json",
         "tests/golden/d300-b.000407d8.json",

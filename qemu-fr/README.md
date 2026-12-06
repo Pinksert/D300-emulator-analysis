@@ -446,3 +446,44 @@ bash tools/parity_stepcmp.sh 60 600 2000 # 按步数逐点比，定位第一处�
 
 用到的调试开关：`-global fr-cpu.dump-at-step=N`（按已执行指令数停机）、
 `-global fr-cpu.trace-insn=N -global fr-cpu.trace-file=...`（逐指令 `step pc` 轨迹）。
+
+### 8.3 阶段 3 起步：ROM 只读 + 多点回归闸门（2026-12-06）
+
+**ROM 改成只读。** `hw/fr/nikon_d300.c` 新增 `d300_map_rom()`，用
+`memory_region_init_rom()` 建区，固件对 ROM 的写入会落到 unassigned
+（`-d guest_errors` 能看到），不再像阶段 1 那样是可写 RAM。
+
+灌固件的代码没动：`address_space_write_rom()` 与 `rom_reset()` 走的是同一条
+内部实现（对 `is_ram` 的区域直接 `memcpy` 到 `ram_ptr`），所以既能写进只读
+ROM，又保持"装固件 → 读向量 → 取指"的确定顺序（`rom_add_file_fixed` 要等
+`qemu_devices_reset()`，晚于 `fr_cpu_realize` 里的第一次复位）。
+
+改之前先用 Oracle 查了边界：A/B 两段跑到验收断点都是 **0 次写 ROM**
+（`frbox` 的 `bus.writes_to_rom`），所以这条约束不改变既有结果 ——
+实测两段仍是 35/35。
+
+**多点回归闸门。** 终点快照只能证明"最后一步对"，中间走了哪条路没有约束；
+阶段 3 一改外设，路径变了终点也可能碰巧对上。所以新增：
+
+| 工具 | 作用 |
+|---|---|
+| `tools/parity_checkpoints.py` | 用 Oracle 在 11 个 (机器, 步数) 点上生成快照 → `tests/golden/checkpoints/` |
+| `tools/parity_checkpoints.sh` | 对每个点跑 `dump-at-step=N` 并逐字段比 |
+
+当前覆盖：
+
+```
+d300-a  100 / 1000 / 5000 / 20000 / 43445
+d300-b  100 / 1000 / 10000 / 50000 / 100000 / 191519
+```
+
+结果：
+
+```
+$ bash tools/parity_checkpoints.sh
+多点检查通过：11/11 个检查点 35/35 一致。
+```
+
+分工：`parity_run.sh` 管两个终点（含 `stop_pc`，判"是否真的到了"），
+`parity_checkpoints.sh` 管沿途（判"是不是一路都对"）。外设改动前后各跑一次，
+路径一旦偏移就会在某个中间点先暴露。

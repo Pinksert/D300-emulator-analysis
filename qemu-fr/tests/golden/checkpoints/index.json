@@ -1,0 +1,57 @@
+[
+  {
+    "machine": "d300-a",
+    "steps": 100,
+    "file": "d300-a-000100.json"
+  },
+  {
+    "machine": "d300-a",
+    "steps": 1000,
+    "file": "d300-a-001000.json"
+  },
+  {
+    "machine": "d300-a",
+    "steps": 5000,
+    "file": "d300-a-005000.json"
+  },
+  {
+    "machine": "d300-a",
+    "steps": 20000,
+    "file": "d300-a-020000.json"
+  },
+  {
+    "machine": "d300-a",
+    "steps": 43445,
+    "file": "d300-a-043445.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 100,
+    "file": "d300-b-000100.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 1000,
+    "file": "d300-b-001000.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 10000,
+    "file": "d300-b-010000.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 50000,
+    "file": "d300-b-050000.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 100000,
+    "file": "d300-b-100000.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 191519,
+    "file": "d300-b-191519.json"
+  }
+]

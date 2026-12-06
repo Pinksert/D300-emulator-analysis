@@ -10,9 +10,11 @@
  *           + 0x68000000 64KB 内核对象区（TCB 链 + 当前任务用户栈）
  *           + 0x9F800000 256KB 任务用户栈区（28 条任务栈顶在其内）
  *
- * 阶段 1 刻意把 ROM 区建成可写 RAM：固件装载最直接，先把"取指→解码→
- * 翻译→执行"这条链路跑通。阶段 3 会换成 memory_region_init_rom +
- * rom_add_file_fixed，并接上直接页寄存器、ICU、定时器与串口。
+ * ROM 区自阶段 3 起是**只读**的（memory_region_init_rom）：固件对它写入
+ * 会落到 unassigned（-d guest_errors 能看到）。装载仍走 address_space_write_rom()，
+ * 那条路径与本文件以外的 rom_reset() 是同一实现——对 is_ram 的区域直接
+ * memcpy 到 ram_ptr，所以能写进只读 ROM，也保证 CPU 复位读向量时内容已就位
+ * （rom_add_file_fixed 要等 qemu_devices_reset()，会晚于 fr_cpu_realize）。
  */
 
 #include "qemu/osdep.h"
@@ -196,6 +198,22 @@ static void d300_add_clk(MachineState *machine)
     memory_region_add_subregion(get_system_memory(), D300_CLK_BASE, mr);
 }
 
+/*
+ * 只读 ROM 区。memory_region_init_rom() 建的是"只读 RAM"：
+ *   - is_ram 为真 → address_space_write_rom() 可以 memcpy 进去（灌固件用）
+ *   - 客户机写入 → 落到 unassigned，-d guest_errors 会报出来
+ * 实测（frbox oracle）A/B 两段跑到验收断点都是 0 次写 ROM，所以这条边界
+ * 不会改变现有 35/35 的结果；一旦固件真去写，会立刻在日志里暴露。
+ */
+static void d300_map_rom(MachineState *machine, const char *name,
+                         hwaddr base, hwaddr size)
+{
+    MemoryRegion *mr = g_new(MemoryRegion, 1);
+
+    memory_region_init_rom(mr, NULL, name, size, &error_fatal);
+    memory_region_add_subregion(get_system_memory(), base, mr);
+}
+
 static void d300_load_firmware(MachineState *machine, const char *default_fw,
                                hwaddr rom_base, hwaddr rom_size)
 {
@@ -274,7 +292,7 @@ static void d300_a_init(MachineState *machine)
 {
     d300_map_ram(machine, "d300-a.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-a.ram", FR_RAM_BASE, D300A_RAM_SIZE);
-    d300_map_ram(machine, "d300-a.rom", D300A_ROM_BASE, D300A_ROM_SIZE);
+    d300_map_rom(machine, "d300-a.rom", D300A_ROM_BASE, D300A_ROM_SIZE);
     d300_add_clk(machine);
     d300_load_firmware(machine, "A3000111.bin",
                        D300A_ROM_BASE, D300A_ROM_SIZE);
@@ -285,7 +303,7 @@ static void d300_b_init(MachineState *machine)
 {
     d300_map_ram(machine, "d300-b.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-b.ram", FR_RAM_BASE, D300B_RAM_SIZE);
-    d300_map_ram(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
+    d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
     d300_add_clk(machine);
