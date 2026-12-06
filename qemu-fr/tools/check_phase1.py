@@ -212,11 +212,12 @@ def check_headers():
     hh = read(os.path.join(TFR, "helper.h"))
     if "fr_dump" not in hh:
         bad += fail("helper.h 缺 DEF_HELPER_1(fr_dump, noreturn, env)")
-    if "gen_helper_fr_dump(tcg_env)" not in tr:
+    if "gen_helper_fr_dump(tcg_env" not in tr:
         bad += fail("translate.c 没有在目标 PC 处插入 fr_dump() 探针")
     if "tcg_gen_addi_i64(cpu_insn, cpu_insn, 1)" not in tr:
         bad += fail("translate.c 没有为 insn_count 自增（快照的 steps）")
-    if tr.find("gen_helper_fr_dump") > tr.find("tcg_gen_addi_i64"):
+    if tr.find("gen_helper_fr_dump(tcg_env, tcg_constant_i32(pc))") \
+            > tr.find("tcg_gen_addi_i64"):
         bad += fail("fr_dump 探针必须在 insn_count 自增之前，"
                     "否则 steps 会多算目标那条指令")
     if "insn_count" not in h:
@@ -267,13 +268,22 @@ def main():
 
         print("== 3. trans_* 原型 / 定义对齐 ==")
         stubs = read(os.path.join(TFR, "insns-stubs.h"))
+        impl_path = os.path.join(TFR, "insns-impl.c")
+        impl = read(impl_path) if os.path.exists(impl_path) else ""
         defs = set(re.findall(
             r"static bool (trans_\w+)\(DisasContext \*ctx, (arg_\w+) \*a\)", stubs))
+        # 手写语义里既有直接写签名的，也有用宏生成的（FR_COND_BRANCH(name, ...)）
+        defs |= set(re.findall(
+            r"static bool (trans_[\w]+)\(DisasContext \*ctx, (arg_[\w]+) \*a\)", impl))
+        for m in re.finditer(r"^FR_COND_BRANCH\((\w+),", impl, re.M):
+            defs.add(("trans_" + m.group(1), "arg_" + m.group(1)))
         if protos != defs:
             print("  [FAIL] 缺失:", sorted(x[0] for x in protos - defs))
             print("  [FAIL] 多余:", sorted(x[0] for x in defs - protos))
             return 1
-        print(f"  OK：{len(protos)} 个 trans_* 全部对齐")
+        n_stub = len(set(re.findall(r"static bool (trans_\w+)", stubs)))
+        print(f"  OK：{len(protos)} 个 trans_* 全部对齐"
+              f"（手写语义 {len(defs) - n_stub} 条，占位 {n_stub} 条）")
 
         print("== 4. static 解码器与 48 位取指 ==")
         if check_decode_static(texts):
@@ -301,7 +311,9 @@ def main():
         "tools/gen_decodetree.py", "tools/install_into_qemu.py",
         "tools/check_phase1.py", "tools/parity_baseline.py",
         "tools/parity_diff.py", "tools/wsl_build.sh", "tools/wsl_smoke.sh", "tools/wsl_probe.sh",
-        "tools/parity_run.sh",
+        "tools/parity_run.sh", "tools/parity_pcs.py",
+        "tools/parity_steps.py", "tools/parity_stepcmp.sh",
+        "target/fr/implemented.txt", "target/fr/insns-impl.c",
         "tests/golden/d300-a.000fe50c.json",
         "tests/golden/d300-b.000407d8.json",
     ]

@@ -156,6 +156,9 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("tbr", FRCPU, env.tbr, 0),
     DEFINE_PROP_UINT32("ssp", FRCPU, env.ssp, 0),
     DEFINE_PROP_UINT32("dump-at", FRCPU, env.dump_at, 0),
+    DEFINE_PROP_UINT64("dump-at-step", FRCPU, env.dump_step, 0),
+    DEFINE_PROP_UINT64("trace-insn", FRCPU, env.trace_limit, 0),
+    DEFINE_PROP_STRING("trace-file", FRCPU, env.trace_file),
     DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),
     DEFINE_PROP_END_OF_LIST(),
 };

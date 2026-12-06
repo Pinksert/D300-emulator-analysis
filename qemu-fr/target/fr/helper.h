@@ -24,4 +24,39 @@ DEF_HELPER_1(fr_illegal, noreturn, env)
 
 /* 快照探针：把 R0-R15/PC/PS/6 个专用寄存器写成 JSON 后退出。
  * 由 translate.c 在 pc == env->dump_at 那条指令前插入。 */
-DEF_HELPER_1(fr_dump, noreturn, env)
+DEF_HELPER_2(fr_dump, noreturn, env, i32)   /* env, 本条指令的 pc */
+DEF_HELPER_2(fr_trace, void, env, i32)      /* 逐指令 trace：pc */
+
+/* ---- 阶段 2：语义原语（fr_ops.h 的 C 实现在 helper 里包一层） ----
+ * 加/减必须改 CCR，而 CCR 在 env->ps 里（cpu_ps 是同一块内存），
+ * 交给 helper 做比在 TCG 里拼进位/溢出判定可靠。
+ */
+DEF_HELPER_4(fr_op_add, i32, env, i32, i32, i32)
+DEF_HELPER_4(fr_op_sub, i32, env, i32, i32, i32)
+DEF_HELPER_4(fr_op_cmp, void, env, i32, i32, i32)
+
+/* btstl/btsth：只有 Z、N 变，C/V 保留（fr_emu.py:545-550） */
+DEF_HELPER_2(fr_op_btst, void, env, i32)
+
+/* mov 专用寄存器：dr2/dr3 要按当前 S 位选 SSP/USP */
+DEF_HELPER_2(fr_get_dr, i32, env, i32)
+DEF_HELPER_3(fr_set_dr, void, env, i32, i32)
+
+/* mov PS：写 PS 必须走 fr_set_ps（S 位变化要换栈） */
+DEF_HELPER_1(fr_get_ps, i32, env)
+DEF_HELPER_2(fr_set_ps, void, env, i32)
+
+/* ---- 阶段 2 第二批：逻辑/移位/乘除/CCR/检索 ---- */
+DEF_HELPER_2(fr_op_zn, i32, env, i32)              /* 只置 N/Z，返回 v */
+DEF_HELPER_4(fr_op_shift, i32, env, i32, i32, i32) /* x, amt, kind(0 lsl,1 lsr,2 asr) */
+DEF_HELPER_4(fr_op_mul, void, env, i32, i32, i32)  /* 0 mul,1 mulu,2 mulh,3 muluh */
+DEF_HELPER_2(fr_op_div0s, void, env, i32)
+DEF_HELPER_1(fr_op_div0u, void, env)
+DEF_HELPER_2(fr_op_div1, void, env, i32)
+DEF_HELPER_2(fr_op_div2, void, env, i32)
+DEF_HELPER_1(fr_op_div3, void, env)
+DEF_HELPER_1(fr_op_div4s, void, env)
+DEF_HELPER_3(fr_op_ccr, void, env, i32, i32)       /* u8, and=1 / or=0 */
+DEF_HELPER_3(fr_op_srch, i32, env, i32, i32)       /* v, kind(0 srch0,1 srch1,2 srchc) */
+DEF_HELPER_3(fr_op_int, void, env, i32, i32)       /* vec, ret_pc */
+DEF_HELPER_1(fr_op_reti, void, env)

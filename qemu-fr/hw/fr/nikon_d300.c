@@ -70,6 +70,123 @@ static void d300_map_ram(MachineState *machine, const char *name,
     memory_region_add_subregion(get_system_memory(), base, mr);
 }
 
+/*
+ * ---- 时钟/复位寄存器组（直接页 0x480–0x48F）----
+ *
+ * A 段启动时在 0x00080044 干了这套动作（见 frbox/dev_clk.py 的注释）：
+ *   [0x482] = 0x08  ← 位3 = 启动 PLL
+ *   [0x483] = 0xA5, 0x5A  ← 两键写保护
+ *   [0x484] = 0x34 → 0x36
+ *   然后 0x80078 起死等 [0x482] 的位7（btsth #8 + beq 自旋）。
+ * 位7 只有硬件会置，所以不建模就永远停在这儿。
+ *
+ * 时序照 frbox 的 ClockReset：
+ *   - 写 0x482 且位3=1 → armed，count = lock_ticks(8)，位7 可写忽略
+ *   - machine 每 cycles_per_tick(256) 步给设备 tick 一次，count-- 到 0 时置位7
+ *
+ * QEMU 侧没有"每 N 步"的设备回调，所以用 insn_count（translate.c 每指令自增）
+ * 反推 tick 次数，在读 0x482 时惰性结算——bit7 只能被读观察到，等价。
+ *
+ * 步数口径要对齐：frbox 在 c.step() 之后才 step_count++，tick 发生在
+ * step_count % 256 == 0；而我们的 insn_count 是执行前自增，所以
+ * "执行第 n 条时" 对应 frbox 的 step_count = n-1，
+ *   ticks_now = (n - 1) / 256
+ * 整个 2048 步的锁定等待就是靠这个式子与 frbox 逐步对齐的。
+ */
+#define D300_CLK_BASE  0x480
+#define D300_CLK_SIZE  0x10
+#define D300_CLK_TICKS 8
+#define D300_CLK_CYC   256
+
+typedef struct D300Clk {
+    uint8_t reg[D300_CLK_SIZE];
+    uint64_t last_tick;     /* 已结算到第几个 tick 边界 */
+    int count;              /* 剩余 tick 数 */
+    bool armed;
+    unsigned locks;
+} D300Clk;
+
+static uint64_t d300_clk_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300Clk *s = opaque;
+    CPUState *cs;
+    CPUArchState *env;
+    uint64_t now;
+
+    if (off >= D300_CLK_SIZE) {
+        return 0;
+    }
+
+    if (off == 2 && s->armed) {                 /* 0x482 */
+        cs = qemu_get_cpu(0);
+        env = cs ? cpu_env(cs) : NULL;
+        if (env) {
+            now = (env->insn_count - 1) / D300_CLK_CYC;
+            while (s->last_tick < now && s->armed) {
+                s->last_tick++;
+                if (--s->count <= 0) {
+                    s->armed = false;
+                    s->reg[2] |= 0x80;          /* 位7 = PLL 就绪 */
+                    s->locks++;
+                }
+            }
+        }
+    }
+    return s->reg[off];
+}
+
+static void d300_clk_write(void *opaque, hwaddr off, uint64_t val,
+                           unsigned size)
+{
+    D300Clk *s = opaque;
+    CPUState *cs;
+    CPUArchState *env;
+
+    if (off >= D300_CLK_SIZE) {
+        return;
+    }
+    if (off == 3) {                             /* 0x483：两键写保护，只回读 */
+        s->reg[3] = val & 0xFF;
+        return;
+    }
+    if (off == 2) {                             /* 0x482 */
+        if (getenv("D300_CLK_DEBUG")) {
+            fprintf(stderr, "CLKDBG write 0x482=%02x\n", (unsigned)(val & 0xFF));
+        }
+        s->reg[2] = val & 0x7F;                 /* 位7 只读，写忽略 */
+        if (val & 0x08) {
+            s->armed = true;
+            s->count = D300_CLK_TICKS;
+            cs = qemu_get_cpu(0);
+            env = cs ? cpu_env(cs) : NULL;
+            s->last_tick = env ? (env->insn_count - 1) / D300_CLK_CYC : 0;
+        }
+        return;
+    }
+    s->reg[off] = val & 0xFF;
+}
+
+static const MemoryRegionOps d300_clk_ops = {
+    .read = d300_clk_read,
+    .write = d300_clk_write,
+    .impl.min_access_size = 1,
+    .impl.max_access_size = 1,
+    .valid.min_access_size = 1,
+    .valid.max_access_size = 4,
+    .endianness = DEVICE_BIG_ENDIAN,
+};
+
+static void d300_add_clk(MachineState *machine)
+{
+    D300Clk *s = g_new0(D300Clk, 1);
+    MemoryRegion *mr = g_new(MemoryRegion, 1);
+
+    /* 直接页 0x480 这段在 RAM 之后加入，同容器内后加的优先 */
+    memory_region_init_io(mr, NULL, &d300_clk_ops, s, "d300.clk",
+                          D300_CLK_SIZE);
+    memory_region_add_subregion(get_system_memory(), D300_CLK_BASE, mr);
+}
+
 static void d300_load_firmware(MachineState *machine, const char *default_fw,
                                hwaddr rom_base, hwaddr rom_size)
 {
@@ -149,6 +266,7 @@ static void d300_a_init(MachineState *machine)
     d300_map_ram(machine, "d300-a.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-a.ram", FR_RAM_BASE, D300A_RAM_SIZE);
     d300_map_ram(machine, "d300-a.rom", D300A_ROM_BASE, D300A_ROM_SIZE);
+    d300_add_clk(machine);
     d300_load_firmware(machine, "A3000111.bin",
                        D300A_ROM_BASE, D300A_ROM_SIZE);
     d300_create_cpu(machine, D300A_TBR, D300A_SSP);
@@ -161,6 +279,7 @@ static void d300_b_init(MachineState *machine)
     d300_map_ram(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
+    d300_add_clk(machine);
     d300_load_firmware(machine, "B3000111.bin",
                        D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_create_cpu(machine, D300B_TBR, D300B_SSP);

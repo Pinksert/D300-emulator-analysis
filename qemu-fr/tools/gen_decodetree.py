@@ -46,6 +46,9 @@ import subprocess
 import sys
 from collections import OrderedDict
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)          # target/fr、implemented.txt 都相对这里
+
 # --------------------------------------------------------------------------- #
 # S 表达式
 # --------------------------------------------------------------------------- #
@@ -496,14 +499,41 @@ def emit_width_table(encs, path):
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
 
 
-def emit_stubs(encs16, encs32, encs48, path):
+def load_implemented(root):
+    """读 target/fr/implemented.txt：每行一个指令名，表示语义已手写在
+    target/fr/insns-impl.c 里，生成器不要再产占位实现。
+
+    这样「哪些指令已经真实现」是可数的数据，不藏在生成器代码里；
+    新增一条语义只需把名字加进这个文件。
+    """
+    path = os.path.join(root, "target", "fr", "implemented.txt")
+    if not os.path.exists(path):
+        return set()
+    names = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            if line:
+                names.add(line.split()[0])
+    return names
+
+
+def emit_stubs(encs16, encs32, encs48, path, implemented=()):
+    impl = set(implemented)
+    done = 0
     lines = ["/* 阶段 1 占位：由 tools/gen_decodetree.py 自动生成。",
-             " * 阶段 2 会用手写语义替换这些函数体，函数名/签名保持不变。 */",
+             " * 语义已手写在 insns-impl.c 的指令不在这里生成"
+             "（见 target/fr/implemented.txt），",
+             " * 其余仍是占位，跑到就 LOG_GUEST_ERROR + 停机。 */",
              "#ifndef FR_INSNS_STUBS_H", "#define FR_INSNS_STUBS_H", ""]
     for w, encs in ((16, encs16), (32, encs32), (48, encs48)):
         for e in encs:
-            lines.append(f"static bool trans_{sanitize(e.name)}(DisasContext *ctx, "
-                         f"arg_{sanitize(e.name)} *a)")
+            name = sanitize(e.name)
+            if name in impl:
+                done += 1
+                continue
+            lines.append(f"static bool trans_{name}(DisasContext *ctx, "
+                         f"arg_{name} *a)")
             lines.append("{")
             lines.append("    (void)a;")
             lines.append(f'    return fr_trans_unimplemented(ctx, a, "{e.mnemonic}", {w});')
@@ -511,6 +541,10 @@ def emit_stubs(encs16, encs32, encs48, path):
             lines.append("")
     lines += ["#endif /* FR_INSNS_STUBS_H */", ""]
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+    missing = impl - {sanitize(e.name) for e in (*encs16, *encs32, *encs48)}
+    if missing:
+        raise SystemExit(f"implemented.txt 里有不存在的指令名：{sorted(missing)}")
+    print(f"占位 {len(lines)} 行，手写实现 {done} 条（implemented.txt）")
 
 
 def emit_meta(encs, path):
@@ -817,7 +851,8 @@ def main():
     emit_decode(e48, 48, "decode_insn48", os.path.join(a.out, "insns48.decode"),
                 "由 -w 64 --varinsnwidth 64 承载（decodetree 不支持 48）。")
     emit_width_table(encs, os.path.join(a.out, "insn-width.h"))
-    emit_stubs(e16, e32, e48, os.path.join(a.out, "insns-stubs.h"))
+    emit_stubs(e16, e32, e48, os.path.join(a.out, "insns-stubs.h"),
+               load_implemented(ROOT))
     emit_meta(encs, os.path.join(a.out, "insns-meta.json"))
 
     rc = 0

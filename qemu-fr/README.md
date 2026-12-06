@@ -369,3 +369,52 @@ TIMEOUT=8 bash tools/parity_run.sh d300-a
 - **当前状态**：A 段停在 `0x000FC000` 的 `ldi:32`、B 段停在 `0x00040000`，
   `parity_run.sh` 会把这个位置直接打印出来（`[MISS] … 最后 3 条 FR: 日志`）。
 
+
+---
+
+## 8. 阶段 2 进展（2026-12-06）
+
+### 8.1 已落地
+
+- **168/168 条编码全部有手写语义**：`target/fr/insns-impl.c`（约 1100 行），
+  名单在 `target/fr/implemented.txt`；生成器按名单跳过占位，
+  `insns-stubs.h` 现在是空的（`fr_trans_unimplemented` 仍保留作降级路径）。
+- **延迟槽**：`:d` 分支在 `translate.c` 里写成“目标入 `delay_tgt`、
+  下一条指令翻译完再 `movcond` 收尾”，结构上保证延迟槽一定执行；
+  条件分支同样走 `movcond`，不需要拆 TB。
+- **时钟/PLL 设备**：`hw/fr/nikon_d300.c` 里的 `d300_clk_*`，
+  按 frbox `dev_clk.py` 的口径（写 0x482 位3 启动 → 8 个 tick 后置位7，
+  tick 每 256 条指令一次）建模，否则 A 段会永远停在 `0x8007C` 的 `btsth` 自旋。
+- **调试/验收工装**：`dump-at`（按 PC）、`dump-at-step`（按步数）、
+  `trace-insn`（逐指令 pc 轨迹），以及 `parity_run.sh` / `parity_pcs.py` /
+  `parity_steps.py` / `parity_stepcmp.sh` / `parity_bisect_pcs.sh`。
+
+### 8.2 当前结果（A 段）
+
+QEMU 能跑完全程并命中 `0x000FE50C`，但仍有差异：
+
+```
+26/35 字段一致，差异 9
+  steps  43445 → 44042 (+597)
+  ps.word 0x100009 → 0        rp 0xFE150 → 0
+  r15/ssp 0x46164 → 0x46168   （+4）
+```
+
+已定位到的机制性问题（下一轮从这里接）：
+
+1. **MMIO 指令在 trace 里被记两次**。逐指令 trace 显示：凡是访问
+   `0x480–0x48F`（时钟寄存器）的 `stb`/`btsth`，都会连续出现两条记录，
+   而 `0x0007004` 这类纯 RAM 访问不会。设备写回调只被调用一次，
+   说明是指令边界/重入问题，不是设备重复执行。
+   它把 `insn_count` 多算了，直接后果是 PLL 的 tick 时刻漂移
+   （时钟设备就是拿 `insn_count` 反推 tick 的），于是自旋少/多转几圈，
+   最终 `steps` 偏大、栈指针和 RP 跟着错。
+2. `ps.word` 变成 0 与 `rp` 丢失，是上面路径偏移的下游现象
+   （某条 `reti`/`mov PS` 落到了不同的分支上）。
+
+复现命令：
+
+```bash
+bash tools/parity_run.sh d300-a          # 看整体差异
+bash tools/parity_stepcmp.sh 60 600 2000 # 按步数逐点比，定位第一处分歧
+```

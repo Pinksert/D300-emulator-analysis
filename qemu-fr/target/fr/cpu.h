@@ -78,6 +78,9 @@ typedef struct CPUArchState {
      * fr_dump()，把 35 个字段写成 JSON 并退出。放在 end_reset_fields 之后，
      * 同样是为了不被复位清掉。 */
     uint32_t dump_at;   /* property dump-at（-global fr-cpu.dump-at=0xfe50c） */
+    uint64_t dump_step; /* property dump-at-step：按已执行指令数停机（调试/二分用） */
+    uint64_t trace_limit;  /* property trace-insn：逐指令 trace 到第 N 条 */
+    char *trace_file;      /* property trace-file */
     char *dump_file;    /* property dump-file */
 } FRCPUState;
 

@@ -47,6 +47,18 @@ enum {
 typedef struct DisasContext {
     DisasContextBase base;
     CPUArchState *env;
+
+    /*
+     * 延迟槽（fr_emu.step 的 self.delay）：
+     *   :d 分支在翻译时不发跳转，只把目标写进 delay_tgt（条件存 delay_cond），
+     *   并置 in_delay；紧接着翻译的那条指令就是延迟槽，它执行完之后由
+     *   fr_tr_translate_insn 统一收尾：pc = 条件成立 ? delay_tgt : 下一条。
+     *
+     * 这样"延迟槽照常执行"是结构性成立的——不需要把分支指令拆成两个 TB。
+     */
+    TCGv_i32 delay_tgt;
+    TCGv_i32 delay_cond;    /* NULL 表示无条件跳转 */
+    bool in_delay;
 } DisasContext;
 
 static TCGv_i32 cpu_r[16];
@@ -109,8 +121,14 @@ static uint64_t decode_insn48_load_bytes(DisasContext *ctx, uint64_t insn,
 #include "decode-insns32.c.inc"
 #include "decode-insns48.c.inc"
 
-static bool fr_trans_unimplemented(DisasContext *ctx, void *a,
-                                   const char *mnemonic, int width)
+/*
+ * 兜底：168 条编码现在都有手写语义，这个函数暂时没有调用者。
+ * 保留它是为了「某个编码漏实现」时的降级路径——生成器只要有一条不在
+ * implemented.txt 里，就会重新产占位并调用它。加 G_GNUC_UNUSED 是因为
+ * QEMU 默认 -Werror=unused-function。
+ */
+static bool G_GNUC_UNUSED fr_trans_unimplemented(DisasContext *ctx, void *a,
+                                                 const char *mnemonic, int width)
 {
     (void)a;
     qemu_log_mask(LOG_GUEST_ERROR,
@@ -123,11 +141,18 @@ static bool fr_trans_unimplemented(DisasContext *ctx, void *a,
 
 #include "insns-stubs.h"
 
+/* 阶段 2 的手写语义。必须在 insns-stubs.h 之后：这里的 trans_* 与占位
+ * 同名，生成器按 implemented.txt 跳过占位，两不冲突。 */
+#include "insns-impl.c"
+
 static void fr_tr_init_disas_context(DisasContextBase *dcbase, CPUState *cs)
 {
     DisasContext *ctx = container_of(dcbase, DisasContext, base);
 
     ctx->env = cpu_env(cs);
+    ctx->delay_tgt = tcg_temp_new_i32();
+    ctx->delay_cond = NULL;
+    ctx->in_delay = false;
 }
 
 static void fr_tr_tb_start(DisasContextBase *dcbase, CPUState *cs)
@@ -157,7 +182,7 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      * dump_at 在启动时由 -global 设好，翻译期读它即可（TB 只翻译一次）。
      */
     if (unlikely(ctx->env->dump_at != 0 && pc == ctx->env->dump_at)) {
-        gen_helper_fr_dump(tcg_env);
+        gen_helper_fr_dump(tcg_env, tcg_constant_i32(pc));
         /* 必须推进 pc_next：translate-all.c 会断言 tb->size != 0。
          * helper 本身 noreturn，这个值不会被真正用到。 */
         ctx->base.pc_next = pc + len;
@@ -165,7 +190,31 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         return;
     }
 
+    /*
+     * 按「已执行指令数」停机，调试用：PC 在循环里会重访，dump-at 只能给
+     * 「首次执行到某条」，没法逐指令对齐；这个按步数对齐两边状态最直接。
+     * dump_step 为 0 时一条指令都不生成。
+     */
+    if (unlikely(ctx->env->dump_step != 0)) {
+        TCGLabel *skip = gen_new_label();
+
+        tcg_gen_brcondi_i64(TCG_COND_NE, cpu_insn,
+                            (int64_t)ctx->env->dump_step, skip);
+        gen_helper_fr_dump(tcg_env, tcg_constant_i32(pc));
+        gen_set_label(skip);
+    }
+
     tcg_gen_addi_i64(cpu_insn, cpu_insn, 1);
+
+    if (unlikely(ctx->env->trace_limit != 0)) {
+        gen_helper_fr_trace(tcg_env, tcg_constant_i32(pc));
+    }
+
+    /* 上一条是 :d 分支 → 本条是延迟槽。先记下来，等本条翻译完再收尾。 */
+    bool was_delay = ctx->in_delay;
+    TCGv_i32 delay_cond = ctx->delay_cond;
+    ctx->in_delay = false;
+    ctx->delay_cond = NULL;
 
     switch (len) {
     case 2:
@@ -191,6 +240,22 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         len = 2;
     }
     ctx->base.pc_next = pc + len;
+
+    /*
+     * 延迟槽收尾：本条（延迟槽指令）已经翻译完，现在跳目标。
+     * 条件分支用 movcond 选「目标 / 下一条」，无条件直接搬。
+     * 注意必须走 DISAS_JUMP：cpu_pc 此时已有值，tb_stop 会 lookup_and_goto_ptr。
+     */
+    if (was_delay) {
+        if (delay_cond != NULL) {
+            tcg_gen_movcond_i32(TCG_COND_NE, cpu_pc, delay_cond,
+                                tcg_constant_i32(0), ctx->delay_tgt,
+                                tcg_constant_i32(ctx->base.pc_next));
+        } else {
+            tcg_gen_mov_i32(cpu_pc, ctx->delay_tgt);
+        }
+        ctx->base.is_jmp = DISAS_JUMP;
+    }
 }
 
 static void fr_tr_tb_stop(DisasContextBase *dcbase, CPUState *cs)
