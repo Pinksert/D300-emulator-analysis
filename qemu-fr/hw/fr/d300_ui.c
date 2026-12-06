@@ -35,6 +35,7 @@
 #include "exec/address-spaces.h"
 
 #include "font7x12.h"
+#include "d300_help.h"
 #include "d300_ui.h"
 
 #define D300_UI_W 640
@@ -78,6 +79,7 @@ struct D300UIState {
     uint32_t sel;       /* 当前选中行（property sel，默认 0） */
     int scroll;         /* 列表首行索引：让 sel 始终落在可见区内 */
     bool popup;         /* Enter 打开的子选项浮层（浅底黑字） */
+    bool help;          /* ? 键打开的帮助浮层（正文来自固件帮助表） */
 
     /* 每个槽位的描述符字段（真实固件数据，用于浮层里显示） */
     uint32_t desc_type[MAX_ITEMS];
@@ -364,19 +366,55 @@ static void draw_text(DisplaySurface *sf, int x, int y, const char *text,
 }
 
 /*
- * 左侧小图标：实机是 EXPEED 画的点阵图元（每个菜单项一个），固件里没有对应
- * 数据，所以这里只是**合成标记** —— 把「这一行有图标位」画出来，不是还原图元。
- * 选中行画实心，其余画空心方框。
+ * 左侧页签图标。实机是 EXPEED 画的点阵图元，固件里没有图元数据 —— 这里是
+ * **合成图形**：形状按实机页签的语义画（播放=三角、拍摄=相机、个人设定=滑杆、
+ * 设定=齿轮、润饰=笔、我的菜单=文件夹），不是还原原图。
+ * 之前六个页签画的是同一个方框，等于没有图标。
  */
-static void draw_icon(DisplaySurface *sf, int x, int y, bool filled)
+static void draw_tab_icon(DisplaySurface *sf, int x, int y, int idx, uint32_t c)
 {
-    if (filled) {
-        fill_rect(sf, x, y, 12, 12, COL_BG);
-        fill_rect(sf, x + 2, y + 2, 8, 8, COL_BG);
-        return;
+    int i;
+
+    switch (idx) {
+    case 0:                     /* PLAY：右向三角 */
+        for (i = 0; i < 7; i++) {
+            fill_rect(sf, x + 4 + i, y + 1 + i, 1, 13 - 2 * i, c);
+        }
+        break;
+    case 1:                     /* SHOOT：机身 + 镜头 + 顶部凸起 */
+        fill_rect(sf, x + 1, y + 5, 14, 9, c);
+        fill_rect(sf, x + 5, y + 2, 6, 3, c);
+        fill_rect(sf, x + 5, y + 8, 6, 5, COL_BAR);
+        fill_rect(sf, x + 7, y + 10, 2, 2, c);
+        break;
+    case 2:                     /* CUSTOM：三条滑杆，滑块位置不同 */
+        for (i = 0; i < 3; i++) {
+            int ky = y + 2 + i * 5;
+            fill_rect(sf, x + 1, ky + 1, 14, 1, c);
+            fill_rect(sf, x + 3 + i * 4, ky, 3, 3, c);
+        }
+        break;
+    case 3:                     /* SETUP：齿轮（细环 + 四向齿） */
+        fill_rect(sf, x + 3, y + 3, 10, 10, c);
+        fill_rect(sf, x + 5, y + 5, 6, 6, COL_BAR);
+        fill_rect(sf, x + 7, y + 1, 2, 2, c);
+        fill_rect(sf, x + 7, y + 13, 2, 2, c);
+        fill_rect(sf, x + 1, y + 7, 2, 2, c);
+        fill_rect(sf, x + 13, y + 7, 2, 2, c);
+        break;
+    case 4:                     /* RETOUCH：笔杆 + 笔尖 */
+        for (i = 0; i < 8; i++) {
+            fill_rect(sf, x + 3 + i, y + 11 - i, 2, 2, c);
+        }
+        fill_rect(sf, x + 2, y + 12, 3, 3, c);
+        fill_rect(sf, x + 11, y + 2, 3, 3, c);
+        break;
+    default:                    /* MY：文件夹 */
+        fill_rect(sf, x + 1, y + 4, 14, 9, c);
+        fill_rect(sf, x + 1, y + 2, 6, 2, c);
+        fill_rect(sf, x + 3, y + 7, 10, 4, COL_BAR);
+        break;
     }
-    fill_rect(sf, x, y, 12, 12, COL_EDGE);
-    fill_rect(sf, x + 2, y + 2, 8, 8, COL_BG);
 }
 
 /*
@@ -438,6 +476,62 @@ static void draw_value(DisplaySurface *sf, int x_right, int y, const char *v)
 /* 右侧滚动条与箭头：宽 6px，贴右边留 8px 边距 */
 #define SB_X      (D300_UI_W - 14)
 #define SB_W      6
+
+/* ---------------------------- 帮助浮层（? 键） ---------------------------- */
+
+/*
+ * 帮助正文来自固件自己的帮助表（hw/fr/d300_help.h，由 tools/gen_help.py
+ * 从 data/B3000111.bin 抽出）。查表用菜单项文字精确匹配 —— 不做模糊匹配，
+ * 匹配不上就如实说没有，不编一段说明出来。
+ */
+static const char *d300_help_lookup(const char *label)
+{
+    int i;
+
+    for (i = 0; i < D300_HELP_COUNT; i++) {
+        if (strcmp(d300_help_table[i].label, label) == 0) {
+            return d300_help_table[i].text;
+        }
+    }
+    return NULL;
+}
+
+/* 按字符数折行。字体等宽推进（FR_FONT_W + 1），所以字符数就是版面宽度。 */
+static int wrap_text(const char *text, int max_chars, char lines[][160],
+                     int max_lines)
+{
+    int n = 0;
+
+    while (*text && n < max_lines) {
+        int len = (int)strlen(text);
+        int take = len;
+        int i;
+
+        if (take > max_chars) {
+            take = max_chars;
+            for (i = take; i > 0; i--) {
+                if (text[i] == ' ') {
+                    take = i;
+                    break;
+                }
+            }
+            if (take <= 0) {
+                take = max_chars;
+            }
+        }
+        if (take > 159) {
+            take = 159;
+        }
+        memcpy(lines[n], text, take);
+        lines[n][take] = '\0';
+        n++;
+        text += take;
+        while (*text == ' ') {
+            text++;
+        }
+    }
+    return n;
+}
 
 static void d300_ui_render(D300UIState *s)
 {
@@ -503,12 +597,11 @@ static void d300_ui_render(D300UIState *s)
         if (i == cur) {
             fill_rect(sf, 0, ty, TAB_W, tab_h - 4, COL_SEL);
             fill_rect(sf, 0, ty, 3, tab_h - 4, COL_ACCENT);
-            fill_rect(sf, 26, ty + 8, 12, 12, COL_EDGE);
-            fill_rect(sf, 29, ty + 11, 6, 6, COL_BG);
+            draw_tab_icon(sf, 24, ty + 8, i, COL_BG);
             draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_BG);
         } else {
             fill_rect(sf, 2, ty, TAB_W - 4, tab_h - 6, COL_BAR);
-            draw_icon(sf, 26, ty + 8, false);
+            draw_tab_icon(sf, 24, ty + 8, i, COL_DIM);
             draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_DIM);
         }
     }
@@ -604,6 +697,60 @@ static void d300_ui_render(D300UIState *s)
              (unsigned)s->nonempty, (unsigned)s->desc_count,
              (unsigned)s->text_bytes);
     draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
+
+    /*
+     * 帮助浮层：实机按 ? 键显示当前项的说明。正文是固件帮助表里的原文，
+     * 只有"正文以该项文字开头"的条目才会被链接（见 tools/gen_help.py）。
+     */
+    if (s->help && s->n_items) {
+        const char *text = d300_help_lookup(s->items[s->sel]);
+        int px = 56, py = 48, pw = D300_UI_W - 112, ph = 384;
+        char lines[15][160];
+        int nl, li;
+
+        dim_rect(sf, 0, 0, D300_UI_W, D300_UI_H, 1, 3);
+        fill_rect(sf, px - 3, py - 3, pw + 6, ph + 6, COL_EDGE);
+        fill_rect(sf, px, py, pw, ph, COL_BAR);
+
+        draw_text(sf, px + 16, py + 12, "HELP", 1, COL_ACCENT);
+        draw_text_clip(sf, px + 16, py + 26, s->items[s->sel], 2, COL_INK,
+                       px + pw - 16);
+        fill_rect(sf, px + 16, py + 54, pw - 32, 1, COL_EDGE);
+
+        if (text) {
+            /*
+             * 优先 2 倍字号：字体实际只有 6 行墨（7x6 点阵撑到 12 行），
+             * 1 倍在 640x480 上偏小。放不下（>10 行）再退回 1 倍。
+             */
+            int sc = 2, lh = 24;
+            int maxc = (pw - 32) / ((FR_FONT_W + 1) * 2);
+
+            nl = wrap_text(text, maxc, lines, 12);
+            if (nl >= 11) {
+                sc = 1;
+                lh = 16;
+                maxc = (pw - 32) / (FR_FONT_W + 1);
+                nl = wrap_text(text, maxc, lines, 15);
+            }
+            for (li = 0; li < nl; li++) {
+                draw_text(sf, px + 16, py + 70 + li * lh, lines[li], sc, COL_INK);
+            }
+        } else {
+            draw_text(sf, px + 16, py + 70,
+                      "No help text for this item.", 1, COL_INK);
+            draw_text(sf, px + 16, py + 92,
+                      "The firmware ships help for 263 entries; this build links",
+                      1, COL_DIM);
+            draw_text(sf, px + 16, py + 108,
+                      "only the ones whose text begins with the item name.",
+                      1, COL_DIM);
+            draw_text(sf, px + 16, py + 124,
+                      "Unlinked does not mean unsupported.", 1, COL_DIM);
+        }
+
+        draw_text(sf, px + 16, py + ph - 26,
+                  "H / ESC to close      text: firmware help table", 1, COL_DIM);
+    }
 }
 
 /* ------------------------------ 键盘导航 ------------------------------ */
@@ -633,6 +780,8 @@ static void d300_ui_render(D300UIState *s)
 #define K_END   0x4F
 #define K_DOWN  0x50
 #define K_PGDN  0x51
+#define K_HELP  0x23    /* H：实机是 ? 键，PS/2 上 '?' 要 shift，这里绑 H/F1 */
+#define K_F1    0x3B
 
 static void d300_ui_set_tab(D300UIState *s, int tab)
 {
@@ -653,6 +802,25 @@ static void d300_ui_kbd(void *opaque, int keycode)
 
     if (keycode & 0x80) {
         return;                     /* break code：只在按下时动作 */
+    }
+
+    /* 帮助浮层：任意关闭键都只关它，不穿透到列表 */
+    if (s->help) {
+        if (key == K_ESC || key == K_RET || key == K_HELP || key == K_F1) {
+            s->help = false;
+            d300_ui_render(s);
+            dpy_gfx_update_full(s->con);
+        }
+        return;
+    }
+
+    if (key == K_HELP || key == K_F1) {
+        if (s->n_items) {
+            s->help = true;
+            d300_ui_render(s);
+            dpy_gfx_update_full(s->con);
+        }
+        return;
     }
 
     /* 浮层打开时，方向键不再移动列表，避免"看着弹窗、底下在滚" */
@@ -852,6 +1020,7 @@ static Property d300_ui_props[] = {
     DEFINE_PROP_STRING("menu", D300UIState, menu),
     DEFINE_PROP_UINT32("sel", D300UIState, sel, 0),
     DEFINE_PROP_BOOL("popup", D300UIState, popup, false),
+    DEFINE_PROP_BOOL("help", D300UIState, help, false),
     DEFINE_PROP_UINT32("desc-base", D300UIState, desc_base, 0x001BC020),
     DEFINE_PROP_UINT32("desc-count", D300UIState, desc_count, 70),
     DEFINE_PROP_UINT32("pool-base", D300UIState, pool_base, 0x003A7FC0),

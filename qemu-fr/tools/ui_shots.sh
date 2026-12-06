@@ -46,17 +46,18 @@ stop=$(python3 -c 'import json,sys;print("%08x"%json.load(open(sys.argv[1]))["st
 
 mkdir -p "$OUT"
 
-# 名称|菜单|选中行|浮层
+# 名称|菜单|选中行|浮层|帮助浮层
 SHOTS=(
-    "play0|PLAYBACK MENU|0|false"
-    "my20|MY MENU|20|false"
-    "mypop|MY MENU|3|true"
-    "setup0|SETUP MENU|0|false"
+    "play0|PLAYBACK MENU|0|false|false"
+    "my20|MY MENU|20|false|false"
+    "mypop|MY MENU|3|true|false"
+    "setup0|SETUP MENU|0|false|false"
+    "help|SHOOTING MENU|3|false|true"
 )
 
 fail=0
 for spec in "${SHOTS[@]}"; do
-    IFS='|' read -r name menu sel popup <<< "$spec"
+    IFS='|' read -r name menu sel popup help <<< "$spec"
     ppm="$OUT/$name.ppm"
     rm -f "$ppm"
 
@@ -67,6 +68,7 @@ for spec in "${SHOTS[@]}"; do
         -global "d300-ui.menu=$menu" \
         -global "d300-ui.sel=$sel" \
         -global "d300-ui.popup=$popup" \
+        -global "d300-ui.help=$help" \
         -display none -serial none -monitor none >/dev/null 2>&1
 
     if [ ! -s "$ppm" ]; then
@@ -130,8 +132,8 @@ done
 
 if [ "$fail" -eq 0 ]; then
     echo
-    echo "画面闸门通过：四张状态图都是 640x480、有内容、非纯色。"
-    echo "产物：$OUT/{play0,my20,mypop,setup0}.ppm"
+    echo "画面闸门通过：五张状态图都是 640x480、有内容、非纯色。"
+    echo "产物：$OUT/{play0,my20,mypop,setup0,help}.ppm"
 else
     echo
     echo "画面闸门失败，见上面的 [FAIL]。"
