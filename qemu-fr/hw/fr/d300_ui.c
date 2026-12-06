@@ -76,6 +76,7 @@ struct D300UIState {
     QEMUPutKbdEntry *kbd;
     int tab;            /* 0..4，对应五个选项卡 */
     uint32_t sel;       /* 当前选中行（property sel，默认 0） */
+    int scroll;         /* 列表首行索引：让 sel 始终落在可见区内 */
     bool popup;         /* Enter 打开的子选项浮层（浅底黑字） */
 
     /* 每个槽位的描述符字段（真实固件数据，用于浮层里显示） */
@@ -287,6 +288,43 @@ static void fill_rect(DisplaySurface *sf, int x, int y, int w, int h,
     }
 }
 
+/*
+ * 无 alpha 通道的"压暗"：逐像素把 RGB 各通道按 num/den 缩。
+ * 浮层弹出时用来压暗背景 —— 否则底下的列表文字会从浮层左右边缘"漏"出来，
+ * 看起来像文字叠字。QEMU 的 DisplaySurface 没有 alpha 混合，只能这么做。
+ */
+static void dim_rect(DisplaySurface *sf, int x, int y, int w, int h,
+                     int num, int den)
+{
+    int width = surface_width(sf);
+    int height = surface_height(sf);
+    int stride = surface_stride(sf);
+    uint8_t *base = surface_data(sf);
+    int cx, cy;
+
+    for (cy = y; cy < y + h; cy++) {
+        uint32_t *row;
+
+        if (cy < 0 || cy >= height) {
+            continue;
+        }
+        row = (uint32_t *)(base + (size_t)cy * stride);
+        for (cx = x; cx < x + w; cx++) {
+            uint32_t p;
+            int r, g, b;
+
+            if (cx < 0 || cx >= width) {
+                continue;
+            }
+            p = row[cx];
+            r = (int)((p >> 16) & 0xFF) * num / den;
+            g = (int)((p >> 8) & 0xFF) * num / den;
+            b = (int)(p & 0xFF) * num / den;
+            row[cx] = ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+        }
+    }
+}
+
 static void draw_text_clip(DisplaySurface *sf, int x, int y, const char *text,
                            int scale, uint32_t color, int max_x)
 {
@@ -372,13 +410,44 @@ static void draw_value(DisplaySurface *sf, int x_right, int y, const char *v)
     draw_text_clip(sf, x_right - w, y, v, 1, COL_DIM, x_right);
 }
 
+/*
+ * 布局常量：一处定义，render 与翻页键共用 —— 否则"翻一页"和"画一页"
+ * 各算各的行数，迟早对不上。
+ *
+ *   0 .. 44      标题栏（菜单名来自固件文案池 + 选中位置 n/N）
+ *   44 .. 432    主体：左 68px 页签列，右侧列表（12 行）
+ *   432 .. 480   底栏（? 帮助、按键提示、重建声明）
+ */
+#define TITLE_H   44
+#define FOOT_H    48
+#define TAB_W     68
+#define ROW_H     30
+#define LIST_X    (TAB_W + 12)
+#define LIST_Y    (TITLE_H + 8)
+#define LIST_H    (D300_UI_H - FOOT_H - LIST_Y - 8)
+#define LIST_ROWS (LIST_H / ROW_H)
+
+/*
+ * 字体是**底对齐**的：12 行字形里只有第 4..11 行有墨（看 font7x12.h 里 'M'
+ * 的位图，前四行全 0）。所以排版必须按"墨水高度"算，按格子高度居中会整体
+ * 偏下 8px —— 之前最后一行看着像被裁掉，根因就在这里。
+ */
+#define FONT_INK_TOP   4
+#define FONT_INK_ROWS  (FR_FONT_H - FONT_INK_TOP)
+
+/* 右侧滚动条与箭头：宽 6px，贴右边留 8px 边距 */
+#define SB_X      (D300_UI_W - 14)
+#define SB_W      6
+
 static void d300_ui_render(D300UIState *s)
 {
     DisplaySurface *sf = qemu_console_surface(s->con);
     char line[160];
-    int tab_w = 68, tab_h = 56, tab_y0 = 6;
-    int list_x = tab_w + 12, list_y = 8, row_h = 32;
-    int visible, i, y, cur;
+    int body_y = TITLE_H;
+    int body_h = D300_UI_H - FOOT_H - TITLE_H;
+    int tab_h = body_h / D300_UI_TABS;
+    int visible = LIST_ROWS;
+    int first, i, y, cur, tw;
 
     if (!sf) {
         return;
@@ -393,54 +462,98 @@ static void d300_ui_render(D300UIState *s)
         s->sel = s->n_items - 1;
     }
 
+    /*
+     * 滚动位置：由 sel 反推首行，而不是让 sel 去迁就窗口。
+     * 三条规则 —— 往上越界就顶到 sel、往下越界就把它放到最后一行、
+     * 再夹一次不让尾部留白。这样无论键盘怎么跳，高亮永远在可见区内。
+     */
+    first = s->scroll;
+    if (first < 0) {
+        first = 0;
+    }
+    if ((int)s->sel < first) {
+        first = (int)s->sel;
+    }
+    if ((int)s->sel >= first + visible) {
+        first = (int)s->sel - visible + 1;
+    }
+    if (s->n_items > visible && first > s->n_items - visible) {
+        first = s->n_items - visible;
+    }
+    if (first < 0) {
+        first = 0;
+    }
+    s->scroll = first;
+
+    /* ---- 标题栏：菜单名是固件字符串，不是我们起的名字 ---- */
+    fill_rect(sf, 0, 0, D300_UI_W, TITLE_H, COL_BAR);
+    fill_rect(sf, 0, TITLE_H - 2, D300_UI_W, 2, COL_ACCENT);
+    draw_text_clip(sf, 14, (TITLE_H - FONT_INK_ROWS * 2) / 2 - FONT_INK_TOP * 2,
+                   s->cur_menu, 2, COL_INK, D300_UI_W - 120);
+    if (s->n_items) {
+        snprintf(line, sizeof(line), "%d/%d", (int)s->sel + 1, s->n_items);
+        tw = (int)strlen(line) * (FR_FONT_W + 1);
+        draw_text(sf, D300_UI_W - 14 - tw, 16, line, 1, COL_DIM);
+    }
+
     /* 左侧六个选项卡：选中项反白 + 左缘强调线，其余暗色 */
     for (i = 0; i < D300_UI_TABS; i++) {
-        int ty = tab_y0 + i * tab_h;
+        int ty = body_y + i * tab_h;
 
         if (i == cur) {
-            fill_rect(sf, 0, ty, tab_w, tab_h - 4, COL_SEL);
+            fill_rect(sf, 0, ty, TAB_W, tab_h - 4, COL_SEL);
             fill_rect(sf, 0, ty, 3, tab_h - 4, COL_ACCENT);
-            fill_rect(sf, 26, ty + 6, 12, 12, COL_EDGE);
-            fill_rect(sf, 29, ty + 9, 6, 6, COL_BG);
-            draw_text(sf, 6, ty + 26, d300_ui_tabs[i], 1, COL_BG);
+            fill_rect(sf, 26, ty + 8, 12, 12, COL_EDGE);
+            fill_rect(sf, 29, ty + 11, 6, 6, COL_BG);
+            draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_BG);
         } else {
-            fill_rect(sf, 2, ty, tab_w - 4, tab_h - 6, COL_BAR);
-            draw_icon(sf, 26, ty + 6, false);
-            draw_text(sf, 6, ty + 26, d300_ui_tabs[i], 1, COL_DIM);
+            fill_rect(sf, 2, ty, TAB_W - 4, tab_h - 6, COL_BAR);
+            draw_icon(sf, 26, ty + 8, false);
+            draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_DIM);
         }
     }
-    fill_rect(sf, tab_w - 2, 0, 2, D300_UI_H - 48, COL_EDGE);
+    fill_rect(sf, TAB_W - 2, body_y, 2, body_h, COL_EDGE);
 
-    /* 右侧列表：选中行反白，右端是设定值栏 */
-    visible = (D300_UI_H - 56 - list_y) / row_h;
-    if (visible < 1) {
-        visible = 1;
-    }
-    for (i = 0; i < s->n_items && i < visible; i++) {
-        y = list_y + i * row_h;
+    /* 右侧列表：从 first 开始画，选中行反白，右端是设定值栏 */
+    for (i = first; i < s->n_items && i < first + visible; i++) {
+        int row = i - first;
+        /*
+         * 行带 = ROW_H 像素。文字是 2 倍字体（FR_FONT_H*2 = 24），
+         * 上下各留 3/3 像素余量再画 —— 早先直接把文字顶在行带上沿，
+         * 结果 24px 的字压到行带底部的分隔线上，最后一行看着像被裁掉。
+         */
+        int ty;
+
+        y = LIST_Y + row * ROW_H;
+        ty = y + (ROW_H - FONT_INK_ROWS * 2) / 2 - FONT_INK_TOP * 2;
 
         if (i == (int)s->sel) {
-            fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 20,
-                      row_h - 4, COL_SEL);
-            fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 20, 1, COL_EDGE);
-            fill_rect(sf, list_x - 4, y + row_h - 7,
-                      D300_UI_W - list_x - 20, 1, COL_EDGE);
+            fill_rect(sf, LIST_X - 4, y, D300_UI_W - LIST_X - 24,
+                      ROW_H - 1, COL_SEL);
+            fill_rect(sf, LIST_X - 4, y, D300_UI_W - LIST_X - 24, 1, COL_EDGE);
+            fill_rect(sf, LIST_X - 4, y + ROW_H - 1,
+                      D300_UI_W - LIST_X - 24, 1, COL_EDGE);
         }
-        draw_text_clip(sf, list_x + 4, y, s->items[i], 2,
+        draw_text_clip(sf, LIST_X + 4, ty, s->items[i], 2,
                        i == (int)s->sel ? COL_BG : COL_INK, D300_UI_W - 96);
-        draw_value(sf, D300_UI_W - 30, y + 6, "--");
+        draw_value(sf, D300_UI_W - 30, ty + 8, "--");
     }
 
-    /* 右侧滚动条：滑块位置跟随选中行 */
+    /* 滚动条：滑块位置跟 first 走（不是跟 sel 走 —— 一屏内移动时它不该动） */
     if (s->n_items > visible) {
-        int track_y = list_y - 2;
-        int track_h = visible * row_h - 6;
-        int thumb = MAX(8, track_h * visible / s->n_items);
+        int track_y = LIST_Y - 2;
+        int track_h = visible * ROW_H - 6;
+        int thumb = MAX(10, track_h * visible / s->n_items);
         int span = MAX(1, s->n_items - visible);
-        int off = (track_h - thumb) * MIN((int)s->sel, span) / span;
+        int off = (track_h - thumb) * MIN(first, span) / span;
 
-        fill_rect(sf, D300_UI_W - 12, track_y, 6, track_h, COL_BAR);
-        fill_rect(sf, D300_UI_W - 12, track_y + off, 6, thumb, COL_DIM);
+        fill_rect(sf, SB_X, track_y, SB_W, track_h, COL_BAR);
+        fill_rect(sf, SB_X, track_y + off, SB_W, thumb, COL_DIM);
+        /* 两端箭头：还有内容的那一端点亮 */
+        fill_rect(sf, SB_X, track_y - 6, SB_W, 4,
+                  first > 0 ? COL_INK : COL_EDGE);
+        fill_rect(sf, SB_X, track_y + track_h + 2, SB_W, 4,
+                  (first + visible < s->n_items) ? COL_INK : COL_EDGE);
     }
 
     /*
@@ -449,9 +562,18 @@ static void d300_ui_render(D300UIState *s)
      * 所以只写一行说明，不伪造选项列表。
      */
     if (s->popup && s->n_items) {
-        int px = 104, py = 116, pw = D300_UI_W - 208, ph = 196;
+        /*
+         * 浮层放在列表区正中偏右：左边留出 LIST_X 那一栏的宽度，
+         * 否则列表文字会紧贴浮层左框，看着像文字漏出来。
+         */
+        int px = 132, py = 118, pw = 380, ph = 200;
         uint32_t idx = s->sel;
 
+        /* 先把主体压暗，浮层才是视觉焦点；否则列表文字会从两侧漏出来 */
+        dim_rect(sf, 0, TITLE_H, D300_UI_W, D300_UI_H - FOOT_H - TITLE_H, 1, 3);
+
+        /* 浮层外再压一圈更暗的边，做出"抬起来"的层次 */
+        fill_rect(sf, px - 6, py - 6, pw + 12, ph + 12, COL_BG);
         fill_rect(sf, px, py, pw, ph, COL_SEL);
         fill_rect(sf, px, py, pw, 2, COL_EDGE);
         fill_rect(sf, px, py + ph - 2, pw, 2, COL_EDGE);
@@ -470,11 +592,11 @@ static void d300_ui_render(D300UIState *s)
     }
 
     /* 底部：分隔线 + 左下角 ? 帮助图标 + 提示 */
-    fill_rect(sf, 0, D300_UI_H - 48, D300_UI_W, 1, COL_EDGE);
+    fill_rect(sf, 0, D300_UI_H - FOOT_H, D300_UI_W, 1, COL_EDGE);
     fill_rect(sf, 10, D300_UI_H - 40, 14, 14, COL_EDGE);
     draw_text(sf, 14, D300_UI_H - 39, "?", 1, COL_BG);
     draw_text(sf, 32, D300_UI_H - 38,
-              "up/down select   left/right tab   OK: open   ESC: back",
+              "up/down select   left/right tab   PgUp/PgDn page   OK: open   ESC: back",
               1, COL_DIM);
 
     snprintf(line, sizeof(line),
@@ -503,16 +625,21 @@ static void d300_ui_render(D300UIState *s)
  */
 #define K_ESC   0x01
 #define K_RET   0x1C
+#define K_HOME  0x47
 #define K_UP    0x48
-#define K_DOWN  0x50
+#define K_PGUP  0x49
 #define K_LEFT  0x4B
 #define K_RIGHT 0x4D
+#define K_END   0x4F
+#define K_DOWN  0x50
+#define K_PGDN  0x51
 
 static void d300_ui_set_tab(D300UIState *s, int tab)
 {
     s->tab = (tab + D300_UI_TABS) % D300_UI_TABS;
     snprintf(s->cur_menu, sizeof(s->cur_menu), "%s", d300_ui_menus[s->tab]);
     s->sel = 0;
+    s->scroll = 0;
     d300_ui_parse(s);
     d300_ui_render(s);
     dpy_gfx_update_full(s->con);
@@ -549,6 +676,22 @@ static void d300_ui_kbd(void *opaque, int keycode)
             s->sel++;
         }
         break;
+    case K_PGUP:
+        s->sel = (s->sel > LIST_ROWS) ? s->sel - LIST_ROWS : 0;
+        break;
+    case K_PGDN:
+        if (s->n_items) {
+            s->sel = MIN(s->sel + LIST_ROWS, (uint32_t)s->n_items - 1);
+        }
+        break;
+    case K_HOME:
+        s->sel = 0;
+        break;
+    case K_END:
+        if (s->n_items) {
+            s->sel = s->n_items - 1;
+        }
+        break;
     case K_LEFT:
         d300_ui_set_tab(s, s->tab - 1);
         return;
@@ -557,6 +700,7 @@ static void d300_ui_kbd(void *opaque, int keycode)
         return;
     case K_ESC:
         s->sel = 0;                 /* MENU 键：回到列表首行 */
+        s->scroll = 0;
         break;
     case K_RET:
         /*

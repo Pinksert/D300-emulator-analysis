@@ -1,0 +1,20 @@
+menu=SETUP MENU
+desc_count=70
+nonempty=65
+text_bytes=1644
+items=15
+item 0 Format memory card
+item 1 World time
+item 2 LCD brightness
+item 3 Video mode
+item 4 Language
+item 5 Image comment
+item 6 USBFile number sequence
+item 7 Lock mirror up for cleaning
+item 8 Dust off ref photo
+item 9 Firmware version
+item 10 Auto image rotation
+item 11 Date and time
+item 12 NTSCPALDeutsch
+item 13 English
+item 14 Espa¤

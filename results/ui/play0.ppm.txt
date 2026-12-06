@@ -1,0 +1,22 @@
+menu=PLAYBACK MENU
+desc_count=70
+nonempty=65
+text_bytes=1644
+items=17
+item 0 Delete
+item 1 Playback folder
+item 2 Rotate tall
+item 3 Slide show
+item 4 Print set (DPOF)
+item 5 Selected
+item 6 All
+item 7 Current
+item 8 All
+item 9 On
+item 10 Off
+item 11 Start
+item 12 Select/set
+item 13 Deselect all?Done
+item 14 No
+item 15 Yes
+item 16 SHOOTING

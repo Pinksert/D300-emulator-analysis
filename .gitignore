@@ -5,3 +5,8 @@ __pycache__/
 
 # QEMU 快照输出（parity_run.sh 生成，不入库）
 qemu-fr/tests/actual/
+
+# 画面闸门产物（ui_shots.sh 生成，PPM 每张 900KB，只留 PNG 进 docs/）
+results/ui/*.ppm
+results/ui/*.json
+results/ui/*.png
