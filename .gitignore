@@ -10,3 +10,4 @@ qemu-fr/tests/actual/
 results/ui/*.ppm
 results/ui/*.json
 results/ui/*.png
+results/ui/*.txt
