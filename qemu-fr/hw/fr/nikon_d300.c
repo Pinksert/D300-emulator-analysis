@@ -28,6 +28,7 @@
 
 #include "d300_ui.h"
 #include "d300_ser50.h"
+#include "d300_watch.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -68,6 +69,46 @@
 #define D300B_KERN_SIZE 0x00010000
 #define D300B_USTK_BASE 0x9F800000
 #define D300B_USTK_SIZE 0x00040000
+
+/*
+ * 0x9F580000 起 2.5MB SDRAM。上界 0x9F800000 正好接上 ustk 区。
+ * 固件的 PTP 会话上下文（0x9F59EE68 那个权限门就在里面）、事件队列、
+ * 描述符池全在这一块。oracle 侧建的是同一块（machine.py:1029 的
+ * extra_ram "ram-sdram"），QEMU 早先漏了：所有写入落 unassigned 被丢弃、
+ * 读回恒 0，于是「谁把门置位」这个问题在 QEMU 里根本观察不到。
+ */
+#define D300B_SDRAM_BASE 0x9F580000
+#define D300B_SDRAM_SIZE 0x00280000
+
+/*
+ * ---- boot stub（替身，**不是**原始 bootloader 字节）----
+ *
+ * 背景：0x00000000–0x0003FFFF 这段 boot 区拿不到（PTP 探测结论见
+ * results/ptp_probe_report.md），所以 QEMU 现在是"跳过 boot、直接把 PC
+ * 设成固件入口"。这样能跑，但复位路径是假的：TBR 一开始就是固件自己的
+ * 0xEFC00，等于假设 boot 已经做完了一切。
+ *
+ * 这个 stub 把那段假设**显式化**：复位向量指向一段 16 字节的桩，它只做
+ * 两件事 —— 把 TBR 设成固件期望的 0xEFC00，然后跳到 0x40000。它不是
+ * 逆向结果，是我们自己写的替身；价值在于
+ *   ① 复位链变成 复位 → 向量 → 桩 → 固件，可被 trace 逐条看到；
+ *   ② 将来真拿到 boot 区，把它放到同一位置即可替换，机器模型不用改；
+ *   ③ 用 parity 证明"多走这一跳"对 35 字段快照零影响。
+ *
+ * 桩放在擦除态 flash 里 0x7F0000（TBR）处：那里固件不读，且远离它扫描的
+ * 0x740000 / 0x750000 两块记录区。向量表占 0x7F0000–0x7F03FF，代码从
+ * 0x7F0400 起。开法：D300_BOOT_STUB=1。
+ */
+#define D300_STUB_TBR    0x007F0000
+#define D300_STUB_ENTRY  (D300_STUB_TBR + 0x400)
+#define D300_STUB_FW     0x00040000
+
+static const uint8_t d300_boot_stub[] = {
+    0x9F, 0x80, 0x00, 0x0E, 0xFC, 0x00,   /* ldi:32 #0x000EFC00, r0  */
+    0xB3, 0x00,                            /* mov    r0, TBR          */
+    0x9F, 0x80, 0x00, 0x04, 0x00, 0x00,   /* ldi:32 #0x00040000, r0  */
+    0x97, 0x00,                            /* jmp    @r0              */
+};
 
 static void d300_map_ram(MachineState *machine, const char *name,
                          hwaddr base, hwaddr size)
@@ -325,6 +366,65 @@ static FRCPU *d300_create_cpu(MachineState *machine, uint32_t tbr, uint32_t ssp)
     return cpu;
 }
 
+/*
+ * 调试用写入监视（实现见 d300_watch.c）。
+ *
+ * 只在环境变量 D300_WATCH 给了地址时才建，所以默认运行路径完全不变：
+ *
+ *   D300_WATCH=0x9F59EE68 D300_WATCH_LOG=/tmp/gate.log \
+ *     ./qemu-system-fr -M d300-b ...
+ *
+ * 必须在地图建完之后调用 —— 它靠"后加入者优先"盖在 SDRAM 之上。
+ */
+static void d300_setup_watch(void)
+{
+    const char *addr_s = getenv("D300_WATCH");
+    const char *len_s = getenv("D300_WATCH_LEN");
+    const char *log_s = getenv("D300_WATCH_LOG");
+    const char *rd_s = getenv("D300_WATCH_READ");
+    hwaddr addr, len = 4;
+
+    if (addr_s == NULL || *addr_s == '\0') {
+        return;
+    }
+    addr = (hwaddr)strtoull(addr_s, NULL, 0);
+    if (len_s != NULL && *len_s != '\0') {
+        len = (hwaddr)strtoull(len_s, NULL, 0);
+    }
+    d300_add_watch(addr, len, log_s,
+                   rd_s != NULL && *rd_s != '\0' && *rd_s != '0');
+}
+
+/*
+ * 把 boot stub 与它的复位向量写进擦除态 flash。
+ *
+ * 必须在 d300_create_cpu() **之前**调用：fr_cpu_realize() 里就会复位一次并从
+ * TBR+0x3FC 读向量，晚一步 PC 就取到 0xFFFFFFFF。
+ */
+static void d300_install_boot_stub(void)
+{
+    uint8_t vec[4];
+    uint32_t entry = D300_STUB_ENTRY;
+    MemTxResult r1, r2;
+
+    r1 = address_space_write_rom(&address_space_memory, D300_STUB_ENTRY,
+                                 MEMTXATTRS_UNSPECIFIED,
+                                 d300_boot_stub, sizeof(d300_boot_stub));
+    vec[0] = entry >> 24;
+    vec[1] = entry >> 16;
+    vec[2] = entry >> 8;
+    vec[3] = entry;
+    r2 = address_space_write_rom(&address_space_memory, D300_STUB_TBR + 0x3FC,
+                                 MEMTXATTRS_UNSPECIFIED, vec, sizeof(vec));
+    if (r1 != MEMTX_OK || r2 != MEMTX_OK) {
+        error_report("D300: boot stub 写入失败（%d/%d）", (int)r1, (int)r2);
+        exit(1);
+    }
+    warn_report("D300: boot stub 已启用 —— TBR=0x%08X，桩在 0x%08X，"
+                "跳到 0x%08X（替身，不是原始 bootloader）",
+                D300_STUB_TBR, D300_STUB_ENTRY, D300_STUB_FW);
+}
+
 static void d300_a_init(MachineState *machine)
 {
     d300_map_ram(machine, "d300-a.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
@@ -333,6 +433,7 @@ static void d300_a_init(MachineState *machine)
     d300_add_clk(machine);
     d300_load_firmware(machine, "A3000111.bin",
                        D300A_ROM_BASE, D300A_ROM_SIZE);
+    d300_setup_watch();
     d300_create_cpu(machine, D300A_TBR, D300A_SSP);
 }
 
@@ -343,6 +444,7 @@ static void d300_b_init(MachineState *machine)
     d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
+    d300_map_ram(machine, "d300-b.sdram", D300B_SDRAM_BASE, D300B_SDRAM_SIZE);
     /*
      * 0x50000000 三通道位串行口。QEMU 早先完全没有这块地址，固件的每一笔写
      * 都落到 unassigned（Invalid write ... rejected），读回恒 0；而 oracle
@@ -360,7 +462,22 @@ static void d300_b_init(MachineState *machine)
      * A 段没有界面数据，不建。
      */
     d300_ui_create(machine, D300B_DESC_BASE, D300B_POOL_BASE, D300B_POOL_END);
-    d300_create_cpu(machine, D300B_TBR, D300B_SSP);
+    /*
+     * boot stub 是 opt-in：D300_BOOT_STUB=1 才走"复位 → 桩 → 固件"这条链。
+     * 默认仍然直接把 PC 设成固件入口 —— 既有行为（parity 基线）不变。
+     * 必须在 create_cpu 之前装，否则复位读不到向量。
+     */
+    {
+        const char *stub = getenv("D300_BOOT_STUB");
+        bool use_stub = stub != NULL && *stub != '\0' && *stub != '0';
+
+        if (use_stub) {
+            d300_install_boot_stub();
+        }
+        d300_setup_watch();
+        d300_create_cpu(machine, use_stub ? D300_STUB_TBR : D300B_TBR,
+                        D300B_SSP);
+    }
 }
 
 static void d300_a_machine_init(MachineClass *mc)

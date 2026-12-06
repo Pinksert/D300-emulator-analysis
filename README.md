@@ -156,6 +156,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_stepcmp.sh` / `parity_bisect*.sh` | 逐点比对，找第一处不一致 |
 | `parity_checkpoints.py` / `parity_checkpoints.sh` | 多点回归闸门：13 个 (机器, 步数) 检查点（含 idle 自旋后的 300k），判"是不是一路都对" |
 | `parity_ui.sh` / `parity_ui.py` | 屏显文本验收：**六个菜单**（17/23/24/15/24/24 条）与 Oracle 逐条比 |
+| `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `irq_baseline.py` / `parity_irq.sh` | 中断注入验收：12 个 (机器, 向量, 级别, 偏移) 用例，含"被 ILM 挡掉"的负例 |
 | `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
 
@@ -214,8 +215,28 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 
 所以 `0x00000000–0x0003FFFF` 这段 Bootloader 无法通过 PTP 获取：它既不是
 卡上对象（卡里只有 38 张 NEF），也不在官方固件文件里（`B3000111.bin` 只覆盖
-`0x40000–0x73FFFF`）。可行路径见报告 §9：硬件直读 flash、服务模式（追
-`0x9F59EE68` 那个权限门）、或在 QEMU 里用 boot stub 复现行为。
+`0x40000–0x73FFFF`）。
+
+### 8.1 后续：追了权限门，结论是"门不是卡点"
+
+完整报告见 [`qemu-fr/docs/gate-and-boot-stub.md`](qemu-fr/docs/gate-and-boot-stub.md)。
+
+在 QEMU 里新增了字节级写入监视器（`D300_WATCH=地址`），把 `0x9F59EE68`
+盯了整整 191,519 步，结果是：
+
+- **只有固件自己的 BSS 清零写过它**（`0x4036E` 的 `memset(0x9F58C470, 0, 0x23368)`），
+  写进去的值恒为 0，读完 191,519 步**连读都没有**；
+- 静态侧 161 处引用里，严格读 7 处、**直接写 0 处** —— 静态数据流也追不到写者；
+- 但真机对 `0x90E8` 回的是 **stall** 而不是 `0x200F`，而固件里
+  `0x16431A → 0x17D06C → 0x1CADB0` 这条厂商路由是**完整的**。
+
+唯一与 500 多个探测码 100% 吻合的解释：**传输层按 `GetDeviceInfo` 宣告的
+44 条操作码做过滤，不在表里就 stall**。所以把门置 1 并不能解锁 `0x90E8` ——
+命令根本进不到分发器。要挖服务模式，得找"谁拼 DeviceInfo 的操作码表"。
+
+顺带补上了 QEMU 漏建的 `0x9F580000` 2.5MB SDRAM，并加了 boot stub
+（`D300_BOOT_STUB=1`，替身不是原始字节），用 `tools/parity_boot.sh` 证明
+"复位 → 桩 → 固件"这条链除 steps 外 34/34 字段一致。
 
 ---
 
