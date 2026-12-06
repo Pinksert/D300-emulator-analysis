@@ -247,6 +247,14 @@ def check_headers():
     if "pstrcpy(s->items[" in ui:
         bad += fail("d300_ui.c 的词条拷贝必须按长度 memcpy 并补 0；"
                     "pstrcpy 会读到上一条的残字")
+    if "qemu_add_kbd_event_handler(" not in ui:
+        bad += fail("d300_ui.c 没有注册键盘回调（方向键翻阅菜单）")
+    if "ITEM_MAX  320" not in ui:
+        bad += fail("ITEM_MAX 必须是 320：MY MENU 的色温词条实测 280 字符，"
+                    "48 字节会截断（CUSTOM/MY 两个菜单的文本验收会挂）")
+    if "tlen > 600" in ui:
+        bad += fail("d300_ui.c 的窗口口径必须与 oracle 一致：找到下一个 "
+                    "\" MENU\" 就截到那里，不能额外加 \">600 截断\"")
     font = read(os.path.join(HWFR, "font7x12.h")) if \
         os.path.exists(os.path.join(HWFR, "font7x12.h")) else ""
     if "fr_font7x12[95]" not in font:

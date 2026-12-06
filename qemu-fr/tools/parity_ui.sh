@@ -3,15 +3,18 @@
 # 屏显验收：跑 qemu-system-fr -M d300-b，把 d300-ui 重建出的画面导成
 # PPM + .txt，再交给 parity_ui.py 与 Oracle（frbox.bdisp）逐条比对。
 #
-#   bash tools/parity_ui.sh                       # 默认 PLAYBACK MENU
-#   MENU="SHOOTING MENU" bash tools/parity_ui.sh
-#   STEPS=191519 bash tools/parity_ui.sh          # 跑满整段再导出（默认真实导出点在 realize）
+#   bash tools/parity_ui.sh                       # 默认跑全部 5 个菜单
+#   MENU="PLAYBACK MENU" bash tools/parity_ui.sh  # 只跑一个
+#   STEPS=191519 bash tools/parity_ui.sh          # 顺便跑满整段再导出
+#
+# 五个菜单 = 固件文案池里的五段（PLAYBACK / SHOOTING / SETUP /
+# CUSTOM SETTING / MY MENU），每段都要求「描述符统计 3 项 + 词条逐条」为 0 差异。
 #
 # 说明：屏幕内容全部来自固件 ROM（描述符表 0x1BC020、文案池 0x3A7FC0），
 # 是静态数据，所以导出发生在设备 realize 时（固件装载之后），
 # 不依赖跑到某个 PC。STEPS 只用于顺便验证整段语义仍然一致。
 #
-# 退出码：0 = 文本一致；1 = 不一致；2 = 环境问题。
+# 退出码：0 = 全部菜单文本一致；1 = 有差异；2 = 环境问题。
 
 set -uo pipefail
 
@@ -23,7 +26,6 @@ QEMU_SRC="${QEMU_SRC:-$HOME/qemu}"
 BUILD="${BUILD:-$QEMU_SRC/build-fr}"
 QEMU="$BUILD/qemu-system-fr"
 TIMEOUT="${TIMEOUT:-20}"
-MENU="${MENU:-PLAYBACK MENU}"
 STEPS="${STEPS:-}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -53,35 +55,56 @@ FW="$(find_fw B3000111.bin)" || {
     exit 2
 }
 
+MENUS=("PLAYBACK MENU" "SHOOTING MENU" "SETUP MENU" "CUSTOM SETTING MENU" "MY MENU")
+if [ -n "${MENU:-}" ]; then
+    MENUS=("$MENU")
+fi
+
 mkdir -p "$ACTUAL"
-OUT="$ACTUAL/ui-b.ppm"
-rm -f "$OUT" "$OUT.txt"
+fail=0
+total=0
+pass=0
 
-extra=()
-if [ -n "$STEPS" ]; then
-    extra+=(-global "fr-cpu.dump-at-step=$STEPS"
-            -global "fr-cpu.dump-file=$ACTUAL/ui-b.steps.json")
+for idx in "${!MENUS[@]}"; do
+    menu="${MENUS[$idx]}"
+    out="$ACTUAL/ui-m$idx.ppm"
+    rm -f "$out" "$out.txt"
+
+    extra=()
+    if [ -n "$STEPS" ]; then
+        extra+=(-global "fr-cpu.dump-at-step=$STEPS"
+                -global "fr-cpu.dump-file=$ACTUAL/ui-m$idx.steps.json")
+    fi
+
+    echo
+    echo "== 菜单 $((idx + 1))/${#MENUS[@]}：$menu =="
+    timeout "$TIMEOUT" "$QEMU" -M d300-b -bios "$FW" \
+        -global "d300-ui.dump-file=$out" \
+        -global "d300-ui.menu=$menu" \
+        "${extra[@]}" \
+        -display none -serial none -monitor none >/dev/null 2>&1
+    rc=$?
+    # 124 = 跑到超时（固件进 idle 自旋），正常；导出在 realize 时已完成
+    echo "  qemu rc = $rc（124 = 超时，正常）"
+
+    total=$((total + 1))
+    if [ ! -s "$out" ] || [ ! -s "$out.txt" ]; then
+        echo "  [FAIL] 没有导出 PPM/.txt"
+        fail=$((fail + 1))
+        continue
+    fi
+
+    if python3 "$HERE/parity_ui.py" --menu "$menu" --quiet "$out.txt"; then
+        pass=$((pass + 1))
+    else
+        fail=$((fail + 1))
+    fi
+done
+
+echo
+if [ "$fail" -eq 0 ]; then
+    echo "屏显验收通过：$pass/$total 个菜单的文本与 Oracle 完全一致。"
+    exit 0
 fi
-
-echo "== 机器 d300-b =="
-echo "  固件 $FW"
-echo "  导出 $OUT"
-timeout "$TIMEOUT" "$QEMU" -M d300-b -bios "$FW" \
-    -global "d300-ui.dump-file=$OUT" \
-    "${extra[@]}" \
-    -display none -serial none -monitor none >/dev/null 2>&1
-rc=$?
-# 124 = 跑到超时（固件进 idle 自旋），这是正常的；导出在 realize 时就已完成
-echo "  qemu rc = $rc（124 = 超时，正常）"
-
-if [ ! -s "$OUT" ]; then
-    echo "  [FAIL] 没有导出 PPM"
-    exit 1
-fi
-if [ ! -s "$OUT.txt" ]; then
-    echo "  [FAIL] 没有导出 .txt"
-    exit 1
-fi
-
-python3 "$HERE/parity_ui.py" --menu "$MENU" "$OUT.txt"
-exit $?
+echo "屏显验收失败：$fail/$total 个菜单有差异。"
+exit 1

@@ -50,7 +50,12 @@
 #define COL_SEL     RGB(236, 238, 242)  /* 实机选中行是反白：浅底黑字 */
 
 #define MAX_ITEMS 24
-#define ITEM_MAX  48
+/*
+ * 280 来自实测：MY MENU 的色温词条是整串数字（"Choose color temp."
+ * 后面跟着 2500 K..10000 K 的取值表），oracle 不截断，这里也不能截。
+ * 48 字节时 CUSTOM/MY 两个菜单会在第 5/9 条上差出几十个字符。
+ */
+#define ITEM_MAX  320
 
 struct D300UIState {
     DeviceState parent_obj;
@@ -63,8 +68,14 @@ struct D300UIState {
     uint32_t pool_base;
     uint32_t pool_end;
 
-    char *menu;         /* 默认 "PLAYBACK MENU" */
+    char *menu;         /* 默认 "PLAYBACK MENU"（命令行可改） */
     char *dump_file;    /* 非空则在 realize 时导出 PPM + .txt */
+
+    /* 运行态：键盘导航改的是这两个 + cur_menu */
+    char cur_menu[32];
+    QEMUPutKbdEntry *kbd;
+    int tab;            /* 0..4，对应五个选项卡 */
+    uint32_t sel;       /* 当前选中行（property sel，默认 0） */
 
     /* 解析结果 */
     char items[MAX_ITEMS][ITEM_MAX];
@@ -217,7 +228,7 @@ static void d300_ui_parse(D300UIState *s)
         return;
     }
 
-    key = s->menu ? s->menu : "PLAYBACK MENU";
+    key = s->cur_menu[0] ? s->cur_menu : "PLAYBACK MENU";
     klen = strlen(key);
     i = find_bytes(pool, pool_len, key, klen);
     if (i < 0) {
@@ -225,8 +236,16 @@ static void d300_ui_parse(D300UIState *s)
         return;
     }
     i += klen;
+    /*
+     * 窗口口径必须与 oracle 完全一致（bdisp.menu_items）：
+     *   找到下一个 " MENU" 就截到那里 —— **不管多远**；
+     *   找不到才退化成 600 字节。
+     * MY MENU 的下一段在 3761 字节外，早先多写了一个 ">600 就截断" 的
+     * 条件，结果只切出 22 条（oracle 24 条），最后一条还被截成
+     * "Sub-command di"。
+     */
     tlen = find_bytes(pool + i, pool_len - i, " MENU", 5);
-    if (tlen < 0 || tlen > 600) {
+    if (tlen < 0) {
         tlen = MIN(600, (int)(pool_len - i));
     }
     d300_ui_split(s, pool + i, tlen);
@@ -314,18 +333,21 @@ static void draw_icon(DisplaySurface *sf, int x, int y, bool filled)
 }
 
 /*
- * 五个选项卡的名字来自固件文案池（bdisp.MENUS 同五段）。实机选项卡是
- * EXPEED 画的点阵图标，固件里没有图元数据 —— 这里的图标是合成的方框，
- * 名字则是固件字符串的截断。
+ * 五个选项卡：名字来自固件文案池（与 bdisp.MENUS 同五段）。实机选项卡是
+ * EXPEED 画的点阵图标，固件里没有图元数据 —— 图标是合成的方框，
+ * 列里的短名是固件字符串的截断。
  */
 static const char *const d300_ui_tabs[5] = {
     "PLAY", "SHOOT", "SETUP", "CUSTOM", "MY",
+};
+static const char *const d300_ui_menus[5] = {
+    "PLAYBACK MENU", "SHOOTING MENU", "SETUP MENU",
+    "CUSTOM SETTING MENU", "MY MENU",
 };
 
 static void d300_ui_render(D300UIState *s)
 {
     DisplaySurface *sf = qemu_console_surface(s->con);
-    const char *menu = s->menu ? s->menu : "PLAYBACK MENU";
     char line[128];
     int tab_w = 68, tab_h = 62, tab_y0 = 8;
     int list_x = tab_w + 12, list_y = 10, row_h = 34;
@@ -336,15 +358,9 @@ static void d300_ui_render(D300UIState *s)
     }
     fill_rect(sf, 0, 0, D300_UI_W, D300_UI_H, COL_BG);
 
-    /* 当前选项卡：按菜单名匹配固件里的五段之一 */
-    if (g_str_has_prefix(menu, "SHOOTING")) {
-        cur = 1;
-    } else if (g_str_has_prefix(menu, "SETUP")) {
-        cur = 2;
-    } else if (g_str_has_prefix(menu, "CUSTOM")) {
-        cur = 3;
-    } else if (g_str_has_prefix(menu, "MY")) {
-        cur = 4;
+    cur = s->tab;
+    if (s->n_items && s->sel >= (uint32_t)s->n_items) {
+        s->sel = s->n_items - 1;
     }
 
     /*
@@ -375,7 +391,7 @@ static void d300_ui_render(D300UIState *s)
     for (i = 0; i < s->n_items && i < visible; i++) {
         y = list_y + i * row_h;
 
-        if (i == 0) {
+        if (i == s->sel) {
             fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 22,
                       row_h - 4, COL_SEL);
             fill_rect(sf, list_x - 4, y - 3, D300_UI_W - list_x - 22, 1, COL_EDGE);
@@ -383,7 +399,7 @@ static void d300_ui_render(D300UIState *s)
                       D300_UI_W - list_x - 22, 1, COL_EDGE);
         }
         draw_text_clip(sf, list_x + 6, y, s->items[i], 2,
-                       i == 0 ? COL_BG : COL_INK, D300_UI_W - 30);
+                       i == s->sel ? COL_BG : COL_INK, D300_UI_W - 30);
     }
 
     /* 右侧滚动位置（说明书「滑动块显示了当前菜单中的位置」） */
@@ -391,9 +407,12 @@ static void d300_ui_render(D300UIState *s)
         int track_y = list_y - 3;
         int track_h = visible * row_h - 4;
 
+        int thumb = MAX(8, track_h * visible / s->n_items);
+        int span = MAX(1, s->n_items - visible);
+        int off = (track_h - thumb) * MIN(s->sel, span) / span;
+
         fill_rect(sf, D300_UI_W - 12, track_y, 6, track_h, COL_BAR);
-        fill_rect(sf, D300_UI_W - 12, track_y,
-                  6, MAX(8, track_h * visible / s->n_items), COL_DIM);
+        fill_rect(sf, D300_UI_W - 12, track_y + off, 6, thumb, COL_DIM);
     }
 
     /* 右下角 MENU / ? 角标（实机固定显示） */
@@ -402,15 +421,96 @@ static void d300_ui_render(D300UIState *s)
     draw_text(sf, D300_UI_W - 15, D300_UI_H - 63, "?", 1, COL_BG);
 
     /* 底部声明：文字来自固件，像素/字体/图标是我们补的 */
+    /*
+     * 底部两行必须塞进 640px：7x12 点阵每字符 8px，两行各限 78 字符。
+     * 早先那版把"keys + ROM 池地址 + synthesized"塞进一行，被右边界裁掉
+     * （截图里能看到 0x0 就断了）。
+     */
     snprintf(line, sizeof(line),
-             "reconstruction: text from ROM pool 0x%08X; "
-             "font+icons+layout synthesized", (unsigned)s->pool_base);
-    draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
-    snprintf(line, sizeof(line),
-             "desc %u/%u non-empty, %u text bytes, %d items (split heuristic)",
+             "reconstruction: font+icons synthesized | desc %u/%u, %u text bytes",
              (unsigned)s->nonempty, (unsigned)s->desc_count,
-             (unsigned)s->text_bytes, s->n_items);
+             (unsigned)s->text_bytes);
     draw_text(sf, 12, D300_UI_H - 40, line, 1, COL_DIM);
+    snprintf(line, sizeof(line),
+             "keys: up/down select, left/right tab, esc reset | %d items",
+             s->n_items);
+    draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
+}
+
+/* ------------------------------ 键盘导航 ------------------------------ */
+
+/*
+ * 先说清楚这一层是什么：**键盘操作的是"重建层的界面"，不是固件**。
+ *
+ * 依据：固件在这套模型里没有任何按键寄存器 —— frbox 的 20 多个设备模型
+ * （dev_*.py）里搜不到 key/btn/switch，B 段跑到 idle 后也只是 `bra` 自旋，
+ * 没有轮询输入的代码路径。所以现在把键码写进任何"GPIO"都只会是伪造的地址，
+ * 固件不会读它，界面也不会动。
+ *
+ * 因此这里做两件事：
+ *   1. 现在可用：方向键改的是本设备的 sel/tab，直接重绘 —— 在 QEMU 窗口里
+ *      能真正翻阅五段菜单、移动高亮、看滚动条跟着走；
+ *   2. 预留：等逆向出真实的按键寄存器（地址 + 位定义）后，把同一个
+ *      d300_ui_kbd() 里加两行"写寄存器 + 置中断"，界面就会改由固件驱动。
+ *      寄存器规范写在 qemu-fr/README 的 §11.3，未接线前不编地址。
+ */
+#define K_ESC   0x01
+#define K_RET   0x1C
+#define K_UP    0x48
+#define K_DOWN  0x50
+#define K_LEFT  0x4B
+#define K_RIGHT 0x4D
+
+static void d300_ui_set_tab(D300UIState *s, int tab)
+{
+    s->tab = (tab + 5) % 5;
+    snprintf(s->cur_menu, sizeof(s->cur_menu), "%s", d300_ui_menus[s->tab]);
+    s->sel = 0;
+    d300_ui_parse(s);
+    d300_ui_render(s);
+    dpy_gfx_update_full(s->con);
+}
+
+/* PS/2 set-1 扫描码：break code = make | 0x80，只在按下时动作 */
+static void d300_ui_kbd(void *opaque, int keycode)
+{
+    D300UIState *s = opaque;
+    int key = keycode & 0x7F;
+
+    if (keycode & 0x80) {
+        return;
+    }
+    switch (key) {
+    case K_UP:
+        if (s->sel > 0) {
+            s->sel--;
+        }
+        break;
+    case K_DOWN:
+        if (s->sel + 1 < s->n_items) {
+            s->sel++;
+        }
+        break;
+    case K_LEFT:
+        d300_ui_set_tab(s, s->tab - 1);
+        return;
+    case K_RIGHT:
+        d300_ui_set_tab(s, s->tab + 1);
+        return;
+    case K_ESC:
+        s->sel = 0;                 /* 菜单键：回到列表首行 */
+        break;
+    case K_RET:
+        /*
+         * 回车：实机是"进入子菜单"。子菜单内容不在描述符表/文案池里
+         * （它们在 EXPEED 侧），所以这里只保留位置，不伪造下一页。
+         */
+        return;
+    default:
+        return;
+    }
+    d300_ui_render(s);
+    dpy_gfx_update_full(s->con);
 }
 
 /* ------------------------------- 导出 ------------------------------- */
@@ -459,7 +559,7 @@ static void d300_ui_dump_txt(D300UIState *s, const char *ppm_path)
     if (!f) {
         return;
     }
-    fprintf(f, "menu=%s\n", s->menu ? s->menu : "PLAYBACK MENU");
+    fprintf(f, "menu=%s\n", s->cur_menu[0] ? s->cur_menu : "PLAYBACK MENU");
     fprintf(f, "desc_count=%u\n", (unsigned)s->desc_count);
     fprintf(f, "nonempty=%u\n", (unsigned)s->nonempty);
     fprintf(f, "text_bytes=%u\n", (unsigned)s->text_bytes);
@@ -512,6 +612,21 @@ static void d300_ui_realize(DeviceState *dev, Error **errp)
     sf = qemu_create_displaysurface(D300_UI_W, D300_UI_H);
     dpy_gfx_replace_surface(s->con, sf);
 
+    /* 当前菜单：命令行给了就用它，否则第一页；同时定位选项卡 */
+    if (s->menu) {
+        snprintf(s->cur_menu, sizeof(s->cur_menu), "%s", s->menu);
+    } else {
+        snprintf(s->cur_menu, sizeof(s->cur_menu), "%s", d300_ui_menus[0]);
+    }
+    s->tab = 0;
+    for (int i = 0; i < 5; i++) {
+        if (!strcmp(s->cur_menu, d300_ui_menus[i])) {
+            s->tab = i;
+            break;
+        }
+    }
+    s->kbd = qemu_add_kbd_event_handler(d300_ui_kbd, s);
+
     d300_ui_read_desc(s);
     d300_ui_parse(s);
     d300_ui_render(s);
@@ -529,6 +644,7 @@ static Property d300_ui_props[] = {
      */
     DEFINE_PROP_STRING("dump-file", D300UIState, dump_file),
     DEFINE_PROP_STRING("menu", D300UIState, menu),
+    DEFINE_PROP_UINT32("sel", D300UIState, sel, 0),
     DEFINE_PROP_UINT32("desc-base", D300UIState, desc_base, 0x001BC020),
     DEFINE_PROP_UINT32("desc-count", D300UIState, desc_count, 70),
     DEFINE_PROP_UINT32("pool-base", D300UIState, pool_base, 0x003A7FC0),

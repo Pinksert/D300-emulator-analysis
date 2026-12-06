@@ -63,7 +63,9 @@ def oracle_facts(menu, limit):
 def read_qemu_txt(path):
     facts = {"menu": None, "desc_count": None, "nonempty": None,
              "text_bytes": None, "items": []}
-    with open(path, encoding="utf-8", errors="replace") as f:
+    # 用 latin-1 读：固件文案里有 0xA0 以上的字节（"Espa¤"、"Info Ø"），
+    # oracle 侧也是 latin1 解码，两边必须逐字节相同，不能被 UTF-8 替换掉
+    with open(path, encoding="latin-1") as f:
         for line in f:
             line = line.rstrip("\n")
             if line.startswith("menu="):
