@@ -67,6 +67,12 @@ static void fr_cpu_reset_hold(Object *obj)
     env->ps = 0x001F0000u;          /* ILM = 0x1F, S = 0, I = 0 */
     env->r[15] = env->ssp;          /* S=0 → R15 走 SSP */
 
+    /* 中断注入的运行态归零；inject_at/vec/level 是板级/命令行配置，复位不清 */
+    env->irq_fired = 0;
+    env->irq_pending = 0;
+    env->irq_vec = 0;
+    env->irq_level = 0;
+
 #ifndef CONFIG_USER_ONLY
     {
         MemTxResult res;
@@ -159,6 +165,9 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT64("dump-at-step", FRCPU, env.dump_step, 0),
     DEFINE_PROP_UINT64("trace-insn", FRCPU, env.trace_limit, 0),
     DEFINE_PROP_STRING("trace-file", FRCPU, env.trace_file),
+    DEFINE_PROP_UINT64("inject-at-step", FRCPU, env.inject_at, 0),
+    DEFINE_PROP_UINT32("inject-vec", FRCPU, env.inject_vec, 0x3F),
+    DEFINE_PROP_UINT32("inject-level", FRCPU, env.inject_level, 0x1E),
     DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),
     DEFINE_PROP_END_OF_LIST(),
 };

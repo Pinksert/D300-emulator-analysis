@@ -132,11 +132,50 @@ void HELPER(fr_set_ps)(CPUArchState *env, uint32_t v)
     fr_set_ps(env, v);
 }
 
+/*
+ * 中断受理：与 fr_emu._accept_irq（fr_emu.py:344-372）逐条对齐。
+ *
+ * 受理条件两条，缺一不可：
+ *   1. PS 的 I 位为 1（进 EIT 后会由 fr_eit 清零）；
+ *   2. 级别号 **小于** ILM 阈值（ILM 是阈值不是"屏蔽到几级"）：
+ *      ILM=0x1F → 受理 0..30；ILM=0 → 一条都不受理。
+ *      这条约定是 oracle 从固件自己的取值反推出来的（任务上下文 ILM=0x1F，
+ *      而 ICR 级别落在 0x12–0x1F，按"号大优先"理解固件等于全聋）。
+ *
+ * 受理时把 "进入中断" 本身算一步（env->insn_count += 1）——frbox 的
+ * step() 在受理分支里就是 steps += 1 后直接 return，不执行当前指令。
+ * 这一步必须补，否则注入后所有后续 steps 会系统性偏 1。
+ */
 bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
 {
-    /* 阶段 3 接 ICU（等级/ILM 仲裁）后在这里受理；
-     * 现在没有任何中断源，直接返回 false。 */
-    return false;
+    CPUArchState *env = cpu_env(cs);
+
+    if (!env->irq_pending) {
+        cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
+        return false;
+    }
+    if (!FR_PS_I(env->ps)) {
+        return false;               /* I 位关着：留着等开中断，与 oracle 的排队一致 */
+    }
+    if ((env->irq_level & 0x1F) >= FR_PS_ILM(env->ps)) {
+        return false;               /* 级别号不小于阈值：被 ILM 挡掉 */
+    }
+
+    env->irq_pending = 0;
+    cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
+
+    /* 返回地址是"还没执行的那条"（env->pc），与 fr_emu.eit 压 self.pc 一致 */
+    uint32_t ret_pc = env->pc;
+
+    fr_eit(env, env->irq_vec, (int)env->irq_level, ret_pc);
+    env->insn_count += 1;
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: 受理中断 vec=0x%02X lvl=%u ret=0x%08x -> 0x%08x"
+                  "（steps=%" PRIu64 "）\n",
+                  env->irq_vec, env->irq_level, ret_pc,
+                  env->pc, env->insn_count);
+    return true;
 }
 
 void fr_cpu_do_interrupt(CPUState *cs)
@@ -397,3 +436,19 @@ void HELPER(fr_trace)(CPUArchState *env, uint32_t pc)
     }
 }
 
+
+/*
+ * 注入一条硬件中断请求。刻意**不**在这里跳转：只把请求登记进 env 并置起
+ * CPU_INTERRUPT_HARD，让 QEMU 回到主循环，由 fr_cpu_exec_interrupt 按
+ * I 位与 ILM 仲裁。这样注入走的是真实中断路径，而不是"调试器强行改 PC"。
+ */
+void HELPER(fr_raise_irq)(CPUArchState *env)
+{
+    CPUState *cs = env_cpu(env);
+
+    env->irq_fired = 1;
+    env->irq_pending = 1;
+    env->irq_vec = env->inject_vec & 0xFF;
+    env->irq_level = env->inject_level & 0x1F;
+    cs->interrupt_request |= CPU_INTERRUPT_HARD;
+}

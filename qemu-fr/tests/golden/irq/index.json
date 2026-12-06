@@ -1,0 +1,110 @@
+[
+  {
+    "machine": "d300-a",
+    "inject_at": 43446,
+    "vec": 63,
+    "level": 30,
+    "delta": 1,
+    "steps": 43447,
+    "file": "d300-a.v3f.l1e.d001.json"
+  },
+  {
+    "machine": "d300-a",
+    "inject_at": 43446,
+    "vec": 63,
+    "level": 30,
+    "delta": 2,
+    "steps": 43448,
+    "file": "d300-a.v3f.l1e.d002.json"
+  },
+  {
+    "machine": "d300-a",
+    "inject_at": 43446,
+    "vec": 63,
+    "level": 30,
+    "delta": 5,
+    "steps": 43451,
+    "file": "d300-a.v3f.l1e.d005.json"
+  },
+  {
+    "machine": "d300-a",
+    "inject_at": 43446,
+    "vec": 63,
+    "level": 30,
+    "delta": 20,
+    "steps": 43466,
+    "file": "d300-a.v3f.l1e.d020.json"
+  },
+  {
+    "machine": "d300-a",
+    "inject_at": 43446,
+    "vec": 63,
+    "level": 30,
+    "delta": 100,
+    "steps": 43546,
+    "file": "d300-a.v3f.l1e.d100.json"
+  },
+  {
+    "machine": "d300-a",
+    "inject_at": 43446,
+    "vec": 63,
+    "level": 31,
+    "delta": 50,
+    "steps": 43496,
+    "file": "d300-a.v3f.l1f.d050.json"
+  },
+  {
+    "machine": "d300-b",
+    "inject_at": 191520,
+    "vec": 63,
+    "level": 30,
+    "delta": 1,
+    "steps": 191521,
+    "file": "d300-b.v3f.l1e.d001.json"
+  },
+  {
+    "machine": "d300-b",
+    "inject_at": 191520,
+    "vec": 63,
+    "level": 30,
+    "delta": 2,
+    "steps": 191522,
+    "file": "d300-b.v3f.l1e.d002.json"
+  },
+  {
+    "machine": "d300-b",
+    "inject_at": 191520,
+    "vec": 63,
+    "level": 30,
+    "delta": 5,
+    "steps": 191525,
+    "file": "d300-b.v3f.l1e.d005.json"
+  },
+  {
+    "machine": "d300-b",
+    "inject_at": 191520,
+    "vec": 63,
+    "level": 30,
+    "delta": 20,
+    "steps": 191540,
+    "file": "d300-b.v3f.l1e.d020.json"
+  },
+  {
+    "machine": "d300-b",
+    "inject_at": 191520,
+    "vec": 63,
+    "level": 30,
+    "delta": 100,
+    "steps": 191620,
+    "file": "d300-b.v3f.l1e.d100.json"
+  },
+  {
+    "machine": "d300-b",
+    "inject_at": 191520,
+    "vec": 63,
+    "level": 31,
+    "delta": 50,
+    "steps": 191570,
+    "file": "d300-b.v3f.l1f.d050.json"
+  }
+]

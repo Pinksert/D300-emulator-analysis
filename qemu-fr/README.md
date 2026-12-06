@@ -592,3 +592,88 @@ bash tools/parity_ui.sh                      # → 见下方输出
 
 L3 的入口很明确：`0x70000002`（CS）与 `0x7000000A`（CLK+DATA）上的每次
 16 时钟位串行载荷，解出来是命令流还是像素流，决定这条路有多长。
+
+---
+
+## 10. 中断注入：第一次让固件"被叫醒"（2026-12-06）
+
+### 10.1 为什么先做这个
+
+固件跑到验收断点后就进了 **idle 自旋**（A `0x000FE510`、B `0x000407DC`，
+都是 `bra` 到自己）。它不是在算东西，是在等外部事件。所以：
+
+- 想验证 ICU / 定时器 / 按键 / 界面刷新，**只能注入事件让它走出去**，
+  多跑几步只是重复 idle 循环；
+- 屏显想从"一张静态图"变成"能翻页、能高亮移动"，同样卡在这里。
+
+### 10.2 怎么注入（三个 CPU property，不改 QEMU 核心）
+
+```bash
+qemu-system-fr -M d300-b -bios B3000111.bin \
+  -global fr-cpu.inject-at-step=191520 \   # 执行完第 N 条后请求一次
+  -global fr-cpu.inject-vec=0x3F \         # 向量号
+  -global fr-cpu.inject-level=0x1E \       # 级别号（受理条件是 level < ILM）
+  -global fr-cpu.dump-at-step=191620 \
+  -global fr-cpu.dump-file=out.json
+```
+
+注入走的是**真实中断路径**，不是"调试器改 PC"：
+
+```
+TCG: 第 N 条执行完 → gen_helper_fr_raise_irq（只置 CPU_INTERRUPT_HARD）
+主循环 → fr_cpu_exec_interrupt：查 I 位 → 查 level < ILM → fr_eit → insn_count += 1
+```
+
+`fr_cpu_exec_interrupt` 与 `fr_emu._accept_irq` 逐条对齐，包括那条反直觉的约定：
+**ILM 是阈值不是"屏蔽到几级"**，`lvl >= ILM` 才挡掉（`ILM=0x1F` 受理 0..30）。
+
+### 10.3 验收：12/12 个用例 35/35 字段一致
+
+```bash
+python tools/irq_baseline.py     # Oracle 出题（含"被挡掉"的用例）
+bash tools/parity_irq.sh         # QEMU 对答
+```
+
+| 用例 | 结果 |
+|---|---|
+| d300-a vec=0x3F lvl=0x1E +1/+2/+5/+20/+100 | 全部 35/35 |
+| d300-b vec=0x3F lvl=0x1E +1/+2/+5/+20/+100 | 全部 35/35 |
+| 两段 vec=0x3F lvl=0x1F +50（**应当被 ILM 挡掉**） | 全部 35/35（两边都还在 idle） |
+
+受理后的样子（B 段 `+1`）：`pc 0x000407DC → 0x00040D32`，
+`PS 0x01F0030 → 0x01E0000`（I 清零、ILM=30、切系统栈，USP 存进 dr3），
+`steps 191520 → 191521`（**进入中断本身算一步**）。
+
+跑到 `+100` 时 A 段已经到 `0x000459C2`、ILM 降到 4 —— 调度器真的被叫醒并切了任务。
+
+### 10.4 三个只有真跑才暴露的坑
+
+1. **注入点会覆盖指令自己的跳转。** 最早把注入块放在"计数自增之后"，
+   对 `reti` 就会先让 `fr_reti` 把 `env->pc` 改成弹栈值 `0x407DC`，
+   随后注入块又写 `pc + len = 0x407DA` —— 返回地址差 2，往后 36 步才在
+   一条 `ld @R1,R0` 上暴露，而且表现为 `r0` 差 2 这种极难认的形态。
+   修法：注入块放到翻译函数**最末尾**，只有 `is_jmp == DISAS_NEXT`
+   （顺序执行）才主动改写 `pc` 结束 TB；`reti/jmp/分支` 只置中断位。
+
+2. **漏了一块擦除态 flash。** `0x00740000` 起 1MB 在 frbox 里是
+   `extra_rom`（全 `0xFF`、只读），是镜像没提取到的标定/参数区；
+   QEMU 早先没建，这里读回 `0x00`。表现：注入后第 99 条 `ldub @R0,R12`
+   得到 `0x00` 而不是 `0xFF`，下游 `r1`、`ps.c`、`ps.n` 全错。
+   修法：`d300_map_erased_flash()`，只读区 + `address_space_write_rom` 预填 `0xFF`。
+
+3. **受理中断要多算一步。** frbox 的 `step()` 在受理分支里是
+   `steps += 1; return`——不执行当前指令。QEMU 侧少这一步，注入后所有
+   `steps` 会系统性偏 1；`fr_cpu_exec_interrupt` 里补 `env->insn_count += 1`。
+
+三条都进了 `check_phase1.py` 的护栏（含"注入点必须在 `DISAS_NEXT` 时才写 pc"）。
+
+### 10.5 这一层还没做到的
+
+- **界面仍不会动**：注入只让固件走进调度器/任务代码，还没有"按键/拨盘事件"
+  接到固件的输入队列，也没有把描述符表的变化读回来重绘。下一步是把
+  `0x44`（请求锁存）与直接页键码接上，做 L2 的输入路径。
+- **中断源还是"注入"不是"设备"**：真正的 ICU（48 个向量 + ICR 级别表）在
+  frbox 侧已有十年数据（`dev_prio` / `icu`），QEMU 侧还没建；现在只能按
+  指定 vec/level 单发。
+- `+100` 之外的更远路径会碰到 `0x50000000` / `0x40000000` 这些外设窗口，
+  目前仍是"未映射 → 读 0"，所以注入用例只截到 +100。

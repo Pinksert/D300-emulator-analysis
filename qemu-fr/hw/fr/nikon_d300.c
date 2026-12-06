@@ -53,6 +53,16 @@
 #define D300B_POOL_BASE 0x003A7FC0
 #define D300B_POOL_END  0x003AD000
 
+/*
+ * 镜像只到 0x00740000（7MB）。再往上是**擦除态 flash**：任务的装配过程会扫
+ * 0x740000 / 0x750000 两块半字表（0xAA55 = 记录头、0xFFFF = 终止符）。
+ * frbox 按"全 0xFF、只读"建模（machine.py:1056 的 extra_rom），QEMU 早先没建，
+ * 这里读回 0x00 —— 实测在注入中断后的第 99 条 ldub 上暴露：r12 期望 0xFF
+ * 实得 0x00，下游 r1/ps.c/ps.n 全跟着错。
+ */
+#define D300B_FLASH_BASE 0x00740000
+#define D300B_FLASH_SIZE 0x00100000
+
 #define D300B_KERN_BASE 0x68000000
 #define D300B_KERN_SIZE 0x00010000
 #define D300B_USTK_BASE 0x9F800000
@@ -221,6 +231,25 @@ static void d300_map_rom(MachineState *machine, const char *name,
     memory_region_add_subregion(get_system_memory(), base, mr);
 }
 
+/*
+ * 擦除态 flash：只读区 + 全 0xFF 预填。
+ * memory_region_init_rom() 建的是只读 RAM（is_ram 为真），所以
+ * address_space_write_rom() 能在建立时把 0xFF 写进去，而客户机写仍然被拒。
+ */
+static void d300_map_erased_flash(MachineState *machine, const char *name,
+                                  hwaddr base, hwaddr size)
+{
+    MemoryRegion *mr = g_new(MemoryRegion, 1);
+    uint8_t *fill = g_malloc(size);
+
+    memset(fill, 0xFF, size);
+    memory_region_init_rom(mr, NULL, name, size, &error_fatal);
+    memory_region_add_subregion(get_system_memory(), base, mr);
+    address_space_write_rom(&address_space_memory, base,
+                            MEMTXATTRS_UNSPECIFIED, fill, size);
+    g_free(fill);
+}
+
 static void d300_load_firmware(MachineState *machine, const char *default_fw,
                                hwaddr rom_base, hwaddr rom_size)
 {
@@ -313,6 +342,8 @@ static void d300_b_init(MachineState *machine)
     d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
+    d300_map_erased_flash(machine, "d300-b.flash",
+                          D300B_FLASH_BASE, D300B_FLASH_SIZE);
     d300_add_clk(machine);
     d300_load_firmware(machine, "B3000111.bin",
                        D300B_ROM_BASE, D300B_ROM_SIZE);

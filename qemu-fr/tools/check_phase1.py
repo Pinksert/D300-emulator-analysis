@@ -209,6 +209,32 @@ def check_headers():
         bad += fail("hw/fr/nikon_d300.c 缺 d300_map_rom()")
     if "d300_ui_create(machine" not in hw:
         bad += fail("hw/fr/nikon_d300.c 没有建屏显设备（d300_ui_create）")
+    if "d300_map_erased_flash(" not in hw:
+        bad += fail("hw/fr/nikon_d300.c 缺擦除态 flash 区（0x740000 起 1MB 全 0xFF）；"
+                    "任务装配会扫那里的记录表，不建的话读回 0x00")
+
+    # ---- 中断注入 / EIT 路径：三条都是实测踩出来的 ----
+    hc = read(os.path.join(TFR, "helper.c"))
+    if "FR_PS_I(env->ps)" not in hc:
+        bad += fail("fr_cpu_exec_interrupt 没有检查 PS 的 I 位")
+    if "FR_PS_ILM(env->ps)" not in hc:
+        bad += fail("fr_cpu_exec_interrupt 没有按 ILM 阈值仲裁")
+    if "env->insn_count += 1;" not in hc.split("fr_cpu_exec_interrupt")[1][:1200]:
+        bad += fail("受理中断必须补 insn_count += 1（frbox 的 steps 同口径）")
+    if "uint32_t ret_pc = env->pc;" not in hc:
+        bad += fail("EIT 的返回地址必须先存下来再调 fr_eit，否则日志与压栈不一致")
+    if "inject-at-step" not in read(os.path.join(TFR, "cpu.c")):
+        bad += fail("cpu.c 缺 inject-at-step 属性")
+    tr_src = read(os.path.join(TFR, "translate.c"))
+    if "inject_at" not in tr_src:
+        bad += fail("translate.c 缺注入点")
+    if "only_if" in tr_src:
+        bad += fail("translate.c 出现了不该有的 only_if")
+    # 注入点必须放在函数末尾（延迟槽还账之后），才能尊重指令自己的跳转
+    tail = tr_src[tr_src.rindex("inject_at"):]
+    if "is_jmp == DISAS_NEXT" not in tail[:900]:
+        bad += fail("注入点必须只在顺序执行时改写 pc（reti/jmp 已有目标，"
+                    "覆盖会导致返回地址差半个指令）")
 
     # ---- 屏显设备（hw/fr/d300_ui.c）：三条都是实测踩出来的 ----
     ui = read(os.path.join(HWFR, "d300_ui.c")) if \
@@ -354,6 +380,8 @@ def main():
         "target/fr/implemented.txt", "target/fr/insns-impl.c",
         "hw/fr/d300_ui.c", "hw/fr/d300_ui.h", "hw/fr/font7x12.h",
         "tools/gen_font.py", "tools/parity_ui.py",
+        "tools/irq_baseline.py", "tools/parity_irq.sh",
+        "tests/golden/irq/index.json",
         "tools/parity_ui.sh",
         "tests/golden/d300-a.000fe50c.json",
         "tests/golden/d300-b.000407d8.json",

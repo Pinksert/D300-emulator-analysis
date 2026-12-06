@@ -92,6 +92,21 @@ typedef struct CPUArchState {
     uint32_t dump_at;   /* property dump-at（-global fr-cpu.dump-at=0xfe50c） */
     uint64_t dump_step; /* property dump-at-step：按已执行指令数停机（调试/二分用） */
     uint64_t trace_limit;  /* property trace-insn：逐指令 trace 到第 N 条 */
+
+    /*
+     * 中断注入（阶段 3 的调试口，也是 L2「让界面动起来」的入口）。
+     * inject_at 非 0 时，执行完第 inject_at 条指令后请求一次
+     * vec=inject_vec / level=inject_level 的硬件中断，走真实的
+     * fr_cpu_exec_interrupt 仲裁（I 位 + ILM 阈值），不是直接跳转。
+     * 三个字段放在 end_reset_fields 之后，否则会被复位 memset 清掉。
+     */
+    uint64_t inject_at;
+    uint32_t inject_vec;
+    uint32_t inject_level;
+    uint32_t irq_fired;    /* 一次性：注入已发出（复位时清） */
+    uint32_t irq_pending;  /* 已请求、待受理 */
+    uint32_t irq_vec;
+    uint32_t irq_level;
     char *trace_file;      /* property trace-file */
     char *dump_file;    /* property dump-file */
 } FRCPUState;

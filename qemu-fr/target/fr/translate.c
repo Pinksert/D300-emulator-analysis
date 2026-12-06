@@ -237,6 +237,7 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         gen_helper_fr_trace(tcg_env, tcg_constant_i32(pc));
     }
 
+
     /*
      * 延迟槽收尾：本条（延迟槽指令）已经翻译完，现在跳目标。
      * 条件分支用 movcond 选「目标 / 下一条」，无条件直接搬。
@@ -259,6 +260,33 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         tcg_gen_movi_i32(cpu_pending_valid, 0);
         tcg_gen_exit_tb(NULL, 0);
         gen_set_label(no_pending);
+    }
+
+    /*
+     * 中断注入（阶段 3 调试口 / L2 界面驱动）：执行完第 inject_at 条指令后
+     * 请求一次中断，走真实的 fr_cpu_exec_interrupt 仲裁（I 位 + ILM）。
+     *
+     * 放在函数最末尾，因为必须已经知道这条指令自己有没有跳转：
+     *   - reti / jmp / 分支已经算好 cpu_pc（或 env->pc）时，**不能**再写 pc，
+     *     否则会把它覆盖掉。实测：0x0407D8 是 reti，弹栈到 0x0407DC，
+     *     注入点若写 pc+len 就变成 0x0407DA，返回地址差 2，往后 36 步
+     *     才在一条 ld 上暴露；
+     *   - 只有"顺序执行"的指令才需要主动结束 TB（pc 写成本条的下一条），
+     *     目的是让主循环在**下一条之前**检查中断。
+     *   - 已经结束 TB 的指令（DISAS_JUMP/TB_EXIT/NORETURN）只需置中断位，
+     *     主循环下一次迭代就会仲裁，返回地址天然是跳转目标。
+     */
+    if (unlikely(ctx->env->inject_at != 0)) {
+        TCGLabel *no_inject = gen_new_label();
+
+        tcg_gen_brcondi_i64(TCG_COND_NE, cpu_insn,
+                            (int64_t)ctx->env->inject_at, no_inject);
+        gen_helper_fr_raise_irq(tcg_env);
+        if (ctx->base.is_jmp == DISAS_NEXT) {
+            tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
+            tcg_gen_exit_tb(NULL, 0);
+        }
+        gen_set_label(no_inject);
     }
 }
 
