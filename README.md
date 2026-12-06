@@ -197,7 +197,29 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 
 ---
 
-## 8. 历史原型：`emu/`（只读 Oracle）
+## 8. 真机 PTP 探测：Bootloader 读不出来（2026-12-06 实测）
+
+`emu/probe/` 下的工具在真实 D300（V1.10 / SN 7019004）上跑完了全量探测，
+完整报告见 [`results/ptp_probe_report.md`](results/ptp_probe_report.md)：
+
+- 本机是 **PTP 1.0（PIMA 15740:2000）编号**：`GetDeviceInfo` 在 `0x1001`，
+  `0x1000` 是保留码（对它一律 stall）。这与固件分发表 `0x1CA028` 正好从
+  `0x1001` 起完全一致，静态与动态互相印证；
+- 真机自报 **44 条命令 / 13 个事件 / 21 个属性**，已全部枚举；
+- 静态扫描找到的 `0x1CADB0`（`0x90E8–0x90F8`，16 条）**不是活表**：
+  16 条全部 stall，且一条都不在能力表里 —— 上一轮的推测被推翻；
+- 全空间扫描（`0x9000–0x91FF`、`0x9200–0x9206`、`0x9801–0x9805`）
+  **没有找到任何"地址 + 长度 → 定长数据"的读内存命令**。判定标准是返回内容
+  必须逐字节等于本地镜像同偏移字节，`rc=OK` 和"长度对"都不算证据。
+
+所以 `0x00000000–0x0003FFFF` 这段 Bootloader 无法通过 PTP 获取：它既不是
+卡上对象（卡里只有 38 张 NEF），也不在官方固件文件里（`B3000111.bin` 只覆盖
+`0x40000–0x73FFFF`）。可行路径见报告 §9：硬件直读 flash、服务模式（追
+`0x9F59EE68` 那个权限门）、或在 QEMU 里用 boot stub 复现行为。
+
+---
+
+## 9. 历史原型：`emu/`（只读 Oracle）
 
 - `emu/fr_emu.py` + `emu/frbox/` 是最初的纯 Python 模拟器，能跑通 A/B 两段，
   也是本项目所有固件行为的**事实来源**；
@@ -209,7 +231,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 
 ---
 
-## 9. 固件与合规
+## 10. 固件与合规
 
 - `data/A3000111.bin`、`data/B3000111.bin` 是尼康公司的固件镜像，
   **不属于本项目**，不在仓库内分发；本地分析请自行从自有设备提取。
@@ -218,7 +240,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 
 ---
 
-## 10. 延伸阅读
+## 11. 延伸阅读
 
 | 文档 | 内容 |
 |---|---|
@@ -226,3 +248,4 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) | 已知问题与开放项（含语义层面待真机核对的条目） |
 | [`BUILD.md`](BUILD.md) | 早期 Python 线的构建与运行（历史存档） |
 | `docs/` | 固件逆向分析与协议笔记 |
+| [`results/ptp_probe_report.md`](results/ptp_probe_report.md) | 真机 PTP 探测报告：能力表全量枚举、0x1CADB0 表证伪、Bootloader 不可读的结论与替代路径 |

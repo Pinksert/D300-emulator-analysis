@@ -1,0 +1,85 @@
+== 逐码扫描 0x90C0–0x90FF（64 条）==
+   第一轮：空参 → 只判断命令是否实现
+   0x90C0  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90C1  rc=0x2001  OK                         len=0    ★ 存在（无数据）
+   0x90C2  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90C3  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90C4  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90C5  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90C6  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90C7  rc=0x2001  OK                         len=2    ★ 存在，无参就返回数据
+   0x90C8  rc=0x2019  DeviceBusy                 len=0    ? 其它返回码
+   0x90C9  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90CA  rc=0x2001  OK                         len=378  ★ 存在，无参就返回数据
+   0x90CB  rc=0x2019  DeviceBusy                 len=0    ? 其它返回码
+   0x90CC  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90CD  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90CE  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90CF  rc=0x2006  ParameterNotSupported      len=0    ★ 存在，需要正确参数
+   0x90D0  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D1  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D2  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D3  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D4  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D5  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D6  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D7  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D8  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90D9  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90DA  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90DB  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90DC  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90DD  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90DE  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90DF  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E0  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E1  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E2  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E3  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E4  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E5  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E6  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E7  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E8  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90E9  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90EA  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90EB  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90EC  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90ED  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90EE  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90EF  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F0  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F1  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F2  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F3  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F4  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F5  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F6  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F7  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F8  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90F9  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90FA  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90FB  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90FC  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90FD  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90FE  stall      未实现                        len=0    <- 固件无此命令（stall）
+   0x90FF  stall      未实现                        len=0    <- 固件无此命令（stall）
+
+   存在的命令：0x90C0 0x90C1 0x90C2 0x90C3 0x90C4 0x90C7 0x90C8 0x90CA 0x90CB 0x90CC 0x90CD 0x90CE 0x90CF
+
+   第二轮：对这些码发 [0x00040000, 16]，看返回内容是否等于本地镜像
+   0x90C0  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90C1  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90C2  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90C3  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90C4  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90C7  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90C8  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90CA  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90CB  rc=0x2006 len=0    -                                  ParameterNotSupported
+   0x90CC  rc=0x201D len=0    -                                  InvalidParameter
+   0x90CD  带参后 stall（该码不接受这两个参数）
+   0x90CE  带参后 stall（该码不接受这两个参数）
+   0x90CF  rc=0x2006 len=0    -                                  ParameterNotSupported
+
+   读内存候选：（无）

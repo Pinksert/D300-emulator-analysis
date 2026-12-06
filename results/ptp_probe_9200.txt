@@ -1,0 +1,11 @@
+== 只读探测 @0x00040000 长度 16 ==
+   参考：本地镜像同偏移 16 字节（9f 80 50 00 00 00 c0 11）
+   code     空参rc       长度     返回首 8 字节                   结论
+  0x9200   2006       0      -                          rc=ParameterNotSupported
+  0x9201   A004       0      -                          rc=ParameterNotSupported
+  0x9202   2001       0      -                          rc=ParameterNotSupported
+  0x9203   A00B       0      -                          rc=ParameterNotSupported
+  0x9204   2006       0      -                          rc=InvalidParameter
+  0x9205   2006       0      -                          rc=0xA00B
+  0x9206   2001       0      -                          rc=ParameterNotSupported
+  可用候选：（无）

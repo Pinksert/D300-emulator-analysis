@@ -1,0 +1,19 @@
+== 逐码扫描 0x1001–0x100F（15 条）==
+   第一轮：空参 → 只判断命令是否实现
+   0x1001  rc=0x2001  OK                         len=321  ★ 存在，无参就返回数据
+   0x1002  rc=0x201E  SessionAlreadyOpen         len=0    ? 其它返回码
+   0x1003  rc=0x2001  OK                         len=0    ★ 存在（无数据）
+   0x1004  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x1005  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x1006  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x1007  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x1008  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x1009  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x100A  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x100B  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x100C  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x100D  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x100E  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+   0x100F  rc=0x2003  SessionNotOpen             len=0    ? 其它返回码
+
+   存在的命令：0x1001 0x1002 0x1003 0x1004 0x1005 0x1006 0x1007 0x1008 0x1009 0x100A 0x100B 0x100C 0x100D 0x100E 0x100F

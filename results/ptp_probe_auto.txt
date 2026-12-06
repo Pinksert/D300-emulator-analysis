@@ -1,0 +1,94 @@
+== GetDeviceInfo @0x1001（321 字节）==
+  StandardVersion    : 100
+  VendorExtensionID  : 0x00000006  (Microsoft/MTP)
+  VendorExtVersion   : 100
+  VendorExtDesc      : 'microsoft.com: 1.0'
+  FunctionalMode     : 0x0000
+  Manufacturer       : 'Nikon Corporation'
+  Model              : 'D300'
+  DeviceVersion      : 'V1.10'
+  SerialNumber       : '7019004'
+  OperationsSupported: 44 条
+    -- 标准 19 条 --
+      0x1001 GetDeviceInfo
+      0x1002 OpenSession
+      0x1003 CloseSession
+      0x1004 GetStorageIDs
+      0x1005 GetStorageInfo
+      0x1006 GetNumObjects
+      0x1007 GetObjectHandles
+      0x1008 GetObjectInfo
+      0x1009 GetObject
+      0x100A GetThumb
+      0x100B DeleteObject
+      0x100C SendObjectInfo
+      0x100D SendObject
+      0x100E InitiateCapture
+      0x100F FormatStore
+      0x1014 GetDevicePropDesc
+      0x1015 GetDevicePropValue
+      0x1016 SetDevicePropValue
+      0x101B GetPartialObject
+    -- 厂商 25 条 --
+      0x90C0
+      0x90C1
+      0x90C2
+      0x90C3
+      0x90C4
+      0x90C7
+      0x90C8
+      0x90C9
+      0x90CA
+      0x90CB
+      0x90CC
+      0x90CD
+      0x90CE
+      0x90CF
+      0x9200
+      0x9201
+      0x9202
+      0x9203
+      0x9204
+      0x9205
+      0x9206
+      0x9801
+      0x9802
+      0x9803
+      0x9805
+  EventsSupported    : 13 条 0x4001 0x4002 0x4004 0x4005 0x4006 0x4008 0x4009 0x400A 0x400C 0x400D 0xC101 0xC102 0xC104
+  DevicePropsSupported: 21 条
+  CaptureFormats     : 0x3801 0x3000 0x380D
+  ImageFormats       : 0x3801 0x3000 0x3001 0x380D 0x3006 0x3002
+  固件表有但真机未声明：0x90E8 0x90E9 0x90EA 0x90EB 0x90EC 0x90ED 0x90EE 0x90EF 0x90F0 0x90F1 0x90F3 0x90F4 0x90F5 0x90F6 0x90F7 0x90F8
+== 只读探测 @0x00040000 长度 16 ==
+   参考：本地镜像同偏移 16 字节（9f 80 50 00 00 00 c0 11）
+   code     空参rc       长度     返回首 8 字节                   结论
+  0x90C0   2006       0      -                          rc=ParameterNotSupported
+  0x90C1   2001       0      -                          rc=ParameterNotSupported
+  0x90C2   2006       0      -                          rc=ParameterNotSupported
+  0x90C3   2006       0      -                          rc=ParameterNotSupported
+  0x90C4   2006       0      -                          rc=ParameterNotSupported
+  0x90C7   2001       0      -                          rc=ParameterNotSupported
+  0x90C8   2019       0      -                          rc=ParameterNotSupported
+  0x90C9  空参 stall（固件无此命令）
+  0x90C9  stall      -      stall（不接受这两个参数）
+  0x90CA   2001       0      -                          rc=ParameterNotSupported
+  0x90CB   2019       0      -                          rc=ParameterNotSupported
+  0x90CC   2006       0      -                          rc=InvalidParameter
+  0x90CD  2006       -      stall（不接受这两个参数）
+  0x90CE  空参 stall（固件无此命令）
+  0x90CE   stall      0      -                          rc=ParameterNotSupported
+  0x90CF   2006       0      -                          rc=ParameterNotSupported
+  0x9200   2006       0      -                          rc=ParameterNotSupported
+  0x9201   A004       0      -                          rc=ParameterNotSupported
+  0x9202   2001       0      -                          rc=ParameterNotSupported
+  0x9203   A00B       0      -                          rc=ParameterNotSupported
+  0x9204   2006       0      -                          rc=InvalidParameter
+  0x9205   2006       0      -                          rc=0xA00B
+  0x9206   2001       0      -                          rc=ParameterNotSupported
+  0x9801  空参 stall（固件无此命令）
+  0x9801  stall      -      stall（不接受这两个参数）
+  0x9802   2006       0      -                          rc=0xA802
+  0x9803  2006       -      stall（不接受这两个参数）
+  0x9805   2006       0      -                          rc=ParameterNotSupported
+  可用候选：（无）

@@ -1,0 +1,11 @@
+== 只读探测 @0x00040000 长度 16 ==
+   参考：本地镜像同偏移 16 字节（9f 80 50 00 00 00 c0 11）
+   code     空参rc       长度     返回首 8 字节                   结论
+  0x9801  空参异常：IN 阶段被 stall：[Errno 32] Pipe error
+  0x9801  0x err   -      异常：IN 阶段被 stall：[Errno 32] Pipe error
+  0x9802   2006       0      -                          rc=0xA802
+  0x9803  0x2006   -      异常：IN 阶段被 stall：[Errno 32] Pipe error
+  0x9804  空参异常：IN 阶段被 stall：[Errno 32] Pipe error
+  0x9804  0x err   -      异常：IN 阶段被 stall：[Errno 32] Pipe error
+  0x9805   2006       0      -                          rc=ParameterNotSupported
+  可用候选：（无）
