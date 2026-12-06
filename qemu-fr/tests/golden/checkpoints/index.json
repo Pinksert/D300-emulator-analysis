@@ -25,6 +25,11 @@
     "file": "d300-a-043445.json"
   },
   {
+    "machine": "d300-a",
+    "steps": 300000,
+    "file": "d300-a-300000.json"
+  },
+  {
     "machine": "d300-b",
     "steps": 100,
     "file": "d300-b-000100.json"
@@ -53,5 +58,10 @@
     "machine": "d300-b",
     "steps": 191519,
     "file": "d300-b-191519.json"
+  },
+  {
+    "machine": "d300-b",
+    "steps": 300000,
+    "file": "d300-b-300000.json"
   }
 ]

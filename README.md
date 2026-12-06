@@ -127,7 +127,7 @@ A 段复位入口是 `0x000FC000`，第一条指令是 48 位 `ldi:32 R15,0x0004
 |---|---|---|---|
 | **1** 骨架 | `fr-softmmu` 目标、`cpu.h` 寄存器模型（R0–R15/PC/PS/TBR/RP/SSP/USP/MDH/MDL）、三棵 decodetree 自动生成、`-M d300-a/b` 内存映射、`-Werror` 编译 | `qemu-system-fr` 编译零警告；A 段停在 `ldi:32 @0x000FC000` | **已完成**（2026-12-06 实机验证） |
 | **2** 语义 | 执行机制（延迟槽、CCR、换栈、EIT）+ A/B 两段动态并集 **59 条助记符**；实际已扩到全部 168 条编码 | 用 `tools/parity_diff.py` 对齐黄金快照的 **35 个字段**：A 段 **43,445 步 @ `0x000FE50C`**、B 段 **191,519 步 @ `0x000407D8`**，差异为 0 | **已完成**（2026-12-06）：两段均 35/35、步数精确一致 |
-| **3** 外设 | ROM 只读 ✅、ICU/优先级编码器、定时器、串口、直接页寄存器、双核联调 | 中断路径可复现、B 段调度器起任务、A/B 协同跑通；同时 `parity_checkpoints.sh` 保持 11/11 | **进行中**：ROM 已改只读（Oracle 实测 0 次写 ROM），两段仍 35/35 |
+| **3** 外设 | ROM 只读 ✅、ICU/优先级编码器、定时器、串口、直接页寄存器、双核联调 | 中断路径可复现、B 段调度器起任务、A/B 协同跑通；同时 `parity_checkpoints.sh` 保持 13/13 | **进行中**：ROM 已改只读（Oracle 实测 0 次写 ROM），两段仍 35/35 |
 
 阶段 2 的判据是可执行的，不是描述性的：
 
@@ -153,7 +153,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_pcs.py` / `parity_steps.py` | 按 PC / 按步数取检查点（用于二分定位分歧） |
 | `parity_stepcmp.sh` / `parity_bisect*.sh` | 逐点比对，找第一处不一致 |
-| `parity_checkpoints.py` / `parity_checkpoints.sh` | 多点回归闸门：11 个 (机器, 步数) 检查点，判"是不是一路都对" |
+| `parity_checkpoints.py` / `parity_checkpoints.sh` | 多点回归闸门：13 个 (机器, 步数) 检查点（含 idle 自旋后的 300k），判"是不是一路都对" |
 
 调试开关（都是 CPU property，不改 QEMU 核心）：
 
@@ -187,8 +187,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 即：两台机器都跑满黄金步数、命中目标 PC，`pc`、`r0–r15`、PS 的 10 位、
 6 个专用寄存器逐位相同。判定不靠"看起来对"，靠 `parity_diff.py` 的 35 个字段。
 
-沿途还有 11 个检查点（`bash tools/parity_checkpoints.sh`），当前 **11/11 全等**，
-用来挡住"终点碰巧对上、中间路径已经跑偏"的情况。
+沿途还有 13 个检查点（`bash tools/parity_checkpoints.sh`），当前 **13/13 全等**，
+用来挡住"终点碰巧对上、中间路径已经跑偏"的情况；其中两个点落在固件的 idle
+自旋里（A `0x000FE510`、B `0x000407DC`），确认跑到停机之后两边仍同步。
 
 ---
 
