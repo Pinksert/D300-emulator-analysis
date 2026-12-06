@@ -15,8 +15,9 @@
  *   jmp/call/ret     : 799-830
  *   条件分支         : 833-855
  *
- * 延迟槽的实现放在 translate.c（:d 指令把目标写进 delay_tgt，下一条指令
- * 执行完再跳），这里只负责算出目标地址与控制条件。
+ * 延迟槽的状态放在 CPUArchState（pending_pc / pending_valid）：:d 指令
+ * 只把目标与条件写成 env 字段并结束自己的 TB，延迟槽在下一个 TB 里执行完
+ * 再还账——这样 MMIO 引起的中途退出/重放也不会丢跳转。
  */
 
 /* ---------------------------------- 小工具 --------------------------------- */
@@ -129,9 +130,8 @@ static void fr_gen_cond(TCGv_i32 d, int cc)
  * 跳转落地。
  * 非延迟：条件成立就 pc=target，否则 pc=pc+2（分支自身长度）；
  *         两者都写进 cpu_pc，TB 以 DISAS_JUMP 结束。
- * 延迟：目标存进 ctx->delay_tgt（条件也存着），由 translate.c 在下一条
- *       指令翻译完之后统一收尾——这样"延迟槽照常执行"是结构性成立的，
- *       不依赖分支自己再发一次跳转。
+ * 延迟：目标写进 env->pending_pc、条件写进 env->pending_valid，
+ *       本条结束 TB；延迟槽在下一个 TB 的首条指令处执行完再跳。
  */
 static void fr_branch(DisasContext *ctx, int cc, uint32_t target, bool delay)
 {
@@ -140,9 +140,18 @@ static void fr_branch(DisasContext *ctx, int cc, uint32_t target, bool delay)
     fr_gen_cond(c, cc);
 
     if (delay) {
-        tcg_gen_movi_i32(ctx->delay_tgt, target);
-        ctx->delay_cond = c;
-        ctx->in_delay = true;
+        /*
+         * 延迟槽放在**下一个 TB**：目标写进 env->pending_pc，条件写进
+         * env->pending_valid（不成立就是 0，等价于"不跳"），本条结束 TB。
+         * 这样 MMIO/TLB 导致的中途退出与重放都不会丢状态。
+         */
+        tcg_gen_movi_i32(cpu_pending_pc, target);
+        if (cc == FR_CC_RA) {
+            tcg_gen_movi_i32(cpu_pending_valid, 1);
+        } else {
+            tcg_gen_mov_i32(cpu_pending_valid, c);
+        }
+        ctx->base.is_jmp = DISAS_TB_EXIT;
     } else {
         tcg_gen_movcond_i32(TCG_COND_NE, cpu_pc, c, tcg_constant_i32(0),
                             tcg_constant_i32(target),
@@ -155,9 +164,9 @@ static void fr_branch(DisasContext *ctx, int cc, uint32_t target, bool delay)
 static void fr_jump_to(DisasContext *ctx, TCGv_i32 tgt, bool delay)
 {
     if (delay) {
-        tcg_gen_mov_i32(ctx->delay_tgt, tgt);
-        ctx->delay_cond = NULL;
-        ctx->in_delay = true;
+        tcg_gen_mov_i32(cpu_pending_pc, tgt);
+        tcg_gen_movi_i32(cpu_pending_valid, 1);
+        ctx->base.is_jmp = DISAS_TB_EXIT;
     } else {
         tcg_gen_mov_i32(cpu_pc, tgt);
         ctx->base.is_jmp = DISAS_JUMP;

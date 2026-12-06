@@ -61,6 +61,18 @@ typedef struct CPUArchState {
     uint32_t mdl;       /* dr5 */
     uint32_t usp;       /* dr3 */
 
+    /*
+     * 延迟槽的"欠账"：:d 分支把目标写进 pending_pc 并置 pending_valid，
+     * 自己在 TB 尾部结束；下一条指令（延迟槽）在**下一个 TB** 里执行，
+     * 执行完再按 pending 跳走。
+     *
+     * 状态必须放在 env 而不是 DisasContext：QEMU 的 softmmu 遇到 MMIO/TLB
+     * 缺失会中途退出 TB 并从**同一条指令**重放，DisasContext 里的状态会丢
+     * ——实测表现为 ret:d 的延迟槽丢失跳转、落到 fall-through。
+     */
+    uint32_t pending_pc;
+    uint32_t pending_valid;
+
     /* 已执行指令数。放在复位清零区内：每次 cpu_reset 从 0 重新计数，
      * 这样「跑到某个 PC 时的步数」与 frbox 的 cpu.steps 同口径。 */
     uint64_t insn_count;

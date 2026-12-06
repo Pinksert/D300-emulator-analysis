@@ -389,6 +389,11 @@ void HELPER(fr_trace)(CPUArchState *env, uint32_t pc)
         opened_for = env->trace_limit;
     }
     if (fp) {
-        fprintf(fp, "%" PRIu64 " %08x\n", env->insn_count, pc);
+        static uint64_t seq;
+        /* 第 3 列是 helper 调用瞬间的 env->pc（TB 起点），第 4 列是调用序号：
+         * 用来区分「同一条指令真执行了两次」和「TB 被从起点重放」。 */
+        fprintf(fp, "%" PRIu64 " %08x %08x %" PRIu64 "\n",
+                env->insn_count, pc, env->pc, ++seq);
     }
 }
+

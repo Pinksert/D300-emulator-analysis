@@ -60,3 +60,4 @@ DEF_HELPER_3(fr_op_ccr, void, env, i32, i32)       /* u8, and=1 / or=0 */
 DEF_HELPER_3(fr_op_srch, i32, env, i32, i32)       /* v, kind(0 srch0,1 srch1,2 srchc) */
 DEF_HELPER_3(fr_op_int, void, env, i32, i32)       /* vec, ret_pc */
 DEF_HELPER_1(fr_op_reti, void, env)
+

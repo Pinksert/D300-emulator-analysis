@@ -4,8 +4,8 @@
 #   bash tools/parity_stepcmp.sh 20 50 100 500 2000 5000 10000 43000
 #
 # frbox 侧：Machine.step() 走 N 步后取状态（含时钟 tick）。
-# QEMU 侧：dump-at-step=N+1 —— 探针插在第 N+1 条指令「执行之前」，
-#          那一刻寄存器状态正好等于「执行完 N 条」。
+# QEMU 侧：dump-at-step=N —— insn_count 在每条指令执行完之后才自增，
+#          所以 N 就是「执行完 N 条」的那一刻，与 frbox 的 steps 同口径。
 set -uo pipefail
 if printf '%s' "${PATH:-}" | grep -q '/mnt/'; then
     export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -29,7 +29,7 @@ for n in "$@"; do
     q="$OUT/qemu-step$n.json"
     rm -f "$q"
     timeout "$TIMEOUT" "$QEMU" -M d300-a -bios "$FW" \
-        -global "fr-cpu.dump-at-step=$((n + 1))" \
+        -global "fr-cpu.dump-at-step=$n" \
         -global "fr-cpu.dump-file=$q" \
         -display none -serial none -monitor none >/dev/null 2>&1
     if [ ! -s "$q" ]; then

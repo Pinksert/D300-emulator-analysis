@@ -39,7 +39,8 @@
 #include "insn-width.h"
 
 enum {
-    DISAS_JUMP = DISAS_TARGET_0,
+    DISAS_TB_EXIT = DISAS_TARGET_0,  /* 结束 TB，下一条指令从 pc_next 继续 */
+    DISAS_JUMP,                      /* 结束 TB，cpu_pc 已就绪，goto_ptr */
     DISAS_UPDATE,
     DISAS_EXIT,
 };
@@ -48,17 +49,6 @@ typedef struct DisasContext {
     DisasContextBase base;
     CPUArchState *env;
 
-    /*
-     * 延迟槽（fr_emu.step 的 self.delay）：
-     *   :d 分支在翻译时不发跳转，只把目标写进 delay_tgt（条件存 delay_cond），
-     *   并置 in_delay；紧接着翻译的那条指令就是延迟槽，它执行完之后由
-     *   fr_tr_translate_insn 统一收尾：pc = 条件成立 ? delay_tgt : 下一条。
-     *
-     * 这样"延迟槽照常执行"是结构性成立的——不需要把分支指令拆成两个 TB。
-     */
-    TCGv_i32 delay_tgt;
-    TCGv_i32 delay_cond;    /* NULL 表示无条件跳转 */
-    bool in_delay;
 } DisasContext;
 
 static TCGv_i32 cpu_r[16];
@@ -71,6 +61,8 @@ static TCGv_i32 cpu_usp;
 static TCGv_i32 cpu_mdh;
 static TCGv_i32 cpu_mdl;
 static TCGv_i64 cpu_insn;   /* 已执行指令数，快照里的 steps */
+static TCGv_i32 cpu_pending_pc;      /* 延迟槽欠账：跳转目标 */
+static TCGv_i32 cpu_pending_valid;   /* 0/1：条件分支不成立时为 0 */
 
 void fr_translate_init(void)
 {
@@ -96,6 +88,11 @@ void fr_translate_init(void)
     cpu_insn = tcg_global_mem_new_i64(tcg_env,
                                       offsetof(CPUArchState, insn_count),
                                       "insn_count");
+    cpu_pending_pc = tcg_global_mem_new_i32(tcg_env,
+                                            offsetof(CPUArchState, pending_pc),
+                                            "pending_pc");
+    cpu_pending_valid = tcg_global_mem_new_i32(
+        tcg_env, offsetof(CPUArchState, pending_valid), "pending_valid");
 }
 
 /*
@@ -150,9 +147,6 @@ static void fr_tr_init_disas_context(DisasContextBase *dcbase, CPUState *cs)
     DisasContext *ctx = container_of(dcbase, DisasContext, base);
 
     ctx->env = cpu_env(cs);
-    ctx->delay_tgt = tcg_temp_new_i32();
-    ctx->delay_cond = NULL;
-    ctx->in_delay = false;
 }
 
 static void fr_tr_tb_start(DisasContextBase *dcbase, CPUState *cs)
@@ -176,10 +170,8 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
 
     /*
      * 快照探针：翻译到「目标 PC 那一条」时插入 fr_dump()。
-     * 探针在自增 insn_count 之前、在 trans_* 之前，所以快照里的 steps
-     * 等于「执行到这条之前已经执行过的指令数」，与 frbox 的
-     * Machine.run(stop_pcs=...) 口径完全一致。
-     * dump_at 在启动时由 -global 设好，翻译期读它即可（TB 只翻译一次）。
+     * 探针在 trans_* 之前，快照里的 steps = 已经提交的指令数
+     * （insn_count 在每条指令**执行完之后**才自增，见本函数末尾）。
      */
     if (unlikely(ctx->env->dump_at != 0 && pc == ctx->env->dump_at)) {
         gen_helper_fr_dump(tcg_env, tcg_constant_i32(pc));
@@ -193,7 +185,7 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     /*
      * 按「已执行指令数」停机，调试用：PC 在循环里会重访，dump-at 只能给
      * 「首次执行到某条」，没法逐指令对齐；这个按步数对齐两边状态最直接。
-     * dump_step 为 0 时一条指令都不生成。
+     * dump_step = N 表示「执行完 N 条之后」的那一刻，与 frbox 的 steps 同口径。
      */
     if (unlikely(ctx->env->dump_step != 0)) {
         TCGLabel *skip = gen_new_label();
@@ -203,18 +195,6 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         gen_helper_fr_dump(tcg_env, tcg_constant_i32(pc));
         gen_set_label(skip);
     }
-
-    tcg_gen_addi_i64(cpu_insn, cpu_insn, 1);
-
-    if (unlikely(ctx->env->trace_limit != 0)) {
-        gen_helper_fr_trace(tcg_env, tcg_constant_i32(pc));
-    }
-
-    /* 上一条是 :d 分支 → 本条是延迟槽。先记下来，等本条翻译完再收尾。 */
-    bool was_delay = ctx->in_delay;
-    TCGv_i32 delay_cond = ctx->delay_cond;
-    ctx->in_delay = false;
-    ctx->delay_cond = NULL;
 
     switch (len) {
     case 2:
@@ -242,19 +222,43 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     ctx->base.pc_next = pc + len;
 
     /*
+     * 指令"提交"后才计数。
+     *
+     * 原因（2026-12-06 实测）：QEMU 的 softmmu 快路径遇到 MMIO/TLB 缺失时，
+     * 会先退出 TB、再由主循环从**同一条指令**重新进来执行（第一次只是探路，
+     * 设备回调还没被调用）。计数若放在指令前面，每条 MMIO 指令就会多记一次
+     * ——A 段实测正好多 597 条，把 PLL 的 tick 时刻整体推后。
+     * 放在这里之后，只有真正执行完的那一次才 +1；副作用是"执行第 k 条时
+     * insn_count == k-1"，与 frbox 的 step_count（step 之后才自增）完全同口径。
+     */
+    tcg_gen_addi_i64(cpu_insn, cpu_insn, 1);
+
+    if (unlikely(ctx->env->trace_limit != 0)) {
+        gen_helper_fr_trace(tcg_env, tcg_constant_i32(pc));
+    }
+
+    /*
      * 延迟槽收尾：本条（延迟槽指令）已经翻译完，现在跳目标。
      * 条件分支用 movcond 选「目标 / 下一条」，无条件直接搬。
      * 注意必须走 DISAS_JUMP：cpu_pc 此时已有值，tb_stop 会 lookup_and_goto_ptr。
      */
-    if (was_delay) {
-        if (delay_cond != NULL) {
-            tcg_gen_movcond_i32(TCG_COND_NE, cpu_pc, delay_cond,
-                                tcg_constant_i32(0), ctx->delay_tgt,
-                                tcg_constant_i32(ctx->base.pc_next));
-        } else {
-            tcg_gen_mov_i32(cpu_pc, ctx->delay_tgt);
-        }
-        ctx->base.is_jmp = DISAS_JUMP;
+    /*
+     * 延迟槽"还账"：如果本条是某个 :d 分支的延迟槽，执行完必须跳到
+     * pending_pc。状态在 env 里，所以即使 TB 因为 MMIO/TLB 缺失中途退出、
+     * 这条指令被重放，欠账也还在（这正是旧实现丢跳转的原因）。
+     *
+     * 只在 TB 的第一条指令后面插检查：按约定 :d 分支一定会结束自己的 TB，
+     * 所以延迟槽永远是某个 TB 的首条指令。pending 为 0 时什么都不做，
+     * 正常指令只多一条 brcond。
+     */
+    if (ctx->base.pc_first == pc && ctx->base.is_jmp == DISAS_NEXT) {
+        TCGLabel *no_pending = gen_new_label();
+
+        tcg_gen_brcondi_i32(TCG_COND_EQ, cpu_pending_valid, 0, no_pending);
+        tcg_gen_mov_i32(cpu_pc, cpu_pending_pc);
+        tcg_gen_movi_i32(cpu_pending_valid, 0);
+        tcg_gen_exit_tb(NULL, 0);
+        gen_set_label(no_pending);
     }
 }
 
@@ -262,9 +266,16 @@ static void fr_tr_tb_stop(DisasContextBase *dcbase, CPUState *cs)
 {
     DisasContext *ctx = container_of(dcbase, DisasContext, base);
 
+    if (getenv("FR_TB_DEBUG")) {
+        fprintf(stderr, "TBSTOP tb=%06x is_jmp=%d pc_next=%06x\n",
+                (unsigned)dcbase->tb->pc, (int)dcbase->is_jmp,
+                (unsigned)dcbase->pc_next);
+    }
+
     switch (ctx->base.is_jmp) {
     case DISAS_NEXT:
     case DISAS_TOO_MANY:
+    case DISAS_TB_EXIT:
         tcg_gen_movi_i32(cpu_pc, dcbase->pc_next);
         tcg_gen_exit_tb(NULL, 0);
         break;

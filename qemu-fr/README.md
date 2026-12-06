@@ -389,32 +389,60 @@ TIMEOUT=8 bash tools/parity_run.sh d300-a
   `trace-insn`（逐指令 pc 轨迹），以及 `parity_run.sh` / `parity_pcs.py` /
   `parity_steps.py` / `parity_stepcmp.sh` / `parity_bisect_pcs.sh`。
 
-### 8.2 当前结果（A 段）
-
-QEMU 能跑完全程并命中 `0x000FE50C`，但仍有差异：
+### 8.2 验收结果：A/B 两段全部对齐（2026-12-06）
 
 ```
-26/35 字段一致，差异 9
-  steps  43445 → 44042 (+597)
-  ps.word 0x100009 → 0        rp 0xFE150 → 0
-  r15/ssp 0x46164 → 0x46168   （+4）
+$ bash tools/parity_run.sh
+== d300-a ==   steps = 43445    35/35 字段一致，差异 0
+== d300-b ==   steps = 191519   35/35 字段一致，差异 0
+全部用例 35/35 一致。
 ```
 
-已定位到的机制性问题（下一轮从这里接）：
+即阶段 2 的判据已经满足：两台机器跑满黄金步数、命中目标 PC、`parity_diff.py`
+的 35 个字段逐位相同。中间修掉的两个根因，都是"只有真跑才看得见"的类型：
 
-1. **MMIO 指令在 trace 里被记两次**。逐指令 trace 显示：凡是访问
-   `0x480–0x48F`（时钟寄存器）的 `stb`/`btsth`，都会连续出现两条记录，
-   而 `0x0007004` 这类纯 RAM 访问不会。设备写回调只被调用一次，
-   说明是指令边界/重入问题，不是设备重复执行。
-   它把 `insn_count` 多算了，直接后果是 PLL 的 tick 时刻漂移
-   （时钟设备就是拿 `insn_count` 反推 tick 的），于是自旋少/多转几圈，
-   最终 `steps` 偏大、栈指针和 RP 跟着错。
-2. `ps.word` 变成 0 与 `rp` 丢失，是上面路径偏移的下游现象
-   （某条 `reti`/`mov PS` 落到了不同的分支上）。
+#### 根因 1：MMIO 指令让 `insn_count` 多计一次
 
-复现命令：
+QEMU 的 softmmu 快路径遇到 MMIO 或 TLB 缺失时，会**先退出 TB、再由主循环从
+同一条指令重新进来**（第一次只是探路，设备回调还没发生）。逐指令 trace 里
+表现为同一条 `stb`/`btsth` 连续两条记录，而纯 RAM 访问不会。
+
+原来的计数放在指令**前面**，于是每条 MMIO 指令多记 1 次，A 段正好多 597 步；
+时钟设备又是拿 `insn_count` 反推 tick 的，于是 PLL 就绪时刻漂移、自旋圈数变化，
+`ps/rp/ssp` 全部跟着错。
+
+修法：把 `insn_count` 自增和 trace 挪到指令**执行完**之后。副作用是
+"执行第 k 条时 `insn_count == k-1`"，与 frbox 的 `step_count`（`c.step()` 之后
+才自增）完全同口径 —— 时钟设备里的 `(insn_count - 1) / 256` 也就可以直接写成
+`insn_count / 256`。
+
+#### 根因 2：延迟槽状态存在 `DisasContext` 里，TB 中途退出就丢
+
+`ret:d` 在 `0x0804F6`、延迟槽在 `0x0804F8`。原来的实现把"欠一次跳转"记在
+`DisasContext.delay_tgt` 上，指望延迟槽和分支在同一个 TB 里。但 `0x0804F8`
+是首次访问某地址的 `stb`，会触发 TLB 缺失 → TB 中途退出 → 从该指令重放，
+`DisasContext` 已经换了新的，欠账丢失 → 落到 fall-through。
+
+修法：把延迟槽状态搬进 `CPUArchState`：
+
+| 字段 | 含义 |
+|---|---|
+| `pending_pc` | 延迟槽执行完后要跳的目标 |
+| `pending_valid` | 0/1；条件分支不成立时写 0，等价于"不跳" |
+
+`:d` 分支只做三件事：写 `pending_pc` / 写 `pending_valid` / **结束自己的 TB**
+（`DISAS_TB_EXIT`）。于是延迟槽必然是某个 TB 的**首条指令**，执行完再"还账"：
+条件为真就 `cpu_pc = pending_pc` 并退出到主循环，否则继续往下走。
+
+代价是每条 `:d` 分支多一次 TB 边界，换来的是**与 TB 是否被中途打断无关**的
+正确性 —— 这正是原来那 597 步和 `ret:d` 丢跳转的来源。
+
+复现与定位工具（都在 `tools/`）：
 
 ```bash
-bash tools/parity_run.sh d300-a          # 看整体差异
+bash tools/parity_run.sh                 # 两段一起验收
 bash tools/parity_stepcmp.sh 60 600 2000 # 按步数逐点比，定位第一处分歧
 ```
+
+用到的调试开关：`-global fr-cpu.dump-at-step=N`（按已执行指令数停机）、
+`-global fr-cpu.trace-insn=N -global fr-cpu.trace-file=...`（逐指令 `step pc` 轨迹）。

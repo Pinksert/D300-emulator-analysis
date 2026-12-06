@@ -222,6 +222,17 @@ def check_headers():
                     "否则 steps 会多算目标那条指令")
     if "insn_count" not in h:
         bad += fail("cpu.h 缺 insn_count 字段")
+    impl_c = read(os.path.join(TFR, "insns-impl.c")) if \
+        os.path.exists(os.path.join(TFR, "insns-impl.c")) else ""
+    # 延迟槽必须靠 env 里的 pending 状态跨 TB 传递（TB 可能因 MMIO 中途退出）
+    if "pending_pc" not in h or "pending_valid" not in h:
+        bad += fail("cpu.h 缺 pending_pc/pending_valid；延迟槽状态必须在 env 里")
+    if "DISAS_TB_EXIT" not in tr:
+        bad += fail("translate.c 缺 DISAS_TB_EXIT（:d 分支必须结束自己的 TB）")
+    if "cpu_pending_valid" not in impl_c:
+        bad += fail("insns-impl.c 的 :d 分支没有写 pending_valid")
+    if "cpu_pending_valid" not in tr:
+        bad += fail("translate.c 的延迟槽还账逻辑缺失")
     if "stop_pc" not in hc or "steps" not in hc:
         bad += fail("helper.c 的 fr_dump 没写出 parity_diff 需要的 stop_pc/steps")
     return bad

@@ -87,11 +87,11 @@ static void d300_map_ram(MachineState *machine, const char *name,
  * QEMU 侧没有"每 N 步"的设备回调，所以用 insn_count（translate.c 每指令自增）
  * 反推 tick 次数，在读 0x482 时惰性结算——bit7 只能被读观察到，等价。
  *
- * 步数口径要对齐：frbox 在 c.step() 之后才 step_count++，tick 发生在
- * step_count % 256 == 0；而我们的 insn_count 是执行前自增，所以
- * "执行第 n 条时" 对应 frbox 的 step_count = n-1，
- *   ticks_now = (n - 1) / 256
- * 整个 2048 步的锁定等待就是靠这个式子与 frbox 逐步对齐的。
+ * 步数口径：translate.c 的 insn_count 在每条指令**执行完之后**才自增，
+ * 与 frbox 的 step_count（c.step() 之后 ++、% 256 == 0 时 tick）完全同口径，
+ * 所以直接
+ *   ticks_now = insn_count / 256
+ * 就够，不再需要任何偏移修正。
  */
 #define D300_CLK_BASE  0x480
 #define D300_CLK_SIZE  0x10
@@ -121,7 +121,7 @@ static uint64_t d300_clk_read(void *opaque, hwaddr off, unsigned size)
         cs = qemu_get_cpu(0);
         env = cs ? cpu_env(cs) : NULL;
         if (env) {
-            now = (env->insn_count - 1) / D300_CLK_CYC;
+            now = env->insn_count / D300_CLK_CYC;
             while (s->last_tick < now && s->armed) {
                 s->last_tick++;
                 if (--s->count <= 0) {
@@ -135,6 +135,14 @@ static uint64_t d300_clk_read(void *opaque, hwaddr off, unsigned size)
     return s->reg[off];
 }
 
+static uint64_t env_insn_count(void)
+{
+    CPUState *cs = qemu_get_cpu(0);
+    CPUArchState *env = cs ? cpu_env(cs) : NULL;
+
+    return env ? env->insn_count : 0;
+}
+
 static void d300_clk_write(void *opaque, hwaddr off, uint64_t val,
                            unsigned size)
 {
@@ -145,21 +153,22 @@ static void d300_clk_write(void *opaque, hwaddr off, uint64_t val,
     if (off >= D300_CLK_SIZE) {
         return;
     }
+    if (getenv("D300_CLK_DEBUG")) {
+        fprintf(stderr, "CLKDBG w off=%u val=%02x insn=%" PRIu64 "\n",
+                (unsigned)off, (unsigned)(val & 0xFF), env_insn_count());
+    }
     if (off == 3) {                             /* 0x483：两键写保护，只回读 */
         s->reg[3] = val & 0xFF;
         return;
     }
     if (off == 2) {                             /* 0x482 */
-        if (getenv("D300_CLK_DEBUG")) {
-            fprintf(stderr, "CLKDBG write 0x482=%02x\n", (unsigned)(val & 0xFF));
-        }
         s->reg[2] = val & 0x7F;                 /* 位7 只读，写忽略 */
         if (val & 0x08) {
             s->armed = true;
             s->count = D300_CLK_TICKS;
             cs = qemu_get_cpu(0);
             env = cs ? cpu_env(cs) : NULL;
-            s->last_tick = env ? (env->insn_count - 1) / D300_CLK_CYC : 0;
+            s->last_tick = env ? env->insn_count / D300_CLK_CYC : 0;
         }
         return;
     }
