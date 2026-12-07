@@ -28,6 +28,7 @@
 
 #include "d300_ui.h"
 #include "d300_ser50.h"
+#include "d300_ctr5c.h"
 #include "d300_watch.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
@@ -452,6 +453,11 @@ static void d300_b_init(MachineState *machine)
      * 并且每收满 16 个时钟会打印一行 FR-SER50（实测整场只有 1 个字 0x2000）。
      */
     d300_add_serial50(machine, D300_SER50_BASE);
+    /*
+     * 0x5C003000：开 inject-every 之后应用会忙等 0x5C003034 这个计数器。
+     * 这里只给一个"随指令数递增"的替身，让等待循环有终点（语义见 .c 注释）。
+     */
+    d300_add_ctr5c(machine, D300_CTR5C_BASE);
     d300_map_erased_flash(machine, "d300-b.flash",
                           D300B_FLASH_BASE, D300B_FLASH_SIZE);
     d300_add_clk(machine);
