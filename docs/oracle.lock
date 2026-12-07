@@ -1,0 +1,3 @@
+# oracle 只读锁：emu/ 子树的 tree hash
+# 由 scripts/check-oracle-frozen.sh 生成；改基线用 --update
+e5547138cc616d690503f2f022657a481c6ffdd4  emu
