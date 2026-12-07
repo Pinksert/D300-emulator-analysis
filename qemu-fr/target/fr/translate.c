@@ -276,11 +276,23 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      *   - 已经结束 TB 的指令（DISAS_JUMP/TB_EXIT/NORETURN）只需置中断位，
      *     主循环下一次迭代就会仲裁，返回地址天然是跳转目标。
      */
-    if (unlikely(ctx->env->inject_at != 0)) {
+    if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0)) {
+        TCGLabel *fire = gen_new_label();
         TCGLabel *no_inject = gen_new_label();
 
-        tcg_gen_brcondi_i64(TCG_COND_NE, cpu_insn,
-                            (int64_t)ctx->env->inject_at, no_inject);
+        /* 一次性注入：insn_count == inject_at */
+        if (ctx->env->inject_at != 0) {
+            tcg_gen_brcondi_i64(TCG_COND_EQ, cpu_insn,
+                                (int64_t)ctx->env->inject_at, fire);
+        }
+        /* 周期注入：insn_count == inject_next（由 helper 往后推 inject_every） */
+        if (ctx->env->inject_every != 0) {
+            tcg_gen_brcondi_i64(TCG_COND_EQ, cpu_insn,
+                                (int64_t)ctx->env->inject_next, fire);
+        }
+        tcg_gen_br(no_inject);
+
+        gen_set_label(fire);
         gen_helper_fr_raise_irq(tcg_env);
         if (ctx->base.is_jmp == DISAS_NEXT) {
             tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);

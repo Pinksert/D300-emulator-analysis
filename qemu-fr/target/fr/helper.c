@@ -451,4 +451,13 @@ void HELPER(fr_raise_irq)(CPUArchState *env)
     env->irq_vec = env->inject_vec & 0xFF;
     env->irq_level = env->inject_level & 0x1F;
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
+
+    /*
+     * 周期注入：把下一次触发点往后推 inject_every。
+     * 用 insn_count 重算而不是累加，这样即使中途被 I 位/ILM 拦下若干次、
+     * 或受理时 +1，也不会越拖越偏、更不会永远错过。
+     */
+    if (env->inject_every) {
+        env->inject_next = env->insn_count + env->inject_every;
+    }
 }

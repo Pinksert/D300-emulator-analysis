@@ -73,6 +73,9 @@ static void fr_cpu_reset_hold(Object *obj)
     env->irq_vec = 0;
     env->irq_level = 0;
 
+    /* 周期注入从第 inject_every 条开始；inject_every 是板级配置，复位不清 */
+    env->inject_next = env->inject_every;
+
 #ifndef CONFIG_USER_ONLY
     {
         MemTxResult res;
@@ -166,6 +169,7 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT64("trace-insn", FRCPU, env.trace_limit, 0),
     DEFINE_PROP_STRING("trace-file", FRCPU, env.trace_file),
     DEFINE_PROP_UINT64("inject-at-step", FRCPU, env.inject_at, 0),
+    DEFINE_PROP_UINT64("inject-every", FRCPU, env.inject_every, 0),
     DEFINE_PROP_UINT32("inject-vec", FRCPU, env.inject_vec, 0x3F),
     DEFINE_PROP_UINT32("inject-level", FRCPU, env.inject_level, 0x1E),
     DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),

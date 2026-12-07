@@ -101,6 +101,8 @@ typedef struct CPUArchState {
      * 三个字段放在 end_reset_fields 之后，否则会被复位 memset 清掉。
      */
     uint64_t inject_at;
+    uint64_t inject_every;  /* 每 N 条指令注入一次（0 = 关）；让固件持续被"叫醒" */
+    uint64_t inject_next;   /* 下一次触发点（inject_every 的运行态） */
     uint32_t inject_vec;
     uint32_t inject_level;
     uint32_t irq_fired;    /* 一次性：注入已发出（复位时清） */
