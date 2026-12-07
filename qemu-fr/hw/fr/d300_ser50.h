@@ -18,6 +18,8 @@ typedef struct D300Ser50State {
     uint8_t regs[0x400];
 
     int clk[D300_SER50_CHANNELS];
+    int cs[D300_SER50_CHANNELS];
+    bool start_pending[D300_SER50_CHANNELS];  /* 片选后第一个上升沿 = 起始位，不算数据 */
     bool armed[D300_SER50_CHANNELS];
     uint16_t shift[D300_SER50_CHANNELS];
     int nbits[D300_SER50_CHANNELS];

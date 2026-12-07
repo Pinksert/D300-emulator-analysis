@@ -45,13 +45,13 @@
 
 #define R_RDY  0x01
 #define R_CFG  0x04
-#define R_SER  0x05     /* 数据：bit3 = 出（CPU→器件），bit1 = 入（器件→CPU） */
-#define R_CLK  0x06     /* 时钟：bit1；bit2 = 传输使能（发/收都先置位） */
+#define R_SER  0x05     /* bit3 = 数据出，bit1 = 数据入，bit5 = CLK（实测） */
+#define R_CS   0x06     /* bit2 = 片选 */
 
 #define DATA_OUT_BIT 0x08
 #define DATA_IN_BIT  0x02
-#define CLK_BIT      0x02
-#define TXN_EN_BIT   0x04
+#define CLK_BIT      0x20
+#define CS_BIT       0x04
 #define RDY_BIT      0x01
 
 /* 发(0x125812)/收(0x12588A) 两个例程都在开头写 [0x50000014] = 0x14 */
@@ -92,6 +92,7 @@ static void ser50_new_txn(D300Ser50State *s, int ch)
     s->shift[ch] = 0;
     s->nbits[ch] = 0;
     s->armed[ch] = true;
+    s->start_pending[ch] = true;   /* 片选后第一个上升沿是起始位 */
     s->rx_bit = 0;
     s->rx_shift = s->reply_on ? s->reply[s->reply_pos] : 0;
 }
@@ -128,7 +129,39 @@ static void ser50_clock_rise(D300Ser50State *s, int ch)
         }
     }
 
+    if (ser50_trace_enabled()) {
+        /*
+         * 逐位日志：每次上升沿采到什么都记下来。
+         * 用来判定帧对齐 —— 多一个前导 0 就会让 0x2000 变成 0x1000，
+         * 光看最终字分不出是"前导多采"还是"MSB 漏采"，必须看序列。
+         */
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-SER50-B ch%d n=%-2d clk#%-3" PRIu64
+                      " ser=0x%02X data=%d armed=%d cs=%d\n",
+                      ch, s->nbits[ch], s->clocks[ch], s->regs[data_off],
+                      !!(s->regs[data_off] & DATA_OUT_BIT),
+                      (int)s->armed[ch], s->cs[ch]);
+    }
+
     if (!s->armed[ch]) {
+        return;
+    }
+
+    /*
+     * 起始位：片选后第一个上升沿不算数据。
+     * 实测（FR-SER50-B 逐位日志）：一次事务共 17 个上升沿 ——
+     *   clk#1 = 起始位（DATA 尚未建立，恒 0）
+     *   clk#2..#17 = b15..b0
+     * 早先把起始位也采进来，整个字右移一位，0x2000 被解成 0x1000。
+     */
+    if (s->start_pending[ch]) {
+        s->start_pending[ch] = false;
+        s->start_bits[ch]++;
+        if (s->regs[data_off] & DATA_OUT_BIT) {
+            qemu_log_mask(LOG_GUEST_ERROR,
+                          "FR-SER50: ch%d 起始位为 1（DATA=0x%02X）\n",
+                          ch, s->regs[data_off]);
+        }
         return;
     }
 
@@ -165,7 +198,18 @@ static void ser50_write_byte(D300Ser50State *s, hwaddr off, uint8_t b)
         return;
     }
 
-    if (ch >= 0 && local == R_CLK) {
+    if (ch >= 0 && local == R_CS) {
+        int cs = !!(b & CS_BIT);
+
+        if (cs && !s->cs[ch]) {
+            ser50_new_txn(s, ch);        /* 片选上升 = 新的一次传输 */
+        }
+        s->cs[ch] = cs;
+        s->regs[off] = b;
+        return;
+    }
+
+    if (ch >= 0 && local == R_SER) {
         int clk = !!(b & CLK_BIT);
 
         if (clk && !s->clk[ch]) {
