@@ -36,11 +36,24 @@ typedef struct D300Ser50State {
     uint8_t status_cfg;
     uint8_t status_cmd;
     uint8_t status_rdy;
+
+    /*
+     * 应答（器件 → CPU）。D300_SER50_REPLY 给出若干 16 位值，按帧依次回；
+     * 默认空 = 不回（与 oracle 逐位一致）。位映射见 .c 顶部注释。
+     */
+    uint16_t reply[64];
+    int n_reply;
+    int reply_pos;
+    bool reply_on;
+    uint16_t rx_shift;
+    int rx_bit;
+    uint64_t replies;
 } D300Ser50State;
 
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base);
 void d300_ser50_set_handshake(D300Ser50State *s, bool on);
 uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch);
 uint64_t d300_ser50_frames(D300Ser50State *s, int ch);
+uint64_t d300_ser50_replies(D300Ser50State *s);
 
 #endif /* HW_FR_D300_SER50_H */

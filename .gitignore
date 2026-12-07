@@ -11,3 +11,4 @@ results/ui/*.ppm
 results/ui/*.json
 results/ui/*.png
 results/ui/*.txt
+results/ser/

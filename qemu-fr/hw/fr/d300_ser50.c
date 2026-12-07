@@ -11,8 +11,13 @@
  *   0x0000–0x000E  全局配置（boot 写 0x0001 / 0x7377 / 0x3C37 / 0x2000 …）
  *   +0x100/+0x200/+0x300  三通道，步长 0x100
  *       +04  配置 / 状态（读：bit1、bit6 由器件驱动，默认 0）
- *       +05  串口：bit5 = CLK、bit3 = DATA、bit6-7 状态（读时回显控制位）
- *       +06  控制：bit2 = 片选
+ *       +05  数据：bit3 = 出（CPU→器件）、bit1 = 入（器件→CPU）
+ *       +06  时钟：bit1 = CLK；bit2 = 传输使能
+ *
+ * 位映射来自固件反汇编（不是猜的）：
+ *   TX 0x125812 用 borl #0x8 写 +05（bit3 = 数据）、borh #0x2 作用于 +05 半字
+ *   → 字节 +06 bit1（CLK）；RX 0x12588A 用 btstl #0x2 读 +05 bit1（数据入）。
+ *   早先按 "+05 bit5 = CLK" 建模，永远等不到上升沿 —— 实测 0 帧。
  *
  * 位串行口径（与 frbox 一致，来自固件 0x125812 那段循环）：
  *   CS 拉高后的**第一个** CLK 上升沿是起始位，不计数据；之后 16 个上升沿
@@ -40,13 +45,17 @@
 
 #define R_RDY  0x01
 #define R_CFG  0x04
-#define R_SER  0x05
-#define R_CS   0x06
+#define R_SER  0x05     /* 数据：bit3 = 出（CPU→器件），bit1 = 入（器件→CPU） */
+#define R_CLK  0x06     /* 时钟：bit1；bit2 = 传输使能（发/收都先置位） */
 
-#define DATA_BIT 0x08
-#define CLK_BIT  0x20
-#define CS_BIT   0x04
-#define RDY_BIT  0x01
+#define DATA_OUT_BIT 0x08
+#define DATA_IN_BIT  0x02
+#define CLK_BIT      0x02
+#define TXN_EN_BIT   0x04
+#define RDY_BIT      0x01
+
+/* 发(0x125812)/收(0x12588A) 两个例程都在开头写 [0x50000014] = 0x14 */
+#define TXN_START    0x14
 #define CFG_STATUS 0x42
 #define SER_STATUS 0xC0
 #define BITS_PER_WORD 16
@@ -54,6 +63,19 @@
 /* 握手位（可选）：+05 的 bit6 = RXNE（收到新字）、bit7 = TXE（可发下一字） */
 #define HSK_RXNE 0x40
 #define HSK_TXE  0x80
+
+/* 临时调试：D300_SER50_TRACE=1 时逐字节打印写/读（定位位映射用） */
+static int ser50_trace_enabled(void)
+{
+    static int cached = -1;
+
+    if (cached < 0) {
+        const char *e = getenv("D300_SER50_TRACE");
+
+        cached = (e && *e && *e != '0');
+    }
+    return cached;
+}
 
 static int ser50_channel(hwaddr off)
 {
@@ -64,57 +86,96 @@ static int ser50_channel(hwaddr off)
     return -1;
 }
 
+static void ser50_new_txn(D300Ser50State *s, int ch)
+{
+    s->clk[ch] = 0;
+    s->shift[ch] = 0;
+    s->nbits[ch] = 0;
+    s->armed[ch] = true;
+    s->rx_bit = 0;
+    s->rx_shift = s->reply_on ? s->reply[s->reply_pos] : 0;
+}
+
+/*
+ * 时钟上升沿做两件事：
+ *   1. 把应答字当前位摆到数据输入线（+05 bit1）—— CPU 拉高 CLK 之后立刻读它，
+ *      所以必须在这里先摆好；
+ *   2. 采样数据输出线（+05 bit3），MSB-first 拼 16 位。
+ * 两个方向共用同一组时钟，所以一次上升沿既推应答也收命令。
+ */
+static void ser50_clock_rise(D300Ser50State *s, int ch)
+{
+    hwaddr data_off = SER50_CH_BASE + ch * SER50_CH_STRIDE + R_SER;
+
+    s->clocks[ch]++;
+
+    if (s->reply_on && s->n_reply) {
+        if (s->rx_shift & 0x8000) {
+            s->regs[data_off] |= DATA_IN_BIT;
+        } else {
+            s->regs[data_off] &= ~DATA_IN_BIT;
+        }
+        s->rx_shift = (uint16_t)(s->rx_shift << 1);
+        if (++s->rx_bit >= BITS_PER_WORD) {
+            uint16_t sent = s->rx_shift;
+
+            s->rx_bit = 0;
+            s->replies++;
+            s->reply_pos = (s->reply_pos + 1) % s->n_reply;
+            s->rx_shift = s->reply[s->reply_pos];
+            qemu_log_mask(LOG_UNIMP, "FR-SER50: ch%d 应答完一轮（第 %"
+                          PRIu64 " 次，收尾移位 0x%04X）\n", ch, s->replies, sent);
+        }
+    }
+
+    if (!s->armed[ch]) {
+        return;
+    }
+
+    s->shift[ch] = (uint16_t)((s->shift[ch] << 1) |
+                              !!(s->regs[data_off] & DATA_OUT_BIT));
+    if (++s->nbits[ch] >= BITS_PER_WORD) {
+        uint16_t word = s->shift[ch];
+
+        s->frames[ch]++;
+        s->last_frame[ch] = word;
+        s->txe[ch] = 0;
+        s->rxne[ch] = 1;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-SER50: ch%d 收到 16 位字 0x%04X"
+                      "（第 %" PRIu64 " 帧，累计 %" PRIu64 " 时钟）\n",
+                      ch, word, s->frames[ch], s->clocks[ch]);
+        s->shift[ch] = 0;
+        s->nbits[ch] = 0;
+    }
+}
+
 static void ser50_write_byte(D300Ser50State *s, hwaddr off, uint8_t b)
 {
     int ch = ser50_channel(off);
     int local = ch < 0 ? -1 : (int)((off - SER50_CH_BASE) % SER50_CH_STRIDE);
 
-    if (ch >= 0 && local == R_SER) {
+    if (off == TXN_START) {
+        int i;
+
+        for (i = 0; i < SER50_CH_COUNT; i++) {
+            ser50_new_txn(s, i);
+        }
+        s->regs[off] = b;
+        return;
+    }
+
+    if (ch >= 0 && local == R_CLK) {
         int clk = !!(b & CLK_BIT);
-        int data = !!(b & DATA_BIT);
 
         if (clk && !s->clk[ch]) {
-            s->clocks[ch]++;
-            if (s->armed[ch]) {
-                /* 起始位：不计数据 */
-                s->armed[ch] = false;
-                s->start_bits[ch]++;
-            } else {
-                s->shift[ch] = ((s->shift[ch] << 1) | data) & 0xFFFF;
-                if (++s->nbits[ch] >= BITS_PER_WORD) {
-                    uint16_t word = s->shift[ch];
-
-                    s->frames[ch]++;
-                    s->last_frame[ch] = word;
-                    s->txe[ch] = 0;
-                    s->rxne[ch] = 1;
-                    qemu_log_mask(LOG_UNIMP,
-                                  "FR-SER50: ch%d 收到 16 位字 0x%04X"
-                                  "（第 %" PRIu64 " 帧，累计 %" PRIu64 " 时钟）\n",
-                                  ch, word, s->frames[ch], s->clocks[ch]);
-                    s->shift[ch] = 0;
-                    s->nbits[ch] = 0;
-                }
-            }
+            ser50_clock_rise(s, ch);
         }
         s->clk[ch] = clk;
         s->regs[off] = b;
         return;
     }
 
-    if (ch >= 0 && local == R_CS) {
-        uint8_t old = s->regs[off];
-
-        if ((old ^ b) & CS_BIT) {
-            s->cs_edges[ch]++;
-            if (b & CS_BIT) {
-                /* 片选拉高 = 新窗口：清移位器，等起始位 */
-                s->armed[ch] = true;
-                s->shift[ch] = 0;
-                s->nbits[ch] = 0;
-            }
-        }
-    }
     s->regs[off] = b;
 }
 
@@ -175,6 +236,10 @@ static void d300_ser50_write(void *opaque, hwaddr off, uint64_t val,
     if (off >= SER50_SIZE) {
         return;
     }
+    if (ser50_trace_enabled()) {
+        qemu_log_mask(LOG_UNIMP, "FR-SER50-W off=0x%03X val=0x%0*" PRIX64
+                      " size=%u\n", (unsigned)off, (int)(size * 2), val, size);
+    }
     if (size == 1) {
         ser50_write_byte(s, off, val & 0xFF);
         return;
@@ -205,6 +270,33 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
     for (i = 0; i < SER50_CH_COUNT; i++) {
         s->txe[i] = 1;
     }
+
+    /*
+     * 应答队列：D300_SER50_REPLY="0x1A20,0x40" 之类，按帧依次回。
+     * 不给就不回 —— 默认行为与 oracle 逐位一致（35 字段基线不变）。
+     */
+    {
+        const char *env = getenv("D300_SER50_REPLY");
+
+        if (env && *env) {
+            const char *p = env;
+
+            while (*p && s->n_reply < (int)ARRAY_SIZE(s->reply)) {
+                char *end;
+                unsigned long v = strtoul(p, &end, 0);
+
+                if (end == p) {
+                    break;
+                }
+                s->reply[s->n_reply++] = (uint16_t)v;
+                p = (*end == ',') ? end + 1 : end;
+                while (*p == ' ') {
+                    p++;
+                }
+            }
+            s->reply_on = s->n_reply > 0;
+        }
+    }
     return s;
 }
 
@@ -221,4 +313,9 @@ uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch)
 uint64_t d300_ser50_frames(D300Ser50State *s, int ch)
 {
     return (s && ch >= 0 && ch < SER50_CH_COUNT) ? s->frames[ch] : 0;
+}
+
+uint64_t d300_ser50_replies(D300Ser50State *s)
+{
+    return s ? s->replies : 0;
 }
