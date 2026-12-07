@@ -165,6 +165,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `trace_stats.py` | 按 64KB 区聚合 trace、列热点 PC、统计指定 PC 命中数 |
 | `trace_window.py` | trace 窗口：打印某个 PC 前后 N 条执行序列；或列某区域的热点 PC |
 | `sweep_vectors.sh` | **实测向量→处理器映射**：逐个注入中断、读“受理中断 … -> 0x…”日志（并发跑，约 2 分钟） |
+| `tasks_dump.py` | 导出固件任务表（`0x54BFC` 表头 / `0x54C00` 起 29 条），可配 trace 统计每个任务的启动次数 |
 | `irq_baseline.py` / `parity_irq.sh` | 中断注入验收：12 个 (机器, 向量, 级别, 偏移) 用例，含"被 ILM 挡掉"的负例 |
 | `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
 
