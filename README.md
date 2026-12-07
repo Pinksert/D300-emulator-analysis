@@ -162,6 +162,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `d300_view.py` | **自带 VNC 客户端**（RFB 3.8 + Raw）：Windows 侧看画面、转发方向键 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |
+| `trace_stats.py` | 按 64KB 区聚合 trace、列热点 PC、统计指定 PC 命中数 |
+| `trace_window.py` | trace 窗口：打印某个 PC 前后 N 条执行序列；或列某区域的热点 PC |
+| `sweep_vectors.sh` | **实测向量→处理器映射**：逐个注入中断、读“受理中断 … -> 0x…”日志（并发跑，约 2 分钟） |
 | `irq_baseline.py` / `parity_irq.sh` | 中断注入验收：12 个 (机器, 向量, 级别, 偏移) 用例，含"被 ILM 挡掉"的负例 |
 | `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
 
