@@ -3,6 +3,7 @@
 # dump_queues.sh —— 在"挂队自旋"那一刻转储内核的四个队列 + 相关节点（docs §43）
 #
 #   bash tools/dump_queues.sh                 # 默认：0x68000120 起 96 字节
+#   ONPC=0x40eb6 ADDR=0x68000168 LEN=64 bash tools/dump_queues.sh
 #   ADDR=0x680008d0 LEN=96 bash tools/dump_queues.sh
 #   AT=223290 bash tools/dump_queues.sh       # 从第几步之后才允许转储
 #
@@ -20,6 +21,7 @@ MACH=${MACH:-d300-b}
 ADDR=${ADDR:-0x68000120}
 LEN=${LEN:-96}
 AT=${AT:-900000}
+ONPC=${ONPC:-0x40CD2}
 STEPS=${STEPS:-260000}
 LOG=${LOG:-$HOME/d300work/queues.log}
 
@@ -35,7 +37,7 @@ rm -f "$LOG"
     -global fr-cpu.inject-hi=0x1C0000 \
     -global "fr-cpu.dump-at-step=$STEPS" \
     -global fr-cpu.dump-file="$HOME/d300work/queues.json" \
-    -global fr-cpu.dumpmem-on-pc=0x40CD2 \
+    -global "fr-cpu.dumpmem-on-pc=$ONPC" \
     -global "fr-cpu.dumpmem-after=$AT" \
     -global "fr-cpu.dumpmem-addr=$ADDR" \
     -global "fr-cpu.dumpmem-len=$LEN" \

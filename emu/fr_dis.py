@@ -68,7 +68,31 @@ def line(data, off, base_addr):
     mn, bs, v, size, w = ins
     raw = data[off:off + size].hex()
     ops = ", ".join(fmt_val(k, x) for k, x in v.items() if k not in NOISE)
+    if ANNOTATE and mn.split(":")[0] in BRANCHES:
+        tgt = target_of(base_addr + off, v)
+        if tgt is not None:
+            ops = f"{ops}   ; -> 0x{tgt:06X}"
     return f"{base_addr + off:08X}  {raw:<14} {mn:<8} {ops}", size
+
+
+#: 分支/调用（`:d` 延迟槽版本按前缀匹配）。目标 = pc + 2 + 已缩放的位移，
+#: 这个口径是拿 QEMU 实测轨迹对过的（§43：0x41A76 beq *96 → 0x41AD8、
+#: 0x40B5C bra:d *-44 → 0x40B32），**不是**按手册从 pc_next 再 +2。
+BRANCHES = {"bra", "beq", "bne", "bge", "blt", "bgt", "ble", "bhi", "bls",
+            "bnc", "bc", "bnv", "bv", "bn", "bp", "bz", "bnz", "call", "jmp"}
+
+#: 默认不在每条分支后面加绝对目标 —— 老调用方（cov_diff / frbox_selftest /
+#: bmove / task93）都把文本当判据，改了会让历史输出不可比。命令行里会打开。
+ANNOTATE = False
+
+
+def target_of(pc, v):
+    """按本文件的位移口径算分支目标；不是相对分支就返回 None"""
+    for k in ("rel9", "rel12"):
+        if k in v:
+            disp = sx(v[k], 8) * 2 if k == "rel9" else sx(v[k], 11) * 2
+            return (pc + 2 + disp) & 0xFFFFFFFF
+    return None
 
 
 def disasm(data, start, end, base_addr):
@@ -84,3 +108,40 @@ def disasm(data, start, end, base_addr):
 def disasm_addr(data, addr, end_addr, base_addr):
     """按**地址**反汇编（内部换算成偏移，避免混用）"""
     return disasm(data, addr - base_addr, end_addr - base_addr, base_addr)
+
+
+def _main(argv):
+    """命令行：python3 fr_dis.py 0x41A48 0x41AE2 [--fw ../data/B3000111.bin]
+
+    以前每次读内核例程都要现写一段 `python3 - <<EOF`，参数一多就出错；
+    收成一条命令（并且顺带把分支目标算好，省得手算 pc+2+disp）。
+    """
+    import argparse
+    import os as _os
+    ap = argparse.ArgumentParser(description="按地址反汇编 FR 固件（大端）")
+    ap.add_argument("start", type=lambda s: int(s, 0))
+    ap.add_argument("end", nargs="?", type=lambda s: int(s, 0), default=None)
+    ap.add_argument("--fw", default=_os.path.join("..", "data", "B3000111.bin"))
+    ap.add_argument("--base", type=lambda s: int(s, 0), default=0x40000)
+    a = ap.parse_args(argv)
+
+    global ANNOTATE
+    ANNOTATE = True
+
+    data = open(a.fw, "rb").read()
+    start = a.start
+    end = a.end
+    if end is None:
+        # 默认看 32 条指令（不确定长度，多解一点再截）
+        lines = disasm_addr(data, start, min(start + 128, a.base + len(data)), a.base)
+        for t in lines[:32]:
+            print(t)
+        return 0
+    for t in disasm_addr(data, start, end, a.base):
+        print(t)
+    return 0
+
+
+if __name__ == "__main__":
+    import sys as _sys
+    _sys.exit(_main(_sys.argv[1:]))
