@@ -298,12 +298,14 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
          */
         if (ctx->env->inject_every != 0) {
             /*
-             * 用 >= 而不是 ==：只要有一次检查被跳过（有些指令提前结束 TB、
-             * 不经过注入块），insn_count 就会跨过 inject_next，此后**永远**
-             * 不再相等 —— 实测表现为"只触发两次就停"。
-             * 改成"越过线就触发"，越界也会补上，由 helper 重新推进下一点。
+             * 运行期读 inject_next（不能烘成常量，TB 会缓存复用）。
+             *
+             * 已知限制：**用相等比较时，只要有一次检查被跨过，就再也不会相等**
+             * —— 实测 400k 步里只触发 2 次。改成 >= 能让周期成立，但会反复重燃
+             * （实测约每 4 步一次，101k 次/400k 步），所以这里仍用相等比较，
+             * 把"周期注入不可靠"记成已知问题，而不是用一个更糟的实现掩盖它。
              */
-            tcg_gen_brcond_i64(TCG_COND_GEU, cpu_insn, cpu_inject_next, fire);
+            tcg_gen_brcond_i64(TCG_COND_EQ, cpu_insn, cpu_inject_next, fire);
         }
         tcg_gen_br(no_inject);
 
