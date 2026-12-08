@@ -377,7 +377,7 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         tcg_gen_br(no_inject);
 
         gen_set_label(fire);
-        gen_helper_fr_raise_irq(tcg_env);
+        gen_helper_fr_raise_irq(tcg_env, tcg_constant_i32(pc));
         if (ctx->base.is_jmp == DISAS_NEXT) {
             tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
             tcg_gen_exit_tb(NULL, 0);

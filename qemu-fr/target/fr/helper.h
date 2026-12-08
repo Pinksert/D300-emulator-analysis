@@ -29,7 +29,7 @@ DEF_HELPER_2(fr_trace, void, env, i32)      /* 逐指令 trace：pc */
 DEF_HELPER_2(fr_pc0, void, env, i32)        /* 取指到 0：记一条；pc0-stop 时写快照退出 */
 DEF_HELPER_1(fr_arm_irq, void, env)         /* 注入门槛 latch（执行到 arm-pc 即置位） */
 DEF_HELPER_2(fr_set_flg, void, env, i32)    /* 用固件自己的 sys_set_flg 投一个事件 */
-DEF_HELPER_1(fr_raise_irq, void, env)       /* 请求一条硬件中断（不跳转） */
+DEF_HELPER_2(fr_raise_irq, void, env, i32)   /* pc = 探针所在的指令地址 */       /* 请求一条硬件中断（不跳转） */
 
 /* ---- 阶段 2：语义原语（fr_ops.h 的 C 实现在 helper 里包一层） ----
  * 加/减必须改 CCR，而 CCR 在 env->ps 里（cpu_ps 是同一块内存），

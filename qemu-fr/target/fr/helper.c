@@ -182,8 +182,13 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
     env->irq_pending = 0;
     cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
 
-    /* 返回地址是"还没执行的那条"（env->pc），与 fr_emu.eit 压 self.pc 一致 */
-    uint32_t ret_pc = env->pc;
+    /*
+     * 返回地址优先用注入时记下的那条指令（inject_ret_pc），不要用 env->pc ——
+     * 后者在 TB 边界上可能是上一个 TB 的陈旧值（docs §35 的实测）。
+     */
+    uint32_t ret_pc = env->inject_ret_pc ? env->inject_ret_pc : env->pc;
+
+    env->pc = ret_pc;
 
     fr_eit(env, env->irq_vec, (int)env->irq_level, ret_pc);
     env->insn_count += 1;
@@ -618,9 +623,18 @@ void HELPER(fr_pslog)(CPUArchState *env, uint32_t pc)
     }
 }
 
-void HELPER(fr_raise_irq)(CPUArchState *env)
+void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc)
 {
     CPUState *cs = env_cpu(env);
+
+    env->inject_ret_pc = pc;
+
+    /* 刚从这次注入返回、又走到同一条指令：这一次不注入（见 cpu.h 的 inject_hold） */
+    if (env->inject_hold == pc) {
+        env->inject_hold = 0;
+        return;
+    }
+    env->inject_hold = pc;
 
     /*
      * 门槛：不是为了改变硬件行为，是为了回答"什么时候给中断才有意义"。
