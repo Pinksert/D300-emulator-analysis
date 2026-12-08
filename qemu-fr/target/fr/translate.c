@@ -181,6 +181,22 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     }
 
     /*
+     * 投事件：执行到 setflg-on-pc 这一条时，先替"外部中断"调一次
+     * sys_set_flg，再继续执行本条指令。放在指令**之前**是有意的 ——
+     * 固件那两处"先 clr_flg 再等"的清掩码只保留目标位，所以事件必须
+     * 在 clear 之前到，才不会被自己清掉（见 docs/realos-dispatch.md §18）。
+     */
+    if (unlikely(ctx->env->setflg_on_pc != 0 &&
+                 pc == ctx->env->setflg_on_pc)) {
+        gen_helper_fr_set_flg(tcg_env, tcg_constant_i32(pc));
+        /* helper 已经把 env->pc 设成向量入口，这里只退出 TB，不要覆盖 pc */
+        tcg_gen_exit_tb(NULL, 0);
+        ctx->base.pc_next = pc + len;
+        ctx->base.is_jmp = DISAS_NORETURN;
+        return;
+    }
+
+    /*
      * 注入门槛：翻译到 inject-arm-pc 那一条时插一个纯 env 的 helper，
      * 之后周期注入才开始真正请求中断（cpu.h 里写了为什么不用"读内存非 0"）。
      */

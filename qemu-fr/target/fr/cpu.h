@@ -166,6 +166,23 @@ typedef struct CPUArchState {
      */
     uint32_t inject_on_pc;
     /*
+     * 用固件自己的 sys_set_flg 投一个外部事件（诊断用，默认全 0 = 关）。
+     *
+     * 为什么不是直接改内存：事件标志在内核里是一张带等待队列的控制块，
+     * 手写内存要同时改 pattern 和把等它的任务搬回就绪队列 —— 那是复刻一遍
+     * 内核。改成"替外部中断调一次 svc 0xD0"，语义就是真机上 ISR 干的事
+     * （frbox 的 `wake FLAG BITS` 也是这么做的）。
+     *
+     * setflg_on_pc  非 0 时：每执行到这条 PC，就先投一次事件再继续。
+     *               放在指令**之前**，所以"先清后等"那两处（docs §18）
+     *               可以先被置位、再被 clr_flg 的清掩码放过去。
+     * setflg_id     flag_id（R4）
+     * setflg_bits   要置的位（R5）
+     */
+    uint32_t setflg_on_pc;
+    uint32_t setflg_id;
+    uint32_t setflg_bits;
+    /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
      * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧

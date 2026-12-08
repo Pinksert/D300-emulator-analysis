@@ -502,6 +502,35 @@ void HELPER(fr_arm_irq)(CPUArchState *env)
     }
 }
 
+/*
+ * 用固件自己的 sys_set_flg 投一个事件。
+ *
+ * 走的是和 `int #0x40` 完全相同的路径：填好 R4(flag_id) / R5(bits) /
+ * R12(服务号 0xFFFFFFD0)，然后 fr_eit(0x40) 进内核。返回地址给的是
+ * "当前这条 PC"，所以内核处理完之后会回到同一条指令继续跑 ——
+ * 也就是"事件在这一点到达"的语义。
+ *
+ * 为什么不直接写内存：事件标志是带等待队列的控制块，手写要把等它的任务
+ * 搬回就绪队列；那等于复刻内核。走 syscall 就只欠一个 r12。
+ */
+void HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
+{
+    uint32_t id = env->setflg_id;
+    uint32_t bits = env->setflg_bits;
+
+    env->r[4] = id;
+    env->r[5] = bits;
+    env->r[12] = 0xFFFFFFD0u;           /* sys_set_flg */
+
+    fr_eit(env, 0x40, -1, ret_pc);
+    env->insn_count += 1;
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: 投事件 set_flg(%" PRIu32 ", 0x%08" PRIx32 ")"
+                  " ret=0x%08x -> 0x%08x（steps=%" PRIu64 "）\n",
+                  id, bits, ret_pc, env->pc, env->insn_count);
+}
+
 void HELPER(fr_raise_irq)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);
