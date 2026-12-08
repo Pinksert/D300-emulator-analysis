@@ -297,9 +297,23 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      *   - 已经结束 TB 的指令（DISAS_JUMP/TB_EXIT/NORETURN）只需置中断位，
      *     主循环下一次迭代就会仲裁，返回地址天然是跳转目标。
      */
-    if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0)) {
+    if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0 ||
+                 ctx->env->inject_on_pc != 0)) {
         TCGLabel *fire = gen_new_label();
         TCGLabel *no_inject = gen_new_label();
+
+        /*
+         * 按 PC 触发：每执行一次这条指令就注入一次。
+         *
+         * 用途：把事件精确对齐到固件"开中断"的那一条（实测最热的是
+         * 0x4068A 的 `orccr #0x10`，60 万步里执行 4223 次）。用周期注入
+         * 去碰这个窗口，命中率只有 4/382；挂在这条 PC 上就不靠运气了。
+         * 放在函数末尾（指令本体翻译完之后）才判，所以触发时 I 位已经
+         * 被这条指令打开了 —— 这正是我们要的时序。
+         */
+        if (ctx->env->inject_on_pc != 0 && pc == ctx->env->inject_on_pc) {
+            tcg_gen_br(fire);       /* 翻译期就知道命中，直接跳 */
+        }
 
         /* 一次性注入：insn_count == inject_at */
         if (ctx->env->inject_at != 0) {

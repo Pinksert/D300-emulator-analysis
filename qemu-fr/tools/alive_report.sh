@@ -28,6 +28,7 @@ INJECT="${INJECT:-1000}"     # 每 N 条指令请求一次
 ARM="${ARM:-0x407aa}"        # 等这条 PC 执行过才开打（0 = 不等）
 SETADDR="${SETADDR:-0x68000130}"
 MASK="${MASK:-0x0100}"       # 待处理位图上置哪一位（0 = 不置）
+ONPC="${ONPC:-0}"            # 按 PC 触发：每执行一次这条指令就注入（0 = 关）
 TIMEOUT="${TIMEOUT:-180}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -57,6 +58,7 @@ rm -f "$log"
 timeout "$TIMEOUT" "$QEMU" -M "$MACH" -bios "$FW" \
     -global "fr-cpu.inject-every=$INJECT" \
     -global "fr-cpu.inject-arm-pc=$ARM" \
+    -global "fr-cpu.inject-on-pc=$ONPC" \
     -global "fr-cpu.inject-set-addr=$SETADDR" \
     -global "fr-cpu.inject-set-mask=$MASK" \
     -global "fr-cpu.pc0-stop=1" \
@@ -75,7 +77,7 @@ pc0=$(grep -c "取指地址 0x00000000" "$log")
 {
     echo "# 系统存活报告（$MACH）"
     echo
-    echo "配置：inject-every=$INJECT  arm-pc=$ARM  位图 $SETADDR |= $MASK  上限 $STEPS 步"
+    echo "配置：inject-every=$INJECT  arm-pc=$ARM  on-pc=$ONPC  位图 $SETADDR |= $MASK  上限 $STEPS 步"
     echo
     echo "| 指标 | 值 |"
     echo "|---|---|"
@@ -103,6 +105,7 @@ for k in 20 40 60 80 100; do
     timeout "$TIMEOUT" "$QEMU" -M "$MACH" -bios "$FW" \
         -global "fr-cpu.inject-every=$INJECT" \
         -global "fr-cpu.inject-arm-pc=$ARM" \
+        -global "fr-cpu.inject-on-pc=$ONPC" \
         -global "fr-cpu.inject-set-addr=$SETADDR" \
         -global "fr-cpu.inject-set-mask=$MASK" \
         -global "fr-cpu.dump-at-step=$n" \

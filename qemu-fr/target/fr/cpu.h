@@ -159,6 +159,13 @@ typedef struct CPUArchState {
     uint32_t inject_set_addr;
     uint32_t inject_set_mask;
     /*
+     * 按 PC 触发（property inject-on-pc，默认 0 = 关）：每执行一次这条指令
+     * 就注入一次。用来把事件对齐到固件"开中断"的那一条
+     * （实测最热 0x4068A = `orccr #0x10`，60 万步执行 4223 次）。
+     * 触发点在指令本体**之后**，所以那时 I 位已经被打开了。
+     */
+    uint32_t inject_on_pc;
+    /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
      * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧
