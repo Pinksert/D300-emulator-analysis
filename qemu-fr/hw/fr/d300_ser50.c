@@ -56,6 +56,20 @@
 
 /* 发(0x125812)/收(0x12588A) 两个例程都在开头写 [0x50000014] = 0x14 */
 #define TXN_START    0x14
+/*
+ * 另一支发送例程（0x125500）用的不是"写偏移 0x14"，而是**把值 0x14 写到
+ * 偏移 0x305**，收尾写 0x3C。两者语义一样、落点不同，见
+ * docs/realos-dispatch.md §22。
+ *
+ * TXN_START 的判据当年是照"绝对地址 0x50000014"记的，对这支例程永不命中；
+ * 实测那一帧能成纯属 CS 上升顺带触发（§22.2）。这里加一个 env 开关做 A/B，
+ * **不默认打开** —— 硬件到底是"CS 上升"还是"写值 0x14"开事务，还没定。
+ *
+ *   D300_SER50_TXNBYVAL=1  → 另外把「0x305 写值 0x14」也当成事务起点
+ */
+#define TXN_CMD_OFF   0x305
+#define TXN_START_VAL 0x14
+#define TXN_END_VAL   0x3C
 #define CFG_STATUS 0x42
 #define SER_STATUS 0xC0
 #define BITS_PER_WORD 16
@@ -65,6 +79,18 @@
 #define HSK_TXE  0x80
 
 /* 临时调试：D300_SER50_TRACE=1 时逐字节打印写/读（定位位映射用） */
+static int ser50_txn_by_val(void)
+{
+    static int cached = -1;
+
+    if (cached < 0) {
+        const char *e = getenv("D300_SER50_TXNBYVAL");
+
+        cached = (e && *e && *e != '0');
+    }
+    return cached;
+}
+
 static int ser50_trace_enabled(void)
 {
     static int cached = -1;
@@ -195,6 +221,22 @@ static void ser50_write_byte(D300Ser50State *s, hwaddr off, uint8_t b)
             ser50_new_txn(s, i);
         }
         s->regs[off] = b;
+        return;
+    }
+
+    /*
+     * 另一支发送例程的"写值开事务"（env 开关，见 TXN_CMD_OFF 的注释）。
+     * 只认 0x14；0x3C 是收尾，落到下面按普通寄存器存掉即可。
+     */
+    if (ser50_txn_by_val() && off == TXN_CMD_OFF && b == TXN_START_VAL) {
+        int i;
+
+        for (i = 0; i < SER50_CH_COUNT; i++) {
+            ser50_new_txn(s, i);
+        }
+        s->regs[off] = b;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-SER50: 按值开事务（[0x%03X]=0x14）\n", (unsigned)off);
         return;
     }
 
