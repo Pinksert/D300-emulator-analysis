@@ -2,43 +2,74 @@
 # -*- coding: utf-8 -*-
 """任务覆盖：trace 里跑到了 REALOS 任务表里的哪几条任务。
 
-    python3 tools/task_cover.py 旧.tr [新.tr ...] [--table 0x54BFC] [--n 13]
+    python3 tools/task_cover.py 旧.tr [新.tr ...] [--table 0x54BFC]
 
-表地址**是参数不是常量**，条数也一样：2026-12-08 实测 `0x54BFC` 起是
-**连续 28 条**（先用 13 条算过一次，那是照 frbox 的旧口径，结果是截断的）。
-判据（入口地址是否被执行）不随表变。
+## 表结构（2026-12-08 用初始化循环读出来的，不是猜的）
 
-任务表在固件 ROM 的 `0x54BFC`，13 条 × 28 字节，第 5 个 32 位字是**入口地址**
-（另一个字是 TCB 地址，一个含 id）。表是 `0x408B6` 那段初始化循环逐条读的：
-`ldi:32 #0x54BFC, r2` → 每条 +4 → `call 0x41566` 建 TCB。
+`0x408AE` 起的循环逐条读这张表建 TCB：
 
-判据：**入口地址出现在 trace 的 pc 列里**就是"这条任务跑过"。
-为什么用入口而不是 TCB 状态位：状态位要读内核 RAM、还得知道编码；
-入口地址是"它的代码被执行了"的直接证据，不需要解释内核数据结构。
+```
+0x408AE  ldi:32 #0x54BFC, r2
+0x408B4  mov    r2, r14        ; 记录指针
+0x408B6  lduh   #0, r0         ; r0 = 表头[0..2)  = 条数
+0x408B8  lduh   #2, r1         ; r1 = 表头[2..4)  = 记录步长
+0x408BC  add    #0x4, r2       ; 记录从表头之后开始
+0x408CA  call   0x41566        ; 建 TCB
+0x408EE  add    r1, r2         ; 下一条
+```
 
-输出每个 trace 跑到的任务下标，以及"两条 trace 之间的差集"。
+实测表头 `00 1C 00 1C` → **28 条 × 28 字节，记录从 `0x54C00` 开始**。
+
+每条记录（28 字节 = 7 个字）：
+
+| 字 | 含义 |
+|---|---|
+| r0 | TCB 地址（内核 RAM，`0x6800013C` 起，步长 `0x2C`） |
+| r1 | **高半字 = 任务 id，低半字 = 优先级** |
+| r2 | 0（未用/保留） |
+| r3 | 属性：`0x40000000` 普通，`0xC0000000` 只有 id 1 |
+| r4 | **入口地址** |
+| r5 | 栈顶（`0x9F8xxxxx`） |
+| r6 | 0 |
+
+> 两处历史坑，都记在这里免得再踩：
+> 1. 表头占 4 字节，**记录不是从 `0x54BFC` 开始**。上一版把表头当第一条记录，
+>    于是每个字段都错开一个字、id 也从 r1 的低半字（优先级）读，得出一堆
+>    "id 只到 7"的假结论。
+> 2. id **不需要反推**——记录里就写着（r1 高半字 = 1..28，正好 28 条无缺号）。
+>    所以 `sta_tsk(N)` 的 N 就是这里的 id，一一对应。
+
+## 判据
+
+**入口地址出现在 trace 的 pc 列里** = "这条任务跑过"。
+不用 TCB 状态位：状态位要读内核 RAM、还得知道编码；入口地址是"它的代码被
+执行了"的直接证据。
 """
 import os
 import sys
 
 TASK_TABLE = 0x54BFC
-TASK_REC = 28
-TASK_N = 28          # 实测 0x54BFC 起连续 28 条（frbox 的 13 条是截断的）
-ENTRY_FIELD = 5          # 第 5 个 32 位字（0 起）
 FW_BASE = 0x40000
 
 
-def load_task_entries(fw_path, table=TASK_TABLE, n=TASK_N):
+def load_tasks(fw_path, table=TASK_TABLE):
+    """按表头读整张表，返回 [(id, prio, tcb, entry, attr), ...]。"""
     data = open(fw_path, "rb").read()
     off = table - FW_BASE
+    n = int.from_bytes(data[off:off + 2], "big")
+    stride = int.from_bytes(data[off + 2:off + 4], "big")
+    if not (0 < n <= 256 and 8 <= stride <= 128):
+        raise SystemExit("表头不像表头：n=%d stride=%d @0x%06X" % (n, stride, table))
     out = []
+    base = off + 4
     for i in range(n):
-        rec = data[off + i * TASK_REC: off + (i + 1) * TASK_REC]
-        if len(rec) < TASK_REC:
+        rec = data[base + i * stride: base + (i + 1) * stride]
+        if len(rec) < stride:
             break
-        words = [int.from_bytes(rec[j:j + 4], "big") for j in range(0, TASK_REC, 4)]
-        out.append((words[1], words[ENTRY_FIELD], words[2] & 0xFFFF))
-    return out
+        w = [int.from_bytes(rec[j:j + 4], "big") for j in range(0, stride, 4)]
+        tid, prio = w[1] >> 16, w[1] & 0xFFFF
+        out.append((tid, prio, w[0], w[4], w[3]))
+    return out, stride
 
 
 def load_pcs(path):
@@ -63,7 +94,7 @@ def main():
     root = os.path.dirname(os.path.dirname(here))     # D300-emulator-analysis
     fw = None
     for c in (os.path.join(root, "data", "B3000111.bin"),
-              os.path.join(os.path.dirname(root), "data", "B3000111.bin")):
+              os.path.join(root, "qemu-fr", "data", "B3000111.bin")):
         if os.path.exists(c):
             fw = c
             break
@@ -71,37 +102,45 @@ def main():
         print("找不到 B3000111.bin")
         return 2
 
-    table, n = TASK_TABLE, TASK_N
+    table = TASK_TABLE
     traces = []
     argv = sys.argv[1:]
     i = 0
     while i < len(argv):
         if argv[i] == "--table":
-            table = int(argv[i + 1], 0); i += 2; continue
-        if argv[i] == "--n":
-            n = int(argv[i + 1], 0); i += 2; continue
-        traces.append(argv[i]); i += 1
-    tasks = load_task_entries(fw, table, n)
-    print("任务表 @0x%06X：%d 条" % (table, len(tasks)))
-    print("  %-3s %-10s %-10s %s" % ("idx", "TCB", "entry", "id"))
-    for i, (tcb, ent, tid) in enumerate(tasks):
-        print("  %-3d %08X   %08X   %d" % (i, tcb, ent, tid))
+            table = int(argv[i + 1], 0)
+            i += 2
+            continue
+        traces.append(argv[i])
+        i += 1
+
+    tasks, stride = load_tasks(fw, table)
+    print("任务表 @0x%06X：%d 条 × %d 字节，记录从 0x%06X 开始"
+          % (table, len(tasks), stride, table + 4))
+    print("  %-3s %-4s %-6s %-10s %-10s %s"
+          % ("#", "id", "prio", "TCB", "entry", "attr"))
+    for i, (tid, prio, tcb, ent, attr) in enumerate(tasks):
+        print("  %-3d %-4d %-6d %08X   %08X   %08X" % (i, tid, prio, tcb, ent, attr))
 
     results = {}
     for path in traces:
         pcs = load_pcs(path)
-        ran = [i for i, (_, ent, _) in enumerate(tasks) if ent in pcs]
+        ran = [i for i, t in enumerate(tasks) if t[3] in pcs]
         results[path] = ran
+        ids = [tasks[i][0] for i in ran]
         print("\n%s" % path)
-        print("  跑到 %d / %d 条：下标 %s" % (len(ran), len(tasks), ran))
-        print("  入口：%s" % ["%08X" % tasks[i][1] for i in ran])
+        print("  跑到 %d / %d 条" % (len(ran), len(tasks)))
+        print("  记录下标 %s" % ran)
+        print("  任务 id  %s" % ids)
 
     if len(results) == 2:
         a, b = traces[0], traces[1]
-        print("\n差集（%s → %s）：新增 %s，丢失 %s"
+        print("\n差集（%s → %s）：新增 id %s，丢失 id %s"
               % (os.path.basename(a), os.path.basename(b),
-                 sorted(set(results[b]) - set(results[a])),
-                 sorted(set(results[a]) - set(results[b]))))
+                 sorted(set(tasks[i][0] for i in results[b]) -
+                        set(tasks[i][0] for i in results[a])),
+                 sorted(set(tasks[i][0] for i in results[a]) -
+                        set(tasks[i][0] for i in results[b]))))
     return 0
 
 
