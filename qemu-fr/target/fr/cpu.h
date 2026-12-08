@@ -140,6 +140,25 @@ typedef struct CPUArchState {
     uint32_t inject_arm_pc;
     uint32_t inject_armed;   /* 门槛 latch：执行过 inject_arm_pc 就置 1 */
     /*
+     * 让注入"带着一个事件"进来（诊断用，默认都是 0）。
+     *
+     * 背景：D300 的 REALOS 把"有待处理中断"记在内核 RAM 的位图
+     * 0x68000130（半字）里，中断入口 0x40D32 是**先读这张位图**：
+     *   xchb @0x68000130 -> r13     ; 原子读-清
+     *   cmp #0, r13 / beq 0x40E18   ; 全 0 就只做一次派发，不跑任何 handler
+     * 所以光注入 vec=0x3F 只是"戳一下调度器"，真正的设备 handler 需要
+     * 位图里有一位。这两个 property 就是让注入同时置上那一位：
+     *   inject-set-addr ：位图地址（传 0x68000130）
+     *   inject-set-mask ：要 OR 进去的位（半字）。实测固件自己用
+     *                     0x8000（0x4154E 的 `sth`）和 0x0100（0x41AA4
+     *                     `borh #0x1`）两种，见 docs/realos-dispatch.md §12。
+     *
+     * 只写 guest RAM，不碰 MMIO —— 和 D300_WATCH 一起用会踩到
+     * cpu_io_recompile 的那个坑，所以别混用。
+     */
+    uint32_t inject_set_addr;
+    uint32_t inject_set_mask;
+    /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
      * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧

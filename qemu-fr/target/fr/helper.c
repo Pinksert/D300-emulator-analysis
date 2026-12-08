@@ -526,6 +526,23 @@ void HELPER(fr_raise_irq)(CPUArchState *env)
     env->irq_pending = 1;
     env->irq_vec = env->inject_vec & 0xFF;
     env->irq_level = env->inject_level & 0x1F;
+
+    /*
+     * 带着事件进来：先在 REALOS 的待处理位图上置一位，再拉中断线。
+     * 顺序很重要 —— 入口 0x40D32 会 `xchb` 原子读-清这张位图，
+     * 位先到才能被读到。见 cpu.h 里 inject_set_addr 的注释。
+     */
+    if (env->inject_set_addr != 0 && env->inject_set_mask != 0) {
+        uint16_t old = cpu_lduw_data(env, env->inject_set_addr);
+
+        cpu_stw_data(env, env->inject_set_addr,
+                     old | (uint16_t)env->inject_set_mask);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: 事件位 0x%08x: 0x%04x -> 0x%04x（steps=%" PRIu64
+                      "）\n", env->inject_set_addr, old,
+                      old | (uint16_t)env->inject_set_mask, env->insn_count);
+    }
+
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
     /*
      * 光置位不够：guest 停在单指令自环里时，TB 之间是直连的，

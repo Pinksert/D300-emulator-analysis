@@ -176,6 +176,8 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("inject-force", FRCPU, env.inject_force, 0),
     DEFINE_PROP_UINT64("inject-after", FRCPU, env.inject_after, 0),
     DEFINE_PROP_UINT32("inject-arm-pc", FRCPU, env.inject_arm_pc, 0),
+    DEFINE_PROP_UINT32("inject-set-addr", FRCPU, env.inject_set_addr, 0),
+    DEFINE_PROP_UINT32("inject-set-mask", FRCPU, env.inject_set_mask, 0),
     DEFINE_PROP_UINT32("pc0-stop", FRCPU, env.pc0_stop, 0),
     DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),
     DEFINE_PROP_END_OF_LIST(),
