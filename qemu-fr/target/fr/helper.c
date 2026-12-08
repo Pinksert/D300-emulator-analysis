@@ -560,6 +560,64 @@ void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
     }
 }
 
+/*
+ * 一次性转储一段 RAM（只读，逐字节读，不碰地址空间）。
+ *
+ * 用途：看"派发把哪个 PS 存进了任务上下文"这类问题 —— TCB 一块 44 字节，
+ * logw 一次只能看 4 个字节。用 static 的 done 保证只打一次：
+ * dumpmem-on-pc 一般挂在派发段里，那条 PC 每切换一次就过一遍。
+ */
+void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
+{
+    static int done;
+    uint32_t addr = env->dumpmem_addr;
+    uint32_t len = MIN(env->dumpmem_len, (uint32_t)128);
+    uint32_t i;
+
+    if (done || env->insn_count < env->dumpmem_after) {
+        return;
+    }
+    done = 1;
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: 转储 0x%08" PRIx32 " +%u（pc=0x%08x steps=%" PRIu64 "）\n",
+                  addr, len, pc, env->insn_count);
+    for (i = 0; i < len; i += 16) {
+        char line[3 * 16 + 1];
+        uint32_t j;
+        uint32_t n = MIN(len - i, (uint32_t)16);
+
+        for (j = 0; j < n; j++) {
+            snprintf(line + j * 3, 4, " %02x",
+                     cpu_ldub_data(env, addr + i + j));
+        }
+        line[n * 3] = '\0';
+        qemu_log_mask(LOG_UNIMP, "  +%03" PRIx32 "%s\n", i, line);
+    }
+}
+
+/*
+ * PS 变化日志（PS 不在内存里，logw/dumpmem 都看不到）。
+ *
+ * 挂在一条高频 PC 上，只在值变化时打一行。实测用途：把它挂在系统调用出口的
+ * `reti`(0x406E2) 上，就能直接看到"ILM 从 0x1F 掉到 0x1E"发生在第几步、
+ * 那一次是哪个 syscall 返回的（docs §33.3）。
+ */
+void HELPER(fr_pslog)(CPUArchState *env, uint32_t pc)
+{
+    static uint32_t last;
+    static int inited;
+
+    if (!inited || env->ps != last) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: PS 0x%08" PRIx32 " -> 0x%08" PRIx32
+                      "（pc=0x%08x steps=%" PRIu64 "）\n",
+                      inited ? last : 0, env->ps, pc, env->insn_count);
+        inited = 1;
+        last = env->ps;
+    }
+}
+
 void HELPER(fr_raise_irq)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);

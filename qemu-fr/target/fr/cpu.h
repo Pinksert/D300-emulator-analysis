@@ -183,6 +183,32 @@ typedef struct CPUArchState {
     uint32_t logw_on_pc;
     uint32_t logw_addr;
     /*
+     * 一次性内存转储（诊断用，默认全 0 = 关）。
+     *
+     * 为什么需要：logw 只能看 4 个字节，而"派发把哪个 PS 存进了任务上下文"
+     * 这类问题要看一整块（一个 TCB 44 字节）。用 CPU 侧探针读 RAM 而不是把
+     * 地址变成 MMIO，是为了避开本 target 在"TB 内 MMIO 回编"那条路上的
+     * fatal（§30.1 记过）。
+     *
+     *   dumpmem_on_pc  执行到这条 PC 时转储（一般给派发段里的某条）
+     *   dumpmem_after  insn_count >= 该值之后才允许转储（把早期启动段滤掉）
+     *   dumpmem_addr   起始地址
+     *   dumpmem_len    字节数（上限 128）
+     */
+    uint32_t dumpmem_on_pc;
+    uint64_t dumpmem_after;
+    uint32_t dumpmem_addr;
+    uint32_t dumpmem_len;
+    /*
+     * PS 变化日志（诊断用，默认 0 = 关）。
+     *
+     * 为什么单独做：PS 不在内存里（TCB 44 字节里没有 PS 字段，实测见
+     * docs §33.2），所以 logw/dumpmem 都看不到它，只能从 CPU 侧打印。
+     * 挂在一条高频 PC 上（例如系统调用出口的 reti 0x406E2），只在值变化时
+     * 打一行 —— 这是"ILM 什么时候从 0x1F 掉到 0x1E"唯一直接的观测手段。
+     */
+    uint32_t pslog_on_pc;
+    /*
      * 用固件自己的 sys_set_flg 投一个外部事件（诊断用，默认全 0 = 关）。
      *
      * 为什么不是直接改内存：事件标志在内核里是一张带等待队列的控制块，

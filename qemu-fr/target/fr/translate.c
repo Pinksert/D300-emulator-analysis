@@ -321,6 +321,20 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         gen_helper_fr_logw(tcg_env, tcg_constant_i32(pc));
     }
 
+    /*
+     * 一次性内存转储（dumpmem-*）：同样只读 RAM、不退出 TB。
+     * done 标志和 insn_count 门槛都在 helper 里判，翻译期只插一次调用。
+     */
+    if (unlikely(ctx->env->dumpmem_on_pc != 0 &&
+                 pc == ctx->env->dumpmem_on_pc)) {
+        gen_helper_fr_dumpmem(tcg_env, tcg_constant_i32(pc));
+    }
+
+    /* PS 变化日志：PS 不在内存里，只能从 CPU 侧打 */
+    if (unlikely(ctx->env->pslog_on_pc != 0 && pc == ctx->env->pslog_on_pc)) {
+        gen_helper_fr_pslog(tcg_env, tcg_constant_i32(pc));
+    }
+
     if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0 ||
                  ctx->env->inject_on_pc != 0)) {
         TCGLabel *fire = gen_new_label();

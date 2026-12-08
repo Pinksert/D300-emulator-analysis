@@ -65,4 +65,6 @@ DEF_HELPER_3(fr_op_srch, i32, env, i32, i32)       /* v, kind(0 srch0,1 srch1,2 
 DEF_HELPER_3(fr_op_int, void, env, i32, i32)       /* vec, ret_pc */
 DEF_HELPER_1(fr_op_reti, void, env)
 DEF_HELPER_2(fr_logw, void, env, i32)       /* 采样一个 32 位内核变量（只读 RAM） */
+DEF_HELPER_2(fr_dumpmem, void, env, i32)    /* 一次性转储一段 RAM（只读，不碰地址空间） */
+DEF_HELPER_2(fr_pslog, void, env, i32)      /* PS 变化日志（PS 不在内存里，只能这样看） */
 
