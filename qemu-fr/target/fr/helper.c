@@ -438,6 +438,34 @@ void HELPER(fr_trace)(CPUArchState *env, uint32_t pc)
     }
 }
 
+/*
+ * 取指到 0 —— 启动链走到头的指纹。
+ *
+ * 只在"翻译到 pc == 0 的那个 TB"里插一次，所以运行期开销是 0；真跑到这里
+ * 时默认只记一条日志（后续同地址重访不再刷屏），开 pc0-stop 才写快照退出。
+ *
+ * 为什么值得单独一个探针：这一步之后 QEMU 会从 0 开始每 2 字节取一条
+ * （0x0000 解成 `ld r0,r0`），每个地址都是独立 TB，TB 缓存被瞬间打爆，
+ * 表现是"跑到 25 万步就卡住"，实际是翻译抖动而不是死循环。见
+ * docs/realos-dispatch.md §4。
+ */
+void HELPER(fr_pc0)(CPUArchState *env, uint32_t pc)
+{
+    static bool announced;
+
+    if (!announced) {
+        announced = true;
+        qemu_log_mask(LOG_GUEST_ERROR,
+                      "FR: 取指地址 0x00000000（ret/reti 弹出的 PC 是 0，"
+                      "启动链到头）steps=%" PRIu64
+                      " —— 之后每 2 字节取一条，会打爆 TB 缓存\n",
+                      env->insn_count);
+    }
+    if (env->pc0_stop) {
+        HELPER(fr_dump)(env, pc);       /* 写标准 35 字段快照后 exit(0) */
+    }
+}
+
 
 /*
  * 注入一条硬件中断请求。刻意**不**在这里跳转：只把请求登记进 env 并置起

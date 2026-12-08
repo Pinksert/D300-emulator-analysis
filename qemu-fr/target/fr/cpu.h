@@ -117,6 +117,18 @@ typedef struct CPUArchState {
      * 默认关闭时与 oracle 逐位一致。
      */
     uint32_t inject_force;
+    /*
+     * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
+     *
+     * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧
+     * 早已记下这条结论 —— "正常启动一定在 main 返回后 reti 弹 PC=0"）。
+     * 之前 QEMU 会继续从 0 往下**每 2 字节一条**地取指（0x0000 解成
+     * `ld r0,r0`），每个地址都是新 TB，TB 缓存被打爆：实测第 260k 步
+     * 3.9 s、第 270k 步已经 >12 s，看起来像"卡住"，其实是翻译抖动。
+     * 打开这个开关就在首次取指到 0 的那一刻写快照并退出，把"卡住"变成
+     * 一句可判定的话。默认关，保证既有闸门的运行路径逐位不变。
+     */
+    uint32_t pc0_stop;
     uint32_t irq_fired;    /* 一次性：注入已发出（复位时清） */
     uint32_t irq_pending;  /* 已请求、待受理 */
     uint32_t irq_vec;

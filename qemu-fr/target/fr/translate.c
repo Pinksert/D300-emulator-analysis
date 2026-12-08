@@ -172,6 +172,15 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     bool ok = false;
 
     /*
+     * pc == 0 探针：`ret` / `reti` 把 PC 弹成 0 是启动链走到头的指纹
+     * （frbox 侧结论：正常启动在 main 返回后 reti 弹 PC=0）。插在 TB 里，
+     * 只在翻译这个 TB 时判一次，运行期零开销；行为见 helper.c 的 fr_pc0。
+     */
+    if (unlikely(pc == 0)) {
+        gen_helper_fr_pc0(tcg_env, tcg_constant_i32(pc));
+    }
+
+    /*
      * 快照探针：翻译到「目标 PC 那一条」时插入 fr_dump()。
      * 探针在 trans_* 之前，快照里的 steps = 已经提交的指令数
      * （insn_count 在每条指令**执行完之后**才自增，见本函数末尾）。

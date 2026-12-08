@@ -26,6 +26,7 @@ DEF_HELPER_1(fr_illegal, noreturn, env)
  * 由 translate.c 在 pc == env->dump_at 那条指令前插入。 */
 DEF_HELPER_2(fr_dump, noreturn, env, i32)   /* env, 本条指令的 pc */
 DEF_HELPER_2(fr_trace, void, env, i32)      /* 逐指令 trace：pc */
+DEF_HELPER_2(fr_pc0, void, env, i32)        /* 取指到 0：记一条；pc0-stop 时写快照退出 */
 DEF_HELPER_1(fr_raise_irq, void, env)       /* 请求一条硬件中断（不跳转） */
 
 /* ---- 阶段 2：语义原语（fr_ops.h 的 C 实现在 helper 里包一层） ----
