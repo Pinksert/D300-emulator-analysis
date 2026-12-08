@@ -705,7 +705,7 @@ void HELPER(fr_pslog)(CPUArchState *env, uint32_t pc)
     }
 }
 
-void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc)
+void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
 {
     CPUState *cs = env_cpu(env);
 
@@ -748,6 +748,23 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc)
     env->irq_pending = 1;
     env->irq_vec = env->inject_vec & 0xFF;
     env->irq_level = env->inject_level & 0x1F;
+
+    /*
+     * 交替向量：偶数次用 inject_vec，奇数次用 inject_vec_alt（见 cpu.h）。
+     * 必须放在上面两行**之后** —— 第一版写在前面，被这两行直接覆盖，
+     * 结果交替注入完全没生效（trace 与单向量配置逐位相同）。
+     */
+    if (env->inject_vec_alt) {
+        static uint32_t seq;
+
+        if (seq++ & 1) {
+            env->irq_vec = env->inject_vec_alt & 0xFF;
+        }
+    }
+    /* 调用点指定的向量优先级最高（`inject-on-pc-vec`，见 cpu.h） */
+    if (vec) {
+        env->irq_vec = vec & 0xFF;
+    }
 
     /*
      * 带着事件进来：先在 REALOS 的待处理位图上置一位，再拉中断线。

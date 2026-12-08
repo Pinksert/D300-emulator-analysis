@@ -365,8 +365,17 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
                          (ctx->base.pc_next >= ctx->env->inject_lo &&
                           ctx->base.pc_next < ctx->env->inject_hi));
 
-        if (in_range && ctx->env->inject_on_pc != 0 &&
-            pc == ctx->env->inject_on_pc) {
+        /*
+         * 按 PC 触发是否命中（翻译期常量）。
+         *
+         * 显式指定 `inject-on-pc-vec` 时**不受区间限制** —— 这一路就是用来
+         * 喂内核等待点（如 0x40CD2）的，见 cpu.h 里 inject_on_pc_vec 的注释。
+         */
+        bool on_pc_hit = ctx->env->inject_on_pc != 0 &&
+                         pc == ctx->env->inject_on_pc &&
+                         (in_range || ctx->env->inject_on_pc_vec != 0);
+
+        if (on_pc_hit) {
             tcg_gen_br(fire);       /* 翻译期就知道命中，直接跳 */
         }
 
@@ -399,7 +408,9 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
          * 也就是"指令已经执行完"才轮到它。中断返回要回到"下一条"，否则
          * 会反复重入本条 → 自己套自己的死循环（§35.5 实测受理 65 -> 2）。
          */
-        gen_helper_fr_raise_irq(tcg_env, tcg_constant_i32(ctx->base.pc_next));
+        gen_helper_fr_raise_irq(tcg_env, tcg_constant_i32(ctx->base.pc_next),
+                                tcg_constant_i32(on_pc_hit ?
+                                                 ctx->env->inject_on_pc_vec : 0));
         if (ctx->base.is_jmp == DISAS_NEXT) {
             tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
             tcg_gen_exit_tb(NULL, 0);
