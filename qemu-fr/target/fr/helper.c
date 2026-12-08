@@ -817,6 +817,22 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
                       old | (uint16_t)env->inject_set_mask, env->insn_count);
     }
 
+    /*
+     * 第二处（可选）：同上，但打在别的地方。用途见 cpu.h 的
+     * inject_set2_addr —— 验证"入口取到非 0 位之后，还要 TCB 状态字那几位
+     * 才会走 0x40CFC"这条链（§46）。
+     */
+    if (env->inject_set2_addr != 0 && env->inject_set2_mask != 0) {
+        uint16_t old = cpu_lduw_data(env, env->inject_set2_addr);
+
+        cpu_stw_data(env, env->inject_set2_addr,
+                     old | (uint16_t)env->inject_set2_mask);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: 事件位2 0x%08x: 0x%04x -> 0x%04x（steps=%" PRIu64
+                      "）\n", env->inject_set2_addr, old,
+                      old | (uint16_t)env->inject_set2_mask, env->insn_count);
+    }
+
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
     /*
      * 光置位不够：guest 停在单指令自环里时，TB 之间是直连的，

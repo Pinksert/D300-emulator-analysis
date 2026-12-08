@@ -159,6 +159,17 @@ typedef struct CPUArchState {
     uint32_t inject_set_addr;
     uint32_t inject_set_mask;
     /*
+     * 第二处"带着进来"的写（诊断用，默认 0 = 关）。
+     *
+     * 为什么需要两处：入口 0x40D32 取到非 0 的位之后，走哪条路还要看
+     * **当前 TCB 的 +8 状态字**（0x40D64 `and #0x3070` / 0x40D6A `bne`
+     * → 只有那几位非 0 才会 `call 0x40CFC`，而 0x40CFC 里的 `0x40D2C
+     * borl #0x4` 是唯一能放行 0x40CEE 自旋的路径，见 §46）。
+     * 所以要验证"这条链能不能通"必须同时改两处：位图 + TCB 状态字。
+     */
+    uint32_t inject_set2_addr;
+    uint32_t inject_set2_mask;
+    /*
      * 按 PC 触发（property inject-on-pc，默认 0 = 关）：每执行一次这条指令
      * 就注入一次。用来把事件对齐到固件"开中断"的那一条
      * （实测最热 0x4068A = `orccr #0x10`，60 万步执行 4223 次）。

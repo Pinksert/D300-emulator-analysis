@@ -178,6 +178,8 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("inject-arm-pc", FRCPU, env.inject_arm_pc, 0),
     DEFINE_PROP_UINT32("inject-set-addr", FRCPU, env.inject_set_addr, 0),
     DEFINE_PROP_UINT32("inject-set-mask", FRCPU, env.inject_set_mask, 0),
+    DEFINE_PROP_UINT32("inject-set2-addr", FRCPU, env.inject_set2_addr, 0),
+    DEFINE_PROP_UINT32("inject-set2-mask", FRCPU, env.inject_set2_mask, 0),
     DEFINE_PROP_UINT32("inject-on-pc", FRCPU, env.inject_on_pc, 0),
     DEFINE_PROP_UINT32("inject-vec-alt", FRCPU, env.inject_vec_alt, 0),
     DEFINE_PROP_UINT32("inject-on-pc-vec", FRCPU, env.inject_on_pc_vec, 0),
