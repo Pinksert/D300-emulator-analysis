@@ -217,6 +217,8 @@ static bool trans_stilm(DisasContext *ctx, arg_stilm *a)
     /* fr_emu: self.ilm = u8 & 0x1F，只动 PS[20:16] */
     tcg_gen_andi_i32(cpu_ps, cpu_ps, (int32_t)~0x001F0000u);
     tcg_gen_ori_i32(cpu_ps, cpu_ps, (uint32_t)(a->u8 & 0x1F) << 16);
+    /* D300_PSDBG 的 ILM 变化记录（默认关，helper 自己门控，开销可忽略） */
+    gen_helper_fr_psnote(tcg_env);
     return true;
 }
 
@@ -1446,6 +1448,8 @@ static bool trans_leave(DisasContext *ctx, arg_leave *a)
 
 static bool trans_int(DisasContext *ctx, arg_int *a)
 {
+    /* D300_PSDBG：进内核之前把 PS 记一条（默认关） */
+    gen_helper_fr_intnote(tcg_env, tcg_constant_i32(ctx->base.pc_next - 2));
     /* fr_emu: 软件 int 不改 ILM，返回地址是本条之后 */
     gen_helper_fr_op_int(tcg_env, tcg_constant_i32(a->u8 & 0xFF),
                          tcg_constant_i32(ctx->base.pc_next + 2));

@@ -130,6 +130,7 @@ uint32_t HELPER(fr_get_ps)(CPUArchState *env)
 void HELPER(fr_set_ps)(CPUArchState *env, uint32_t v)
 {
     fr_set_ps(env, v);
+    helper_fr_psnote(env);          /* D300_PSDBG：ILM 任何来源的变化都要记 */
 }
 
 /*
@@ -397,6 +398,7 @@ void HELPER(fr_op_ccr)(CPUArchState *env, uint32_t v8, uint32_t is_and)
     ccr = is_and ? (ccr & v8) : (ccr | v8);
     /* 必须走 fr_set_ps：S 位变化要换栈（fr_emu 的注释专门强调了这条） */
     fr_set_ps(env, (env->ps & ~0xFFu) | ccr);
+    helper_fr_psnote(env);          /* D300_PSDBG */
 }
 
 uint32_t HELPER(fr_op_srch)(CPUArchState *env, uint32_t v, uint32_t kind)
@@ -426,9 +428,72 @@ void HELPER(fr_op_int)(CPUArchState *env, uint32_t vec, uint32_t ret_pc)
     fr_eit(env, vec, -1, ret_pc);
 }
 
+/*
+ * ILM 变化记录（D300_PSDBG=1，默认关，最多 40 条）。
+ *
+ * 为什么要一个"任何来源"的钩子：reti 只覆盖"从帧里恢复 PS"这一条路，
+ * 而 ILM 还能被 stilm 改、被 fr_set_ps 的其它调用点改。实测按 reti 过滤
+ * 一条都抓不到，说明降级不是 reti 干的（docs §38）。这里把 stilm 和
+ * fr_set_ps 两条路都接到同一个函数上，谁改的都跑不掉。
+ */
+/*
+ * 每次 `int #n` 记一条 PS（D300_PSDBG=1，默认关，前 80 条）。
+ *
+ * 用途：应用侧 PS 从 0x1F 掉到 0x1E 到底是哪一次系统调用之后掉的。reti 侧
+ * 的探针抓不到（因为掉级不是 reti 干的），所以改成在"进内核之前"取样 ——
+ * 相邻两条一比就知道是哪一段把它弄坏的（docs §38）。
+ */
+void HELPER(fr_intnote)(CPUArchState *env, uint32_t pc)
+{
+    static int enabled = -1;
+    static int shown;
+
+    if (enabled < 0) {
+        const char *e = getenv("D300_PSDBG");
+
+        enabled = (e && *e && *e != '0');
+    }
+    if (enabled && shown < 80) {
+        shown++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: INT pc=0x%08x ps=0x%08x sp=0x%08x steps=%" PRIu64
+                      "\n", pc, env->ps, env->r[15], env->insn_count);
+    }
+}
+
+void HELPER(fr_psnote)(CPUArchState *env)
+{
+    static int enabled = -1;
+    static int shown;
+    static uint32_t last_ilm;
+
+    if (enabled < 0) {
+        const char *e = getenv("D300_PSDBG");
+
+        enabled = (e && *e && *e != '0');
+        last_ilm = (env->ps >> 16) & 0x1F;
+    }
+    if (!enabled || shown >= 40) {
+        return;
+    }
+
+    uint32_t ilm = (env->ps >> 16) & 0x1F;
+
+    if (ilm != last_ilm) {
+        shown++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: ILM 0x%02x -> 0x%02x  ps=0x%08x pc=0x%08x"
+                      " sp=0x%08x steps=%" PRIu64 "\n",
+                      last_ilm, ilm, env->ps, env->pc, env->r[15],
+                      env->insn_count);
+        last_ilm = ilm;
+    }
+}
+
 void HELPER(fr_op_reti)(CPUArchState *env)
 {
     fr_reti(env);
+    HELPER(fr_psnote)(env);
 }
 
 /*
