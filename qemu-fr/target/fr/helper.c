@@ -531,6 +531,35 @@ void HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
                   id, bits, ret_pc, env->pc, env->insn_count);
 }
 
+/*
+ * 采样一个 32 位内核变量（只读 RAM，不碰地址空间）。
+ *
+ * 逐字节拼是因为不能用 cpu_ldl_data 直接读 32 位：那条路在 MMIO 上会要求
+ * 回编 TB（本 target 在那条路上会 fatal），而四次单字节读对任何 MemoryRegion
+ * 都成立。只在值变化时打一行。
+ */
+void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
+{
+    static uint32_t last_addr, last_val;
+    static int inited;
+    uint32_t addr = env->logw_addr;
+    uint32_t v = 0;
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        v = (v << 8) | cpu_ldub_data(env, addr + i);
+    }
+    if (!inited || addr != last_addr || v != last_val) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: 观察 0x%08" PRIx32 " = 0x%08" PRIx32
+                      "（pc=0x%08x steps=%" PRIu64 "）\n",
+                      addr, v, pc, env->insn_count);
+        inited = 1;
+        last_addr = addr;
+        last_val = v;
+    }
+}
+
 void HELPER(fr_raise_irq)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);

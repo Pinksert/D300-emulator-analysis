@@ -313,6 +313,14 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      *   - 已经结束 TB 的指令（DISAS_JUMP/TB_EXIT/NORETURN）只需置中断位，
      *     主循环下一次迭代就会仲裁，返回地址天然是跳转目标。
      */
+    /*
+     * 变量采样：翻译到 logw_on_pc 时插一次只读 RAM 的采样（不退出 TB、
+     * 不碰地址空间，所以能和注入块共存）。
+     */
+    if (unlikely(ctx->env->logw_on_pc != 0 && pc == ctx->env->logw_on_pc)) {
+        gen_helper_fr_logw(tcg_env, tcg_constant_i32(pc));
+    }
+
     if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0 ||
                  ctx->env->inject_on_pc != 0)) {
         TCGLabel *fire = gen_new_label();

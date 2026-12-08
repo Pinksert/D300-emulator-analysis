@@ -179,6 +179,8 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("inject-set-addr", FRCPU, env.inject_set_addr, 0),
     DEFINE_PROP_UINT32("inject-set-mask", FRCPU, env.inject_set_mask, 0),
     DEFINE_PROP_UINT32("inject-on-pc", FRCPU, env.inject_on_pc, 0),
+    DEFINE_PROP_UINT32("logw-on-pc", FRCPU, env.logw_on_pc, 0),
+    DEFINE_PROP_UINT32("logw-addr", FRCPU, env.logw_addr, 0),
     DEFINE_PROP_UINT32("setflg-on-pc", FRCPU, env.setflg_on_pc, 0),
     DEFINE_PROP_UINT32("setflg-id", FRCPU, env.setflg_id, 0),
     DEFINE_PROP_UINT32("setflg-bits", FRCPU, env.setflg_bits, 0),

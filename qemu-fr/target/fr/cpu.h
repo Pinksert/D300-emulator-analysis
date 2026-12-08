@@ -166,6 +166,23 @@ typedef struct CPUArchState {
      */
     uint32_t inject_on_pc;
     /*
+     * 采样一个 32 位内核变量随时间的取值（诊断用，默认 0 = 关）。
+     *
+     * 为什么不用 D300_WATCH：把 0x68000004（就绪位图字）那一小段变 MMIO 之后，
+     * 只要 TB 里那次访问被重放，QEMU 就要回编当前 TB，而本 target 在那条路上
+     * 直接炸 `qemu: fatal: cpu_io_recompile: could not find TB for pc=(nil)`
+     * （实测 190,11x 步必崩）。改成"每条 logw_on_pc 执行时读一次 RAM"，
+     * 全程不碰地址空间、不动 TLB，天然没有那个问题。
+     *
+     *   logw_on_pc ：在这个 PC 上采样（传 0x4068A —— 内核服务循环每圈都过，
+     *                且此时调度器已经读过位图）
+     *   logw_addr  ：要观察的地址（传 0x68000004）
+     *
+     * 只在值变化时打一行，所以十万次采样也只出几十行。
+     */
+    uint32_t logw_on_pc;
+    uint32_t logw_addr;
+    /*
      * 用固件自己的 sys_set_flg 投一个外部事件（诊断用，默认全 0 = 关）。
      *
      * 为什么不是直接改内存：事件标志在内核里是一张带等待队列的控制块，
