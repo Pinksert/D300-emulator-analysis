@@ -154,11 +154,13 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
         cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
         return false;
     }
-    if (!FR_PS_I(env->ps)) {
-        return false;               /* I 位关着：留着等开中断，与 oracle 的排队一致 */
-    }
-    if ((env->irq_level & 0x1F) >= FR_PS_ILM(env->ps)) {
-        return false;               /* 级别号不小于阈值：被 ILM 挡掉 */
+    if (!env->inject_force) {
+        if (!FR_PS_I(env->ps)) {
+            return false;           /* I 位关着：留着等开中断，与 oracle 排队一致 */
+        }
+        if ((env->irq_level & 0x1F) >= FR_PS_ILM(env->ps)) {
+            return false;           /* 级别号不小于阈值：被 ILM 挡掉 */
+        }
     }
 
     env->irq_pending = 0;
@@ -445,6 +447,10 @@ void HELPER(fr_trace)(CPUArchState *env, uint32_t pc)
 void HELPER(fr_raise_irq)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);
+
+    qemu_log_mask(LOG_UNIMP, "FR: 注入请求 vec=0x%02X lvl=0x%02X steps=%"
+                  PRIu64 "\n", env->inject_vec & 0xFF,
+                  env->inject_level & 0x1F, env->insn_count);
 
     env->irq_fired = 1;
     env->irq_pending = 1;

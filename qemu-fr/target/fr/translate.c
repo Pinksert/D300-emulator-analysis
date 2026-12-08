@@ -61,6 +61,7 @@ static TCGv_i32 cpu_usp;
 static TCGv_i32 cpu_mdh;
 static TCGv_i32 cpu_mdl;
 static TCGv_i64 cpu_insn;   /* 已执行指令数，快照里的 steps */
+static TCGv_i64 cpu_inject_next;  /* 下一次周期注入的指令序号（运行期读） */
 static TCGv_i32 cpu_pending_pc;      /* 延迟槽欠账：跳转目标 */
 static TCGv_i32 cpu_pending_valid;   /* 0/1：条件分支不成立时为 0 */
 
@@ -88,6 +89,8 @@ void fr_translate_init(void)
     cpu_insn = tcg_global_mem_new_i64(tcg_env,
                                       offsetof(CPUArchState, insn_count),
                                       "insn_count");
+    cpu_inject_next = tcg_global_mem_new_i64(
+        tcg_env, offsetof(CPUArchState, inject_next), "inject_next");
     cpu_pending_pc = tcg_global_mem_new_i32(tcg_env,
                                             offsetof(CPUArchState, pending_pc),
                                             "pending_pc");
@@ -285,10 +288,22 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
             tcg_gen_brcondi_i64(TCG_COND_EQ, cpu_insn,
                                 (int64_t)ctx->env->inject_at, fire);
         }
-        /* 周期注入：insn_count == inject_next（由 helper 往后推 inject_every） */
+        /*
+         * 周期注入：insn_count == inject_next。
+         *
+         * inject_next 必须**运行期读**（cpu_inject_next 绑在 env 内存上），
+         * 不能像 inject_at 那样烘成常量 —— TB 会被缓存复用，常量比较值
+         * 永远停在第一次翻译时的 inject_next，于是只触发一次。
+         * 实测：写成常量时 400k 步只进了一次中断处理器（期望约 400 次）。
+         */
         if (ctx->env->inject_every != 0) {
-            tcg_gen_brcondi_i64(TCG_COND_EQ, cpu_insn,
-                                (int64_t)ctx->env->inject_next, fire);
+            /*
+             * 用 >= 而不是 ==：只要有一次检查被跳过（有些指令提前结束 TB、
+             * 不经过注入块），insn_count 就会跨过 inject_next，此后**永远**
+             * 不再相等 —— 实测表现为"只触发两次就停"。
+             * 改成"越过线就触发"，越界也会补上，由 helper 重新推进下一点。
+             */
+            tcg_gen_brcond_i64(TCG_COND_GEU, cpu_insn, cpu_inject_next, fire);
         }
         tcg_gen_br(no_inject);
 

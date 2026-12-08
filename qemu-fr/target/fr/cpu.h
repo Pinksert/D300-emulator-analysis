@@ -105,6 +105,12 @@ typedef struct CPUArchState {
     uint64_t inject_next;   /* 下一次触发点（inject_every 的运行态） */
     uint32_t inject_vec;
     uint32_t inject_level;
+    /*
+     * 诊断开关（默认 0）：1 = 注入时绕过 I 位与 ILM 仲裁。
+     * 只为回答"多给几次中断，任务会不会起来"，**不是**真实硬件行为；
+     * 默认关闭时与 oracle 逐位一致。
+     */
+    uint32_t inject_force;
     uint32_t irq_fired;    /* 一次性：注入已发出（复位时清） */
     uint32_t irq_pending;  /* 已请求、待受理 */
     uint32_t irq_vec;
