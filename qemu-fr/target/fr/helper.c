@@ -629,13 +629,6 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc)
 
     env->inject_ret_pc = pc;
 
-    /* 刚从这次注入返回、又走到同一条指令：这一次不注入（见 cpu.h 的 inject_hold） */
-    if (env->inject_hold == pc) {
-        env->inject_hold = 0;
-        return;
-    }
-    env->inject_hold = pc;
-
     /*
      * 门槛：不是为了改变硬件行为，是为了回答"什么时候给中断才有意义"。
      * 早给 = 打断初始化（退回地址恒 0x40384）；等 REALOS 派发之后再给，

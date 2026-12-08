@@ -377,7 +377,12 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         tcg_gen_br(no_inject);
 
         gen_set_label(fire);
-        gen_helper_fr_raise_irq(tcg_env, tcg_constant_i32(pc));
+        /*
+         * 传 **pc_next**（而不是 pc）：这个探针发射在本条指令的 TCG 之后，
+         * 也就是"指令已经执行完"才轮到它。中断返回要回到"下一条"，否则
+         * 会反复重入本条 → 自己套自己的死循环（§35.5 实测受理 65 -> 2）。
+         */
+        gen_helper_fr_raise_irq(tcg_env, tcg_constant_i32(ctx->base.pc_next));
         if (ctx->base.is_jmp == DISAS_NEXT) {
             tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
             tcg_gen_exit_tb(NULL, 0);
