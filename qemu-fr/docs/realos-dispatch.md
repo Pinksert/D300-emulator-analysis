@@ -143,9 +143,9 @@ steps=250526 pc=00000000 rp=00000000 sp=0x8420
 1. **为什么只有 1 条任务被激活**：29 条记录里 28 条状态 0。上面 §5 的链
    说明"派发 + 跑任务"是通的，缺的是**把任务变就绪的事件源**——
    定时器 tick、串口收、邮箱，一个都还没建模。这不是调度器的问题。
-2. **注入点不能晚于初始化**：`inject-at-step` 只有一次性；周期注入从第
-   1373 步就开打。需要一个 `inject-after` 门槛，让注入在
-   `0x68 0000 00` 首次被写之后才开始。
+2. **注入在空闲态根本不被仲裁**（新，见 §9）：加了门槛之后，注入请求
+   一条都没被受理，固件永远停在 `0x407DC`。这是 QEMU 侧的悬案，
+   已经不是"固件不给中断"能解释的了。
 3. **`0x54F10` 谁在写**：它决定"下一个任务是谁"。现在只知道 `0x407AA`
    读它，还没定位写它的地方（`0x4185C` 那段在动 `0x68000004+idx*8` 的
    就绪队列，是候选）。
@@ -169,3 +169,71 @@ D300_WATCH=0x68000000 D300_WATCH_LOG=/tmp/ctx.log \
 # 终点：steps=250526 / pc=0
 -global fr-cpu.pc0-stop=1 -global fr-cpu.dump-file=/tmp/pc0.json
 ```
+
+## 9. 注入门槛 + 一个新悬案：请求置上了，仲裁从不发生
+
+### 9.1 门槛（已实现）
+
+加了两个 property，都是诊断口，默认不设：
+
+| property | 含义 |
+|---|---|
+| `inject-after=N` | `insn_count >= N` 之后才允许注入（按步数） |
+| `inject-arm-pc=ADDR` | guest **执行到**这条 PC 之后才允许注入（按状态） |
+
+`inject-arm-pc=0x407aa` 就是"等 REALOS 派发器跑过一次再打"。实测
+`steps=191500` 处打出 `FR: 注入门槛打开`，随后每 1000 步一次
+`FR: 注入请求`，3,000,000 步共 **2809 次**。
+
+> 第一版把门槛写成"读 `0x68000000` 非 0"，和 `D300_WATCH` 一起用会炸：
+> `qemu: fatal: cpu_io_recompile: could not find TB for pc=(nil)`。
+> 原因是 watch 区把那个地址变成 MMIO，helper 里做 MMIO 读会被要求回编
+> 当前 TB，而那时 `env->pc` 不在指令边界上。改成"执行到某条 PC"就只动
+> env，不碰地址空间。这条坑写进 `cpu.h` 的注释里了。
+
+### 9.2 悬案：一条都没被受理
+
+带门槛跑 3,000,000 步：`注入请求` 2809 条，`受理中断` **0 条**。
+guest 从头到尾停在 `0x407DC`，快照是：
+
+```
+steps=3000000  pc=000407dc  r15=68000be8  ps=001f0030   (I=1, ILM=31)
+```
+
+一条单次注入也能复现（`inject-at-step=210000`，不设门槛）：
+
+```
+FR: 注入请求 vec=0x3F lvl=0x1E steps=210000
+    （req=0x2 pending=1 cflags_next_tb=0xffffffff）
+```
+
+`req=0x2` 就是 `CPU_INTERRUPT_HARD`，`pending=1`，`cflags_next_tb=-1`
+（因此不会走 `CF_NOIRQ` 的早退）。也就是说**请求位确实置在真正的
+CPUState 上**（实测 `env_cpu(env) == qemu_get_cpu(0)`），但
+`fr_cpu_exec_interrupt` 从来没被调用 —— 加了 `D300_IRQ_DEBUG=1` 的
+入口打印，前 8 次一条都没出来。
+
+已经排除的：
+
+| 猜测 | 怎么排除的 |
+|---|---|
+| TB 直连自环导致主循环不回来 | 同样实验加 `-accel tcg,one-insn-per-tb=on`，仍然 0 次 |
+| `-d nochain` 能救 | 试过，仍然 0 次 |
+| 请求位落在错的 CPUState 上 | `cs` 与 `qemu_get_cpu(0)` 指针相同 |
+| `CF_NOIRQ` 早退 | `cflags_next_tb=0xffffffff`（= -1） |
+
+对照：**不设门槛**时（注入从第 1373 步开打）是能受理的 ——
+`inject-force=1` 下 50k 步受理 33 次，但退回地址恒 `0x40384`
+（初始化期的清零循环）。所以仲裁路径本身是通的，只是**一旦 guest 停
+在 `0x407DC` 这个单指令自环里，就再也不仲裁了**。
+
+下一步该查的地方（按可能性）：`cpu_handle_interrupt` 里
+`if (unlikely(qatomic_read(&cpu->interrupt_request)))` 之前还有一层
+`cpu->cflags_next_tb != -1 && & CF_NOIRQ` 的早退；`replay_mode` 分支；
+以及 `cpu_exec_loop` 是否在别处被内联成了不带仲裁的循环。
+判据很简单：在 `accel/tcg/cpu-exec.c` 的 `cpu_handle_interrupt` 入口加
+一条计数打印，看它在 `0x407DC` 自环期间是否被调用。
+
+**在这条查清之前，"给个中断把系统叫醒"这条路走不通**；`inject-every`
+能看到应用代码（§5），靠的是初始化期某一次恰好落在开中断窗口里的注入，
+不是可控手段。

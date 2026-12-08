@@ -118,6 +118,28 @@ typedef struct CPUArchState {
      */
     uint32_t inject_force;
     /*
+     * 注入门槛（诊断用，默认 0 = 不设门槛）。
+     *
+     * 为什么需要：周期注入从第 1373 步就开打，那时候 REALOS 还没初始化完，
+     * 强制注入的退回地址恒为 0x40384（启动段的清零循环）—— 只证明了仲裁
+     * 路径通，证明不了能把系统推起来。加门槛之后可以让注入"等到系统真的
+     * 起来"才开始：
+     *   inject_after    ：insn_count >= 该值之后才允许注入（按步数）
+     *   inject_arm_pc   ：guest 执行过这条 PC 之后才允许注入（按状态）
+     * 传 0x407AA 就是"等 REALOS 派发器跑过一次再打"—— 那是派发器入口
+     * （docs/realos-dispatch.md §2）。
+     *
+     * 注意这里是**执行到某条 PC**，不是"读某个内存地址非 0"。第一版按内存
+     * 写成了读 0x68000000，结果和 D300_WATCH 一起用时会炸：
+     *   qemu: fatal: cpu_io_recompile: could not find TB for pc=(nil)
+     * 因为 watch 区把 0x68000000 变成 MMIO，helper 里做 MMIO 读会被要求
+     * 回编当前 TB，而那时候 env->pc 不在指令边界上。改成"执行到 PC"就只
+     * 动 env，不碰地址空间。
+     */
+    uint64_t inject_after;
+    uint32_t inject_arm_pc;
+    uint32_t inject_armed;   /* 门槛 latch：执行过 inject_arm_pc 就置 1 */
+    /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
      * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧

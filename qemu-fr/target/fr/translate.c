@@ -181,6 +181,15 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     }
 
     /*
+     * 注入门槛：翻译到 inject-arm-pc 那一条时插一个纯 env 的 helper，
+     * 之后周期注入才开始真正请求中断（cpu.h 里写了为什么不用"读内存非 0"）。
+     */
+    if (unlikely(ctx->env->inject_arm_pc != 0 &&
+                 pc == ctx->env->inject_arm_pc)) {
+        gen_helper_fr_arm_irq(tcg_env);
+    }
+
+    /*
      * 快照探针：翻译到「目标 PC 那一条」时插入 fr_dump()。
      * 探针在 trans_* 之前，快照里的 steps = 已经提交的指令数
      * （insn_count 在每条指令**执行完之后**才自增，见本函数末尾）。

@@ -149,6 +149,22 @@ void HELPER(fr_set_ps)(CPUArchState *env, uint32_t v)
 bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
 {
     CPUArchState *env = cpu_env(cs);
+    /*
+     * 诊断（D300_IRQ_DEBUG=1，前 8 次）：这是唯一能回答"中断到底有没有
+     * 送进来"的地方 —— 只有它被调用了，才谈得上 I 位/ILM 的取舍。
+     */
+    static int dbg = -1;
+    static int dbg_n;
+
+    if (dbg < 0) {
+        dbg = getenv("D300_IRQ_DEBUG") != NULL;
+    }
+    if (dbg && dbg_n < 8) {
+        dbg_n++;
+        fprintf(stderr, "IRQDBG 进入 req=0x%x pending=%d ps=0x%08x force=%u"
+                " steps=%" PRIu64 "\n", interrupt_request, env->irq_pending,
+                env->ps, env->inject_force, env->insn_count);
+    }
 
     if (!env->irq_pending) {
         cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
@@ -472,19 +488,55 @@ void HELPER(fr_pc0)(CPUArchState *env, uint32_t pc)
  * CPU_INTERRUPT_HARD，让 QEMU 回到主循环，由 fr_cpu_exec_interrupt 按
  * I 位与 ILM 仲裁。这样注入走的是真实中断路径，而不是"调试器强行改 PC"。
  */
+/*
+ * 门槛 latch：guest 执行到 inject_arm_pc 那一条时置位。
+ * 只动 env，不碰地址空间 —— 理由见 cpu.h 里 inject_arm_pc 的注释。
+ */
+void HELPER(fr_arm_irq)(CPUArchState *env)
+{
+    if (!env->inject_armed) {
+        env->inject_armed = 1;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: 注入门槛打开（执行到 arm-pc 0x%08x，steps=%" PRIu64
+                      "）\n", env->inject_arm_pc, env->insn_count);
+    }
+}
+
 void HELPER(fr_raise_irq)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);
 
-    qemu_log_mask(LOG_UNIMP, "FR: 注入请求 vec=0x%02X lvl=0x%02X steps=%"
-                  PRIu64 "\n", env->inject_vec & 0xFF,
-                  env->inject_level & 0x1F, env->insn_count);
+    /*
+     * 门槛：不是为了改变硬件行为，是为了回答"什么时候给中断才有意义"。
+     * 早给 = 打断初始化（退回地址恒 0x40384）；等 REALOS 派发之后再给，
+     * 才是在模拟"外部事件把空闲任务叫醒"。
+     *
+     * 被门槛挡住时把预算重置成 min(inject_every, 64)：既不会每 1000 条
+     * 才重新看一次门槛（那会漏掉很长一段），也不会每条指令都进来（太贵）。
+     */
+    if ((env->inject_after != 0 && env->insn_count < env->inject_after) ||
+        (env->inject_arm_pc != 0 && !env->inject_armed)) {
+        if (env->inject_every) {
+            env->inject_budget = MIN(env->inject_every, (uint64_t)64);
+        }
+        return;
+    }
 
     env->irq_fired = 1;
     env->irq_pending = 1;
     env->irq_vec = env->inject_vec & 0xFF;
     env->irq_level = env->inject_level & 0x1F;
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
+
+    /*
+     * 这一行是"注入到底有没有落地"的唯一现场：req 是 CPUState 上的请求位，
+     * pending 是本 target 的待受理标志。两个都对了才谈得上仲裁。
+     */
+    qemu_log_mask(LOG_UNIMP, "FR: 注入请求 vec=0x%02X lvl=0x%02X steps=%"
+                  PRIu64 "（req=0x%x pending=%d cflags_next_tb=0x%x）\n",
+                  env->inject_vec & 0xFF,
+                  env->inject_level & 0x1F, env->insn_count,
+                  cs->interrupt_request, env->irq_pending, cs->cflags_next_tb);
 
     /*
      * 周期注入：把下一次触发点往后推 inject_every。
