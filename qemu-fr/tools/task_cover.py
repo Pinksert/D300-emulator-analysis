@@ -2,7 +2,11 @@
 # -*- coding: utf-8 -*-
 """任务覆盖：trace 里跑到了 REALOS 任务表里的哪几条任务。
 
-    python3 tools/task_cover.py 旧.tr [新.tr ...]
+    python3 tools/task_cover.py 旧.tr [新.tr ...] [--table 0x54BFC] [--n 13]
+
+表地址**是参数不是常量**：2026-12-08 实测发现 0x54BFC 那张只有 13 条、
+id 只到 7，而 `sta_tsk` 实际被调用的 id 用到 28 —— 说明还有别的表（或多段）。
+换表只改这个参数，判据（入口地址是否被执行）不用动。
 
 任务表在固件 ROM 的 `0x54BFC`，13 条 × 28 字节，第 5 个 32 位字是**入口地址**
 （另一个字是 TCB 地址，一个含 id）。表是 `0x408B6` 那段初始化循环逐条读的：
@@ -24,11 +28,11 @@ ENTRY_FIELD = 5          # 第 5 个 32 位字（0 起）
 FW_BASE = 0x40000
 
 
-def load_task_entries(fw_path):
+def load_task_entries(fw_path, table=TASK_TABLE, n=TASK_N):
     data = open(fw_path, "rb").read()
-    off = TASK_TABLE - FW_BASE
+    off = table - FW_BASE
     out = []
-    for i in range(TASK_N):
+    for i in range(n):
         rec = data[off + i * TASK_REC: off + (i + 1) * TASK_REC]
         if len(rec) < TASK_REC:
             break
@@ -67,14 +71,24 @@ def main():
         print("找不到 B3000111.bin")
         return 2
 
-    tasks = load_task_entries(fw)
-    print("任务表 @0x%06X：%d 条" % (TASK_TABLE, len(tasks)))
+    table, n = TASK_TABLE, TASK_N
+    traces = []
+    argv = sys.argv[1:]
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--table":
+            table = int(argv[i + 1], 0); i += 2; continue
+        if argv[i] == "--n":
+            n = int(argv[i + 1], 0); i += 2; continue
+        traces.append(argv[i]); i += 1
+    tasks = load_task_entries(fw, table, n)
+    print("任务表 @0x%06X：%d 条" % (table, len(tasks)))
     print("  %-3s %-10s %-10s %s" % ("idx", "TCB", "entry", "id"))
     for i, (tcb, ent, tid) in enumerate(tasks):
         print("  %-3d %08X   %08X   %d" % (i, tcb, ent, tid))
 
     results = {}
-    for path in sys.argv[1:]:
+    for path in traces:
         pcs = load_pcs(path)
         ran = [i for i, (_, ent, _) in enumerate(tasks) if ent in pcs]
         results[path] = ran
@@ -83,7 +97,7 @@ def main():
         print("  入口：%s" % ["%08X" % tasks[i][1] for i in ran])
 
     if len(results) == 2:
-        a, b = sys.argv[1:3]
+        a, b = traces[0], traces[1]
         print("\n差集（%s → %s）：新增 %s，丢失 %s"
               % (os.path.basename(a), os.path.basename(b),
                  sorted(set(results[b]) - set(results[a])),
