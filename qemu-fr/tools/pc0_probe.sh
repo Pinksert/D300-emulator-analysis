@@ -4,6 +4,9 @@
 #
 #   bash tools/pc0_probe.sh                  # 默认 1 秒内出结论
 #   INJECT=1000 bash tools/pc0_probe.sh      # 带周期注入（会进 REALOS 派发链）
+#   INJECT=1000 ARM=0x407aa bash tools/pc0_probe.sh
+#                                            # 注入等派发器跑过一次再开打：
+#                                            # 系统不再停在 0x407DC，跑满上限
 #   MACH=d300-a bash tools/pc0_probe.sh      # 换机型
 #
 # 为什么要单独一个脚本：不给注入时固件把自己停在 0x407DC 的 `bra -2`（空闲），
@@ -24,6 +27,7 @@ QEMU_SRC="${QEMU_SRC:-$HOME/qemu}"
 QEMU="${QEMU:-$QEMU_SRC/build-fr/qemu-system-fr}"
 MACH="${MACH:-d300-b}"
 INJECT="${INJECT:-0}"
+ARM="${ARM:-0}"
 MAXSTEP="${MAXSTEP:-4000000}"
 TIMEOUT="${TIMEOUT:-30}"
 
@@ -50,10 +54,14 @@ rm -f "$snap" "$log"
 
 inj=()
 if [ "$INJECT" != "0" ]; then
-    inj=(-global "fr-cpu.inject-every=$INJECT")
+    inj+=(-global "fr-cpu.inject-every=$INJECT")
+fi
+# ARM=PC：注入等这条 PC 被执行过才开打（0x407AA = REALOS 派发器）
+if [ "$ARM" != "0" ]; then
+    inj+=(-global "fr-cpu.inject-arm-pc=$ARM")
 fi
 
-echo "机型 $MACH  注入 ${INJECT}（0 = 不开）  上限 $MAXSTEP 步"
+echo "机型 $MACH  注入 ${INJECT}（0 = 不开）  门槛 ${ARM}（0 = 不设）  上限 $MAXSTEP 步"
 timeout "$TIMEOUT" "$QEMU" -M "$MACH" -bios "$FW" \
     "${inj[@]}" \
     -global "fr-cpu.pc0-stop=1" \

@@ -527,6 +527,12 @@ void HELPER(fr_raise_irq)(CPUArchState *env)
     env->irq_vec = env->inject_vec & 0xFF;
     env->irq_level = env->inject_level & 0x1F;
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
+    /*
+     * 光置位不够：guest 停在单指令自环里时，TB 之间是直连的，
+     * 主循环根本不回来，仲裁永远不会发生（实测 300 万步 0 次）。
+     * cpu_exit() 是 QEMU 给的"打断当前 TB 链"入口，必须成对使用。
+     */
+    cpu_exit(cs);
 
     /*
      * 这一行是"注入到底有没有落地"的唯一现场：req 是 CPUState 上的请求位，
