@@ -32,6 +32,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu/log.h"
+#include "cpu.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
 #include "exec/memattrs.h"
@@ -323,8 +324,17 @@ static void d300_ser50_write(void *opaque, hwaddr off, uint64_t val,
         return;
     }
     if (ser50_trace_enabled()) {
+        /*
+         * 带上 PC：找"到底是谁在写这个寄存器"最快的手段。
+         * 反汇编只能给出候选，PC 才是证据（§22.4 的教训）。
+         * env->pc 是 TB 起点，可能比这条指令略早，用来定位函数够了。
+         */
+        CPUState *cs = qemu_get_cpu(0);
+        uint32_t pc0 = cs ? cpu_env(cs)->pc : 0;
+
         qemu_log_mask(LOG_UNIMP, "FR-SER50-W off=0x%03X val=0x%0*" PRIX64
-                      " size=%u\n", (unsigned)off, (int)(size * 2), val, size);
+                      " size=%u pc=0x%08x\n", (unsigned)off,
+                      (int)(size * 2), val, size, pc0);
     }
     if (size == 1) {
         ser50_write_byte(s, off, val & 0xFF);
