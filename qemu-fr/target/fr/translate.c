@@ -349,7 +349,24 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
          * 放在函数末尾（指令本体翻译完之后）才判，所以触发时 I 位已经
          * 被这条指令打开了 —— 这正是我们要的时序。
          */
-        if (ctx->env->inject_on_pc != 0 && pc == ctx->env->inject_on_pc) {
+        /*
+         * 地址区间过滤：翻译期就能判定（pc 是常数），运行期零开销。
+         * 用来把"外部事件"限制在应用代码里，别打进系统调用内部（§36.1）。
+         */
+        /*
+         * 区间过滤要求"本条和下一条都在应用区"：
+         *   - 只判本条不够 —— 应用代码 `call`/`int` 进内核时，本条的 pc 还在
+         *     应用区，可中断会在内核那侧被受理，帧里就带上内核的 PS=0x1E；
+         *   - 加上 pc_next 之后，进入内核的那一步被排除，注入只落在"连续在
+         *     应用区执行"的地方（docs §37）。
+         */
+        bool in_range = (ctx->env->inject_hi == 0) ||
+                        ((pc >= ctx->env->inject_lo && pc < ctx->env->inject_hi) &&
+                         (ctx->base.pc_next >= ctx->env->inject_lo &&
+                          ctx->base.pc_next < ctx->env->inject_hi));
+
+        if (in_range && ctx->env->inject_on_pc != 0 &&
+            pc == ctx->env->inject_on_pc) {
             tcg_gen_br(fire);       /* 翻译期就知道命中，直接跳 */
         }
 
@@ -370,7 +387,7 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
          *   - 改成 >= 又会反复重燃 —— 实测 101k 次 / 400k 步（约每 4 步一次）。
          * 预算法两种毛病都没有：跳过几次只是少减几下，下一拍照样越过 0。
          */
-        if (ctx->env->inject_every != 0) {
+        if (in_range && ctx->env->inject_every != 0) {
             tcg_gen_subi_i64(cpu_inject_budget, cpu_inject_budget, 1);
             tcg_gen_brcondi_i64(TCG_COND_LE, cpu_inject_budget, 0, fire);
         }

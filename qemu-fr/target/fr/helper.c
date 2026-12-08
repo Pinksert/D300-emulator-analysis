@@ -645,6 +645,23 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc)
         return;
     }
 
+    /*
+     * 只在"此刻就能受理"时才发起（I=1 且级号 < ILM）。
+     *
+     * 为什么必须当场判：请求位一旦挂起，受理可能被推迟到**内核里**（应用在
+     * 临界区里 I=0 时就会这样），中断帧于是带上内核的 PS=0x1E，任务恢复后
+     * ILM 永久降级、所有等待类服务被 §32 的闸门挡掉（§33/§37 实测）。
+     * 宁可丢掉这一次事件，也不要建一个上下文错误的帧。
+     */
+    if (!env->inject_force) {
+        if (!FR_PS_I(env->ps)) {
+            return;
+        }
+        if ((env->inject_level & 0x1F) >= FR_PS_ILM(env->ps)) {
+            return;
+        }
+    }
+
     env->irq_fired = 1;
     env->irq_pending = 1;
     env->irq_vec = env->inject_vec & 0xFF;
