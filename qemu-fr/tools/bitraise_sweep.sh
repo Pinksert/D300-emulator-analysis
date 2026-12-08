@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 #
-# bitraise_sweep.sh —— 扫"待处理位图 0x68000130 的**低字节**"，看哪个位能驱动
-# 内核自己的定时器/队列模块（docs §44）。
+# bitraise_sweep.sh —— 扫待处理位图 0x68000130，看哪个位能驱动内核自己的
+# 定时器/队列模块（docs §44）。
 #
-#   bash tools/bitraise_sweep.sh              # 8 个位全扫（0x01..0x80）
+#   bash tools/bitraise_sweep.sh              # 新位字节 8 位（0x0100..0x8000）
 #   STEPS=300000 bash tools/bitraise_sweep.sh
-#   BITS="0x04 0x40" bash tools/bitraise_sweep.sh
+#   BITS="0x0100 0x8000" bash tools/bitraise_sweep.sh
+#   BITS="0x01 0x80" bash tools/bitraise_sweep.sh      # 累积字节 0x131 的 8 位
 #
-# 为什么是低字节：入口 0x40D32 用 `xchb r12, r13` 从 **0x68000130**（字里的低
-# 字节）原子读-清"新到的位"，再把它们 `orb` 进 0x68000131（累积字节）。
-# 我们以前一直用 `inject-set-mask=0x0100`，那是写进 **0x68000131** 的累积位，
-# 入口处永远读不到 —— 等于没投（§43.6 的"造位喂不动定时器"就是这个原因）。
+# ⚠️ 字节序：入口 0x40D32 用 `xchb r12, r13` 从 **0x68000130**（这个字里的
+# **高地址侧**那个字节）原子读-清"新到的位"，再 `orb` 进 **0x68000131**
+# （累积字节）。而注入侧是 `cpu_stw_data()` 写 **16 位大端**，所以：
+#
+#     u8[0x68000130] bit n  <=  mask = 0x0100 << n     ← 新位（默认扫这个）
+#     u8[0x68000131] bit n  <=  mask = 0x01   << n     ← 累积字节
+#
+# 这条一开始写反过（把 0x0100 当成累积位），§44.1 有更正与反证。
 #
 # 判据：每个位跑一遍 30 万步，数 6 个 PC 的执行次数
 #   0x40CFC 处理"有活要干"的 put 例程（内含 0x40D2C borl #0x4）
@@ -18,7 +23,8 @@
 #   0x40A44 tick 计数（0x68000110 += [+4]+1）
 #   0x40A60 / 0x40AD0 出队 0x68000118 / 0x68000120
 #   0x40CEA 超时队插入成功
-# 全 0 就说明这个位不归定时器管；有非 0 就把对应位记下来。
+# 全 0 就说明这个位不归定时器管；有非 0 就把对应位记下来；
+# 唯一 PC 掉到 1400 以下基本就是"跑飞"（reti 弹到数据地址，见 §44.3）。
 #
 set -uo pipefail
 
@@ -33,7 +39,7 @@ QEMU="${QEMU:-$HOME/qemu/build-fr/qemu-system-fr}"
 MACH="${MACH:-d300-b}"
 BIOS="${BIOS:-$HOME/d300work/B3000111.bin}"
 STEPS="${STEPS:-300000}"
-BITS="${BITS:-0x01 0x02 0x04 0x08 0x10 0x20 0x40 0x80}"
+BITS="${BITS:-0x0100 0x0200 0x0400 0x0800 0x1000 0x2000 0x4000 0x8000}"
 WORK="${WORK:-$HOME/d300work/bitraise}"
 
 [ -x "$QEMU" ] || { echo "找不到 $QEMU，先跑 tools/wsl_build.sh" >&2; exit 2; }

@@ -190,6 +190,8 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("dumpmem-addr", FRCPU, env.dumpmem_addr, 0),
     DEFINE_PROP_UINT32("dumpmem-len", FRCPU, env.dumpmem_len, 0),
     DEFINE_PROP_UINT32("pslog-on-pc", FRCPU, env.pslog_on_pc, 0),
+    DEFINE_PROP_UINT32("splog-on-pc", FRCPU, env.splog_on_pc, 0),
+    DEFINE_PROP_UINT32("splog-max", FRCPU, env.splog_max, 32),
     DEFINE_PROP_UINT32("setflg-on-pc", FRCPU, env.setflg_on_pc, 0),
     DEFINE_PROP_UINT32("setflg-id", FRCPU, env.setflg_id, 0),
     DEFINE_PROP_UINT32("setflg-bits", FRCPU, env.setflg_bits, 0),

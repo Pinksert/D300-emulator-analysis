@@ -684,6 +684,41 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 }
 
 /*
+ * SP + 栈顶两字采样（诊断用，splog-on-pc 门控）。
+ *
+ * 为什么需要它：`-d cpu` 在 TB 边界打寄存器组时 `PC=` 那一行常常还写着上一条
+ * 块的首址（"滞后一块"），所以"reti 之前 SP 是多少、栈上是哪两个词"抓不准。
+ * reti 弹的正好是 [SP]=PC、[SP+4]=PS，这三样一起打出来才能判断"弹的是不是
+ * 真帧"。逐字节读（cpu_ldub_data）而不是 cpu_ldl_data，理由同 fr_logw：
+ * 32 位读在 MMIO 上要求回编 TB，本 target 那条路会 fatal。
+ */
+void HELPER(fr_splog)(CPUArchState *env, uint32_t pc)
+{
+    static int n;
+    uint32_t sp = fr_get_sp(env, 0);   /* reti 实际弹的那个（与 fr_reti 同口径） */
+    uint32_t w0 = 0, w1 = 0;
+    int i;
+
+    if (n >= (int)env->splog_max) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        w0 = (w0 << 8) | cpu_ldub_data(env, sp + i);
+    }
+    for (i = 0; i < 4; i++) {
+        w1 = (w1 << 8) | cpu_ldub_data(env, sp + 4 + i);
+    }
+    n++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: SP 采样 pc=0x%08x sp=0x%08" PRIx32 " ps=0x%08" PRIx32
+                  " [sp]=0x%08" PRIx32 " [sp+4]=0x%08" PRIx32
+                  "（r15=0x%08" PRIx32 " ssp=0x%08" PRIx32
+                  " usp=0x%08" PRIx32 "，第 %d 次 steps=%" PRIu64 "）\n",
+                  pc, sp, env->ps, w0, w1,
+                  env->r[15], env->ssp, env->usp, n, env->insn_count);
+}
+
+/*
  * PS 变化日志（PS 不在内存里，logw/dumpmem 都看不到）。
  *
  * 挂在一条高频 PC 上，只在值变化时打一行。实测用途：把它挂在系统调用出口的

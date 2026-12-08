@@ -335,6 +335,11 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         gen_helper_fr_pslog(tcg_env, tcg_constant_i32(pc));
     }
 
+    /* SP + [SP]/[SP+4] 采样：reti 弹的就是这两个字（docs §44.3） */
+    if (unlikely(ctx->env->splog_on_pc != 0 && pc == ctx->env->splog_on_pc)) {
+        gen_helper_fr_splog(tcg_env, tcg_constant_i32(pc));
+    }
+
     if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0 ||
                  ctx->env->inject_on_pc != 0)) {
         TCGLabel *fire = gen_new_label();
