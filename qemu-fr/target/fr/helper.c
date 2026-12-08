@@ -171,6 +171,23 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
         cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
         return false;
     }
+
+    /*
+     * 延迟槽还没执行：**不许在这里受理中断**。
+     *
+     * `:d` 分支把目标写进 pending_pc、置 pending_valid=1 就结束当前 TB，延迟槽
+     * 是下一个 TB。也就是说 TB 边界上会短暂出现"分支已执行、延迟槽未执行"的
+     * 状态 —— 而硬件不会在分支和它的延迟槽之间受理中断（延迟槽是分支的一部分）。
+     *
+     * 实测这一条是会出真问题的：注入落在 `0x1A4E58 bgt:d` 上时，中断在这里被
+     * 受理，只执行了入口 `0x40D32` 一条指令就又回到应用，PS 留在系统态 0x1E，
+     * 之后 6 万步全在系统态跑（docs §39）。加上这条守卫后，同一位置的中断会等到
+     * 延迟槽 `0x1A4E5A` 执行完之后才被受理。
+     */
+    if (env->pending_valid) {
+        return false;
+    }
+
     if (!env->inject_force) {
         if (!FR_PS_I(env->ps)) {
             return false;           /* I 位关着：留着等开中断，与 oracle 排队一致 */
