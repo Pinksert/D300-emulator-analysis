@@ -61,7 +61,7 @@ static TCGv_i32 cpu_usp;
 static TCGv_i32 cpu_mdh;
 static TCGv_i32 cpu_mdl;
 static TCGv_i64 cpu_insn;   /* 已执行指令数，快照里的 steps */
-static TCGv_i64 cpu_inject_next;  /* 下一次周期注入的指令序号（运行期读） */
+static TCGv_i64 cpu_inject_budget; /* 周期注入剩余预算（运行期读写） */
 static TCGv_i32 cpu_pending_pc;      /* 延迟槽欠账：跳转目标 */
 static TCGv_i32 cpu_pending_valid;   /* 0/1：条件分支不成立时为 0 */
 
@@ -89,8 +89,8 @@ void fr_translate_init(void)
     cpu_insn = tcg_global_mem_new_i64(tcg_env,
                                       offsetof(CPUArchState, insn_count),
                                       "insn_count");
-    cpu_inject_next = tcg_global_mem_new_i64(
-        tcg_env, offsetof(CPUArchState, inject_next), "inject_next");
+    cpu_inject_budget = tcg_global_mem_new_i64(
+        tcg_env, offsetof(CPUArchState, inject_budget), "inject_budget");
     cpu_pending_pc = tcg_global_mem_new_i32(tcg_env,
                                             offsetof(CPUArchState, pending_pc),
                                             "pending_pc");
@@ -289,23 +289,20 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
                                 (int64_t)ctx->env->inject_at, fire);
         }
         /*
-         * 周期注入：insn_count == inject_next。
+         * 周期注入：预算递减法。
          *
-         * inject_next 必须**运行期读**（cpu_inject_next 绑在 env 内存上），
-         * 不能像 inject_at 那样烘成常量 —— TB 会被缓存复用，常量比较值
-         * 永远停在第一次翻译时的 inject_next，于是只触发一次。
-         * 实测：写成常量时 400k 步只进了一次中断处理器（期望约 400 次）。
+         * 每执行一条指令把 inject_budget 减 1，减到 <= 0 就触发，helper 里
+         * 重置回 inject_every。
+         *
+         * 为什么不用 "insn_count == inject_next"：
+         *   - 相等比较一旦被跨过（有些指令提前结束 TB、不经过注入块），
+         *     之后**永远**不再相等 —— 实测 400k 步只触发 2 次；
+         *   - 改成 >= 又会反复重燃 —— 实测 101k 次 / 400k 步（约每 4 步一次）。
+         * 预算法两种毛病都没有：跳过几次只是少减几下，下一拍照样越过 0。
          */
         if (ctx->env->inject_every != 0) {
-            /*
-             * 运行期读 inject_next（不能烘成常量，TB 会缓存复用）。
-             *
-             * 已知限制：**用相等比较时，只要有一次检查被跨过，就再也不会相等**
-             * —— 实测 400k 步里只触发 2 次。改成 >= 能让周期成立，但会反复重燃
-             * （实测约每 4 步一次，101k 次/400k 步），所以这里仍用相等比较，
-             * 把"周期注入不可靠"记成已知问题，而不是用一个更糟的实现掩盖它。
-             */
-            tcg_gen_brcond_i64(TCG_COND_EQ, cpu_insn, cpu_inject_next, fire);
+            tcg_gen_subi_i64(cpu_inject_budget, cpu_inject_budget, 1);
+            tcg_gen_brcondi_i64(TCG_COND_LE, cpu_inject_budget, 0, fire);
         }
         tcg_gen_br(no_inject);
 

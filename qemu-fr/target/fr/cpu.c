@@ -75,6 +75,7 @@ static void fr_cpu_reset_hold(Object *obj)
 
     /* 周期注入从第 inject_every 条开始；inject_every 是板级配置，复位不清 */
     env->inject_next = env->inject_every;
+    env->inject_budget = env->inject_every;
 
 #ifndef CONFIG_USER_ONLY
     {

@@ -102,7 +102,13 @@ typedef struct CPUArchState {
      */
     uint64_t inject_at;
     uint64_t inject_every;  /* 每 N 条指令注入一次（0 = 关）；让固件持续被"叫醒" */
-    uint64_t inject_next;   /* 下一次触发点（inject_every 的运行态） */
+    uint64_t inject_next;   /* 旧口径：下次触发点（已不再使用，留字段兼容） */
+    /*
+     * 周期注入的剩余预算（条）。每执行一条指令减 1，减到 <= 0 就触发一次
+     * 并重置为 inject_every。比起"insn_count == inject_next"，预算法不会
+     * 因为某次检查被跳过而永久错过。
+     */
+    uint64_t inject_budget;
     uint32_t inject_vec;
     uint32_t inject_level;
     /*

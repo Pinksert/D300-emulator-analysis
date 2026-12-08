@@ -464,6 +464,6 @@ void HELPER(fr_raise_irq)(CPUArchState *env)
      * 或受理时 +1，也不会越拖越偏、更不会永远错过。
      */
     if (env->inject_every) {
-        env->inject_next = env->insn_count + env->inject_every;
+        env->inject_budget = env->inject_every;   /* 重置预算（条） */
     }
 }
