@@ -924,7 +924,37 @@ void HELPER(fr_evt2)(CPUArchState *env, uint32_t pc)
     }
     env->evt2_count++;
 
-    fr_request_irq(env, env->evt2_vec, 0x12);
+    /*
+     * 有 evt2-vecs 就按列表轮转（首次调用时解析一次），否则用单向量 evt2_vec。
+     * 轮转是为了把"整条串口流水线"都拉起来（§56.2）：任务 3 等的是 0x970F
+     * 的九个位，逐个向量分别跑只能点到其中三位。
+     */
+    {
+        static uint8_t vecs[16];
+        static int n_vecs, idx;
+
+        if (n_vecs == 0 && env->evt2_vecs && *env->evt2_vecs) {
+            const char *p2 = env->evt2_vecs;
+
+            while (*p2 && n_vecs < (int)sizeof(vecs)) {
+                char *end = NULL;
+                unsigned long v = strtoul(p2, &end, 0);
+
+                if (end == p2) {
+                    break;
+                }
+                vecs[n_vecs++] = (uint8_t)(v & 0xFF);
+                p2 = (*end == ',') ? end + 1 : end;
+                while (*p2 == ' ') {
+                    p2++;
+                }
+            }
+        }
+        fr_request_irq(env, n_vecs ? vecs[idx % n_vecs] : env->evt2_vec, 0x12);
+        if (n_vecs) {
+            idx = (idx + 1) % n_vecs;
+        }
+    }
 
     if (all_log || env->evt2_count <= 5 || (env->evt2_count % 200) == 0) {
         qemu_log_mask(LOG_UNIMP,

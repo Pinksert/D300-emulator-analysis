@@ -60,7 +60,11 @@ EVT_ARGS=""
 [ "$TICK" != "0" ] && TICK_ARGS="-global fr-cpu.tick-every=$TICK -global fr-cpu.tick-after=${TICK_AFTER:-200000}"
 [ "$EVT"  != "0" ] && EVT_ARGS="-global fr-cpu.evt-every=$EVT -global fr-cpu.evt-after=${EVT_AFTER:-220000}"
 EVT2_ARGS=""
-[ "$EVT2" != "0" ] && EVT2_ARGS="-global fr-cpu.evt2-every=$EVT2 -global fr-cpu.evt2-after=${EVT2_AFTER:-210000} -global fr-cpu.evt2-vec=${EVT2_VEC:-0x29}"
+if [ "$EVT2" != "0" ]; then
+    EVT2_ARGS="-global fr-cpu.evt2-every=$EVT2 -global fr-cpu.evt2-after=${EVT2_AFTER:-210000} -global fr-cpu.evt2-vec=${EVT2_VEC:-0x29}"
+    # 轮转列表（§58）：EVT2_VECS=0x15,0x16,... 会覆盖单向量
+    [ -n "${EVT2_VECS:-}" ] && EVT2_ARGS="$EVT2_ARGS -global fr-cpu.evt2-vecs=$EVT2_VECS"
+fi
 
 # shellcheck disable=SC2086
 env $DISP_ENV "$QEMU" -M "$MACH" -bios "$BIOS" \

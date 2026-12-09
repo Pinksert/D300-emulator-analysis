@@ -208,6 +208,7 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT64("evt2-every", FRCPU, env.evt2_every, 0),
     DEFINE_PROP_UINT64("evt2-after", FRCPU, env.evt2_after, 0),
     DEFINE_PROP_UINT32("evt2-vec", FRCPU, env.evt2_vec, 0x29),
+    DEFINE_PROP_STRING("evt2-vecs", FRCPU, env.evt2_vecs),
     DEFINE_PROP_UINT32("inject-level", FRCPU, env.inject_level, 0x1E),
     DEFINE_PROP_UINT32("inject-force", FRCPU, env.inject_force, 0),
     DEFINE_PROP_UINT64("inject-after", FRCPU, env.inject_after, 0),

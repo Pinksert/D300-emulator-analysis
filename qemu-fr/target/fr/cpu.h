@@ -146,6 +146,13 @@ typedef struct CPUArchState {
     uint64_t evt2_budget;
     uint32_t evt2_count;
     uint32_t evt2_vec;
+    /*
+     * evt2 的**轮转向量列表**（`evt2-vecs=0x15,0x16,0x17,…`，逗号分隔）。
+     * 单向量版只能一次点通一条路；§56 的结论是"任务 3 要整条串口流水线跑一轮"，
+     * 所以这里按顺序轮着投，把六路串口事件（0x15/0x16/0x17/0x1E/0x1F/0x21/0x23/0x2F）
+     * 都拉起来。列表非空时覆盖 evt2_vec。
+     */
+    char *evt2_vecs;
     uint32_t inject_vec;
     uint32_t inject_level;
     /*
