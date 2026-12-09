@@ -82,6 +82,8 @@ static void fr_cpu_reset_hold(Object *obj)
     env->tick_count = 0;
     env->evt_budget = env->evt_every;
     env->evt_count = 0;
+    env->evt2_budget = env->evt2_every;
+    env->evt2_count = 0;
 
 #ifndef CONFIG_USER_ONLY
     {
@@ -182,6 +184,9 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT64("tick-after", FRCPU, env.tick_after, 0),
     DEFINE_PROP_UINT64("evt-every", FRCPU, env.evt_every, 0),
     DEFINE_PROP_UINT64("evt-after", FRCPU, env.evt_after, 0),
+    DEFINE_PROP_UINT64("evt2-every", FRCPU, env.evt2_every, 0),
+    DEFINE_PROP_UINT64("evt2-after", FRCPU, env.evt2_after, 0),
+    DEFINE_PROP_UINT32("evt2-vec", FRCPU, env.evt2_vec, 0x29),
     DEFINE_PROP_UINT32("inject-level", FRCPU, env.inject_level, 0x1E),
     DEFINE_PROP_UINT32("inject-force", FRCPU, env.inject_force, 0),
     DEFINE_PROP_UINT64("inject-after", FRCPU, env.inject_after, 0),
@@ -204,6 +209,8 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("pslog-on-pc", FRCPU, env.pslog_on_pc, 0),
     DEFINE_PROP_UINT32("splog-on-pc", FRCPU, env.splog_on_pc, 0),
     DEFINE_PROP_UINT32("splog-max", FRCPU, env.splog_max, 32),
+    DEFINE_PROP_UINT32("reglog-on-pc", FRCPU, env.reglog_on_pc, 0),
+    DEFINE_PROP_UINT32("reglog-max", FRCPU, env.reglog_max, 16),
     DEFINE_PROP_UINT32("setflg-on-pc", FRCPU, env.setflg_on_pc, 0),
     DEFINE_PROP_UINT32("setflg-id", FRCPU, env.setflg_id, 0),
     DEFINE_PROP_UINT32("setflg-bits", FRCPU, env.setflg_bits, 0),

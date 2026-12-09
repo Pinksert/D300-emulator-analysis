@@ -135,6 +135,17 @@ typedef struct CPUArchState {
     uint64_t evt_after;
     uint64_t evt_budget;
     uint32_t evt_count;
+    /*
+     * 第二路设备事件线（同上口径，默认关）：vec 由 evt2_vec 指定（默认 0x29）。
+     * 起因是 §51.6 的停机快照：flag 6 卡着 7 条任务，而它的唯一来源是 vec 0x29
+     * —— 那个 ISR 只读 u16[0x401C0000] 的 bit15。单独一路是为了和 0x1B 的相位
+     * 分开调（两路同帧会互相遮住对方的观测）。
+     */
+    uint64_t evt2_every;
+    uint64_t evt2_after;
+    uint64_t evt2_budget;
+    uint32_t evt2_count;
+    uint32_t evt2_vec;
     uint32_t inject_vec;
     uint32_t inject_level;
     /*
@@ -298,6 +309,14 @@ typedef struct CPUArchState {
      */
     uint32_t splog_on_pc;
     uint32_t splog_max;
+    /*
+     * 寄存器采样（reglog-on-pc / reglog-max，默认关）：在指定 PC 上打
+     * r0..r7 + ps。`-d cpu` 的寄存器组在 TB 边界上有一块滞后，读 ISR 的
+     * 操作数时经常对不上 —— 这个探针是"这条指令执行时寄存器到底是什么"的
+     * 唯一可靠来源（§52 就是靠它定死 lduh/sth 的地址与数据寄存器）。
+     */
+    uint32_t reglog_on_pc;
+    uint32_t reglog_max;
     /*
      * 用固件自己的 sys_set_flg 投一个外部事件（诊断用，默认全 0 = 关）。
      *

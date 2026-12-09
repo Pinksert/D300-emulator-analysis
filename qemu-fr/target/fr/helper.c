@@ -781,6 +781,30 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 }
 
 /*
+ * 寄存器采样（reglog-on-pc 门控，默认关）。
+ *
+ * 打 r0..r7 与 ps。README 里那句"`-d cpu` 的 PC= 行会滞后一块"在寄存器上
+ * 同样成立，读 ISR 的操作数时非常容易看错（§52 的 lduh/sth 就是这么踩的）。
+ */
+void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc)
+{
+    static int n;
+
+    if (n >= (int)env->reglog_max) {
+        return;
+    }
+    n++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: REG pc=0x%08x ps=0x%08x"
+                  " r0=0x%08x r1=0x%08x r2=0x%08x r3=0x%08x"
+                  " r4=0x%08x r5=0x%08x r6=0x%08x r7=0x%08x（第 %d 次 steps=%"
+                  PRIu64 "）\n",
+                  pc, env->ps, env->r[0], env->r[1], env->r[2], env->r[3],
+                  env->r[4], env->r[5], env->r[6], env->r[7], n,
+                  env->insn_count);
+}
+
+/*
  * SP + 栈顶两字采样（诊断用，splog-on-pc 门控）。
  *
  * 为什么需要它：`-d cpu` 在 TB 边界打寄存器组时 `PC=` 那一行常常还写着上一条
@@ -877,6 +901,36 @@ void HELPER(fr_evt)(CPUArchState *env, uint32_t pc)
                       "FR: evt #%u（vec 0x1B lvl 0x12，pc=0x%08x steps=%" PRIu64
                       " ps=0x%08x）\n", env->evt_count, pc, env->insn_count,
                       env->ps);
+    }
+}
+
+/*
+ * 第二路设备事件（evt2-every 门控，默认关）。
+ *
+ * 用途：flag 6 的唯一来源是 vec 0x29（ISR 0x1A5432 只读 u16[0x401C0000] 的
+ * bit15，为真就 `set_flg(6, 0x10000)`）。那一路的"完成位"由 hw/fr/d300_done.c
+ * 提供，这里只负责按节拍把中断线拉起来。
+ */
+void HELPER(fr_evt2)(CPUArchState *env, uint32_t pc)
+{
+    static int all_log = -1;
+
+    if (all_log < 0) {
+        all_log = getenv("D300_TICKLOG") != NULL;
+    }
+    env->evt2_budget = env->evt2_every;
+    if (env->insn_count < env->evt2_after) {
+        return;
+    }
+    env->evt2_count++;
+
+    fr_request_irq(env, env->evt2_vec, 0x12);
+
+    if (all_log || env->evt2_count <= 5 || (env->evt2_count % 200) == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: evt2 #%u（vec 0x%02X lvl 0x12，pc=0x%08x steps=%"
+                      PRIu64 "）\n", env->evt2_count, env->evt2_vec, pc,
+                      env->insn_count);
     }
 }
 

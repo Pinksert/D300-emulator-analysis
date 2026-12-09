@@ -64,6 +64,7 @@ static TCGv_i64 cpu_insn;   /* 已执行指令数，快照里的 steps */
 static TCGv_i64 cpu_inject_budget; /* 周期注入剩余预算（运行期读写） */
 static TCGv_i64 cpu_tick_budget;   /* 系统节拍剩余预算 */
 static TCGv_i64 cpu_evt_budget;    /* 设备事件剩余预算 */
+static TCGv_i64 cpu_evt2_budget;   /* 第二路设备事件剩余预算 */
 static TCGv_i32 cpu_pending_pc;      /* 延迟槽欠账：跳转目标 */
 static TCGv_i32 cpu_pending_valid;   /* 0/1：条件分支不成立时为 0 */
 
@@ -97,6 +98,8 @@ void fr_translate_init(void)
         tcg_env, offsetof(CPUArchState, tick_budget), "tick_budget");
     cpu_evt_budget = tcg_global_mem_new_i64(
         tcg_env, offsetof(CPUArchState, evt_budget), "evt_budget");
+    cpu_evt2_budget = tcg_global_mem_new_i64(
+        tcg_env, offsetof(CPUArchState, evt2_budget), "evt2_budget");
     cpu_pending_pc = tcg_global_mem_new_i32(tcg_env,
                                             offsetof(CPUArchState, pending_pc),
                                             "pending_pc");
@@ -345,6 +348,9 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     if (unlikely(ctx->env->splog_on_pc != 0 && pc == ctx->env->splog_on_pc)) {
         gen_helper_fr_splog(tcg_env, tcg_constant_i32(pc));
     }
+    if (unlikely(ctx->env->reglog_on_pc != 0 && pc == ctx->env->reglog_on_pc)) {
+        gen_helper_fr_reglog(tcg_env, tcg_constant_i32(pc));
+    }
 
     if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0 ||
                  ctx->env->inject_on_pc != 0)) {
@@ -464,6 +470,21 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
             tcg_gen_exit_tb(NULL, 0);
         }
         gen_set_label(no_evt);
+    }
+
+    /* 第二路设备事件（evt2-every 门控，默认关；vec 默认 0x29） */
+    if (unlikely(ctx->env->evt2_every != 0)) {
+        TCGLabel *no_evt2 = gen_new_label();
+
+        tcg_gen_subi_i64(cpu_evt2_budget, cpu_evt2_budget, 1);
+        tcg_gen_brcondi_i64(TCG_COND_GT, cpu_evt2_budget, 0, no_evt2);
+
+        gen_helper_fr_evt2(tcg_env, tcg_constant_i32(ctx->base.pc_next));
+        if (ctx->base.is_jmp == DISAS_NEXT) {
+            tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
+            tcg_gen_exit_tb(NULL, 0);
+        }
+        gen_set_label(no_evt2);
     }
 }
 
