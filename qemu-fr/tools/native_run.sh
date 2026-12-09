@@ -6,6 +6,13 @@
 #   STEPS=2000000 bash tools/native_run.sh
 #   NO_DISP=1 bash tools/native_run.sh       # 对照：不建 0x44 设备
 #   TICK=20000 EVT=20000 bash tools/native_run.sh   # 再打开系统节拍 + 设备事件线
+#   ALL=1 bash tools/native_run.sh                  # 当前"最佳"组合（见下）
+#
+# ALL=1 等价于：
+#   D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1
+#   TICK=20000 EVT=20000 EVT2=20000（evt2 默认 vec 0x29；要串口那一路用
+#   EVT2_VEC=0x17，配合 D300_SER50_RDY7=1 才会出现 set_flg(5,0x8)，见 §54）
+# 注意这些开关**默认全关**：开了会改变客户机读到的值，35/35 闸门只在默认配置下成立。
 #
 # 输出：唯一 PC / 跑到几条任务 / 派发次数 / 队列自旋次数（用 trace_metrics.py）。
 #
@@ -40,16 +47,24 @@ rm -f "$OUT.tr" "$LOG"
 DISP_ENV="D300_DISPATCH=1"
 [ "${NO_DISP:-0}" = "1" ] && DISP_ENV="D300_DISPATCH="
 
+if [ "${ALL:-0}" = "1" ]; then
+    DISP_ENV="D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1"
+    TICK=${TICK:-20000}; EVT=${EVT:-20000}; EVT2=${EVT2:-20000}
+fi
+
 TICK=${TICK:-0}
 EVT=${EVT:-0}
+EVT2=${EVT2:-0}
 TICK_ARGS=""
 EVT_ARGS=""
 [ "$TICK" != "0" ] && TICK_ARGS="-global fr-cpu.tick-every=$TICK -global fr-cpu.tick-after=${TICK_AFTER:-200000}"
 [ "$EVT"  != "0" ] && EVT_ARGS="-global fr-cpu.evt-every=$EVT -global fr-cpu.evt-after=${EVT_AFTER:-220000}"
+EVT2_ARGS=""
+[ "$EVT2" != "0" ] && EVT2_ARGS="-global fr-cpu.evt2-every=$EVT2 -global fr-cpu.evt2-after=${EVT2_AFTER:-210000} -global fr-cpu.evt2-vec=${EVT2_VEC:-0x29}"
 
 # shellcheck disable=SC2086
 env $DISP_ENV "$QEMU" -M "$MACH" -bios "$BIOS" \
-    $TICK_ARGS $EVT_ARGS \
+    $TICK_ARGS $EVT_ARGS $EVT2_ARGS \
     -global "fr-cpu.dump-at-step=$STEPS" \
     -global "fr-cpu.dump-file=$OUT.json" \
     -global "fr-cpu.trace-insn=$STEPS" \
@@ -59,7 +74,8 @@ env $DISP_ENV "$QEMU" -M "$MACH" -bios "$BIOS" \
 [ -s "$OUT.tr" ] || { echo "没生成轨迹，看 $LOG" >&2; exit 1; }
 
 echo "== 调度设备 $( [ -n "$DISP_ENV" ] && echo 开 || echo 关 ) =="
-printf '  调度请求 %s 次；受理中断 %s 次；tick %s 次；evt %s 次\n' \
+printf '  调度请求 %s 次；受理中断 %s 次；tick %s；evt %s；evt2 %s；done 应答 %s\n' \
     "$(grep -c '请求调度' "$LOG")" "$(grep -c '受理中断' "$LOG")" \
-    "$(grep -c 'FR: tick' "$LOG")" "$(grep -c 'FR: evt' "$LOG")"
+    "$(grep -c '受理中断 vec=0x18' "$LOG")" "$(grep -c '受理中断 vec=0x1B' "$LOG")" \
+    "$(grep -c '受理中断 vec=0x29' "$LOG")" "$(grep -c 'FR-DONE: 应答' "$LOG")"
 python3 "$HERE/trace_metrics.py" "$OUT.tr"
