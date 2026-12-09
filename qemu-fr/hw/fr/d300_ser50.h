@@ -38,6 +38,12 @@ typedef struct D300Ser50State {
     uint8_t status_cfg;
     uint8_t status_cmd;
     uint8_t status_rdy;
+    /*
+     * 通道内 +0x07（= 0x50000107）的 bit11：vec 0x17 的 ISR 用它判"这一路有
+     * 事件"（0x12D6B0 `btsth #0x8, r4`，r4 = 0x50000000+0x107），为真才
+     * `set_flg(5, 0x8)`（docs §53.4）。默认关，保持与 oracle 逐位一致。
+     */
+    bool rdy7;
 
     /*
      * 应答（器件 → CPU）。D300_SER50_REPLY 给出若干 16 位值，按帧依次回；

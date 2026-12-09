@@ -48,6 +48,7 @@
 #define R_CFG  0x04
 #define R_SER  0x05     /* bit3 = 数据出，bit1 = 数据入，bit5 = CLK（实测） */
 #define R_CS   0x06     /* bit2 = 片选 */
+#define R_STS7 0x07     /* bit11 = "这一路有事件"（vec 0x17 用，§53.4） */
 
 #define DATA_OUT_BIT 0x08
 #define DATA_IN_BIT  0x02
@@ -274,8 +275,23 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
     if (off == R_RDY) {
         return (s->regs[off] & ~RDY_BIT) | s->status_rdy;
     }
+    if (off == 0x107 && s->rdy7) {
+        static int n;
+        if (n++ < 6) {
+            qemu_log_mask(LOG_UNIMP, "FR-SER50: 读 0x107 -> 0x%02x（rdy7=%d）\n",
+                          (unsigned)((s->regs[off] & ~0x80u) |
+                                     (s->rdy7 ? 0x80u : 0)), s->rdy7);
+        }
+    }
     if (ch >= 0 && local == R_CFG) {
         return (s->regs[off] & ~CFG_STATUS) | s->status_cfg;
+    }
+    /*
+     * btsth #0x8 是**字节**读 + 掩码 0x80（fr_bit_test：MO_UB + (u4<<4)&0xFF），
+     * 所以这里是"0x50000107 这个字节的 bit7"，不是半字的 bit11。
+     */
+    if (ch >= 0 && local == R_STS7 && s->rdy7) {
+        return (s->regs[off] & ~0x80u) | 0x80u;
     }
     if (ch >= 0 && local == R_SER) {
         uint8_t v = (s->regs[off] & ~SER_STATUS) | s->status_cmd;
@@ -356,6 +372,9 @@ static const MemoryRegionOps d300_ser50_ops = {
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
 {
     D300Ser50State *s = g_new0(D300Ser50State, 1);
+
+    /* §53.4：0x50000107 的 bit7 状态位（默认关，保持与 oracle 一致） */
+    s->rdy7 = getenv("D300_SER50_RDY7") != NULL;
     int i;
 
     memory_region_init_io(&s->iomem, NULL, &d300_ser50_ops, s,
@@ -399,6 +418,7 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
 void d300_ser50_set_handshake(D300Ser50State *s, bool on)
 {
     s->handshake = on;
+    s->rdy7 = getenv("D300_SER50_RDY7") != NULL;
 }
 
 uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch)
