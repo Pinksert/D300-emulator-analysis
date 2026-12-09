@@ -30,6 +30,7 @@
 #include "d300_ser50.h"
 #include "d300_ctr5c.h"
 #include "d300_watch.h"
+#include "d300_evt.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -458,6 +459,16 @@ static void d300_b_init(MachineState *machine)
      * 这里只给一个"随指令数递增"的替身，让等待循环有终点（语义见 .c 注释）。
      */
     d300_add_ctr5c(machine, D300_CTR5C_BASE);
+    /*
+     * 0x60/0x61/0x62 的"事件通道"替身（docs §47.5）。默认不建：
+     * 它是"让 vec 0x1B 的 ISR 走有事件那条路"的实验开关，建了就会改变
+     * 客户机读 0x60 的结果，可能影响既有 35/35 闸门，所以用环境变量门控。
+     *
+     *   D300_EVT=1 ... -global fr-cpu.inject-vec=0x1B
+     */
+    if (getenv("D300_EVT") != NULL) {
+        d300_add_evt(machine, D300_EVT_BASE);
+    }
     d300_map_erased_flash(machine, "d300-b.flash",
                           D300B_FLASH_BASE, D300B_FLASH_SIZE);
     d300_add_clk(machine);
