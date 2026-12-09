@@ -48,7 +48,8 @@
 #define R_CFG  0x04
 #define R_SER  0x05     /* bit3 = 数据出，bit1 = 数据入，bit5 = CLK（实测） */
 #define R_CS   0x06     /* bit2 = 片选 */
-#define R_STS7 0x07     /* bit11 = "这一路有事件"（vec 0x17 用，§53.4） */
+#define R_STS7 0x07     /* bit7 = "这一路有事件"（vec 0x17 用，§54.1） */
+#define R_STS4 0x04     /* bit4/bit5：vec 0x1E / 0x1F 的门槛（§55.1） */
 
 #define DATA_OUT_BIT 0x08
 #define DATA_IN_BIT  0x02
@@ -283,6 +284,9 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
                                      (s->rdy7 ? 0x80u : 0)), s->rdy7);
         }
     }
+    if (ch >= 0 && local == R_STS4 && s->sts104) {
+        return (s->regs[off] & ~s->sts104) | s->sts104;
+    }
     if (ch >= 0 && local == R_CFG) {
         return (s->regs[off] & ~CFG_STATUS) | s->status_cfg;
     }
@@ -375,6 +379,12 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
 
     /* §53.4：0x50000107 的 bit7 状态位（默认关，保持与 oracle 一致） */
     s->rdy7 = getenv("D300_SER50_RDY7") != NULL;
+    /* §56.3：0x50000104 的器件驱动位（默认 0；0x30 = bit4|bit5） */
+    {
+        const char *v = getenv("D300_SER50_STS104");
+
+        s->sts104 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
+    }
     int i;
 
     memory_region_init_io(&s->iomem, NULL, &d300_ser50_ops, s,

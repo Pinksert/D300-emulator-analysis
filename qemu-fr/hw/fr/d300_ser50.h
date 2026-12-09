@@ -44,6 +44,12 @@ typedef struct D300Ser50State {
      * `set_flg(5, 0x8)`（docs §53.4）。默认关，保持与 oracle 逐位一致。
      */
     bool rdy7;
+    /*
+     * 通道内 +0x04（= 0x50000104）的"器件驱动位"位图：vec 0x1E 判 bit4、
+     * vec 0x1F 判 bit5（§55.1）。默认 0（与 oracle 一致），
+     * `D300_SER50_STS104=0x30` 可以把这两位一起打开。
+     */
+    uint8_t sts104;
 
     /*
      * 应答（器件 → CPU）。D300_SER50_REPLY 给出若干 16 位值，按帧依次回；
