@@ -32,6 +32,7 @@
 #include "d300_watch.h"
 #include "d300_evt.h"
 #include "d300_disp.h"
+#include "d300_done.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -503,6 +504,14 @@ static void d300_b_init(MachineState *machine)
          */
         if (getenv("D300_DISPATCH") != NULL && cpu != NULL) {
             d300_add_disp(machine, &cpu->env);
+        }
+        /*
+         * 0x401C0000 块的完成位（docs §53）：vec 0x29 的 ISR 读 `@(r13,r5)`，
+         * 真实地址 0x401C0078，bit15 为真就 set_flg(6, 0x10000)。
+         *   D300_DONE=1 … -global fr-cpu.evt2-every=20000
+         */
+        if (getenv("D300_DONE") != NULL) {
+            d300_add_done(machine, D300_DONE_BASE);
         }
     }
 }

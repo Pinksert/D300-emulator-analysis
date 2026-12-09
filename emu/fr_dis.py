@@ -68,6 +68,11 @@ def line(data, off, base_addr):
     mn, bs, v, size, w = ins
     raw = data[off:off + size].hex()
     ops = ", ".join(fmt_val(k, x) for k, x in v.items() if k not in NOISE)
+    # bs in (0x0000, 0x0100, 0x0200) 是 ld/st 家族的三种"索引基址"形式：
+    # 实际地址 = r13 + rj（fr_emu.py:684 的 base 分支）。文本里看不到 r13，
+    # 读代码时极易把 `lduh r5, r4` 当成 `[r5]`（§53 就是这么把设备建错地址的）。
+    if ANNOTATE and "_LDST_BASES" in globals() and bs in _LDST_BASES:
+        ops = f"{ops}   ; 地址 = r13 + rj"
     if ANNOTATE and mn.split(":")[0] in BRANCHES:
         tgt = target_of(base_addr + off, v)
         if tgt is not None:
@@ -78,6 +83,9 @@ def line(data, off, base_addr):
 #: 分支/调用（`:d` 延迟槽版本按前缀匹配）。目标 = pc + 2 + 已缩放的位移，
 #: 这个口径是拿 QEMU 实测轨迹对过的（§43：0x41A76 beq *96 → 0x41AD8、
 #: 0x40B5C bra:d *-44 → 0x40B32），**不是**按手册从 pc_next 再 +2。
+#: ld/st 家族里"r13 索引"的三种 base 值（其余 base 见 fr_emu.py:684-712）
+_LDST_BASES = {0x0000, 0x0100, 0x0200}
+
 BRANCHES = {"bra", "beq", "bne", "bge", "blt", "bgt", "ble", "bhi", "bls",
             "bnc", "bc", "bnv", "bv", "bn", "bp", "bz", "bnz", "call", "jmp"}
 

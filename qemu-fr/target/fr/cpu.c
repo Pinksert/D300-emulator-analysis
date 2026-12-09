@@ -147,6 +147,27 @@ static bool fr_cpu_tlb_fill(CPUState *cs, vaddr address, int size,
     if (access_type == MMU_INST_FETCH) {
         prot |= PAGE_EXEC;
     }
+    /*
+     * 诊断（D300_TLBLOG=1，前 8 条高位页 ≥0x40000000）：这台机器没有 MMU，
+     * tlb_fill 是唯一
+     * 决定"这一页归谁管"的地方。建在未映射高地址上的设备如果读不进来，就在
+     * 这里看 section->mr 到底是谁（§52 的 0x401C0000 就是这么查的）。
+     */
+    if (unlikely(getenv("D300_TLBLOG") != NULL) && address >= 0x40000000u) {
+        static int n;
+        hwaddr xlat = 0, plen = 0;
+        MemoryRegion *mr = address_space_translate(
+            &address_space_memory, address & TARGET_PAGE_MASK, &xlat, &plen,
+            access_type == MMU_DATA_STORE, MEMTXATTRS_UNSPECIFIED);
+
+        if (n++ < 8) {
+            fprintf(stderr, "TLBDBG addr=0x%08" VADDR_PRIx " mr=%s ram=%d"
+                    " xlat=0x%" HWADDR_PRIx " len=0x%" HWADDR_PRIx
+                    " prot=0x%x\n",
+                    address, mr ? mr->name : "(null)",
+                    mr ? memory_region_is_ram(mr) : -1, xlat, plen, prot);
+        }
+    }
     tlb_set_page(cs, address & TARGET_PAGE_MASK, address & TARGET_PAGE_MASK,
                  prot, mmu_idx, TARGET_PAGE_SIZE);
     return true;
