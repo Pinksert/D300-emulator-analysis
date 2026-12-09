@@ -339,6 +339,15 @@ typedef struct CPUArchState {
     uint32_t poke_max;
     uint32_t poke_count;
     /*
+     * 多组位一次性保持（`poke-set=ADDR:MASK,ADDR:MASK,…`，最多 8 组，十六进制）。
+     * 非空时覆盖 poke-addr/poke-mask。
+     *
+     * 为什么需要：单组 poke 一次只能喂一条链，而实测有些位会在等待者到来之前
+     * 被 `clr_flg` 清掉（§67：flag 17 只 poke 4 次完全无效，持续 poke 才有效果）。
+     * 组合实验还得同时保持多条链 —— 所以做成列表。
+     */
+    char *poke_set;
+    /*
      * 用固件自己的 sys_set_flg 投一个外部事件（诊断用，默认全 0 = 关）。
      *
      * 为什么不是直接改内存：事件标志在内核里是一张带等待队列的控制块，

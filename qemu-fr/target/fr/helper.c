@@ -789,22 +789,84 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
  */
 void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
 {
-    uint32_t addr = env->poke_addr;
+    /* poke-set 只解析一次（单 CPU；格式 ADDR:MASK,ADDR:MASK,…） */
+    static bool parsed;
+    static uint32_t n_set;
+    static uint32_t set_addr[8], set_mask[8];
+    uint32_t addr, mask;
     uint16_t old, nv;
+    unsigned i, hit = 0;
+
+    if (!parsed) {
+        parsed = true;
+        if (env->poke_set != NULL && *env->poke_set != '\0') {
+            const char *p2 = env->poke_set;
+
+            while (*p2 != '\0' && n_set < 8) {
+                char *end = NULL;
+                unsigned long a = strtoul(p2, &end, 16);
+
+                if (end == p2) {
+                    break;
+                }
+                p2 = end;
+                while (*p2 == ' ' || *p2 == ':') {
+                    p2++;
+                }
+                {
+                    unsigned long m = strtoul(p2, &end, 16);
+
+                    if (end == p2) {
+                        break;
+                    }
+                    set_addr[n_set] = (uint32_t)a;
+                    set_mask[n_set] = (uint32_t)m;
+                    n_set++;
+                    p2 = end;
+                }
+                while (*p2 == ' ' || *p2 == ',') {
+                    p2++;
+                }
+            }
+        }
+    }
 
     if (env->poke_count >= env->poke_max) {
         return;
     }
-    old = cpu_lduw_data(env, addr);
-    nv = old | (uint16_t)env->poke_mask;
-    if (nv != old) {
-        cpu_stw_data(env, addr, nv);
-    }
     env->poke_count++;
-    qemu_log_mask(LOG_UNIMP,
-                  "FR: poke [0x%08x] 0x%04x -> 0x%04x（pc=0x%08x 第 %u 次 steps=%"
-                  PRIu64 "）\n", addr, old, nv, pc, env->poke_count,
-                  env->insn_count);
+
+    if (n_set == 0) {
+        addr = env->poke_addr;
+        mask = env->poke_mask;
+        old = cpu_lduw_data(env, addr);
+        nv = old | (uint16_t)mask;
+        if (nv != old) {
+            cpu_stw_data(env, addr, nv);
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: poke [0x%08x] 0x%04x -> 0x%04x（pc=0x%08x 第 %u 次 steps=%"
+                      PRIu64 "）\n", addr, old, nv, pc, env->poke_count,
+                      env->insn_count);
+        return;
+    }
+
+    for (i = 0; i < n_set; i++) {
+        addr = set_addr[i];
+        mask = set_mask[i];
+        old = cpu_lduw_data(env, addr);
+        nv = old | (uint16_t)mask;
+        if (nv != old) {
+            cpu_stw_data(env, addr, nv);
+            hit++;
+        }
+    }
+    if (hit != 0 || env->poke_count == 1) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: poke-set %u 组（本拍改了 %u 组）pc=0x%08x 第 %u 次"
+                      " steps=%" PRIu64 "\n", n_set, hit, pc, env->poke_count,
+                      env->insn_count);
+    }
 }
 
 /*

@@ -237,6 +237,7 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("poke-addr", FRCPU, env.poke_addr, 0),
     DEFINE_PROP_UINT32("poke-mask", FRCPU, env.poke_mask, 0),
     DEFINE_PROP_UINT32("poke-max", FRCPU, env.poke_max, 32),
+    DEFINE_PROP_STRING("poke-set", FRCPU, env.poke_set),
     DEFINE_PROP_UINT32("setflg-on-pc", FRCPU, env.setflg_on_pc, 0),
     DEFINE_PROP_UINT32("setflg-id", FRCPU, env.setflg_id, 0),
     DEFINE_PROP_UINT32("setflg-bits", FRCPU, env.setflg_bits, 0),
