@@ -83,6 +83,19 @@ struct D300Expeed {
     uint32_t bits_in;
     uint32_t bits_out;
     bool log_all;
+
+    /*
+     * 应答表（expeed-replay 属性，可选）：把真机抓到的读应答回放进模型。
+     * 文件是文本，每行 `寄存器号 字节0 字节1 …`（十六进制，最多 EXP_READ_LEN 个），
+     * 例如：  6 A5 00 00 00 00
+     * 没有对应行的寄存器仍然回 0（当前默认行为）。
+     *
+     * 用途见 docs §66.5：先用 tools/expeed_decode.py 解出真机命令/应答，
+     * 再把应答写进这个文件 —— 就能验证"应答对了，系统会不会继续往下走"。
+     */
+    char *replay_file;
+    uint8_t replay[128][EXP_READ_LEN];
+    bool replay_has[128];
 };
 
 static uint64_t expeed_read(void *opaque, hwaddr off, unsigned size)
@@ -140,7 +153,14 @@ static void expeed_finish_byte(D300Expeed *s, uint8_t b)
         /* 寄存器内容无实证 → 全 0；照 oracle 立即把应答位入队 */
         s->tx_len = 8 * EXP_READ_LEN;
         for (i = 0; i < s->tx_len; i++) {
-            s->tx[i] = 0;
+            unsigned byte = i / 8;
+            unsigned bit = i % 8;
+
+            if (reg < 128 && s->replay_has[reg]) {
+                s->tx[i] = (s->replay[reg][byte] >> bit) & 1;
+            } else {
+                s->tx[i] = 0;
+            }
         }
         s->tx_pos = 0;
         s->collect = false;
@@ -225,6 +245,50 @@ static void expeed_realize(DeviceState *dev, Error **errp)
 
     s->log_all = lg != NULL && *lg != '\0' && *lg != '0';
 
+    if (s->replay_file != NULL && *s->replay_file != '\0') {
+        FILE *f = fopen(s->replay_file, "r");
+        char line[256];
+
+        if (f == NULL) {
+            error_report("d300-expeed: 打不开 replay 文件 %s", s->replay_file);
+        } else {
+            unsigned n = 0;
+
+            while (fgets(line, sizeof(line), f) != NULL && n < 128) {
+                unsigned reg, i;
+                char *p2 = line;
+                char *end;
+
+                while (*p2 == ' ' || *p2 == '\t') {
+                    p2++;
+                }
+                if (*p2 == '#' || *p2 == '\n' || *p2 == '\0') {
+                    continue;
+                }
+                reg = (unsigned)strtoul(p2, &end, 16);
+                if (end == p2 || reg >= 128) {
+                    continue;
+                }
+                p2 = end;
+                s->replay_has[reg] = true;
+                for (i = 0; i < EXP_READ_LEN; i++) {
+                    unsigned long b = strtoul(p2, &end, 16);
+
+                    if (end == p2) {
+                        break;
+                    }
+                    s->replay[reg][i] = (uint8_t)(b & 0xFF);
+                    p2 = end;
+                }
+                n++;
+            }
+            fclose(f);
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-EXPEED: 已装载 replay 表 %s（%u 条）\n",
+                          s->replay_file, n);
+        }
+    }
+
     memory_region_init_io(&s->iomem, OBJECT(s), &expeed_ops, s,
                           "d300.expeed", 0x10);
     memory_region_add_subregion_overlap(get_system_memory(), D300_EXPEED_BASE,
@@ -236,10 +300,16 @@ static void expeed_realize(DeviceState *dev, Error **errp)
                   (unsigned)D300_EXPEED_BASE);
 }
 
+static Property expeed_props[] = {
+    DEFINE_PROP_STRING("replay", D300Expeed, replay_file),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
 static void expeed_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
 
+    device_class_set_props(dc, expeed_props);
     dc->realize = expeed_realize;
     set_bit(DEVICE_CATEGORY_MISC, dc->categories);
 }
