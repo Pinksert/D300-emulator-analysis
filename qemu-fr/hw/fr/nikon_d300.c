@@ -33,6 +33,7 @@
 #include "d300_evt.h"
 #include "d300_disp.h"
 #include "d300_done.h"
+#include "d300_expeed.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -70,7 +71,13 @@
 #define D300B_FLASH_SIZE 0x00100000
 
 #define D300B_KERN_BASE 0x68000000
-#define D300B_KERN_SIZE 0x00010000
+/*
+ * 128KB，不是 64KB（docs §63）：任务 4 的入口 0x126454 会在 0x1A4F9A 把 ROM
+ * 0x25F534 起的 64KB 表拷到 0x68010000，实测写到 0x6801DE84 —— 64KB 时后半段
+ * 全落进未映射区被吞掉。oracle 侧同样按 0x20000 建（frbox machine.py:1041 的
+ * V25 记录），这里对齐。
+ */
+#define D300B_KERN_SIZE 0x00020000
 #define D300B_USTK_BASE 0x9F800000
 #define D300B_USTK_SIZE 0x00040000
 
@@ -512,6 +519,20 @@ static void d300_b_init(MachineState *machine)
          */
         if (getenv("D300_DONE") != NULL) {
             d300_add_done(machine, D300_DONE_BASE);
+        }
+        /*
+         * 0x70000000 EXPEED 寄存器块（docs §63）：0x40310 的初始化写全部落空
+         * 就是因为这块没映射。建了之后读回=写入值，且 +0x0a 的位串行口会把
+         * 固件发的比特串成字节记日志（bit1=CLK、bit2=DATA、LSB 先行）。
+         *   D300_EXPEED=1 …（再加 D300_EXPEED_LOG=1 逐字节打）
+         */
+        {
+            /* 注意 getenv 对空串也返回非 NULL —— 必须判首字符（A/B 脚本会传空值） */
+            const char *xp = getenv("D300_EXPEED");
+
+            if (xp != NULL && *xp != '\0' && *xp != '0') {
+                d300_add_expeed(machine, D300_EXPEED_BASE);
+            }
         }
     }
 }
