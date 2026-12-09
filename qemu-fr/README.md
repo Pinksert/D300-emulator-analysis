@@ -1044,3 +1044,32 @@ bash tools/parity_checkpoints.sh   → 13/13 检查点 35/35，exit 0
 bash tools/parity_irq.sh           → 12/12 用例 35/35，exit 0
 bash tools/parity_ui.sh            → 6/6 菜单文本一致，exit 0
 ```
+
+---
+
+## 13. 静态分析三件套（2026-12-09）：先问"谁调它"，再问"为什么没跑"
+
+前 68 节里"追调用链"失败过四次（没看见 `r13`、没看见 `r14` 相对寻址、
+没看见直接位移 `call`、把任务入口当成普通函数）。这版把它们做成工具，
+全部**只读 ROM、不跑模拟器**，秒级出结果：
+
+```bash
+python3 tools/xref.py --callers 0x14D418 --depth 3   # 谁 call 它（顺着往上追）
+python3 tools/xref.py --refs 0x9F5A31EC              # 谁引用了这个常量（35 处）
+python3 tools/reach.py --to 0x14D418                 # 28 条任务入口里谁能走到
+python3 tools/reach.py --to 0x14D418 --trace x.tr    # 顺带标"静态可达但没跑"
+python3 tools/svcsites.py                            # 服务号画像（set_flg 866 处最多）
+python3 tools/svcsites.py --svc -23 --arg 24         # 谁 sta_tsk(24) → 0x1985B2
+```
+
+粒度是**函数**：边是"函数里的某条 call 提到了目标"，所以"可达"不等于
+"运行时一定会走进那条分支"。这条边界在 `reach.py` 的文档串里写死了。
+
+它给出的结论（细节见 `docs/realos-dispatch.md` §69）：
+
+* `0x14D418` 是**显示请求提交泵**（结构判读）：清 `0x9F58C4C0` 忙标志、
+  `set_flg(6,0x1E0)`、三回调 + `dly_tsk(50)` 重试；
+* 静态入口两条：任务 17 的 7 跳、任务 2 的 25 跳；第三实例在 `0x1Fxxxx`（中断上下文）；
+* 任务 17 那条链是"队列 > 40 才冲刷"，实测计数为 0 —— 它**本来就不该跑**；
+* 能拉起显示任务的是 `sta_tsk(24)`，唯一站点 `0x1985B2`，卡在
+  `wai_sem(34)` + `twai_flg(17,bit1)`（设备互斥 + 完成事件），缺的是器件。
