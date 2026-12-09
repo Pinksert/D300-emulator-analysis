@@ -781,6 +781,33 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 }
 
 /*
+ * 内存按位 OR（poke-on-pc 门控，默认关）。
+ *
+ * 用途：从外部"替设备/替别的任务"置一个 RAM 里的标志位，**不经过内核**。
+ * 与 setflg-on-pc 的区别：那条走 fr_eit 进 sys_set_flg，高频注入会把内核状态
+ * 打乱（实测派发塌成 1）；这里只做一次 16 位 OR，等价于"这一位已经被置过"。
+ */
+void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
+{
+    uint32_t addr = env->poke_addr;
+    uint16_t old, nv;
+
+    if (env->poke_count >= env->poke_max) {
+        return;
+    }
+    old = cpu_lduw_data(env, addr);
+    nv = old | (uint16_t)env->poke_mask;
+    if (nv != old) {
+        cpu_stw_data(env, addr, nv);
+    }
+    env->poke_count++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: poke [0x%08x] 0x%04x -> 0x%04x（pc=0x%08x 第 %u 次 steps=%"
+                  PRIu64 "）\n", addr, old, nv, pc, env->poke_count,
+                  env->insn_count);
+}
+
+/*
  * 寄存器采样（reglog-on-pc 门控，默认关）。
  *
  * 打 r0..r7 与 ps。README 里那句"`-d cpu` 的 PC= 行会滞后一块"在寄存器上

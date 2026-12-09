@@ -325,6 +325,20 @@ typedef struct CPUArchState {
     uint32_t reglog_on_pc;
     uint32_t reglog_max;
     /*
+     * 内存按位 OR（poke-on-pc / poke-addr / poke-mask / poke-max，默认关）：
+     * 在指定 PC 上把 `[poke_addr] |= poke_mask`（16 位，大端）。
+     *
+     * 为什么不用 setflg-on-pc：那条路走 fr_eit 进内核 set_flg，在任务上下文里
+     * 高频注入会把内核状态打乱（实测派发塌成 1）。而"置一个事件标志位"本质
+     * 就是改 RAM 里的标志字 —— 直接从外部改，不经过内核，语义上等价于
+     * "设备/别的任务已经置过这一位"，也不会破坏调度器状态。
+     */
+    uint32_t poke_on_pc;
+    uint32_t poke_addr;
+    uint32_t poke_mask;
+    uint32_t poke_max;
+    uint32_t poke_count;
+    /*
      * 用固件自己的 sys_set_flg 投一个外部事件（诊断用，默认全 0 = 关）。
      *
      * 为什么不是直接改内存：事件标志在内核里是一张带等待队列的控制块，
