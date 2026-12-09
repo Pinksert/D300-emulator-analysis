@@ -68,11 +68,28 @@ def line(data, off, base_addr):
     mn, bs, v, size, w = ins
     raw = data[off:off + size].hex()
     ops = ", ".join(fmt_val(k, x) for k, x in v.items() if k not in NOISE)
-    # bs in (0x0000, 0x0100, 0x0200) 是 ld/st 家族的三种"索引基址"形式：
-    # 实际地址 = r13 + rj（fr_emu.py:684 的 base 分支）。文本里看不到 r13，
-    # 读代码时极易把 `lduh r5, r4` 当成 `[r5]`（§53 就是这么把设备建错地址的）。
-    if ANNOTATE and "_LDST_BASES" in globals() and bs in _LDST_BASES:
-        ops = f"{ops}   ; 地址 = r13 + rj"
+    # ld/st 家族的基址与方向（fr_emu.py:679-721）：
+    #   base 0x0000/0x0100/0x0200  → Ri <- [r13+rj]   （ldr13 族）
+    #   base 0x0400/0x0500/0x0600  → Ri <- [rj]
+    #   base 0x1000/0x1100/0x1200  → [r13+rj] <- Ri   （str13 族）
+    #   base 0x1400/0x1500/0x1600  → [rj] <- Ri
+    # 文本里的操作数顺序是 (rj, ri)，**看不出** r13 索引、也看不出方向 ——
+    # §52/§53 把读地址算成 r5（实为 r13+r5）、§60 把 `st r8,r0` 读成"写直接页
+    # 0x10"（实为 [r13+r8]），都是这个原因。这里直接把语义标出来。
+    fam = _LDST.get(bs) if ANNOTATE else None
+    if fam is not None and "rj" in v and "ri" in v:
+        _kind, _dir,_sz = fam
+        _rj, _ri = v["rj"], v["ri"]
+        if _kind == "r13":
+            _addr = f"r13+r{_rj}"
+        elif _kind == "rj":
+            _addr = f"r{_rj}"
+        else:
+            _addr = "(r15+)"
+        if _dir == "st":
+            ops = f"{ops}   ; [{_addr}] <- r{_ri}"
+        else:
+            ops = f"{ops}   ; r{_ri} <- [{_addr}]"
     if ANNOTATE and mn.split(":")[0] in BRANCHES:
         tgt = target_of(base_addr + off, v)
         if tgt is not None:
@@ -83,8 +100,14 @@ def line(data, off, base_addr):
 #: 分支/调用（`:d` 延迟槽版本按前缀匹配）。目标 = pc + 2 + 已缩放的位移，
 #: 这个口径是拿 QEMU 实测轨迹对过的（§43：0x41A76 beq *96 → 0x41AD8、
 #: 0x40B5C bra:d *-44 → 0x40B32），**不是**按手册从 pc_next 再 +2。
-#: ld/st 家族里"r13 索引"的三种 base 值（其余 base 见 fr_emu.py:684-712）
-_LDST_BASES = {0x0000, 0x0100, 0x0200}
+#: ld/st 家族：(基址来源, 方向, 字节数)。基址来源 "r13" = [r13+rj]、"rj" = [rj]。
+#: 口径来自 fr_emu.py:679-721；PC 相对（0x2000/0x3000/…）与 @R15± 不在此表。
+_LDST = {
+    0x0000: ("r13", "ld", 4), 0x0100: ("r13", "ld", 2), 0x0200: ("r13", "ld", 1),
+    0x0400: ("rj",  "ld", 4), 0x0500: ("rj",  "ld", 2), 0x0600: ("rj",  "ld", 1),
+    0x1000: ("r13", "st", 4), 0x1100: ("r13", "st", 2), 0x1200: ("r13", "st", 1),
+    0x1400: ("rj",  "st", 4), 0x1500: ("rj",  "st", 2), 0x1600: ("rj",  "st", 1),
+}
 
 BRANCHES = {"bra", "beq", "bne", "bge", "blt", "bgt", "ble", "bhi", "bls",
             "bnc", "bc", "bnv", "bv", "bn", "bp", "bz", "bnz", "call", "jmp"}

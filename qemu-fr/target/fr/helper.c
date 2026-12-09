@@ -797,10 +797,12 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc)
     qemu_log_mask(LOG_UNIMP,
                   "FR: REG pc=0x%08x ps=0x%08x"
                   " r0=0x%08x r1=0x%08x r2=0x%08x r3=0x%08x"
-                  " r4=0x%08x r5=0x%08x r6=0x%08x r7=0x%08x（第 %d 次 steps=%"
+                  " r4=0x%08x r5=0x%08x r6=0x%08x r7=0x%08x"
+                  " r8=0x%08x r9=0x%08x r13=0x%08x r15=0x%08x（第 %d 次 steps=%"
                   PRIu64 "）\n",
                   pc, env->ps, env->r[0], env->r[1], env->r[2], env->r[3],
-                  env->r[4], env->r[5], env->r[6], env->r[7], n,
+                  env->r[4], env->r[5], env->r[6], env->r[7],
+                  env->r[8], env->r[9], env->r[13], env->r[15], n,
                   env->insn_count);
 }
 
