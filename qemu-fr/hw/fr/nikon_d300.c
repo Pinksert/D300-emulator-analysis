@@ -88,6 +88,15 @@
  * extra_ram "ram-sdram"），QEMU 早先漏了：所有写入落 unassigned 被丢弃、
  * 读回恒 0，于是「谁把门置位」这个问题在 QEMU 里根本观察不到。
  */
+/*
+ * 链表节点区（docs §64）：固件在 0x19ACF2 循环建 1000 个 20 字节节点、三条链，
+ * 实测从 0x9F553620 排到 0x9F5A0CDC —— 起点在 SDRAM 下界（0x9F580000）**之前**，
+ * 192KB 全落在未映射区里，写入被吞、读回 0。oracle 侧同样按 0x30000 建
+ * （frbox machine.py 的 extra_ram "ram-nodes"）。
+ */
+#define D300B_NODES_BASE 0x9F550000
+#define D300B_NODES_SIZE 0x00030000
+
 #define D300B_SDRAM_BASE 0x9F580000
 #define D300B_SDRAM_SIZE 0x00280000
 
@@ -455,6 +464,7 @@ static void d300_b_init(MachineState *machine)
     d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
+    d300_map_ram(machine, "d300-b.nodes", D300B_NODES_BASE, D300B_NODES_SIZE);
     d300_map_ram(machine, "d300-b.sdram", D300B_SDRAM_BASE, D300B_SDRAM_SIZE);
     /*
      * 0x50000000 三通道位串行口。QEMU 早先完全没有这块地址，固件的每一笔写
