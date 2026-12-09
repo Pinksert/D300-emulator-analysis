@@ -3228,3 +3228,127 @@ OR 写（默认关，语义与 `inject-set-*` 完全一样，只是地址不同�
      之后那一条）；
   2. **真设备事件**：既然门 1 要求状态字，不如让"产生状态字"的那一方（真设备
      ISR / tick）来触发，也就是 §43.7 的设备建模路线。
+
+## 47. 48 个向量到底在等什么设备：内核向量就是"set_flg(某标志, 某位)"的壳
+
+§46 只把"有活"分支的**控制流**读通了，位是谁投的还没答。这一节用一个新工具把
+全部 48 个真实向量"翻译成一句话"，答案就出来了：**它们几乎全是 REALOS 服务调用的壳**。
+
+### 47.1 新工具 `tools/isr_map.py`
+
+```bash
+python3 tools/isr_map.py          # 48 个真实向量
+python3 tools/isr_map.py --all     # 连桩一起
+```
+
+做法：从 `TBR=0xEFC00` 取每个向量的处理程序，线性走到 `int #0x40` 为止，把
+`int` 之前最后写进 `r12/r4/r5` 的立即数读出来 —— 那就是"它让内核做什么"。
+
+### 47.2 结果（截取有服务调用的）
+
+```
+vec    handler    服务                       参数
+0x10   0429DE    sys_set_flg (svc 0xD0)     r4=0x11 r5=0x80
+0x12   042A0C    sys_set_flg (svc 0xD0)     r4=0x11 r5=0x4
+0x17   12D686    sys_set_flg (svc 0xD0)     r4=0x05 r5=0x8
+0x1B   12FDB4    sys_set_flg (svc 0xD0)     r4=0x03 r5=0x20   ← 任务 5 等的就是这个
+0x1E   12D710    sys_set_flg (svc 0xD0)     r4=0x05 r5=0x4
+0x1F   12D7E6    sys_set_flg (svc 0xD0)     r4=0x05 r5=0x200
+0x21   12D8DA    sys_set_flg (svc 0xD0)     r4=0x05 r5=0x20
+0x23   12D8F6    sys_set_flg (svc 0xD0)     r4=0x05 r5=0x4000
+0x25   042AD2    sys_set_flg (svc 0xD0)     r4=0x04 r5=0x20000000
+0x26   042B2A    sys_set_flg (svc 0xD0)     r4=0x04 r5=0x02000000
+0x27   042C9E    sys_set_flg (svc 0xD0)     r4=0x04 r5=0x80000
+0x28   14C05E    sys_set_flg (svc 0xD0)     r4=0x11 r5=0x8
+0x29   1A5432    sys_set_flg (svc 0xD0)     r4=0x06 r5=0x10000
+0x2A   042D4C    sys_set_flg (svc 0xD0)     r4=0x04 r5=0x8000
+0x2D   12FE84    sys_set_flg (svc 0xD0)     r4=0x03 r5=0x40
+0x2F   12D9DE    sys_set_flg (svc 0xD0)     r4=0x05 r5=0x80
+```
+
+**这就是"硬件事件 → 应用事件标志"的完整映射**：flag 4 有 4 个源（vec 25/26/27/2A），
+flag 5 有 6 个源（vec 17/1E/1F/21/23/2F），flag 3 有 2 个源（vec 1B → bit5、
+vec 2D → bit6），flag 6 一个（vec 29），flag 0x11 三个（vec 10/12/28）。
+
+剩下约 30 个真实向量没有 `int #0x40`：它们是**直接在 ISR 里干活**的（读写设备、
+调应用函数），比如 vec 0x13 → `call 0x17584C`、vec 0x37/0x38 → `0x172E9E/0x172F2A`。
+
+### 47.3 顺手更正 §46：`u8[0x130]` bit7 是 `ext_tsk` 投的
+
+§46 只知道"bit7 有活"这条路要求状态字。查服务表：
+
+```
+handler 0x041546  svc=0xEB  sys_ext_tsk(Exit Issuing Task)
+0x4154E  ldi:32 #0x68000130, r4
+0x41554  ldi:20 #0x8000, r5
+0x41558  sth    r4, r5        ; [0x68000130] |= 0x8000   ← 就是 bit7
+```
+
+也就是说 **bit7 = "有任务调了 ext_tsk（自我终止）"**，不是定时器。
+（同一族的 `borh #0x1` 出现在 `set_flg`/`snd_msg` 里，投的是 bit12 = 0x1000。）
+
+### 47.4 任务 5 等的 0x74：**任一位就够**（mode 2 = OR）
+
+任务 5 的 `twai_flg(3, 0x74, mode=2, …)`，0x74 = bits {2,4,5,6}。用现成的
+`setflg-on-pc` 只投 **0x20** 一位：
+
+```bash
+-global fr-cpu.setflg-on-pc=0x41C34 -global fr-cpu.setflg-id=3 \
+-global fr-cpu.setflg-bits=0x20
+```
+
+| 指标（40 万步） | 基线 | 只投 0x20 |
+|---|---|---|
+| `0x40CBE` 挂队 | 4 | **1** |
+| `0x40CD2` 自旋 | 33662 | **1** |
+| 任务 | 3 / 28 | 3 / 28 |
+
+⇒ **0x20 单独就能满足这次等待**，mode 2 是"任一位"（OR），不是"全部"（AND）。
+这比 §43.5 用 0x74 的结论更强：只要 **vec 0x1B 那个设备**报一次事件就够了。
+
+### 47.5 vec 0x1B 的 ISR 读什么：`u8[0x60] & 0xE0`
+
+```
+0x12FDBE  r0 = 0x7000000A ; borh #0x1, r0     ; 置位（bit12）
+0x12FDC8  r12 = 0x5C003000
+0x12FDCE  sth  r12, r0
+0x12FDD0  dmovb #96                            ; ← 读 **0x60**
+0x12FDD2  r0 = r13 ; r1 = 0xE0 ; and r1, r0
+0x12FDD8  beq → 0x12FDEE                       ; (val & 0xE0) == 0 → 另一条路
+0x12FDDA  r0 = 0x62 ; bandl #0xB, r0           ; 清 0x62 的 bit2
+0x12FDE0  r4 = 3 ; r5 = 0x20 ; r12 = 0xD0
+0x12FDE8  int #0x40                            ; set_flg(3, 0x20)  ✓
+…
+0x12FDEE  dmovb #97                            ; 读 0x61
+0x12FDF2  r12 = 0x9F58DA86 ; r0 = u8[r12]      ; 用 0x61 当索引
+0x12FDFA  r0 <<= 2
+0x12FDFC  r13 = 0x1BC490 ; r0 = [r0]           ; 查表
+0x12FE04  call r0                              ; ← 表没初始化就跳飞
+```
+
+我们现在的设备状态全是 0，所以走 `beq` 那条：查 `0x1BC490` 表得 0 → `call 0` →
+最终落到**未处理向量的挂死循环 `0x404E0`**（`0x404DE borh #0x8,r13; bra *-2`，
+§47.6）。实测：只把 vec 0x1B 周期注入，60 万步里 CPU 就停在 `0x404E0`。
+
+### 47.6 附录：208 个桩向量是"挂死"，不是"忽略"
+
+```
+0x404DE  borh #0x8, r13     ; 置位（写 ROM，被丢弃）
+0x404E0  bra  *-2           ; ← 自环
+```
+
+所以"随便挑个向量喂进去"这条路是死的：喂到桩上就是挂死。这也是本轮判定
+"vec 0x1B 必须等它自己的设备"的直接依据。
+
+### 47.7 下一步（终于落到"建模哪个设备"）
+
+1. **给 0x60/0x61 建模**：`u8[0x60]` 的 bit5–7 是"某通道有事件"，`u8[0x61]` 是
+   通道号（用来查 `0x1BC490` 的分发表）。最小可用模型：一次事件 → `0x60 |= 0x20`、
+   `0x61 = 0`、同时把该通道的处理函数写进 `0x1BC490[0]`（由驱动初始化，我们只
+   保证它别是 0）；
+2. **然后按真实节奏拉 vec 0x1B**：ISR 就会自己 `set_flg(3,0x20)`，任务 5 的等待
+   被满足（§47.4 已证明一位就够），系统才可能真正往下跑；
+3. 注意一个**工具坑**：想用 `inject-set2-addr=0x60` 直接把状态字节"点"上去会崩：
+   `qemu: fatal: cpu_io_recompile: could not find TB for pc=(nil)`（同样写法打
+   `0x2000` 就正常，日志也有 `事件位2 0x00002000: 0x0000 -> 0x2000`）。
+   说明**页 0 这块不能从 helper 里写** —— 所以 0x60/0x61 必须做成设备模型。
