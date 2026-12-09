@@ -896,6 +896,34 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc)
 }
 
 /*
+ * 寄存器反事实（regset-on-pc 门控，默认关）。
+ *
+ * 为什么要它：§69 追到 0x138466 `cmp #1, r4` 时，用 reglog 看到 r4=0，
+ * 但"如果 r4=1 会怎样"只能靠改代码重编（慢），或者继续猜调用者（更慢）。
+ * 这个探针只在该 PC 上把某个寄存器改成指定值，回答"下游到底走不走"。
+ *
+ * 与 poke 的分工：poke 写 RAM（内核对象），regset 写寄存器；两者都不碰地址
+ * 空间，所以不会触发本 target 在"TB 内 MMIO 回编"那条路上的 fatal（§30.1）。
+ */
+void HELPER(fr_regset)(CPUArchState *env, uint32_t pc)
+{
+    static unsigned n;
+    unsigned reg = env->regset_reg & 0xF;
+    uint32_t old;
+
+    if (env->regset_max != 0 && n >= env->regset_max) {
+        return;
+    }
+    n++;
+    old = env->r[reg];
+    env->r[reg] = env->regset_val;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: REGSET pc=0x%08x r%u 0x%08x -> 0x%08x（第 %u 次 steps=%"
+                  PRIu64 "）\n",
+                  pc, reg, old, env->regset_val, n, env->insn_count);
+}
+
+/*
  * SP + 栈顶两字采样（诊断用，splog-on-pc 门控）。
  *
  * 为什么需要它：`-d cpu` 在 TB 边界打寄存器组时 `PC=` 那一行常常还写着上一条

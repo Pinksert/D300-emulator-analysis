@@ -31,6 +31,7 @@
 #include "d300_ctr5c.h"
 #include "d300_watch.h"
 #include "d300_evt.h"
+#include "d300_dev5c.h"
 #include "d300_disp.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -543,6 +544,17 @@ static void d300_b_init(MachineState *machine)
             if (xp != NULL && *xp != '\0' && *xp != '0') {
                 d300_add_expeed(machine, D300_EXPEED_BASE);
             }
+        }
+        /*
+         * 0x5C002000 / 0x5C003000 器件窗口（docs §69.6/§70）：任务 17 在
+         * 0x1A4B88 里 `wai_sem(34)` + `twai_flg(17,0x2)` 等一件硬件完成事件，
+         * 而发这件事的 vec 0x33 ISR（0x1A4C3E）本身就在固件里；缺的只是
+         * "有人打断它"。门铃 = 写 0x52 到 +0。
+         *   D300_DEV5C=1 …
+         */
+        if (getenv("D300_DEV5C") != NULL && cpu != NULL &&
+            *getenv("D300_DEV5C") != '\0' && *getenv("D300_DEV5C") != '0') {
+            d300_add_dev5c(machine, D300_DEV5C_BASE, &cpu->env);
         }
     }
 }

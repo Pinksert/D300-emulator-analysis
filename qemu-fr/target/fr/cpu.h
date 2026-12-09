@@ -325,6 +325,17 @@ typedef struct CPUArchState {
     uint32_t reglog_on_pc;
     uint32_t reglog_max;
     /*
+     * 寄存器反事实（诊断用，默认 0 = 关）。
+     *
+     * 用途：某道闸门 `cmp #1, r4` 看起来永远不成立时，直接把 r4 改成 1，
+     * 看下游会不会真的走 —— 这比继续猜寄存器来源快得多（§70.5）。
+     * 只在该 PC 上改一次，poke-max 语义借用 regset-count。
+     */
+    uint32_t regset_on_pc;
+    uint32_t regset_reg;        /* 0..15 */
+    uint32_t regset_val;
+    uint32_t regset_max;
+    /*
      * 内存按位 OR（poke-on-pc / poke-addr / poke-mask / poke-max，默认关）：
      * 在指定 PC 上把 `[poke_addr] |= poke_mask`（16 位，大端）。
      *

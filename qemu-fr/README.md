@@ -1073,3 +1073,24 @@ python3 tools/svcsites.py --svc -23 --arg 24         # 谁 sta_tsk(24) → 0x198
 * 任务 17 那条链是"队列 > 40 才冲刷"，实测计数为 0 —— 它**本来就不该跑**；
 * 能拉起显示任务的是 `sta_tsk(24)`，唯一站点 `0x1985B2`，卡在
   `wai_sem(34)` + `twai_flg(17,bit1)`（设备互斥 + 完成事件），缺的是器件。
+
+---
+
+## 14. 0x5C002000 门铃器件（2026-12-09）：任务 24 第一次上台
+
+```bash
+D300_DEV5C=1 ./build/qemu-system-fr -M d300-b -bios ../data/B3000111.bin \
+  -global fr-cpu.tick-every=20000  -global fr-cpu.tick-after=200000 \
+  -global fr-cpu.evt-every=20000   -global fr-cpu.evt-after=220000 \
+  -global fr-cpu.evt2-every=20000  -global fr-cpu.evt2-after=210000 \
+  -global fr-cpu.evt2-vec=0x29 -display none -serial none
+```
+
+* 窗口 `0x5C002000 + 0x1000`；`+0` 写 `0x52` = 门铃 → `fr_request_irq(vec 0x33, 级 0x12)`；
+  `+0` 读回状态字（0x08）、`+1` 读状态字节（0x30）；其余是 RAM 背影。
+* 依据：`isr_map.py` 的 `vec 0x33 → 0x1A4C3E`，那个 ISR 自己就 `set_flg(17,0x2)`；
+  等待方 `0x1A4B88` 的 `wai_sem(34) → twai_flg(17,2)` 在同一模块。
+* 默认**不建**（35/35 闸门只在默认配置下成立）。
+* 新探针：`regset-on-pc / regset-reg / regset-val / regset-max`（寄存器反事实）。
+  注意它们和其它探针一样**插在指令之后** —— 要改"下一条要读的寄存器"，PC 得给
+  前一条（详见 `docs/realos-dispatch.md` §70.5）。

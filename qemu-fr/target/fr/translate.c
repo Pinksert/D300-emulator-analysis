@@ -354,6 +354,11 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     if (unlikely(ctx->env->poke_on_pc != 0 && pc == ctx->env->poke_on_pc)) {
         gen_helper_fr_poke(tcg_env, tcg_constant_i32(pc));
     }
+    /* 寄存器反事实：到这个 PC 时把某个寄存器改成指定值（§70.5） */
+    if (unlikely(ctx->env->regset_on_pc != 0 &&
+                 pc == ctx->env->regset_on_pc)) {
+        gen_helper_fr_regset(tcg_env, tcg_constant_i32(pc));
+    }
 
     if (unlikely(ctx->env->inject_at != 0 || ctx->env->inject_every != 0 ||
                  ctx->env->inject_on_pc != 0)) {

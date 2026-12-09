@@ -69,6 +69,7 @@ DEF_HELPER_2(fr_dumpmem, void, env, i32)    /* 一次性转储一段 RAM（只�
 DEF_HELPER_2(fr_pslog, void, env, i32)      /* PS 变化日志（PS 不在内存里，只能这样看） */
 DEF_HELPER_2(fr_splog, void, env, i32)      /* SP + [SP]/[SP+4] 采样（reti 弹帧前） */
 DEF_HELPER_2(fr_reglog, void, env, i32)     /* r0..r7 + ps 采样（reglog-on-pc） */
+DEF_HELPER_2(fr_regset, void, env, i32)     /* 改一个寄存器（regset-on-pc，反事实） */
 DEF_HELPER_2(fr_poke, void, env, i32)       /* [poke-addr] |= poke-mask（不碰内核） */
 DEF_HELPER_2(fr_tick, void, env, i32)       /* 系统节拍：每 tick-every 条指令拉 vec 0x18 */
 DEF_HELPER_2(fr_evt, void, env, i32)        /* 设备事件：每 evt-every 条指令拉 vec 0x1B */
