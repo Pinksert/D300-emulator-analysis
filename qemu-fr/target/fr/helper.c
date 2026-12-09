@@ -753,6 +753,54 @@ void HELPER(fr_pslog)(CPUArchState *env, uint32_t pc)
  *
  * 调用点：hw/fr/d300_disp.c（0x44 请求调度寄存器）。
  */
+/*
+ * 设备事件（evt-every 门控，默认关）：请求一次 vec 0x1B。
+ *
+ * 0x1B 的 ISR（0x12FDB4）自己读 u8[0x60] 判"有没有事件"，有就
+ * `set_flg(3, 0x20)` —— 这正是任务 5 在 `twai_flg(3, 0x74…)` 等的那一位
+ * （§47.4 已证明任一位就够）。所以我们只负责"把线拉起来"，语义全在固件里。
+ */
+void HELPER(fr_evt)(CPUArchState *env, uint32_t pc)
+{
+    env->evt_budget = env->evt_every;
+    if (env->insn_count < env->evt_after) {
+        return;
+    }
+    env->evt_count++;
+
+    fr_request_irq(env, 0x1B, 0x12);
+
+    if (env->evt_count <= 5 || (env->evt_count % 200) == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: evt #%u（vec 0x1B lvl 0x12，pc=0x%08x steps=%" PRIu64
+                      "）\n", env->evt_count, pc, env->insn_count);
+    }
+}
+
+/*
+ * 系统节拍（tick-every 门控，默认关）。
+ *
+ * 只做一件事：请求一次 vec 0x18（ICR(0x448)=0x12，见 0x040456）。
+ * tick 计数、延时队列递减、到期摘链、写 0x44 请求派发，全部由固件 ISR
+ * （0x04046E → 0x040A44）自己完成 —— 我们不碰内核数据结构。
+ */
+void HELPER(fr_tick)(CPUArchState *env, uint32_t pc)
+{
+    env->tick_budget = env->tick_every;
+    if (env->insn_count < env->tick_after) {
+        return;                     /* 节拍也要等系统初始化完（见 cpu.h） */
+    }
+    env->tick_count++;
+
+    fr_request_irq(env, 0x18, 0x12);
+
+    if (env->tick_count <= 5 || (env->tick_count % 500) == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: tick #%u（vec 0x18 lvl 0x12，pc=0x%08x steps=%" PRIu64
+                      "）\n", env->tick_count, pc, env->insn_count);
+    }
+}
+
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
 {
     CPUState *cs = env_cpu(env);
@@ -765,9 +813,6 @@ void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
     /* 停在单指令自环里时 TB 之间是直连的，不打断就永远不会回来仲裁 */
     cpu_exit(cs);
 
-    qemu_log_mask(LOG_UNIMP,
-                  "FR: 设备请求 vec=0x%02X lvl=0x%02X（steps=%" PRIu64 "）\n",
-                  env->irq_vec, env->irq_level, env->insn_count);
 }
 
 void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)

@@ -76,6 +76,10 @@ static void fr_cpu_reset_hold(Object *obj)
     /* 周期注入从第 inject_every 条开始；inject_every 是板级配置，复位不清 */
     env->inject_next = env->inject_every;
     env->inject_budget = env->inject_every;
+    env->tick_budget = env->tick_every;
+    env->tick_count = 0;
+    env->evt_budget = env->evt_every;
+    env->evt_count = 0;
 
 #ifndef CONFIG_USER_ONLY
     {
@@ -172,6 +176,10 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT64("inject-at-step", FRCPU, env.inject_at, 0),
     DEFINE_PROP_UINT64("inject-every", FRCPU, env.inject_every, 0),
     DEFINE_PROP_UINT32("inject-vec", FRCPU, env.inject_vec, 0x3F),
+    DEFINE_PROP_UINT64("tick-every", FRCPU, env.tick_every, 0),
+    DEFINE_PROP_UINT64("tick-after", FRCPU, env.tick_after, 0),
+    DEFINE_PROP_UINT64("evt-every", FRCPU, env.evt_every, 0),
+    DEFINE_PROP_UINT64("evt-after", FRCPU, env.evt_after, 0),
     DEFINE_PROP_UINT32("inject-level", FRCPU, env.inject_level, 0x1E),
     DEFINE_PROP_UINT32("inject-force", FRCPU, env.inject_force, 0),
     DEFINE_PROP_UINT64("inject-after", FRCPU, env.inject_after, 0),

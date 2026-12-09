@@ -62,6 +62,8 @@ static TCGv_i32 cpu_mdh;
 static TCGv_i32 cpu_mdl;
 static TCGv_i64 cpu_insn;   /* 已执行指令数，快照里的 steps */
 static TCGv_i64 cpu_inject_budget; /* 周期注入剩余预算（运行期读写） */
+static TCGv_i64 cpu_tick_budget;   /* 系统节拍剩余预算 */
+static TCGv_i64 cpu_evt_budget;    /* 设备事件剩余预算 */
 static TCGv_i32 cpu_pending_pc;      /* 延迟槽欠账：跳转目标 */
 static TCGv_i32 cpu_pending_valid;   /* 0/1：条件分支不成立时为 0 */
 
@@ -91,6 +93,10 @@ void fr_translate_init(void)
                                       "insn_count");
     cpu_inject_budget = tcg_global_mem_new_i64(
         tcg_env, offsetof(CPUArchState, inject_budget), "inject_budget");
+    cpu_tick_budget = tcg_global_mem_new_i64(
+        tcg_env, offsetof(CPUArchState, tick_budget), "tick_budget");
+    cpu_evt_budget = tcg_global_mem_new_i64(
+        tcg_env, offsetof(CPUArchState, evt_budget), "evt_budget");
     cpu_pending_pc = tcg_global_mem_new_i32(tcg_env,
                                             offsetof(CPUArchState, pending_pc),
                                             "pending_pc");
@@ -421,6 +427,43 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
             tcg_gen_exit_tb(NULL, 0);
         }
         gen_set_label(no_inject);
+    }
+
+    /*
+     * 系统节拍：每 tick_every 条指令请求一次 vec 0x18（默认关，见 cpu.h）。
+     *
+     * 和注入块用同一套"预算递减"口径：某条指令提前结束 TB 时不减，只少算
+     * 一次，下一拍照样越过 0 —— 不会像"insn_count == N"那样永久错过。
+     * 这里走 fr_request_irq（**锁存**），不是注入的"不可受理就丢"：
+     * 节拍是硬件，掉了就少一拍，绝不能因为此刻在内核里就丢掉。
+     */
+    if (unlikely(ctx->env->tick_every != 0)) {
+        TCGLabel *no_tick = gen_new_label();
+
+        tcg_gen_subi_i64(cpu_tick_budget, cpu_tick_budget, 1);
+        tcg_gen_brcondi_i64(TCG_COND_GT, cpu_tick_budget, 0, no_tick);
+
+        gen_helper_fr_tick(tcg_env, tcg_constant_i32(ctx->base.pc_next));
+        if (ctx->base.is_jmp == DISAS_NEXT) {
+            tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
+            tcg_gen_exit_tb(NULL, 0);
+        }
+        gen_set_label(no_tick);
+    }
+
+    /* 设备事件：每 evt_every 条指令请求一次 vec 0x1B（默认关） */
+    if (unlikely(ctx->env->evt_every != 0)) {
+        TCGLabel *no_evt = gen_new_label();
+
+        tcg_gen_subi_i64(cpu_evt_budget, cpu_evt_budget, 1);
+        tcg_gen_brcondi_i64(TCG_COND_GT, cpu_evt_budget, 0, no_evt);
+
+        gen_helper_fr_evt(tcg_env, tcg_constant_i32(ctx->base.pc_next));
+        if (ctx->base.is_jmp == DISAS_NEXT) {
+            tcg_gen_movi_i32(cpu_pc, ctx->base.pc_next);
+            tcg_gen_exit_tb(NULL, 0);
+        }
+        gen_set_label(no_evt);
     }
 }
 

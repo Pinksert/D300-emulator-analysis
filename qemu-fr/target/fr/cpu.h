@@ -109,6 +109,32 @@ typedef struct CPUArchState {
      * 因为某次检查被跳过而永久错过。
      */
     uint64_t inject_budget;
+    /*
+     * 系统节拍（诊断/建模用，默认 0 = 关）：每 tick_every 条指令请求一次
+     * vec 0x18。这是 B 段内核真正的 tick 入口 —— frbox V54 静态复核过：
+     *   向量槽 0xEFF9C → 0x04046E（stm 全套 + `dmovh #78`/直接页 0x4E 应答）
+     *   → `ldi:32 #0x040A44, r12; call r12` → 0x68000110 计数 +1、延时队列递减
+     *   → 到期摘链并写 0x44 请求派发。
+     * 所以"tick 计数 0x40A44 从来没跑过"的原因只有一个：没人拉 vec 0x18。
+     *
+     * 为什么按**指令数**而不是 QEMU timer：本机没有 icount，虚拟时钟是实时
+     * 时钟，跑起来事频不可复现；按指令数才有确定的判据（和注入探针同口径）。
+     * tick_every=0 时这条路径一条指令都不多执行。
+     */
+    uint64_t tick_every;
+    uint64_t tick_after;    /* 第几条指令之后才开始打拍（0 = 立刻） */
+    uint64_t tick_budget;
+    uint32_t tick_count;
+    /*
+     * 设备事件（同上口径，默认关）：每 evt_every 条指令请求一次 vec 0x1B。
+     * 0x1B 是串口那类"通道有事件"的向量（ISR 0x12FDB4，见 §47.5）——它自己
+     * 会读 0x60 判事件、再 `set_flg(3, 0x20)`。和 tick 分开是因为它是**设备**
+     * 事件，不是系统节拍，频率与相位都要能单独调。
+     */
+    uint64_t evt_every;
+    uint64_t evt_after;
+    uint64_t evt_budget;
+    uint32_t evt_count;
     uint32_t inject_vec;
     uint32_t inject_level;
     /*
