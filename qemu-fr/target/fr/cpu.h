@@ -336,6 +336,8 @@ static inline void fr_set_ps(CPUArchState *env, uint32_t v)
     env->ps = v & FR_PS_MASK;
 }
 
+void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level);
+
 /* bank: 0 = SSP, 1 = USP（fr_emu.py:255-267） */
 static inline uint32_t fr_get_sp(const CPUArchState *env, int bank)
 {

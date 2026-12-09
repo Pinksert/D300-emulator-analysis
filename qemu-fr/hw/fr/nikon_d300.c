@@ -31,6 +31,7 @@
 #include "d300_ctr5c.h"
 #include "d300_watch.h"
 #include "d300_evt.h"
+#include "d300_disp.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -492,8 +493,17 @@ static void d300_b_init(MachineState *machine)
             d300_install_boot_stub();
         }
         d300_setup_watch();
-        d300_create_cpu(machine, use_stub ? D300_STUB_TBR : D300B_TBR,
-                        D300B_SSP);
+        FRCPU *cpu = d300_create_cpu(machine,
+                                     use_stub ? D300_STUB_TBR : D300B_TBR,
+                                     D300B_SSP);
+        /*
+         * 0x44（请求调度）+ 0x3F4/0x3FC（优先级编码器），docs §49。
+         * 默认不建：建了会改客户机读 0x3FC 的结果，35/35 闸门必须保持不动。
+         *   D300_DISPATCH=1 ./qemu-system-fr -M d300-b …
+         */
+        if (getenv("D300_DISPATCH") != NULL && cpu != NULL) {
+            d300_add_disp(machine, &cpu->env);
+        }
     }
 }
 

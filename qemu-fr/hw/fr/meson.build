@@ -6,6 +6,7 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_watch.c',
     'd300_ctr5c.c',
     'd300_evt.c',
+    'd300_disp.c',
 ))
 
 hw_arch += {'fr': fr_ss}

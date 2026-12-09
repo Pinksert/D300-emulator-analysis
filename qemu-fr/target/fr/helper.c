@@ -740,6 +740,36 @@ void HELPER(fr_pslog)(CPUArchState *env, uint32_t pc)
     }
 }
 
+/*
+ * 设备侧请求一条中断（**真硬件语义：锁存，不丢**）。
+ *
+ * 与 fr_raise_irq 的区别，一句话：那个是探针，这个是硬件。
+ *   * 探针（注入）在"当场不可受理"时直接丢弃 —— 宁可丢事件，也不要在内核里
+ *     建一个 PS=0x1E 的错帧（§33/§37 的教训）；
+ *   * 硬件必须**挂起**：I=0 或 level >= ILM 时先存着，等条件满足再受理。
+ *     REALOS 正是靠这一点 —— 它写 0x44 请求调度时 `stilm #0x1E` 还生效，
+ *     级别 0x1E >= ILM 0x1E，于是调度被自然推迟到 reti 回到任务上下文之后
+ *     （frbox V11 §7.7 的结论，docs/03-frbox.md）。
+ *
+ * 调用点：hw/fr/d300_disp.c（0x44 请求调度寄存器）。
+ */
+void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
+{
+    CPUState *cs = env_cpu(env);
+
+    env->irq_pending = 1;
+    env->irq_vec = vec & 0xFF;
+    env->irq_level = level & 0x1F;
+
+    cs->interrupt_request |= CPU_INTERRUPT_HARD;
+    /* 停在单指令自环里时 TB 之间是直连的，不打断就永远不会回来仲裁 */
+    cpu_exit(cs);
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR: 设备请求 vec=0x%02X lvl=0x%02X（steps=%" PRIu64 "）\n",
+                  env->irq_vec, env->irq_level, env->insn_count);
+}
+
 void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
 {
     CPUState *cs = env_cpu(env);
