@@ -328,9 +328,20 @@ typedef struct CPUArchState {
      */
     uint32_t pc0_stop;
     uint32_t irq_fired;    /* 一次性：注入已发出（复位时清） */
-    uint32_t irq_pending;  /* 已请求、待受理 */
+    uint32_t irq_pending;  /* 注入探针：已请求、待受理（不可受理就丢弃） */
     uint32_t irq_vec;
     uint32_t irq_level;
+    /*
+     * 设备请求的**锁存位图**（多个源可以同时挂起，docs §51）。
+     *
+     * 原来只有一个 irq_pending/irq_vec 槽：谁后请求谁盖掉前面的。实测代价很直接
+     * —— 0x44 派发请求（vec 0x3F/lvl 0x1E）在 boot 期会被挡住几十步，这期间任何
+     * 设备请求都会把它顶掉；反过来 tick 也会顶掉设备事件，于是"请求 27 次、受理
+     * 11 次"这种数字怎么都对不上。真硬件是一个向量一个 pending 位，仲裁时挑
+     * 优先级最高（级别号最小）且当前 ILM 允许的那一个。
+     */
+    uint8_t irq_pend[256];
+    uint8_t irq_lvl[256];
     char *trace_file;      /* property trace-file */
     char *dump_file;    /* property dump-file */
 } FRCPUState;
@@ -363,6 +374,16 @@ static inline void fr_set_ps(CPUArchState *env, uint32_t v)
 }
 
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level);
+/*
+ * 从 ISR 返回（reti）之后重新拉一次中断线（docs §51）。
+ *
+ * 为什么必须有这一条：guest 停在单指令自环里时 TB 之间是直连的，主循环根本
+ * 不回来 —— 一个"在 ISR 期间挂起"的设备请求只能等到下一次 cpu_exit 才有机会
+ * 被仲裁，而那一刻可能在一万步之后。实测 vec 0x1B 在 793593 挂起后，到 80 万
+ * 步结束都没被看过一眼（pending 位一直挂着）。硬件的行为是"每条指令边界都看
+ * 一眼中断线"，reti 恢复 PS 正是那个边界。
+ */
+void fr_irq_recheck(CPUArchState *env);
 
 /* bank: 0 = SSP, 1 = USP（fr_emu.py:255-267） */
 static inline uint32_t fr_get_sp(const CPUArchState *env, int bank)

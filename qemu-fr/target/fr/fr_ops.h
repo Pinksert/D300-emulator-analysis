@@ -155,6 +155,13 @@ static inline void fr_reti(CPUArchState *env)
     fr_set_sp(env, 0, sp);
     fr_set_ps(env, new_ps);         /* 可能切回 USP 支 */
     env->pc = tgt;
+
+    /*
+     * 回到任务上下文 = 一个"指令边界"，硬件会在这里看一眼中断线。
+     * 没有这一句，ISR 期间挂起的设备请求在 TB 直连的空闲自环里永远等不到
+     * 仲裁（docs §51 的实测）。
+     */
+    fr_irq_recheck(env);
 }
 
 #endif /* FR_OPS_H */

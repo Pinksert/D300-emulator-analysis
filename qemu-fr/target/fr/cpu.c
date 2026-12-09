@@ -72,6 +72,8 @@ static void fr_cpu_reset_hold(Object *obj)
     env->irq_pending = 0;
     env->irq_vec = 0;
     env->irq_level = 0;
+    memset(env->irq_pend, 0, sizeof(env->irq_pend));
+    memset(env->irq_lvl, 0, sizeof(env->irq_lvl));
 
     /* 周期注入从第 inject_every 条开始；inject_every 是板级配置，复位不清 */
     env->inject_next = env->inject_every;

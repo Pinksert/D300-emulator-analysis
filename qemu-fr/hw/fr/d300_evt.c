@@ -15,14 +15,18 @@
  * 所以"能不能让任务 5 醒"这件事，只差 u8[0x60] 的 bit5..7。这个设备就把这三个
  * 字节做出来，默认**不建**（要 D300_EVT=1 才建），保证既有 35/35 闸门不受影响。
  *
- * 语义（当前是**替身**，不是真设备）：
- *   0x60  读：bit5 常置（"通道 0 有事件"）；写：直接存
+ * 语义（**替身**，不是真设备）：
+ *   0x60  读：低 5 位是客户机可写状态；bit5..7 由设备持有 ——
+ *            有挂起事件时读回 |0x20，没有则 0（ISR 用 `and #0xE0` 判）
  *   0x61  读：当前通道号，恒 0；写：存
- *   0x62  读：应答寄存器的值；写：视为"应答"，只记日志，不清 0x60
+ *   0x62  读：应答寄存器；写：视为"本次事件已应答"→ 重装事件（持续有事件流）
  *
- * 为什么应答不清 0x60：真设备的清位时序还没读到（ISR 只是 `bandl #0xB` 清自己
- * 的 bit2），而我们做这个设备的目的是"让 ISR 走有事件那条路"而不是复刻时序。
- * 等真设备语义清楚了再改这里。
+ * §48.4 实测过：老版本把 0x60 当普通寄存器存，客户机一写 0x02 就把 bit5 抹掉，
+ * 于是后续 0x1B 全走"没有事件"那条死路（11 次受理只有 3 次真跑到 set_flg）。
+ * 现在 bit5..7 归设备所有（客户机写不进来），并且应答后立即重装 —— 对应真实
+ * 硬件里"设备持续采样、事件位 latch 到被应答为止"的行为。
+ *
+ * 对照开关：D300_EVT_ONESHOT=1 恢复"老语义"（应答清事件、不重装），用来做 A/B。
  *
  * 一个实测坑（§47.7 第 3 条）：这块地址**不能**用 fr-cpu.inject-set2-addr 从
  * helper 里写 —— 页 0 上那样写会 `cpu_io_recompile: could not find TB for pc=(nil)`
@@ -37,25 +41,51 @@
 
 #define EVT_SIZE 0x4
 #define EVT_EVENT_BIT 0x20      /* 0x60 的 bit5：ISR 用 & 0xE0 判 */
+#define EVT_ACK_REG   0x2       /* 0x62：ISR 用 `bandl #0xB` 清它的 bit2 */
 
 typedef struct D300Evt {
     MemoryRegion iomem;
     uint8_t reg[EVT_SIZE];
-    uint32_t irq_count;         /* 只用于日志：应答了几次 */
+    bool pending;               /* 事件位是否 latch 着 */
+    bool oneshot;               /* true = 应答后不重装（A/B 对照） */
+    uint32_t ack_count;         /* 应答次数 */
+    uint32_t seen_count;        /* 客户机读到"有事件"的次数（= ISR 走对路） */
 } D300Evt;
 
 static uint64_t d300_evt_read(void *opaque, hwaddr off, unsigned size)
 {
     D300Evt *s = opaque;
+    uint8_t buf[EVT_SIZE];
     uint64_t v = 0;
     unsigned i;
 
     if (off + size > EVT_SIZE) {
         return 0;
     }
+
+    /* 设备持有的位：0x60 的 bit5..7 由 pending 决定，不落 reg[0] */
+    for (i = 0; i < EVT_SIZE; i++) {
+        buf[i] = s->reg[i];
+    }
+    if (s->pending) {
+        buf[0] |= EVT_EVENT_BIT;
+    } else {
+        buf[0] &= ~0xE0;
+    }
+
+    /* 数一下"客户机看到有事件"—— 这就是 ISR 走 set_flg 那条路的次数 */
+    if (off == 0 && (buf[0] & 0xE0)) {
+        s->seen_count++;
+        if (s->seen_count <= 5 || (s->seen_count % 100) == 0) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-EVT: ISR 看到事件 #%u（0x60=0x%02x 0x61=0x%02x）\n",
+                          s->seen_count, buf[0], s->reg[1]);
+        }
+    }
+
     /* 大端：高地址在低字节位（与本 target 的 MO_TE 一致） */
     for (i = 0; i < size; i++) {
-        v = (v << 8) | s->reg[off + i];
+        v = (v << 8) | buf[off + i];
     }
     return v;
 }
@@ -63,6 +93,7 @@ static uint64_t d300_evt_read(void *opaque, hwaddr off, unsigned size)
 static void d300_evt_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
 {
     D300Evt *s = opaque;
+    uint8_t old_event = s->pending ? EVT_EVENT_BIT : 0;
     unsigned i;
 
     if (off + size > EVT_SIZE) {
@@ -71,11 +102,19 @@ static void d300_evt_write(void *opaque, hwaddr off, uint64_t val, unsigned size
     for (i = 0; i < size; i++) {
         s->reg[off + size - 1 - i] = (val >> (8 * i)) & 0xFF;
     }
-    if (off <= 2 && off + size > 2) {
-        s->irq_count++;
+
+    /* 0x60 的 bit5..7 归设备，客户机写不进来（老版本就是这里被 0x02 抹掉） */
+    s->reg[0] &= ~0xE0;
+
+    if (off <= EVT_ACK_REG && off + size > EVT_ACK_REG) {
+        s->ack_count++;
+        /* 应答 = 本次事件被消费；真设备会继续采样，所以立刻重装 */
+        s->pending = s->oneshot ? false : true;
         qemu_log_mask(LOG_UNIMP,
-                      "FR-EVT: 应答 #%u（写 0x62 = 0x%02x），0x60 保持 0x%02x\n",
-                      s->irq_count, s->reg[2], s->reg[0]);
+                      "FR-EVT: 应答 #%u（写 0x62 = 0x%02x）事件 0x%02x -> 0x%02x"
+                      "（0x61=0x%02x）\n",
+                      s->ack_count, s->reg[EVT_ACK_REG], old_event,
+                      s->pending ? EVT_EVENT_BIT : 0x00, s->reg[1]);
     }
 }
 
@@ -91,15 +130,18 @@ void d300_add_evt(MachineState *machine, hwaddr base)
 {
     D300Evt *s = g_new0(D300Evt, 1);
 
-    s->reg[0] = EVT_EVENT_BIT;      /* 常置的"通道 0 有事件" */
+    s->reg[0] = 0x00;               /* 低 5 位是客户机状态，事件位由 pending 给 */
     s->reg[1] = 0x00;               /* 通道号 */
     s->reg[2] = 0x00;               /* 应答寄存器 */
+    s->pending = true;              /* 上电就"有一笔事件等着" */
+    s->oneshot = (getenv("D300_EVT_ONESHOT") != NULL);
 
     memory_region_init_io(&s->iomem, NULL, &d300_evt_ops, s, "d300.evt",
                           EVT_SIZE);
     memory_region_add_subregion(get_system_memory(), base, &s->iomem);
 
     qemu_log_mask(LOG_UNIMP,
-                  "FR-EVT: 0x%04" HWADDR_PRIx " +%u 已建模（0x60 恒 0x%02x）\n",
-                  base, EVT_SIZE, s->reg[0]);
+                  "FR-EVT: 0x%04" HWADDR_PRIx " +%u 已建模"
+                  "（事件位 latch，应答后%s）\n",
+                  base, EVT_SIZE, s->oneshot ? "清除" : "重装");
 }

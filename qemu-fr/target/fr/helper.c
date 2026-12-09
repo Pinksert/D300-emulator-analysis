@@ -81,6 +81,29 @@ void HELPER(fr_dump)(CPUArchState *env, uint32_t pc)
 
     qemu_log_mask(LOG_UNIMP, "FR: 快照已写出（pc=0x%08x, steps=%" PRIu64 "）\n",
                   pc, env->insn_count);
+
+    /*
+     * 停机那一刻"还有哪些设备中断挂着"（docs §51）：排查"请求了却没受理"时，
+     * 这是唯一能区分"没 latch 上"和"latch 了却没被仲裁到"的现场。
+     */
+    {
+        char line[512];
+        int n = 0, v;
+
+        line[0] = '\0';
+        for (v = 0; v < 256; v++) {
+            if (env->irq_pend[v]) {
+                n += snprintf(line + n, sizeof(line) - n, " vec=0x%02X/lvl=%u",
+                              v, env->irq_lvl[v]);
+                if (n > (int)sizeof(line) - 24) {
+                    break;
+                }
+            }
+        }
+        qemu_log_mask(LOG_UNIMP, "FR: 待受理设备中断:%s（interrupt_request=0x%x ps=0x%08x）\n",
+                      n ? line : " 无",
+                      env_cpu(env)->interrupt_request, env->ps);
+    }
     exit(0);
 }
 
@@ -151,23 +174,36 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
 {
     CPUArchState *env = cpu_env(cs);
     /*
-     * 诊断（D300_IRQ_DEBUG=1，前 8 次）：这是唯一能回答"中断到底有没有
+     * 诊断（D300_IRQ_DEBUG=1，前 40 次）：这是唯一能回答"中断到底有没有
      * 送进来"的地方 —— 只有它被调用了，才谈得上 I 位/ILM 的取舍。
      */
     static int dbg = -1;
     static int dbg_n;
+    unsigned v;
+    int dev_vec = -1;
+    bool have_dev = false;
+    uint32_t vec, level;
+    bool from_inject = false;
 
     if (dbg < 0) {
         dbg = getenv("D300_IRQ_DEBUG") != NULL;
     }
-    if (dbg && dbg_n < 8) {
+    for (v = 0; v < 256; v++) {
+        if (env->irq_pend[v]) {
+            have_dev = true;
+            break;
+        }
+    }
+    if (dbg && dbg_n < 40 && env->irq_pend[0x1B]) {
         dbg_n++;
-        fprintf(stderr, "IRQDBG 进入 req=0x%x pending=%d ps=0x%08x force=%u"
-                " steps=%" PRIu64 "\n", interrupt_request, env->irq_pending,
-                env->ps, env->inject_force, env->insn_count);
+        fprintf(stderr, "IRQDBG 进入 req=0x%x inject=%d dev=%u ps=0x%08x"
+                " force=%u ivec=0x%02x ilvl=%u steps=%" PRIu64 "\n",
+                interrupt_request, env->irq_pending, have_dev, env->ps,
+                env->inject_force, env->irq_vec, env->irq_level,
+                env->insn_count);
     }
 
-    if (!env->irq_pending) {
+    if (!env->irq_pending && !have_dev) {
         cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
         return false;
     }
@@ -185,37 +221,94 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
      * 延迟槽 `0x1A4E5A` 执行完之后才被受理。
      */
     if (env->pending_valid) {
+        if (dbg && dbg_n < 40 && env->irq_pend[0x1B]) {
+            dbg_n++;
+            fprintf(stderr, "IRQDBG 拒绝(延时槽) pend1B=%u ps=0x%08x steps=%"
+                    PRIu64 "\n", env->irq_pend[0x1B], env->ps,
+                    env->insn_count);
+        }
         return false;
     }
 
-    if (!env->inject_force) {
-        if (!FR_PS_I(env->ps)) {
-            return false;           /* I 位关着：留着等开中断，与 oracle 排队一致 */
+    if (!env->inject_force && !FR_PS_I(env->ps)) {
+        if (dbg && dbg_n < 40 && env->irq_pend[0x1B]) {
+            dbg_n++;
+            fprintf(stderr, "IRQDBG 拒绝(I=0) pend1B=%u ps=0x%08x steps=%"
+                    PRIu64 "\n", env->irq_pend[0x1B], env->ps,
+                    env->insn_count);
         }
-        if ((env->irq_level & 0x1F) >= FR_PS_ILM(env->ps)) {
-            return false;           /* 级别号不小于阈值：被 ILM 挡掉 */
+        return false;               /* I 位关着：留着等开中断，与 oracle 排队一致 */
+    }
+
+    /*
+     * 仲裁（docs §51）：注入探针优先（保持 §35–§45 的历史语义），否则在设备
+     * 位图里挑**级别号最小**（= 优先级最高）且当前 ILM 允许的那一个。
+     */
+    if (env->irq_pending) {
+        if (!env->inject_force &&
+            (env->irq_level & 0x1F) >= FR_PS_ILM(env->ps)) {
+            return false;           /* 级别号不小于阈值：被 ILM 挡掉（注入语义=丢弃） */
         }
+        vec = env->irq_vec;
+        level = env->irq_level;
+        from_inject = true;
+    } else {
+        uint32_t ilm = FR_PS_ILM(env->ps);
+
+        for (v = 0; v < 256; v++) {
+            if (!env->irq_pend[v]) {
+                continue;
+            }
+            if ((env->irq_lvl[v] & 0x1F) >= ilm) {
+                continue;
+            }
+            if (dev_vec < 0 || env->irq_lvl[v] < env->irq_lvl[dev_vec]) {
+                dev_vec = v;
+            }
+        }
+        if (dev_vec < 0) {
+            if (dbg && dbg_n < 40 && env->irq_pend[0x1B]) {
+                dbg_n++;
+                fprintf(stderr, "IRQDBG 拒绝(ILM) pend1B=%u ps=0x%08x steps=%"
+                        PRIu64 "\n", env->irq_pend[0x1B], env->ps,
+                        env->insn_count);
+            }
+            return false;           /* 全被 ILM 挡着：锁存着，等 ILM 放开 */
+        }
+        vec = (uint32_t)dev_vec;
+        level = env->irq_lvl[dev_vec];
+        env->irq_pend[dev_vec] = 0;
     }
 
     env->irq_pending = 0;
-    cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
+    /* 还有别的源挂着就保持 HARD（否则回到用户态后没人再拉这条线） */
+    {
+        bool more = env->irq_pending;
+        for (v = 0; v < 256 && !more; v++) {
+            more = env->irq_pend[v] != 0;
+        }
+        if (!more) {
+            cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
+        }
+    }
 
     /*
      * 返回地址优先用注入时记下的那条指令（inject_ret_pc），不要用 env->pc ——
      * 后者在 TB 边界上可能是上一个 TB 的陈旧值（docs §35 的实测）。
+     * 设备请求没有"注入点"这个概念，用 env->pc（TB 边界上已是下一条指令）。
      */
-    uint32_t ret_pc = env->inject_ret_pc ? env->inject_ret_pc : env->pc;
+    uint32_t ret_pc = (from_inject && env->inject_ret_pc) ?
+                      env->inject_ret_pc : env->pc;
 
     env->pc = ret_pc;
 
-    fr_eit(env, env->irq_vec, (int)env->irq_level, ret_pc);
+    fr_eit(env, vec, (int)level, ret_pc);
     env->insn_count += 1;
 
     qemu_log_mask(LOG_UNIMP,
                   "FR: 受理中断 vec=0x%02X lvl=%u ret=0x%08x -> 0x%08x"
                   "（steps=%" PRIu64 "）\n",
-                  env->irq_vec, env->irq_level, ret_pc,
-                  env->pc, env->insn_count);
+                  vec, level, ret_pc, env->pc, env->insn_count);
     return true;
 }
 
@@ -658,7 +751,11 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 {
     static int done;
     uint32_t addr = env->dumpmem_addr;
-    uint32_t len = MIN(env->dumpmem_len, (uint32_t)128);
+    /*
+     * 上限 4KB（原为 128B）：§51 要一次看清"所有标志的等待队列 + 全部 TCB"，
+     * 0x68000000 起 0xC00 就够了，分 32 次跑太浪费。len<=128 的老用法不受影响。
+     */
+    uint32_t len = MIN(env->dumpmem_len, (uint32_t)0x1000);
     uint32_t i;
 
     if (done || env->insn_count < env->dumpmem_after) {
@@ -762,6 +859,11 @@ void HELPER(fr_pslog)(CPUArchState *env, uint32_t pc)
  */
 void HELPER(fr_evt)(CPUArchState *env, uint32_t pc)
 {
+    static int all_log = -1;
+
+    if (all_log < 0) {
+        all_log = getenv("D300_TICKLOG") != NULL;   /* 每次请求都打（诊断） */
+    }
     env->evt_budget = env->evt_every;
     if (env->insn_count < env->evt_after) {
         return;
@@ -770,10 +872,11 @@ void HELPER(fr_evt)(CPUArchState *env, uint32_t pc)
 
     fr_request_irq(env, 0x1B, 0x12);
 
-    if (env->evt_count <= 5 || (env->evt_count % 200) == 0) {
+    if (all_log || env->evt_count <= 5 || (env->evt_count % 200) == 0) {
         qemu_log_mask(LOG_UNIMP,
                       "FR: evt #%u（vec 0x1B lvl 0x12，pc=0x%08x steps=%" PRIu64
-                      "）\n", env->evt_count, pc, env->insn_count);
+                      " ps=0x%08x）\n", env->evt_count, pc, env->insn_count,
+                      env->ps);
     }
 }
 
@@ -801,13 +904,40 @@ void HELPER(fr_tick)(CPUArchState *env, uint32_t pc)
     }
 }
 
+/*
+ * reti 之后重新看一下中断线（docs §51）。
+ *
+ * 只在"确实有设备请求挂着"时才动 CPUState，所以默认配置（不建设备、不注入）
+ * 一条指令的行为都不变 —— 35/35 闸门就是这么保住的。
+ */
+void fr_irq_recheck(CPUArchState *env)
+{
+    CPUState *cs = env_cpu(env);
+    unsigned v;
+
+    for (v = 0; v < 256; v++) {
+        if (env->irq_pend[v]) {
+            cs->interrupt_request |= CPU_INTERRUPT_HARD;
+            cpu_exit(cs);
+            return;
+        }
+    }
+}
+
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
 {
     CPUState *cs = env_cpu(env);
+    unsigned v = vec & 0xFF;
 
-    env->irq_pending = 1;
-    env->irq_vec = vec & 0xFF;
-    env->irq_level = level & 0x1F;
+    /*
+     * 锁存到"按向量"的位图里（docs §51）：多个设备源可以同时挂着，仲裁在
+     * fr_cpu_exec_interrupt 里按"级别号最小 + ILM 允许"挑一个。
+     * 旧版只有一个槽，后到的请求会把前面的顶掉 —— 实测就是"请求 27 次、
+     * 受理 11 次"那种对不上的数字（0x44 派发请求在 boot 期被挡住的几十步里
+     * 会被设备请求顶掉，反之亦然）。
+     */
+    env->irq_pend[v] = 1;
+    env->irq_lvl[v] = level & 0x1F;
 
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
     /* 停在单指令自环里时 TB 之间是直连的，不打断就永远不会回来仲裁 */
