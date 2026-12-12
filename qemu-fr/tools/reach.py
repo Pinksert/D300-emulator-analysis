@@ -53,6 +53,29 @@ def load_task_entries():
     return sorted((tid, entry) for tid, _prio, _tcb, entry, _attr in tasks)
 
 
+# 中断向量表：TBR + (255-vec)*4，每条 4 字节大端（docs §42.1）。
+# 指向 0x404F8 的是"未处理"桩，不算真处理程序。
+ISR_TBR = 0xEFC00
+ISR_STUB = 0x404F8
+
+
+def load_isr_entries():
+    """返回 [(vec, handler), ...]：所有指向 ROM 里真代码的向量。"""
+    fw = os.path.join(ROOT, "..", "data", "B3000111.bin")
+    data = open(fw, "rb").read()
+    base = 0x40000
+    end = base + len(data)
+    out = []
+    for vec in range(256):
+        off = ISR_TBR + (255 - vec) * 4 - base
+        if off < 0 or off + 4 > len(data):
+            continue
+        h = int.from_bytes(data[off:off + 4], "big")
+        if base <= h < end and h != ISR_STUB:
+            out.append((vec, h))
+    return out
+
+
 class Graph:
     def __init__(self):
         imgs = xref.load_images()
@@ -132,6 +155,8 @@ def main():
     ap.add_argument("--trace")
     ap.add_argument("--list", type=int, default=0)
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--isr", action="store_true",
+                    help="把中断处理程序也当根（配合 --to：哪条向量能到目标）")
     a = ap.parse_args()
 
     g = Graph()
@@ -173,6 +198,24 @@ def main():
 
     if a.to is None:
         ap.print_help()
+        return
+
+    if a.isr and a.to is not None:
+        isrs = load_isr_entries()
+        tgt_fn0 = g.func_of(a.to)
+        print("\n中断根 %d 条里，能静态到达 0x%08X（函数 0x%08X）的："
+              % (len(isrs), a.to, tgt_fn0))
+        hit = 0
+        for vec, h in isrs:
+            p = g.path(h, tgt_fn0)
+            if not p:
+                continue
+            hit += 1
+            print("  vec 0x%02X（0x%08X）%d 跳：%s"
+                  % (vec, h, len(p) - 1,
+                     " -> ".join("0x%08X" % x for x in p)))
+        if not hit:
+            print("  一条都到不了。")
         return
 
     tgt = a.to
