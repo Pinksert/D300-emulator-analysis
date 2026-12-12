@@ -1058,6 +1058,8 @@ python3 tools/xref.py --callers 0x14D418 --depth 3   # 谁 call 它（顺着往�
 python3 tools/xref.py --refs 0x9F5A31EC              # 谁引用了这个常量（35 处）
 python3 tools/reach.py --to 0x14D418                 # 28 条任务入口里谁能走到
 python3 tools/reach.py --to 0x14D418 --trace x.tr    # 顺带标"静态可达但没跑"
+python3 tools/reach.py --to 0x19B368 --isr           # 哪条中断能到（48 个中断根）
+python3 tools/reach.py --audit 0x41EDC               # 入口有没有引用（死代码判定）
 python3 tools/svcsites.py                            # 服务号画像（set_flg 866 处最多）
 python3 tools/svcsites.py --svc -23 --arg 24         # 谁 sta_tsk(24) → 0x1985B2
 ```

@@ -24,7 +24,12 @@ call 指向它（它是被 `sta_tsk` 拉起来的），所以按"call 目标"当
 
 * 只认**静态**边。经函数指针表、`jmp` 到表项、`switch` blob 的派发不在图里；
 * 线性扫描会把数据当指令，假边可能让"可达"变假。路径都原样打印，供人工核；
-* 根只有任务表 28 条；内核复位路径和 ISR 不在内（ISR 见 `tools/isr_map.py`）。
+* 根只有任务表 28 条；内核复位路径和 ISR 不在内（ISR 见 `tools/isr_map.py`，
+  或本工具的 `--isr`）。
+* **"可达"只能证否不能证是**：函数边界 = call 目标 ∪ 任务入口，一个没人 call
+  的函数会被并进前一个函数，于是它内部的 call 会被算到前一个函数头上（§71.7
+  的 `0x41EDC` 就是这么被误判成"可达"的，实际它是死代码）。
+  要确认一条路径是真的，用 `--audit ADDR` 查入口有没有引用/分支目标。
 
 ## 用法
 
@@ -135,6 +140,23 @@ class Graph:
         return None
 
 
+def count_branch_targets(imgs, target):
+    """全 ROM 扫 12 位位移分支（bra/bra:d/b<cc>/b<cc>:d），数有多少条跳向 target。"""
+    n = 0
+    for img in imgs:
+        blob = img.blob
+        for off in range(0, len(blob) - 2, 2):
+            w = (blob[off] << 8) | blob[off + 1]
+            if (w & 0xF000) not in (0xE000, 0xF000):
+                continue
+            d = w & 0xFFF
+            if d & 0x800:
+                d -= 0x1000
+            if img.base + off + 2 + d * 2 == target:
+                n += 1
+    return n
+
+
 def load_trace_pcs(path):
     pcs = set()
     with open(path, "r", errors="replace") as f:
@@ -155,6 +177,8 @@ def main():
     ap.add_argument("--trace")
     ap.add_argument("--list", type=int, default=0)
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--audit", type=lambda s: int(s, 0),
+                    help="查这个地址所在函数有没有入口引用（死代码判定）")
     ap.add_argument("--isr", action="store_true",
                     help="把中断处理程序也当根（配合 --to：哪条向量能到目标）")
     a = ap.parse_args()
@@ -196,8 +220,28 @@ def main():
         print("（合计 %d，含重复计数）" % tot)
         return
 
-    if a.to is None:
+    if a.to is None and a.audit is None:
         ap.print_help()
+        return
+
+    if a.audit is not None:
+        addr = a.audit
+        fn = g.func_of(addr)
+        imgs2 = xref.load_images()
+        refs_all = xref.build(imgs2)[1]
+        refs = sum(1 for _pc, imm in refs_all if imm == addr)
+        calls = [pc for pc, t in g.calls if t == addr]
+        brs = count_branch_targets(imgs2, addr)
+        print("\n入口审计 0x%08X" % addr)
+        if fn != addr:
+            print("  注意：它不是 call 目标，按本工具的函数边界被并进了 0x%08X；"
+                  "下面的数字是**这个地址本身**的。" % fn)
+        print("  ldi:32 常量引用 %d 处；call 站点 %d 个；12 位位移分支目标 %d 条"
+              % (refs, len(calls), brs))
+        print("  例：call 站点 %s" % (", ".join("0x%08X" % c for c in calls[:6]) or "无"))
+        if refs == 0 and not calls and brs == 0:
+            print("  ⇒ **没有任何入口引用：这个地址在本 build 里进不去**"
+                  "（死代码，或只经函数指针表/计算跳转，那种情况需另行证明）。")
         return
 
     if a.isr and a.to is not None:
