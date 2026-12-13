@@ -9,6 +9,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu/log.h"
+#include "qemu/error-report.h"   /* error_report：poke-set 超 8 组要吵出来 */
 #include "cpu.h"
 #include "fr_ops.h"
 #include "exec/exec-all.h"
@@ -922,6 +923,15 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
                 while (*p2 == ' ' || *p2 == ',') {
                     p2++;
                 }
+            }
+            /*
+             * §94 的教训：超过 8 组会**静默丢弃**。有一次 poke-set 写了 9 组，
+             * 第 9 组（`9F5A106A:0100`）没生效，却看起来像"固件把那个字节清了"，
+             * 白查一整轮。这里必须吵出来，不能再静默。
+             */
+            if (*p2 != '\0') {
+                error_report("FR-POKE: poke-set 最多 %u 组，从 \"%s\" 起的项被忽略",
+                             8u, p2);
             }
         }
     }
