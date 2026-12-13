@@ -712,6 +712,88 @@ void HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
 }
 
 /*
+ * 有序事件源（evtat-on-pc 门控）：到第 N 条指令时，用**真正的 sys_set_flg** 投一次事件。
+ *
+ * 为什么要有它（§78）：任务 19 的启动链要求"先 flag12 bit4 到达、过若干步再 bit31 完成"。
+ * poke 只能把某个位一直摁住（或置/清），表达不了先后；而这一步必须走内核服务，
+ * 因为等待队列上的任务只有 set_flg 才会被搬回就绪（直接写内存位唤不醒被阻塞的任务）。
+ *
+ * 语法：`-global fr-cpu.evtat-set=STEP:FLGID:BITS,STEP:FLGID:BITS,…`（十六进制，最多 8 条）
+ *       配合 `-global fr-cpu.evtat-on-pc=0x4068A`（火焰点，一般用内核主循环）。
+ * 每次调用最多投一条；投完标记 fired，不重复投。
+ */
+void HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
+{
+    static bool parsed;
+    static uint32_t n_ev;
+    static uint64_t ev_step[8];
+    static uint32_t ev_id[8], ev_bits[8];
+    static bool ev_done[8];
+    unsigned i;
+
+    if (!parsed) {
+        parsed = true;
+        if (env->evtat_set != NULL && *env->evtat_set != '\0') {
+            const char *p = env->evtat_set;
+
+            while (*p != '\0' && n_ev < 8) {
+                char *end = NULL;
+                unsigned long st = strtoul(p, &end, 16);
+
+                if (end == p || *end != ':') {
+                    break;
+                }
+                p = end + 1;
+                {
+                    unsigned long id = strtoul(p, &end, 16);
+
+                    if (end == p || *end != ':') {
+                        break;
+                    }
+                    p = end + 1;
+                    {
+                        unsigned long bits = strtoul(p, &end, 16);
+
+                        if (end == p) {
+                            break;
+                        }
+                        ev_step[n_ev] = (uint64_t)st;
+                        ev_id[n_ev] = (uint32_t)id;
+                        ev_bits[n_ev] = (uint32_t)bits;
+                        ev_done[n_ev] = false;
+                        n_ev++;
+                        p = end;
+                        while (*p == ' ' || *p == ',') {
+                            p++;
+                        }
+                    }
+                }
+            }
+        }
+        if (n_ev != 0) {
+            qemu_log_mask(LOG_UNIMP, "FR-EVTAT: %u 条排程已装载\n", n_ev);
+        }
+    }
+
+    for (i = 0; i < n_ev; i++) {
+        if (ev_done[i] || env->insn_count < ev_step[i]) {
+            continue;
+        }
+        ev_done[i] = true;
+        env->r[4] = ev_id[i];
+        env->r[5] = ev_bits[i];
+        env->r[12] = 0xFFFFFFD0u;       /* sys_set_flg */
+        fr_eit(env, 0x40, -1, pc);
+        env->insn_count += 1;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EVTAT: 投 set_flg(%u, 0x%08x) @pc=0x%08x（排程步 %" PRIu64
+                      "，实际 %" PRIu64 "）\n",
+                      ev_id[i], ev_bits[i], pc, ev_step[i], env->insn_count);
+        return;                         /* 一次只投一条，投完让 TB 回主循环 */
+    }
+}
+
+/*
  * 采样一个 32 位内核变量（只读 RAM，不碰地址空间）。
  *
  * 逐字节拼是因为不能用 cpu_ldl_data 直接读 32 位：那条路在 MMIO 上会要求

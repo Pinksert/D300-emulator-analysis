@@ -355,6 +355,16 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         gen_helper_fr_poke(tcg_env, tcg_constant_i32(pc));
     }
     /*
+     * 有序事件源（§79）：只在火焰点 PC 上挂一次；evtat-set 为空时条件不成立。
+     * 用途：按步号投 set_flg（走真内核服务），表达"先 A 后 B"的事件序列。
+     */
+    if (unlikely(ctx->env->evtat_on_pc != 0 &&
+                 pc == ctx->env->evtat_on_pc &&
+                 ctx->env->evtat_set != NULL)) {
+        gen_helper_fr_evtat(tcg_env, tcg_constant_i32(pc));
+    }
+
+    /*
      * 寄存器反事实（§70.5 / §73）：
      *   单组：regset-on-pc + regset-reg + regset-val；
      *   多组：regset-set="PC:REG:VAL,…" —— 这种情况**每条指令都插**，由 helper

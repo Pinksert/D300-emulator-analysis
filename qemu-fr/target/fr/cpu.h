@@ -343,6 +343,15 @@ typedef struct CPUArchState {
      */
     char *regset_set;
     /*
+     * 有序事件源（`evtat-at` 指定火焰点 PC，默认 0）：
+     *   evtat-set="STEP:FLGID:BITS,STEP:FLGID:BITS,…"   （十六进制）
+     * 到点后用**真正的 sys_set_flg** 投递（走 fr_eit，会把等待队列上的任务搬回就绪），
+     * 而不是像 poke 那样只改内存位。为什么要"按步号"：§78 的链要求先投 bit4、
+     * 过若干步再投 bit31 —— poke 只能表达"一直为 1"或"这一刻为 1"。
+     */
+    char *evtat_set;
+    uint32_t evtat_on_pc;
+    /*
      * 内存按位 OR（poke-on-pc / poke-addr / poke-mask / poke-max，默认关）：
      * 在指定 PC 上把 `[poke_addr] |= poke_mask`（16 位，大端）。
      *
