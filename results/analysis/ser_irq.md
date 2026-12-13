@@ -507,8 +507,9 @@ bash tools/parity_run.sh d300-b
 D300_SER50_IRQ=1 ./qemu-system-fr -M d300-b -bios data/B3000111.bin \
      -display none -serial none -monitor none -d unimp,guest_errors -D /tmp/irq.log
 
-# 3) 三件齐开，看 0x1A49EA 的 set_flg(7, 0x80000000)
-D300_SER50_IRQ=1 D300_DUAL60_RAM=1 ./qemu-system-fr ... (同上)
+# 3) 三件齐开，看 0x1A49EA 的 set_flg(7, 0x80000000)（细节见 §5.7）
+D300_SER50_IRQ=1 D300_DUAL60_RAM=1 ./qemu-system-fr ... \
+     -global fr-cpu.poke-on-pc=0x4068A -global fr-cpu.poke-set=60000102:0008
 ```
 
 期望日志（顺序固定）：
@@ -530,15 +531,16 @@ FR-SER50: 读事件字节 0x6B000034 -> 0x01（第 1 次）
 | 文件 | 行 | 内容 |
 |---|---|---|
 | `hw/fr/d300_ser50.h` | 12 | `#include "cpu.h"`（`CPUArchState`） |
-| `hw/fr/d300_ser50.h` | 81–101 | 8 个新字段 + 注释块（`irq_on/irq_vec/irq_level/evt_latch/env/evt_iomem/irq_count/evt_reads`） |
+| `hw/fr/d300_ser50.h` | 81–102 | 8 个新字段 + 注释块（`irq_on/irq_vec/irq_level/evt_latch/env/evt_iomem/irq_count/evt_reads`） |
 | `hw/fr/d300_ser50.h` | 106 | `void d300_ser50_set_irq_env(…)` 原型 |
 | `hw/fr/d300_ser50.c` | 85–103 | `SER50_EVT_ADDR/VEC/LVL` 三个宏 + `ser50_env_u8()` |
 | `hw/fr/d300_ser50.c` | 150–180 | `ser50_post_event()`（`1<<ch` 锁存，0→1 才 `fr_request_irq`） |
 | `hw/fr/d300_ser50.c` | 256 | 在 `s->frames[ch]++` 之后调用（16 位收满处） |
-| `hw/fr/d300_ser50.c` | 445–490 | `ser50_evt_read()` + `ser50_evt_ops`（`0x6B000034`，4 字节，读清，`write = NULL`） |
-| `hw/fr/d300_ser50.c` | 523–538 | `D300_SER50_IRQ/VEC/LEVEL` 解析（含对 `STS100` 死旋钮的注释更正） |
-| `hw/fr/d300_ser50.c` | 545–553 | `if (s->irq_on)` 才建那 4 字节 `MemoryRegion` |
-| `hw/fr/d300_ser50.c` | 608–611 | `d300_ser50_set_irq_env()` 实现 |
+| `hw/fr/d300_ser50.c` | 445–502 | `ser50_evt_read()`（读清）+ `ser50_evt_write()`（只留痕）+ `ser50_evt_ops`（`0x6B000034`，4 字节） |
+| `hw/fr/d300_ser50.c` | 516–521 | `STS100` 死旋钮的注释更正（⚠️ 段落） |
+| `hw/fr/d300_ser50.c` | 528–543 | `D300_SER50_IRQ/VEC/LEVEL` 解析 |
+| `hw/fr/d300_ser50.c` | 563–571 | `if (s->irq_on)` 才建那 4 字节 `MemoryRegion` |
+| `hw/fr/d300_ser50.c` | 621–624 | `d300_ser50_set_irq_env()` 实现 |
 | `hw/fr/nikon_d300.c` | 476 | `D300Ser50State *ser50 = d300_add_serial50(…)`（建点/顺序不变） |
 | `hw/fr/nikon_d300.c` | 537–551 | `d300_ser50_set_irq_env(ser50, cpu ? &cpu->env : NULL)`（在 `create_cpu` 之后） |
 

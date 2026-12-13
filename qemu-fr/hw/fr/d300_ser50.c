@@ -481,9 +481,22 @@ static uint64_t ser50_evt_read(void *opaque, hwaddr off, unsigned size)
     return v;
 }
 
+static void ser50_evt_write(void *opaque, hwaddr off, uint64_t val,
+                            unsigned size)
+{
+    /*
+     * 固件不写这个字节（全镜像 0 个静态写点）。真写了只留痕：事件位归设备，
+     * 客户机写不进来 —— 与 d300_evt.c 对 0x60 的 bit5..7 的处理同一口径。
+     */
+    qemu_log_mask(LOG_GUEST_ERROR,
+                  "FR-SER50: 写事件字节 0x%08X off=0x%X val=0x%0*" PRIX64
+                  "（忽略）\n", SER50_EVT_ADDR, (unsigned)off,
+                  (int)(size * 2), val);
+}
+
 static const MemoryRegionOps ser50_evt_ops = {
     .read = ser50_evt_read,
-    .write = NULL,              /* 固件不写它 */
+    .write = ser50_evt_write,
     .endianness = DEVICE_BIG_ENDIAN,
     .valid = { .min_access_size = 1, .max_access_size = 4 },
     .impl = { .min_access_size = 1, .max_access_size = 4 },
