@@ -14,6 +14,12 @@ FW_DIR = os.environ.get("FRBOX_FW_DIR") or os.path.join(_ROOT, "data")
 SCALE = {"disp10": 4, "disp9": 2, "disp8": 1, "udisp6": 4, "u10": 4,
          "dir10": 4, "dir9": 2, "dir8": 1}
 
+#: **disp10/disp9/disp8 是 8 位有符号字段**（CGEN 的 get 函数，fr_emu.py:684 也这么写）。
+#: 之前这里按无符号 `raw*SCALE` 打印，于是 `0x2FD0`（disp=-3, ×4）被印成 `#1012` ——
+#: 于是整条链上被读成"FP+1012 是共享上下文块里的字段"，其实它是 **FP-12**，是帧内局部量。
+#: 2026-12-13 修：负数按有符号输出（`#-12`）。
+SIGNED_SCALED = ("disp10", "disp9", "disp8")
+
 #: `TABLE.decode` 会把 ifmt 编号一并塞进 vals（`op1..op4`），那是**指令格式号**，
 #: 不是操作数。不过滤掉会输出成 `enter op1=0, op2=15, #8` 这种噪声（V51 修）。
 NOISE = ("op1", "op2", "op3", "op4")
@@ -22,6 +28,8 @@ NOISE = ("op1", "op2", "op3", "op4")
 def fmt_val(k, raw):
     if k == "m4":
         return f"#{raw - 16}"
+    if k in SIGNED_SCALED:
+        return f"#{sx(raw, 8) * SCALE[k]}"
     if k in SCALE:
         return f"#{raw * SCALE[k]}"
     if k == "s10":
