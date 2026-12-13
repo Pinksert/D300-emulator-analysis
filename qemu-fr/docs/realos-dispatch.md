@@ -7982,3 +7982,55 @@ if ((env->irq_lvl[v] & 0x1F) >= ilm) continue;   /* 数值越小优先级越高 
 1. **`lsl2 #u4` 的移位量是 `u4 + 16`** —— 所以 `lsl2 #0xC; lsr2 #0xE` 是取 **bits3..2**、
    `lsl2 #0xA; lsr2 #0xF` 是取 **bit5**。这解释了为什么有些"按 `and #2` 找"的读法会失效。
 2. 写点是 **4 个**不是 3 个，漏的是 **`0x15D52A`**（`0x15D432` 尾部，写 0）。
+
+## 100. 一批实验是假阴性：`reglog-on-pc2` 这个属性根本不存在
+
+### 100.1 事故
+
+我在几个"看 0 次"的实验里用了这个参数：
+
+```bash
+-global fr-cpu.reglog-on-pc=0x1A376C -global fr-cpu.reglog-max=2 \
+-global fr-cpu.reglog-on-pc2=0x1A3D96 -global fr-cpu.reglog-max2=2
+```
+
+**qemu 直接拒绝启动**：
+
+```
+qemu-system-fr: can't apply global fr-cpu.reglog-on-pc2=0x1A3D96:
+                Property 'fr-cpu.reglog-on-pc2' not found
+```
+
+而脚本里 `2>/tmp/xxx.err` 的 stderr 只有**一行**，其它输出全是空 ——
+我看到的"`0x1A376C` 0 次、`0x1A3D96` 0 次"**根本不是"没命中"，是"根本没跑"**。
+
+**受影响的结论**：
+
+| 节 | 实验 | 状态 |
+|---|---|---|
+| §96.4 | `tick-every=200` 跑不动 | **无效**（同样是启动失败，不是"太慢"） |
+| §99.3 | 3M 步 `0x1A376C`/`0x1A3D96` 都是 0 | **无效** |
+| 本轮 | 6M/9M 长程、"`844E:!00FF` 清忙字节" | **无效** |
+
+### 100.2 判据：怎么一眼看出"qemu 没跑"
+
+```bash
+# 跑完之后，先看这个
+grep -o "steps=[0-9]*" /tmp/xxx.err | tail -1      # 空 = 没跑
+cat /tmp/xxx.err | head -3                          # 有 can't apply global / not found = 参数错
+```
+
+**"没有输出"和"没有命中"是两件事。** 前者要查 stderr 第一行，后者才是结论。
+
+### 100.3 可用的 reglog 参数（实测确认）
+
+只有 **`reglog-on-pc` / `reglog-max`** 这一组，**没有 `-pc2/-pc3`**。
+要同时看两个点，只能跑两次，或者用 `trace-insn` 全量轨迹（但那很慢）。
+
+### 100.4 另一件实测事实：长程跑不完
+
+`-global fr-cpu.dump-at-step=6000000`（配合 `D300_EVT/D300_DONE`）在**900 秒内跑不完**，
+`dump-at-step=9000000` 更是连第一段日志都没出来。
+
+⇒ 这个环境里**单次实验的可靠上限大约是 3–4M 步**。
+再长就要拆成多次（用 `poke` 把状态直接摆到目标附近），不能靠"跑得久"。
