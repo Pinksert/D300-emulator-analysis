@@ -907,20 +907,99 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc)
  */
 void HELPER(fr_regset)(CPUArchState *env, uint32_t pc)
 {
+    /* regset-set 只解析一次（单 CPU；格式 PC:REG:VAL,PC:REG:VAL,… 十六进制） */
+    static bool parsed;
+    static uint32_t n_set;
+    static uint32_t set_pc[8], set_reg[8], set_val[8];
     static unsigned n;
-    unsigned reg = env->regset_reg & 0xF;
+    unsigned i, reg;
     uint32_t old;
+
+    if (!parsed) {
+        parsed = true;
+        if (env->regset_set != NULL && *env->regset_set != '\0') {
+            const char *p = env->regset_set;
+
+            while (*p != '\0' && n_set < 8) {
+                char *end = NULL;
+                unsigned long a = strtoul(p, &end, 16);
+
+                if (end == p) {
+                    break;
+                }
+                p = end;
+                while (*p == ' ') {
+                    p++;
+                }
+                if (*p != ':') {
+                    break;
+                }
+                p++;
+                {
+                    unsigned long r = strtoul(p, &end, 10);
+
+                    if (end == p) {
+                        break;
+                    }
+                    p = end;
+                    while (*p == ' ') {
+                        p++;
+                    }
+                    if (*p != ':') {
+                        break;
+                    }
+                    p++;
+                    {
+                        unsigned long v = strtoul(p, &end, 16);
+
+                        if (end == p) {
+                            break;
+                        }
+                        p = end;
+                        set_pc[n_set] = (uint32_t)a;
+                        set_reg[n_set] = (uint32_t)(r & 0xF);
+                        set_val[n_set] = (uint32_t)v;
+                        n_set++;
+                    }
+                }
+                while (*p == ' ' || *p == ',') {
+                    p++;
+                }
+            }
+        }
+    }
 
     if (env->regset_max != 0 && n >= env->regset_max) {
         return;
     }
-    n++;
-    old = env->r[reg];
-    env->r[reg] = env->regset_val;
-    qemu_log_mask(LOG_UNIMP,
-                  "FR: REGSET pc=0x%08x r%u 0x%08x -> 0x%08x（第 %u 次 steps=%"
-                  PRIu64 "）\n",
-                  pc, reg, old, env->regset_val, n, env->insn_count);
+
+    if (n_set == 0) {
+        /* 单组形式 */
+        reg = env->regset_reg & 0xF;
+        n++;
+        old = env->r[reg];
+        env->r[reg] = env->regset_val;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: REGSET pc=0x%08x r%u 0x%08x -> 0x%08x（第 %u 次 steps=%"
+                      PRIu64 "）\n",
+                      pc, reg, old, env->regset_val, n, env->insn_count);
+        return;
+    }
+
+    for (i = 0; i < n_set; i++) {
+        if (set_pc[i] != pc) {
+            continue;
+        }
+        reg = set_reg[i];
+        old = env->r[reg];
+        env->r[reg] = set_val[i];
+        n++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR: REGSET pc=0x%08x r%u 0x%08x -> 0x%08x（第 %u 次 steps=%"
+                      PRIu64 "）\n",
+                      pc, reg, old, set_val[i], n, env->insn_count);
+        return;
+    }
 }
 
 /*

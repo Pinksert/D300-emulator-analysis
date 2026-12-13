@@ -237,6 +237,7 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("regset-reg", FRCPU, env.regset_reg, 0),
     DEFINE_PROP_UINT32("regset-val", FRCPU, env.regset_val, 0),
     DEFINE_PROP_UINT32("regset-max", FRCPU, env.regset_max, 4),
+    DEFINE_PROP_STRING("regset-set", FRCPU, env.regset_set),
     DEFINE_PROP_UINT32("poke-on-pc", FRCPU, env.poke_on_pc, 0),
     DEFINE_PROP_UINT32("poke-addr", FRCPU, env.poke_addr, 0),
     DEFINE_PROP_UINT32("poke-mask", FRCPU, env.poke_mask, 0),

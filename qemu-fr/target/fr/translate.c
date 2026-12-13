@@ -354,9 +354,18 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     if (unlikely(ctx->env->poke_on_pc != 0 && pc == ctx->env->poke_on_pc)) {
         gen_helper_fr_poke(tcg_env, tcg_constant_i32(pc));
     }
-    /* 寄存器反事实：到这个 PC 时把某个寄存器改成指定值（§70.5） */
+    /*
+     * 寄存器反事实（§70.5 / §73）：
+     *   单组：regset-on-pc + regset-reg + regset-val；
+     *   多组：regset-set="PC:REG:VAL,…" —— 这种情况**每条指令都插**，由 helper
+     *        内部按 PC 表匹配（调试用，慢一倍左右；比在 translate 里再写一份
+     *        解析器更不容易出错）。
+     */
     if (unlikely(ctx->env->regset_on_pc != 0 &&
                  pc == ctx->env->regset_on_pc)) {
+        gen_helper_fr_regset(tcg_env, tcg_constant_i32(pc));
+    } else if (unlikely(ctx->env->regset_set != NULL &&
+                        *ctx->env->regset_set != '\0')) {
         gen_helper_fr_regset(tcg_env, tcg_constant_i32(pc));
     }
 

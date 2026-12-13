@@ -336,6 +336,13 @@ typedef struct CPUArchState {
     uint32_t regset_val;
     uint32_t regset_max;
     /*
+     * 多组形式（regset-set="PC:REG:VAL,PC:REG:VAL,…"，十六进制）。
+     * 为什么要多组：显示管理器那串门是"阶梯"（t19 状态 → t22 状态 → flag 10），
+     * 一次只改一个寄存器的话，第一道门打开后立刻撞第二道，看不到终点。
+     * 逗号分隔、最多 8 组；与单组属性互斥（这份非空时以它为准）。
+     */
+    char *regset_set;
+    /*
      * 内存按位 OR（poke-on-pc / poke-addr / poke-mask / poke-max，默认关）：
      * 在指定 PC 上把 `[poke_addr] |= poke_mask`（16 位，大端）。
      *
