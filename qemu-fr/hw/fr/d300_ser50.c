@@ -90,7 +90,17 @@
  */
 #define SER50_EVT_ADDR 0x6B000034u
 #define SER50_EVT_VEC  0x2C
-#define SER50_EVT_LVL  0x12
+/*
+ * §97/§98：中断级别**必须小于 ILM** —— 仲裁判据是 `level >= ilm` 就跳过
+ * （`helper.c:258-262`），数值越小优先级越高。
+ *
+ * 实测（1M 步，`D300_SER50_IRQ=1`）：
+ *   level 0x00 / 0x04 / 0x08 → `受理中断 vec=0x2C` **1 次** ✓
+ *   level 0x0E / 0x10 / 0x11 / 0x12 → **0 次**（全被 ILM 挡）
+ * ⇒ ILM 落在 0x08–0x0E 之间。原来写 0x12（与 tick/evt 同级）是错的，
+ *   一开就被挡，看起来像"中断没发出去"。0x08 是实测能通过的最大值。
+ */
+#define SER50_EVT_LVL  0x08
 
 static uint8_t ser50_env_u8(const char *name, uint8_t dflt)
 {
