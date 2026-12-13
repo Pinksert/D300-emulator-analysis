@@ -50,6 +50,7 @@
 #define R_CS   0x06     /* bit2 = 片选 */
 #define R_STS7 0x07     /* bit7 = "这一路有事件"（vec 0x17 用，§54.1） */
 #define R_STS4 0x04     /* bit4/bit5：vec 0x1E / 0x1F 的门槛（§55.1） */
+#define R_STS0 0x00     /* 任务 21 0x1A36DA 的就绪判据：((x>>2)&3)==3（§85） */
 
 #define DATA_OUT_BIT 0x08
 #define DATA_IN_BIT  0x02
@@ -287,6 +288,14 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
     if (ch >= 0 && local == R_STS4 && s->sts104) {
         return (s->regs[off] & ~s->sts104) | s->sts104;
     }
+    /*
+     * §85：通道 +0x00 的"器件就绪位"。任务 21 的 0x1A36DA(ch) 判
+     * ((u8[0x50000100] >> 2) & 3) == 3，为真才走"有事件"分支（0x15CBB2 就在那里）。
+     * 固件从不写这个字节（静态只有读点），所以只能由模型驱动。
+     */
+    if (ch >= 0 && local == R_STS0 && s->sts100) {
+        return (s->regs[off] & ~s->sts100) | s->sts100;
+    }
     if (ch >= 0 && local == R_CFG) {
         return (s->regs[off] & ~CFG_STATUS) | s->status_cfg;
     }
@@ -294,8 +303,23 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
      * btsth #0x8 是**字节**读 + 掩码 0x80（fr_bit_test：MO_UB + (u4<<4)&0xFF），
      * 所以这里是"0x50000107 这个字节的 bit7"，不是半字的 bit11。
      */
-    if (ch >= 0 && local == R_STS7 && s->rdy7) {
-        return (s->regs[off] & ~0x80u) | 0x80u;
+    /*
+     * §85：同一个 +0x07 字节上有两个位要驱动 —— bit7（rdy7，vec 0x17 用）
+     * 与 bit3（sts107，记录链 0x198686 `btstl #0x8` 的总闸）。
+     * 必须**合并**成一次返回：早先写成两个独立 if，rdy7 那条先 return，
+     * 把 bit3 永远挡住了（实测返回 0x92，bit3 恒 0，0x19878C 因此 0 次）。
+     */
+    if (ch >= 0 && local == R_STS7 && (s->rdy7 || s->sts107)) {
+        uint8_t m = (s->rdy7 ? 0x80u : 0x00u) | s->sts107;
+        static int n107;
+        if (n107++ < 6) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-SER50: 读 0x%03x -> 0x%02x（rdy7=%d sts107=0x%02x）\n",
+                          (unsigned)off,
+                          (unsigned)((s->regs[off] & ~m) | m),
+                          s->rdy7, s->sts107);
+        }
+        return (s->regs[off] & ~m) | m;
     }
     if (ch >= 0 && local == R_SER) {
         uint8_t v = (s->regs[off] & ~SER_STATUS) | s->status_cmd;
@@ -384,6 +408,17 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
         const char *v = getenv("D300_SER50_STS104");
 
         s->sts104 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
+    }
+    /*
+     * §85：0x50000100 的器件就绪位（任务 21 的 0x1A36DA 判 ((x>>2)&3)==3）
+     * 与 0x50000107 的 bit3（记录链 0x198686 的总闸）。默认 0，与 oracle 一致。
+     */
+    {
+        const char *v = getenv("D300_SER50_STS100");
+
+        s->sts100 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
+        v = getenv("D300_SER50_STS107");
+        s->sts107 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
     }
     int i;
 
