@@ -793,6 +793,7 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
     static bool parsed;
     static uint32_t n_set;
     static uint32_t set_addr[8], set_mask[8];
+    static bool set_clr[8];
     uint32_t addr, mask;
     uint16_t old, nv;
     unsigned i, hit = 0;
@@ -814,13 +815,25 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
                     p2++;
                 }
                 {
-                    unsigned long m = strtoul(p2, &end, 16);
+                    /*
+                     * mask 前加 `!` 表示"清位"（poke 只会置位，做不了"把 bit31 摁住"
+                     * 这种反事实）。§78：任务 7 的轮询头先看 bit31，只要 0x17522A
+                     * 那次自 kick 把 bit31 置上，bit4 就永远轮不到 —— 需要能清它。
+                     */
+                    bool clr = false;
+                    unsigned long m;
 
+                    if (*p2 == '!') {
+                        clr = true;
+                        p2++;
+                    }
+                    m = strtoul(p2, &end, 16);
                     if (end == p2) {
                         break;
                     }
                     set_addr[n_set] = (uint32_t)a;
                     set_mask[n_set] = (uint32_t)m;
+                    set_clr[n_set] = clr;
                     n_set++;
                     p2 = end;
                 }
@@ -855,7 +868,8 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
         addr = set_addr[i];
         mask = set_mask[i];
         old = cpu_lduw_data(env, addr);
-        nv = old | (uint16_t)mask;
+        nv = set_clr[i] ? (uint16_t)(old & ~(uint16_t)mask)
+                        : (uint16_t)(old | (uint16_t)mask);
         if (nv != old) {
             cpu_stw_data(env, addr, nv);
             hit++;
