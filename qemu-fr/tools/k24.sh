@@ -15,6 +15,7 @@ env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   -global fr-cpu.poke-set=68000972:0010,9F58DEE2:0100,9F5A1068:8000,60000100:0C00,9F5A310A:0001,9F5A0D50:0002,9F5A0D00:0D00,9F5A0D28:0001,9F5A106A:0100 \
   -global fr-cpu.poke-max=40000000 \
   -global fr-cpu.evtat-on-pc=0x407DC -global fr-cpu.evtat-set=2AB000:C:80800000 \
+  -global fr-cpu.reglog-on-pc=0x14EE88 -global fr-cpu.reglog-max=4 \
   -display none -serial none -monitor none -d unimp -D /tmp/k24.log >/dev/null 2>&1
 
 python3 - <<'EOF'
