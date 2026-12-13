@@ -277,6 +277,9 @@ FR-SER50: ch0 收到 16 位字 0x2000（第 1 帧，累计 17 时钟）
 
 ### 4.3 改动清单（文件:行号 + 代码）
 
+> **状态：已按本节实施（2026-12-14，未编译、未跑 qemu）。** 本节的行号是
+> **改动前**的位置；实施后的实际行号见 §4.5 的对照表。
+>
 > 行号按当前工作区文件。**全部默认关**；不设 `D300_SER50_IRQ` 时
 > 设备结构、映射、读回值、日志与现在逐位一致。
 
@@ -522,6 +525,28 @@ FR-SER50: 读事件字节 0x6B000034 -> 0x01（第 1 次）
 `0x1A49EA` 出现在 `-d in_asm,exec` 轨迹里；或 `flag 7` 的位图里出现 bit31
 （`set_flg` 对象在 `0x551D0`，`+0x08` 是位模式，与 `wait_map.py` 口径一致）。
 
+### 4.5 实施记录（实际落点，行号为改动**后**）
+
+| 文件 | 行 | 内容 |
+|---|---|---|
+| `hw/fr/d300_ser50.h` | 12 | `#include "cpu.h"`（`CPUArchState`） |
+| `hw/fr/d300_ser50.h` | 81–101 | 8 个新字段 + 注释块（`irq_on/irq_vec/irq_level/evt_latch/env/evt_iomem/irq_count/evt_reads`） |
+| `hw/fr/d300_ser50.h` | 106 | `void d300_ser50_set_irq_env(…)` 原型 |
+| `hw/fr/d300_ser50.c` | 85–103 | `SER50_EVT_ADDR/VEC/LVL` 三个宏 + `ser50_env_u8()` |
+| `hw/fr/d300_ser50.c` | 150–180 | `ser50_post_event()`（`1<<ch` 锁存，0→1 才 `fr_request_irq`） |
+| `hw/fr/d300_ser50.c` | 256 | 在 `s->frames[ch]++` 之后调用（16 位收满处） |
+| `hw/fr/d300_ser50.c` | 445–490 | `ser50_evt_read()` + `ser50_evt_ops`（`0x6B000034`，4 字节，读清，`write = NULL`） |
+| `hw/fr/d300_ser50.c` | 523–538 | `D300_SER50_IRQ/VEC/LEVEL` 解析（含对 `STS100` 死旋钮的注释更正） |
+| `hw/fr/d300_ser50.c` | 545–553 | `if (s->irq_on)` 才建那 4 字节 `MemoryRegion` |
+| `hw/fr/d300_ser50.c` | 608–611 | `d300_ser50_set_irq_env()` 实现 |
+| `hw/fr/nikon_d300.c` | 476 | `D300Ser50State *ser50 = d300_add_serial50(…)`（建点/顺序不变） |
+| `hw/fr/nikon_d300.c` | 537–551 | `d300_ser50_set_irq_env(ser50, cpu ? &cpu->env : NULL)`（在 `create_cpu` 之后） |
+
+**默认关的三重保证**：①`irq_on` 默认 `false`（`getenv` 为空）⇒ 不建 `evt_iomem`；
+②`ser50_post_event()` 在 `!irq_on` 时写完 `evt_latch` 就 `return`，不碰 CPUState；
+③`env` 为 NULL 时即使 `irq_on` 也只打日志不发中断。三者任一生效都不会改变
+客户机可见行为，35 个快照字段不受影响。
+
 ---
 
 ## 五、风险
@@ -558,6 +583,40 @@ FR-SER50: 读事件字节 0x6B000034 -> 0x01（第 1 次）
 6. **`0x1A4926 stb r11, r10` 会写回 `+0x103`。** 现在那是普通 RAM（`D300_DUAL60_RAM`
    建的），写回同值，无害；但若将来把 `0x60000103` 改成"设备持有、写不进"，
    这条写回会被丢弃——不影响本链路（门在它之前判过）。
+
+### 5.7 复现 `set_flg(7, bit31)` 的完整开关组合（必读）
+
+**想让 `0x1A49EA` 真的发 `set_flg(7, bit31)`，光开 `D300_SER50_IRQ` 不够，必须两件一起上：**
+
+```bash
+D300_SER50_IRQ=1 D300_DUAL60_RAM=1 \
+./qemu-system-fr -M d300-b -bios data/B3000111.bin \
+  -global fr-cpu.poke-on-pc=0x4068A \
+  -global fr-cpu.poke-set=60000102:0008 \
+  -display none -serial none -monitor none -d unimp,guest_errors -D /tmp/irq.log
+```
+
+三个要点，缺一不可：
+
+1. **`D300_DUAL60_RAM=1` 必须开**：`0x60000000` 那段 4KB RAM 是 `0x60000103`
+   能被写、被读的前提。不开则 `poke`/`0x1A3706` 的写全部落到未映射区被丢弃
+   （`poke-set` 走 `cpu_stw_data`，未映射写同样被丢 —— 与 `nikon_d300.c:487-489`
+   的注释同一口径）。
+2. **`u8[0x60000103]` 的 bit3 要置上**：`poke-set` 是**16 位** OR 到 `ADDR`
+   （`target/fr/helper.c:949-955` 的 `cpu_lduw_data`/`cpu_stw_data`，大端），
+   所以 `60000102:0008` 正好落在 `0x60000102=0x00 / 0x60000103=0x08`，即
+   `u8[0x60000103] |= 0x08`。
+   若这条 call 链上的 `0x1A3706`（`0x1A1AE8` 调用，写 `+0x103 = 0xFF`）这次开机
+   确实跑到了，那么 `0xFF & 8 = 8`，**poke 可以省**；不确定时留着 poke 更稳
+   （0xFF 与 0x08 兼容，不会互相破坏）。
+3. **`poke-on-pc` 要给一个真会反复执行的 PC**（`0x4068A` 是 k19 系列脚本惯用的
+   系统节拍/派发点；`poke-max` 默认 32，够用）。poke 不设 PC 就一次都不触发。
+
+验收判据（三条独立，任一即可）：`0x1A49EA` 出现在执行轨迹里；或 `flag 7` 对象
+（`0x551D0`，`+0x08` 是位模式）出现 **bit31**；或日志里出现
+`FR: 受理中断 vec=0x2C` 之后紧跟 `FR-SER50: 读事件字节 0x6B000034 -> 0x01`。
+**注意**：到这里也只补了 7 个等待位里的 1 位（bit31），任务 21 的
+`wai_flg(7, 0x88880018)` **仍然不会醒**（还缺 3/4/15/19/27）。
 
 ---
 

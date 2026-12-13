@@ -473,7 +473,7 @@ static void d300_b_init(MachineState *machine)
      * 侧有 dev_ctrl50，读回是"写入值 + 状态位"。补上之后两边口径一致，
      * 并且每收满 16 个时钟会打印一行 FR-SER50（实测整场只有 1 个字 0x2000）。
      */
-    d300_add_serial50(machine, D300_SER50_BASE);
+    D300Ser50State *ser50 = d300_add_serial50(machine, D300_SER50_BASE);
     /*
      * 0x60000000：双通道位串行器件的 A 口（docs §87）。
      *
@@ -534,6 +534,21 @@ static void d300_b_init(MachineState *machine)
         FRCPU *cpu = d300_create_cpu(machine,
                                      use_stub ? D300_STUB_TBR : D300B_TBR,
                                      D300B_SSP);
+        /*
+         * SER50 的 vec 0x2C 中断出口（默认关，见 hw/fr/d300_ser50.c 与
+         * results/analysis/ser_irq.md）。
+         *
+         * 这块板子**没有** qemu_irq / 中断控制器 —— 全仓 hw/fr、target/fr 里
+         * qemu_irq / sysbus_init_irq / qdev_get_gpio 一个都没有。中断一律走
+         * fr_request_irq(env, vec, lvl)（target/fr/helper.c，按向量锁存 +
+         * 按级别号仲裁），d300_disp.c / d300_dev5c.c 用的都是它。
+         * 所以这里注入的不是"第几根线"，而是 CPUArchState；真正的"索引"
+         * 是向量号（默认 0x2C）。
+         *
+         * 必须放在 d300_create_cpu 之后：那之前还没有 env。设备本身仍在
+         * 上面原来的位置建，MemoryRegion 加入顺序不变。
+         */
+        d300_ser50_set_irq_env(ser50, cpu ? &cpu->env : NULL);
         /*
          * 0x44（请求调度）+ 0x3F4/0x3FC（优先级编码器），docs §49。
          * 默认不建：建了会改客户机读 0x3FC 的结果，35/35 闸门必须保持不动。

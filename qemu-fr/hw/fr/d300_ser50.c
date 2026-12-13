@@ -82,6 +82,26 @@
 #define HSK_RXNE 0x40
 #define HSK_TXE  0x80
 
+/*
+ * ---- vec 0x2C 出口（默认关，D300_SER50_IRQ=1）----
+ *
+ * ISR 0x42E72 唯一读的门字节。全镜像只有 1 个读者（0x42E82 就是它自己）、
+ * 0 个静态写点，所以这个值只能由设备给。见 results/analysis/ser_irq.md §2。
+ */
+#define SER50_EVT_ADDR 0x6B000034u
+#define SER50_EVT_VEC  0x2C
+#define SER50_EVT_LVL  0x12
+
+static uint8_t ser50_env_u8(const char *name, uint8_t dflt)
+{
+    const char *v = getenv(name);
+
+    if (v == NULL || *v == '\0') {
+        return dflt;
+    }
+    return (uint8_t)strtoul(v, NULL, 0);
+}
+
 /* 临时调试：D300_SER50_TRACE=1 时逐字节打印写/读（定位位映射用） */
 static int ser50_txn_by_val(void)
 {
@@ -125,6 +145,38 @@ static void ser50_new_txn(D300Ser50State *s, int ch)
     s->start_pending[ch] = true;   /* 片选后第一个上升沿是起始位 */
     s->rx_bit = 0;
     s->rx_shift = s->reply_on ? s->reply[s->reply_pos] : 0;
+}
+
+/*
+ * 一帧收完 = 该通道真的有一笔事件（位串行口里唯一的"事件"定义）。
+ *
+ * 只在该位 0→1 的那一次请求中断。理由：fr_request_irq 本身就是"锁存"的，
+ * 重复请求同一向量只会让 ISR 在每次 reti 之后重跑一遍；而 0x6B000034 的位
+ * 是"取走即清"（见 ser50_evt_read），重跑也读不到东西。
+ *
+ * D300_SER50_IRQ 没开时这里只写 evt_latch，不建映射、不发中断 —— 客户机
+ * 读 0x6B000034 仍然落未映射区，35/35 基线不受影响。
+ */
+static void ser50_post_event(D300Ser50State *s, int ch)
+{
+    uint8_t bit = (uint8_t)(1u << ch);
+
+    if (s->evt_latch & bit) {
+        return;                 /* 上一笔还没被取走：不重复请求 */
+    }
+    s->evt_latch |= bit;
+    if (!s->irq_on) {
+        return;
+    }
+    s->irq_count++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-SER50: ch%d 事件 → 锁存 u8[0x%08X] |= 0x%02X（现 0x%02X），"
+                  "请求 vec 0x%02X 级 0x%02X（第 %u 次）\n",
+                  ch, SER50_EVT_ADDR, bit, s->evt_latch,
+                  s->irq_vec, s->irq_level, s->irq_count);
+    if (s->env) {
+        fr_request_irq(s->env, s->irq_vec, s->irq_level);
+    }
 }
 
 /*
@@ -201,6 +253,7 @@ static void ser50_clock_rise(D300Ser50State *s, int ch)
         uint16_t word = s->shift[ch];
 
         s->frames[ch]++;
+        ser50_post_event(s, ch);    /* vec 0x2C：锁存 + 请求（默认关） */
         s->last_frame[ch] = word;
         s->txe[ch] = 0;
         s->rxne[ch] = 1;
@@ -389,6 +442,53 @@ static void d300_ser50_write(void *opaque, hwaddr off, uint64_t val,
     }
 }
 
+/*
+ * 0x6B000034：vec 0x2C ISR 的门字节（4 字节窗口，只做 offset 0）。
+ *
+ * 只有设备能给这个值 —— 全镜像 0 个静态写点、1 个读者（0x42E82）。
+ * 读即取走该通道的事件位（读清），把"一帧一次中断"落成边沿语义：
+ * ISR 只读一次（0x42E88 的 ld 之后 0x42E8C 的 ldub 读的是栈帧副本），
+ * 读到的 bit0/bit1 决定它调 0x1A4902(0) 还是 (1)。
+ *
+ * 想改成"电平保持"（不清，每次进来都重跑）只需删掉后面的清零那一行。
+ *
+ * 这一段只在 D300_SER50_IRQ 打开时才建（见 d300_add_serial50），所以默认
+ * 配置下客户机读 0x6B000034 与改动前一样：落未映射区、读回 0。
+ */
+static uint64_t ser50_evt_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300Ser50State *s = opaque;
+    uint8_t buf[4] = { 0, 0, 0, 0 };
+    uint64_t v = 0;
+    unsigned i;
+
+    if (off + size > 4) {
+        return 0;
+    }
+    buf[0] = s->evt_latch;
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | buf[off + i];
+    }
+    if (off == 0) {
+        s->evt_reads++;
+        if (s->evt_reads <= 8 || (s->evt_reads % 64) == 0) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-SER50: 读事件字节 0x%08X -> 0x%02X（第 %u 次）\n",
+                          SER50_EVT_ADDR, buf[0], s->evt_reads);
+        }
+        s->evt_latch = 0;       /* 取走即清（边沿语义；删这行 = 电平保持） */
+    }
+    return v;
+}
+
+static const MemoryRegionOps ser50_evt_ops = {
+    .read = ser50_evt_read,
+    .write = NULL,              /* 固件不写它 */
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
+};
+
 static const MemoryRegionOps d300_ser50_ops = {
     .read = d300_ser50_read,
     .write = d300_ser50_write,
@@ -412,6 +512,11 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
     /*
      * §85：0x50000100 的器件就绪位（任务 21 的 0x1A36DA 判 ((x>>2)&3)==3）
      * 与 0x50000107 的 bit3（记录链 0x198686 的总闸）。默认 0，与 oracle 一致。
+     *
+     * ⚠️ 更正（results/analysis/ser_irq.md §4.2）：0x1A36DA 读的是
+     * u8[0x60000100]（0x8400 表的基址是 0x60000000），不是这里驱动的
+     * 0x50000100 —— 所以 D300_SER50_STS100 对那条链是**死旋钮**，
+     * 全镜像 0x50000100 也 0 个立即数引用。保留它只是为了 A/B 对照。
      */
     {
         const char *v = getenv("D300_SER50_STS100");
@@ -420,11 +525,37 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
         v = getenv("D300_SER50_STS107");
         s->sts107 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
     }
+    /*
+     * vec 0x2C 出口（results/analysis/ser_irq.md §4）。默认全关：
+     * 不设 D300_SER50_IRQ 时下面那段 memory_region 也不建，客户机对
+     * 0x6B000034 的读仍然落到未映射区，35/35 基线一个字节都不变。
+     *
+     *   D300_SER50_IRQ=1     收满一帧 → 请求 vec 0x2C
+     *   D300_SER50_VEC=0xNN  向量号，默认 0x2C
+     *   D300_SER50_LEVEL=0xNN 中断级别，默认 0x12（与 tick/evt 同级）
+     */
+    {
+        const char *v = getenv("D300_SER50_IRQ");
+
+        s->irq_on = (v && *v && *v != '0');
+        s->irq_vec = ser50_env_u8("D300_SER50_VEC", SER50_EVT_VEC);
+        s->irq_level = ser50_env_u8("D300_SER50_LEVEL", SER50_EVT_LVL);
+    }
     int i;
 
     memory_region_init_io(&s->iomem, NULL, &d300_ser50_ops, s,
                           "d300-b.ser50", SER50_SIZE);
     memory_region_add_subregion(get_system_memory(), base, &s->iomem);
+
+    if (s->irq_on) {
+        memory_region_init_io(&s->evt_iomem, NULL, &ser50_evt_ops, s,
+                              "d300-b.ser50.evt", 4);
+        memory_region_add_subregion(get_system_memory(), SER50_EVT_ADDR,
+                                    &s->evt_iomem);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-SER50: vec 0x%02X 出口已建（事件字节 0x%08X，级 0x%02X）\n",
+                      s->irq_vec, SER50_EVT_ADDR, s->irq_level);
+    }
 
     /* 复位后发送器是空的（可选握手位），与真实器件的初始态一致 */
     for (i = 0; i < SER50_CH_COUNT; i++) {
@@ -464,6 +595,21 @@ void d300_ser50_set_handshake(D300Ser50State *s, bool on)
 {
     s->handshake = on;
     s->rdy7 = getenv("D300_SER50_RDY7") != NULL;
+}
+
+/*
+ * 注入 CPUArchState（vec 0x2C 出口用）。
+ *
+ * 为什么不在 d300_add_serial50 里直接拿 env：那块设备在 d300_b_init 里是
+ * **早于** d300_create_cpu() 建的，而挪动它的建点会改变 MemoryRegion 的
+ * 加入顺序（本板多处依赖"后加入者优先"，见 d300_setup_watch 的注释）。
+ * 所以保持建点不动，只补一个 env 注入。
+ */
+void d300_ser50_set_irq_env(D300Ser50State *s, CPUArchState *env)
+{
+    if (s) {
+        s->env = env;
+    }
 }
 
 uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch)

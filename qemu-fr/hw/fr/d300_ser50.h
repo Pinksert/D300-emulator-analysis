@@ -9,6 +9,7 @@
 
 #include "hw/boards.h"
 #include "exec/memory.h"
+#include "cpu.h"                /* CPUArchState：vec 0x2C 出口要往 CPU 注入 */
 
 #define D300_SER50_BASE 0x50000000
 #define D300_SER50_CHANNELS 3
@@ -76,9 +77,33 @@ typedef struct D300Ser50State {
     uint16_t rx_shift;
     int rx_bit;
     uint64_t replies;
+
+    /*
+     * ---- vec 0x2C 的"通道事件 → CPU"出口（默认关，D300_SER50_IRQ=1）----
+     *
+     * 固件链路（分析见 results/analysis/ser_irq.md）：
+     *   vec 0x2C → ISR 0x42E72 读 u8[0x6B000034]
+     *            → bit0=1 → 0x1A4902(ch=0)；bit1=1 → 0x1A4902(ch=1)
+     * 也就是说 ISR 判的是**外部那个字节**，不是 SER50 自己的任何寄存器
+     * （全镜像对 0x6B000034 只有 1 个读者 0x42E82、0 个静态写点，见
+     * tools/xref.py）。所以本设备在"自己收满一帧"时既锁存事件位，
+     * 也把这个字节做出来 —— 两者同源。
+     *
+     * 默认 irq_on = false：那时下面 evt_iomem **不建**，客户机读 0x6B000034
+     * 仍然落到未映射区，35/35 基线与改动前逐位一致。
+     */
+    bool irq_on;                /* D300_SER50_IRQ：总开关，默认 false */
+    uint8_t irq_vec;            /* D300_SER50_VEC，默认 0x2C */
+    uint8_t irq_level;          /* D300_SER50_LEVEL，默认 0x12 */
+    uint8_t evt_latch;          /* bit ch = 该通道有未取走的事件 */
+    CPUArchState *env;          /* 板级在 create_cpu 之后注入；NULL = 只锁存不发中断 */
+    MemoryRegion evt_iomem;     /* 0x6B000034 那 4 字节（只在 irq_on 时建） */
+    uint32_t irq_count;
+    uint32_t evt_reads;
 } D300Ser50State;
 
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base);
+void d300_ser50_set_irq_env(D300Ser50State *s, CPUArchState *env);
 void d300_ser50_set_handshake(D300Ser50State *s, bool on);
 uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch);
 uint64_t d300_ser50_frames(D300Ser50State *s, int ch);
