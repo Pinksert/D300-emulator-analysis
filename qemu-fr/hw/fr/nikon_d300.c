@@ -475,6 +475,25 @@ static void d300_b_init(MachineState *machine)
      */
     d300_add_serial50(machine, D300_SER50_BASE);
     /*
+     * 0x60000000：双通道位串行器件的 A 口（docs §87）。
+     *
+     * 任务 21 的 0x1A36DA(ch) 判据是 `u8[0x100 + u32[0x8400 + 0x50*ch]]`，而 0x8400
+     * 那张描述符表由 0x1A359C 填的是 **0x60000000(A) / 0x61000000(B)** ——
+     * 不是 SER50 的 0x50000000。这块地址早先完全没映射，读回恒 0，
+     * 于是 0x1A36DA 永远返回 0，0x15CBB2（`u8[0x84A2]` 的唯一置 1 点、
+     * 显示管理器门 3 的输入之一）永远不执行。
+     *
+     * 默认不建（保持与 oracle 逐位一致）；D300_DUAL60_RAM=1 建 4KB 可写 RAM，
+     * 再配 `-global fr-cpu.poke-set=60000100:0C00` 把就绪位（u8[0x60000100] = 0x0C）置上。
+     * 注意：**只 poke 不映射是无效的** —— poke 走 cpu_stw_data，未映射写会被丢弃。
+     */
+    if (getenv("D300_DUAL60_RAM") != NULL) {
+        MemoryRegion *mr60 = g_new(MemoryRegion, 1);
+
+        memory_region_init_ram(mr60, NULL, "d300-b.dual60", 0x1000, &error_fatal);
+        memory_region_add_subregion(get_system_memory(), 0x60000000, mr60);
+    }
+    /*
      * 0x5C003000：开 inject-every 之后应用会忙等 0x5C003034 这个计数器。
      * 这里只给一个"随指令数递增"的替身，让等待循环有终点（语义见 .c 注释）。
      */
