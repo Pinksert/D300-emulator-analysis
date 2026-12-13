@@ -12,3 +12,9 @@ results/ui/*.json
 results/ui/*.png
 results/ui/*.txt
 results/ser/
+
+# ESP32-C3 读取器：ESP-IDF 构建产物
+hw/esp32c3-nor-reader/firmware/build/
+hw/esp32c3-nor-reader/firmware/sdkconfig
+hw/esp32c3-nor-reader/firmware/sdkconfig.old
+*.bin.dump

@@ -983,11 +983,13 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc)
                   "FR: REG pc=0x%08x ps=0x%08x"
                   " r0=0x%08x r1=0x%08x r2=0x%08x r3=0x%08x"
                   " r4=0x%08x r5=0x%08x r6=0x%08x r7=0x%08x"
-                  " r8=0x%08x r9=0x%08x r13=0x%08x r15=0x%08x（第 %d 次 steps=%"
+                  " r8=0x%08x r9=0x%08x r10=0x%08x r11=0x%08x r12=0x%08x"
+                  " r13=0x%08x r14=0x%08x r15=0x%08x（第 %d 次 steps=%"
                   PRIu64 "）\n",
                   pc, env->ps, env->r[0], env->r[1], env->r[2], env->r[3],
                   env->r[4], env->r[5], env->r[6], env->r[7],
-                  env->r[8], env->r[9], env->r[13], env->r[15], n,
+                  env->r[8], env->r[9], env->r[10], env->r[11], env->r[12],
+                  env->r[13], env->r[14], env->r[15], n,
                   env->insn_count);
 }
 
