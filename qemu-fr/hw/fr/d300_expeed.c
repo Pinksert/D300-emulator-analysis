@@ -55,6 +55,16 @@
 
 #include "d300_expeed.h"
 
+/* 反查"谁在发这条命令"要靠 PC —— 与 d300_iolog.c 同一取法 */
+#include "cpu.h"
+
+static uint32_t expeed_pc(void)
+{
+    CPUState *cs = qemu_get_cpu(0);
+
+    return cs == NULL ? 0 : cpu_env(cs)->pc;
+}
+
 /* ---- 通道 A：+0x02 片选 / +0x0A 总线 ---- */
 #define EXP_CS_OFF    0x02
 #define EXP_BUS_OFF   0x0A
@@ -95,6 +105,11 @@ struct D300Expeed {
     unsigned nbits;
     bool have_payload;
     uint8_t cmd_reg;            /* 当前写命令的寄存器号 */
+    /*
+     * 帧开始时（CS 拉低）的 PC。日志里要的是"谁发起了这次事务"，
+     * 而 finish_byte 时的 pc 一定落在 0x19EF2A 那个移位循环里 —— 没用。
+     */
+    uint32_t frame_pc;
 
     /* 通道 A 发：读命令的应答位 */
     uint8_t tx[EXP_TX_MAX];
@@ -202,6 +217,7 @@ static void expeed_begin_frame(D300Expeed *s)
     s->nbits = 0;
     s->have_payload = false;
     s->collect = true;
+    s->frame_pc = expeed_pc();   /* 这一帧的发起者 */
 }
 
 static void expeed_finish_byte(D300Expeed *s, uint8_t b)
@@ -217,8 +233,8 @@ static void expeed_finish_byte(D300Expeed *s, uint8_t b)
         if (s->log_all || s->cmd_count <= EXP_CMD_LOG ||
             (s->cmd_count % 64) == 0) {
             qemu_log_mask(LOG_UNIMP,
-                          "FR-EXPEED: 写命令 reg=%u 载荷=0x%02X（第 %u 条）\n",
-                          s->cmd_reg, b, s->cmd_count);
+                          "FR-EXPEED: 写命令 reg=%u 载荷=0x%02X（第 %u 条） pc=%08x\n",
+                          s->cmd_reg, b, s->cmd_count, s->frame_pc);
         }
         return;
     }
@@ -245,8 +261,8 @@ static void expeed_finish_byte(D300Expeed *s, uint8_t b)
         if (s->log_all || s->cmd_count <= EXP_CMD_LOG ||
             (s->cmd_count % 64) == 0) {
             qemu_log_mask(LOG_UNIMP,
-                          "FR-EXPEED: 读命令 reg=%u（第 %u 条，应答 %u 字节全 0）\n",
-                          reg, s->cmd_count, EXP_READ_LEN);
+                          "FR-EXPEED: 读命令 reg=%u（第 %u 条，应答 %u 字节全 0） pc=%08x\n",
+                          reg, s->cmd_count, EXP_READ_LEN, s->frame_pc);
         }
     } else {
         s->cmd_reg = b;
