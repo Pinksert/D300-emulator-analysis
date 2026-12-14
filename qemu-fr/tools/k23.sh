@@ -9,7 +9,8 @@
 set -u
 cd /home/poohfch/d300work
 
-VAL="${1:-0C00}"        # 60000100 的 poke 值：0C00=k23 原值；8C00=§102 猜的"给 bit7"变体
+VAL="${1:-0C00}"
+RL="${2:-0x1A3706}"        # 60000100 的 poke 值：0C00=k23 原值；8C00=§102 猜的"给 bit7"变体
 
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
     D300_DUAL60_RAM=1 D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \
@@ -23,9 +24,14 @@ env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   -global fr-cpu.poke-set=68000972:0010,9F58DEE2:0100,9F5A1068:8000,60000100:$VAL \
   -global fr-cpu.poke-max=40000000 \
   -global fr-cpu.evtat-on-pc=0x407DC -global fr-cpu.evtat-set=2AB000:C:80800000 \
-  -global fr-cpu.reglog-on-pc=0x1A3706 -global fr-cpu.reglog-max=3 \
+  -global fr-cpu.reglog-on-pc=$RL -global fr-cpu.reglog-max=3 \
   -display none -serial none -monitor none 2>/tmp/k23base.err >/dev/null
 
-echo "== 基线 $(basename $0) val=$VAL"
-echo -n "0x1A3706 命中: "; grep -c "REG pc=0x001a3706" /tmp/k23base.err || true
-echo -n "dump steps:  "; python3 -c "import json;print(json.load(open('/tmp/k23base.json')).get('steps'))" 2>/dev/null || echo "(no json)"
+python3 - "$RL" <<'EOF'
+import sys
+pc=int(sys.argv[1],16)
+n=0
+for line in open("/tmp/k23base.err"):
+    if "REG pc=0x%08x" % pc in line: n+=1
+print("  -> 0x%08X 命中 %d 次" % (pc, n))
+EOF
