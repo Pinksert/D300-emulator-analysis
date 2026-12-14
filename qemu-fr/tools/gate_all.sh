@@ -22,4 +22,5 @@ run "单指令差分"       bash tools/insn_diff.sh
 run "条件分支差分"     python3 tools/branch_diff.py
 run "控制流四条差分"   python3 tools/ctrl4_diff.py
 run "显示控制器断言"   bash tools/probe_lcd.sh
+run "完成通道断言"     bash tools/probe_done.sh
 run "覆盖总账"         python3 tools/coverage_ledger.py
