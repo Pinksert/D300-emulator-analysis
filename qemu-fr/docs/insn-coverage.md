@@ -189,6 +189,42 @@ d300-b：指令分布不变
 | 协处理器 | 4 | `copld` `copop` `copst` `copsv` |
 | 状态传送 / 扩展 | 5 | `movdr` `mov2dr` `movps` `mov2ps` `extuh` |
 
+### 5.1 再分一层：这 111 条里有一半**固件根本不用**
+
+线性扫一遍 B 镜像（每 2 字节试解一次，统计每个助记符在镜像里出现几次）：
+
+| 分类 | 条数 | 含义 |
+|---|---|---|
+| 镜像里**0 次**命中 | **49** | QEMU 实现了，但**这颗固件根本不使用这种编码** ⇒ 可以降优先级 |
+| 镜像里存在、但没被执行 | **62** | **真盲区**：代码在那儿，只是这次没走到 |
+
+49 条"固件不用"的（可靠结论：0 命中不受伪命中影响）：
+
+```
+addi addni andm asri callr callrd cmpi dmov2r13 dmov2r13b dmov2r13h
+dmov2r13pi dmov2r13pib dmov2r13pih dmov2r15pd dmovr13 dmovr13b dmovr13h
+dmovr13pi dmovr13pib dmovr13pih dmovr15pi eorm ldr13 ldr13ub ldr13uh
+ldr14 ldr14ub ldr14uh ldr15 ldr15dr ldr15gr ldr15ps lsli lsri mov2dr
+mov2ps movdr movps orm str13 str13b str13h str14 str14b str14h str15
+str15dr str15gr str15ps
+```
+
+> **为什么 `addi`/`cmpi` 会 0 次**：这颗工具链生成的是 `add #imm, rN`（反汇编显示 `add #0xD, r0`）
+> 与 `cmp #imm, rN`，那是**另一条编码**，不是 `addi`/`cmpi`。同理 r13/r14/r15 基址的
+> `dmov*/ldr*/str*` 族整族没被用（编译器用的是 `ld`/`st` + 指针）。
+> ⇒ 这些"实现了但无人用"的条目**不该占用测试预算**。
+
+62 条"存在但没执行"里，出现次数最多的（**注意：线性扫会把数据区解成伪指令**，
+`bhid` 一百五十多万次就是典型伪命中，所以这半边只能当"存在性"用，不能当热度）：
+
+```
+bhid bandl blsd bled bvd addn mul eor asr beqd mulu bged jmpd borl
+eorh eorb subn subc cmp2 borh
+```
+
+**⇒ 真要投测试预算，优先这 62 条里"手写语义容易错"的**：`mul`/`mulu`、
+`subc`/`addn`/`subn`、`asr`、`bandl`/`borl`/`eor*`。这与 §5 的排序一致。
+
 **为什么它们没被执行**（推断，两条依据）：
 
 1. 这段是启动 + 自检 + 早期初始化，用不到乘除/块搬移；
