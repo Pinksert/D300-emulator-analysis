@@ -34,10 +34,17 @@
 * 因此 `SSR` 复位成 `0x20`（TDRE=1）是**凭空**的：无事件时 bits5..7 应为 0，
   否则 ISR 每次进都判"有事件"。
 
-**未改行为**：本文件仍按原样跑（黄金快照的窗口不访问 `0x60`，改了也测不出来）。
-要动它之前必须先做一件事：让两侧各跑一次 vec 0x1B（QEMU 侧 `D300_EVT=1`），
-对比 ISR 走"有事件"支的次数与 `set_flg(3,0x20)` 的落地次数 —— 有对照再改。
-详见 `qemu-fr/docs/insn-coverage.md` §7.1「裁定」。
+**已按上述对照修了复位值**（2026-12-15）：`self.ssr` 的初值/复位值 `TDRE(0x20)` → `0x00`。
+四方对照（`qemu-fr/tools/probe_vec1b.sh`）证明改动方向正确且不过头：
+
+| 配置 | 有事件支 | 无事件支 |
+|---|---|---|
+| QEMU 不开 EVT（空闲） | 0 | 1 |
+| QEMU `D300_EVT=1` | 1 | 0 |
+| 本模型，空闲（修后） | 0 | 1 |
+| 本模型，`push_rx(0x41)` 后 | 1 | 0 |
+
+即：空闲时不再虚报事件，真收到字节时仍然报。详见 `qemu-fr/docs/insn-coverage.md` §7.1。「裁定」。
 """
 
 from collections import deque
@@ -70,7 +77,13 @@ class SerialIf(Device):
         self.tx = bytearray()
         self.rx = deque()
         self.rx_staged = deque()
-        self.ssr = self.TDRE
+        # 2026-12-15：复位**不**置 TDRE。
+        # 依据（`qemu-fr/tools/probe_vec1b.sh` 的三方对照）：vec 0x1B 的 ISR 用
+        # `u8[0x60] & 0xE0` 判"有没有事件"，把它当**事件位**用；置 TDRE 会让 ISR
+        # 每次都判"有事件"，模型**永远表示不出正常空闲态**。
+        # 实测：旧值(0x20) → ISR 走"有事件支"0x12FDDA；改 0 后 → 走"无事件支"0x12FDEE，
+        # 与 QEMU 默认（0x60 读 0）一致。TX 真正发完后 `_tick` 仍会置 TDRE。
+        self.ssr = 0x00
         self.scr = 0x00
         self.smr = 0x00
         self.brg = 0x0000
@@ -86,7 +99,13 @@ class SerialIf(Device):
         self.tx = bytearray()
         self.rx.clear()
         self.rx_staged.clear()
-        self.ssr = self.TDRE
+        # 2026-12-15：复位**不**置 TDRE。
+        # 依据（`qemu-fr/tools/probe_vec1b.sh` 的三方对照）：vec 0x1B 的 ISR 用
+        # `u8[0x60] & 0xE0` 判"有没有事件"，把它当**事件位**用；置 TDRE 会让 ISR
+        # 每次都判"有事件"，模型**永远表示不出正常空闲态**。
+        # 实测：旧值(0x20) → ISR 走"有事件支"0x12FDDA；改 0 后 → 走"无事件支"0x12FDEE，
+        # 与 QEMU 默认（0x60 读 0）一致。TX 真正发完后 `_tick` 仍会置 TDRE。
+        self.ssr = 0x00
         self.scr = 0
         self.smr = 0
         self.brg = 0

@@ -158,7 +158,11 @@ fi
 
 echo
 if [ "$rc_all" -eq 0 ]; then
-    echo "指令分布 + PC 序列验收通过${*:+（$*}）。"
+    if [ "$#" -gt 0 ]; then
+        echo "指令分布 + PC 序列验收通过（$*）。"
+    else
+        echo "指令分布 + PC 序列验收通过。"
+    fi
 else
     echo "指令分布有差异或环境问题。"
 fi
