@@ -120,9 +120,22 @@ static const MemoryRegionOps d300_watch_ops = {
         .max_access_size = 1,
     },
     .endianness = DEVICE_NATIVE_ENDIAN,
+    /*
+     * valid 与 impl 是两件事：
+     *   impl.max = 1  → 驱动只会收到 1 字节，日志地址精确到字节（要的）
+     *   valid.max = 4 → **客户机允许做 2/4 字节访问**，QEMU 会先按 impl 拆成
+     *                   4 次字节调用再转给我们。
+     *
+     * 这里原本写的是 valid.max = 1，后果很严重（2026-12-14 实测）：
+     * 任何 2/4 字节访问都会被 memory_region_access_valid() 判非法，
+     * 走 unassigned_mem_write() **静默丢弃**。于是：
+     *   - 监视 0x40040000 时看到"0 笔写"，而固件其实在做 16 位写；
+     *   - 监视 SDRAM 时，2/4 字节的写全被吞，扫描结果不可信。
+     * 症状还特别像"固件没跑那段"，因为读回值也跟着不对。
+     */
     .valid = {
         .min_access_size = 1,
-        .max_access_size = 1,
+        .max_access_size = 4,
     },
 };
 
