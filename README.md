@@ -155,6 +155,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `wsl_probe.sh` | 环境体检（编译器、glib/pixman、磁盘、GitHub 连通性） |
 | `parity_baseline.py` | **Oracle 侧**：`frbox` 跑固定断点，产出 `tests/golden/*.json` |
 | `parity_diff.py` | 35 个字段逐字段比对，缺字段直接判失败 |
+| `gate_all.sh` | **一次跑完全部验收维度**（35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / A3 定向 / 指令分布+序列 / 单指令差分），每维一行结论 |
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_mnem.sh` + `mnem_parity.py` | **指令分布验收（第二维）**：`trace-insn` 抓 PC → 用 Oracle 解码表反解 → 与黄金 `mnemonics` 直方图逐项比。实测 A **45/45**、B **55/55**，次数一笔不差；`--negctl` 两项反向对照都能 FAIL；`--cov` 顺带报执行覆盖度（57/168） |
 | `mnem_hist.py` | 从 `-d in_asm,exec,nochain` 日志统计助记符直方图（不依赖 QEMU dump 的 `mnemonics`，那条是硬编码空 `{}`） |

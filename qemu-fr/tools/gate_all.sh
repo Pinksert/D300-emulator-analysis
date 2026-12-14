@@ -1,0 +1,21 @@
+#!/bin/bash
+# gate_all.sh —— 一次跑完全部验收维度，每维一行结论（给"今天到底绿不绿"一个总账）
+#   bash tools/gate_all.sh            # 全跑
+#   SKIP_SLOW=1 bash tools/gate_all.sh  # 跳过 insn_diff(8s)+parity_mnem(40s) 之类
+set -u
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+run() {                       # $1=名字 $2...=命令
+    local name="$1"; shift
+    local out
+    out=$("$@" 2>&1 | tail -2 | tr '\n' ' ')
+    printf '%-22s %s\n' "$name" "$out"
+}
+run "35 字段中段"      bash tools/parity_run.sh
+run "13 检查点"        bash tools/parity_checkpoints.sh
+run "中断注入 12"      bash tools/parity_irq.sh
+run "boot stub"        bash tools/parity_boot.sh
+run "未映射审计"       bash tools/parity_audit.sh
+run "除法定向"         python3 tools/div_semantics_test.py
+run "A3 定向"          python3 tools/probe_a3_branch.py
+run "指令分布+序列"    bash tools/parity_mnem.sh
+run "单指令差分"       bash tools/insn_diff.sh

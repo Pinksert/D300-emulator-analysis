@@ -942,3 +942,25 @@ bash tools/insn_diff_negctl.sh
 * **反证**：`push_rx(0x41)` 之后 Oracle 仍走"有事件"支，说明不是把它改成永远空闲。
 
 复现：`bash tools/probe_vec1b.sh`（200k 步量级，三种 QEMU 配置 + 两种 Oracle 状态）。
+
+---
+
+## 12. 验收矩阵（2026-12-15 总账）
+
+`bash tools/gate_all.sh` 一次跑完九个维度，每维一行。当天实测：
+
+| 维度 | 工具 | 结果 |
+|---|---|---|
+| 35 字段（中段） | `parity_run.sh` | **35/35 一致** |
+| 13 检查点 | `parity_checkpoints.sh` | **13/13** |
+| 中断注入 | `parity_irq.sh` | **12/12 用例 35/35** |
+| boot stub | `parity_boot.sh` | **34/34，步数 +4 可解释** |
+| 未映射审计 | `parity_audit.sh` | 无未映射读、无未实现指令 |
+| 除法定向 | `div_semantics_test.py` | **12,006 组 0 失配**（正对照 1927 失配） |
+| A3 定向 | `probe_a3_branch.py` | `reti → 0x1A4E00`，延迟槽 1 次（旧写法 3 次） |
+| 指令分布 + PC 序列 | `parity_mnem.sh` | A **45/45**、B **55/55**；序列 **43,445 / 191,519 条一条不差** |
+| 单指令差分 | `insn_diff.sh` | **82/111 条、2,624 组一致**（正对照 2/8 FAIL） |
+
+**这九维的共性**：每一维都配了**能 FAIL 的对照**，而不是只有"全绿"三个字。
+今天三次踩到的"探针假阴性"（`reglog-on-pc2` 不存在 / `reglog` 缺 `-d unimp` /
+`d300_watch` 的 `valid.max_access_size=1`）都是因为没有先证明"这个闸门会响"。
