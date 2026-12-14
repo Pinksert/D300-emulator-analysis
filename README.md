@@ -158,6 +158,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_mnem.sh` + `mnem_parity.py` | **指令分布验收（第二维）**：`trace-insn` 抓 PC → 用 Oracle 解码表反解 → 与黄金 `mnemonics` 直方图逐项比。实测 A **45/45**、B **55/55**，次数一笔不差；`--negctl` 两项反向对照都能 FAIL；`--cov` 顺带报执行覆盖度（57/168） |
 | `mnem_hist.py` | 从 `-d in_asm,exec,nochain` 日志统计助记符直方图（不依赖 QEMU dump 的 `mnemonics`，那条是硬编码空 `{}`） |
+| `parity_seq.py` | **逐条 PC 序列验收（第三维）**：Oracle 现场跑 `frbox` 取 `cpu.trace`，与 QEMU `trace-insn` 逐条比 —— 含延迟槽顺序与每次分支方向。实测 A 43,445 / B 191,519 条**一条不差** |
 | `parity_pcs.py` / `parity_steps.py` | 按 PC / 按步数取检查点（用于二分定位分歧） |
 | `parity_stepcmp.sh` / `parity_bisect*.sh` | 逐点比对，找第一处不一致 |
 | `parity_checkpoints.py` / `parity_checkpoints.sh` | 多点回归闸门：13 个 (机器, 步数) 检查点（含 idle 自旋后的 300k），判"是不是一路都对" |

@@ -89,6 +89,11 @@ run_case() {
     lines=$(wc -l < "$tr")
     echo "== $name ==  stop=0x$stop steps=$steps 轨迹行=$lines"
     python3 "$TOOL" "$golden" "$tr"
+    local rc1=$?
+    # 第二层判据：逐条 PC 序列（比直方图强，能抓控制流不同）
+    python3 "$HERE/parity_seq.py" "$name" --trace "$tr" --quiet | sed 's/^/  /'
+    local rc2=${PIPESTATUS[0]}
+    [ "$rc1" -eq 0 ] && [ "$rc2" -eq 0 ]
     return $?
 }
 
@@ -120,6 +125,16 @@ if [ "$NEGCTL" -eq 1 ]; then
         rc_all=1
     else
         echo "  [OK] 张冠李戴判 FAIL（比对认得出内容不对）"
+    fi
+
+    echo
+    echo "---- 反向对照 3：把 A 段轨迹喂给 B 段的序列比对 ----"
+    if [ -s "$WORK/d300-a.tr" ] && \
+       python3 "$HERE/parity_seq.py" d300-b --trace "$WORK/d300-a.tr" --quiet >/dev/null 2>&1; then
+        echo "  [BAD] 张冠李戴仍判 PASS —— 序列比对没看内容"
+        rc_all=1
+    else
+        echo "  [OK] 张冠李戴判 FAIL（序列比对认得出内容不对）"
     fi
 
     echo

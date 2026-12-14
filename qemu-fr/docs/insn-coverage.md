@@ -12,9 +12,12 @@
    同时 QEMU 侧 dump 把 `"mnemonics": {}` 硬编码成空（FR target 没注册 `print_insn`，
    `target_disas` 退化成 hex dump）。**⇒ 这份 Oracle 建好之后一直空转。**
 
-2. **新增 `tools/mnem_parity.py` + `tools/parity_mnem.sh`，两段逐项全过**：
-   `d300-a` 45/45、`d300-b` 55/55，次数一笔不差。两项反向对照都能 FAIL
-   （截断尾部 100 条 / A 的轨迹喂给 B 的黄金），说明这个"一致"有信息量。
+2. **新增两个维度并两段全过**：
+   * `tools/mnem_parity.py`（指令**分布**）：`d300-a` 45/45、`d300-b` 55/55，次数一笔不差；
+   * `tools/parity_seq.py`（**逐条 PC 序列**）：43,445 / 191,519 条**一条不差**，
+     含延迟槽顺序与每次分支方向 —— 这证明的是**控制流相同**，比分布更强。
+
+   `bash tools/parity_mnem.sh --negctl` 会跑三项反向对照（截断 / 张冠李戴 ×2），**都能 FAIL**。
 
 3. **执行覆盖度只有 57/168**（A 段 43、B 段 53、并集 57），**111 条已实现指令从未被执行**。
    而且**扩张窗口没有用**：Oracle 连续跑 90 万步，助记符种类 A 只 45→46、B 仍 55
@@ -60,6 +63,27 @@ Oracle: tests/golden/*.json 的 mnemonics（frbox 实测，同一张表）
 | 两侧停在同一位置 | `dump-at` 探针在 `insn_count` 自增**之前**（`parity_run.sh` 头注释），且 35/35 的 `steps` 相等 |
 
 ⇒ 正常路径下两侧直方图**必须逐项相等**。任何一项不等 = QEMU 执行的指令流与 Oracle 不同。
+
+### 2.1 更强的一维：逐条 PC 序列
+
+直方图只保证"各助记符次数相同"，不同控制流完全可能凑出同样的次数。
+所以再加一层：**逐条比对 PC 序列**（`tools/parity_seq.py`）。
+
+| 维度 | 比什么 | 能发现 |
+|---|---|---|
+| 35 字段（`parity_run.sh`） | 停在同一 PC 时的**终态** | 状态错 |
+| 指令分布（`mnem_parity.py`） | 各助记符**次数** | 指令实现错、少走一段 |
+| **PC 序列（`parity_seq.py`）** | **逐条 PC** | **控制流不同**：跳错目标、延迟槽顺序、分支方向 |
+
+实测：
+
+```
+d300-a  Oracle 43445 条 / QEMU 43445 条   逐条一致
+d300-b  Oracle 191519 条 / QEMU 191519 条  逐条一致
+```
+
+Oracle 侧直接跑 `frbox`（`cpu.trace_on = True`，每个元素 `(pc, w, size, mnem, vals)`），
+QEMU 侧用同一条 `trace-insn` 产出，口径天然对齐（都不含被 `dump-at` 拦住的那条）。
 
 ---
 
@@ -116,14 +140,15 @@ PASS
 PASS
 ```
 
-### 4.2 两项反向对照（都必须 FAIL）
+### 4.2 三项反向对照（都必须 FAIL）
 
 | 对照 | 做法 | 结果 |
 |---|---|---|
 | 严格性 | 轨迹截掉尾部 100 条 | **FAIL** ✓ |
-| 认内容 | 把 A 段轨迹喂给 B 段黄金 | **FAIL** ✓ |
+| 认内容（分布） | 把 A 段轨迹喂给 B 段黄金 | **FAIL** ✓ |
+| 认内容（序列） | 把 A 段轨迹喂给 B 段的序列比对 | **FAIL** ✓ |
 
-`bash tools/parity_mnem.sh --negctl` 会自动跑这两项。
+`bash tools/parity_mnem.sh --negctl` 会自动跑这三项。
 
 ### 4.3 顺手测出来的一个事实：黄金窗口对设备配置不敏感
 
@@ -224,6 +249,9 @@ bash tools/parity_mnem.sh --negctl
 
 # 手工比一对：golden + 轨迹
 python3 tools/mnem_parity.py tests/golden/d300-b.000407d8.json /path/to/trace.tr --cov --cov-list
+
+# 逐条 PC 序列（需要 Oracle 现场跑一遍，191k 步约 3 秒）
+python3 tools/parity_seq.py d300-b --trace /path/to/trace.tr
 
 # 也可以用 `-d in_asm,exec,nochain` 的日志（复用 mnem_hist 的解析）
 python3 tools/mnem_parity.py tests/golden/d300-b.000407d8.json --log mnem.log
