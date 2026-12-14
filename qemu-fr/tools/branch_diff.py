@@ -88,9 +88,11 @@ WORK = os.environ.get("BRANCH_DIFF_WORK",
                       os.path.expanduser("~/d300work/branch_diff"))
 BASE = base.BASE
 
-# 本任务目标：insn_diff 实测做不了的 20 条条件分支（延迟 :d 与非延迟混合）
+# 本任务目标：insn_diff 实测做不了的 **21** 条条件分支（延迟 :d 与非延迟混合）
+# 2026-12-15：原先这里漏了 `bge`（20 条）—— 由 `tools/coverage_ledger.py` 的总账发现：
+# 168 条里剩 9 条无验收，其中 1 条正是 bge。补上后 21/21。
 DEFAULT_NAMES = [
-    "bcd", "beqd", "bged", "bgt", "bhi", "bhid", "ble", "bled",
+    "bcd", "beqd", "bge", "bged", "bgt", "bhi", "bhid", "ble", "bled",
     "bls", "blsd", "blt", "bn", "bncd", "bno", "bnod", "bnv",
     "bnvd", "bp", "bv", "bvd",
 ]
