@@ -35,6 +35,7 @@
 #include "d300_disp.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
+#include "d300_iolog.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -566,10 +567,14 @@ static void d300_b_init(MachineState *machine)
             d300_add_done(machine, D300_DONE_BASE);
         }
         /*
-         * 0x70000000 EXPEED 寄存器块（docs §63）：0x40310 的初始化写全部落空
-         * 就是因为这块没映射。建了之后读回=写入值，且 +0x0a 的位串行口会把
-         * 固件发的比特串成字节记日志（bit1=CLK、bit2=DATA、LSB 先行）。
-         *   D300_EXPEED=1 …（再加 D300_EXPEED_LOG=1 逐字节打）
+         * 0x70000000 端口组（docs §63 + results/analysis/expeed_7000.md）：
+         * boot 的 8 条 sth（0x402F0–0x40350）把这 8 个 16 位端口写成方向/上拉
+         * 配置，之后固件在引脚上软件位敲出三条链路：
+         *   A：CS=+02.2 / CLK=+0a.1 / DATA=+0a.2，命令 reg|0x80，LSB 先
+         *   B：EN=+0d.3 / CLK=+0d.4 / DATA=+0d.5，MSB 先（16 位字/8 位字节）
+         *   第三条：+08.5 / +0c.7 / +0f.7
+         * 不建时读 0x70000000 恒 0、写被 unassigned 吞掉。
+         *   D300_EXPEED=1 …（再加 D300_EXPEED_LOG=1 逐命令/逐帧打）
          */
         {
             /* 注意 getenv 对空串也返回非 NULL —— 必须判首字符（A/B 脚本会传空值） */
@@ -579,6 +584,14 @@ static void d300_b_init(MachineState *machine)
                 d300_add_expeed(machine, D300_EXPEED_BASE);
             }
         }
+        /*
+         * 0x4002_0000（DMA）/ 0x4004_0000（显示控制器）—— 只记录、不生效。
+         * 0x14C07E 的初始化（640×480、0x4B000 双帧偏移、0x146710 的 DMA 配置）
+         * 在真实固件里就是写这两块；本机原先没映射，所以那段等于写进空气。
+         * 建了之后能把序列抓出来，但**不代表像素已经被模拟**。
+         *   D300_EXPEED_TRACE=1 …（再加 D300_EXPEED_TRACE_R=1 连读也记）
+         */
+        d300_add_iolog(machine);
         /*
          * 0x5C002000 / 0x5C003000 器件窗口（docs §69.6/§70）：任务 17 在
          * 0x1A4B88 里 `wai_sem(34)` + `twai_flg(17,0x2)` 等一件硬件完成事件，

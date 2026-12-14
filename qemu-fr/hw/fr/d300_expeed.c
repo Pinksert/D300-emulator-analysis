@@ -1,36 +1,48 @@
 /*
- * d300_expeed.c —— 0x70000000 EXPEED 窗口：位串行从机（按 oracle 口径）
+ * d300_expeed.c —— 0x70000000 窗口：两个位串行从机 + 端口锁存
  *
- * 为什么需要它（docs/realos-dispatch.md §63）：
+ * ## 这块到底是什么（2026-12-14 全镜像扫描的更正）
  *
- *   0x40310 那段初始化把 0x70000000 这一组逐个写成配置值，然后跟着一条
- *   0x23368/4 = 36058 圈的忙等。而本机**完全没有映射 0x70000000** —— 写被
- *   unassigned 吞掉、读恒 0，固件眼里就是"EXPEED 不存在"。
+ * `0x7000_0000` 不是一个"EXPEED 寄存器块"，而是一个 **8 个 16 位端口的 GPIO 组**
+ * （+0x00/+0x02/…/+0x0E，奇数偏移是高字节）。boot 阶段 `0x402F0–0x40350` 把 8 个
+ * 端口逐条写成 16 位方向/上拉配置，之后固件在这些引脚上**软件位敲**出三条链路：
  *
- *   应用的位引擎（0x19EF00 发送 / 0x19EF3C 接收）只碰两个偏移：
- *       CS   = +0x02 bit2   1 = 选中（上升沿 = 新一帧）
- *       CLK  = +0x0A bit1   上升沿采/发一位
- *       DATA = +0x0A bit2   主机写 = 主机驱动，主机读 = 器件驱动
- *   命令字节 = 寄存器号 | 读标志 0x80，LSB 先行。
+ *   通道 A（本文件原有，verify 过）：CS=+0x02 bit2，CLK=+0x0A bit1，DATA=+0x0A bit2
+ *                                   命令 = reg|0x80，**LSB 先**，8 位
+ *   通道 B（本次新增）：             使能=+0x0D bit3，CLK=+0x0D bit4，DATA=+0x0D bit5
+ *                                   **MSB 先**，8 位或 16 位（无帧头，靠使能窗口切帧）
+ *   第三条（只读为主）：              +0x08 bit5 / +0x0F bit7 / +0x0C bit7 状态
  *
- * 语义**照 oracle 的 dev_expeed.py 抄**（那是 35/35 闸门的参考实现）：
+ * 证据（`results/analysis/expeed_7000.md` §2）：
+ *   * `0x19EF0C bandl #0xD` 清 bit1、`0x19EF2A borl #2` 拉高 —— A 的 CLK
+ *   * `0x19EF18 borl #4` 置位、`0x19EF5E btstl #4` 采样 —— A 的 DATA（双向）
+ *   * `0x19E900 borl #4` 在每条命令前、`0x19E90A bandl #0xB` 在命令后 —— A 的 CS 是 +0x02
+ *   * `0x12613E bandl #7` 清 bit3、`0x12616E borl #8` 收尾置位 —— B 的使能
+ *   * `0x12615A borh #1` / `0x126164 bandh #0xE` —— B 的 CLK（bit4）
+ *   * `0x12614E borh #2` / `0x1262C6 btsth #2` —— B 的 DATA（bit5，双向）
  *
+ * ⚠️ 对 `docs/expeed-link.md` §1 的更正：该节把 +0x0D 记成"数据/时钟"、把 +0x0A
+ * 记成"片选/状态"，并且断言 B 通路"只发不收"。实测三者都不对：
+ * 两条链的引脚是分开的、CS 在 +0x02、且两条链都能收（`0x1262A6` / `0x19EF3C`）。
+ * 详见 docs/expeed-link.md §14。
+ *
+ * ## 与 oracle 的关系
+ *
+ * 通道 A 的行为照 `emu/frbox/dev_expeed.py`（35/35 闸门的参考实现）：
  *   * DATA 是**粘滞**的：`val & 4` → 置 1；(val & 0x0A) == 0 → 清 0；
- *     只写 CLK 位（0x02）时 DATA 保持不变。这条是 V27 抓包核对出来的，
- *     用"每次写都覆盖"的写法解不出命令字。
- *   * 读命令（bit7=1）→ 立刻把 read_len(5) 字节的应答位入队，并切到数据相位；
- *     数据相位里每个 CLK 上升沿弹一位到 DATA。
- *   * 写命令（bit7=0）→ 下一个字节是载荷（实测只有 1 字节）。
- *   * 寄存器内容**没有实证**：默认全 0，所以应答字节也全是 0。
- *     read_len 只决定驱动多少位，不影响主机读到什么。
- *   * 其余偏移：读 0、写忽略（与 oracle 一致）。0x40310 的那些初始化写
- *     因此是"写进空气"—— 真机上它们配置的是 EXPEED 内部，从主机侧看不到回读。
+ *     只写 CLK 位（0x02）时 DATA 保持不变。
+ *   * 读命令（bit7=1）→ 立刻把 read_len(5) 字节的应答位入队，并切到数据相位。
+ *   * 寄存器内容无实证：默认全 0，read_len 只决定驱动多少位。
+ *   * 其余偏移：读 0、写忽略（与 oracle 一致）。0x40310 的初始化写是"写进空气"。
  *
- * 不做：不猜像素/帧格式。这条路是**寄存器命令通道**（整场 2×10^6 步只走十几个
- * 字节），不是像素管线 —— 见 §63.3 的三条判据。
+ * 通道 B 是**本次新增**，没有 oracle 可抄，按实测引脚建模，并且**只解码不猜语义**：
+ *   * 使能下降沿 = 一帧开始；上升沿 = 一帧结束（`0x1260DC` 的空脉冲帧会被跳过）。
+ *   * 每个 CLK 上升沿移入 1 位（MSB 先），每满 8 位打一条字节日志。
+ *   * 器件侧 DATA 默认 0（没有真机抓包），`D300_EXPEED_B_REPLY` 可给 16 位应答。
  *
  * 默认不建（会改变客户机读 0x70000000 的结果），D300_EXPEED=1 才建；
- * D300_EXPEED_LOG=1 逐命令打日志。
+ * D300_EXPEED_LOG=1 逐命令打日志；D300_EXPEED_PORTS=1 才把 +0x08/+0x0B/+0x0C/+0x0D
+ * 的锁存值读回去（默认读 0，保持 A/B 中立 —— 打开后 A/B 会变，见结构体注释）。
  */
 #include "qemu/osdep.h"
 #include "qemu/log.h"
@@ -43,6 +55,7 @@
 
 #include "d300_expeed.h"
 
+/* ---- 通道 A：+0x02 片选 / +0x0A 总线 ---- */
 #define EXP_CS_OFF    0x02
 #define EXP_BUS_OFF   0x0A
 #define EXP_CS_BIT    0x04      /* +0x02 bit2 */
@@ -53,28 +66,59 @@
 #define EXP_TX_MAX    (8 * EXP_READ_LEN)
 #define EXP_CMD_LOG   24        /* 前若干条命令逐条打，之后每 64 条一条 */
 
+/* ---- 通道 B：+0x0D（端口 0x0C 的高字节） ---- */
+#define EXP_B_OFF     0x0D
+#define EXP_B_EN      0x08      /* bit3：事务使能（低=进行中） */
+#define EXP_B_CLK     0x10      /* bit4：时钟 */
+#define EXP_B_DAT     0x20      /* bit5：数据（双向） */
+
+/* ---- 其余端口的锁存（不是"读回写入值"，是把每条指令的真实 RMW 语义补齐） ---- */
+#define EXP_PORT08    0x08
+#define EXP_PORT0B    0x0B
+#define EXP_PORT0C    0x0C
+#define EXP_PORT0F    0x0F
+
 struct D300Expeed {
     SysBusDevice parent_obj;
 
     MemoryRegion iomem;
 
-    /* 总线状态 */
+    /* 通道 A 总线状态 */
     bool cs;
     bool clk;
     bool dout;                  /* 主机驱动的 DATA（粘滞） */
     bool din;                   /* 器件驱动的 DATA */
 
-    /* 收：命令/载荷相位 */
+    /* 通道 A 收：命令/载荷相位 */
     bool collect;
     uint8_t shift;
     unsigned nbits;
     bool have_payload;
     uint8_t cmd_reg;            /* 当前写命令的寄存器号 */
 
-    /* 发：读命令的应答位 */
+    /* 通道 A 发：读命令的应答位 */
     uint8_t tx[EXP_TX_MAX];
     unsigned tx_len;
     unsigned tx_pos;
+
+    /* 通道 B */
+    bool b_en;
+    bool b_clk;
+    bool b_dout;                /* 主机写的 bit5 */
+    bool b_din;                 /* 器件驱动的 bit5 */
+    uint8_t b_other;            /* bit3/4/5 之外被写进来的位 */
+    uint32_t b_shift;           /* 帧内已收的位（最多 32，够 16 位字+整字节） */
+    unsigned b_nbits;           /* 当前帧已收位数 */
+    unsigned b_frame;           /* 帧号 */
+    uint16_t b_reply;           /* 器件侧应答（可选） */
+    bool b_reply_valid;
+    unsigned b_reply_pos;
+
+    /* 端口锁存 */
+    uint16_t lat08;
+    uint8_t lat0b;
+    uint8_t lat0c;
+    uint8_t lat0f;
 
     /* 统计 */
     uint32_t cmd_count;
@@ -82,16 +126,24 @@ struct D300Expeed {
     uint32_t write_cmds;
     uint32_t bits_in;
     uint32_t bits_out;
+    uint32_t b_frames;
+    uint32_t b_bits;
+    uint32_t b_rx_samples;
     bool log_all;
+    /*
+     * 端口锁存/B 总线的读回是否生效。默认 **关**：A/B（expeed_ab.sh）实测，
+     * 读回 +0x08/+0x0C/+0x0D 的锁存值会让固件走到另一条路（PC 9404→5282、
+     * 派发 391→143、池初始化 900→0）。所以建模代码保留，但必须显式打开：
+     *   D300_EXPEED_PORTS=1
+     * 这样"设备默认行为中立"这条纪律不被破坏。
+     */
+    bool ports_on;
 
     /*
      * 应答表（expeed-replay 属性，可选）：把真机抓到的读应答回放进模型。
      * 文件是文本，每行 `寄存器号 字节0 字节1 …`（十六进制，最多 EXP_READ_LEN 个），
      * 例如：  6 A5 00 00 00 00
      * 没有对应行的寄存器仍然回 0（当前默认行为）。
-     *
-     * 用途见 docs §66.5：先用 tools/expeed_decode.py 解出真机命令/应答，
-     * 再把应答写进这个文件 —— 就能验证"应答对了，系统会不会继续往下走"。
      */
     char *replay_file;
     uint8_t replay[128][EXP_READ_LEN];
@@ -108,10 +160,38 @@ static uint64_t expeed_read(void *opaque, hwaddr off, unsigned size)
                           (s->din ? EXP_DAT_BIT : 0));
     case EXP_CS_OFF:
         return s->cs ? EXP_CS_BIT : 0;
+    case EXP_PORT08:
+        /* 16 位端口：0x178CD6 用 lduh 读它（拆 bit7/bit8 当状态） */
+        return s->ports_on ? s->lat08 : 0;
+    case EXP_PORT0B:
+        return s->ports_on ? s->lat0b : 0;
+    case EXP_PORT0C:
+        /*
+         * bit7 是固件的**输入**位：`0x1391A4 ldub; lsr #7` 读它，再和 bit6 拼成
+         * 2 位索引去查表 0x1C0244。器件侧没有真值，保持 0（并计数，便于确认
+         * "确实在被轮询"）。
+         */
+        return s->ports_on ? s->lat0c : 0;
+    case EXP_B_OFF:
+        /*
+         * 读侧 = 主机能看到的总线状态：使能 + 时钟 + 器件驱动的数据位。
+         * 这样 `bandl/borl` 的读-改-写不会把 bit3/bit4 抹掉。
+         */
+        if (!s->ports_on) {
+            return 0;
+        }
+        return (uint64_t)((s->b_en ? EXP_B_EN : 0) |
+                          (s->b_clk ? EXP_B_CLK : 0) |
+                          (s->b_din ? EXP_B_DAT : 0) |
+                          s->b_other);
+    case EXP_PORT0F:
+        return s->ports_on ? s->lat0f : 0;
     default:
         return 0;
     }
 }
+
+/* ------------------------------------------------------------------ 通道 A */
 
 static void expeed_begin_frame(D300Expeed *s)
 {
@@ -130,7 +210,6 @@ static void expeed_finish_byte(D300Expeed *s, uint8_t b)
     s->nbits = 0;
 
     if (s->have_payload) {
-        /* 写命令的载荷（实测只有 1 字节）；寄存器内容无实证，只记日志 */
         s->have_payload = false;
         s->collect = false;
         s->cmd_count++;
@@ -150,7 +229,6 @@ static void expeed_finish_byte(D300Expeed *s, uint8_t b)
 
         s->read_cmds++;
         s->cmd_count++;
-        /* 寄存器内容无实证 → 全 0；照 oracle 立即把应答位入队 */
         s->tx_len = 8 * EXP_READ_LEN;
         for (i = 0; i < s->tx_len; i++) {
             unsigned byte = i / 8;
@@ -193,6 +271,67 @@ static void expeed_on_clk_rise(D300Expeed *s)
     s->bits_out++;
 }
 
+/* ------------------------------------------------------------------ 通道 B */
+
+static void expeed_b_frame_end(D300Expeed *s)
+{
+    if (s->b_nbits == 0) {
+        return;                 /* 空脉冲帧（0x1260DC 的上电时序） */
+    }
+    s->b_frames++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-EXPEED-B: 帧 %u 结束，%u 位 = 0x%0*X\n",
+                  s->b_frame, s->b_nbits,
+                  (s->b_nbits + 3) / 4, s->b_shift);
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXPEED-B: （累计 %u 帧 / %u 位）\n",
+                      s->b_frames, s->b_bits);
+    }
+    s->b_frame++;
+    s->b_shift = 0;
+    s->b_nbits = 0;
+    s->b_reply_pos = 0;
+}
+
+static void expeed_b_clk_rise(D300Expeed *s)
+{
+    unsigned bit;
+
+    if (!s->b_en) {
+        return;                 /* 不在事务窗口内的散时钟不算帧 */
+    }
+    /*
+     * 主机视角先按"它在驱动"解码（这是本项目最关心的方向：
+     * 0x14CBDE 把 38 个半字推给显示控制器）。器件侧应答只在
+     * `D300_EXPEED_B_REPLY` 给了值时才参与驱动。
+     */
+    bit = s->b_dout ? 1u : 0u;
+    s->b_shift = (s->b_shift << 1) | bit;
+    s->b_bits++;
+    s->b_nbits++;
+    if ((s->b_nbits % 8) == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXPEED-B: 帧 %u 第 %u 字节 = 0x%02X\n",
+                      s->b_frame, s->b_nbits / 8,
+                      (unsigned)(s->b_shift & 0xFF));
+    }
+    if (s->b_nbits >= 32) {
+        s->b_shift = 0;
+        s->b_nbits = 0;
+    }
+
+    /* 器件侧：把应答位摆到 bit5（默认 0） */
+    if (s->b_reply_valid && s->b_reply_pos < 16) {
+        s->b_din = (s->b_reply >> (15 - s->b_reply_pos)) & 1;
+        s->b_reply_pos++;
+    } else {
+        s->b_din = false;
+    }
+}
+
+/* ------------------------------------------------------------------ 总线 */
+
 static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
 {
     D300Expeed *s = opaque;
@@ -225,6 +364,50 @@ static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
         s->clk = clk;
         return;
     }
+    case EXP_PORT08:
+        s->lat08 = (uint16_t)val;
+        return;
+    case EXP_PORT0B:
+        s->lat0b = (uint8_t)val;
+        return;
+    case EXP_PORT0C:
+        /*
+         * 0x402F0 的 boot 初始化用一条 `sth` 同时写 0x0C/0x0D（值 0x31FA）。
+         * 低字节进锁存，高字节按通道 B 的引脚处理（0 位帧会被 frame_end 跳过，
+         * 不会打出假帧）。
+         */
+        s->lat0c = (uint8_t)(val & 0x7F);
+        if (size == 2) {
+            expeed_write(opaque, EXP_B_OFF, (val >> 8) & 0xFF, 1);
+        }
+        return;
+    case EXP_PORT0F:
+        s->lat0f = (uint8_t)val;
+        return;
+    case EXP_B_OFF: {
+        bool en = (val & EXP_B_EN) != 0;
+        bool clk = (val & EXP_B_CLK) != 0;
+
+        s->b_dout = (val & EXP_B_DAT) != 0;
+        s->b_other = (uint8_t)(val & ~(EXP_B_EN | EXP_B_CLK | EXP_B_DAT));
+
+        if (!en && s->b_en) {
+            /* 使能下降沿：新一帧开始 */
+            s->b_shift = 0;
+            s->b_nbits = 0;
+            s->b_reply_pos = 0;
+        }
+        if (clk && !s->b_clk) {
+            expeed_b_clk_rise(s);
+        }
+        if (en && !s->b_en) {
+            /* 上升沿：一帧结束（0 位则忽略） */
+            expeed_b_frame_end(s);
+        }
+        s->b_en = en;
+        s->b_clk = clk;
+        return;
+    }
     default:
         return;                 /* 其余偏移：写忽略（与 oracle 一致） */
     }
@@ -242,8 +425,16 @@ static void expeed_realize(DeviceState *dev, Error **errp)
 {
     D300Expeed *s = D300_EXPEED(dev);
     const char *lg = getenv("D300_EXPEED_LOG");
+    const char *br = getenv("D300_EXPEED_B_REPLY");
+    const char *po = getenv("D300_EXPEED_PORTS");
 
     s->log_all = lg != NULL && *lg != '\0' && *lg != '0';
+    s->ports_on = po != NULL && *po != '\0' && *po != '0';
+
+    if (br != NULL && *br != '\0') {
+        s->b_reply = (uint16_t)strtoul(br, NULL, 16);
+        s->b_reply_valid = true;
+    }
 
     if (s->replay_file != NULL && *s->replay_file != '\0') {
         FILE *f = fopen(s->replay_file, "r");
@@ -295,9 +486,9 @@ static void expeed_realize(DeviceState *dev, Error **errp)
                                         &s->iomem, 1);
 
     qemu_log_mask(LOG_UNIMP,
-                  "FR-EXPEED: %08x 已建模（CS=+02 bit2 / CLK=+0a bit1 / "
-                  "DATA=+0a bit2，命令 = reg|0x80，LSB 先行）\n",
-                  (unsigned)D300_EXPEED_BASE);
+                  "FR-EXPEED: %08x 已建模（端口读回=%s；A: CS=+02.2 / CLK=+0a.1 / DATA=+0a.2，"
+                  "reg|0x80，LSB 先；B: EN=+0d.3 / CLK=+0d.4 / DATA=+0d.5，MSB 先）\n",
+                  (unsigned)D300_EXPEED_BASE, s->ports_on ? "on" : "off");
 }
 
 static Property expeed_props[] = {
