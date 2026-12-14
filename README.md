@@ -174,6 +174,10 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
 | `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
 | `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |
+| `probe_a3_branch.py` | **A3 定向用例**：把中断注入到一个**被取的条件分支**（`0x1A4DF8`）上，断言 `reti` 回到分支目标而非延迟槽 |
+| `a3_negctl.sh` | 上者的**反向对照**：临时改回旧写法必须 FAIL，跑完自动还原并重编译 — 证明用例有区分力 |
+| `a3_accept.sh` | 注入"有没有被受理"的判定：同窗口跑 baseline/注入、比出现过的 PC 集合（带同一组 `D300_*`） |
+| `find_taken_branch.py` | 从执行轨迹里找"被执行且**被取**"的条件分支（判据用 i+2，FR 有延迟槽） |
 | `capture_disp_init.sh` | **抓显示控制器初始化**：`0x14C07E` 的 270 笔 / 266 个地址写（`0x4004`/`0x4002`），产物 `docs/display-init-capture.txt` |
 | `scan_mem_writes.sh` | **找帧缓冲**：把任意 RAM 区挂上写入监视，按 4KB 页统计（一帧 8bpp 640×480 = 75 页） |
 | `scan_unmapped.sh` | 把**未映射**区占住，看固件有没有往里写（QEMU 对未映射写是静默丢弃的） |
