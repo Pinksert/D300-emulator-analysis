@@ -12,9 +12,9 @@
 （跑到 30 万步仍逐位一致）、`parity_irq` 中断注入 12/12。内存映射无重叠、
 hw 侧边界检查完备、11 种条件码判断全部正确。
 
-**但 68% 的指令从未被执行过**（实测）：`-d in_asm` 抓 A/B 各 30 万步，
-用 Oracle `TABLE.decode` 反汇编统计，**并集只覆盖 58/168 条编码**。
-全部除法、全部乘法、进位链、20 条条件分支变体都在未覆盖区。
+**但 64% 的指令从未被执行过**（实测，见 §3）：`tools/mnem_hist.py` 统计 A/B 各 30 万步的
+**执行分布**，**并集只覆盖 60/168 条编码，108 条从未执行**。
+全部除法、3/4 乘法、进位链、协处理器、20+ 条件分支变体都在未覆盖区。
 README §133 写"实际已扩到全部 168 条编码"并把阶段 2 判为已完成 ——
 那是**写完了，不是验证过**。已发现的两处除法 bug 正好落在未覆盖区。
 
@@ -267,18 +267,21 @@ return w ? (uint32_t)(32 - clz32(w)) : 32u;   /* 这是 bit_length，不是 clz 
 
 ### 3.1 实测数据
 
-`-d in_asm` 抓 A/B 各 30 万步的 TB，用 Oracle `TABLE.decode` 反汇编统计：
+用 `tools/mnem_hist.py`（见 §3.3）统计**执行分布**（A/B 各 30 万步）：
 
-| 段 | 指令实例 | 不同助记符 |
+| 段 | 覆盖 | 未执行 |
 |---|---|---|
-| A | 3075 | 46 |
-| B | 3794 | 56 |
-| **A∪B 覆盖已实现指令** | — | **58 / 168** |
+| A | 47 / 168 | 121 |
+| B | 56 / 168 | 112 |
+| **A∪B** | **60 / 168** | **108** |
 
-**110 条（65%）从未被翻译过**，包括全部除法（div0s/div0u/div1/div2/div3/div4s）、
-全部乘法（mul/mulu/mulh/muluh）、进位链（addc/addn/addn2/addni/subc/subn/cmp2）、
-20 条条件分支变体、12 条 DMOV 变体、协处理器 4 条、srch\*/ldres/stres。
-**A1/A2 正好落在未覆盖区 —— 这不是巧合。**
+**108 条（64%）从未被执行过**，包括全部除法（div0s/div0u/div1/div2/div3/div4s）、
+mulh/mulu/muluh、进位链（addc/addn/addn2/addni/subc/subn/cmp2）、
+协处理器 4 条（copld/copop/copst/copsv）、srch\*/ldres/stres、
+20+ 条件分支变体、12 条 DMOV 变体。**A1/A2 正好落在未覆盖区 —— 这不是巧合。**
+
+（只跑 5 万步时覆盖更少：13 个助记符、155/168 未执行。覆盖度随步数增长，
+但 30 万步仍只到 60/168 —— 剩下的要靠"构造用例"而不是"跑更久"。）
 
 ### 3.2 盲区的根因
 
@@ -291,11 +294,41 @@ return w ? (uint32_t)(32 - clz32(w)) : 32u;   /* 这是 bit_length，不是 clz 
 
 ⇒ **"35/35" 从来没覆盖过指令分布这一维度。**
 
-### 3.3 建议
+### 3.3 已提供的工具：`tools/mnem_hist.py`
 
-补 `print_insn` 回调（让 `-d in_asm` 出助记符），或让 dump 产出助记符直方图，
-然后把 `mnemonics` 纳入 `parity_diff.py`。这能一次性把"盲区藏 bug"变成
-"用例能测出来"。
+三个方案里选了这个（**不改 QEMU**）：
+
+| 方案 | 代价 | 产出 |
+|---|---|---|
+| A. 补 `print_insn` 回调 | 要给 168 条编码写反汇编器 | 只让 `-d in_asm` 可读，**不产出可进 parity 的直方图** |
+| B. 让 dump 产出直方图 | 要在 translate 插运行期计数器；decodetree 不给助记符名（`decode_insn16()` 只返回 `trans_xxx()` 的 bool），除非改 `gen_decodetree.py` 或给 138 个 trans_ 逐个插桩 | 可进 parity |
+| **C. `mnem_hist.py`（本工具）** | 零 QEMU 改动 | 直方图 + 未覆盖清单，且与 Oracle 同源 |
+
+它复用 Oracle（`emu/fr_emu.py` 的 `TABLE.decode`，与出黄金快照的是**同一张解码表**）
+反解 `-d in_asm` 的 hex，配 `-d exec` 的 `Trace` 行得到执行次数。
+
+```bash
+qemu-system-fr -M d300-b -bios B3000111.bin \
+    -global fr-cpu.dump-at-step=300000 -global fr-cpu.dump-file=/tmp/x.json \
+    -display none -serial none -monitor none \
+    -d in_asm,exec,nochain -D ~/d300work/mnem.log
+
+python3 tools/mnem_hist.py ~/d300work/mnem.log --out /tmp/hist.json
+```
+
+输出 JSON 的 `mnemonics` 字段与 `tests/golden/*.json` **同格式**，
+可直接喂 `parity_diff.py` 的后续改造；另附 `uncovered` 清单。
+
+**注意 `-d exec` 必须配 `nochain`**，否则同 TB 连续执行会被合并成一条 Trace，
+计数偏小。
+
+### 3.4 后续建议
+
+把 `mnemonics` 纳入 `parity_diff.py`（`mnem_hist.py` 的输出已经同格式），
+这样"新实现一条指令"或"改坏一条指令语义"才会在验收里露出来。
+**同时要注意**：Oracle 的 `mnemonics` 是执行分布，`mnem_hist.py` 也是，
+两者可比；但 TB 边界切分不同（QEMU 按 TB、Oracle 按指令流），
+首次对比可能有个别计数差异，需要先在几条已知稳定的指令上校准。
 
 ---
 
@@ -356,6 +389,36 @@ hw/fr 里**没有一个设备调 `fr_eit`**，全部走 `fr_request_irq`
 `parity_diff.py` 缺字段直接判失败是个好设计，但 `mnemonics` 这类字段
 "有但是空"骗过了它（见 §3.2）。
 
+### 4.6 三个"日志读法"陷阱（本次复现 §79 时踩到的）
+
+1. **火焰点可能已经不活跃。** `0x4068A` 在 §79 记录里是活跃的
+   （`@pc=0x0004068a ... 实际 451158`），但实测 300 万步内**只执行 1 次**；
+   内核主循环实际在 `0x407DC`（100 万次）。
+   ⇒ **用探针之前先用 `reglog-on-pc` + `reglog-max` 统计候选 PC 的执行次数**，
+   别默认文档里的火焰点还有效。
+
+2. **`fr_poke` 只在值改变时打日志**（`helper.c:997`：`if (hit != 0 || poke_count == 1)`）。
+   "poke 日志只有 1 条"**不代表只执行了 1 次** —— 实际执行 100 万次，
+   但第 1 次置上 bit4 后固件没再清它，`hit` 恒为 0。
+   ⇒ 别把"日志少"读成"探针没生效"，要看 `poke_count`。
+
+3. **`reglog` 默认只记 16 条**（`cpu.c:243` `reglog-max` 默认 16）。
+   统计执行次数必须显式 `-global fr-cpu.reglog-max=<大值>`，
+   否则"只看到 1 条"是上限不是事实。
+
+### 4.7 `poke` + `D300_WATCH` 会让 QEMU 崩溃（既有 bug）
+
+```
+qemu: fatal: cpu_io_recompile: could not find TB for pc=(nil)
+  PC=00040686  PS=00100010 (N0 Z0 V0 C0 I1 S0 ILM16)
+```
+
+分离变量确认：单独 poke → rc=0；单独 watch → rc=0；**poke + watch → rc=134**。
+本次实验没用到 `setflg`/`evtat`（探针条件为假），**与 A4/B1 修复无关**。
+机理应是 `d300_watch` 把 `0x68000968` 那段 RAM 变成 MMIO，而 `fr_poke` 用
+`cpu_lduw_data`/`cpu_stw_data` 访问它，`cpu_io_recompile` 在 MMIO 重编译路径上
+找不到 TB。**这是第 14 条 hw 侧待查项**（本次审查未覆盖，因为没试过这个组合）。
+
 ---
 
 ## 5. 仓库与环境
@@ -409,3 +472,87 @@ export MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1
 
 **每修一条都要**：改 `qemu-fr/` → 同步到 `~/qemu` → `ninja` → 跑三个 parity 脚本确认零回归
 → 补定向用例 → 提交。
+
+---
+
+## 7. §79/§80 重判："事件投到了但任务不醒"
+
+### 7.1 结论：很可能是 A4 假象，但**未获正面复现证据**
+
+`docs/realos-dispatch.md` 的记录：
+
+- §79.2：事件投到了（451158），但任务没从 `twai_flg` 里醒过来；
+  `0x1756DA`（`int #0x40` 之后）命中 **0**。
+- §80.3："内核收到了（`FR-EVTAT` 有日志），但 `0x1756DA` **一直没执行**"。
+- §79.3 推测"这次 `fr_eit` 是 helper 合成的帧，PS/栈与真实中断不同"——
+  **方向对了但没到根因**。
+- §79.4 / §80.4 把下一步指向"查内核 `twai_flg` 收尾 / `set_flg` 对等待者的唤醒"。
+
+**A4 的机制完全解释这些现象**：evtat 投事件时 `fr_eit` 把 `env->pc` 设成 0x40
+向量入口，但翻译层不 `exit_tb` ⇒ TB 收尾覆盖 `env->pc` ⇒ **内核根本没执行**。
+日志照打（helper 跑了）、`insn_count` 照涨、PS.I 被清、栈上多一帧假 PS/PC ——
+"看起来投到了，其实没进内核"。`0x1756DA` 命中 0 正是这条链的指纹：
+真进了内核的话 PC 该出现在 0x40 向量，而不是原地继续。
+
+**修复后的决定性证据**（`evtat` 排程步 0，对比基线）：
+
+| | `0x40668`（0x40 向量入口）命中 | 终点 PC |
+|---|---|---|
+| 基线 | 1 次（191280 步，固件自己的 syscall，`r12=0xffffffad`） | `0x000407dc` |
+| evtat | **2 次** —— 第 2 次在 191295 步，**`r4=0x0000000c` / `r5=0x80800000` / `r12=0xffffffd0`** | `0x0003e8b6` |
+
+第 2 次命中带着 `flag_id=12` / `bits=0x80800000` / `sys_set_flg` 服务号，
+且执行路径改变。**修复前 `env->pc` 被覆盖，只会有 1 次命中。**
+
+### 7.2 为什么没能正面复现（三个坑，都值得记）
+
+**坑 1：`0x4068A` 在当前模拟器状态下只执行 1 次。** §79.1 的日志显示
+`FR-EVTAT: 投 set_flg(...) @pc=0x0004068a（排程步 448800，实际 451158）`，
+说明当时 `0x4068A` 是活跃火焰点。实测（300 万步内）：
+
+| PC | 执行次数 |
+|---|---|
+| `0x4068A` | **1 次**（191293 步） |
+| `0x407DC` | **100 万次**（内核主循环实际在这里转） |
+
+⇒ `evtat-on-pc=0x4068A` / `poke-on-pc=0x4068A` 在当前状态下**几乎不触发**，
+排程步 448800 永远等不到。**复现 §79 必须先确认火焰点是否还活跃。**
+
+**坑 2：`fr_poke` 只在值改变时打日志。** `helper.c:997` 的条件是
+`if (hit != 0 || env->poke_count == 1)`。所以"poke 日志只有 1 条"
+**不代表只执行了 1 次** —— 实际执行了 100 万次，但第 1 次置上 bit4 之后
+固件没再清它，`hit` 恒为 0。读日志时别把这个当成"poke 没生效"。
+
+**坑 3：`poke` + `D300_WATCH` 组合会让 QEMU 崩溃（既有 bug，与 A4/B1 无关）。**
+
+```
+qemu: fatal: cpu_io_recompile: could not find TB for pc=(nil)
+  PC=00040686  PS=00100010 (N0 Z0 V0 C0 I1 S0 ILM16)
+```
+
+分离变量确认：单独 poke → rc=0；单独 watch → rc=0；**poke + watch → rc=134（Aborted）**。
+这次实验没用到 `setflg`/`evtat`（探针条件为假，我的修改在运行期不生效），
+所以与本次修复无关。机理应是 `d300_watch` 把 `0x68000968` 那段 RAM 变成 MMIO，
+而 `fr_poke` 又用 `cpu_lduw_data`/`cpu_stw_data` 访问它，
+`cpu_io_recompile` 在 MMIO 重编译路径上找不到 TB。
+**这是第 14 条 hw 侧待查项**（本次审查未覆盖，因为没试过这个组合）。
+
+### 7.3 复现 §79 需要的完整步骤
+
+1. **先确认火焰点**：`reglog-on-pc` + `reglog-max=1000000` 统计候选 PC 的执行次数，
+   用活跃的那个（当前是 `0x407DC`，不是 `0x4068A`）。
+2. **让 bit4 门通过**：`poke-set=68000972:0010`（置 flag12 bit4）
+   + `68000970:!8000`（清 bit31，否则轮询头先吃 bit31）。
+   注意 §77.5 提醒"要求**同一轮**的位组合，单点 poke 不够"。
+3. **投完成位**：`evtat-set=<步号>:C:80800000`，步号要在 `twai_flg` 进入之后。
+4. **观察**：`0x1756DA`（`int #0x40` 的下一条）是否被执行 ——
+   修复前 0 次，修复后应该 > 0。
+
+### 7.4 建议
+
+**先不要按 §79.4/§80.4 去查内核 `twai_flg` 收尾**——那个方向很可能是被 A4 带偏的。
+正确的下一步是按 §7.3 复现，确认 `0x1756DA` 在修复后能执行；
+如果能，`docs/realos-dispatch.md` §79/§80 的结论需要修订
+（"内核唤醒路径待查"→"探针 bug，已修"）。
+
+`k19.sh`–`k21.sh` 至少 10 个脚本建立在同一条链上，它们的结论也要跟着复核。
