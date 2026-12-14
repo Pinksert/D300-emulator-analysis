@@ -47,6 +47,7 @@
 #include "cpu.h"
 
 #include "d300_dev5c.h"
+#include "d300_env.h"
 
 /*
  * 只占 0x5C002000..0x5C002FFF。**不能**顺手做成 0x2000：
@@ -181,7 +182,7 @@ void d300_add_dev5c(MachineState *machine, hwaddr base, CPUArchState *env)
     s->stat = env_u8("D300_DEV5C_STAT", 0x30);
     s->vec = env_u8("D300_DEV5C_VEC", 0x33);
     s->level = env_u8("D300_DEV5C_LEVEL", 0x12);
-    s->oneshot = (getenv("D300_DEV5C_ONESHOT") != NULL);
+    s->oneshot = d300_env_on("D300_DEV5C_ONESHOT");
     s->armed = true;
 
     memory_region_init_io(&s->iomem, NULL, &dev5c_ops, s, "d300.dev5c",

@@ -309,6 +309,12 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      * 只在 TB 的第一条指令后面插检查：按约定 :d 分支一定会结束自己的 TB，
      * 所以延迟槽永远是某个 TB 的首条指令。pending 为 0 时什么都不做，
      * 正常指令只多一条 brcond。
+     *
+     * ⚠ 曾试过"去掉 is_jmp == DISAS_NEXT 无条件插"（想覆盖"延迟槽里放分支"
+     * 这个理论上非法却可能被汇编器生成的形态）。实测**打穿黄金基线**：
+     * B 段 steps 191519 → 191515、13 个检查点里 5 个失配。
+     * 所以条件保留原样；要再动，先构造出真实用例让两端同时对上
+     * （见 docs/code-review-handover.md §7.8）。
      */
     if (ctx->base.pc_first == pc && ctx->base.is_jmp == DISAS_NEXT) {
         TCGLabel *no_pending = gen_new_label();
@@ -477,11 +483,19 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
 
         gen_set_label(fire);
         /*
-         * 传 **pc_next**（而不是 pc）：这个探针发射在本条指令的 TCG 之后，
-         * 也就是"指令已经执行完"才轮到它。中断返回要回到"下一条"，否则
-         * 会反复重入本条 → 自己套自己的死循环（§35.5 实测受理 65 -> 2）。
+         * 中断帧的返回地址：**只有本条指令是"顺序执行"时才用 pc_next**。
+         *
+         * 旧实现无条件传 pc_next，于是：
+         *   - 条件分支被取（is_jmp=DISAS_JUMP）时，cpu_pc 已是跳转目标，
+         *     而中断帧却返回 pc+len（fall-through）→ **分支被吞掉**；
+         *   - `:d` 分支在延迟槽执行完、pending 清掉后才受理中断，返回地址
+         *     仍是延迟槽 → 延迟槽被重跑一遍，分支同样丢失。
+         * 传 0 时 helper 回退到 env->pc（cpu_pc 是它的全局别名，已由本条
+         * 指令写好）；helper.c 的 `inject_ret_pc ? : env->pc` 就是为此留的。
          */
-        gen_helper_fr_raise_irq(tcg_env, tcg_constant_i32(ctx->base.pc_next),
+        gen_helper_fr_raise_irq(tcg_env,
+                                tcg_constant_i32(ctx->base.is_jmp == DISAS_NEXT ?
+                                                 ctx->base.pc_next : 0),
                                 tcg_constant_i32(on_pc_hit ?
                                                  ctx->env->inject_on_pc_vec : 0));
         if (ctx->base.is_jmp == DISAS_NEXT) {

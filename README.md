@@ -172,6 +172,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `tasks_dump.py` | 导出固件任务表（`0x54BFC` 表头 / `0x54C00` 起 29 条），可配 trace 统计每个任务的启动次数 |
 | `irq_baseline.py` / `parity_irq.sh` | 中断注入验收：12 个 (机器, 向量, 级别, 偏移) 用例，含"被 ILM 挡掉"的负例 |
 | `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
+| `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
+| `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |
 | `capture_disp_init.sh` | **抓显示控制器初始化**：`0x14C07E` 的 270 笔 / 266 个地址写（`0x4004`/`0x4002`），产物 `docs/display-init-capture.txt` |
 | `scan_mem_writes.sh` | **找帧缓冲**：把任意 RAM 区挂上写入监视，按 4KB 页统计（一帧 8bpp 640×480 = 75 页） |
 | `scan_unmapped.sh` | 把**未映射**区占住，看固件有没有往里写（QEMU 对未映射写是静默丢弃的） |

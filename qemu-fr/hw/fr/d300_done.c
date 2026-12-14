@@ -34,6 +34,7 @@
 #include "exec/address-spaces.h"
 
 #include "d300_done.h"
+#include "d300_env.h"
 
 #define DONE_SIZE     0x100
 #define DONE_REG_OFF  0x78      /* r13 = 0x78 的位移基址 */
@@ -114,7 +115,7 @@ void d300_add_done(MachineState *machine, hwaddr base)
     D300Done *s = g_new0(D300Done, 1);
 
     s->pending = true;              /* 上电就"有一笔完成等着" */
-    s->oneshot = (getenv("D300_DONE_ONESHOT") != NULL);
+    s->oneshot = d300_env_on("D300_DONE_ONESHOT");
 
     memory_region_init_io(&s->iomem, NULL, &d300_done_ops, s, "d300.done",
                           DONE_SIZE);

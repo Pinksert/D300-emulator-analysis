@@ -38,6 +38,7 @@
 #include "exec/memattrs.h"
 
 #include "d300_ser50.h"
+#include "d300_env.h"
 
 #define SER50_SIZE      0x400
 #define SER50_CH_BASE   0x100
@@ -322,10 +323,18 @@ static void ser50_write_byte(D300Ser50State *s, hwaddr off, uint8_t b)
         int clk = !!(b & CLK_BIT);
 
         if (clk && !s->clk[ch]) {
-            ser50_clock_rise(s, ch);
+            ser50_clock_rise(s, ch);     /* 里面会把器件应答位写进 regs[off] */
         }
         s->clk[ch] = clk;
-        s->regs[off] = b;
+        /*
+         * 客户机这笔写只驱动它自己的位（数据出 bit3 / 时钟 bit5）；
+         * **bit1(DATA_IN) 是器件驱动的输入位，必须保留**。
+         * 旧实现直接 `regs[off] = b`，把 ser50_clock_rise() 刚写进去的应答位
+         * 覆盖成 0 —— 固件 `btstl #0x2`（读 +05 bit1）恒 0，应答 100% 不可观测，
+         * 而日志照打"应答完一轮"，是典型的"日志说发过、固件没收到"。
+         */
+        s->regs[off] = (uint8_t)((b & ~DATA_IN_BIT) |
+                                 (s->regs[off] & DATA_IN_BIT));
         return;
     }
 
@@ -525,7 +534,7 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
     D300Ser50State *s = g_new0(D300Ser50State, 1);
 
     /* §53.4：0x50000107 的 bit7 状态位（默认关，保持与 oracle 一致） */
-    s->rdy7 = getenv("D300_SER50_RDY7") != NULL;
+    s->rdy7 = d300_env_on("D300_SER50_RDY7");
     /* §56.3：0x50000104 的器件驱动位（默认 0；0x30 = bit4|bit5） */
     {
         const char *v = getenv("D300_SER50_STS104");
@@ -617,7 +626,7 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
 void d300_ser50_set_handshake(D300Ser50State *s, bool on)
 {
     s->handshake = on;
-    s->rdy7 = getenv("D300_SER50_RDY7") != NULL;
+    s->rdy7 = d300_env_on("D300_SER50_RDY7");
 }
 
 /*

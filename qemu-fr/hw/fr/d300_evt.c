@@ -38,6 +38,7 @@
 #include "exec/address-spaces.h"
 
 #include "d300_evt.h"
+#include "d300_env.h"
 
 #define EVT_SIZE 0x4
 #define EVT_EVENT_BIT 0x20      /* 0x60 的 bit5：ISR 用 & 0xE0 判 */
@@ -134,7 +135,7 @@ void d300_add_evt(MachineState *machine, hwaddr base)
     s->reg[1] = 0x00;               /* 通道号 */
     s->reg[2] = 0x00;               /* 应答寄存器 */
     s->pending = true;              /* 上电就"有一笔事件等着" */
-    s->oneshot = (getenv("D300_EVT_ONESHOT") != NULL);
+    s->oneshot = d300_env_on("D300_EVT_ONESHOT");
 
     memory_region_init_io(&s->iomem, NULL, &d300_evt_ops, s, "d300.evt",
                           EVT_SIZE);

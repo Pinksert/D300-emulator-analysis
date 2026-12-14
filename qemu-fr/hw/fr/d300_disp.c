@@ -89,7 +89,13 @@ static uint32_t d300_prio_of(const uint8_t bmp[4])
     uint32_t w = ((uint32_t)bmp[0] << 24) | ((uint32_t)bmp[1] << 16) |
                  ((uint32_t)bmp[2] << 8) | bmp[3];
 
-    return w ? (uint32_t)(32 - clz32(w)) : 32u;
+    /*
+     * 调度器要的是**前导零个数**（0x40E18 拿它 ×8 当就绪队列下标）。
+     * 旧写法 `32 - clz32(w)` 是"最高位位置"（bit_length），两边差得很远：
+     * 0x50800000 期望 1 实得 31、0x00000001 期望 31 实得 1，
+     * 只有 w=0 和 w=0x8000 两个点碰巧相同。clz32(0) 本来就返回 32，无需特判。
+     */
+    return (uint32_t)clz32(w);
 }
 
 static uint64_t d300_disp_prio_read(void *opaque, hwaddr off, unsigned size)
@@ -102,12 +108,26 @@ static uint64_t d300_disp_prio_read(void *opaque, hwaddr off, unsigned size)
 
     b[0] = prio >> 24; b[1] = prio >> 16; b[2] = prio >> 8; b[3] = prio;
 
-    /* off 是相对窗口起点 0x3F4 的偏移；只有 0x3FC..0x3FF（off 8..11）有意义 */
-    if (off < 8) {
+    /*
+     * 窗口 12 字节：0..3 = 32 位就绪位图、4..7 = 空洞、8..11 = 优先级回读（0x3FC）。
+     * 位图只有 bmp[4]，**读也要边界检查**：旧实现 `off < 8` 直接 bmp[off+i]，
+     * 客户机 `ld @0x3F8`（off=4,size=4）会读到紧邻的 req_count/prio_lookups，
+     * 把模型内部计数当成寄存器值返回。写路径一直有守卫，读路径漏了。
+     */
+    if (off + size > 12) {
+        return 0;
+    }
+    if (off < 4) {
+        if (off + size > 4) {
+            return 0;
+        }
         for (i = 0; i < size; i++) {
             v = (v << 8) | s->bmp[off + i];
         }
         return v;
+    }
+    if (off < 8) {
+        return 0;                   /* 空洞：读回 0 */
     }
     for (i = 0; i < size; i++) {
         v = (v << 8) | b[off - 8 + i];
@@ -126,7 +146,11 @@ static void d300_disp_prio_write(void *opaque, hwaddr off, uint64_t val,
     D300Disp *s = opaque;
     unsigned i;
 
-    if (off + size > 8) {
+    /*
+     * 只接受位图那 4 个字节。旧守卫是 `off + size > 8`，于是客户机写 0x3F8
+     * （off=4,size=4）会写 bmp[4..7] —— **越界写**紧邻的 req_count/prio_lookups。
+     */
+    if (off + size > 4) {
         return;
     }
     for (i = 0; i < size; i++) {

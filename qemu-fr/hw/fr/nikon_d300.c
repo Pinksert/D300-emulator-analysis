@@ -36,6 +36,7 @@
 #include "d300_done.h"
 #include "d300_expeed.h"
 #include "d300_iolog.h"
+#include "d300_env.h"
 #include "d300_lcd.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
@@ -237,7 +238,7 @@ static void d300_clk_write(void *opaque, hwaddr off, uint64_t val,
     if (off >= D300_CLK_SIZE) {
         return;
     }
-    if (getenv("D300_CLK_DEBUG")) {
+    if (d300_env_on("D300_CLK_DEBUG")) {
         fprintf(stderr, "CLKDBG w off=%u val=%02x insn=%" PRIu64 "\n",
                 (unsigned)off, (unsigned)(val & 0xFF), env_insn_count());
     }
@@ -489,7 +490,7 @@ static void d300_b_init(MachineState *machine)
      * 再配 `-global fr-cpu.poke-set=60000100:0C00` 把就绪位（u8[0x60000100] = 0x0C）置上。
      * 注意：**只 poke 不映射是无效的** —— poke 走 cpu_stw_data，未映射写会被丢弃。
      */
-    if (getenv("D300_DUAL60_RAM") != NULL) {
+    if (d300_env_on("D300_DUAL60_RAM")) {
         MemoryRegion *mr60 = g_new(MemoryRegion, 1);
 
         memory_region_init_ram(mr60, NULL, "d300-b.dual60", 0x1000, &error_fatal);
@@ -507,7 +508,7 @@ static void d300_b_init(MachineState *machine)
      *
      *   D300_EVT=1 ... -global fr-cpu.inject-vec=0x1B
      */
-    if (getenv("D300_EVT") != NULL) {
+    if (d300_env_on("D300_EVT")) {
         d300_add_evt(machine, D300_EVT_BASE);
     }
     d300_map_erased_flash(machine, "d300-b.flash",
@@ -556,7 +557,7 @@ static void d300_b_init(MachineState *machine)
          * 默认不建：建了会改客户机读 0x3FC 的结果，35/35 闸门必须保持不动。
          *   D300_DISPATCH=1 ./qemu-system-fr -M d300-b …
          */
-        if (getenv("D300_DISPATCH") != NULL && cpu != NULL) {
+        if (d300_env_on("D300_DISPATCH") && cpu != NULL) {
             d300_add_disp(machine, &cpu->env);
         }
         /*
@@ -564,7 +565,7 @@ static void d300_b_init(MachineState *machine)
          * 真实地址 0x401C0078，bit15 为真就 set_flg(6, 0x10000)。
          *   D300_DONE=1 … -global fr-cpu.evt2-every=20000
          */
-        if (getenv("D300_DONE") != NULL) {
+        if (d300_env_on("D300_DONE")) {
             d300_add_done(machine, D300_DONE_BASE);
         }
         /*
@@ -608,8 +609,7 @@ static void d300_b_init(MachineState *machine)
          * "有人打断它"。门铃 = 写 0x52 到 +0。
          *   D300_DEV5C=1 …
          */
-        if (getenv("D300_DEV5C") != NULL && cpu != NULL &&
-            *getenv("D300_DEV5C") != '\0' && *getenv("D300_DEV5C") != '0') {
+        if (d300_env_on("D300_DEV5C") && cpu != NULL) {
             d300_add_dev5c(machine, D300_DEV5C_BASE, &cpu->env);
         }
     }

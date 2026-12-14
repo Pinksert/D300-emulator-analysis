@@ -12,6 +12,7 @@
 #include "qemu/error-report.h"   /* error_report：poke-set 超 8 组要吵出来 */
 #include "cpu.h"
 #include "fr_ops.h"
+#include "fr_div.h"
 #include "exec/exec-all.h"
 #include "exec/cpu_ldst.h"
 #include "exec/helper-proto.h"
@@ -424,11 +425,10 @@ void HELPER(fr_op_mul)(CPUArchState *env, uint32_t a, uint32_t b, uint32_t kind)
 
 void HELPER(fr_op_div0s)(CPUArchState *env, uint32_t d)
 {
-    uint32_t d0 = (env->mdl >> 31) & 1u;
+    uint32_t d0, d1;
 
-    env->ps = (env->ps & ~(0x2u << 8))      /* D1:D0 = PS[10:9] */
-            | ((d0 ^ ((d >> 31) & 1u)) << 10)
-            | (d0 << 9);
+    fr_div0s_bits(env->mdl, d, &d0, &d1);
+    env->ps = fr_div0s_ps(env->ps, d0, d1);
     env->mdh = d0 ? 0xFFFFFFFFu : 0u;
 }
 
@@ -446,15 +446,8 @@ void HELPER(fr_op_div1)(CPUArchState *env, uint32_t d)
 
     env->mdh = (env->mdh << 1) | ((env->mdl >> 31) & 1u);
     env->mdl = env->mdl << 1;
-    if (d1) {
-        uint64_t s = (uint64_t)env->mdh + d;
-        res = (uint32_t)s;
-        c = s > 0xFFFFFFFFu ? 1u : 0u;
-    } else {
-        int64_t s = (int64_t)(int32_t)env->mdh - (int64_t)(int32_t)d;
-        res = (uint32_t)s;
-        c = s < 0 ? 1u : 0u;
-    }
+    /* 加减两支都必须按**无符号**算：借位 = MDH < d，见 fr_div.h */
+    res = fr_div_step(env->mdh, d, d1, &c);
     fr_set_c(env, c);
     env->ps = (env->ps & ~0x04u) | (res == 0 ? 0x04u : 0u);
     if ((d0 ^ d1 ^ c) == 0) {
@@ -468,18 +461,8 @@ void HELPER(fr_op_div2)(CPUArchState *env, uint32_t d)
     uint32_t d1 = (env->ps >> 10) & 1u;
     uint32_t res, c, z;
 
-    /* d1 走无符号相加（可能 > 0xFFFFFFFF），否则走有符号相减（可能 < 0） */
-    if (d1) {
-        uint64_t s = (uint64_t)env->mdh + d;
-
-        res = (uint32_t)s;
-        c = s > 0xFFFFFFFFu ? 1u : 0u;
-    } else {
-        int64_t s = (int64_t)(int32_t)env->mdh - (int64_t)(int32_t)d;
-
-        res = (uint32_t)s;
-        c = s < 0 ? 1u : 0u;
-    }
+    /* 与 div1 同一支试算（无符号加减）；dz 只置标志、不回写 MDH */
+    res = fr_div_step(env->mdh, d, d1, &c);
     z = res == 0 ? 1u : 0u;
     fr_set_c(env, c);
     env->ps = (env->ps & ~0x04u) | (z ? 0x04u : 0u);
