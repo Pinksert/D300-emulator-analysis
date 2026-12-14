@@ -177,6 +177,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `irq_baseline.py` / `parity_irq.sh` | 中断注入验收：12 个 (机器, 向量, 级别, 偏移) 用例，含"被 ILM 挡掉"的负例 |
 | `gen_font.py` | 生成屏显用的 7×12 ASCII 点阵（`hw/fr/font7x12.h`） |
 | `insn_diff.py` + `insn_diff.sh` | **单指令差分验收**：目标指令字节从固件里扫真实实例（不手写机器码），造 124 字节小 ROM，让 QEMU 与 Oracle 在**同一初始状态**下各执行一条，比全部字段。实测覆盖 **82/111** 条"固件从未执行"的指令、18,368 组**全部一致** |
+| `branch_diff.py` | **条件分支差分**：把"方向"变成坐标（`dump-at` 指预期下一条 PC，护栏自环防假通过）。实测 **20/20** 条条件分支、我复跑 304/304、`--negctl` 两方向必 FAIL |
 | `insn_diff_negctl.sh` | 上者的**正对照**：把 `fr_div0s_ps` 掩码改回旧写法重编译 → 必须 FAIL（实测 2/8 失配、精确报 `ps.d1`）→ 自动还原重编译 |
 | `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
 | `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |

@@ -267,6 +267,42 @@ eorh eorb subn subc cmp2 borh
 | 单指令差分 | **已完成**，见 §7.1 | `tools/insn_diff.py`：用固件里真实存在的指令字节造小 ROM，让 QEMU 与 Oracle 在**同一初始状态**下各执行一条指令，比全部字段 —— 不需要手工写期望值 |
 | 场景推进（投事件/开设备） | 历史上试过 | 能让固件走得更远，但会**偏离黄金快照**（Oracle 的外设模型与 QEMU 不同），不适合当验收判据 |
 
+### 7.1.1 条件分支：20 / 20 也补上了（`tools/branch_diff.py`）
+
+`insn_diff.py` 做不了"执行完之后没有唯一 PC"的指令，条件分支正是这一类。新工装把**方向变成坐标**：
+
+```
+stub: 设 PS/MDH/MDL + 设 r0..r15 → 造确定标志 → <目标条件分支> → 延迟槽(仅 :d) → 预期下一条 PC 处放 bra .
+QEMU  : -global fr-cpu.dump-at=<预期下一条 PC>
+Oracle: 同一 stub + run(stop_addrs=[预期 PC])
+```
+
+**"预期"不是猜的**，来自 `emu/fr_emu.py:850` 的实现（我独立核过这一行）：
+
+```
+tgt = pc + 2 + sx(rel9, 8) * 2
+非延迟：taken → tgt          not-taken → pc + 2
+延迟 :  先执行 pc+2 的延迟槽，再 taken → tgt / not-taken → pc + 4
+```
+
+**防假通过的关键设计**：在**非预期方向的落点也放一个 `bra .` 自环**当护栏。
+若 QEMU 或 Oracle 走错方向，会停在护栏上、永远到不了 `dump-at` ⇒ 工装必然 FAIL（超时），
+不会因为"后面填了 nop 顺路滑到目标"而假绿。
+
+| 项 | 数字 |
+|---|---|
+| 覆盖条件分支 | **20 / 20**（19 条 × 两方向 + `bno`/`bnod` 仅 not-taken 可达） |
+| 每组例数 | 默认 8 / 方向（我复跑：**304/304**）；成员另跑 48/方向 = **1,824 组合计** |
+| 与 Oracle 的差异 | **0** |
+| 区分力自测 | `--negctl beqd`：把预期 PC 故意换成另一方向 → **两个方向都 FAIL**（命中不了 dump-at） |
+
+**一处必须说明的盲区**：`bno` / `bnod` 的 **taken 方向被跳过**，因为两侧都把
+"条件码 no" 实现成**恒假**（QEMU `insns-impl.c:55` `FR_CC_NO → 常数 0`；Oracle `fr_emu.py`
+`"no": False`）。两边同源 ⇒ **这个约定本身没被独立验证**，只是"两侧一致"。
+`bno:taken` 因此不可达，不是漏测。
+
+**没做的 4 条**：`callr` `callrd` `jmpd` `inte`（调用/跳转/陷阱，需要另一套"返回地址/异常入口"判据）。
+
 ### 7.1 单指令差分的结果：82 / 111 覆盖，**0 条语义差异**
 
 `qemu-fr/tools/insn_diff.py`（`insn_diff.sh` 包装、`insn_diff_negctl.sh` 正对照）：
