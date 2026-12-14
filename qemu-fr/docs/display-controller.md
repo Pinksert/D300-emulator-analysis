@@ -343,7 +343,7 @@ FR-LCD: 固件编程几何 640x480（landscape 640x480）step=574999
 ### 11.1 UI 侧
 
 `d300_ui.c` 页脚右侧多了一段 `fw WxH`，只在 `D300_LCD=1` 且几何已被编程时出现。
-截图实测：左边 `reconstruction: synth font+icons | desc 65/70, 1844 bytes`、
+截图实测（`docs/ui-lcd-model.png`）：左边 `reconstruction: synth font+icons | desc 65/70, 1844 bytes`、
 右边 `fw 640x480`，互不重叠。**这行证明模型确实收到了固件的写，不是装饰。**
 
 > 注意：普通 `run-ui.sh` 不传 `tick-every`，固件走不到 step 574,999 的显示初始化，
