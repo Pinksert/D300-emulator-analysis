@@ -179,6 +179,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `insn_diff_negctl.sh` | 上者的**正对照**：把 `fr_div0s_ps` 掩码改回旧写法重编译 → 必须 FAIL（实测 2/8 失配、精确报 `ps.d1`）→ 自动还原重编译 |
 | `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
 | `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |
+| `probe_ser50_hw2.sh` / `probe_ser50_hw2b.sh` | hw2 的运行验证：前者比两种 `D300_SER50_REPLY` 下的时钟沿/完整轮次；后者在 `0x1254EE` 用 reglog 直接取应答字 `r5` |
+| `probe_read_pcs.sh` | 批量数一组 PC 的执行次数，**末尾强制带阳性对照**（`0x1200AC`），防"探针没工作" |
+| `probe_vec1b.sh` | **`0x60` 语义的四方对照**：同一 vec 0x1B 注入，看固件自己的 ISR 走"有事件/无事件"哪条支 —— 裁定 `0x60` 是事件字节而非 UART 的行为级证据 |
 | `probe_a3_branch.py` | **A3 定向用例**：把中断注入到一个**被取的条件分支**（`0x1A4DF8`）上，断言 `reti` 回到分支目标而非延迟槽 |
 | `a3_negctl.sh` | 上者的**反向对照**：临时改回旧写法必须 FAIL，跑完自动还原并重编译 — 证明用例有区分力 |
 | `a3_accept.sh` | 注入"有没有被受理"的判定：同窗口跑 baseline/注入、比出现过的 PC 集合（带同一组 `D300_*`） |
