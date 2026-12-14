@@ -25,13 +25,13 @@ env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   -global fr-cpu.poke-max=40000000 \
   -global fr-cpu.evtat-on-pc=0x407DC -global fr-cpu.evtat-set=2AB000:C:80800000 \
   -global fr-cpu.reglog-on-pc=$RL -global fr-cpu.reglog-max=3 \
-  -display none -serial none -monitor none 2>/tmp/k23base.err >/dev/null
+  -d unimp -D /tmp/k23base.log -display none -serial none -monitor none 2>/tmp/k23base.err >/dev/null
 
 python3 - "$RL" <<'EOF'
 import sys
 pc=int(sys.argv[1],16)
 n=0
-for line in open("/tmp/k23base.err"):
+for line in open("/tmp/k23base.log"):
     if "REG pc=0x%08x" % pc in line: n+=1
 print("  -> 0x%08X 命中 %d 次" % (pc, n))
 EOF
