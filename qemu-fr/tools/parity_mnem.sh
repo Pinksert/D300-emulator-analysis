@@ -87,6 +87,13 @@ run_case() {
     fi
     local lines
     lines=$(wc -l < "$tr")
+    # 没跑完（timeout/异常）时 trace 可能是**部分文件** —— 那会伪装成"指令分布有差异"。
+    # 历史上"探针看起来在工作、其实没跑完"已经踩过三次，这里直接卡死。
+    if [ "$lines" -ne "$steps" ]; then
+        echo "== $name == 轨迹行 $lines != 黄金 steps $steps（rc=$rc）—— 没跑完或被截断，判环境错误"
+        head -2 "$log" | sed 's/^/    /'
+        return 2
+    fi
     echo "== $name ==  stop=0x$stop steps=$steps 轨迹行=$lines"
     python3 "$TOOL" "$golden" "$tr"
     local rc1=$?
@@ -151,7 +158,7 @@ fi
 
 echo
 if [ "$rc_all" -eq 0 ]; then
-    echo "指令分布验收通过（$*）。"
+    echo "指令分布 + PC 序列验收通过${*:+（$*}）。"
 else
     echo "指令分布有差异或环境问题。"
 fi
