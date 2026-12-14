@@ -36,6 +36,7 @@
 
 #include "font7x12.h"
 #include "d300_help.h"
+#include "d300_lcd.h"
 #include "d300_ui.h"
 
 #define D300_UI_W 640
@@ -693,10 +694,22 @@ static void d300_ui_render(D300UIState *s)
               1, COL_DIM);
 
     snprintf(line, sizeof(line),
-             "reconstruction: font+icons synthesized | desc %u/%u, %u text bytes",
+             "reconstruction: synth font+icons | desc %u/%u, %u bytes",
              (unsigned)s->nonempty, (unsigned)s->desc_count,
              (unsigned)s->text_bytes);
     draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
+
+    /*
+     * 开了 D300_LCD=1 时显示固件真正编程的几何（显示控制器 +0x14/+0x16）。
+     * 这行不是装饰：它证明模型里的寄存器确实收到了 0x14C07E 那 270 笔写。
+     * 只写 "fw 640x480" —— 完整模式名太长，会和左边那句撞在一起。
+     */
+    if (d300_lcd_width() && d300_lcd_height()) {
+        snprintf(line, sizeof(line), "fw %ux%u",
+                 (unsigned)d300_lcd_width(), (unsigned)d300_lcd_height());
+        draw_text(sf, D300_UI_W - 12 - 8 * (int)strlen(line), D300_UI_H - 20,
+                  line, 1, COL_DIM);
+    }
 
     /*
      * 帮助浮层：实机按 ? 键显示当前项的说明。正文是固件帮助表里的原文，

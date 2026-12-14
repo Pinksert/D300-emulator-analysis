@@ -36,6 +36,7 @@
 #include "d300_done.h"
 #include "d300_expeed.h"
 #include "d300_iolog.h"
+#include "d300_lcd.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -592,6 +593,14 @@ static void d300_b_init(MachineState *machine)
          *   D300_EXPEED_TRACE=1 …（再加 D300_EXPEED_TRACE_R=1 连读也记）
          */
         d300_add_iolog(machine);
+        /*
+         * 显示控制器 / DMA 的**寄存器模型**（不是取证窗口）：有状态、可按字节读回，
+         * 并从 +0x14/+0x16 解出固件编程的几何（docs/display-controller.md）。
+         * 默认关；开了才有 d300_lcd_width()/height() 可用。
+         *   D300_LCD=1       建寄存器窗口
+         *   D300_LCD_LOG=1   每次写打日志
+         */
+        d300_add_lcd(machine);
         /*
          * 0x5C002000 / 0x5C003000 器件窗口（docs §69.6/§70）：任务 17 在
          * 0x1A4B88 里 `wai_sem(34)` + `twai_flg(17,0x2)` 等一件硬件完成事件，

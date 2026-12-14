@@ -316,3 +316,44 @@ tick=2000 时 500 拍 ≈ 100 万步，加上进入循环前的等待，300 万�
 ⇒ 需要看"更晚发生了什么"时，**直接跑长步数**（哪怕 1 亿步 ≈ 25 秒），
 不要去生成 trace。只有必须逐条指令定位时才用 `trace-insn`，且限制在 1.3M 步以内。
 
+
+## 11. 落地：`d300_lcd` 寄存器模型（D300_LCD=1）
+
+把本文的实测语义做成了模型，`hw/fr/d300_lcd.c` / `.h`：
+
+| 项 | 说明 |
+|---|---|
+| 窗口 | `0x40040000`+`0x1000`、`0x40020000`+`0x2000`，overlap 优先级 1 |
+| 存取 | 按字节大端影子，读回上次写入值（读-改-写路径完整）；`valid.max=4`／`impl.max=1` |
+| 几何 | `d300_lcd_width()/height()` 读 `+0x14/+0x16`；`d300_lcd_mode()` 给出 landscape/portrait/720 |
+| 报告 | 高度寄存器写完整那一笔之后打一行 `FR-LCD: 固件编程几何 WxH`（避免抓到 640×256 半成品） |
+| 开关 | `D300_LCD=1` 建窗口；`D300_LCD_LOG=1` 每笔写都记 |
+
+实测（200 万步，`D300_LCD=1`）：
+
+```
+FR-LCD: 显示控制器 40040000+1000 / DMA 40020000+2000（寄存器模型，不产生像素；写日志=off）
+FR-LCD: 固件编程几何 640x480（landscape 640x480）step=574999
+```
+
+**它不产生像素**，这是刻意的（§7：像素不存在于这颗 CPU 的地址空间）。
+它的用处是：让固件那 270 笔写**留在模型里**（而不是落进 unassigned），
+并把"固件认为屏幕多大"变成一个可查询的量。
+
+### 11.1 UI 侧
+
+`d300_ui.c` 页脚右侧多了一段 `fw WxH`，只在 `D300_LCD=1` 且几何已被编程时出现。
+截图实测：左边 `reconstruction: synth font+icons | desc 65/70, 1844 bytes`、
+右边 `fw 640x480`，互不重叠。**这行证明模型确实收到了固件的写，不是装饰。**
+
+> 注意：普通 `run-ui.sh` 不传 `tick-every`，固件走不到 step 574,999 的显示初始化，
+> 所以那时 `fw` 段不会出现。要看它，得像下面这样带节拍起：
+
+```bash
+D300_LCD=1 D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 \
+D300_SER50_STS104=0x30 D300_EXPEED=1 \
+qemu-system-fr -M d300-b -bios B3000111.bin \
+  -global fr-cpu.tick-every=200 -global fr-cpu.tick-after=200000 \
+  -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000 \
+  -display none -vnc :4 -monitor none -serial none
+```

@@ -41,7 +41,5 @@ print("%-10s 写=%-7d 页=%-4d %s" % (tag, n, len(pages),
 EOF
 }
 
-probe 0x40000000 0x100000 A_4000_1M
-probe 0x50000000 0x100000 A_5000_1M
-probe 0x60000000 0x100000 A_6000_1M
-probe 0x70000000 0x10000  A_7000_64K
+probe 0x9F3E0000 0x200000 B_9F3E_2M
+probe 0x96D00000 0x400000 B_96D2_4M

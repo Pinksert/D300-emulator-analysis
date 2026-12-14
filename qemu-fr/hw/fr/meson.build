@@ -10,6 +10,7 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_done.c',
     'd300_expeed.c',
     'd300_iolog.c',
+    'd300_lcd.c',
     'd300_dev5c.c',
 ))
 
