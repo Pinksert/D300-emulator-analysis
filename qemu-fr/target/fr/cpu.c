@@ -75,6 +75,14 @@ static void fr_cpu_reset_hold(Object *obj)
     memset(env->irq_pend, 0, sizeof(env->irq_pend));
     memset(env->irq_lvl, 0, sizeof(env->irq_lvl));
 
+    /*
+     * setflg 探针的自复位 latch 必须在这里显式清：它在 end_reset_fields
+     * 之后，上面的 memset 盖不到。不清的话 monitor 里 system_reset 之后
+     * latch 还挂着，探针会静默失效 —— 正是本项目最怕的那类假阴性。
+     * setflg_on_pc/id/bits 是 property（命令行配置），复位不动。
+     */
+    env->setflg_fired = 0;
+
     /* 周期注入从第 inject_every 条开始；inject_every 是板级配置，复位不清 */
     env->inject_next = env->inject_every;
     env->inject_budget = env->inject_every;

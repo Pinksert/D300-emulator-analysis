@@ -194,15 +194,27 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      * sys_set_flg，再继续执行本条指令。放在指令**之前**是有意的 ——
      * 固件那两处"先 clr_flg 再等"的清掩码只保留目标位，所以事件必须
      * 在 clear 之前到，才不会被自己清掉（见 docs/realos-dispatch.md §18）。
+     *
+     * 2026-12-15 修（B1 活锁）：原来这里无条件 exit_tb + DISAS_NORETURN
+     * + return —— return 发生在 decode **之前**，所以探针指向的那条指令
+     * 在属性置位期间**从来没有被翻译进任何 TB**；而内核 reti 回到同一条
+     * pc 后又命中同一个已缓存的 TB，helper 再投一次 → 无限重投。
+     *
+     * 现在改成**运行期条件** exit：helper 返回"本次是否真投了"，只有真投
+     * 才 exit（此时 env->pc 已是向量入口，绝不能写 cpu_pc 覆盖它）；内核
+     * reti 回来那一次 latch 挡住（返回 0）→ 不 exit → 本条指令终于被翻译
+     * 并执行。latch 自复位，所以下一圈绕回来还能再投。
      */
     if (unlikely(ctx->env->setflg_on_pc != 0 &&
                  pc == ctx->env->setflg_on_pc)) {
-        gen_helper_fr_set_flg(tcg_env, tcg_constant_i32(pc));
-        /* helper 已经把 env->pc 设成向量入口，这里只退出 TB，不要覆盖 pc */
-        tcg_gen_exit_tb(NULL, 0);
-        ctx->base.pc_next = pc + len;
-        ctx->base.is_jmp = DISAS_NORETURN;
-        return;
+        TCGv_i32 fired = tcg_temp_new_i32();
+        TCGLabel *no_fire = gen_new_label();
+
+        gen_helper_fr_set_flg(fired, tcg_env, tcg_constant_i32(pc));
+        tcg_gen_brcondi_i32(TCG_COND_EQ, fired, 0, no_fire);
+        tcg_gen_exit_tb(NULL, 0);     /* 投了：env->pc 已是向量入口，别覆盖 */
+        gen_set_label(no_fire);
+        /* 不 return、不设 NORETURN：本条指令必须照常翻译进这个 TB。 */
     }
 
     /*
@@ -357,11 +369,28 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     /*
      * 有序事件源（§79）：只在火焰点 PC 上挂一次；evtat-set 为空时条件不成立。
      * 用途：按步号投 set_flg（走真内核服务），表达"先 A 后 B"的事件序列。
+     *
+     * 2026-12-15 修（A4 白投）：原来只插 helper、既不 exit_tb 也不改 is_jmp，
+     * 于是 helper 里 fr_eit 设好的 env->pc（向量入口）会被 TB 收尾的
+     * `tcg_gen_movi_i32(cpu_pc, dcbase->pc_next)` 覆盖 —— 事件永远送不进
+     * 内核，但 PS.I 被清、栈上多压一帧假 PS/PC、insn_count +1 全都留下了
+     * （docs §79 的"事件投到了但任务不醒"很可能就是这个，不是内核问题）。
+     *
+     * 必须用**运行期条件** exit，不能无条件 exit_tb + DISAS_NORETURN：
+     * 没有事件到点时 helper 什么都不做、env->pc 不变，而 NORETURN 会让
+     * fr_tr_tb_stop 不写 cpu_pc → 主循环再次取到同一条 pc → 零条指令的
+     * 原地死循环。
      */
     if (unlikely(ctx->env->evtat_on_pc != 0 &&
                  pc == ctx->env->evtat_on_pc &&
                  ctx->env->evtat_set != NULL)) {
-        gen_helper_fr_evtat(tcg_env, tcg_constant_i32(pc));
+        TCGv_i32 fired = tcg_temp_new_i32();
+        TCGLabel *no_fire = gen_new_label();
+
+        gen_helper_fr_evtat(fired, tcg_env, tcg_constant_i32(pc));
+        tcg_gen_brcondi_i32(TCG_COND_EQ, fired, 0, no_fire);
+        tcg_gen_exit_tb(NULL, 0);
+        gen_set_label(no_fire);
     }
 
     /*

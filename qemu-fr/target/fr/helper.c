@@ -693,11 +693,25 @@ void HELPER(fr_arm_irq)(CPUArchState *env)
  *
  * 为什么不直接写内存：事件标志是带等待队列的控制块，手写要把等它的任务
  * 搬回就绪队列；那等于复刻内核。走 syscall 就只欠一个 r12。
+ *
+ * 返回值 = 本次是否真的投了。翻译层据此决定要不要 exit_tb（见
+ * translate.c 的 setflg 探针）：探针插在指令**之前**且 ret_pc = pc，
+ * 所以事件投出、内核 reti 回来之后会**第二次**到达同一条 pc；这一次
+ * 必须返回 0（不能再投），翻译层才不 exit，本条指令才终于被翻译执行。
+ * latch 在这条"拒绝投"的路径上清零 —— 自复位，保证下一圈还能再投
+ * （docs §79 那种"先清后等"的等待循环每圈都要一个事件先于 clr_flg 到）。
  */
-void HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
+uint32_t HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
 {
     uint32_t id = env->setflg_id;
     uint32_t bits = env->setflg_bits;
+
+    if (env->setflg_fired) {
+        /* 内核 reti 回到同一条 pc：这次不投，并自复位 latch。 */
+        env->setflg_fired = 0;
+        return 0;
+    }
+    env->setflg_fired = 1;
 
     env->r[4] = id;
     env->r[5] = bits;
@@ -710,6 +724,7 @@ void HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
                   "FR: 投事件 set_flg(%" PRIu32 ", 0x%08" PRIx32 ")"
                   " ret=0x%08x -> 0x%08x（steps=%" PRIu64 "）\n",
                   id, bits, ret_pc, env->pc, env->insn_count);
+    return 1;
 }
 
 /*
@@ -722,8 +737,14 @@ void HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
  * 语法：`-global fr-cpu.evtat-set=STEP:FLGID:BITS,STEP:FLGID:BITS,…`（十六进制，最多 8 条）
  *       配合 `-global fr-cpu.evtat-on-pc=0x4068A`（火焰点，一般用内核主循环）。
  * 每次调用最多投一条；投完标记 fired，不重复投。
+ *
+ * 返回值 = 本次是否真的投了。**翻译层必须据此做条件 exit**（见 translate.c）：
+ * 没有事件到点时本函数什么都不做、env->pc 不变，若翻译层无条件
+ * exit_tb + DISAS_NORETURN，fr_tr_tb_stop 就不写 cpu_pc，主循环会再次
+ * 取到同一条 pc —— 零条指令的原地死循环。返回 0 时翻译层不 exit，
+ * 本条指令正常执行。
  */
-void HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
+uint32_t HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
 {
     static bool parsed;
     static uint32_t n_ev;
@@ -790,8 +811,9 @@ void HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
                       "FR-EVTAT: 投 set_flg(%u, 0x%08x) @pc=0x%08x（排程步 %" PRIu64
                       "，实际 %" PRIu64 "）\n",
                       ev_id[i], ev_bits[i], pc, ev_step[i], env->insn_count);
-        return;                         /* 一次只投一条，投完让 TB 回主循环 */
+        return 1;                       /* 一次只投一条；返回 1 让翻译层 exit_tb */
     }
+    return 0;                           /* 没到点/全投完：翻译层不 exit，本条指令正常执行 */
 }
 
 /*

@@ -392,6 +392,20 @@ typedef struct CPUArchState {
     uint32_t setflg_id;
     uint32_t setflg_bits;
     /*
+     * setflg 探针的**自复位** latch（复位时清，见 cpu.c 的 fr_cpu_reset_hold）。
+     *
+     * 为什么必须自复位、不能做一次性：探针插在指令**之前**且 ret_pc = pc，
+     * 所以事件投出、内核 reti 回来之后会**第二次**到达同一条 pc。这一次
+     * 不能再投（否则无限重投），但**必须把 latch 清掉** —— guest 绕回这个
+     * pc 的下一圈还要再投。docs §79 那种"先清后等"的等待循环，每一圈都要
+     * 一个事件先于 clr_flg 到。做成永久 one-shot 的话，第二圈起 clr_flg
+     * 清完就没人再置位，那个等待点会永久挂住（比活锁更隐蔽）。
+     *
+     * 已知边角（不为此再加状态机）：若事件投出后内核切了任务、没回到 pc，
+     * latch 停在 1，下一次到达 pc 那一圈会少投一次。
+     */
+    uint32_t setflg_fired;
+    /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
      * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧

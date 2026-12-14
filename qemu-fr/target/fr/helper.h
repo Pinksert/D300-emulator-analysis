@@ -28,7 +28,7 @@ DEF_HELPER_2(fr_dump, noreturn, env, i32)   /* env, 本条指令的 pc */
 DEF_HELPER_2(fr_trace, void, env, i32)      /* 逐指令 trace：pc */
 DEF_HELPER_2(fr_pc0, void, env, i32)        /* 取指到 0：记一条；pc0-stop 时写快照退出 */
 DEF_HELPER_1(fr_arm_irq, void, env)         /* 注入门槛 latch（执行到 arm-pc 即置位） */
-DEF_HELPER_2(fr_set_flg, void, env, i32)    /* 用固件自己的 sys_set_flg 投一个事件 */
+DEF_HELPER_2(fr_set_flg, i32, env, i32)    /* 用固件自己的 sys_set_flg 投一个事件；返回本次是否真投了 */
 DEF_HELPER_3(fr_raise_irq, void, env, i32, i32)   /* pc = 探针地址；vec = 0 时用 inject_vec */       /* 请求一条硬件中断（不跳转） */
 
 /* ---- 阶段 2：语义原语（fr_ops.h 的 C 实现在 helper 里包一层） ----
@@ -70,7 +70,7 @@ DEF_HELPER_2(fr_pslog, void, env, i32)      /* PS 变化日志（PS 不在内存
 DEF_HELPER_2(fr_splog, void, env, i32)      /* SP + [SP]/[SP+4] 采样（reti 弹帧前） */
 DEF_HELPER_2(fr_reglog, void, env, i32)     /* r0..r7 + ps 采样（reglog-on-pc） */
 DEF_HELPER_2(fr_regset, void, env, i32)     /* 改一个寄存器（regset-on-pc，反事实） */
-DEF_HELPER_2(fr_evtat, void, env, i32)      /* 到点投一次 set_flg（evtat-set） */
+DEF_HELPER_2(fr_evtat, i32, env, i32)      /* 到点投一次 set_flg（evtat-set）；返回本次是否真投了 */
 DEF_HELPER_2(fr_poke, void, env, i32)       /* [poke-addr] |= poke-mask（不碰内核） */
 DEF_HELPER_2(fr_tick, void, env, i32)       /* 系统节拍：每 tick-every 条指令拉 vec 0x18 */
 DEF_HELPER_2(fr_evt, void, env, i32)        /* 设备事件：每 evt-every 条指令拉 vec 0x1B */
