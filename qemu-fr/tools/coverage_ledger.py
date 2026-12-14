@@ -166,6 +166,9 @@ def main():
 
     if traces:
         print("\n（executed 来自：%s）" % "、".join(traces))
+    # 最后一行给 gate_all.sh 抓（它只取 tail -2）
+    cov = len(covered & set(dmap))
+    print("覆盖 %d/%d（%.1f%%），仍无验收 %d 条" % (cov, n_dec, 100.0 * cov / n_dec, len(remaining)))
     return 0
 
 
