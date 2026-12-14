@@ -947,7 +947,7 @@ bash tools/insn_diff_negctl.sh
 
 ## 12. 验收矩阵（2026-12-15 总账）
 
-`bash tools/gate_all.sh` 一次跑完十个维度，每维一行。当天实测：
+`bash tools/gate_all.sh` 一次跑完全部维度，每维一行。当天实测：
 
 | 维度 | 工具 | 结果 |
 |---|---|---|
@@ -960,8 +960,10 @@ bash tools/insn_diff_negctl.sh
 | A3 定向 | `probe_a3_branch.py` | `reti → 0x1A4E00`，延迟槽 1 次（旧写法 3 次） |
 | 指令分布 + PC 序列 | `parity_mnem.sh` | A **45/45**、B **55/55**；序列 **43,445 / 191,519 条一条不差** |
 | 单指令差分 | `insn_diff.sh` | **82/111 条、2,624 组一致**（正对照 2/8 FAIL） |
-| 条件分支差分 | `branch_diff.py` | **20/20 条、304 组一致**（`--negctl` 两方向必 FAIL） |
+| 条件分支差分 | `branch_diff.py` | **21/21 条、320 组一致**（`--negctl` 两方向必 FAIL） |
+| 控制流差分 | `ctrl4_diff.py` | `jmpd`/`callr`/`callrd` **各 16/16**；`inte` 两侧都停机故不可测（有 `--probe-inte` 证据） |
+| 覆盖总账 | `coverage_ledger.py` | **163 / 168（97.0%）**，剩 `inte` + 4 条固件无实例的 `cop*` |
 
-**这十维的共性**：每一维都配了**能 FAIL 的对照**，而不是只有"全绿"三个字。
+**这些维度的共性**：每一维都配了**能 FAIL 的对照**，而不是只有"全绿"三个字。
 今天三次踩到的"探针假阴性"（`reglog-on-pc2` 不存在 / `reglog` 缺 `-d unimp` /
 `d300_watch` 的 `valid.max_access_size=1`）都是因为没有先证明"这个闸门会响"。

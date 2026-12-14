@@ -155,6 +155,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `wsl_probe.sh` | 环境体检（编译器、glib/pixman、磁盘、GitHub 连通性） |
 | `parity_baseline.py` | **Oracle 侧**：`frbox` 跑固定断点，产出 `tests/golden/*.json` |
 | `parity_diff.py` | 35 个字段逐字段比对，缺字段直接判失败 |
+| `ctrl4_diff.py` | **控制流四条差分**：`jmpd`/`callr`/`callrd` 各 16/16（返回地址写 RP、延迟槽副作用可观测）；`--guard-test` 实证"去掉护栏会假通过"；`inte` 两侧都停机故记为不可测 |
 | `coverage_ledger.py` | **覆盖总账**：把"黄金窗口真的执行过"与"两个差分工具验过"并起来，回答 168 条里还剩多少条从未验过（当前 **160/168**，剩 4 条控制流 + 4 条固件无实例的 `cop*`）。它抓到过 `branch_diff` 漏 `bge` |
 | `gate_all.sh` | **一次跑完全部验收维度**（35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / A3 定向 / 指令分布+序列 / 单指令差分），每维一行结论 |
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |

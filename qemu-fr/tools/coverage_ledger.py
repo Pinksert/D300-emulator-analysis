@@ -12,6 +12,7 @@
 | 黄金窗口**真的执行过** | `parity_run.sh` / `parity_mnem.sh`（35 字段 + 分布 + PC 序列） | 最强（真路径） |
 | **单指令差分**（非控制流） | `insn_diff.py` | 强（同初态两侧比 34 字段） |
 | **条件分支差分** | `branch_diff.py` | 强（方向 + 护栏） |
+| **控制流差分**（jmpd/callr/callrd） | `ctrl4_diff.py` | 强（返回地址写 RP、延迟槽副作用、护栏） |
 | 还没验过 | —— | **这是本工具要数的** |
 
 ## 口径
@@ -99,7 +100,7 @@ def parse_tool(cmd, cwd):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=1800)
     names = set()
     for line in (r.stdout or "").splitlines():
-        m = re.match(r"^\s{2}(\S+)\s+.*\d+/\d+\s+(PASS|FAIL)\s*$", line)
+        m = re.match(r"^\s{2}(\S+)\s+.*\d+/\d+\s+(PASS|FAIL)\b", line)
         if m:
             names.add(m.group(1))
     return names, r.returncode, (r.stdout or "")
@@ -121,6 +122,7 @@ def main():
         for tool, cmd in (
             ("insn_diff", [sys.executable, "tools/insn_diff.py", "--cases", "1"]),
             ("branch_diff", [sys.executable, "tools/branch_diff.py", "--cases", "1"]),
+            ("ctrl4_diff", [sys.executable, "tools/ctrl4_diff.py", "--cases", "1"]),
         ):
             path = os.path.join(SRC, cmd[1])   # cmd[1] 是相对 qemu-fr/ 的路径
             if not os.path.exists(path):
