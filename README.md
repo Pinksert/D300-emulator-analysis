@@ -189,6 +189,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_done.sh` | `d300_done` 的断言型 gate：开/关设备各注入 vec 0x29，断言"ISR 入口两次都到、bit15 支只在开时到"（两次轨迹长度相同） |
 | `probe_lcd.sh` | `d300_lcd` 的断言型 gate：开/关 `D300_LCD` 两次同配置跑 700k 步，断言"几何 640x480 只在开时出现"（反向对照成立） |
 | `probe_bit_reg.sh` / `probe_bit27_reg.sh` / `probe_bit27_reg2.sh` | 等待位分派探针：看 `wai_flg` 返回字 r0、`0x15D15C` 寄存器、`ldub` 后的值（注意 `0x15D16A` 读的是 `u8[0x84A2]`） |
+| `probe_84a2_natural.sh` | **自然链路全流程**：`D300_DUAL60_RAM=1` + poke `60000100:8C00` + 两次 evtat（bit31 唤醒→tick 写 84A2=1；bit27 → `0x15D15C` 非 0 支 → `0x17339C`/`0x19A1CC`/`0x14F994` 子系统→返回→第 3 圈） |
 | `probe_unlock_natural3.sh` | **vec 0x2C 自然唤醒三组对照**：gate1 打开后在空闲自旋处注入 vec 0x2C，事件字节 bit0=1 → `set_flg(7,bit31)` → 任务 21 循环头 1→2；阴性对照（事件=0）不唤醒 |
 | `probe_unlock_long.sh` / `probe_unlock_repeat.sh` | 单次注入长跑（3M 步，第二圈 ≈393k 步）与周期注入（4 次唤醒，后续圈无新 PC） |
 | `probe_ps_at_pc.sh` / `probe_idle_ps.sh` | 取某 PC / 空闲自旋处的 PS（归因注入被丢：0x40B6A 是 I=0，0x407DC 是 I=1/ILM=0x1F） |
