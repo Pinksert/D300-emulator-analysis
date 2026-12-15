@@ -7,7 +7,10 @@
  *   * 从 `+0x14/+0x16`（主窗口）、`+0x1C/+0x1E`（转置）、`+0x8C4/+0x8C6`（720 模式）
  *     解出固件真正编程的几何，供 UI/诊断使用；
  *   * **不**产生像素、**不**做 DMA —— 依据见 docs/display-controller.md §7：
- *     这颗 CPU 从头到尾没有把任何一帧写进内存，像素不存在于它的地址空间里。
+ *     自然运行的 1000 万步窗口里，这颗 CPU 没有把任何一帧写进 SDRAM/寄存器态像素；
+ *     但 **UI 绘制代码被走到后**会把帧写进 0x9F3E2B20 的 640×480 8bpp 帧缓冲
+ *     （0x9F370000 VRAM 窗口，见 results/analysis/ui_framebuffer.md），本设备
+ *     仍不据此产生像素（那是 d300_ui vram 模式的活）。
  *
  * 实测语义来源：`0x14C07E` 在 step 574,987–576,266 写 270 笔 / 266 个地址
  * （docs/display-init-capture.txt）。寄存器全表见 docs/display-controller.md §3。

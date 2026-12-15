@@ -31,6 +31,15 @@ void HELPER(fr_illegal)(CPUArchState *env)
 }
 
 /*
+ * 该函数的强符号由 hw/fr/d300_ui.c 提供（vram 模式下同步固件帧缓冲到显示表面
+ * 并导出）。这里只留弱符号空实现，target/fr 不依赖 hw 头文件。
+ */
+void d300_ui_vram_on_stop(void);
+__attribute__((weak)) void d300_ui_vram_on_stop(void)
+{
+}
+
+/*
  * 快照导出：字段与 tools/parity_baseline.py 的 snapshot() 一一对应，
  * 这样 tools/parity_diff.py 可以直接拿两份 JSON 逐字段比。
  *
@@ -140,6 +149,7 @@ void HELPER(fr_dump)(CPUArchState *env, uint32_t pc)
                       n ? line : " 无",
                       env_cpu(env)->interrupt_request, env->ps);
     }
+    d300_ui_vram_on_stop();
     exit(0);
 }
 

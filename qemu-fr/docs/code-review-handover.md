@@ -1050,3 +1050,20 @@ bash tools/insn_diff_negctl.sh
   **UI 阶段 >1M 步后 0 笔**；渲染只写 0x9F3E2B20 帧缓冲。
 * `probe_ui_fb.sh` 增加 S 断言（入口 0x1FB206 12M 步：fb0 非零 136,361 / 暗面板29 113,632 /
   亮像素≥200 16,381），`gate_all.sh` 20 行仍全绿。
+
+
+---
+
+## 17. 固件帧缓冲进 QEMU 显示表面（2026-12-15 续）
+
+* `d300_ui.c` 加 **vram 模式**（`D300_UI_VRAM=1` / `-global d300-ui.vram=on`，默认关，
+  重建模式不变）：每次刷新从客户机 `0x9F3E2B20` 读 640×480 8bpp FB0 → 值→灰写
+  QEMU 显示表面；键盘在 vram 模式忽略。`d300_ui.h` 声明 `d300_ui_vram_on_stop()`，
+  `fr_dump` 里弱符号调用（停机前同步；`D300_UI_PPM` 导出**显示表面** PPM）。
+* 新 gate `probe_vram_window.sh`（**gate_all 第 21 行**）：A 劫持 `0x1FB206` 12M 步 →
+  显示表面逐像素 == FB0（0 差异、非零 136,361）；B 不劫持全黑；C steps 核对。
+  `gate_all.sh` 21 行全绿。
+* 新 `tools/rebuild.sh`：WSL 增量重编译入口（规避 `wsl.exe bash -lc` 吞变量）。
+* 更正 `d300_lcd.h` / `d300_ui.c` 头注释的事实边界：自然 10M 窗口没画帧成立，
+  但 UI 绘制代码被走到后会写 0x9F3E2B20 帧缓冲。明细见
+  `results/analysis/ui_framebuffer.md` §七、`realos-dispatch.md` §114。

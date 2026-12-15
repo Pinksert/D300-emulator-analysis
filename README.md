@@ -151,6 +151,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `install_into_qemu.py` | 幂等注入 QEMU 源码树，五处注册 + `QEMU_ARCH_FR` |
 | `check_phase1.py` | 静态自检，不需要 QEMU 树；挡住 9 类历史编译/启动错误 |
 | `wsl_build.sh` | 一条命令：环境检查 → 注入 → `configure --target-list=fr-softmmu` → `ninja`（默认保留 `-Werror`） |
+| `rebuild.sh` | WSL 内增量重装 + 重编译（`install_into_qemu.py` + `ninja`）；给 Windows 侧调用（`wsl.exe bash -lc` 会吞 `$变量`） |
 | `wsl_smoke.sh` | 跑 `-M d300-a`，断言日志出现 `尚未实现 @0x000fc000` |
 | `wsl_probe.sh` | 环境体检（编译器、glib/pixman、磁盘、GitHub 连通性） |
 | `parity_baseline.py` | **Oracle 侧**：`frbox` 跑固定断点，产出 `tests/golden/*.json` |
@@ -191,6 +192,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_call_ui.sh` | 用 `call-on-pc` 从空闲点伪调用 `0x1FB472`（ui_events §3.2）：poke C=0x9F5BDD30 + call-frame=28 + 外部栈；加 `call-noint=1`（第6参）后 `0x1629E4` 跑 192,484 步正常返回，链走到 `0x1FB4C6/4CA/50C→24A4E6` |
 | `probe_call_ui_fb.sh` | 调 UI 块/屏幕到绘制完成后用 `memdump-*` dump `0x9F3E2B20` 帧缓冲（FB0+FB1/FB2）并转 PNG；参数 `STEPS TAG HIJACK TARGET FRAME`；`TARGET=0x1FB206 FRAME=0`（真入口，12M 步）画出完整屏幕「-- 未登録 [OK]」 |
 | `probe_ui_fb.sh` | **帧缓冲绘制断言**（gate_all 第 20 行）：A 劫持 4.3M 步 FB0 非零 53,395/白 50,027；B 不劫持同 4.3M 步全 0；S 真入口 0x1FB206 12M 步完整屏幕（非零 136,361/暗面板29 113,632/亮像素 16,381）；steps 三重核对 |
+| `probe_vram_window.sh` | **帧缓冲镜像显示断言**（gate_all 第 21 行）：`d300-ui` 的 `vram` 模式（`D300_UI_VRAM=1` 或 `-global d300-ui.vram=on`）把固件帧缓冲 `0x9F3E2B20`（640×480 8bpp，值→灰直读）刷进 QEMU 显示表面；A 劫持 0x1FB206 12M 步显示表面逐像素==FB0（非零 136,361，0 差异），B 不劫持显示表面全黑（反证不是重建图），C steps 核对 |
 | `probe_dual60.sh` | `d300_dual60` 的断言型 gate：`D300_DUAL60_DEV=1 STATUS=0x8C` vs `0x00` 两跑同事件 —— 8C 时 `0x15CBB2` 写 84A2=1 且 `0x17339C` 子系统被调，0x00 时两者皆 0（循环头两边都 2，防没跑到） |
 | `probe_dev5c.sh` | `d300_dev5c` 的断言型 gate：开/关 `D300_DEV5C` 同配置跑 1.5M 步 —— 开时 vec 0x33 ISR 入口 579 次、`set_flg(17,2)` 560 次；关时 ISR=0 且两边都到任务 17 等待点 |
 | `probe_disp.sh` | `d300_disp` 的断言型 gate：开/关 `D300_DISPATCH` 跑 300k 步 —— 开时请求调度 20 次/撤销 17 次，关时 FR-DISP 全 0；同时如实打印"优先级查询=0"这个未覆盖半边 |

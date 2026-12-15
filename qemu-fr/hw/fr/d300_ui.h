@@ -15,4 +15,11 @@
 void d300_ui_create(MachineState *machine, uint32_t desc_base,
                     uint32_t pool_base, uint32_t pool_end);
 
+/*
+ * 停机前同步固件帧缓冲到 QEMU 显示表面（仅在 d300-ui 开了 vram 模式且
+ * 环境变量 D300_UI_PPM 指向一个文件时顺手导出该表面；见 d300_ui.c）。
+ * target/fr/helper.c 的 fr_dump 用弱符号调用它，不依赖 hw 头文件。
+ */
+void d300_ui_vram_on_stop(void);
+
 #endif /* HW_FR_D300_UI_H */

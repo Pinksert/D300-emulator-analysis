@@ -1,27 +1,22 @@
 /*
- * D300 屏显（阶段 3 起步）—— 把固件自己的界面文案画进 QEMU 窗口。
+ * D300 屏显 —— 两种画面来源：
  *
- * 先把话说清楚：**这不是固件渲染出来的像素**。
+ *   默认（vram=false）：**结构化重建**，把固件 ROM 里的描述符表/文案池按
+ *     7x12 点阵摆到 640x480 画布上。早先的证据只覆盖"自然运行的 1000 万步"
+ *     （那时固件没跑到 UI 绘制代码），所以当时以为固件不产生像素；像素、字体、
+ *     配色、布局都是重建侧补的。
  *
- * 三条证据（`emu/frbox/bdisp.py` 的模块注释里量过，本轮又复核了一遍）：
- *   1. 固件里没有帧缓冲：d300-b 的 7MB 里没有按 640x480 组织的连续区域；
- *   2. 固件里没有字库：界面文字在 ROM 文案池（0x3A7FC0 起）里是字节串，
- *      变成点阵是外部显示控制器（EXPEED）的事；
- *   3. "绘制"只是改状态 + 发标志：描述符表 0x1BC020 的 70 条里，
- *      绘制函数实测只写几个字节 + set_flg(3, 0x400)，没有一条写像素。
+ *   vram=true（`-global d300-ui.vram=on` 或 D300_UI_VRAM=1）：**固件真实帧缓冲
+ *     镜像**。`0x9F3E2B20` 是 640x480×1 字节的 8bpp 帧缓冲（FB0），由固件自己的
+ *     绘制代码写入（见 results/analysis/ui_framebuffer.md）；这里在每次
+ *     gfx_update 时读取它、按 值→灰 直读（8bpp 到 RGB 的真实映射仍未知）刷进
+ *     QEMU 显示表面。这就是"窗口里看到的是固件画的像素"，没有重建成分。
+ *     本次实验里画面是 call-on-pc 从空闲点伪调用 UI 入口后由固件画出来的
+ *     （自然运行还没走到 UI 入口）。
  *
- * 所以真实像素必须等 EXPEED 位串行协议（0x70000002 / 0x7000000A）解出来。
- * 在那之前，这个设备做的是「结构化重建」：从 ROM 描述符表取条目数/文本长度/
- * 样式，从 ROM 文案池取固件自己的字符串，用本仓库自带的 7x12 点阵
- * （hw/fr/font7x12.h，由 tools/gen_font.py 生成）把它们摆到 640x480 的画布上。
- * 像素、字体、配色、布局都是重建侧补的 —— 屏幕底部那行字就是声明这一点。
- *
- * 为什么现在做：它把"QEMU 能出画面"这件事变成可验收的：
- *   - 窗口里能看见 PLAYBACK MENU 与固件的菜单项；
- *   - 解析出的条目清单会写进 dump 的 .txt，供 `tools/parity_ui.py`
- *     与 oracle 的 `bdisp.menu_items()` 逐条对比（文本一致性可 diff）。
- *
- * 标题栏与条目全部来自固件数据，只有坐标与颜色是我们定的。
+ * 重建模式下窗口里能看见 PLAYBACK MENU 与固件的菜单项，解析出的条目清单会
+ * 写进 dump 的 .txt，供 `tools/parity_ui.py` 与 oracle 的 `bdisp.menu_items()`
+ * 逐条对比。标题栏与条目全部来自固件数据，只有坐标与颜色是重建侧定的。
  */
 
 #include "qemu/osdep.h"
@@ -91,6 +86,11 @@ struct D300UIState {
     int n_items;
     uint32_t nonempty;  /* 描述符表里文本长度非 0 的条目数 */
     uint32_t text_bytes;
+
+    /* 固件帧缓冲镜像模式：读 0x9F3E2B20 的 640x480 8bpp 缓冲 → 显示表面 */
+    bool vram;
+    uint32_t fb_addr;
+    uint8_t *fb;
 };
 
 OBJECT_DECLARE_SIMPLE_TYPE(D300UIState, D300_UI)
@@ -263,6 +263,39 @@ static void d300_ui_parse(D300UIState *s)
     }
     d300_ui_split(s, pool + i, tlen);
     g_free(pool);
+}
+
+static D300UIState *g_ui;
+
+/*
+ * 固件帧缓冲镜像（vram 模式）：FB0 是 640x480、1 字节/像素的 8bpp 缓冲，
+ * 值 0=背景、255=白面板、24..238=字/图标/暗面板。真实性边界：
+ *   - 像素来自客户机内存（固件绘制代码写的），逐字节照搬；
+ *   - 值→RGB 的真实映射（调色板/LUT）未解出，这里按 灰度 直读。
+ */
+static void d300_ui_render_vram(D300UIState *s)
+{
+    DisplaySurface *sf = qemu_console_surface(s->con);
+    int width = MIN(surface_width(sf), D300_UI_W);
+    int height = MIN(surface_height(sf), D300_UI_H);
+    int stride = surface_stride(sf);
+    uint8_t *base = surface_data(sf);
+    int x, y;
+
+    if (s->fb == NULL ||
+        !guest_read(s->fb_addr, s->fb, (size_t)D300_UI_W * D300_UI_H)) {
+        return;
+    }
+    for (y = 0; y < height; y++) {
+        uint32_t *row = (uint32_t *)(base + (size_t)y * stride);
+        const uint8_t *src = s->fb + (size_t)y * D300_UI_W;
+
+        for (x = 0; x < width; x++) {
+            uint32_t v = src[x];
+
+            row[x] = (v << 16) | (v << 8) | v;
+        }
+    }
 }
 
 /* -------------------------------- 画图 -------------------------------- */
@@ -813,6 +846,9 @@ static void d300_ui_kbd(void *opaque, int keycode)
     D300UIState *s = opaque;
     int key = keycode & 0x7F;
 
+    if (s->vram) {
+        return;                     /* 帧缓冲镜像模式：键盘不改固件画面 */
+    }
     if (keycode & 0x80) {
         return;                     /* break code：只在按下时动作 */
     }
@@ -973,6 +1009,12 @@ static void d300_ui_gfx_update(void *opaque)
 {
     D300UIState *s = opaque;
 
+    if (s->vram) {
+        /* 每次刷新都重读客户机帧缓冲：固件画到哪，窗口就显示到哪 */
+        d300_ui_render_vram(s);
+        dpy_gfx_update_full(s->con);
+        return;
+    }
     /* 内存是只读 ROM，重画只是为了让窗口刷新时不去读旧内容 */
     d300_ui_read_desc(s);
     d300_ui_parse(s);
@@ -1013,6 +1055,24 @@ static void d300_ui_realize(DeviceState *dev, Error **errp)
         }
     }
     s->kbd = qemu_add_kbd_event_handler(d300_ui_kbd, s);
+    g_ui = s;
+
+    {
+        const char *v = getenv("D300_UI_VRAM");
+
+        if (v != NULL && *v != '\0' && *v != '0') {
+            s->vram = true;         /* 环境变量与 -global d300-ui.vram=on 等价 */
+        }
+    }
+    s->fb = g_malloc0((size_t)D300_UI_W * D300_UI_H);
+    if (s->vram) {
+        d300_ui_render_vram(s);
+        dpy_gfx_update_full(s->con);
+        qemu_log_mask(LOG_UNIMP,
+                      "D300-UI: vram 模式（镜像固件帧缓冲 0x%08x 640x480 8bpp）\n",
+                      s->fb_addr);
+        return;
+    }
 
     d300_ui_read_desc(s);
     d300_ui_parse(s);
@@ -1021,6 +1081,25 @@ static void d300_ui_realize(DeviceState *dev, Error **errp)
 
     if (s->dump_file) {
         d300_ui_dump(s, s->dump_file);
+    }
+}
+
+/*
+ * 停机钩子（fr_dump 退出前调用）：把最后的固件帧同步到显示表面；
+ * D300_UI_PPM 非空时把**显示表面**（不是客户机内存）导出成 PPM 供验收。
+ */
+void d300_ui_vram_on_stop(void)
+{
+    const char *snap;
+
+    if (g_ui == NULL || !g_ui->vram) {
+        return;
+    }
+    d300_ui_render_vram(g_ui);
+    dpy_gfx_update_full(g_ui->con);
+    snap = getenv("D300_UI_PPM");
+    if (snap != NULL && *snap != '\0') {
+        d300_ui_dump_ppm(g_ui, snap);
     }
 }
 
@@ -1038,6 +1117,8 @@ static Property d300_ui_props[] = {
     DEFINE_PROP_UINT32("desc-count", D300UIState, desc_count, 70),
     DEFINE_PROP_UINT32("pool-base", D300UIState, pool_base, 0x003A7FC0),
     DEFINE_PROP_UINT32("pool-end", D300UIState, pool_end, 0x003AD000),
+    DEFINE_PROP_BOOL("vram", D300UIState, vram, false),
+    DEFINE_PROP_UINT32("fb-addr", D300UIState, fb_addr, 0x9F3E2B20),
     DEFINE_PROP_END_OF_LIST(),
 };
 

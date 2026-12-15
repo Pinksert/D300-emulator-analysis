@@ -8536,3 +8536,26 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   step 574,987–576,266，>1M 步后为 0 —— 渲染只写 `0x9F3E2B20` 帧缓冲。
 * `probe_ui_fb.sh` 加 **S 断言**（`TARGET=0x1FB206` 12M 步：fb0 非零 136,361 /
   暗面板29 113,632 / 亮像素≥200 16,381 / steps 12,000,000），`gate_all.sh` 仍 20 行全绿。
+
+
+## 114. `d300-ui` vram 模式：固件帧缓冲直接进 QEMU 显示表面
+
+完整数据见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §七。
+
+* `hw/fr/d300_ui.c` 新增 **vram 模式**（`-global d300-ui.vram=on` / `D300_UI_VRAM=1`，
+  默认关）：`gfx_update`/`invalidate`/realize 读客户机 `0x9F3E2B20` 的 640×480 8bpp
+  帧缓冲（地址可用 `fb-addr` 改），按 值→灰 写入 QEMU 显示表面；键盘在 vram 模式忽略。
+  默认重建模式不变。
+* 停机同步：`target/fr/helper.c` 的 `fr_dump` 在 `exit(0)` 前调弱符号
+  `d300_ui_vram_on_stop()`（强符号在 `d300_ui.c`）；环境变量 `D300_UI_PPM` 让钩子把
+  **显示表面**导出 PPM（不是客户机内存），用于逐像素验收。
+* 新工具 `tools/probe_vram_window.sh`（**gate_all 第 21 行**）：
+  - A：劫持 `0x1FB206` 12M 步，显示表面 307,200 像素逐像素 == FB0 原始字节（**0 差异**），
+    非零 136,361，日志有 `D300-UI: vram 模式`；
+  - B：不劫持同 12M 步，显示表面全黑（反证不是重建图）；
+  - C：两次 `steps == 12000000`。
+  `gate_all.sh` 21 行全绿。
+* 另加 `tools/rebuild.sh`（WSL 内 install_into_qemu + ninja 增量编译；Windows 侧调
+  `wsl.exe bash -lc` 会吞 `$变量`，一律走脚本文件）。
+* 边界：8bpp→RGB 映射未知（灰度直读）；交互窗口周期性刷新未自动截屏（与验收共用
+  `d300_ui_render_vram()`）；画面仍来自 `call-on-pc` 合成调用上下文。
