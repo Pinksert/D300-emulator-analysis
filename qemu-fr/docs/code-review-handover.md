@@ -1130,3 +1130,15 @@ bash tools/insn_diff_negctl.sh
 * 新 `fb_color_analysis.py` + `results/analysis/fb_color_mapping.md`：无 256 调色板；
   FB1≠FB2、FB0→FB1 无固定查表（更正 §二）；灰度直读为近似。
 * gate_all 26 行全绿。
+
+
+---
+
+## 23. 屏幕画廊扩到 15 张（2026-12-15 深夜）
+
+* 扫 ROM 中段候选（0x9F5B6500–6AFF 共 57 个对齐指针，并行 timeout 4s），新增 4 张完整界面：
+  `0x9F5B66D0` 修图菜单（7 项带图标，206,085）、`0x9F5B6790` スカイライト/ウォームトーン
+  （55,261）、`0x9F5B6830` 白黒/セピア/クール（85,725）、`0x9F5B6690` はい/いいえ
+  （54,046）。PNG：`results/analysis/ui_ctx_{retouch,sky_tone,bw_tone,yesno2}_fb0.png`。
+* `probe_ui_ctx.sh` 扩到 15 上下文（非零精确匹配、FB1>=75000、md5 互异）PASS；
+  `ui_contact_sheet.py` 重生成 1320×1000 总览图。gate_all 26 行全绿。

@@ -16,15 +16,19 @@
 #     C=0x9F5B6E40  帧前进方式（带图标）         FB0 非零  80,617   後ろのコマ/前のコマ/直前コマ送り方向に従う
 #     C=0x9F5B6F80  解除隐藏项确认              FB0 非零  62,715   非表示設定を一括解除しますか? はい/いいえ
 #     C=0x9F5B6B10  解除打印标记确认            FB0 非零  61,995   プリント指定を一括解除しますか? はい/いいえ
+#     C=0x9F5B66D0  修图菜单（7 项带图标）       FB0 非零 206,085   D-ライ/赤目補正/トリミング/モノトーン/フィルター効果/カラーカスタマイズ/編集前後の画像表示
+#     C=0x9F5B6790  天空/暖色调选择             FB0 非零  55,261   スカイライト / ウォームトーン
+#     C=0x9F5B6830  黑白/棕褐/冷色调选择        FB0 非零  85,725   白黒 / セピア / クール
+#     C=0x9F5B6690  通用 はい/いいえ 框         FB0 非零  54,046   はい / いいえ[OK]
 #
-#   断言：十一张画面都跑到 12,000,000 步、FB0 非零像素与上表逐一相等、
-#         FB1 非零 ≥75,000、十一张 FB0 内容 md5 互不相同。
+#   断言：十五张画面都跑到 12,000,000 步、FB0 非零像素与上表逐一相等、
+#         FB1 非零 ≥75,000、十五张 FB0 内容 md5 互不相同。
 #   输出 PNG：~/d300work/ctx_<name>_fb0.png
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WSK="$HOME/d300work"
 STEPS=12000000
-ITEMS="playlist:0x9F5BDD30:136361 timer:0x9F5B6D20:109736 playback:0x9F5B6DB0:81003 delete_confirm:0x9F5B6DD0:37603 interval:0x9F5B6CE0:53374 display_opts:0x9F5B6ED0:191972 display_opts2:0x9F5B6BC0:80484 yesno:0x9F5B6E00:81699 frame_advance:0x9F5B6E40:80617 clear_hidden:0x9F5B6F80:62715 clear_print:0x9F5B6B10:61995"
+ITEMS="playlist:0x9F5BDD30:136361 timer:0x9F5B6D20:109736 playback:0x9F5B6DB0:81003 delete_confirm:0x9F5B6DD0:37603 interval:0x9F5B6CE0:53374 display_opts:0x9F5B6ED0:191972 display_opts2:0x9F5B6BC0:80484 yesno:0x9F5B6E00:81699 frame_advance:0x9F5B6E40:80617 clear_hidden:0x9F5B6F80:62715 clear_print:0x9F5B6B10:61995 retouch:0x9F5B66D0:206085 sky_tone:0x9F5B6790:55261 bw_tone:0x9F5B6830:85725 yesno2:0x9F5B6690:54046"
 
 for it in $ITEMS; do
     name="${it%%:*}"; rest="${it#*:}"; ctx="${rest%%:*}"; want="${rest##*:}"
@@ -56,7 +60,7 @@ for it in items.split():
           ("PASS" if good else "FAIL", name, ctx, st, nz, want, fb1_nz, h))
     ok &= good
 uniq = len(set(hashes)) == len(hashes)
-print("%s 十一张画面内容 md5 互不相同（%d 个不同）" % ("PASS" if uniq else "FAIL", len(set(hashes))))
+print("%s 十五张画面内容 md5 互不相同（%d 个不同）" % ("PASS" if uniq else "FAIL", len(set(hashes))))
 ok &= uniq
 print("多上下文真实屏幕画廊断言通过。" if ok else "多上下文真实屏幕画廊断言失败。")
 sys.exit(0 if ok else 1)
