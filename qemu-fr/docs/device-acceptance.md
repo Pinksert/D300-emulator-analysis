@@ -58,8 +58,8 @@
 |---|---|---|
 | `d300_clk` | 通过 35/35（12 处引用） | `parity_*` 全家族 |
 | `d300_ser50` | **有** | `probe_ser50_reply.sh`（应答位可见性）、`probe_ser50_hw2b.sh`（应答字 `r5`）、`parity_irq` |
-| `d300_expeed` | **有** | `expeed_ab.sh`（A/B 位串行对照）、`capture_disp_init.sh` |
-| `d300_evt` | **有** | `probe_vec1b.sh`（四种配置下的 ISR 分支；见 `insn-coverage.md` §7.1） |
+| `d300_expeed` | **有** | `probe_expeed.sh`（断言型 gate，已入 gate_all #23）；`expeed_ab.sh` / `capture_disp_init.sh` 为 A/B 实验 |
+| `d300_evt` | **有** | `probe_vec1b.sh`（四方裁定断言，已入 gate_all #22：QEMU 无EVT/EVT + Oracle 空闲/有数据） |
 | `d300_lcd` | **本轮补上** | `probe_lcd.sh`（见 §5） |
 | `d300_disp` | **本轮补上** | `probe_disp.sh`（见 §5.5） |
 | `d300_done` | **本轮补上** | `probe_done.sh`（见 §5.2） |

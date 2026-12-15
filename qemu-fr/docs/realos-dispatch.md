@@ -8559,3 +8559,19 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   `wsl.exe bash -lc` 会吞 `$变量`，一律走脚本文件）。
 * 边界：8bpp→RGB 映射未知（灰度直读）；交互窗口周期性刷新未自动截屏（与验收共用
   `d300_ui_render_vram()`）；画面仍来自 `call-on-pc` 合成调用上下文。
+
+
+## 115. 补两个断言型设备/语义闸门：`probe_vec1b.sh`、`probe_expeed.sh`（gate_all #22/#23）
+
+* `tools/probe_vec1b.sh` 升级为**四方裁定断言**（不再只是打印）：
+  - QEMU 无 `D300_EVT` → 无事件支（`0x12FDEE=1`）；QEMU `D300_EVT=1` → 有事件支（`0x12FDDA=1`）；
+  - Oracle 空闲 → 无事件支（`dev_serial` SSR 复位改 0x00 后与 QEMU 一致）；Oracle 先塞 1 字节 → 有事件支；
+  - 四次 ISR 入口都=1、轨迹都 229,999 条（防没跑到）。
+  `SRC` 改为按脚本位置自动计算并 export，不再依赖外部环境变量。
+* 新工具 `tools/probe_expeed.sh`（**gate_all #23**）：同 2M 步配置 A/B —— 关设备时
+  FR-EXPEED 读/写命令=0；开设备时建模行=1 且位串行真收到读 11 / 写 1 条命令；
+  两次 `steps=2,000,000` 且轨迹非空。
+* `gate_all.sh` 现 **23 行全绿**（两个新闸门排在帧缓冲镜像之后，其余编号不变）。
+* 顺带更正 `results/analysis/ui_framebuffer.md` §六 的"0x406xx 卡死"表述：
+  0x1FB206 是屏幕 step 事件循环（本就不返回调用者）；0x406A0..0x406E2 是以 0x40660
+  跳转表分发的公共异常入口，12M 采样落在那里只是瞬间，12M+200 步已回到 `0x138CE0`。

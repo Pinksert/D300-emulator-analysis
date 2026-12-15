@@ -1,26 +1,31 @@
 #!/bin/bash
-# probe_vec1b.sh —— 同一个 vec 0x1B，三方各走哪条支（0x60 语义裁定的行为级证据）
+# probe_vec1b.sh —— 0x60 事件字节的四方裁定（跨 QEMU/Oracle 断言闸门）
 #
 #   bash tools/probe_vec1b.sh
 #
-# 目的：`0x60` 在两侧模型里含义不同（QEMU=d300_evt 事件字节 / Oracle=UART SSR 且复位成 0x20），
-# 光看读回值不足以裁定。这里用**固件自己的 ISR** 当裁判：
+# 目的：`0x60` 在两侧模型里曾经含义不同（QEMU=d300_evt 事件字节 / Oracle=UART SSR
+# 且复位成 TDRE 0x20），光看读回值不足以裁定。这里用**固件自己的 ISR** 当裁判：
 #
 #   0x12FDD0 dmovb #96 → r0 = u8[0x60]；`and #0xE0` 为 0 走 0x12FDEE（无事件）
 #                                       非 0 走 0x12FDDA（有事件，随后 set_flg(3,0x20)）
 #
-# 三种配置各注入一次 vec 0x1B（step=191621，应用区 I=1），数两个分支各执行几次：
+# 四种配置各注入一次 vec 0x1B（step=191621，应用区 I=1），数两个分支各执行几次：
 #   A) QEMU，不开 D300_EVT      → 0x60 是普通 RAM，应读回 0 ⇒ 无事件支
 #   B) QEMU，开 D300_EVT=1      → 0x60 bit5 由设备持有 ⇒ 有事件支
-#   C) Oracle（frbox）          → SSR 复位 0x20（TDRE）⇒ 若模型如上所述，必然有事件支
+#   C) Oracle（frbox）空闲      → SSR 复位已修为 0x00 ⇒ 应无事件支（与 A 一致）
+#   D) Oracle 先塞 1 字节       → RDRF(bit6) 置位 ⇒ 应有事件支（与 B 一致）
 #
-# 判据：若 C 与 B 一致而与 A 不同，说明 Oracle **永远产生不出"无事件"这个正常空闲态**
-# —— 那就是 Oracle 侧模型的问题（见 docs/insn-coverage.md §7.1 裁定）。
+# 断言（四条全过才 PASS）：
+#   A: 无事件=1 有事件=0   B: 有事件=1 无事件=0
+#   C: 无事件=1 有事件=0   D: 有事件=1 无事件=0
+#   四次 ISR 入口都=1、轨迹条数都=229999（防"没跑到"）
 set -u
-cd "$HOME/d300work" || exit 2
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export SRC="$(cd "$HERE/../.." && pwd)"
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+mkdir -p "$HOME/d300work"
+cd "$HOME/d300work" || exit 2
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
 FW="$SRC/data/B3000111.bin"
 STEP=191621          # 注入点（应用区，I=1）
 STEPS=230000         # 轨迹长度
@@ -68,9 +73,10 @@ EOF
 done
 
 python3 - <<'EOF'
-import collections, os
+import collections, os, sys
 WANT = {0x12FDD0: "读0x60", 0x12FDDA: "有事件支", 0x12FDEE: "无事件支",
         0x12FE10: "reti", 0x12FDB4: "ISR入口"}
+counts = {}
 for tag, who in (("A", "QEMU 无EVT"), ("B", "QEMU EVT=1"),
                  ("C", "Oracle 空闲"), ("D", "Oracle 有数据")):
     p = os.path.expanduser("~/d300work/v1b_%s.tr" % tag)
@@ -88,6 +94,28 @@ for tag, who in (("A", "QEMU 无EVT"), ("B", "QEMU EVT=1"),
             n += 1
             if pc in WANT:
                 c[pc] += 1
+    counts[tag] = (n, c)
     detail = "  ".join("%s=%d" % (v, c[k]) for k, v in WANT.items())
     print("%-11s 条数=%-7d %s" % (who, n, detail))
+
+WANT_N = 229999
+def check(tag, who, want_event):
+    n, c = counts[tag]
+    ev = c[0x12FDDA]
+    no = c[0x12FDEE]
+    ok = (n == WANT_N and c[0x12FDB4] == 1 and c[0x12FDD0] == 1 and
+          (ev == 1 and no == 0 if want_event else ev == 0 and no == 1))
+    print("%s %-11s 应走%s: %s" % (
+        "PASS" if ok else "FAIL", who,
+        "有事件支" if want_event else "无事件支", "PASS" if ok else "FAIL"))
+    return ok
+
+ok = True
+ok &= check("A", "QEMU 无EVT", False)
+ok &= check("B", "QEMU EVT=1", True)
+ok &= check("C", "Oracle 空闲", False)
+ok &= check("D", "Oracle 有数据", True)
+print("0x60 事件字节四方裁定通过（Oracle 空闲=无事件，与 QEMU 无EVT 一致）。" if ok
+      else "0x60 事件字节四方裁定失败。")
+sys.exit(0 if ok else 1)
 EOF

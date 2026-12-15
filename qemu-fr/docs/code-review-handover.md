@@ -1067,3 +1067,17 @@ bash tools/insn_diff_negctl.sh
 * 更正 `d300_lcd.h` / `d300_ui.c` 头注释的事实边界：自然 10M 窗口没画帧成立，
   但 UI 绘制代码被走到后会写 0x9F3E2B20 帧缓冲。明细见
   `results/analysis/ui_framebuffer.md` §七、`realos-dispatch.md` §114。
+
+
+---
+
+## 18. 设备/语义闸门补齐到 23 行（2026-12-15 续 2）
+
+* `probe_vec1b.sh` 从"打印四方对照"升级为断言闸门：QEMU 无EVT=无事件 / EVT=有事件 /
+  Oracle 空闲=无事件（SSR 复位已修）/ Oracle 有数据=有事件，四者 ISR 入口=1、轨迹 229,999；
+  自动定位 `SRC`（之前依赖未 export 的环境变量会 KeyError）。接入 gate_all #22。
+* 新增 `probe_expeed.sh`（gate_all #23）：关设备 FR-EXPEED 读/写=0，开设备建模行=1 且
+  11 读/1 写、steps=2,000,000 轨迹非空。
+* `gate_all.sh` 23 行全绿（~78s）。
+* 更正 ui_framebuffer §六 "0x406xx 卡死"：0x1FB206 是屏幕 step 事件循环；0x406A0..0x406E2
+  是公共异常入口跳转表分发 + reti；12M+200 步 PC 已回 `0x138CE0`。
