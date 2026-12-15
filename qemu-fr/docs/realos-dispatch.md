@@ -8433,3 +8433,12 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 `env->insn_count` 涨到 150 亿、日志 9.2GB（已 kill 清理），而 `trace-insn` 停在 2.8M 行
 ⇒ 推断是中断受理路径空转（`env->insn_count += 1` 在 `fr_cpu_exec_interrupt` 里，
 TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别同时开 `-d unimp -D`。
+
+### 110.2 `0x1990A4` 是死代码；`probe_record_writer.sh` 固化 A/B
+
+* `reach.py --audit 0x1990A4`：常量引用 0 / call 站点 0 / 分支目标 0 ⇒ **唯一 set flag14 bit18 的函数
+  在本 build 里进不去**（同 §71.7 `0x41EDC`）。bit18 支路不可自然到达。
+* `uln_devnat.tr` 里 36 个 `set_flg(14,*)` 只跑了 `0x1754E4`（bit31）与 `0x198086`（bit28）两个；
+  bit25 的 set 点 `0x1987DE`（要 `0x19B818!=4` 且 `u8[0x9F5A310F]!=0`）/ `0x198E76` 都是 0 次。
+* 新工具 `tools/probe_record_writer.sh`（`gate_all.sh` 第 18 行）：A 加 flag14 bit25 时
+  `0x1982BC`/`0x19930A`=1；B 去掉 bit25 时二者=0（入口仍 114–117 次，防没跑到），A/B/C 全 PASS。
