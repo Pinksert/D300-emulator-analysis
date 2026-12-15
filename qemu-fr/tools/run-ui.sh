@@ -148,10 +148,13 @@ if [ "$OP" -eq 1 ]; then
     : > "$LIVE_CMD" || {
         echo "无法初始化 live-cmd 文件：$LIVE_CMD" >&2; exit 2
     }
+    # live-cmd 只在屏幕事件等待循环的 0x139082（0x139076 内、call 0x138CA0 之前）
+    # 命中：此处写 DEA4/DEA0 后紧接 dequeue 读取，避免 0x407DC/每 4096 步采样落到
+    # 0x138CE0（dequeue 返回延迟槽）等竞态点导致事件注入偶发被吞。
     extra+=(
       -global "fr-cpu.live-cmd-file=$LIVE_CMD"
-      -global "fr-cpu.live-cmd-pc=0x407DC"
-      -global "fr-cpu.live-cmd-every=4096"
+      -global "fr-cpu.live-cmd-pc=0x139082"
+      -global "fr-cpu.live-cmd-every=0"
       -global "fr-cpu.live-cmd-poll-ms=20"
     )
     echo "操作通道：live-cmd=$LIVE_CMD（已清空；keymap=$KEYMAP）"

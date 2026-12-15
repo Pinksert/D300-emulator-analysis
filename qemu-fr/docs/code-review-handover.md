@@ -1221,3 +1221,17 @@ bash tools/insn_diff_negctl.sh
   `live_op_selftest.py` 4 步 PASS；`test_live_cmd.py` 5 项 PASS；gate_all 28 行。
 * 播放菜单 17 项（0..16）；超界 20 会画非法项，故用饱和 INC/DEC。
 * 文档：live_operation §5、interactive_ops_design §6、ui_framebuffer §十九、realos §126、README 两行。
+
+
+---
+
+## 30. 交互操作补 OK/返回（2026-12-16 凌晨 6）
+
+* `0x04000000` = 菜单确认键：项1 打开播放文件夹子菜单（214,079/`ed9bc2753d66`），项0 变暗；MENU 事件关闭子菜单保留光标。
+* `op_keymap.json` menu 增 OK/MENU；`live_op_selftest.py` 6 步 PASS（新增 `live_op_after_ok_submenu_fb0.png`、`live_op_after_back_fb0.png`）。
+* 事件扫描：0x100000/0x200000 其它视图；0x80000/0x800000 冷启挂起。
+* 同步 live_operation §6、interactive_ops_design §7、ui_framebuffer §二十、realos §127、README 两行；gate_all 28 行。
+
+
+* **live-cmd 竞态修复**：命中点改 `0x139082`（事件等待循环内、call 0x138CA0 前）+ `live-cmd-every=0`；
+  旧 `0x407DC`+4096 步会落在 `0x138CE0`（出队延迟槽）吞事件；改后 6 步自检 8/8 PASS。

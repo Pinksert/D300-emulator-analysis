@@ -558,3 +558,15 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
   `live_op_selftest.py` 4 步 PASS（~3.5s）；`test_live_cmd.py` 5 项 PASS；`gate_all.sh` 28 行。
 * 光标 8 对应「プリント指定(DPOF)」、光标 16 有效；超界（20）仍能画但非合法项 → 用 DEC/INC 限幅。
 * 边界：其它屏/其它键（OK/返回/左右/功能键）尚未映射；真实按键扫描通路仍待逆向。
+
+
+---
+
+## 二十、交互操作三键：MENU / UP / DOWN / OK（2026-12-16 凌晨 6）
+
+* 实时实测：`playlist` MENU→`menu`；`menu` UP/DOWN 移高亮（0..16）；**OK（事件 0x04000000）**
+  在项 1 打开再生フォルダー設定子菜单（`ND300 / 全てのフォルダー / 記録中のフォルダー [OK]`，
+  214,079 / `ed9bc2753d66`）、在项 0 变暗处理态；MENU 重发 0x00400000 关闭子菜单回菜单（光标保留）。
+* `live_op_selftest.py` 6 步 PASS：`88b08e86f9d4 → 2569c1470806 → 3cbf21b1d7b4 → ed9bc2753d66 → 3cbf21b1d7b4 → 2569c1470806`。
+  新图 `live_op_after_ok_submenu_fb0.png` / `live_op_after_back_fb0.png`；`test_live_cmd.py` 5 项 PASS。
+* 其它事件扫描：0x00100000/0x00200000 产生不同菜单视图（过渡/带值视图）；0x80000/0x800000 在该 ctx 单独注入挂起。

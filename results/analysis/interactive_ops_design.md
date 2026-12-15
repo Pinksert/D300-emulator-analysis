@@ -354,3 +354,19 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
 * `menu` 下 UP/DOWN 实测：`INC16 0x9F5B6C3C 0x0010` + 清 DEA0/写 DEA4=0x00400000 →
   md5 `3cbf21b1d7b4`（高亮第二项「再生フォルダー設定」）；`DEC16 ... 0x0000` 回到 `2569c1470806`。
 * `live_op_selftest.py` 现在断言 4 步（before/MENU/DOWN/UP）全 PASS；`test_live_cmd.py` 5 项全 PASS。
+
+
+---
+
+## 7. 再补记（01:45）：OK/返回与 6 步自检
+
+* 事件 `0x04000000` = 播放菜单确认键：光标 1 上打开文件夹子菜单（ND300/全てのフォルダー/記録中のフォルダー [OK]，
+  `214,079/ed9bc2753d66`）；光标 0 上为变暗处理态。
+* 子菜单中重发 MENU 事件 `0x00400000` 关闭子菜单回菜单（光标保留，`3cbf21b1d7b4`）。
+* `op_keymap.json` menu 状态加入 `OK`/`MENU`；`live_op_selftest.py` 6 步全 PASS（README/文档同步）。
+
+
+* **live-cmd 安全命中点（必读）**：`run-ui.sh --op` 与 `live_op_selftest.py` 现用
+  `live-cmd-pc=0x139082`、`live-cmd-every=0`（屏幕事件等待循环内、call 0x138CA0 之前），
+  替代旧的 `0x407DC`+每 4096 步；避免采样落到 `0x138CE0`（出队返回延迟槽）导致事件偶发被吞。
+  连跑 8 次 6 步实时自检全 PASS。

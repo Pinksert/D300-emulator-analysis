@@ -41,7 +41,9 @@ QEMU = Path(os.environ.get("D300_QEMU",
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
 MENU_EXPECT = {"nz": 222976, "md5": "2569c1470806"}
 DOWN_EXPECT = {"nz": 222976, "md5": "3cbf21b1d7b4"}
+OK_EXPECT = {"nz": 214079, "md5": "ed9bc2753d66"}   # 再生フォルダー設定子菜单
 EVT_MENU = 0x00400000
+EVT_OK = 0x04000000
 CURSOR_ADDR = "0x9F5B6C3C"          # 播放菜单上下文 C=0x9F5B6C30 的 C+0x0C 光标
 
 
@@ -187,8 +189,9 @@ def qemu_args(live_cmd, ctx, vnc_disp):
         "-global", "fr-cpu.call-sp=0x9F7F0000",
         "-global", "fr-cpu.call-noint=1",
         "-global", "fr-cpu.live-cmd-file=%s" % live_cmd,
-        "-global", "fr-cpu.live-cmd-pc=0x407DC",
-        "-global", "fr-cpu.live-cmd-every=4096",
+        # 安全命中点：屏幕事件等待循环 0x139076 内、call 0x138CA0 之前（见 run-ui.sh 注释）
+        "-global", "fr-cpu.live-cmd-pc=0x139082",
+        "-global", "fr-cpu.live-cmd-every=0",
         "-global", "fr-cpu.live-cmd-poll-ms=20",
         "-display", "none", "-vnc", ":%d" % vnc_disp,
         "-serial", "none", "-monitor", "none",
@@ -227,6 +230,8 @@ def main():
               "ctx": "0x%08X" % a.ctx,
               "expect_before": BASE_EXPECT, "expect_after_menu": MENU_EXPECT,
               "expect_after_down": DOWN_EXPECT,
+              "expect_after_ok": OK_EXPECT,
+              "expect_after_back": DOWN_EXPECT,
               "expect_after_up": MENU_EXPECT,
               "event": "0x%08X" % EVT_MENU, "steps": []}
 
@@ -291,6 +296,8 @@ def main():
         result["commands"] = {
             "MENU": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
             "DOWN": "INC16 %s 0x0010; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % (CURSOR_ADDR, EVT_MENU),
+            "OK": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_OK,
+            "MENU(back)": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
             "UP": "DEC16 %s 0x0000; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % (CURSOR_ADDR, EVT_MENU),
         }
         w2, h2, gray2, nz2, md52 = wait_fp(MENU_EXPECT, a.timeout, "MENU 切屏")
@@ -314,9 +321,35 @@ def main():
         log("DOWN 高亮移动后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w3, h3, nz3, md53, time.time() - t_dn))
 
-        # 4) menu 下 UP：DEC16 光标 1→0 + 重发事件重绘 → 回到首项高亮
+        # 4) menu 光标1 按 OK：动作事件 0x04000000 → 再生フォルダー設定子菜单
+        t_ok = time.time()
+        _write_live(live, 3, "OK", [
+            "W32 0x9F58DEA0 0x00000000",
+            "W32 0x9F58DEA4 0x%08X" % EVT_OK,
+        ])
+        w5, h5, gray5, nz5, md55 = wait_fp(OK_EXPECT, a.timeout, "OK 打开子菜单")
+        save_gray_png(out / "live_op_after_ok_submenu_fb0.png", gray5, w5, h5)
+        result["steps"].append({"name": "after_menu_ok_submenu", "nz": nz5, "md5": md55,
+                                "png": "results/analysis/live_op_after_ok_submenu_fb0.png"})
+        log("OK 打开子菜单后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w5, h5, nz5, md55, time.time() - t_ok))
+
+        # 5) 子菜单按 MENU：重发 0x00400000 关闭子菜单并重绘菜单（光标仍在1）
+        t_bk = time.time()
+        _write_live(live, 4, "MENU", [
+            "W32 0x9F58DEA0 0x00000000",
+            "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+        ])
+        w6, h6, gray6, nz6, md56 = wait_fp(DOWN_EXPECT, a.timeout, "MENU 返回菜单")
+        save_gray_png(out / "live_op_after_back_fb0.png", gray6, w6, h6)
+        result["steps"].append({"name": "after_menu_back", "nz": nz6, "md5": md56,
+                                "png": "results/analysis/live_op_after_back_fb0.png"})
+        log("MENU 返回菜单后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w6, h6, nz6, md56, time.time() - t_bk))
+
+        # 6) menu 下 UP：DEC16 光标 1→0 + 重发事件重绘 → 回到首项高亮
         t_up = time.time()
-        _write_live(live, 3, "UP", [
+        _write_live(live, 5, "UP", [
             "DEC16 %s 0x0000" % CURSOR_ADDR,
             "W32 0x9F58DEA0 0x00000000",
             "W32 0x9F58DEA4 0x%08X" % EVT_MENU,

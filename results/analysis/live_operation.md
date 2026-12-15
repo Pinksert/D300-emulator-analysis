@@ -103,3 +103,34 @@ bash qemu-fr/tools/op_selftest.sh
    产物新增 `live_op_after_down_fb0.png` / `live_op_after_up_fb0.png`；`gate_all.sh` 仍 28 行全绿。
 5. `test_live_cmd.py` 扩到 5 项（新增 ADD/SUB/INC/DEC 参考语义与状态化 OpChannel 单测）。
    边界不变：其它方向/OK/返回/其它屏的键仍待按键硬件通路或更多事件码实测。
+
+
+---
+
+## 6. 扩展（01:45）：OK 打开子菜单 + MENU 返回，6 步端到端自检
+
+1. **新实证事件 `0x04000000` = 播放菜单内的“确认/OK”**：
+   - 光标 1（再生フォルダー設定）上注入清 DEA0/写 DEA4=0x04000000 → 打开**再生フォルダー設定子菜单**
+     `ND300 / 全てのフォルダー / 記録中のフォルダー [OK]`（FB0 214,079 / md5 `ed9bc2753d66`）；
+   - 光标 0（削除）上注入 → 菜单变暗（删除处理/不可用态，FB0 222,976 / md5 `a8bbfb84170f`）。
+2. **MENU 事件在子菜单中作“关闭子菜单/返回菜单”**：重发 `0x00400000`（清 DEA0 后写 DEA4）→
+   回到播放菜单且光标保留在项 1（md5 `3cbf21b1d7b4`）。
+3. `op_keymap.json` `menu` 状态增 `OK`（写 0x04000000）与 `MENU`（写 0x00400000）；状态仍是 menu。
+4. `live_op_selftest.py` 扩为 **6 步**（PASS，~4s）：
+   `88b08e86f9d4`(播放列表) → MENU → `2569c1470806`(菜单) → DOWN → `3cbf21b1d7b4`(项1) → OK
+   → `ed9bc2753d66`(文件夹子菜单) → MENU → `3cbf21b1d7b4`(菜单项1) → UP → `2569c1470806`(项0)。
+   新图：`live_op_after_ok_submenu_fb0.png`、`live_op_after_back_fb0.png`。
+5. 额外事件扫描（`probe_key_evt.sh`，C=0x9F5B6C30，25M 步静态）：
+   `0x00100000`→224,934/`43c76c8d5a91`（列表滚动/过渡中间态）；`0x00200000`→209,816/`3bcdd45e28cd`
+   （右侧显示各项当前值/图标的视图）；`0x400/0x800/0x100/0x200` 无变化（与菜单基线同）；
+   `0x00080000`/`0x00800000` 在该 ctx 单独注入 8s 超时（动作路径需配合上下文，勿直接映射）。
+
+
+### 6.1 稳定性修复（live-cmd 命中点改安全 PC）
+
+- 旧配置 `live-cmd-pc=0x407DC + live-cmd-every=4096` 会在任意 PC 采样：若命中
+  `0x138CE0`（`0x138CA0` 出队的 `ret:d` 延迟槽）等竞态点，写 `DEA4` 时旧事件已装入
+  `r4`，会偶发吞掉新事件（实测 MENU/OK 步骤约 1/3 失败）。
+- 改为 `live-cmd-pc=0x139082`（屏幕事件等待 `0x139076` 循环内、`call 0x138CA0` 之前）
+  且 `live-cmd-every=0`：写 `DEA0/DEA4` 后紧接 dequeue 读取，无竞态。
+- 连跑 `live_op_selftest.py` **8/8 PASS**（含 MENU/DOWN/OK/BACK/UP 六步，总耗时约 2-4s）。
