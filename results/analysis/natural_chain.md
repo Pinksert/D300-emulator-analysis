@@ -73,3 +73,24 @@ cd qemu-fr
 bash tools/probe_84a2_natural.sh 2400000 nat84a2_b
 # 对照（会卡死）：把脚本里 poke-set 的 8C00 换回 0C00 再跑
 ```
+
+
+---
+
+## 四、器件模型化：`D300_DUAL60_DEV` / `D300_DUAL60_STATUS`
+
+上一节的 `0x8C` 是靠 `D300_DUAL60_RAM=1`（4KB 裸 RAM）+ `poke 60000100:8C00` 摆出来的。
+本轮把这步升级为**正式器件模型**（新文件 `qemu-fr/hw/fr/d300_dual60.{c,h}`，
+镜像 oracle 的 `emu/frbox/dev_dual60.py`，默认关）：
+
+| 开关 | 作用 |
+|---|---|
+| `D300_DUAL60_DEV=1` | 在 `0x60000000` / `0x61000000` 建双通道控制器（每通道 0x4000 寄存器面；写入原样回读；`+0x100` 只读） |
+| `D300_DUAL60_STATUS=0x8C` | 驱动 `+0x100` 状态字节（bits[3:2]=3 就绪、bit7=1；默认 0） |
+
+与旧的 `D300_DUAL60_RAM=1`（4KB 裸 RAM + poke）互斥，`DEV` 优先。
+复现：`bash tools/probe_dual60_dev_natural.sh 2400000 devnat`
+（**不 poke 任何地址**，只靠 `D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C` + 两次 evtat）：
+`0x15C8DC`=3、`0x15CFF0`=2、`0x15CFEC`=3、`0x15CBB2`=3、`0x15D15C`=1、`0x15D170`=1、
+`0x17339C`=1、`0x19A1CC`=1、`0x14F994`=1、`0x15D1AC`=1（与 poke 版同一条链）。
+默认关时 `gate_all` 14 行仍全绿（35/35、13/13、覆盖总账 163/168）。

@@ -8370,3 +8370,16 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 * **更正 §102.2 一行**：`poke 60000100:0C00` 时 `0x15CBB2` **会**执行（`0x1A36DA` 只看
   bits[3:2]==3），但 tick 后续 `0x1A378E→0x1A3D4C` 忙等 208 次后卡死（`0x1A3D96`=0）；
   `0x8C00`（bit7=1）才让 `0x1A3D4C` 6 次、`0x1A3D96` 4 次正常退出。
+
+
+## 108. 双通道控制器建了正式器件模型（`d300_dual60.c`，默认关）
+
+* 新文件 `hw/fr/d300_dual60.{c,h}`：`0x60000000` / `0x61000000` 双通道，每通道
+  0x4000 寄存器面（写入原样回读；`+0x100` 只读状态字节），与 oracle
+  `emu/frbox/dev_dual60.py` 同口径。
+* 开关：`D300_DUAL60_DEV=1` 建器件、`D300_DUAL60_STATUS=0x8C` 给状态字节
+  （默认 0、默认不建 ⇒ 既有基线不变）。旧的 `D300_DUAL60_RAM=1` 保留但 DEV 优先。
+* 验证 `bash tools/probe_dual60_dev_natural.sh 2400000`（不 poke）：
+  `0x15C8DC`=3 / `0x15CBB2`=3 / `0x15D15C`=1 / `0x17339C`=1 / `0x19A1CC`=1 /
+  `0x14F994`=1 / `0x15D1AC`=1 —— 与 §107 的 poke 版同一条自然链。
+* 回归：`gate_all.sh` 14 行全绿（覆盖总账 163/168）。

@@ -37,6 +37,7 @@
 #include "d300_expeed.h"
 #include "d300_iolog.h"
 #include "d300_env.h"
+#include "d300_dual60.h"
 #include "d300_lcd.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
@@ -490,7 +491,19 @@ static void d300_b_init(MachineState *machine)
      * 再配 `-global fr-cpu.poke-set=60000100:0C00` 把就绪位（u8[0x60000100] = 0x0C）置上。
      * 注意：**只 poke 不映射是无效的** —— poke 走 cpu_stw_data，未映射写会被丢弃。
      */
-    if (d300_env_on("D300_DUAL60_RAM")) {
+    if (d300_env_on("D300_DUAL60_DEV")) {
+        /*
+         * 正式器件模型（与 oracle dev_dual60 同口径，docs §107）：
+         *   D300_DUAL60_DEV=1        建 0x60000000 / 0x61000000 两个通道
+         *   D300_DUAL60_STATUS=0x8C  +0x100 只读状态字节（bits[3:2]==3 就绪、
+         *                            bit7=1 让 0x1A3706/tick 忙等放行；0x8C 才走通）
+         */
+        const char *sv = getenv("D300_DUAL60_STATUS");
+        uint8_t status = sv ? (uint8_t)strtoul(sv, NULL, 16) : 0;
+
+        d300_add_dual60(machine, D300_DUAL60_BASE_A, D300_DUAL60_BASE_B,
+                        status);
+    } else if (d300_env_on("D300_DUAL60_RAM")) {
         MemoryRegion *mr60 = g_new(MemoryRegion, 1);
 
         memory_region_init_ram(mr60, NULL, "d300-b.dual60", 0x1000, &error_fatal);
