@@ -1,0 +1,63 @@
+{
+  "recovered": [],
+  "recovered_note": "38 张未收录的唯一画面中，没有一张通过单次 C 字段/光标 poke 恢复为常规的完整菜单屏幕（无标题截断/重叠/空面板）；因此未保存 ui_ctx_fix_*_fb0.png。",
+  "partial_changes": [
+    {
+      "ctx": "0x9F5B7BC0",
+      "field": "C+0x0C (S=1..5)",
+      "poke_desc": "9F5B7BCC:0001..0005",
+      "effect": "空面板变为只显示当前选中行的亮带屏幕（S=1 輪郭強調 / S=2 コントラスト / S=3 明るさ / S=4 色の濃さ(彩度) / S=5 色合い(色相)）；其余行不绘制，不是 71F0 的完整多行菜单。",
+      "complete": false,
+      "fb0_nonzero": [164316, 165584, 165691, 163484, 164254],
+      "md5_12": ["bb8057255b2f", "c55339a2f216", "0a072743ecc2", "bbb04a61b3e6", "63367bc76e05"],
+      "note": "该上下文在本次任务期间已被另一路加入 manifest（u7bc0，source=alt_template）。"
+    },
+    {
+      "ctx": "0x9F5B7C40",
+      "field": "C+0x0C (S=1)",
+      "poke_desc": "9F5B7C4C:0001",
+      "effect": "空面板变为单行亮带「コントラスト」；仍非完整多行輪郭強調菜单。",
+      "complete": false,
+      "fb0_nonzero": 137712,
+      "md5_12": "c8b7ed08918b",
+      "note": "该上下文在本次任务期间已被另一路加入 manifest（u7c40，source=alt_template）。"
+    },
+    {
+      "ctx": "0x9F5B6630",
+      "field": "C+0x0E (S=1,2,3)",
+      "poke_desc": "9F5B663E:0001/0002/0003",
+      "effect": "idx=2 的 +4 钩子(0x23CA4A)每帧清 C+0x0C，改 poke C+0x0E 才保留光标：不同 S 改变面板选中行（S=1 アドレス、S=2 □ DNSサーバーを使用 ▶設定、S=3 アドレス）；但顶部暗条仍贴左上/裁切、下方行距异常，未恢复常规完整界面。",
+      "complete": false,
+      "fb0_nonzero": [105441, 100963, 105441],
+      "md5_12": ["4112b1a5a216", "53867566e69f", "6e3498012937"]
+    },
+    {
+      "ctx": "0x9F5B69F0",
+      "field": "C+0x0E (S=1,2)",
+      "poke_desc": "9F5B69FE:0001/0002",
+      "effect": "标题带/条目布局随 S 改变（fb0 md5 变化），但多层文字重叠仍在。",
+      "complete": false,
+      "fb0_nonzero": [113601, 105873],
+      "md5_12": ["8fe322bdd53e", "4a99455f215a"]
+    },
+    {
+      "ctx": "0x9F5B81A0",
+      "field": "C+0x0C (S=1)",
+      "poke_desc": "9F5B81AC:0001",
+      "effect": "选中行亮带移动到「感度自動制御」并清理该行文字，但其余行数字/日文重叠仍在。",
+      "complete": false,
+      "fb0_nonzero": 214267,
+      "md5_12": "c558d31c3caa"
+    }
+  ],
+  "unchanged_trials": [
+    {"ctx": "0x9F5B6C30", "pokes": ["C+0x0C:0001/0004/0008", "C+0x0E:0001"], "fb0_nonzero": 222976, "md5_12": "d093275207eb"},
+    {"ctx": "0x9F5B7E90", "pokes": ["C+0x0C:0001/000A", "C+0x0E:0001"], "fb0_nonzero": 222976, "md5_12": "30aff144379b"},
+    {"ctx": "0x9F5BE2D0", "pokes": ["C+0x0C:0007/0008/000E"], "fb0_nonzero": 222976, "md5_12": "f7088ea0bb27"},
+    {"ctx": "0x9F5BF0C0", "pokes": ["C+0x0C:0001/000A/0014"], "fb0_nonzero": 219817, "md5_12": "017e2567a2c0"},
+    {"ctx": "0x9F5BCD10", "pokes": ["C+0x0C:0001"], "fb0_nonzero": 158617, "md5_12": "1e72cc433472"},
+    {"ctx": "0x9F5B6C10", "pokes": ["C+0x0E:0001/0002"], "fb0_nonzero": 186977, "md5_12": "8d923b0bfc2f"},
+    {"ctx": "0x9F5B6604", "pokes": ["clear C+0x0C & C+0x0E"], "fb0_nonzero": 51724, "md5_12": "dc18809d1592"},
+    {"ctx": "0x9F5B6630", "pokes": ["C+0x0C:0001/0002/0003"], "fb0_nonzero": 101461, "md5_12": "17dd78e3f405", "note": "被 +4 钩子清回 0，故无变化"}
+  ]
+}

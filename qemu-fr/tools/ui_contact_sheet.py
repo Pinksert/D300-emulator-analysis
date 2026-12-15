@@ -35,8 +35,8 @@ def load_items():
         raise SystemExit("无法从 probe_ui_ctx.sh 解析 ITEMS")
     out = []
     for it in m.group(1).split():
-        name, ctx, expect = it.split(":")
-        out.append((name, ctx, int(expect)))
+        parts = it.split(":")
+        out.append((parts[0], parts[1], int(parts[2])))
     return out
 
 

@@ -8685,3 +8685,16 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 覆盖拍摄/播放/自定义/设置/网络/打印/修图/白平衡/ISO/快门/AF/闪光/电池/语言/日期等。
 * 未纳入约 38 张（标题截断/重叠/空面板/过渡态）；后续可针对单个候选 poke 外围滚动
   全局恢复。`gate_all.sh` 仍 26 行全绿。
+
+
+## 123. 画廊扩到 180 张：替代模板 + 其它 step 出图
+
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十六。
+
+* 替代模板补 4 张：u7bc0/u7c40（クイック調整/輪郭強調 空列表）、u9150（スタンダード空列表）、u9280（SD/NL/VI/MC 图像风格菜单）。
+* 屏幕方法表解完：353 项（idx0..352）、130 个 step（`0x20702A` 占 150 项）；`probe_ui_ctx.sh` 的 ITEMS 支持可选 `step`（第4段）与 `fb1_min`（第5段）。其它 step 出 2 张新完整屏：
+  start_pause（idx9/`0x216870`，C=6CE0，168,487）、char_input（idx51/`0x227A62`，C=9520，152,695）；
+  其它测试 step 只画局部/单行（见 `screen_table_other_steps.md`）。
+* 展示：`ui_gallery_pages.py` → 9 张分页 PNG（20 张/页，1320×1272）+ `ui_gallery_pages.json` + 单文件 `ui_gallery.html`（搜索/过滤/放大）；主总览 180 格 1334×2904；manifest 180 项。
+* 局部修补（`partial_recovery.md`）：38 张未收录画面逐个 poke 光标，无一恢复完整菜单；多数为数据项/依赖过渡状态。
+* `probe_ui_ctx.sh` 180 项断言 PASS（其它 step 2 张 fb1_min=40000，其余 178 张 ≥75000）。`gate_all.sh` 仍 26 行全绿。

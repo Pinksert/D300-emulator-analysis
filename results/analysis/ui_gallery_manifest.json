@@ -1,269 +1,313 @@
 {
- "total": 174,
+ "total": 180,
  "entries": [
   {
    "name": "playlist",
    "ctx": "0x9F5BDD30",
    "fb0_nonzero": 136361,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "timer",
    "ctx": "0x9F5B6D20",
    "fb0_nonzero": 109736,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "playback",
    "ctx": "0x9F5B6DB0",
    "fb0_nonzero": 81003,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "delete_confirm",
    "ctx": "0x9F5B6DD0",
    "fb0_nonzero": 37603,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "interval",
    "ctx": "0x9F5B6CE0",
    "fb0_nonzero": 53374,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "display_opts",
    "ctx": "0x9F5B6ED0",
    "fb0_nonzero": 191972,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "display_opts2",
    "ctx": "0x9F5B6BC0",
    "fb0_nonzero": 80484,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "yesno",
    "ctx": "0x9F5B6E00",
    "fb0_nonzero": 81699,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "frame_advance",
    "ctx": "0x9F5B6E40",
    "fb0_nonzero": 80617,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "clear_hidden",
    "ctx": "0x9F5B6F80",
    "fb0_nonzero": 62715,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "clear_print",
    "ctx": "0x9F5B6B10",
    "fb0_nonzero": 61995,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "retouch",
    "ctx": "0x9F5B66D0",
    "fb0_nonzero": 206085,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "sky_tone",
    "ctx": "0x9F5B6790",
    "fb0_nonzero": 55261,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "bw_tone",
    "ctx": "0x9F5B6830",
    "fb0_nonzero": 85725,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "yesno2",
    "ctx": "0x9F5B6690",
    "fb0_nonzero": 54046,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "folder_select",
    "ctx": "0x9F5B7030",
    "fb0_nonzero": 79007,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "delete_all",
    "ctx": "0x9F5B70C0",
    "fb0_nonzero": 63720,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "delete_count",
    "ctx": "0x9F5B7150",
    "fb0_nonzero": 63276,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "quick_adjust",
    "ctx": "0x9F5B71F0",
    "fb0_nonzero": 164761,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "sharpness",
    "ctx": "0x9F5B7270",
    "fb0_nonzero": 136444,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "slot_list",
    "ctx": "0x9F5B74F0",
    "fb0_nonzero": 215578,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "folder_list",
    "ctx": "0x9F5B79B0",
    "fb0_nonzero": 191631,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "iso1",
    "ctx": "0x9F5B7CF0",
    "fb0_nonzero": 216998,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "iso2",
    "ctx": "0x9F5B7DE0",
    "fb0_nonzero": 193414,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "shutter",
    "ctx": "0x9F5B8200",
    "fb0_nonzero": 218688,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "mymenu",
    "ctx": "0x9F5B8900",
    "fb0_nonzero": 191341,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "gain_setting",
    "ctx": "0x9F5B8010",
    "fb0_nonzero": 80484,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "yesno_opt_no",
    "ctx": "0x9F5B8060",
    "fb0_nonzero": 81699,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "liveview_mode",
    "ctx": "0x9F5B80D0",
    "fb0_nonzero": 80594,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "release_mode",
    "ctx": "0x9F5B8110",
    "fb0_nonzero": 80535,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "handheld_tripod",
    "ctx": "0x9F5B8160",
    "fb0_nonzero": 79757,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "iso3",
    "ctx": "0x9F5B83D0",
    "fb0_nonzero": 137428,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "yesno_opt_yes",
    "ctx": "0x9F5B8440",
    "fb0_nonzero": 81849,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "iso4",
    "ctx": "0x9F5B8480",
    "fb0_nonzero": 216998,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "sharp_level",
    "ctx": "0x9F5B85D0",
    "fb0_nonzero": 107828,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "sharp_level2",
    "ctx": "0x9F5B8670",
    "fb0_nonzero": 109571,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "color_space",
    "ctx": "0x9F5B86D0",
    "fb0_nonzero": 81610,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "edit_register",
    "ctx": "0x9F5B8710",
    "fb0_nonzero": 107970,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "register_menu",
    "ctx": "0x9F5B8770",
    "fb0_nonzero": 80569,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "slot_list2",
    "ctx": "0x9F5B87C0",
    "fb0_nonzero": 218688,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "empty_title",
    "ctx": "0x9F5B89F0",
    "fb0_nonzero": 192217,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "empty_dash",
    "ctx": "0x9F5B8A20",
    "fb0_nonzero": 165721,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "delete_picture",
    "ctx": "0x9F5B8A50",
    "fb0_nonzero": 76524,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "delete_picture2",
    "ctx": "0x9F5B8BB0",
    "fb0_nonzero": 76524,
-   "source": "existing"
+   "source": "existing",
+   "step": "0x1FB206"
   },
   {
    "name": "u6610",
@@ -272,7 +316,8 @@
    "hash": "993673ae88",
    "sheet": 0,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u7b60",
@@ -281,7 +326,8 @@
    "hash": "7be094aa36",
    "sheet": 0,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u93b0",
@@ -290,7 +336,8 @@
    "hash": "7d6060de9d",
    "sheet": 1,
    "pos": 15,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9490",
@@ -299,7 +346,8 @@
    "hash": "9f72738952",
    "sheet": 1,
    "pos": 16,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9570",
@@ -308,7 +356,8 @@
    "hash": "52d4b44496",
    "sheet": 1,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9c20",
@@ -317,7 +366,8 @@
    "hash": "af25a660c2",
    "sheet": 1,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9df0",
@@ -326,7 +376,8 @@
    "hash": "1e7f343f75",
    "sheet": 1,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9e30",
@@ -335,7 +386,8 @@
    "hash": "0fc0499922",
    "sheet": 2,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9e70",
@@ -344,7 +396,8 @@
    "hash": "783eafe28a",
    "sheet": 2,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9ec0",
@@ -353,7 +406,8 @@
    "hash": "7102a9d47a",
    "sheet": 2,
    "pos": 2,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9f00",
@@ -362,7 +416,8 @@
    "hash": "a0138a957c",
    "sheet": 2,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9f50",
@@ -371,7 +426,8 @@
    "hash": "9b8a229374",
    "sheet": 2,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "u9ff0",
@@ -380,7 +436,8 @@
    "hash": "5e6407ce71",
    "sheet": 2,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua040",
@@ -389,7 +446,8 @@
    "hash": "2fa726dabc",
    "sheet": 2,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua120",
@@ -398,7 +456,8 @@
    "hash": "3f5ae67459",
    "sheet": 2,
    "pos": 7,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua190",
@@ -407,7 +466,8 @@
    "hash": "f73b64eba8",
    "sheet": 2,
    "pos": 8,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua2f0",
@@ -416,7 +476,8 @@
    "hash": "91aeaf4bfc",
    "sheet": 2,
    "pos": 9,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua370",
@@ -425,7 +486,8 @@
    "hash": "1808d3c9b3",
    "sheet": 2,
    "pos": 10,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua950",
@@ -434,7 +496,8 @@
    "hash": "51aaafc4b3",
    "sheet": 2,
    "pos": 11,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ua990",
@@ -443,7 +506,8 @@
    "hash": "aa89086bff",
    "sheet": 2,
    "pos": 12,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uaa10",
@@ -452,7 +516,8 @@
    "hash": "0bfb0538a8",
    "sheet": 2,
    "pos": 13,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uaab0",
@@ -461,7 +526,8 @@
    "hash": "a1c5a8dfe0",
    "sheet": 2,
    "pos": 14,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uab70",
@@ -470,7 +536,8 @@
    "hash": "702aa240ce",
    "sheet": 2,
    "pos": 15,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uabb0",
@@ -479,7 +546,8 @@
    "hash": "a562d62acd",
    "sheet": 2,
    "pos": 16,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uac10",
@@ -488,7 +556,8 @@
    "hash": "81661323ee",
    "sheet": 2,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uad10",
@@ -497,7 +566,8 @@
    "hash": "d14460ce26",
    "sheet": 2,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uad50",
@@ -506,7 +576,8 @@
    "hash": "7a857c14c2",
    "sheet": 2,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uadc0",
@@ -515,7 +586,8 @@
    "hash": "258603a674",
    "sheet": 3,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uaeb0",
@@ -524,7 +596,8 @@
    "hash": "1475ec1beb",
    "sheet": 3,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uaef0",
@@ -533,7 +606,8 @@
    "hash": "7483367d2c",
    "sheet": 3,
    "pos": 2,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub0d0",
@@ -542,7 +616,8 @@
    "hash": "96fc9bf74f",
    "sheet": 3,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub110",
@@ -551,7 +626,8 @@
    "hash": "e344a63120",
    "sheet": 3,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub170",
@@ -560,7 +636,8 @@
    "hash": "cfcfcd31e0",
    "sheet": 3,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub1c0",
@@ -569,7 +646,8 @@
    "hash": "b8100c85ca",
    "sheet": 3,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub210",
@@ -578,7 +656,8 @@
    "hash": "71c7fc0a59",
    "sheet": 3,
    "pos": 7,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub250",
@@ -587,7 +666,8 @@
    "hash": "12dc9c9a97",
    "sheet": 3,
    "pos": 8,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub2b0",
@@ -596,7 +676,8 @@
    "hash": "de973bfd10",
    "sheet": 3,
    "pos": 9,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub310",
@@ -605,7 +686,8 @@
    "hash": "f39b135d3a",
    "sheet": 3,
    "pos": 10,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub350",
@@ -614,7 +696,8 @@
    "hash": "1daee01ea2",
    "sheet": 3,
    "pos": 11,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub570",
@@ -623,7 +706,8 @@
    "hash": "f096bdac8b",
    "sheet": 3,
    "pos": 12,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub650",
@@ -632,7 +716,8 @@
    "hash": "51553dcbf3",
    "sheet": 3,
    "pos": 13,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub700",
@@ -641,7 +726,8 @@
    "hash": "c1da73b168",
    "sheet": 3,
    "pos": 14,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub740",
@@ -650,7 +736,8 @@
    "hash": "8af93087e1",
    "sheet": 3,
    "pos": 15,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub820",
@@ -659,7 +746,8 @@
    "hash": "3c4a27948b",
    "sheet": 3,
    "pos": 16,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub860",
@@ -668,7 +756,8 @@
    "hash": "2582c4d38d",
    "sheet": 3,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub8a0",
@@ -677,7 +766,8 @@
    "hash": "de10cddf57",
    "sheet": 3,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ub920",
@@ -686,7 +776,8 @@
    "hash": "a12a90ecaf",
    "sheet": 3,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uba30",
@@ -695,7 +786,8 @@
    "hash": "8d5769b3b6",
    "sheet": 4,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uba80",
@@ -704,7 +796,8 @@
    "hash": "d11e3cac21",
    "sheet": 4,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubaf0",
@@ -713,7 +806,8 @@
    "hash": "6d7c66ba34",
    "sheet": 4,
    "pos": 2,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubb50",
@@ -722,7 +816,8 @@
    "hash": "b06ed7e71f",
    "sheet": 4,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubc50",
@@ -731,7 +826,8 @@
    "hash": "3f951c8bfe",
    "sheet": 4,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubc90",
@@ -740,7 +836,8 @@
    "hash": "2e3d8d9277",
    "sheet": 4,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubd70",
@@ -749,7 +846,8 @@
    "hash": "4cd3c88e56",
    "sheet": 4,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ube30",
@@ -758,7 +856,8 @@
    "hash": "1b617fc700",
    "sheet": 4,
    "pos": 8,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubf20",
@@ -767,7 +866,8 @@
    "hash": "ef01e63a06",
    "sheet": 4,
    "pos": 9,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ubff0",
@@ -776,7 +876,8 @@
    "hash": "fa8e69c9a1",
    "sheet": 4,
    "pos": 10,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc070",
@@ -785,7 +886,8 @@
    "hash": "fe8eb21c5a",
    "sheet": 4,
    "pos": 11,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc100",
@@ -794,7 +896,8 @@
    "hash": "cefa79e4d0",
    "sheet": 4,
    "pos": 12,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc160",
@@ -803,7 +906,8 @@
    "hash": "a2c97da673",
    "sheet": 4,
    "pos": 13,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc1c0",
@@ -812,7 +916,8 @@
    "hash": "ab9a8147ca",
    "sheet": 4,
    "pos": 14,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc200",
@@ -821,7 +926,8 @@
    "hash": "ae715f97e4",
    "sheet": 4,
    "pos": 15,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc420",
@@ -830,7 +936,8 @@
    "hash": "6fc1ec6dea",
    "sheet": 4,
    "pos": 16,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc4f0",
@@ -839,7 +946,8 @@
    "hash": "a4c0e7a3a1",
    "sheet": 4,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc570",
@@ -848,7 +956,8 @@
    "hash": "470fd19111",
    "sheet": 4,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc600",
@@ -857,7 +966,8 @@
    "hash": "ff03fe5636",
    "sheet": 4,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc690",
@@ -866,7 +976,8 @@
    "hash": "a352a160e3",
    "sheet": 5,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc730",
@@ -875,7 +986,8 @@
    "hash": "0deaf65161",
    "sheet": 5,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc7c0",
@@ -884,7 +996,8 @@
    "hash": "825775f7b2",
    "sheet": 5,
    "pos": 2,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uc8a0",
@@ -893,7 +1006,8 @@
    "hash": "4aa73b643d",
    "sheet": 5,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucb10",
@@ -902,7 +1016,8 @@
    "hash": "f92e548509",
    "sheet": 5,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucbd0",
@@ -911,7 +1026,8 @@
    "hash": "c70eabe5f2",
    "sheet": 5,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucc40",
@@ -920,7 +1036,8 @@
    "hash": "14e6747d14",
    "sheet": 5,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucdd0",
@@ -929,7 +1046,8 @@
    "hash": "9aa54e3600",
    "sheet": 5,
    "pos": 8,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uce60",
@@ -938,7 +1056,8 @@
    "hash": "85086f7adc",
    "sheet": 5,
    "pos": 9,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uce80",
@@ -947,7 +1066,8 @@
    "hash": "f15c0e0e05",
    "sheet": 5,
    "pos": 10,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucea0",
@@ -956,7 +1076,8 @@
    "hash": "497c49260b",
    "sheet": 5,
    "pos": 11,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucec0",
@@ -965,7 +1086,8 @@
    "hash": "830d248914",
    "sheet": 5,
    "pos": 12,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucee0",
@@ -974,7 +1096,8 @@
    "hash": "31eac7a2fa",
    "sheet": 5,
    "pos": 13,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucf20",
@@ -983,7 +1106,8 @@
    "hash": "c3ae185817",
    "sheet": 5,
    "pos": 14,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ucf60",
@@ -992,7 +1116,8 @@
    "hash": "e3eb680546",
    "sheet": 5,
    "pos": 15,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud110",
@@ -1001,7 +1126,8 @@
    "hash": "8f50b81ea0",
    "sheet": 5,
    "pos": 16,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud250",
@@ -1010,7 +1136,8 @@
    "hash": "2244374851",
    "sheet": 5,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud5f0",
@@ -1019,7 +1146,8 @@
    "hash": "ba8c41687a",
    "sheet": 5,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud650",
@@ -1028,7 +1156,8 @@
    "hash": "0b5289358d",
    "sheet": 5,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud6c0",
@@ -1037,7 +1166,8 @@
    "hash": "a047052fa1",
    "sheet": 6,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud700",
@@ -1046,7 +1176,8 @@
    "hash": "ad096da68f",
    "sheet": 6,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud740",
@@ -1055,7 +1186,8 @@
    "hash": "50fb06bec9",
    "sheet": 6,
    "pos": 2,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud800",
@@ -1064,7 +1196,8 @@
    "hash": "a5dce60f23",
    "sheet": 6,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud840",
@@ -1073,7 +1206,8 @@
    "hash": "44ff755e91",
    "sheet": 6,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud8a0",
@@ -1082,7 +1216,8 @@
    "hash": "48a25929ad",
    "sheet": 6,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud8e0",
@@ -1091,7 +1226,8 @@
    "hash": "966e62dacf",
    "sheet": 6,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud920",
@@ -1100,7 +1236,8 @@
    "hash": "95a41c74b6",
    "sheet": 6,
    "pos": 7,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud960",
@@ -1109,7 +1246,8 @@
    "hash": "d9b410ec73",
    "sheet": 6,
    "pos": 8,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ud9c0",
@@ -1118,7 +1256,8 @@
    "hash": "eaace7fea7",
    "sheet": 6,
    "pos": 9,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "udad0",
@@ -1127,7 +1266,8 @@
    "hash": "3a1fe76773",
    "sheet": 6,
    "pos": 10,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "udbb0",
@@ -1136,7 +1276,8 @@
    "hash": "85ae4881d4",
    "sheet": 6,
    "pos": 11,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "udc70",
@@ -1145,7 +1286,8 @@
    "hash": "b294a1d481",
    "sheet": 6,
    "pos": 12,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uddf0",
@@ -1154,7 +1296,8 @@
    "hash": "ff9b67644f",
    "sheet": 6,
    "pos": 13,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ude70",
@@ -1163,7 +1306,8 @@
    "hash": "4f153e1b91",
    "sheet": 6,
    "pos": 14,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "udf30",
@@ -1172,7 +1316,8 @@
    "hash": "267d3e6504",
    "sheet": 6,
    "pos": 15,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "udfc0",
@@ -1181,7 +1326,8 @@
    "hash": "fb63cb7bb6",
    "sheet": 6,
    "pos": 16,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue040",
@@ -1190,7 +1336,8 @@
    "hash": "c598c001f4",
    "sheet": 6,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue0a0",
@@ -1199,7 +1346,8 @@
    "hash": "e7326c167d",
    "sheet": 6,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue100",
@@ -1208,7 +1356,8 @@
    "hash": "295093bfae",
    "sheet": 6,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue1d0",
@@ -1217,7 +1366,8 @@
    "hash": "e5cdc593b5",
    "sheet": 7,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue250",
@@ -1226,7 +1376,8 @@
    "hash": "271d156c75",
    "sheet": 7,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue3e0",
@@ -1235,7 +1386,8 @@
    "hash": "948afecf01",
    "sheet": 7,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue480",
@@ -1244,7 +1396,8 @@
    "hash": "e75b28fbf7",
    "sheet": 7,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue510",
@@ -1253,7 +1406,8 @@
    "hash": "895df464f4",
    "sheet": 7,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue570",
@@ -1262,7 +1416,8 @@
    "hash": "9e8bf34a49",
    "sheet": 7,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue5b0",
@@ -1271,7 +1426,8 @@
    "hash": "e79862138d",
    "sheet": 7,
    "pos": 7,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue600",
@@ -1280,7 +1436,8 @@
    "hash": "319d7cab98",
    "sheet": 7,
    "pos": 8,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue640",
@@ -1289,7 +1446,8 @@
    "hash": "8d5142b8da",
    "sheet": 7,
    "pos": 9,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue6d0",
@@ -1298,7 +1456,8 @@
    "hash": "2d7abc1149",
    "sheet": 7,
    "pos": 10,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue870",
@@ -1307,7 +1466,8 @@
    "hash": "80c5636634",
    "sheet": 7,
    "pos": 11,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ue9b0",
@@ -1316,7 +1476,8 @@
    "hash": "9db337b2a8",
    "sheet": 7,
    "pos": 12,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ued00",
@@ -1325,7 +1486,8 @@
    "hash": "514170a421",
    "sheet": 7,
    "pos": 13,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ued60",
@@ -1334,7 +1496,8 @@
    "hash": "0809c6d988",
    "sheet": 7,
    "pos": 14,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf230",
@@ -1343,7 +1506,8 @@
    "hash": "0a61dc5e06",
    "sheet": 7,
    "pos": 17,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf2a0",
@@ -1352,7 +1516,8 @@
    "hash": "9a59c670ae",
    "sheet": 7,
    "pos": 18,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf330",
@@ -1361,7 +1526,8 @@
    "hash": "e7433d4d2c",
    "sheet": 7,
    "pos": 19,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf370",
@@ -1370,7 +1536,8 @@
    "hash": "4dac6e79a9",
    "sheet": 8,
    "pos": 0,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf3c0",
@@ -1379,7 +1546,8 @@
    "hash": "e1ced9f5a3",
    "sheet": 8,
    "pos": 1,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf530",
@@ -1388,7 +1556,8 @@
    "hash": "4c022144a6",
    "sheet": 8,
    "pos": 2,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf670",
@@ -1397,7 +1566,8 @@
    "hash": "e41833e9c1",
    "sheet": 8,
    "pos": 3,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "uf990",
@@ -1406,7 +1576,8 @@
    "hash": "11bd2d2ee4",
    "sheet": 8,
    "pos": 4,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ufa50",
@@ -1415,7 +1586,8 @@
    "hash": "7ff1bd9b26",
    "sheet": 8,
    "pos": 5,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ufba0",
@@ -1424,7 +1596,8 @@
    "hash": "cf5485f3d6",
    "sheet": 8,
    "pos": 6,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
   },
   {
    "name": "ufc00",
@@ -1433,7 +1606,62 @@
    "hash": "ac9431b9de",
    "sheet": 8,
    "pos": 7,
-   "source": "ram_sig"
+   "source": "ram_sig",
+   "step": "0x1FB206"
+  },
+  {
+   "name": "u7bc0",
+   "ctx": "0x9F5B7BC0",
+   "fb0_nonzero": 167232,
+   "source": "alt_template",
+   "step": "0x1FB206",
+   "desc": "「クイック調整」空列表状态",
+   "hash": "77482f9e6f"
+  },
+  {
+   "name": "u7c40",
+   "ctx": "0x9F5B7C40",
+   "fb0_nonzero": 136444,
+   "source": "alt_template",
+   "step": "0x1FB206",
+   "desc": "「輪郭強調」空列表状态",
+   "hash": "788cce9811"
+  },
+  {
+   "name": "u9150",
+   "ctx": "0x9F5B9150",
+   "fb0_nonzero": 165282,
+   "source": "alt_template",
+   "step": "0x1FB206",
+   "desc": "画质图标+「スタンダード」选择条空列表",
+   "hash": "60f81004cf"
+  },
+  {
+   "name": "u9280",
+   "ctx": "0x9F5B9280",
+   "fb0_nonzero": 192501,
+   "source": "alt_template",
+   "step": "0x1FB206",
+   "desc": "图像风格菜单：SD スタンダード / NL ニュートラル / VI ビビッド / MC モノクローム",
+   "hash": "80cb6fc963"
+  },
+  {
+   "name": "start_pause",
+   "ctx": "0x9F5B6CE0",
+   "fb0_nonzero": 168487,
+   "source": "other_step",
+   "step": "0x216870",
+   "desc": "idx 9 step：開始[OK] / 開始後の一時停止 → OK ?",
+   "hash": "93711cad6e"
+  },
+  {
+   "name": "char_input",
+   "ctx": "0x9F5B9520",
+   "fb0_nonzero": 152695,
+   "source": "other_step",
+   "step": "0x227A62",
+   "desc": "idx 51 step：字符输入画面（字符表/输入区/カーソル/入力/決定）",
+   "hash": "1c17182c58"
   }
  ]
 }

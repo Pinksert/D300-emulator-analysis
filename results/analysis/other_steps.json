@@ -1,0 +1,1655 @@
+{
+ "generated_by": "tblD",
+ "table": {
+  "layout": "12 bytes: +0 flag/u32, +4 init-hook/u32, +8 step/u32",
+  "rom_base": "0x273628",
+  "ram_base": "0x9F5B38CC",
+  "entries": 353,
+  "idx_range": [
+   0,
+   352
+  ],
+  "rom_end": "0x2746B4",
+  "next_after_table_note": "idx 353 at ROM 0x2746B4 is no longer table data",
+  "distinct_steps": 130,
+  "step_groups": [
+   {
+    "step": "0x001F62B0",
+    "count": 12,
+    "idx": [
+     5,
+     14,
+     17,
+     284,
+     287,
+     290,
+     294,
+     297,
+     300,
+     304,
+     307,
+     310
+    ]
+   },
+   {
+    "step": "0x001FA9B2",
+    "count": 1,
+    "idx": [
+     10
+    ]
+   },
+   {
+    "step": "0x001FB206",
+    "count": 1,
+    "idx": [
+     11
+    ]
+   },
+   {
+    "step": "0x001FC096",
+    "count": 1,
+    "idx": [
+     49
+    ]
+   },
+   {
+    "step": "0x001FC908",
+    "count": 2,
+    "idx": [
+     52,
+     314
+    ]
+   },
+   {
+    "step": "0x001FECFE",
+    "count": 2,
+    "idx": [
+     335,
+     336
+    ]
+   },
+   {
+    "step": "0x001FF4D8",
+    "count": 1,
+    "idx": [
+     337
+    ]
+   },
+   {
+    "step": "0x002002E8",
+    "count": 1,
+    "idx": [
+     345
+    ]
+   },
+   {
+    "step": "0x00200C62",
+    "count": 1,
+    "idx": [
+     288
+    ]
+   },
+   {
+    "step": "0x00201446",
+    "count": 1,
+    "idx": [
+     291
+    ]
+   },
+   {
+    "step": "0x00201E44",
+    "count": 1,
+    "idx": [
+     285
+    ]
+   },
+   {
+    "step": "0x002023BA",
+    "count": 3,
+    "idx": [
+     295,
+     298,
+     301
+    ]
+   },
+   {
+    "step": "0x002026F6",
+    "count": 2,
+    "idx": [
+     305,
+     308
+    ]
+   },
+   {
+    "step": "0x0020297E",
+    "count": 1,
+    "idx": [
+     311
+    ]
+   },
+   {
+    "step": "0x002052D8",
+    "count": 1,
+    "idx": [
+     352
+    ]
+   },
+   {
+    "step": "0x00205CB2",
+    "count": 3,
+    "idx": [
+     349,
+     350,
+     351
+    ]
+   },
+   {
+    "step": "0x0020702A",
+    "count": 150,
+    "idx": [
+     0,
+     1,
+     4,
+     7,
+     8,
+     13,
+     15,
+     16,
+     19,
+     21,
+     22,
+     23,
+     32,
+     35,
+     37,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     63,
+     64,
+     65,
+     66,
+     67,
+     72,
+     73,
+     74,
+     75,
+     82,
+     91,
+     104,
+     114,
+     116,
+     117,
+     118,
+     119,
+     120,
+     121,
+     122,
+     123,
+     124,
+     125,
+     126,
+     127,
+     128,
+     129,
+     130,
+     131,
+     132,
+     133,
+     137,
+     138,
+     139,
+     140,
+     141,
+     142,
+     144,
+     145,
+     146,
+     148,
+     149,
+     150,
+     151,
+     152,
+     153,
+     154,
+     155,
+     156,
+     157,
+     158,
+     159,
+     162,
+     163,
+     164,
+     165,
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     173,
+     174,
+     175,
+     176,
+     177,
+     178,
+     179,
+     180,
+     181,
+     182,
+     183,
+     184,
+     185,
+     186,
+     187,
+     188,
+     189,
+     190,
+     191,
+     193,
+     196,
+     198,
+     199,
+     205,
+     208,
+     209,
+     215,
+     217,
+     218,
+     219,
+     221,
+     224,
+     227,
+     228,
+     249,
+     250,
+     251,
+     252,
+     254,
+     268,
+     269,
+     270,
+     271,
+     274,
+     275,
+     278,
+     286,
+     289,
+     292,
+     293,
+     296,
+     299,
+     302,
+     303,
+     306,
+     309,
+     312,
+     316,
+     333
+    ]
+   },
+   {
+    "step": "0x0020736C",
+    "count": 5,
+    "idx": [
+     3,
+     24,
+     107,
+     192,
+     283
+    ]
+   },
+   {
+    "step": "0x002076AA",
+    "count": 1,
+    "idx": [
+     115
+    ]
+   },
+   {
+    "step": "0x00207C60",
+    "count": 2,
+    "idx": [
+     25,
+     26
+    ]
+   },
+   {
+    "step": "0x00207C94",
+    "count": 2,
+    "idx": [
+     108,
+     109
+    ]
+   },
+   {
+    "step": "0x00207F32",
+    "count": 8,
+    "idx": [
+     27,
+     28,
+     29,
+     30,
+     110,
+     111,
+     112,
+     113
+    ]
+   },
+   {
+    "step": "0x0020CF90",
+    "count": 1,
+    "idx": [
+     134
+    ]
+   },
+   {
+    "step": "0x0020CFEE",
+    "count": 1,
+    "idx": [
+     135
+    ]
+   },
+   {
+    "step": "0x0020D04C",
+    "count": 1,
+    "idx": [
+     136
+    ]
+   },
+   {
+    "step": "0x0020DB82",
+    "count": 1,
+    "idx": [
+     147
+    ]
+   },
+   {
+    "step": "0x0020FB2C",
+    "count": 1,
+    "idx": [
+     143
+    ]
+   },
+   {
+    "step": "0x00212CA4",
+    "count": 1,
+    "idx": [
+     160
+    ]
+   },
+   {
+    "step": "0x00213A60",
+    "count": 1,
+    "idx": [
+     161
+    ]
+   },
+   {
+    "step": "0x00215B00",
+    "count": 1,
+    "idx": [
+     18
+    ]
+   },
+   {
+    "step": "0x00215D8E",
+    "count": 1,
+    "idx": [
+     20
+    ]
+   },
+   {
+    "step": "0x00216484",
+    "count": 1,
+    "idx": [
+     6
+    ]
+   },
+   {
+    "step": "0x00216870",
+    "count": 1,
+    "idx": [
+     9
+    ]
+   },
+   {
+    "step": "0x00216A8E",
+    "count": 1,
+    "idx": [
+     12
+    ]
+   },
+   {
+    "step": "0x00217500",
+    "count": 1,
+    "idx": [
+     194
+    ]
+   },
+   {
+    "step": "0x00217946",
+    "count": 1,
+    "idx": [
+     195
+    ]
+   },
+   {
+    "step": "0x00218000",
+    "count": 1,
+    "idx": [
+     197
+    ]
+   },
+   {
+    "step": "0x00218A10",
+    "count": 1,
+    "idx": [
+     200
+    ]
+   },
+   {
+    "step": "0x00218E6A",
+    "count": 1,
+    "idx": [
+     201
+    ]
+   },
+   {
+    "step": "0x002192F0",
+    "count": 2,
+    "idx": [
+     203,
+     204
+    ]
+   },
+   {
+    "step": "0x00219652",
+    "count": 1,
+    "idx": [
+     202
+    ]
+   },
+   {
+    "step": "0x0021A62C",
+    "count": 1,
+    "idx": [
+     206
+    ]
+   },
+   {
+    "step": "0x0021A93A",
+    "count": 1,
+    "idx": [
+     207
+    ]
+   },
+   {
+    "step": "0x0021ABD0",
+    "count": 1,
+    "idx": [
+     210
+    ]
+   },
+   {
+    "step": "0x0021B11E",
+    "count": 1,
+    "idx": [
+     211
+    ]
+   },
+   {
+    "step": "0x0021B54C",
+    "count": 1,
+    "idx": [
+     212
+    ]
+   },
+   {
+    "step": "0x0021B634",
+    "count": 1,
+    "idx": [
+     213
+    ]
+   },
+   {
+    "step": "0x0021C224",
+    "count": 1,
+    "idx": [
+     266
+    ]
+   },
+   {
+    "step": "0x0021C774",
+    "count": 1,
+    "idx": [
+     267
+    ]
+   },
+   {
+    "step": "0x0021DD7E",
+    "count": 1,
+    "idx": [
+     272
+    ]
+   },
+   {
+    "step": "0x0021E96C",
+    "count": 1,
+    "idx": [
+     273
+    ]
+   },
+   {
+    "step": "0x0021FC3E",
+    "count": 1,
+    "idx": [
+     276
+    ]
+   },
+   {
+    "step": "0x002203B6",
+    "count": 1,
+    "idx": [
+     277
+    ]
+   },
+   {
+    "step": "0x0022112C",
+    "count": 1,
+    "idx": [
+     279
+    ]
+   },
+   {
+    "step": "0x002215C0",
+    "count": 1,
+    "idx": [
+     280
+    ]
+   },
+   {
+    "step": "0x0022184C",
+    "count": 1,
+    "idx": [
+     281
+    ]
+   },
+   {
+    "step": "0x002218E6",
+    "count": 1,
+    "idx": [
+     282
+    ]
+   },
+   {
+    "step": "0x00222E92",
+    "count": 1,
+    "idx": [
+     31
+    ]
+   },
+   {
+    "step": "0x002237BE",
+    "count": 1,
+    "idx": [
+     33
+    ]
+   },
+   {
+    "step": "0x00223DB0",
+    "count": 1,
+    "idx": [
+     34
+    ]
+   },
+   {
+    "step": "0x002241C8",
+    "count": 1,
+    "idx": [
+     36
+    ]
+   },
+   {
+    "step": "0x0022491A",
+    "count": 1,
+    "idx": [
+     38
+    ]
+   },
+   {
+    "step": "0x00225204",
+    "count": 1,
+    "idx": [
+     46
+    ]
+   },
+   {
+    "step": "0x0022633C",
+    "count": 1,
+    "idx": [
+     47
+    ]
+   },
+   {
+    "step": "0x002268DE",
+    "count": 1,
+    "idx": [
+     48
+    ]
+   },
+   {
+    "step": "0x002270F2",
+    "count": 1,
+    "idx": [
+     50
+    ]
+   },
+   {
+    "step": "0x00227A62",
+    "count": 1,
+    "idx": [
+     51
+    ]
+   },
+   {
+    "step": "0x00228760",
+    "count": 2,
+    "idx": [
+     68,
+     70
+    ]
+   },
+   {
+    "step": "0x00228AB8",
+    "count": 1,
+    "idx": [
+     69
+    ]
+   },
+   {
+    "step": "0x00228ECE",
+    "count": 1,
+    "idx": [
+     71
+    ]
+   },
+   {
+    "step": "0x0022B55A",
+    "count": 3,
+    "idx": [
+     60,
+     61,
+     62
+    ]
+   },
+   {
+    "step": "0x0022C656",
+    "count": 2,
+    "idx": [
+     76,
+     83
+    ]
+   },
+   {
+    "step": "0x0022E098",
+    "count": 10,
+    "idx": [
+     77,
+     78,
+     79,
+     80,
+     81,
+     86,
+     87,
+     88,
+     89,
+     90
+    ]
+   },
+   {
+    "step": "0x00232642",
+    "count": 1,
+    "idx": [
+     98
+    ]
+   },
+   {
+    "step": "0x00232BDC",
+    "count": 1,
+    "idx": [
+     99
+    ]
+   },
+   {
+    "step": "0x0023308E",
+    "count": 1,
+    "idx": [
+     106
+    ]
+   },
+   {
+    "step": "0x00233786",
+    "count": 5,
+    "idx": [
+     84,
+     85,
+     94,
+     95,
+     100
+    ]
+   },
+   {
+    "step": "0x00233FD8",
+    "count": 1,
+    "idx": [
+     101
+    ]
+   },
+   {
+    "step": "0x00234260",
+    "count": 1,
+    "idx": [
+     102
+    ]
+   },
+   {
+    "step": "0x00234402",
+    "count": 1,
+    "idx": [
+     103
+    ]
+   },
+   {
+    "step": "0x00234F48",
+    "count": 3,
+    "idx": [
+     92,
+     93,
+     97
+    ]
+   },
+   {
+    "step": "0x002355FC",
+    "count": 1,
+    "idx": [
+     105
+    ]
+   },
+   {
+    "step": "0x00235E94",
+    "count": 1,
+    "idx": [
+     96
+    ]
+   },
+   {
+    "step": "0x0023CA5C",
+    "count": 1,
+    "idx": [
+     2
+    ]
+   },
+   {
+    "step": "0x002434DA",
+    "count": 2,
+    "idx": [
+     256,
+     334
+    ]
+   },
+   {
+    "step": "0x002436A4",
+    "count": 6,
+    "idx": [
+     338,
+     339,
+     340,
+     342,
+     343,
+     344
+    ]
+   },
+   {
+    "step": "0x00243DB0",
+    "count": 1,
+    "idx": [
+     348
+    ]
+   },
+   {
+    "step": "0x0024441C",
+    "count": 1,
+    "idx": [
+     341
+    ]
+   },
+   {
+    "step": "0x00244966",
+    "count": 1,
+    "idx": [
+     346
+    ]
+   },
+   {
+    "step": "0x00244DC8",
+    "count": 1,
+    "idx": [
+     347
+    ]
+   },
+   {
+    "step": "0x00245D6E",
+    "count": 1,
+    "idx": [
+     255
+    ]
+   },
+   {
+    "step": "0x00246370",
+    "count": 1,
+    "idx": [
+     214
+    ]
+   },
+   {
+    "step": "0x002476F2",
+    "count": 1,
+    "idx": [
+     253
+    ]
+   },
+   {
+    "step": "0x00247AEA",
+    "count": 5,
+    "idx": [
+     257,
+     262,
+     263,
+     264,
+     265
+    ]
+   },
+   {
+    "step": "0x00247F8C",
+    "count": 1,
+    "idx": [
+     258
+    ]
+   },
+   {
+    "step": "0x00248298",
+    "count": 1,
+    "idx": [
+     259
+    ]
+   },
+   {
+    "step": "0x0024854A",
+    "count": 1,
+    "idx": [
+     260
+    ]
+   },
+   {
+    "step": "0x00248980",
+    "count": 1,
+    "idx": [
+     261
+    ]
+   },
+   {
+    "step": "0x00249920",
+    "count": 1,
+    "idx": [
+     216
+    ]
+   },
+   {
+    "step": "0x0024BE9C",
+    "count": 1,
+    "idx": [
+     220
+    ]
+   },
+   {
+    "step": "0x0024C16E",
+    "count": 1,
+    "idx": [
+     222
+    ]
+   },
+   {
+    "step": "0x0024C3F2",
+    "count": 1,
+    "idx": [
+     223
+    ]
+   },
+   {
+    "step": "0x0024C522",
+    "count": 1,
+    "idx": [
+     225
+    ]
+   },
+   {
+    "step": "0x0024C956",
+    "count": 1,
+    "idx": [
+     226
+    ]
+   },
+   {
+    "step": "0x0024D144",
+    "count": 1,
+    "idx": [
+     229
+    ]
+   },
+   {
+    "step": "0x0024D702",
+    "count": 1,
+    "idx": [
+     230
+    ]
+   },
+   {
+    "step": "0x0024D7DE",
+    "count": 1,
+    "idx": [
+     231
+    ]
+   },
+   {
+    "step": "0x0024D8E0",
+    "count": 1,
+    "idx": [
+     232
+    ]
+   },
+   {
+    "step": "0x0024DC08",
+    "count": 1,
+    "idx": [
+     233
+    ]
+   },
+   {
+    "step": "0x0024DEDA",
+    "count": 1,
+    "idx": [
+     234
+    ]
+   },
+   {
+    "step": "0x0024DF02",
+    "count": 1,
+    "idx": [
+     235
+    ]
+   },
+   {
+    "step": "0x0024E124",
+    "count": 1,
+    "idx": [
+     236
+    ]
+   },
+   {
+    "step": "0x0024E456",
+    "count": 1,
+    "idx": [
+     237
+    ]
+   },
+   {
+    "step": "0x0024E478",
+    "count": 1,
+    "idx": [
+     238
+    ]
+   },
+   {
+    "step": "0x0024E506",
+    "count": 1,
+    "idx": [
+     239
+    ]
+   },
+   {
+    "step": "0x0024E630",
+    "count": 1,
+    "idx": [
+     240
+    ]
+   },
+   {
+    "step": "0x0024E674",
+    "count": 1,
+    "idx": [
+     241
+    ]
+   },
+   {
+    "step": "0x0024E6BA",
+    "count": 1,
+    "idx": [
+     242
+    ]
+   },
+   {
+    "step": "0x0024E7F2",
+    "count": 1,
+    "idx": [
+     243
+    ]
+   },
+   {
+    "step": "0x0024E8FE",
+    "count": 1,
+    "idx": [
+     244
+    ]
+   },
+   {
+    "step": "0x0024E946",
+    "count": 1,
+    "idx": [
+     245
+    ]
+   },
+   {
+    "step": "0x0024EA78",
+    "count": 1,
+    "idx": [
+     246
+    ]
+   },
+   {
+    "step": "0x0024EB8A",
+    "count": 1,
+    "idx": [
+     247
+    ]
+   },
+   {
+    "step": "0x0024EBD2",
+    "count": 1,
+    "idx": [
+     248
+    ]
+   },
+   {
+    "step": "0x0025108E",
+    "count": 1,
+    "idx": [
+     313
+    ]
+   },
+   {
+    "step": "0x00252DEA",
+    "count": 1,
+    "idx": [
+     315
+    ]
+   },
+   {
+    "step": "0x002530FE",
+    "count": 14,
+    "idx": [
+     317,
+     318,
+     319,
+     320,
+     321,
+     322,
+     323,
+     324,
+     325,
+     326,
+     327,
+     328,
+     331,
+     332
+    ]
+   },
+   {
+    "step": "0x00253640",
+    "count": 1,
+    "idx": [
+     329
+    ]
+   },
+   {
+    "step": "0x00253F42",
+    "count": 1,
+    "idx": [
+     330
+    ]
+   },
+   {
+    "step": "0x00000000",
+    "count": 1,
+    "idx": [
+     53
+    ]
+   }
+  ],
+  "hole_idx_53": {
+   "flag": "0xC0000000",
+   "init": "0x00000000",
+   "step": "0x00000000",
+   "note": "not terminator; table continues through idx352"
+  }
+ },
+ "context_scan": {
+  "raw_16B_aligned": {
+   "slots": 4095,
+   "zero": 570,
+   "in_range_1_352": 1015,
+   "out_of_range": 2510,
+   "distinct_in_range": 352,
+   "top_in_range": [
+    [
+     32,
+     49
+    ],
+    [
+     46,
+     47
+    ],
+    [
+     2,
+     35
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     256,
+     26
+    ],
+    [
+     103,
+     14
+    ],
+    [
+     278,
+     13
+    ],
+    [
+     96,
+     11
+    ],
+    [
+     105,
+     10
+    ],
+    [
+     102,
+     10
+    ],
+    [
+     101,
+     9
+    ],
+    [
+     257,
+     8
+    ],
+    [
+     48,
+     7
+    ],
+    [
+     165,
+     7
+    ],
+    [
+     61,
+     6
+    ]
+   ]
+  },
+  "manifest": {
+   "entries": 174,
+   "distinct_idx": 166,
+   "idx_min": 2,
+   "idx_max": 351,
+   "duplicate_idx": [
+    [
+     2,
+     6
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     199,
+     2
+    ]
+   ]
+  },
+  "structural_candidate_scan": {
+   "filter": "16B aligned, u16[C+0x12] in 1..352, +0x14/+0x18/+0x1c are 0 or in 0x9F5B0000..0x9F5FFFFF, u16[C+0x0C]<=0x30",
+   "blocks": 480,
+   "distinct_idx": 340,
+   "idx_missing": [
+    0,
+    40,
+    41,
+    53,
+    63,
+    64,
+    66,
+    67,
+    104,
+    211,
+    212,
+    322,
+    323
+   ],
+   "idx_not_in_manifest": [
+    1,
+    3,
+    4,
+    5,
+    10,
+    13,
+    14,
+    16,
+    17,
+    21,
+    24,
+    27,
+    28,
+    29,
+    30,
+    31,
+    33,
+    34,
+    36,
+    46,
+    49,
+    51,
+    52,
+    54,
+    56,
+    69,
+    71,
+    76,
+    79,
+    80,
+    81,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    92,
+    96,
+    98,
+    99,
+    101,
+    102,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    120,
+    122,
+    124,
+    126,
+    127,
+    128,
+    130,
+    134,
+    135,
+    136,
+    137,
+    138,
+    142,
+    144,
+    145,
+    147,
+    151,
+    152,
+    155,
+    159,
+    160,
+    161,
+    168,
+    173,
+    174,
+    176,
+    185,
+    186,
+    188,
+    189,
+    192,
+    194,
+    201,
+    202,
+    204,
+    205,
+    207,
+    208,
+    210,
+    213,
+    220,
+    223,
+    225,
+    229,
+    230,
+    231,
+    232,
+    234,
+    235,
+    237,
+    238,
+    240,
+    241,
+    242,
+    244,
+    245,
+    247,
+    248,
+    250,
+    251,
+    253,
+    254,
+    255,
+    258,
+    259,
+    260,
+    261,
+    272,
+    275,
+    276,
+    277,
+    279,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    329,
+    330,
+    331,
+    334,
+    335,
+    336,
+    337,
+    339,
+    340,
+    341,
+    342,
+    345,
+    346,
+    348,
+    352
+   ]
+  }
+ },
+ "test_environment": "tblD_probe.sh (copy of qemu-fr/tools/probe_call_ui_fb.sh, timeout --foreground 30), single QEMU serial, 12,000,000 steps, call-on-pc=0x407DC, call-sp=0x9F7F0000, call-noint=1, FRAME=0",
+ "tests": [
+  {
+   "tag": "tblD_base",
+   "role": "baseline",
+   "idx": null,
+   "target": "0x1FB206",
+   "ctx": "0x9F5B6D20",
+   "frame": 0,
+   "result": "full_reference",
+   "note": "timer context via 0x1FB206; fb0=109736 matches manifest timer",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 109736,
+   "fb1_nonzero": 76800,
+   "fb2_nonzero": 76800,
+   "fb0_md5": "bce886edde87c847cf51445e034d1cef",
+   "final_pc": "0x00041984"
+  },
+  {
+   "tag": "tblD_idx12_timer",
+   "role": "candidate",
+   "idx": 12,
+   "target": "0x216A8E",
+   "ctx": "0x9F5B6D20",
+   "frame": 0,
+   "result": "partial_row",
+   "note": "only selected row 2秒 drawn",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 25032,
+   "fb1_nonzero": 6696,
+   "fb2_nonzero": 6696,
+   "fb0_md5": "82911251b7a4f58a7ec80e2877b10d91",
+   "final_pc": "0x0004066C"
+  },
+  {
+   "tag": "tblD_idx9_interval",
+   "role": "candidate",
+   "idx": 9,
+   "target": "0x216870",
+   "ctx": "0x9F5B6CE0",
+   "frame": 0,
+   "result": "complete_new",
+   "png": "results/analysis/ui_ctx_step_9_6ce0_fb0.png",
+   "note": "complete screen: 開始 + 開始後の一時停止→OK",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 168487,
+   "fb1_nonzero": 42753,
+   "fb2_nonzero": 42753,
+   "fb0_md5": "93711cad6e710a78043ce77774e64ab8",
+   "final_pc": "0x000406C0"
+  },
+  {
+   "tag": "tblD_idx3_c30",
+   "role": "candidate",
+   "idx": 3,
+   "target": "0x20736C",
+   "ctx": "0x9F5B6C30",
+   "frame": 0,
+   "result": "partial_header",
+   "note": "only header 削除 + trash icon + scrollbar",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 25757,
+   "fb1_nonzero": 7143,
+   "fb2_nonzero": 7143,
+   "fb0_md5": "41c80bfec08872c8b72b2657bd9ab277",
+   "final_pc": "0x000406CC"
+  },
+  {
+   "tag": "tblD_idx10_d80",
+   "role": "candidate",
+   "idx": 10,
+   "target": "0x1FA9B2",
+   "ctx": "0x9F5B6D80",
+   "frame": 0,
+   "result": "blank_returned",
+   "note": "returned to 0x407DC; FB0/1/2 all zero",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 0,
+   "fb1_nonzero": 0,
+   "fb2_nonzero": 0,
+   "fb0_md5": "90aeded9922cf8946ea7858635493724",
+   "final_pc": "0x000407DC"
+  },
+  {
+   "tag": "tblD_idx49_9460",
+   "role": "candidate",
+   "idx": 49,
+   "target": "0x1FC096",
+   "ctx": "0x9F5B9460",
+   "frame": 0,
+   "result": "partial_bottombar",
+   "note": "only bottom bar ? PRE 選択 OK設定",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 5877,
+   "fb1_nonzero": 8351,
+   "fb2_nonzero": 8351,
+   "fb0_md5": "3ecab32455c224e7ea329fe919388646",
+   "final_pc": "0x0004067A"
+  },
+  {
+   "tag": "tblD_idx51_9520",
+   "role": "candidate",
+   "idx": 51,
+   "target": "0x227A62",
+   "ctx": "0x9F5B9520",
+   "frame": 0,
+   "result": "complete_new",
+   "png": "results/analysis/ui_ctx_step_51_9520_fb0.png",
+   "note": "complete character input screen",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 152695,
+   "fb1_nonzero": 45563,
+   "fb2_nonzero": 45563,
+   "fb0_md5": "1c17182c587d3bbf188a2ad829c7146a",
+   "final_pc": "0x0004066C"
+  },
+  {
+   "tag": "tblD_idx4_7080",
+   "role": "candidate",
+   "idx": 4,
+   "target": "0x20702A",
+   "ctx": "0x9F5B7080",
+   "frame": 0,
+   "result": "partial_row",
+   "note": "generic shared step; only one item row 選択画像削除",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 23086,
+   "fb1_nonzero": 7020,
+   "fb2_nonzero": 7020,
+   "fb0_md5": "9d7585a29b7b75b70d6b37d3cc5bf8ff",
+   "final_pc": "0x0004048A"
+  },
+  {
+   "tag": "tblD_idx5_7120",
+   "role": "candidate",
+   "idx": 5,
+   "target": "0x1F62B0",
+   "ctx": "0x9F5B7120",
+   "frame": 0,
+   "result": "partial_bottombar",
+   "note": "only bottom bar 設定 拡大 決定",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 5613,
+   "fb1_nonzero": 8033,
+   "fb2_nonzero": 8033,
+   "fb0_md5": "47793dae77eb976eef92daeacbcf9a57",
+   "final_pc": "0x000407DC"
+  },
+  {
+   "tag": "tblD_idx48_9570",
+   "role": "candidate",
+   "idx": 48,
+   "target": "0x2268DE",
+   "ctx": "0x9F5B9570",
+   "frame": 0,
+   "result": "partial_row",
+   "note": "only 2500 K row + scrollbar",
+   "steps": 12000000,
+   "timeout_s": 30,
+   "rc": 0,
+   "fb0_nonzero": 27560,
+   "fb1_nonzero": 7547,
+   "fb2_nonzero": 7547,
+   "fb0_md5": "61588322f0a309eced7c0ff9bcf662fb",
+   "final_pc": "0x00040ADA"
+  }
+ ],
+ "new_screens": [
+  {
+   "idx": 9,
+   "step": "0x216870",
+   "ctx": "0x9F5B6CE0",
+   "ctx_low4": "6ce0",
+   "png": "results/analysis/ui_ctx_step_9_6ce0_fb0.png",
+   "fb0_nonzero": 168487,
+   "fb0_md5": "93711cad6e710a78043ce77774e64ab8",
+   "description": "interval/help screen: header 開始 [OK] + body 開始後の一時停止 → OK + ? icon"
+  },
+  {
+   "idx": 51,
+   "step": "0x227A62",
+   "ctx": "0x9F5B9520",
+   "ctx_low4": "9520",
+   "png": "results/analysis/ui_ctx_step_51_9520_fb0.png",
+   "fb0_nonzero": 152695,
+   "fb0_md5": "1c17182c587d3bbf188a2ad829c7146a",
+   "description": "character input screen: symbol/letter palette, input area, cursor and hints カーソル/入力/決定"
+  }
+ ]
+}

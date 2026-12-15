@@ -429,3 +429,52 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - 工具注意：`probe_call_ui_fb.sh` 现在用 `timeout --foreground 120`，外部并发脚本
   超时必须对子进程组 kill（`sweep_ctx.py` 已实现），否则 `timeout` 杀 bash 不会杀
   QEMU 子进程；并行度建议 ≤3，避免 WSL 内存压力重启。
+
+---
+
+## 十六、画廊扩到 180 张：替代模板 + 其它屏幕 step + HTML/分页 + 局部修补结论
+
+### 1. 替代上下文模板（4 张新屏）
+
+主扫描模板（§十五）漏掉的 6 个已知上下文（retouch/sky_tone/bw_tone/delete_confirm/quick_adjust/sharpness）用的是不同结构。扫描同模板候选后补出 4 张完整界面：
+
+| 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
+|---|---|---|---|---|---|
+| u7bc0 | `0x9F5B7BC0` | 167,232 | `77482f9e6f3c` | 「クイック調整」标题栏 + 空列表（空列表状态） | `ui_ctx_u7bc0_fb0.png` |
+| u7c40 | `0x9F5B7C40` | 136,444 | `788cce9811aa` | 「輪郭強調」标题栏 + 空列表（空列表状态） | `ui_ctx_u7c40_fb0.png` |
+| u9150 | `0x9F5B9150` | 165,282 | `60f81004cf91` | 画质图标+「スタンダード」选择条，下方空列表 | `ui_ctx_u9150_fb0.png` |
+| u9280 | `0x9F5B9280` | 192,501 | `80cb6fc96354` | 图像风格菜单：SD スタンダード / NL ニュートラル / VI ビビッド / MC モノクローム | `ui_ctx_u9280_fb0.png` |
+
+（`0x9F5B7BC0/7C40` 之前被当作“空面板”排除，本轮重新判定：标题栏完整、无重叠，是有效的空列表屏。`scan_alt_template.md/.json`）
+
+### 2. 屏幕方法表 353 项 / 130 个 step 与其它 step 出图（2 张新屏）
+
+`results/analysis/screen_table_other_steps.md`（`other_steps.json`）把屏幕方法表彻底解完：
+- 表在 ROM `0x273628` / RAM `0x9F5B38CC`，**353 项（idx 0..352）**、每项 12B（+0 flag/+4 init/+8 step）；
+  idx 53 是空槽不是结尾；共 **130 个不同 step**，`0x20702A` 被 150 项共用，`0x1FB206` 仅 idx 11。
+- 上下文 `u16[C+0x12]` 覆盖 2..351（manifest 里 166 个不同 idx），与表长互相印证。
+- `0x1FB206` 是完整“外壳”；多数其它 step 只负责局部重绘，直接调只画一行/底栏或立即返回。
+- 但测试到 **2 个能自足画出新完整屏的其它 step**（`probe_ui_ctx.sh` 的 ITEMS 现在支持第 4 段可选 `step`）：
+
+| 名称 | step | C | FB0 非零 | 画面内容 | PNG |
+|---|---|---|---|---|---|
+| start_pause | `0x216870`（idx 9） | `0x9F5B6CE0` | 168,487 | 開始 [OK] / 開始後の一時停止 → OK ? | `ui_ctx_start_pause_fb0.png`（另存 `ui_ctx_step_9_6ce0_fb0.png`） |
+| char_input | `0x227A62`（idx 51） | `0x9F5B9520` | 152,695 | 字符输入画面：字符表 / 输入区 / カーソル / 入力 / 決定 | `ui_ctx_char_input_fb0.png`（另存 `ui_ctx_step_51_9520_fb0.png`） |
+
+其它测试过的 step：idx 12 只画「2 秒」、idx 3 只画「削除」标题+图标+滚动条、idx 49/5 只画底栏、idx 4 只画「選択画像削除」单行、idx 48 只画「2500 K」+滚动条、idx 10 立即返回。它们依赖 `+4` init 钩子先画列表或运行期状态，不是独立完整屏。
+
+### 3. HTML 画廊与分页总览
+
+新 `qemu-fr/tools/ui_gallery_pages.py`（纯 Python，无 PIL）：
+- `results/analysis/ui_gallery_page_01..09.png`：每页 20 张，4 列 × 5 行，1/2 缩放，1320×1272，顺序与 manifest 一致，页面顶部有标题条；
+- `results/analysis/ui_gallery_pages.json`：每页索引区间/name/ctx/来源；
+- `results/analysis/ui_gallery.html`（单文件，相对路径引用 PNG）：响应式网格、搜索框、按 ctx/name 过滤、点击放大，内嵌 manifest 数据。
+
+主总览 `ui_gallery_contact_sheet.png` 同步为 **180 格**（8 列 1/4 缩放，1334×2904）。
+
+### 4. 局部/重叠画面修补结论（38 张未收录）
+
+`results/analysis/partial_recovery.md` + `partial_recovered.json`（`probe_partial_test.sh`，38 次串行 QEMU、无残留）：
+- 对 38 张未收录唯一画面逐一试 `poke C+0x0C/+0x0E` 光标等状态，**没有一张恢复成完整多行菜单**。
+- 有效但不完整的观察：`7BC0/7C40` 的 C+0x0C=1..5 可显示单行参数；`6630/69F0`（idx=2 钩子会清零 C+0x0C）改 C+0x0E 可改选中行但标题条仍裁切；`81A0` C+0x0C=1 只清选中行；`6C30/7E90/E2D0/F0C0/BCD10/6C10/6604` 光标 poke 无变化。
+- 判断：这些地址多数是描述符/数据项而非独立屏幕上下文，或依赖运行期动态列表/滚动过渡状态；当前 180 张已覆盖可独立出图的屏幕。`probe_ui_ctx.sh` 对 180 项断言 PASS（2 个其它 step 的 FB1 非零 42,753/45,563，故其 fb1_min 设为 40,000；其余 178 张 FB1≥75,000）。

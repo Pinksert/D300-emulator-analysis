@@ -1,0 +1,1635 @@
+{
+ "generated_by": "qemu-fr/tools/ui_gallery_pages.py",
+ "manifest": "results/analysis/ui_gallery_manifest.json",
+ "total_entries": 180,
+ "page_size": 20,
+ "cols": 4,
+ "rows": 5,
+ "tile_width": 320,
+ "tile_height": 240,
+ "page_width": 1320,
+ "page_height": 1272,
+ "page_count": 9,
+ "pages": [
+  {
+   "page": 1,
+   "file": "ui_gallery_page_01.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 0,
+   "last_index": 19,
+   "count": 20,
+   "name_first": "playlist",
+   "name_last": "sharpness",
+   "ctx_first": "0x9F5BDD30",
+   "ctx_last": "0x9F5B7270",
+   "entries": [
+    {
+     "index": 0,
+     "slot": 0,
+     "name": "playlist",
+     "ctx": "0x9F5BDD30",
+     "fb0_nonzero": 136361,
+     "source": "existing"
+    },
+    {
+     "index": 1,
+     "slot": 1,
+     "name": "timer",
+     "ctx": "0x9F5B6D20",
+     "fb0_nonzero": 109736,
+     "source": "existing"
+    },
+    {
+     "index": 2,
+     "slot": 2,
+     "name": "playback",
+     "ctx": "0x9F5B6DB0",
+     "fb0_nonzero": 81003,
+     "source": "existing"
+    },
+    {
+     "index": 3,
+     "slot": 3,
+     "name": "delete_confirm",
+     "ctx": "0x9F5B6DD0",
+     "fb0_nonzero": 37603,
+     "source": "existing"
+    },
+    {
+     "index": 4,
+     "slot": 4,
+     "name": "interval",
+     "ctx": "0x9F5B6CE0",
+     "fb0_nonzero": 53374,
+     "source": "existing"
+    },
+    {
+     "index": 5,
+     "slot": 5,
+     "name": "display_opts",
+     "ctx": "0x9F5B6ED0",
+     "fb0_nonzero": 191972,
+     "source": "existing"
+    },
+    {
+     "index": 6,
+     "slot": 6,
+     "name": "display_opts2",
+     "ctx": "0x9F5B6BC0",
+     "fb0_nonzero": 80484,
+     "source": "existing"
+    },
+    {
+     "index": 7,
+     "slot": 7,
+     "name": "yesno",
+     "ctx": "0x9F5B6E00",
+     "fb0_nonzero": 81699,
+     "source": "existing"
+    },
+    {
+     "index": 8,
+     "slot": 8,
+     "name": "frame_advance",
+     "ctx": "0x9F5B6E40",
+     "fb0_nonzero": 80617,
+     "source": "existing"
+    },
+    {
+     "index": 9,
+     "slot": 9,
+     "name": "clear_hidden",
+     "ctx": "0x9F5B6F80",
+     "fb0_nonzero": 62715,
+     "source": "existing"
+    },
+    {
+     "index": 10,
+     "slot": 10,
+     "name": "clear_print",
+     "ctx": "0x9F5B6B10",
+     "fb0_nonzero": 61995,
+     "source": "existing"
+    },
+    {
+     "index": 11,
+     "slot": 11,
+     "name": "retouch",
+     "ctx": "0x9F5B66D0",
+     "fb0_nonzero": 206085,
+     "source": "existing"
+    },
+    {
+     "index": 12,
+     "slot": 12,
+     "name": "sky_tone",
+     "ctx": "0x9F5B6790",
+     "fb0_nonzero": 55261,
+     "source": "existing"
+    },
+    {
+     "index": 13,
+     "slot": 13,
+     "name": "bw_tone",
+     "ctx": "0x9F5B6830",
+     "fb0_nonzero": 85725,
+     "source": "existing"
+    },
+    {
+     "index": 14,
+     "slot": 14,
+     "name": "yesno2",
+     "ctx": "0x9F5B6690",
+     "fb0_nonzero": 54046,
+     "source": "existing"
+    },
+    {
+     "index": 15,
+     "slot": 15,
+     "name": "folder_select",
+     "ctx": "0x9F5B7030",
+     "fb0_nonzero": 79007,
+     "source": "existing"
+    },
+    {
+     "index": 16,
+     "slot": 16,
+     "name": "delete_all",
+     "ctx": "0x9F5B70C0",
+     "fb0_nonzero": 63720,
+     "source": "existing"
+    },
+    {
+     "index": 17,
+     "slot": 17,
+     "name": "delete_count",
+     "ctx": "0x9F5B7150",
+     "fb0_nonzero": 63276,
+     "source": "existing"
+    },
+    {
+     "index": 18,
+     "slot": 18,
+     "name": "quick_adjust",
+     "ctx": "0x9F5B71F0",
+     "fb0_nonzero": 164761,
+     "source": "existing"
+    },
+    {
+     "index": 19,
+     "slot": 19,
+     "name": "sharpness",
+     "ctx": "0x9F5B7270",
+     "fb0_nonzero": 136444,
+     "source": "existing"
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "file": "ui_gallery_page_02.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 20,
+   "last_index": 39,
+   "count": 20,
+   "name_first": "slot_list",
+   "name_last": "slot_list2",
+   "ctx_first": "0x9F5B74F0",
+   "ctx_last": "0x9F5B87C0",
+   "entries": [
+    {
+     "index": 20,
+     "slot": 0,
+     "name": "slot_list",
+     "ctx": "0x9F5B74F0",
+     "fb0_nonzero": 215578,
+     "source": "existing"
+    },
+    {
+     "index": 21,
+     "slot": 1,
+     "name": "folder_list",
+     "ctx": "0x9F5B79B0",
+     "fb0_nonzero": 191631,
+     "source": "existing"
+    },
+    {
+     "index": 22,
+     "slot": 2,
+     "name": "iso1",
+     "ctx": "0x9F5B7CF0",
+     "fb0_nonzero": 216998,
+     "source": "existing"
+    },
+    {
+     "index": 23,
+     "slot": 3,
+     "name": "iso2",
+     "ctx": "0x9F5B7DE0",
+     "fb0_nonzero": 193414,
+     "source": "existing"
+    },
+    {
+     "index": 24,
+     "slot": 4,
+     "name": "shutter",
+     "ctx": "0x9F5B8200",
+     "fb0_nonzero": 218688,
+     "source": "existing"
+    },
+    {
+     "index": 25,
+     "slot": 5,
+     "name": "mymenu",
+     "ctx": "0x9F5B8900",
+     "fb0_nonzero": 191341,
+     "source": "existing"
+    },
+    {
+     "index": 26,
+     "slot": 6,
+     "name": "gain_setting",
+     "ctx": "0x9F5B8010",
+     "fb0_nonzero": 80484,
+     "source": "existing"
+    },
+    {
+     "index": 27,
+     "slot": 7,
+     "name": "yesno_opt_no",
+     "ctx": "0x9F5B8060",
+     "fb0_nonzero": 81699,
+     "source": "existing"
+    },
+    {
+     "index": 28,
+     "slot": 8,
+     "name": "liveview_mode",
+     "ctx": "0x9F5B80D0",
+     "fb0_nonzero": 80594,
+     "source": "existing"
+    },
+    {
+     "index": 29,
+     "slot": 9,
+     "name": "release_mode",
+     "ctx": "0x9F5B8110",
+     "fb0_nonzero": 80535,
+     "source": "existing"
+    },
+    {
+     "index": 30,
+     "slot": 10,
+     "name": "handheld_tripod",
+     "ctx": "0x9F5B8160",
+     "fb0_nonzero": 79757,
+     "source": "existing"
+    },
+    {
+     "index": 31,
+     "slot": 11,
+     "name": "iso3",
+     "ctx": "0x9F5B83D0",
+     "fb0_nonzero": 137428,
+     "source": "existing"
+    },
+    {
+     "index": 32,
+     "slot": 12,
+     "name": "yesno_opt_yes",
+     "ctx": "0x9F5B8440",
+     "fb0_nonzero": 81849,
+     "source": "existing"
+    },
+    {
+     "index": 33,
+     "slot": 13,
+     "name": "iso4",
+     "ctx": "0x9F5B8480",
+     "fb0_nonzero": 216998,
+     "source": "existing"
+    },
+    {
+     "index": 34,
+     "slot": 14,
+     "name": "sharp_level",
+     "ctx": "0x9F5B85D0",
+     "fb0_nonzero": 107828,
+     "source": "existing"
+    },
+    {
+     "index": 35,
+     "slot": 15,
+     "name": "sharp_level2",
+     "ctx": "0x9F5B8670",
+     "fb0_nonzero": 109571,
+     "source": "existing"
+    },
+    {
+     "index": 36,
+     "slot": 16,
+     "name": "color_space",
+     "ctx": "0x9F5B86D0",
+     "fb0_nonzero": 81610,
+     "source": "existing"
+    },
+    {
+     "index": 37,
+     "slot": 17,
+     "name": "edit_register",
+     "ctx": "0x9F5B8710",
+     "fb0_nonzero": 107970,
+     "source": "existing"
+    },
+    {
+     "index": 38,
+     "slot": 18,
+     "name": "register_menu",
+     "ctx": "0x9F5B8770",
+     "fb0_nonzero": 80569,
+     "source": "existing"
+    },
+    {
+     "index": 39,
+     "slot": 19,
+     "name": "slot_list2",
+     "ctx": "0x9F5B87C0",
+     "fb0_nonzero": 218688,
+     "source": "existing"
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "file": "ui_gallery_page_03.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 40,
+   "last_index": 59,
+   "count": 20,
+   "name_first": "empty_title",
+   "name_last": "ua190",
+   "ctx_first": "0x9F5B89F0",
+   "ctx_last": "0x9F5BA190",
+   "entries": [
+    {
+     "index": 40,
+     "slot": 0,
+     "name": "empty_title",
+     "ctx": "0x9F5B89F0",
+     "fb0_nonzero": 192217,
+     "source": "existing"
+    },
+    {
+     "index": 41,
+     "slot": 1,
+     "name": "empty_dash",
+     "ctx": "0x9F5B8A20",
+     "fb0_nonzero": 165721,
+     "source": "existing"
+    },
+    {
+     "index": 42,
+     "slot": 2,
+     "name": "delete_picture",
+     "ctx": "0x9F5B8A50",
+     "fb0_nonzero": 76524,
+     "source": "existing"
+    },
+    {
+     "index": 43,
+     "slot": 3,
+     "name": "delete_picture2",
+     "ctx": "0x9F5B8BB0",
+     "fb0_nonzero": 76524,
+     "source": "existing"
+    },
+    {
+     "index": 44,
+     "slot": 4,
+     "name": "u6610",
+     "ctx": "0x9F5B6610",
+     "fb0_nonzero": 164054,
+     "source": "ram_sig"
+    },
+    {
+     "index": 45,
+     "slot": 5,
+     "name": "u7b60",
+     "ctx": "0x9F5B7B60",
+     "fb0_nonzero": 108015,
+     "source": "ram_sig"
+    },
+    {
+     "index": 46,
+     "slot": 6,
+     "name": "u93b0",
+     "ctx": "0x9F5B93B0",
+     "fb0_nonzero": 221979,
+     "source": "ram_sig"
+    },
+    {
+     "index": 47,
+     "slot": 7,
+     "name": "u9490",
+     "ctx": "0x9F5B9490",
+     "fb0_nonzero": 137044,
+     "source": "ram_sig"
+    },
+    {
+     "index": 48,
+     "slot": 8,
+     "name": "u9570",
+     "ctx": "0x9F5B9570",
+     "fb0_nonzero": 218688,
+     "source": "ram_sig"
+    },
+    {
+     "index": 49,
+     "slot": 9,
+     "name": "u9c20",
+     "ctx": "0x9F5B9C20",
+     "fb0_nonzero": 194063,
+     "source": "ram_sig"
+    },
+    {
+     "index": 50,
+     "slot": 10,
+     "name": "u9df0",
+     "ctx": "0x9F5B9DF0",
+     "fb0_nonzero": 80371,
+     "source": "ram_sig"
+    },
+    {
+     "index": 51,
+     "slot": 11,
+     "name": "u9e30",
+     "ctx": "0x9F5B9E30",
+     "fb0_nonzero": 80186,
+     "source": "ram_sig"
+    },
+    {
+     "index": 52,
+     "slot": 12,
+     "name": "u9e70",
+     "ctx": "0x9F5B9E70",
+     "fb0_nonzero": 79156,
+     "source": "ram_sig"
+    },
+    {
+     "index": 53,
+     "slot": 13,
+     "name": "u9ec0",
+     "ctx": "0x9F5B9EC0",
+     "fb0_nonzero": 80468,
+     "source": "ram_sig"
+    },
+    {
+     "index": 54,
+     "slot": 14,
+     "name": "u9f00",
+     "ctx": "0x9F5B9F00",
+     "fb0_nonzero": 145916,
+     "source": "ram_sig"
+    },
+    {
+     "index": 55,
+     "slot": 15,
+     "name": "u9f50",
+     "ctx": "0x9F5B9F50",
+     "fb0_nonzero": 220334,
+     "source": "ram_sig"
+    },
+    {
+     "index": 56,
+     "slot": 16,
+     "name": "u9ff0",
+     "ctx": "0x9F5B9FF0",
+     "fb0_nonzero": 31283,
+     "source": "ram_sig"
+    },
+    {
+     "index": 57,
+     "slot": 17,
+     "name": "ua040",
+     "ctx": "0x9F5BA040",
+     "fb0_nonzero": 79344,
+     "source": "ram_sig"
+    },
+    {
+     "index": 58,
+     "slot": 18,
+     "name": "ua120",
+     "ctx": "0x9F5BA120",
+     "fb0_nonzero": 138435,
+     "source": "ram_sig"
+    },
+    {
+     "index": 59,
+     "slot": 19,
+     "name": "ua190",
+     "ctx": "0x9F5BA190",
+     "fb0_nonzero": 110876,
+     "source": "ram_sig"
+    }
+   ]
+  },
+  {
+   "page": 4,
+   "file": "ui_gallery_page_04.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 60,
+   "last_index": 79,
+   "count": 20,
+   "name_first": "ua2f0",
+   "name_last": "ub250",
+   "ctx_first": "0x9F5BA2F0",
+   "ctx_last": "0x9F5BB250",
+   "entries": [
+    {
+     "index": 60,
+     "slot": 0,
+     "name": "ua2f0",
+     "ctx": "0x9F5BA2F0",
+     "fb0_nonzero": 111550,
+     "source": "ram_sig"
+    },
+    {
+     "index": 61,
+     "slot": 1,
+     "name": "ua370",
+     "ctx": "0x9F5BA370",
+     "fb0_nonzero": 218604,
+     "source": "ram_sig"
+    },
+    {
+     "index": 62,
+     "slot": 2,
+     "name": "ua950",
+     "ctx": "0x9F5BA950",
+     "fb0_nonzero": 80047,
+     "source": "ram_sig"
+    },
+    {
+     "index": 63,
+     "slot": 3,
+     "name": "ua990",
+     "ctx": "0x9F5BA990",
+     "fb0_nonzero": 80110,
+     "source": "ram_sig"
+    },
+    {
+     "index": 64,
+     "slot": 4,
+     "name": "uaa10",
+     "ctx": "0x9F5BAA10",
+     "fb0_nonzero": 106705,
+     "source": "ram_sig"
+    },
+    {
+     "index": 65,
+     "slot": 5,
+     "name": "uaab0",
+     "ctx": "0x9F5BAAB0",
+     "fb0_nonzero": 79667,
+     "source": "ram_sig"
+    },
+    {
+     "index": 66,
+     "slot": 6,
+     "name": "uab70",
+     "ctx": "0x9F5BAB70",
+     "fb0_nonzero": 50623,
+     "source": "ram_sig"
+    },
+    {
+     "index": 67,
+     "slot": 7,
+     "name": "uabb0",
+     "ctx": "0x9F5BABB0",
+     "fb0_nonzero": 108506,
+     "source": "ram_sig"
+    },
+    {
+     "index": 68,
+     "slot": 8,
+     "name": "uac10",
+     "ctx": "0x9F5BAC10",
+     "fb0_nonzero": 218688,
+     "source": "ram_sig"
+    },
+    {
+     "index": 69,
+     "slot": 9,
+     "name": "uad10",
+     "ctx": "0x9F5BAD10",
+     "fb0_nonzero": 47721,
+     "source": "ram_sig"
+    },
+    {
+     "index": 70,
+     "slot": 10,
+     "name": "uad50",
+     "ctx": "0x9F5BAD50",
+     "fb0_nonzero": 136378,
+     "source": "ram_sig"
+    },
+    {
+     "index": 71,
+     "slot": 11,
+     "name": "uadc0",
+     "ctx": "0x9F5BADC0",
+     "fb0_nonzero": 218688,
+     "source": "ram_sig"
+    },
+    {
+     "index": 72,
+     "slot": 12,
+     "name": "uaeb0",
+     "ctx": "0x9F5BAEB0",
+     "fb0_nonzero": 46351,
+     "source": "ram_sig"
+    },
+    {
+     "index": 73,
+     "slot": 13,
+     "name": "uaef0",
+     "ctx": "0x9F5BAEF0",
+     "fb0_nonzero": 135192,
+     "source": "ram_sig"
+    },
+    {
+     "index": 74,
+     "slot": 14,
+     "name": "ub0d0",
+     "ctx": "0x9F5BB0D0",
+     "fb0_nonzero": 80624,
+     "source": "ram_sig"
+    },
+    {
+     "index": 75,
+     "slot": 15,
+     "name": "ub110",
+     "ctx": "0x9F5BB110",
+     "fb0_nonzero": 106730,
+     "source": "ram_sig"
+    },
+    {
+     "index": 76,
+     "slot": 16,
+     "name": "ub170",
+     "ctx": "0x9F5BB170",
+     "fb0_nonzero": 80787,
+     "source": "ram_sig"
+    },
+    {
+     "index": 77,
+     "slot": 17,
+     "name": "ub1c0",
+     "ctx": "0x9F5BB1C0",
+     "fb0_nonzero": 79644,
+     "source": "ram_sig"
+    },
+    {
+     "index": 78,
+     "slot": 18,
+     "name": "ub210",
+     "ctx": "0x9F5BB210",
+     "fb0_nonzero": 80971,
+     "source": "ram_sig"
+    },
+    {
+     "index": 79,
+     "slot": 19,
+     "name": "ub250",
+     "ctx": "0x9F5BB250",
+     "fb0_nonzero": 108630,
+     "source": "ram_sig"
+    }
+   ]
+  },
+  {
+   "page": 5,
+   "file": "ui_gallery_page_05.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 80,
+   "last_index": 99,
+   "count": 20,
+   "name_first": "ub2b0",
+   "name_last": "ubf20",
+   "ctx_first": "0x9F5BB2B0",
+   "ctx_last": "0x9F5BBF20",
+   "entries": [
+    {
+     "index": 80,
+     "slot": 0,
+     "name": "ub2b0",
+     "ctx": "0x9F5BB2B0",
+     "fb0_nonzero": 108310,
+     "source": "ram_sig"
+    },
+    {
+     "index": 81,
+     "slot": 1,
+     "name": "ub310",
+     "ctx": "0x9F5BB310",
+     "fb0_nonzero": 81849,
+     "source": "ram_sig"
+    },
+    {
+     "index": 82,
+     "slot": 2,
+     "name": "ub350",
+     "ctx": "0x9F5BB350",
+     "fb0_nonzero": 109315,
+     "source": "ram_sig"
+    },
+    {
+     "index": 83,
+     "slot": 3,
+     "name": "ub570",
+     "ctx": "0x9F5BB570",
+     "fb0_nonzero": 220605,
+     "source": "ram_sig"
+    },
+    {
+     "index": 84,
+     "slot": 4,
+     "name": "ub650",
+     "ctx": "0x9F5BB650",
+     "fb0_nonzero": 220409,
+     "source": "ram_sig"
+    },
+    {
+     "index": 85,
+     "slot": 5,
+     "name": "ub700",
+     "ctx": "0x9F5BB700",
+     "fb0_nonzero": 80431,
+     "source": "ram_sig"
+    },
+    {
+     "index": 86,
+     "slot": 6,
+     "name": "ub740",
+     "ctx": "0x9F5BB740",
+     "fb0_nonzero": 106507,
+     "source": "ram_sig"
+    },
+    {
+     "index": 87,
+     "slot": 7,
+     "name": "ub820",
+     "ctx": "0x9F5BB820",
+     "fb0_nonzero": 81323,
+     "source": "ram_sig"
+    },
+    {
+     "index": 88,
+     "slot": 8,
+     "name": "ub860",
+     "ctx": "0x9F5BB860",
+     "fb0_nonzero": 81004,
+     "source": "ram_sig"
+    },
+    {
+     "index": 89,
+     "slot": 9,
+     "name": "ub8a0",
+     "ctx": "0x9F5BB8A0",
+     "fb0_nonzero": 81849,
+     "source": "ram_sig"
+    },
+    {
+     "index": 90,
+     "slot": 10,
+     "name": "ub920",
+     "ctx": "0x9F5BB920",
+     "fb0_nonzero": 191682,
+     "source": "ram_sig"
+    },
+    {
+     "index": 91,
+     "slot": 11,
+     "name": "uba30",
+     "ctx": "0x9F5BBA30",
+     "fb0_nonzero": 81355,
+     "source": "ram_sig"
+    },
+    {
+     "index": 92,
+     "slot": 12,
+     "name": "uba80",
+     "ctx": "0x9F5BBA80",
+     "fb0_nonzero": 136244,
+     "source": "ram_sig"
+    },
+    {
+     "index": 93,
+     "slot": 13,
+     "name": "ubaf0",
+     "ctx": "0x9F5BBAF0",
+     "fb0_nonzero": 108614,
+     "source": "ram_sig"
+    },
+    {
+     "index": 94,
+     "slot": 14,
+     "name": "ubb50",
+     "ctx": "0x9F5BBB50",
+     "fb0_nonzero": 221091,
+     "source": "ram_sig"
+    },
+    {
+     "index": 95,
+     "slot": 15,
+     "name": "ubc50",
+     "ctx": "0x9F5BBC50",
+     "fb0_nonzero": 76414,
+     "source": "ram_sig"
+    },
+    {
+     "index": 96,
+     "slot": 16,
+     "name": "ubc90",
+     "ctx": "0x9F5BBC90",
+     "fb0_nonzero": 80004,
+     "source": "ram_sig"
+    },
+    {
+     "index": 97,
+     "slot": 17,
+     "name": "ubd70",
+     "ctx": "0x9F5BBD70",
+     "fb0_nonzero": 136518,
+     "source": "ram_sig"
+    },
+    {
+     "index": 98,
+     "slot": 18,
+     "name": "ube30",
+     "ctx": "0x9F5BBE30",
+     "fb0_nonzero": 81489,
+     "source": "ram_sig"
+    },
+    {
+     "index": 99,
+     "slot": 19,
+     "name": "ubf20",
+     "ctx": "0x9F5BBF20",
+     "fb0_nonzero": 193026,
+     "source": "ram_sig"
+    }
+   ]
+  },
+  {
+   "page": 6,
+   "file": "ui_gallery_page_06.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 100,
+   "last_index": 119,
+   "count": 20,
+   "name_first": "ubff0",
+   "name_last": "uce80",
+   "ctx_first": "0x9F5BBFF0",
+   "ctx_last": "0x9F5BCE80",
+   "entries": [
+    {
+     "index": 100,
+     "slot": 0,
+     "name": "ubff0",
+     "ctx": "0x9F5BBFF0",
+     "fb0_nonzero": 81765,
+     "source": "ram_sig"
+    },
+    {
+     "index": 101,
+     "slot": 1,
+     "name": "uc070",
+     "ctx": "0x9F5BC070",
+     "fb0_nonzero": 81966,
+     "source": "ram_sig"
+    },
+    {
+     "index": 102,
+     "slot": 2,
+     "name": "uc100",
+     "ctx": "0x9F5BC100",
+     "fb0_nonzero": 108413,
+     "source": "ram_sig"
+    },
+    {
+     "index": 103,
+     "slot": 3,
+     "name": "uc160",
+     "ctx": "0x9F5BC160",
+     "fb0_nonzero": 109760,
+     "source": "ram_sig"
+    },
+    {
+     "index": 104,
+     "slot": 4,
+     "name": "uc1c0",
+     "ctx": "0x9F5BC1C0",
+     "fb0_nonzero": 80543,
+     "source": "ram_sig"
+    },
+    {
+     "index": 105,
+     "slot": 5,
+     "name": "uc200",
+     "ctx": "0x9F5BC200",
+     "fb0_nonzero": 81723,
+     "source": "ram_sig"
+    },
+    {
+     "index": 106,
+     "slot": 6,
+     "name": "uc420",
+     "ctx": "0x9F5BC420",
+     "fb0_nonzero": 137710,
+     "source": "ram_sig"
+    },
+    {
+     "index": 107,
+     "slot": 7,
+     "name": "uc4f0",
+     "ctx": "0x9F5BC4F0",
+     "fb0_nonzero": 161817,
+     "source": "ram_sig"
+    },
+    {
+     "index": 108,
+     "slot": 8,
+     "name": "uc570",
+     "ctx": "0x9F5BC570",
+     "fb0_nonzero": 191385,
+     "source": "ram_sig"
+    },
+    {
+     "index": 109,
+     "slot": 9,
+     "name": "uc600",
+     "ctx": "0x9F5BC600",
+     "fb0_nonzero": 108326,
+     "source": "ram_sig"
+    },
+    {
+     "index": 110,
+     "slot": 10,
+     "name": "uc690",
+     "ctx": "0x9F5BC690",
+     "fb0_nonzero": 134442,
+     "source": "ram_sig"
+    },
+    {
+     "index": 111,
+     "slot": 11,
+     "name": "uc730",
+     "ctx": "0x9F5BC730",
+     "fb0_nonzero": 106814,
+     "source": "ram_sig"
+    },
+    {
+     "index": 112,
+     "slot": 12,
+     "name": "uc7c0",
+     "ctx": "0x9F5BC7C0",
+     "fb0_nonzero": 106516,
+     "source": "ram_sig"
+    },
+    {
+     "index": 113,
+     "slot": 13,
+     "name": "uc8a0",
+     "ctx": "0x9F5BC8A0",
+     "fb0_nonzero": 144873,
+     "source": "ram_sig"
+    },
+    {
+     "index": 114,
+     "slot": 14,
+     "name": "ucb10",
+     "ctx": "0x9F5BCB10",
+     "fb0_nonzero": 53338,
+     "source": "ram_sig"
+    },
+    {
+     "index": 115,
+     "slot": 15,
+     "name": "ucbd0",
+     "ctx": "0x9F5BCBD0",
+     "fb0_nonzero": 82502,
+     "source": "ram_sig"
+    },
+    {
+     "index": 116,
+     "slot": 16,
+     "name": "ucc40",
+     "ctx": "0x9F5BCC40",
+     "fb0_nonzero": 143609,
+     "source": "ram_sig"
+    },
+    {
+     "index": 117,
+     "slot": 17,
+     "name": "ucdd0",
+     "ctx": "0x9F5BCDD0",
+     "fb0_nonzero": 79582,
+     "source": "ram_sig"
+    },
+    {
+     "index": 118,
+     "slot": 18,
+     "name": "uce60",
+     "ctx": "0x9F5BCE60",
+     "fb0_nonzero": 166294,
+     "source": "ram_sig"
+    },
+    {
+     "index": 119,
+     "slot": 19,
+     "name": "uce80",
+     "ctx": "0x9F5BCE80",
+     "fb0_nonzero": 79054,
+     "source": "ram_sig"
+    }
+   ]
+  },
+  {
+   "page": 7,
+   "file": "ui_gallery_page_07.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 120,
+   "last_index": 139,
+   "count": 20,
+   "name_first": "ucea0",
+   "name_last": "udad0",
+   "ctx_first": "0x9F5BCEA0",
+   "ctx_last": "0x9F5BDAD0",
+   "entries": [
+    {
+     "index": 120,
+     "slot": 0,
+     "name": "ucea0",
+     "ctx": "0x9F5BCEA0",
+     "fb0_nonzero": 138216,
+     "source": "ram_sig"
+    },
+    {
+     "index": 121,
+     "slot": 1,
+     "name": "ucec0",
+     "ctx": "0x9F5BCEC0",
+     "fb0_nonzero": 54046,
+     "source": "ram_sig"
+    },
+    {
+     "index": 122,
+     "slot": 2,
+     "name": "ucee0",
+     "ctx": "0x9F5BCEE0",
+     "fb0_nonzero": 108356,
+     "source": "ram_sig"
+    },
+    {
+     "index": 123,
+     "slot": 3,
+     "name": "ucf20",
+     "ctx": "0x9F5BCF20",
+     "fb0_nonzero": 53854,
+     "source": "ram_sig"
+    },
+    {
+     "index": 124,
+     "slot": 4,
+     "name": "ucf60",
+     "ctx": "0x9F5BCF60",
+     "fb0_nonzero": 24515,
+     "source": "ram_sig"
+    },
+    {
+     "index": 125,
+     "slot": 5,
+     "name": "ud110",
+     "ctx": "0x9F5BD110",
+     "fb0_nonzero": 105902,
+     "source": "ram_sig"
+    },
+    {
+     "index": 126,
+     "slot": 6,
+     "name": "ud250",
+     "ctx": "0x9F5BD250",
+     "fb0_nonzero": 115180,
+     "source": "ram_sig"
+    },
+    {
+     "index": 127,
+     "slot": 7,
+     "name": "ud5f0",
+     "ctx": "0x9F5BD5F0",
+     "fb0_nonzero": 108356,
+     "source": "ram_sig"
+    },
+    {
+     "index": 128,
+     "slot": 8,
+     "name": "ud650",
+     "ctx": "0x9F5BD650",
+     "fb0_nonzero": 80456,
+     "source": "ram_sig"
+    },
+    {
+     "index": 129,
+     "slot": 9,
+     "name": "ud6c0",
+     "ctx": "0x9F5BD6C0",
+     "fb0_nonzero": 81375,
+     "source": "ram_sig"
+    },
+    {
+     "index": 130,
+     "slot": 10,
+     "name": "ud700",
+     "ctx": "0x9F5BD700",
+     "fb0_nonzero": 81476,
+     "source": "ram_sig"
+    },
+    {
+     "index": 131,
+     "slot": 11,
+     "name": "ud740",
+     "ctx": "0x9F5BD740",
+     "fb0_nonzero": 164100,
+     "source": "ram_sig"
+    },
+    {
+     "index": 132,
+     "slot": 12,
+     "name": "ud800",
+     "ctx": "0x9F5BD800",
+     "fb0_nonzero": 81699,
+     "source": "ram_sig"
+    },
+    {
+     "index": 133,
+     "slot": 13,
+     "name": "ud840",
+     "ctx": "0x9F5BD840",
+     "fb0_nonzero": 109255,
+     "source": "ram_sig"
+    },
+    {
+     "index": 134,
+     "slot": 14,
+     "name": "ud8a0",
+     "ctx": "0x9F5BD8A0",
+     "fb0_nonzero": 80717,
+     "source": "ram_sig"
+    },
+    {
+     "index": 135,
+     "slot": 15,
+     "name": "ud8e0",
+     "ctx": "0x9F5BD8E0",
+     "fb0_nonzero": 65606,
+     "source": "ram_sig"
+    },
+    {
+     "index": 136,
+     "slot": 16,
+     "name": "ud920",
+     "ctx": "0x9F5BD920",
+     "fb0_nonzero": 81375,
+     "source": "ram_sig"
+    },
+    {
+     "index": 137,
+     "slot": 17,
+     "name": "ud960",
+     "ctx": "0x9F5BD960",
+     "fb0_nonzero": 108364,
+     "source": "ram_sig"
+    },
+    {
+     "index": 138,
+     "slot": 18,
+     "name": "ud9c0",
+     "ctx": "0x9F5BD9C0",
+     "fb0_nonzero": 83690,
+     "source": "ram_sig"
+    },
+    {
+     "index": 139,
+     "slot": 19,
+     "name": "udad0",
+     "ctx": "0x9F5BDAD0",
+     "fb0_nonzero": 134071,
+     "source": "ram_sig"
+    }
+   ]
+  },
+  {
+   "page": 8,
+   "file": "ui_gallery_page_08.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 140,
+   "last_index": 159,
+   "count": 20,
+   "name_first": "udbb0",
+   "name_last": "ue870",
+   "ctx_first": "0x9F5BDBB0",
+   "ctx_last": "0x9F5BE870",
+   "entries": [
+    {
+     "index": 140,
+     "slot": 0,
+     "name": "udbb0",
+     "ctx": "0x9F5BDBB0",
+     "fb0_nonzero": 80704,
+     "source": "ram_sig"
+    },
+    {
+     "index": 141,
+     "slot": 1,
+     "name": "udc70",
+     "ctx": "0x9F5BDC70",
+     "fb0_nonzero": 107946,
+     "source": "ram_sig"
+    },
+    {
+     "index": 142,
+     "slot": 2,
+     "name": "uddf0",
+     "ctx": "0x9F5BDDF0",
+     "fb0_nonzero": 191972,
+     "source": "ram_sig"
+    },
+    {
+     "index": 143,
+     "slot": 3,
+     "name": "ude70",
+     "ctx": "0x9F5BDE70",
+     "fb0_nonzero": 139300,
+     "source": "ram_sig"
+    },
+    {
+     "index": 144,
+     "slot": 4,
+     "name": "udf30",
+     "ctx": "0x9F5BDF30",
+     "fb0_nonzero": 106926,
+     "source": "ram_sig"
+    },
+    {
+     "index": 145,
+     "slot": 5,
+     "name": "udfc0",
+     "ctx": "0x9F5BDFC0",
+     "fb0_nonzero": 138216,
+     "source": "ram_sig"
+    },
+    {
+     "index": 146,
+     "slot": 6,
+     "name": "ue040",
+     "ctx": "0x9F5BE040",
+     "fb0_nonzero": 81125,
+     "source": "ram_sig"
+    },
+    {
+     "index": 147,
+     "slot": 7,
+     "name": "ue0a0",
+     "ctx": "0x9F5BE0A0",
+     "fb0_nonzero": 79468,
+     "source": "ram_sig"
+    },
+    {
+     "index": 148,
+     "slot": 8,
+     "name": "ue100",
+     "ctx": "0x9F5BE100",
+     "fb0_nonzero": 61293,
+     "source": "ram_sig"
+    },
+    {
+     "index": 149,
+     "slot": 9,
+     "name": "ue1d0",
+     "ctx": "0x9F5BE1D0",
+     "fb0_nonzero": 80327,
+     "source": "ram_sig"
+    },
+    {
+     "index": 150,
+     "slot": 10,
+     "name": "ue250",
+     "ctx": "0x9F5BE250",
+     "fb0_nonzero": 80484,
+     "source": "ram_sig"
+    },
+    {
+     "index": 151,
+     "slot": 11,
+     "name": "ue3e0",
+     "ctx": "0x9F5BE3E0",
+     "fb0_nonzero": 107657,
+     "source": "ram_sig"
+    },
+    {
+     "index": 152,
+     "slot": 12,
+     "name": "ue480",
+     "ctx": "0x9F5BE480",
+     "fb0_nonzero": 80829,
+     "source": "ram_sig"
+    },
+    {
+     "index": 153,
+     "slot": 13,
+     "name": "ue510",
+     "ctx": "0x9F5BE510",
+     "fb0_nonzero": 109838,
+     "source": "ram_sig"
+    },
+    {
+     "index": 154,
+     "slot": 14,
+     "name": "ue570",
+     "ctx": "0x9F5BE570",
+     "fb0_nonzero": 81741,
+     "source": "ram_sig"
+    },
+    {
+     "index": 155,
+     "slot": 15,
+     "name": "ue5b0",
+     "ctx": "0x9F5BE5B0",
+     "fb0_nonzero": 25502,
+     "source": "ram_sig"
+    },
+    {
+     "index": 156,
+     "slot": 16,
+     "name": "ue600",
+     "ctx": "0x9F5BE600",
+     "fb0_nonzero": 81546,
+     "source": "ram_sig"
+    },
+    {
+     "index": 157,
+     "slot": 17,
+     "name": "ue640",
+     "ctx": "0x9F5BE640",
+     "fb0_nonzero": 107785,
+     "source": "ram_sig"
+    },
+    {
+     "index": 158,
+     "slot": 18,
+     "name": "ue6d0",
+     "ctx": "0x9F5BE6D0",
+     "fb0_nonzero": 65376,
+     "source": "ram_sig"
+    },
+    {
+     "index": 159,
+     "slot": 19,
+     "name": "ue870",
+     "ctx": "0x9F5BE870",
+     "fb0_nonzero": 81642,
+     "source": "ram_sig"
+    }
+   ]
+  },
+  {
+   "page": 9,
+   "file": "ui_gallery_page_09.png",
+   "width": 1320,
+   "height": 1272,
+   "cols": 4,
+   "rows": 5,
+   "tile_width": 320,
+   "tile_height": 240,
+   "header": 24,
+   "first_index": 160,
+   "last_index": 179,
+   "count": 20,
+   "name_first": "ue9b0",
+   "name_last": "char_input",
+   "ctx_first": "0x9F5BE9B0",
+   "ctx_last": "0x9F5B9520",
+   "entries": [
+    {
+     "index": 160,
+     "slot": 0,
+     "name": "ue9b0",
+     "ctx": "0x9F5BE9B0",
+     "fb0_nonzero": 82090,
+     "source": "ram_sig"
+    },
+    {
+     "index": 161,
+     "slot": 1,
+     "name": "ued00",
+     "ctx": "0x9F5BED00",
+     "fb0_nonzero": 108911,
+     "source": "ram_sig"
+    },
+    {
+     "index": 162,
+     "slot": 2,
+     "name": "ued60",
+     "ctx": "0x9F5BED60",
+     "fb0_nonzero": 81310,
+     "source": "ram_sig"
+    },
+    {
+     "index": 163,
+     "slot": 3,
+     "name": "uf230",
+     "ctx": "0x9F5BF230",
+     "fb0_nonzero": 136536,
+     "source": "ram_sig"
+    },
+    {
+     "index": 164,
+     "slot": 4,
+     "name": "uf2a0",
+     "ctx": "0x9F5BF2A0",
+     "fb0_nonzero": 191818,
+     "source": "ram_sig"
+    },
+    {
+     "index": 165,
+     "slot": 5,
+     "name": "uf330",
+     "ctx": "0x9F5BF330",
+     "fb0_nonzero": 80585,
+     "source": "ram_sig"
+    },
+    {
+     "index": 166,
+     "slot": 6,
+     "name": "uf370",
+     "ctx": "0x9F5BF370",
+     "fb0_nonzero": 81033,
+     "source": "ram_sig"
+    },
+    {
+     "index": 167,
+     "slot": 7,
+     "name": "uf3c0",
+     "ctx": "0x9F5BF3C0",
+     "fb0_nonzero": 223106,
+     "source": "ram_sig"
+    },
+    {
+     "index": 168,
+     "slot": 8,
+     "name": "uf530",
+     "ctx": "0x9F5BF530",
+     "fb0_nonzero": 220933,
+     "source": "ram_sig"
+    },
+    {
+     "index": 169,
+     "slot": 9,
+     "name": "uf670",
+     "ctx": "0x9F5BF670",
+     "fb0_nonzero": 223230,
+     "source": "ram_sig"
+    },
+    {
+     "index": 170,
+     "slot": 10,
+     "name": "uf990",
+     "ctx": "0x9F5BF990",
+     "fb0_nonzero": 106032,
+     "source": "ram_sig"
+    },
+    {
+     "index": 171,
+     "slot": 11,
+     "name": "ufa50",
+     "ctx": "0x9F5BFA50",
+     "fb0_nonzero": 222976,
+     "source": "ram_sig"
+    },
+    {
+     "index": 172,
+     "slot": 12,
+     "name": "ufba0",
+     "ctx": "0x9F5BFBA0",
+     "fb0_nonzero": 108115,
+     "source": "ram_sig"
+    },
+    {
+     "index": 173,
+     "slot": 13,
+     "name": "ufc00",
+     "ctx": "0x9F5BFC00",
+     "fb0_nonzero": 222976,
+     "source": "ram_sig"
+    },
+    {
+     "index": 174,
+     "slot": 14,
+     "name": "u7bc0",
+     "ctx": "0x9F5B7BC0",
+     "fb0_nonzero": 167232,
+     "source": "alt_template"
+    },
+    {
+     "index": 175,
+     "slot": 15,
+     "name": "u7c40",
+     "ctx": "0x9F5B7C40",
+     "fb0_nonzero": 136444,
+     "source": "alt_template"
+    },
+    {
+     "index": 176,
+     "slot": 16,
+     "name": "u9150",
+     "ctx": "0x9F5B9150",
+     "fb0_nonzero": 165282,
+     "source": "alt_template"
+    },
+    {
+     "index": 177,
+     "slot": 17,
+     "name": "u9280",
+     "ctx": "0x9F5B9280",
+     "fb0_nonzero": 192501,
+     "source": "alt_template"
+    },
+    {
+     "index": 178,
+     "slot": 18,
+     "name": "start_pause",
+     "ctx": "0x9F5B6CE0",
+     "fb0_nonzero": 168487,
+     "source": "other_step"
+    },
+    {
+     "index": 179,
+     "slot": 19,
+     "name": "char_input",
+     "ctx": "0x9F5B9520",
+     "fb0_nonzero": 152695,
+     "source": "other_step"
+    }
+   ]
+  }
+ ]
+}
