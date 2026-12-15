@@ -8575,3 +8575,18 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 顺带更正 `results/analysis/ui_framebuffer.md` §六 的"0x406xx 卡死"表述：
   0x1FB206 是屏幕 step 事件循环（本就不返回调用者）；0x406A0..0x406E2 是以 0x40660
   跳转表分发的公共异常入口，12M 采样落在那里只是瞬间，12M+200 步已回到 `0x138CE0`。
+
+
+## 116. VNC 真实画面端到端 + `run-ui.sh --vram`（gate_all #24）
+
+完整数据见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §九。
+
+* 新工具 `tools/probe_vram_vnc.sh`（**gate_all #24**）：真起 QEMU `-display none -vnc :47`
+  + 探针配置（`D300_UI_VRAM=1`、空闲点伪调 `0x1FB206`、`call-noint=1`），纯 Python RFB 3.8
+  客户端抓整屏：640×480 全灰度、非零 136,361 / 值29 113,632 / 亮≥200 16,381（与 FB0 一致），
+  抓帧时 QEMU 仍存活。
+* `tools/run-ui.sh` 加 `--vram`：带同一套探针配置与 `D300_UI_VRAM=1` 起交互画面
+  （VNC / gtk / sdl 按原有探测逻辑），窗口里显示固件帧缓冲。
+* 踩坑：RFB `SetEncodings` 的 encoding 字段必须是 4 字节（`>BxHi`），写成 2 字节会卡在
+  等剩余消息字节，握手成功但永远等不到 FramebufferUpdate。
+* `gate_all.sh` 现 **24 行全绿**。

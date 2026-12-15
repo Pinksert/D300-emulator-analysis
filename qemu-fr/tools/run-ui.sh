@@ -6,6 +6,10 @@
 #   bash tools/run-ui.sh --n 2           # 换 VNC 显示号 → 5902
 #   bash tools/run-ui.sh --gtk           # 有 gtk 后端时直接开窗口
 #   bash tools/run-ui.sh --menu "SETUP MENU" --sel 3
+#   bash tools/run-ui.sh --vram          # d300-ui 镜像模式：显示**固件自己画的帧缓冲**
+#                                        # （0x9F3E2B20，值→灰），用 call-on-pc 从空闲点
+#                                        # 调 0x1FB206 约 12M 步后出现完整屏幕（-- 未登録 [OK]）
+#                                        # 并停留在屏内事件循环，窗口里能一直看
 #
 # 背景：这版 QEMU 只编了 `-display none` / `dbus`，**没有 gtk/sdl**
 # （`-display help` 可见）。但 `CONFIG_VNC=y` 是有的 —— VNC 不是 `-display`
@@ -38,6 +42,7 @@ MENU=""
 SEL=""
 POPUP=""
 FORCE_GTK=0
+VRAM=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -46,6 +51,7 @@ while [ $# -gt 0 ]; do
         --sel)      SEL="$2"; shift 2 ;;
         --popup)    POPUP=true; shift ;;
         --gtk)      FORCE_GTK=1; shift ;;
+        --vram)     VRAM=1; shift ;;
         --a)        MACH=d300-a; FWNAME=A3000111.bin; shift ;;
         -h|--help)  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)          echo "未知参数：$1" >&2; exit 2 ;;
@@ -64,6 +70,29 @@ extra=()
 [ -n "$MENU" ]  && extra+=(-global "d300-ui.menu=$MENU")
 [ -n "$SEL" ]   && extra+=(-global "d300-ui.sel=$SEL")
 [ -n "$POPUP" ] && extra+=(-global "d300-ui.popup=$POPUP")
+
+if [ "$VRAM" -eq 1 ]; then
+    # 与 tools/probe_call_ui_fb.sh 同一套配置：设备开齐 + 空闲点伪调屏幕 11 真入口
+    export D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 \
+        D300_SER50_RDY7=1 D300_SER50_STS104=0x30 D300_SER50_STS107=0x08 \
+        D300_EXPEED=1 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
+        D300_LCD=1 D300_LCD_LOG=1 D300_UI_VRAM=1
+    extra+=(
+      -global fr-cpu.tick-every=200 -global fr-cpu.tick-after=200000
+      -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000
+      -global fr-cpu.evt2-vecs=0x15,0x16,0x17,0x1E,0x1F,0x21,0x23,0x2F
+      -global fr-cpu.evt2-every=20000 -global fr-cpu.evt2-after=210000
+      -global fr-cpu.evtat-on-pc=0x407DC
+      -global "fr-cpu.evtat-set=110000:7:80000000,190000:7:8000000"
+      -global fr-cpu.poke-on-pc=0x407DC
+      -global fr-cpu.poke-set=9F5A3118:9F5B,9F5A311A:DD30
+      -global fr-cpu.poke-max=1
+      -global fr-cpu.call-on-pc=0x407DC -global fr-cpu.call-target=0x1FB206
+      -global fr-cpu.call-ret=0x407DC -global fr-cpu.call-max=1
+      -global fr-cpu.call-frame=0 -global fr-cpu.call-sp=0x9F7F0000
+      -global fr-cpu.call-noint=1
+    )
+fi
 
 DISPLAYS="$("$QEMU" -display help 2>&1 || true)"
 have() { printf '%s' "$DISPLAYS" | grep -qx "$1"; }

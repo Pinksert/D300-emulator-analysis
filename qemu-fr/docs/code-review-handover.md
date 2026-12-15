@@ -1081,3 +1081,15 @@ bash tools/insn_diff_negctl.sh
 * `gate_all.sh` 23 行全绿（~78s）。
 * 更正 ui_framebuffer §六 "0x406xx 卡死"：0x1FB206 是屏幕 step 事件循环；0x406A0..0x406E2
   是公共异常入口跳转表分发 + reti；12M+200 步 PC 已回 `0x138CE0`。
+
+
+---
+
+## 19. 真实显示端到端 VNC 断言 + run-ui --vram（2026-12-15 续 3）
+
+* 新 `tools/probe_vram_vnc.sh`（**gate_all #24**）：真起 QEMU `-display none -vnc :47`
+  + 探针配置，纯 Python RFB 客户端抓帧 → 640×480 全灰度、非零 136,361 / 值29 113,632 /
+  亮≥200 16,381，抓帧时进程存活；证明显示链路（固件帧缓冲→d300_ui 表面→VNC 客户端）端到端通。
+* `run-ui.sh` 加 `--vram` 交互看真实帧。
+* 坑：RFB SetEncodings 的 encoding 是 i32 不是 i16，写错会握手成功后取帧超时。
+* gate_all 24 行全绿。

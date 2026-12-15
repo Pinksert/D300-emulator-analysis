@@ -211,3 +211,25 @@ A/B/C 全 PASS
   多跑 200 步（12,000,200）后 `pc=0x138CE0`（回到用户态事件队列代码）、`r15=0x9F7EFF94`、
   `ssp=0x8400`；9,000,000 / 9,000,200 两步也分别落在 `0x406C0` 与 `0x4067C`。
   ⇒ dump 恰好落在短小的异常入口内只是采样瞬间，12M 帧内容（9M/12M 逐字节相同）也不受影响。
+
+---
+
+## 九、真实显示链路端到端：固件帧缓冲 → QEMU 显示表面 → VNC → 客户端像素
+
+`probe_vram_window.sh` 走的是 fr_dump 停机钩子 + PPM 导出；本轮再补一条**真正窗口/网络显示**
+链路（`tools/probe_vram_vnc.sh`，已接入 `gate_all.sh` #24）：
+
+- 启动真 QEMU：`-display none -vnc :47`，全套探针配置（`D300_UI_VRAM=1` + `call-on-pc`
+  在空闲点 `0x407DC` 调真入口 `0x1FB206`、`call-noint=1`），**不设 dump-at-step**，
+  QEMU 一直跑（停在屏内事件循环）。
+- 纯 Python RFB 3.8 客户端（无第三方依赖）连 `127.0.0.1:5947`，SetPixelFormat(32bpp RGB)、
+  SetEncodings(raw)、请求整屏，轮询直到固件把帧画完。
+- 实测抓到：640×480、全像素 R=G=B、**非零 136,361 / 值 29 暗面板 113,632 / 亮≥200 16,381**
+  （与 `ui_screen_fb0.png` 的 FB0 统计逐项相同）；抓帧时 QEMU 进程仍存活（屏内循环持续跑）。
+
+同时给 `tools/run-ui.sh` 加 `--vram`：交互时直接 `bash tools/run-ui.sh --vram`，
+再用 `d300_view.py` 看 VNC 画面，窗口里看到的就是固件帧缓冲（约 12M 步后出现，
+约 1–2 秒内稳定）。
+
+踩坑记录：手写 RFB 时 `SetEncodings` 的 encoding 是 32 位（`>BxHi`），写成 16 位会让
+QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握手成功但取帧超时）。
