@@ -8665,3 +8665,23 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * `probe_ui_ctx.sh` 扩到 26 上下文全 PASS；`ui_contact_sheet.py` → 1320×1744 总览（26 格）。
 * 低段 0x60xx–64xx（11 个）扫描无新完整屏；7BC0/7C40 空面板、7010/7100 标题截断等未纳入。
 * `gate_all.sh` 仍 26 行全绿。
+
+
+## 122. 全量屏幕画廊：174 张真实固件界面（RAM 结构扫描 + 安全批扫）
+
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十五。
+
+* 运行期 dump 0x9F5B0000–0x9F5BFFFF 64KB（step 1.4M）→ 用上下文结构模板
+  （16 字节对齐、+0x0c=0、word1 低16位=1、word2 两半相等、idx 在 +0x12、
+  +0x14/+0x18/+0x1c 指向 0x9F5Bxxxx）命中 **257** 个候选（已知 26 中 20 命中，
+  另 6 个是不同模板但已在画廊）。
+* 新 `tools/sweep_ctx.py`：候选文件/ROM 区间批扫，独立进程组+超时 killpg（根治孤儿
+  QEMU），断点续扫；`probe_call_ui_fb.sh` 改 `timeout --foreground` 配合。实跑 191 个
+  未测候选，184 个 FB0 非零；全部历史 raw 汇总 **212 个唯一画面**。
+* 9 张总览小页目检筛选出 **130 张**完整界面，并入原 44 张 → 画廊 **174 张**：
+  `probe_ui_ctx.sh` 174 条断言全 PASS（非零精确匹配、FB1≥75k、md5 互异）；
+  174 张 PNG `ui_ctx_<name>_fb0.png`；清单 `ui_gallery_manifest.json`；总览
+  `ui_gallery_contact_sheet.png`（1334×2778，8 列 1/4 缩放）。
+* 覆盖拍摄/播放/自定义/设置/网络/打印/修图/白平衡/ISO/快门/AF/闪光/电池/语言/日期等。
+* 未纳入约 38 张（标题截断/重叠/空面板/过渡态）；后续可针对单个候选 poke 外围滚动
+  全局恢复。`gate_all.sh` 仍 26 行全绿。

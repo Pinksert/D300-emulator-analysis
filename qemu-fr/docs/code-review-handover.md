@@ -1156,3 +1156,19 @@ bash tools/insn_diff_negctl.sh
   `ui_contact_sheet.py` 重生成 1320×1744 总览（26 格）。
 * 注意：高段并行扫描用 P6 曾触发 WSL 重启，已改为建议并发≤4；已完 41 个候选足够新增。
   gate_all 26 行全绿。
+
+
+---
+
+## 25. 全量真实屏幕画廊 174 张（2026-12-16 凌晨）
+
+* 四个并行小队因 timeout 不杀 qemu 子进程产生孤儿 QEMU 导致 WSL 两次重启，已终止并
+  改为安全扫描器 `sweep_ctx.py`（进程组 killpg、断点续扫）；`probe_call_ui_fb.sh`
+  的 timeout 改为 `--foreground`。
+* 运行期 RAM 64KB dump + 上下文结构模板命中 257 个候选，实跑 191 个（184 非零），
+  汇总得 212 个唯一画面；9 张总览页目检选出 130 张完整界面并入原 44 张 → **174 张**。
+* `probe_ui_ctx.sh` 174 条断言全 PASS；PNG 174 张 `results/analysis/ui_ctx_*_fb0.png`；
+  manifest `ui_gallery_manifest.json`；总览 `ui_gallery_contact_sheet.png`（1334×2778，
+  8 列 1/4 缩放）。
+* 新增 `sweep_ctx.py`；更新 `ui_contact_sheet.py` 自适应缩放；README/docs 同步。
+* gate_all 26 行全绿（画廊行耗时增长到约 2 分钟）。

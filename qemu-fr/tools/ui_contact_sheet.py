@@ -25,6 +25,7 @@ TILE_W, TILE_H = FB_W // 2, FB_H // 2
 COLS = 4
 PAD = 8
 BG = 24
+SCALE = 2
 
 
 def load_items():
@@ -56,6 +57,13 @@ def main(argv):
     if "-o" in argv:
         out = argv[argv.index("-o") + 1]
     items = load_items()
+    global COLS, TILE_W, TILE_H, PAD, SCALE
+    if len(items) > 32:
+        # 大画廊用 1/4 缩放、8 列，避免总览图过高
+        SCALE = 4
+        COLS = 8
+        TILE_W, TILE_H = FB_W // SCALE, FB_H // SCALE
+        PAD = 6
     rows = (len(items) + COLS - 1) // COLS
     W = COLS * TILE_W + (COLS + 1) * PAD
     H = rows * TILE_H + (rows + 1) * PAD
@@ -78,7 +86,7 @@ def main(argv):
         y0 = PAD + cy * (TILE_H + PAD)
         # 居中：2x2 采样取左上角；tile 内逐行拷贝
         for ty in range(TILE_H):
-            src = fb0[(2 * ty) * FB_W:(2 * ty) * FB_W + FB_W:2]
+            src = fb0[(SCALE * ty) * FB_W:(SCALE * ty) * FB_W + FB_W:SCALE]
             dst = (y0 + ty) * W + x0
             canvas[dst:dst + TILE_W] = src
         print("tile %2d %-14s ctx=%s expect=%d" % (idx, name, ctx, expect))

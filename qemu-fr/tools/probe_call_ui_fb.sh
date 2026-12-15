@@ -41,7 +41,7 @@ env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 \
     D300_SER50_RDY7=1 D300_SER50_STS104=0x30 D300_SER50_STS107=0x08 \
     D300_EXPEED=1 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
     D300_LCD=1 D300_LCD_LOG=1 \
-  timeout 120 "$QEMU" -M d300-b -bios "$FW" \
+  timeout --foreground 120 "$QEMU" -M d300-b -bios "$FW" \
   -global fr-cpu.tick-every=200 -global fr-cpu.tick-after=200000 \
   -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000 \
   -global fr-cpu.evt2-vecs=0x15,0x16,0x17,0x1E,0x1F,0x21,0x23,0x2F \
