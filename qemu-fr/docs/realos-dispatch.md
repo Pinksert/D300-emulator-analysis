@@ -8493,3 +8493,28 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
    （原因未定：空闲任务被抢占后调度未再选它 / 绘制例程本身挂在某个等待上）。
    下一步：改成直接调更小的叶子（如 `0x24A4E6`，ui_events.md §3.3）或用 `call-target=0x1FB206`
    入口并给齐它需要的寄存器/状态，或在 `call-on-pc` 合并 tick-free 窗口。
+
+
+## 112. 修正 §111 + 补 VRAM 映射：`call-on-pc` 走到绘制结束，dump 出真实对话框帧缓冲
+
+完整数据与图片见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)**。
+
+* **修正 §111 第 2 点**：不是"被 tick 抢占后未返回"，是**绘制没跑完**。新增
+  `fr-cpu.call-noint=1`（劫持时清 PS.I，屏蔽节拍中断）后，`0x1629E4` 连续跑
+  **192,484 步**（1,436,783→1,629,267）正常返回，链走到 `0x1FB4B6`（`borl #8,0x9F58F2E9`）
+  → `0x1FB4C6`（`set_flg(17,8)`）→ `0x1FB4CA`（`tslp_tsk(50)`）→ `0x1FB50C` →
+  **`0x24A4E6`** → `0x23973A(0x60D6)` → 固件自己重绘整屏。
+* **发现内存缺口**：`0x9F370000–0x9F54FFFF` 是显示/OSD 帧缓冲。`-d guest_errors` 在同一次
+  2M 步运行里数出 **100,102 笔**未映射访问（`0x9F3E2B20..0x9F44805C`，write4 46,747 /
+  read4 46,748 / write1 6,607），全部被 unassigned 丢弃。QEMU 加
+  `D300B_VRAM_BASE/SIZE`（`d300-b.vram`），Oracle `extra_ram` 加 `ram-vram`；
+  修后该窗口未映射访问 **0 笔**（总 invalid 103,423→3,321），`gate_all.sh` 20 行全绿。
+* **帧缓冲布局**：FB0 `0x9F3E2B20` 640×480×1B（`0x4B000`）；
+  FB1 `0x9F42DB20`、FB2 `0x9F440720` 各 320×240×1B（`0x12C00`，FB0 的 1/2 缩放）。
+* **新增探针/工具**：`memdump-file/memdump-addr/memdump-len`（快照时顺带 dump 客户机内存）、
+  `tools/probe_call_ui_fb.sh`（dump + 转 PNG）、`tools/probe_ui_fb.sh`
+  （**帧缓冲绘制断言**，A 劫持/B 不劫持同 4.3M 步：A fb0 非零 53,395、B 全 0，已接入 gate_all 第 20 行）。
+* **dump 结果**：4.3M 步 FB0 里是固件画的对话框（OK 图标 + 白面板 + 日文
+  "ワイヤレストランスミッターが接続されていません。"），证明 CPU 确实在本机绘制帧缓冲；
+  但 `0x1FB472` 是 `0x1FB206` 的中途块，合成帧的返回路径在 ~4.4M 步会走飞（c11 里
+  `reti`→0x470→0x8366），本实验只取渲染完成那一刻；8bpp→RGB 映射仍未知。

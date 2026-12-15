@@ -28,4 +28,5 @@ run "门铃器件断言"     bash tools/probe_dev5c.sh
 run "调度器器件断言"   bash tools/probe_disp.sh
 run "记录链门控"       bash tools/probe_record_chain.sh
 run "记录链写者"       bash tools/probe_record_writer.sh
+run "帧缓冲绘制断言"   bash tools/probe_ui_fb.sh
 run "覆盖总账"         python3 tools/coverage_ledger.py

@@ -263,8 +263,12 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("call-max", FRCPU, env.call_max, 1),
     DEFINE_PROP_UINT32("call-frame", FRCPU, env.call_frame, 0),
     DEFINE_PROP_UINT32("call-sp", FRCPU, env.call_sp, 0),
+    DEFINE_PROP_UINT32("call-noint", FRCPU, env.call_noint, 0),
     DEFINE_PROP_UINT32("pc0-stop", FRCPU, env.pc0_stop, 0),
     DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),
+    DEFINE_PROP_STRING("memdump-file", FRCPU, env.memdump_file),
+    DEFINE_PROP_UINT32("memdump-addr", FRCPU, env.memdump_addr, 0),
+    DEFINE_PROP_UINT32("memdump-len", FRCPU, env.memdump_len, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

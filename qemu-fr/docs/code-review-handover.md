@@ -1014,3 +1014,24 @@ bash tools/insn_diff_negctl.sh
 `D300_SER50_STS107=0x08` → `0x198692`（过门1）96 次；不设时 0 次（而门1 判 116 次都到了）。
 门2 仍需 poke `9F5A1068:8000`，之后 `0x1986A4`=53、`0x198728`=53，停在 `u8[0x9F5A310B]` 硬门。
 `gate_all.sh` 现 19 行全绿。
+
+
+---
+
+## 15. 首次拿到固件画的帧缓冲：VRAM 映射 + memdump + 对话框（2026-12-15）
+
+* **VRAM 缺口**：`0x9F370000–0x9F54FFFF` 1.875MB 此前未映射。`call-on-pc` 调 `0x1FB472`
+  跑进 `0x1629E4` 绘制后，`-d guest_errors` 数出 **100,102 笔**未映射访问
+  （0x9F3E2B20..0x9F44805C，4 字节读写为主）。QEMU 加 `d300-b.vram`，
+  Oracle 同步 `ram-vram`；修后该窗口 invalid = 0，`gate_all.sh` 20 行全绿。
+* **`call-noint=1`**：劫持时清 PS.I 屏蔽节拍；`0x1629E4` 从"永远跑不完"变成
+  **192,484 步正常返回**，链走到 `0x1FB4C6`（set_flg 17,8）/`0x1FB4CA`（tslp）/
+  `0x1FB50C` → `0x24A4E6` → `0x23973A(0x60D6)` → 整屏重绘。
+* **`memdump-*`**：快照时可选 dump 一段客户机内存（默认关）。`probe_call_ui_fb.sh`
+  把 FB0（640×480）、FB1/FB2（320×240）转 PNG；4.3M 步画面 = OK 图标 + 白面板 +
+  「ワイヤレストランスミッターが接続されていません。」（`results/analysis/ui_dialog_fb0.png`）。
+* **新 gate** `probe_ui_fb.sh`（第 20 行）：A 劫持 fb0 非零 53,395/白 50,027、
+  B 不劫持同 4.3M 步全 0、两次 steps 都到 4,300,000 → A/B/C PASS。
+* **更正**：§111 的"tick 抢占后未返回"改成"没跑完"；`display-controller.md` §7 加更正注
+  （SDRAM 没画帧仍对，但帧缓冲在 0x9F3E2B20 且被 CPU 绘制）；图片与明细见
+  `results/analysis/ui_framebuffer.md`。

@@ -15,6 +15,7 @@
 #include "fr_div.h"
 #include "exec/exec-all.h"
 #include "exec/cpu_ldst.h"
+#include "exec/address-spaces.h"
 #include "exec/helper-proto.h"
 
 void HELPER(fr_illegal)(CPUArchState *env)
@@ -79,6 +80,39 @@ void HELPER(fr_dump)(CPUArchState *env, uint32_t pc)
         fclose(f);
     } else {
         fflush(f);
+    }
+
+    /*
+     * 可选：把一段客户机内存原样 dump 到文件（memdump-file/addr/len，默认关）。
+     * 在 JSON 写完之后做，失败只记日志，不影响快照本身。
+     */
+    if (env->memdump_file && env->memdump_file[0] && env->memdump_len != 0) {
+        uint8_t *buf = g_malloc(env->memdump_len);
+        MemTxResult r = address_space_read(&address_space_memory,
+                                           env->memdump_addr,
+                                           MEMTXATTRS_UNSPECIFIED,
+                                           buf, env->memdump_len);
+
+        if (r == MEMTX_OK) {
+            FILE *mf = fopen(env->memdump_file, "wb");
+
+            if (mf) {
+                fwrite(buf, 1, env->memdump_len, mf);
+                fclose(mf);
+                qemu_log_mask(LOG_UNIMP,
+                              "FR: 内存快照已写出 %s（addr=0x%08x len=0x%x）\n",
+                              env->memdump_file, env->memdump_addr,
+                              env->memdump_len);
+            } else {
+                qemu_log_mask(LOG_GUEST_ERROR,
+                              "FR: 打不开内存快照文件 %s\n", env->memdump_file);
+            }
+        } else {
+            qemu_log_mask(LOG_GUEST_ERROR,
+                          "FR: 内存快照读失败 addr=0x%08x len=0x%x\n",
+                          env->memdump_addr, env->memdump_len);
+        }
+        g_free(buf);
     }
 
     qemu_log_mask(LOG_UNIMP, "FR: 快照已写出（pc=0x%08x, steps=%" PRIu64 "）\n",
@@ -1025,6 +1059,11 @@ uint32_t HELPER(fr_callprobe)(CPUArchState *env, uint32_t pc, uint32_t next_pc)
         return 0;
     }
     env->call_count++;
+    if (env->call_noint != 0) {
+        env->ps &= ~(1u << 4);   /* 清 PS.I：屏蔽外部中断（节拍），调试用，不自动恢复 */
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-CALL: call-noint 已清 PS.I（ps=0x%08x）\n", env->ps);
+    }
     env->r[4] = env->call_arg4;
     if (env->call_sp != 0) {
         env->r[15] = env->call_sp;

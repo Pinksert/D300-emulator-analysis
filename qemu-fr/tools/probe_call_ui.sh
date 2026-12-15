@@ -1,8 +1,8 @@
 #!/bin/bash
 # probe_call_ui.sh —— 用新探针 `call-on-pc` 从空闲点直接伪调用一个固件函数/块
 #
-#   bash tools/probe_call_ui.sh [TARGET=${TARGET:-0x1FB472}] [FRAME=${FRAME:-28}]
-#                               [SP=${SP:-0x9F7F0000}] [STEPS=${STEPS:-1800000}]
+#   bash tools/probe_call_ui.sh [TARGET=0x1FB472] [FRAME=28] [SP=0x9F7F0000]
+#                               [STEPS=1800000] [TAG=callui] [NOINT=0]
 #
 # 探针（target/fr 新增，默认全关）：
 #   -global fr-cpu.call-on-pc=0x407DC   触发点（空闲自旋）
@@ -12,6 +12,7 @@
 #   -global fr-cpu.call-sp=<addr>       换成外部安全栈（0=沿用当前 r15）
 #   -global fr-cpu.call-ret=<addr>      RP（0=下一条 PC）
 #   -global fr-cpu.call-max=1           只劫持一次
+#   -global fr-cpu.call-noint=1         劫持时清 PS.I（屏蔽节拍中断；调试用，不恢复）
 # 触发时 helper 打的日志：`FR-CALL: 在 pc=... 劫持 → call ...`（需要 -d unimp）。
 #
 # 本脚本还会在触发前 poke u32[0x9F5A3118] = 0x9F5BDD30（ui_events.md §3.2 的
@@ -26,6 +27,7 @@ FRAME="${2:-28}"
 SP="${3:-0x9F7F0000}"
 STEPS="${4:-1800000}"
 TAG="${5:-callui}"
+NOINT="${6:-0}"
 LOG="$HOME/d300work/$TAG.log"; TR="$HOME/d300work/$TAG.tr"
 rm -f "$LOG" "$TR" "$HOME/d300work/$TAG.json"
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 \
@@ -43,6 +45,7 @@ env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 \
   -global fr-cpu.call-on-pc=0x407DC -global "fr-cpu.call-target=$TARGET" \
   -global fr-cpu.call-ret=0x407DC -global fr-cpu.call-max=1 \
   -global "fr-cpu.call-frame=$FRAME" -global "fr-cpu.call-sp=$SP" \
+  -global "fr-cpu.call-noint=$NOINT" \
   -global fr-cpu.trace-insn="$STEPS" -global fr-cpu.trace-file="$TR" \
   -global fr-cpu.dump-at-step="$STEPS" -global fr-cpu.dump-file="$HOME/d300work/$TAG.json" \
   -display none -serial none -monitor none -d unimp -D "$LOG" >/dev/null 2>&1

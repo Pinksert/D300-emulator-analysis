@@ -102,6 +102,22 @@
 #define D300B_NODES_BASE 0x9F550000
 #define D300B_NODES_SIZE 0x00030000
 
+/*
+ * 0x9F370000 起 1.875MB 显示/OSD 缓冲区区（framebuffer）。
+ *
+ * 早先没建（`0x9F58` 以下只铺到 nodes 0x9F550000），因为 boot/等待窗口从没碰过
+ * 这一带。2026-12-15 用 call-on-pc 从空闲点直接调 0x1FB472（ui_events.md §3.2）
+ * 跑进了绘制例程 0x1629E4：它把像素写进三个 0x280 步长的缓冲区 ——
+ *   0x9F3E2B20（0x4B000 = 640×480） / 0x9F42DB20（0x12C00 = 320×240）
+ *   / 0x9F440720，另外 0x1F 区还引用 0x9F372320 / 0x9F3BD320。
+ * 同一次运行用 `-d guest_errors` 数出 **100,102 笔**未映射访问落在
+ * 0x9F3E2B20..0x9F44805C（其中 write4 46,747 / read4 46,748 / write1 6,607）——
+ * 全部被 unassigned 丢弃，等于「CPU 画出来的帧缓冲被模型吞了」。
+ * 按这些常量取整到 64KB：0x9F370000 + 0x1E0000，上界正好接 nodes 区的 0x9F550000。
+ */
+#define D300B_VRAM_BASE 0x9F370000
+#define D300B_VRAM_SIZE 0x001E0000
+
 #define D300B_SDRAM_BASE 0x9F580000
 #define D300B_SDRAM_SIZE 0x00280000
 
@@ -470,6 +486,7 @@ static void d300_b_init(MachineState *machine)
     d300_map_ram(machine, "d300-b.kern", D300B_KERN_BASE, D300B_KERN_SIZE);
     d300_map_ram(machine, "d300-b.ustk", D300B_USTK_BASE, D300B_USTK_SIZE);
     d300_map_ram(machine, "d300-b.nodes", D300B_NODES_BASE, D300B_NODES_SIZE);
+    d300_map_ram(machine, "d300-b.vram", D300B_VRAM_BASE, D300B_VRAM_SIZE);
     d300_map_ram(machine, "d300-b.sdram", D300B_SDRAM_BASE, D300B_SDRAM_SIZE);
     /*
      * 0x50000000 三通道位串行口。QEMU 早先完全没有这块地址，固件的每一笔写

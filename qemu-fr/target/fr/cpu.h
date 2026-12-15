@@ -421,6 +421,7 @@ typedef struct CPUArchState {
     uint32_t call_count;
     uint32_t call_frame;   /* 非 0：劫持时先做 enter #call_frame（r14=old SP, r15-=frame*4） */
     uint32_t call_sp;      /* 非 0：劫持前把 r15 换成该值（用安全栈） */
+    uint32_t call_noint;   /* 非 0：劫持时清 PS.I（屏蔽外部节拍中断，让被调块一口气跑完） */
     /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
@@ -450,6 +451,14 @@ typedef struct CPUArchState {
     uint8_t irq_lvl[256];
     char *trace_file;      /* property trace-file */
     char *dump_file;    /* property dump-file */
+    /*
+     * 快照时顺带 dump 一段客户机内存（默认关）：memdump-file / memdump-addr /
+     * memdump-len。用途：call-on-pc 跑完 UI 绘制后把 0x9F3E2B20 的 640×480
+     * 帧缓冲取出来看（2026-12-15 新增的 VRAM 区）。
+     */
+    char *memdump_file;    /* property memdump-file（空=不 dump） */
+    uint32_t memdump_addr; /* property memdump-addr */
+    uint32_t memdump_len;  /* property memdump-len */
 } FRCPUState;
 
 static inline uint32_t fr_get_ps(const CPUArchState *env)
