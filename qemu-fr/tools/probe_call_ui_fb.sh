@@ -3,7 +3,9 @@
 # 用 fr-cpu.memdump-* 把显示缓冲（VRAM 区）原样 dump 出来并转成 PNG。
 #
 #   bash tools/probe_call_ui_fb.sh [STEPS=1630000] [TAG=fb] [HIJACK=1]
+#                               [TARGET=0x1FB472] [FRAME=28]
 #   HIJACK=0 时不带 call-on-pc（反向对照：同配置跑同一步数，帧缓冲应全 0）
+#   TARGET=0x1FB206 时用 FRAME=0（它自己做 enter #28，是真函数入口）
 #
 # 依赖：
 #   - call-on-pc / call-frame / call-sp / call-noint（target/fr 探针，默认关）
@@ -19,19 +21,22 @@ FW="$SRC/data/B3000111.bin"
 STEPS="${1:-1630000}"
 TAG="${2:-fb}"
 HIJACK="${3:-1}"
+TARGET="${4:-0x1FB472}"
+FRAME="${5:-28}"
 LOG="$HOME/d300work/$TAG.log"; RAW="$HOME/d300work/$TAG.raw"
 rm -f "$LOG" "$RAW" "$HOME/d300work/$TAG.json"
 EXTRA=()
 if [ "$HIJACK" = "1" ]; then
     EXTRA=(
-      -global fr-cpu.call-on-pc=0x407DC -global fr-cpu.call-target=0x1FB472
+      -global fr-cpu.call-on-pc=0x407DC -global "fr-cpu.call-target=$TARGET"
       -global fr-cpu.call-ret=0x407DC -global fr-cpu.call-max=1
-      -global fr-cpu.call-frame=28 -global fr-cpu.call-sp=0x9F7F0000
+      -global "fr-cpu.call-frame=$FRAME" -global fr-cpu.call-sp=0x9F7F0000
       -global fr-cpu.call-noint=1)
 fi
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 \
     D300_SER50_RDY7=1 D300_SER50_STS104=0x30 D300_SER50_STS107=0x08 \
     D300_EXPEED=1 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
+    D300_LCD=1 D300_LCD_LOG=1 \
   timeout 120 "$QEMU" -M d300-b -bios "$FW" \
   -global fr-cpu.tick-every=200 -global fr-cpu.tick-after=200000 \
   -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000 \

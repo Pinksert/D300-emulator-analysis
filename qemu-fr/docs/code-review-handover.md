@@ -1035,3 +1035,18 @@ bash tools/insn_diff_negctl.sh
 * **更正**：§111 的"tick 抢占后未返回"改成"没跑完"；`display-controller.md` §7 加更正注
   （SDRAM 没画帧仍对，但帧缓冲在 0x9F3E2B20 且被 CPU 绘制）；图片与明细见
   `results/analysis/ui_framebuffer.md`。
+
+
+---
+
+## 16. 真入口 `0x1FB206` 调出完整屏幕（2026-12-15 续）
+
+* `probe_call_ui_fb.sh` 支持 `TARGET/FRAME`；用 `TARGET=0x1FB206 FRAME=0`（真函数入口）
+  调 12M 步 → FB0 画出完整屏幕「-- 未登録 [OK]」（`results/analysis/ui_screen_fb0.png`），
+  **9M 与 12M 逐字节相同**，证明绘制稳定完成。
+* `0x161CE4` 背景三缓冲填充耗时 **909,663 步**（1,437,599→2,347,262）；之后
+  `0x1FB2A4` 跑屏幕 `+4` 钩子 `0x2167BA`、`0x1FB2C6` 画标题/按钮。
+* 开 `D300_LCD=1 D300_LCD_LOG=1`：270 笔显示控制器写全部是启动期（step 574,987–576,266），
+  **UI 阶段 >1M 步后 0 笔**；渲染只写 0x9F3E2B20 帧缓冲。
+* `probe_ui_fb.sh` 增加 S 断言（入口 0x1FB206 12M 步：fb0 非零 136,361 / 暗面板29 113,632 /
+  亮像素≥200 16,381），`gate_all.sh` 20 行仍全绿。
