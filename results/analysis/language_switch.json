@@ -1,0 +1,113 @@
+{
+ "tool": "qemu-fr/tools/probe_lang.sh",
+ "firmware": "data/B3000111.bin",
+ "mechanism": {
+  "lang_loader": "0x19C3A4",
+  "jump_table": "0x1CFAB0",
+  "cases": 15,
+  "wrapper": "0x21A228",
+  "setting_byte": "0x9F595AB0 bits3..6",
+  "id_map_u16": "0x1C8934",
+  "id_map": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   0,
+   1
+  ],
+  "active_tables_struct": "0x9F5B65FC (+4/+8/+0xC/+0x10)"
+ },
+ "runs": [
+  {
+   "tag": "lang_idx13",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 13,
+   "ret": "0x1FB206",
+   "fb0_nonzero": 136361,
+   "png_md5": "2d0880ad69398e4d0518bf6ba793825c",
+   "desc": "等于日文基线（逐像素）→ 装载器调用正确，槽13=日本語"
+  },
+  {
+   "tag": "lang_idx11",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 11,
+   "ret": "0x1FB206",
+   "fb0_nonzero": 136399,
+   "desc": "标题 未登□（CJK 字形码可渲染，日文字库缺末字）"
+  },
+  {
+   "tag": "lang_idx12",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 12,
+   "ret": "0x1FB206",
+   "fb0_nonzero": 137209,
+   "desc": "标题 未登□（另一中文变体/缺字样式），证据图 lang_probe_idx12_cn_fb0.png"
+  },
+  {
+   "tag": "lang_idx0",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 0,
+   "ret": "0x1FB206",
+   "fb0_nonzero": 136220,
+   "desc": "标题 -- □□□（Polski 表已装载，但拉丁字符未命中字体）"
+  },
+  {
+   "tag": "lang_en_test",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 3,
+   "ret": "0x1FB206",
+   "fb0_nonzero": 136220,
+   "desc": "同像素豆腐框（English 表；证据图 lang_probe_idx3_tofu_fb0.png）"
+  },
+  {
+   "tag": "lang_idx14",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 14,
+   "ret": "0x1FB206",
+   "fb0_nonzero": 136220,
+   "desc": "同像素豆腐框（谚文表）"
+  },
+  {
+   "tag": "lang_mem68",
+   "ctx": "0x9F5BDD30",
+   "target": "0x21A228",
+   "arg4": 0,
+   "ret": "0x1FB206",
+   "extra_poke": "9F595AB0:6800",
+   "memdump": "0x9F5B6000 len 0x1000",
+   "result": "0x9F5B6600..660C = 43A698,43A67C,43A260,439C28（槽0 Polski）",
+   "desc": "设置字节 id=13 → 映射槽0，实证 bits3..6 路径"
+  },
+  {
+   "tag": "lang_mem0",
+   "ctx": "0x9F5BDD30",
+   "target": "0x19C3A4",
+   "arg4": 0,
+   "ret": "0x1FB206",
+   "memdump": "0x9F5B6000 len 0x1000",
+   "result": "与 lang_mem68 内存逐字节一致（md5 175b4bfccee7）",
+   "desc": "直接调用与包装路径一致"
+  }
+ ],
+ "open_issue": "拉丁/韩文界面仍画缺字框：0x19C3A4 只切 4 张字符串表；字体/编码模式（另一全局或初始化调用）尚未定位。",
+ "evidence_png": [
+  "results/analysis/lang_probe_idx12_cn_fb0.png",
+  "results/analysis/lang_probe_idx3_tofu_fb0.png"
+ ]
+}

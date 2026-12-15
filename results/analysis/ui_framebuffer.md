@@ -478,3 +478,30 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - 对 38 张未收录唯一画面逐一试 `poke C+0x0C/+0x0E` 光标等状态，**没有一张恢复成完整多行菜单**。
 - 有效但不完整的观察：`7BC0/7C40` 的 C+0x0C=1..5 可显示单行参数；`6630/69F0`（idx=2 钩子会清零 C+0x0C）改 C+0x0E 可改选中行但标题条仍裁切；`81A0` C+0x0C=1 只清选中行；`6C30/7E90/E2D0/F0C0/BCD10/6C10/6604` 光标 poke 无变化。
 - 判断：这些地址多数是描述符/数据项而非独立屏幕上下文，或依赖运行期动态列表/滚动过渡状态；当前 180 张已覆盖可独立出图的屏幕。`probe_ui_ctx.sh` 对 180 项断言 PASS（2 个其它 step 的 FB1 非零 42,753/45,563，故其 fb1_min 设为 40,000；其余 178 张 FB1≥75,000）。
+
+---
+
+## 十七、画廊三语界面 + 固件 15 套语言资源 / 切换机制（2026-12-16 凌晨 3）
+
+### 1. HTML 画廊本地化（langC 队）
+
+`qemu-fr/tools/ui_gallery_pages.py` 生成器升级，重生成 `results/analysis/ui_gallery.html`（59,944 字节，UTF-8，LF）：
+- 顶部新增 **中文 / English / 日本語** 切换（`#lang-switch`，43 个文案 key ×3 语完整；含搜索/字段/来源/计数/lightbox/分页/空态/回退链）；
+- 支持 `data-i18n` 静态文案 + JS `T()` 动态文案，`<html lang>` / 标题随语言更新；localStorage `d300_ui_gallery_lang` 记忆 + 浏览器语言回退 + 缺失 key 回退中文→英文→key；
+- 既有功能保持：180 条 manifest、搜索/按 name/ctx 过滤、来源过滤、lightbox 上一张/下一张/Esc/backdrop、9 张分页 PNG/总览、相对路径 PNG、无外链。
+- 分页 PNG / `ui_gallery_pages.json` 重新生成后与旧字节一致。
+
+### 2. 固件语言资源结构（静态 + 探针）
+
+**15 套语言资源**（`results/analysis/language_blocks.md` / `language_blocks.json`，工具 `qemu-fr/tools/lang_blocks.py`）：
+- 语言表装载器 `0x19C3A4`：入参 `r4`=语言槽 0..14，jump table `0x1CFAB0`（15 分支）；每分支把 **4 张字符串表**基址写入 `u32[0x9F5B65FC +4/+8/+0xC/+0x10]`；首表表头首字节为 0 则不装载。
+- 槽 0..14：Polski / Suomi / Deutsch / English / Español / Français / Italiano / Nederlands / Português / Русский / Svenska / 中文 A / 中文 B / 日本語 / 한국어（每个都实测到四张表基址与首条文案样例）。
+- 设置字段：`u8[0x9F595AB0]` bits 3..6 为 4 位语言编号（写入口 `0x178B8A`：`(old & 0x87)|(r8<<3)`）；`0x21A228` 读它 → `u16[0x1C8934]` 置换表 `[2,3,...,14,0,1]` → 槽号 → `0x19C3A4`。
+- 当前生效（step 1.4M RAM dump）：`0x9F5B6600..660C = 0x406BF0/0x406BD4/0x4067B8/0x406180` → 槽 13 日本語；但设置字节值为 `0x09`（id=1→槽 3 English），说明开机默认写表与设置字段读取路径不同源。
+
+**动态探针**（新 `qemu-fr/tools/probe_lang.sh`：可配 TARGET/ARG4/RET + 追加 poke + 任意 RAM dump，killpg 清理；`language_switch.md/.json`）：
+- `TARGET=0x19C3A4 ARG4=13 → RET=0x1FB206`（播放屏 `C=0x9F5BDD30`）：与日文基线 PNG **逐像素相同**（FB0 136,361）→ 装载器调用正确。
+- `ARG4=11/12`（中文 A/B）：标题 `未登□`（FB0 136,399 / 137,209）→ CJK 字形码可走同一渲染器，日文字库缺 1 字。
+- `ARG4=0/3/14`（Polski/English/한국어）：标题 `-- □□□`，三者逐像素相同（FB0 136,220）→ 表确已切换（RAM dump 实证 `0x9F5B6600..` 变为目标语言 4 表），但拉丁/谚文字符未命中字模。
+- `TARGET=0x21A228` + poke `9F595AB0:6800`（id=13）：dump `0x9F5B6000` 四表变为 `0x43A698/0x43A67C/0x43A260/0x439C28`（槽 0 Polski），全链路实证。
+- **开放项**：要得到真正英文/拉丁界面还缺字体/编码模式切换（另一个全局或初始化调用）；`0x19C3A4` 只切字符串表。证据图 `lang_probe_idx3_tofu_fb0.png` / `lang_probe_idx12_cn_fb0.png`。

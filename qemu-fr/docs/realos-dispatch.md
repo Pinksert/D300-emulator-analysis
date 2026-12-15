@@ -8698,3 +8698,19 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 展示：`ui_gallery_pages.py` → 9 张分页 PNG（20 张/页，1320×1272）+ `ui_gallery_pages.json` + 单文件 `ui_gallery.html`（搜索/过滤/放大）；主总览 180 格 1334×2904；manifest 180 项。
 * 局部修补（`partial_recovery.md`）：38 张未收录画面逐个 poke 光标，无一恢复完整菜单；多数为数据项/依赖过渡状态。
 * `probe_ui_ctx.sh` 180 项断言 PASS（其它 step 2 张 fb1_min=40000，其余 178 张 ≥75000）。`gate_all.sh` 仍 26 行全绿。
+
+
+## 124. 语言机制：15 套语言表 + 设置字段映射 + 切换探针（2026-12-16 凌晨 3）
+
+详见 **[`../../results/analysis/language_blocks.md`](../../results/analysis/language_blocks.md)** 与 `language_switch.md`。
+
+* 新 `tools/lang_blocks.py`（静态）→ `results/analysis/language_blocks.json`：`0x19C3A4` 用 jump table `0x1CFAB0` 15 分支；
+  每槽 4 张字符串表基址写入 `u32[0x9F5B65FC+4/+8/+0xC/+0x10]`。槽 0..14 已识别：
+  Polski/Suomi/Deutsch/English/Español/Français/Italiano/Nederlands/Português/Русский/Svenska/中文A/中文B/日本語/한국어。
+* 设置字节 `u8[0x9F595AB0]` bits3..6 = 4 位语言编号（写入口 `0x178B8A`），
+  `0x21A228` 读它经 `u16[0x1C8934]` 置换 `[2,3,...,14,0,1]` → 槽号。
+  当前生效四表 = 槽 13 日本語（与设置字节 0x09 → 槽3 English 不同源，待查）。
+* 新 `tools/probe_lang.sh`（TARGET/ARG4/RET 可配 + 追加 poke + 任意 RAM dump + killpg）：
+  ARG4=13 逐像素复现日文基线；ARG4=11/12 中文渲染 `未登□`；ARG4=0/3/14 拉丁/谚文
+  变 3 个缺字框（表已换、字模缺）。开放项：字体/编码模式切换。
+* HTML 画廊三语（中/英/日 43 key×3）+ localStorage 回退由 `ui_gallery_pages.py` 生成，`ui_gallery.html` 59,944 B。

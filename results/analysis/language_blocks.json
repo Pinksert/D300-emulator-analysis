@@ -1,0 +1,315 @@
+{
+ "firmware": "data/B3000111.bin",
+ "selector_func": "0x19C3A4",
+ "jump_table": "0x1CFAB0",
+ "wrapper_func": "0x21A228",
+ "active_ptr_struct": "0x9F5B65FC (+4/+8/+0xC/+0x10)",
+ "setting_byte": "0x9F595AB0 bits 3..6",
+ "setting_field_mask": "0x87",
+ "setting_handler_func": "0x178B8A",
+ "lang_id_map": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  0,
+  1
+ ],
+ "lang_id_map_addr": "0x1C8934",
+ "blocks": [
+  {
+   "index": 0,
+   "name": "Polski",
+   "case": "0x19C3EA",
+   "tables": [
+    "0x43A698",
+    "0x43A67C",
+    "0x43A260",
+    "0x439C28"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x43BDA8",
+   "sample_hex": "4d454e55204f44545741525a414e494155737577616e6965207a646aaf00ae00466f6c646572206f64747761727a616e",
+   "sample_ascii": "MENU ODTWARZANIAUsuwanie zdj....Folder odtwarzan",
+   "block_ptr_range": [
+    "0x43BDA8",
+    "0x44E633"
+   ]
+  },
+  {
+   "index": 1,
+   "name": "Suomi",
+   "case": "0x19C424",
+   "tables": [
+    "0x3CB220",
+    "0x3CB204",
+    "0x3CADE8",
+    "0x3CA7B0"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x3CC930",
+   "sample_hex": "544f4953544f56414c494b4b4f506f69737461546f6973746f6b616e73696f4b9a009a006e6e9a002070797374794b75",
+   "sample_ascii": "TOISTOVALIKKOPoistaToistokansioK....nn.. pystyKu",
+   "block_ptr_range": [
+    "0x3CC930",
+    "0x3DCE34"
+   ]
+  },
+  {
+   "index": 2,
+   "name": "Deutsch",
+   "case": "0x19C45E",
+   "tables": [
+    "0x390B90",
+    "0x390B74",
+    "0x390758",
+    "0x390120"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x3922A0",
+   "sample_hex": "574945444552474142454ca900736368656e576965646572676162652d4f72646e6572416e7a6569676520696d20486f",
+   "sample_ascii": "WIEDERGABEL..schenWiedergabe-OrdnerAnzeige im Ho",
+   "block_ptr_range": [
+    "0x3922A0",
+    "0x3A5E3F"
+   ]
+  },
+  {
+   "index": 3,
+   "name": "English",
+   "case": "0x19C498",
+   "tables": [
+    "0x3A68B0",
+    "0x3A6894",
+    "0x3A6478",
+    "0x3A5E40"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x3A7FC0",
+   "sample_hex": "504c41594241434b204d454e5544656c657465506c61796261636b20666f6c646572526f746174652074616c6c536c69",
+   "sample_ascii": "PLAYBACK MENUDeletePlayback folderRotate tallSli",
+   "block_ptr_range": [
+    "0x3A7FC0",
+    "0x3B6B9B"
+   ]
+  },
+  {
+   "index": 4,
+   "name": "Espanol",
+   "case": "0x19C4D2",
+   "tables": [
+    "0x3B760C",
+    "0x3B75F0",
+    "0x3B71D4",
+    "0x3B6B9C"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x3B8D1C",
+   "sample_hex": "4d454e930020524550524f44554343498f004e426f727261724361727065746120726570726f6475636369a6006e4769",
+   "sample_ascii": "MEN.. REPRODUCCI..NBorrarCarpeta reproducci..nGi",
+   "block_ptr_range": [
+    "0x3B8D1C",
+    "0x3CA7AC"
+   ]
+  },
+  {
+   "index": 5,
+   "name": "Francais",
+   "case": "0x19C50C",
+   "tables": [
+    "0x3DD8A8",
+    "0x3DD88C",
+    "0x3DD470",
+    "0x3DCE38"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x3DEFB8",
+   "sample_hex": "4d454e552056495355414c49534154494f4e45666661636572446f73736965722064652076697375616c69736174696f",
+   "sample_ascii": "MENU VISUALISATIONEffacerDossier de visualisatio",
+   "block_ptr_range": [
+    "0x3DEFB8",
+    "0x3F2176"
+   ]
+  },
+  {
+   "index": 6,
+   "name": "Italiano",
+   "case": "0x19C546",
+   "tables": [
+    "0x3F2BE8",
+    "0x3F2BCC",
+    "0x3F27B0",
+    "0x3F2178"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x3F42F8",
+   "sample_hex": "4d454e5520444920564953494f4e4520504c415943616e63656c6c6143617274656c6c6120646920766973696f6e6520",
+   "sample_ascii": "MENU DI VISIONE PLAYCancellaCartella di visione ",
+   "block_ptr_range": [
+    "0x3F42F8",
+    "0x40617C"
+   ]
+  },
+  {
+   "index": 7,
+   "name": "Nederlands",
+   "case": "0x19C58C",
+   "tables": [
+    "0x428014",
+    "0x427FF8",
+    "0x427BDC",
+    "0x4275A4"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x429724",
+   "sample_hex": "57454552474156454d454e5557697373656e57656572676176656d6170447261616920706f727472657444696173686f",
+   "sample_ascii": "WEERGAVEMENUWissenWeergavemapDraai portretDiasho",
+   "block_ptr_range": [
+    "0x429724",
+    "0x439C24"
+   ]
+  },
+  {
+   "index": 8,
+   "name": "Portugues",
+   "case": "0x19C5D2",
+   "tables": [
+    "0x44F0A4",
+    "0x44F088",
+    "0x44EC6C",
+    "0x44E634"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x4507B4",
+   "sample_hex": "4d454e5520524550524f44558b0088004f456c696d696e6172506173746120646520726570726f64759c0099006f526f",
+   "sample_ascii": "MENU REPRODU....OEliminarPasta de reprodu....oRo",
+   "block_ptr_range": [
+    "0x4507B4",
+    "0x462E54"
+   ]
+  },
+  {
+   "index": 9,
+   "name": "Russkij",
+   "case": "0x19C618",
+   "tables": [
+    "0x4638C8",
+    "0x4638AC",
+    "0x463490",
+    "0x462E58"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x464FD8",
+   "sample_hex": "8c0185018d019b012090018501860188018c018001208f0190018e0191018c018e019201900180019301a1019d01a801",
+   "sample_ascii": "........ ............ ..........................",
+   "block_ptr_range": [
+    "0x464FD8",
+    "0x482123"
+   ]
+  },
+  {
+   "index": 10,
+   "name": "Svenska",
+   "case": "0x19C65E",
+   "tables": [
+    "0x482B94",
+    "0x482B78",
+    "0x48275C",
+    "0x482124"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x4842A4",
+   "sample_hex": "5649534e494e47534d454e595261646572615669736e696e67736d617070526f746572612068a9006742696c64737065",
+   "sample_ascii": "VISNINGSMENYRaderaVisningsmappRotera h..gBildspe",
+   "block_ptr_range": [
+    "0x4842A4",
+    "0x493D62"
+   ]
+  },
+  {
+   "index": 11,
+   "name": "Chinese-A",
+   "case": "0x19C69E",
+   "tables": [
+    "0x384828",
+    "0x38480C",
+    "0x3843F0",
+    "0x383DB8"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x385F38",
+   "sample_hex": "d321951fca218d1ed51df121d321951fd31fca1fb31e9420fe219f219e20d61eff1f951f9d1f0f07d11def1d8b21bb1e",
+   "sample_ascii": ".!...!.....!.!......... .!.!. ...............!..",
+   "block_ptr_range": [
+    "0x385F38",
+    "0x39011D"
+   ]
+  },
+  {
+   "index": 12,
+   "name": "Chinese-B",
+   "case": "0x19C6D6",
+   "tables": [
+    "0x4947D4",
+    "0x4947B8",
+    "0x49439C",
+    "0x493D64"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x495EE4",
+   "sample_hex": "a82fac2ff730f12ddb2de631a82fac2fb02fa32db92eb32fa8319b30ec31ed30bd30a830b22f8a2ee02e8430a82fac2f",
+   "sample_ascii": "././.0.-.-.1./././.-.../.1.0.1.0.0.0./.....0././",
+   "block_ptr_range": [
+    "0x495EE4",
+    "0x4A03CF"
+   ]
+  },
+  {
+   "index": 13,
+   "name": "Japanese",
+   "case": "0x19C70E",
+   "tables": [
+    "0x406BF0",
+    "0x406BD4",
+    "0x4067B8",
+    "0x406180"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x408300",
+   "sample_hex": "a90d910fb816a516bc16c616b60d9510a90d910fae168716c0169c16c616e20ffd0dc00f8f0dc40fcb0fbe0ddc0df50f",
+   "sample_ascii": "................................................",
+   "block_ptr_range": [
+    "0x408300",
+    "0x417AA0"
+   ]
+  },
+  {
+   "index": 14,
+   "name": "Korean",
+   "case": "0x19C746",
+   "tables": [
+    "0x418514",
+    "0x4184F8",
+    "0x4180DC",
+    "0x417AA4"
+   ],
+   "table_count": 4,
+   "sample_addr": "0x419C24",
+   "sample_hex": "0f07c925df2420a224c623d824d1250f07c925df2420af26d42320e224d0250f07cb26db2420c325db2320ce26cc250f",
+   "sample_ascii": "...%.$ .$.#.$.%...%.$ .&.# .$.%...&.$ .%.# .&.%.",
+   "block_ptr_range": [
+    "0x419C24",
+    "0x4275A2"
+   ]
+  }
+ ]
+}

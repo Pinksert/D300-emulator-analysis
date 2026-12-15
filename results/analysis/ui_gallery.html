@@ -21,6 +21,20 @@
   code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
   .wrap { max-width: 1560px; margin: 0 auto; padding: 18px 16px 40px; }
   header.top h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: .3px; }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .top-row h1 { margin: 0; flex: 1 1 auto; min-width: 200px; }
+  .lang-switch {
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px;
+  }
+  .lang-switch button {
+    background: transparent; color: var(--dim); border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; line-height: 1.4;
+  }
+  .lang-switch button:hover { color: var(--fg); }
+  .lang-switch button[aria-pressed="true"] {
+    background: var(--panel2); color: var(--fg); border-color: var(--accent); font-weight: 600;
+  }
   header.top p { margin: 3px 0; color: var(--dim); }
   .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .stat {
@@ -128,62 +142,69 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>D300 固件 UI 屏幕画廊</h1>
-    <p>共 <b>180</b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/ui_gallery_manifest.json</code> 的 <code>entries</code> 索引一致（#000–#179）。</p>
-    <p>来源：<code>qemu-fr/tools/probe_ui_ctx.sh</code> 的 <code>ITEMS</code> 列表经 call-on-pc 探针 dump 的帧缓冲，截图脚本 <code>ui_shots.sh</code> 转 PNG；像素为固件自己画进帧缓冲的真实界面，帧缓冲证据与说明见 <a href="ui_framebuffer.md">ui_framebuffer.md</a>。</p>
-    <p>静态总览：<a href="ui_gallery_contact_sheet.png">缩略总览图（174 张 1/4 缩放）</a> · 分页总览 PNG（每页 20 张，4×5）：<a href="ui_gallery_page_01.png">1</a> <a href="ui_gallery_page_02.png">2</a> <a href="ui_gallery_page_03.png">3</a> <a href="ui_gallery_page_04.png">4</a> <a href="ui_gallery_page_05.png">5</a> <a href="ui_gallery_page_06.png">6</a> <a href="ui_gallery_page_07.png">7</a> <a href="ui_gallery_page_08.png">8</a> <a href="ui_gallery_page_09.png">9</a> · <a href="ui_gallery_pages.json">ui_gallery_pages.json</a></p>
+    <div class="top-row">
+      <h1 data-i18n="h1">D300 固件 UI 屏幕画廊</h1>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="界面语言" data-i18n-aria-label="lang_aria">
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+        <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+      </div>
+    </div>
+    <p data-i18n-html="intro_html">共 <b>180</b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/ui_gallery_manifest.json</code> 的 <code>entries</code> 索引一致（#000–#179）。</p>
+    <p data-i18n-html="source_html">来源：<code>qemu-fr/tools/probe_ui_ctx.sh</code> 的 <code>ITEMS</code> 列表经 call-on-pc 探针 dump 的帧缓冲，截图脚本 <code>ui_shots.sh</code> 转 PNG；像素为固件自己画进帧缓冲的真实界面，帧缓冲证据与说明见 <a href="ui_framebuffer.md">ui_framebuffer.md</a>。</p>
+    <p data-i18n-html="overview_html">静态总览：<a href="ui_gallery_contact_sheet.png">缩略总览图（174 张 1/4 缩放）</a> · 分页总览 PNG（每页 20 张，4×5）：<a href="ui_gallery_page_01.png">1</a> <a href="ui_gallery_page_02.png">2</a> <a href="ui_gallery_page_03.png">3</a> <a href="ui_gallery_page_04.png">4</a> <a href="ui_gallery_page_05.png">5</a> <a href="ui_gallery_page_06.png">6</a> <a href="ui_gallery_page_07.png">7</a> <a href="ui_gallery_page_08.png">8</a> <a href="ui_gallery_page_09.png">9</a> · <a href="ui_gallery_pages.json">ui_gallery_pages.json</a></p>
     <div class="stats">
-      <span class="stat"><b>180</b>张屏幕</span>
-      <span class="stat"><b>44</b>existing（既有上下文）</span>
-      <span class="stat"><b>130</b>ram_sig（RAM 签名扫描）</span>
-      <span class="stat"><b>6</b>其他来源</span>
-      <span class="stat"><b>9</b>页分页总览（20 张/页）</span>
-      <span class="stat"><b>640×480</b>8bpp 灰度 FB0</span>
+      <span class="stat" data-i18n-html="stat_screens"><b>180</b>张屏幕</span>
+      <span class="stat" data-i18n-html="stat_existing"><b>44</b>existing（既有上下文）</span>
+      <span class="stat" data-i18n-html="stat_ramsig"><b>130</b>ram_sig（RAM 签名扫描）</span>
+      <span class="stat" data-i18n-html="stat_other"><b>6</b>其他来源</span>
+      <span class="stat" data-i18n-html="stat_pages"><b>9</b>页分页总览（20 张/页）</span>
+      <span class="stat" data-i18n-html="stat_fmt"><b>640×480</b>8bpp 灰度 FB0</span>
     </div>
   </header>
 
-  <section class="controls" aria-label="筛选">
-    <input id="q" type="search" placeholder="搜索 name / ctx，例如 iso、yesno、0x9F5B..." autocomplete="off" spellcheck="false">
-    <select id="field" aria-label="搜索字段">
-      <option value="all">全部字段（name + ctx）</option>
-      <option value="name">仅 name</option>
-      <option value="ctx">仅 ctx</option>
+  <section class="controls" aria-label="筛选" data-i18n-aria-label="filter_aria">
+    <input id="q" type="search" placeholder="搜索 name / ctx，例如 iso、yesno、0x9F5B..." autocomplete="off" spellcheck="false" aria-label="搜索 name / ctx" data-i18n-placeholder="search_placeholder" data-i18n-aria-label="search_placeholder">
+    <select id="field" aria-label="搜索字段" data-i18n-aria-label="search_field_aria">
+      <option value="all" data-i18n="opt_all_fields">全部字段（name + ctx）</option>
+      <option value="name" data-i18n="opt_name_only">仅 name</option>
+      <option value="ctx" data-i18n="opt_ctx_only">仅 ctx</option>
     </select>
-    <select id="src" aria-label="来源筛选">
-      <option value="all">全部来源</option>
-      <option value="existing">existing（44）</option>
-      <option value="ram_sig">ram_sig（130）</option>
+    <select id="src" aria-label="来源筛选" data-i18n-aria-label="src_aria">
+      <option value="all" data-i18n="opt_all_sources">全部来源</option>
+      <option value="existing" data-i18n="opt_existing">existing（44）</option>
+      <option value="ram_sig" data-i18n="opt_ramsig">ram_sig（130）</option>
     </select>
-    <button id="reset" type="button">重置</button>
+    <button id="reset" type="button" data-i18n="reset_btn">重置</button>
     <span id="count" class="count"></span>
   </section>
 
-  <main id="grid" class="grid" aria-label="屏幕缩略图网格"></main>
-  <p id="empty" class="empty" hidden>没有匹配的条目，试试清空搜索或重置筛选。</p>
+  <main id="grid" class="grid" aria-label="屏幕缩略图网格" data-i18n-aria-label="grid_aria"></main>
+  <p id="empty" class="empty" hidden data-i18n="empty">没有匹配的条目，试试清空搜索或重置筛选。</p>
 
   <details class="pages">
-    <summary>分页总览图（9 页，每页 20 张，4 列 × 5 行，320×240 / 张；点击看原图）</summary>
+    <summary data-i18n="pages_summary">分页总览图（9 页，每页 20 张，4 列 × 5 行，320×240 / 张；点击看原图）</summary>
     <div class="pgrid" id="pgrid"></div>
   </details>
 
-  <footer>
+  <footer data-i18n-html="footer_html">
     由 <code>qemu-fr/tools/ui_gallery_pages.py</code> 生成 · 数据内嵌自 <code>results/analysis/ui_gallery_manifest.json</code> · 图片经相对路径 <code>ui_ctx_&lt;name&gt;_fb0.png</code> 引用 · 纯静态、无外部依赖、可离线打开。
   </footer>
 </div>
 
-<dialog id="lb" aria-label="放大查看">
+<dialog id="lb" aria-label="放大查看" data-i18n-aria-label="lightbox_aria">
   <div class="lb-inner">
     <div class="lb-top">
       <div class="lb-title" id="lb-title"></div>
-      <button class="lb-close" id="lb-close" type="button" aria-label="关闭">×</button>
+      <button class="lb-close" id="lb-close" type="button" aria-label="关闭" data-i18n-aria-label="close_aria">×</button>
     </div>
     <div class="lb-stage"><img id="lb-img" alt=""></div>
     <div class="lb-bar">
       <div class="lb-info" id="lb-info"></div>
       <div class="lb-actions">
-        <a id="lb-raw" href="#" target="_blank" rel="noopener">打开原图 ↗</a>
-        <button id="lb-prev" type="button">← 上一张</button>
-        <button id="lb-next" type="button">下一张 →</button>
+        <a id="lb-raw" href="#" target="_blank" rel="noopener" data-i18n="lb_raw">打开原图 ↗</a>
+        <button id="lb-prev" type="button" data-i18n="lb_prev">← 上一张</button>
+        <button id="lb-next" type="button" data-i18n="lb_next">下一张 →</button>
       </div>
     </div>
   </div>
@@ -191,11 +212,16 @@
 
 <script id="manifest-data" type="application/json">[{"i":0,"name":"playlist","ctx":"0x9F5BDD30","fb0_nonzero":136361,"source":"existing","img":"ui_ctx_playlist_fb0.png"},{"i":1,"name":"timer","ctx":"0x9F5B6D20","fb0_nonzero":109736,"source":"existing","img":"ui_ctx_timer_fb0.png"},{"i":2,"name":"playback","ctx":"0x9F5B6DB0","fb0_nonzero":81003,"source":"existing","img":"ui_ctx_playback_fb0.png"},{"i":3,"name":"delete_confirm","ctx":"0x9F5B6DD0","fb0_nonzero":37603,"source":"existing","img":"ui_ctx_delete_confirm_fb0.png"},{"i":4,"name":"interval","ctx":"0x9F5B6CE0","fb0_nonzero":53374,"source":"existing","img":"ui_ctx_interval_fb0.png"},{"i":5,"name":"display_opts","ctx":"0x9F5B6ED0","fb0_nonzero":191972,"source":"existing","img":"ui_ctx_display_opts_fb0.png"},{"i":6,"name":"display_opts2","ctx":"0x9F5B6BC0","fb0_nonzero":80484,"source":"existing","img":"ui_ctx_display_opts2_fb0.png"},{"i":7,"name":"yesno","ctx":"0x9F5B6E00","fb0_nonzero":81699,"source":"existing","img":"ui_ctx_yesno_fb0.png"},{"i":8,"name":"frame_advance","ctx":"0x9F5B6E40","fb0_nonzero":80617,"source":"existing","img":"ui_ctx_frame_advance_fb0.png"},{"i":9,"name":"clear_hidden","ctx":"0x9F5B6F80","fb0_nonzero":62715,"source":"existing","img":"ui_ctx_clear_hidden_fb0.png"},{"i":10,"name":"clear_print","ctx":"0x9F5B6B10","fb0_nonzero":61995,"source":"existing","img":"ui_ctx_clear_print_fb0.png"},{"i":11,"name":"retouch","ctx":"0x9F5B66D0","fb0_nonzero":206085,"source":"existing","img":"ui_ctx_retouch_fb0.png"},{"i":12,"name":"sky_tone","ctx":"0x9F5B6790","fb0_nonzero":55261,"source":"existing","img":"ui_ctx_sky_tone_fb0.png"},{"i":13,"name":"bw_tone","ctx":"0x9F5B6830","fb0_nonzero":85725,"source":"existing","img":"ui_ctx_bw_tone_fb0.png"},{"i":14,"name":"yesno2","ctx":"0x9F5B6690","fb0_nonzero":54046,"source":"existing","img":"ui_ctx_yesno2_fb0.png"},{"i":15,"name":"folder_select","ctx":"0x9F5B7030","fb0_nonzero":79007,"source":"existing","img":"ui_ctx_folder_select_fb0.png"},{"i":16,"name":"delete_all","ctx":"0x9F5B70C0","fb0_nonzero":63720,"source":"existing","img":"ui_ctx_delete_all_fb0.png"},{"i":17,"name":"delete_count","ctx":"0x9F5B7150","fb0_nonzero":63276,"source":"existing","img":"ui_ctx_delete_count_fb0.png"},{"i":18,"name":"quick_adjust","ctx":"0x9F5B71F0","fb0_nonzero":164761,"source":"existing","img":"ui_ctx_quick_adjust_fb0.png"},{"i":19,"name":"sharpness","ctx":"0x9F5B7270","fb0_nonzero":136444,"source":"existing","img":"ui_ctx_sharpness_fb0.png"},{"i":20,"name":"slot_list","ctx":"0x9F5B74F0","fb0_nonzero":215578,"source":"existing","img":"ui_ctx_slot_list_fb0.png"},{"i":21,"name":"folder_list","ctx":"0x9F5B79B0","fb0_nonzero":191631,"source":"existing","img":"ui_ctx_folder_list_fb0.png"},{"i":22,"name":"iso1","ctx":"0x9F5B7CF0","fb0_nonzero":216998,"source":"existing","img":"ui_ctx_iso1_fb0.png"},{"i":23,"name":"iso2","ctx":"0x9F5B7DE0","fb0_nonzero":193414,"source":"existing","img":"ui_ctx_iso2_fb0.png"},{"i":24,"name":"shutter","ctx":"0x9F5B8200","fb0_nonzero":218688,"source":"existing","img":"ui_ctx_shutter_fb0.png"},{"i":25,"name":"mymenu","ctx":"0x9F5B8900","fb0_nonzero":191341,"source":"existing","img":"ui_ctx_mymenu_fb0.png"},{"i":26,"name":"gain_setting","ctx":"0x9F5B8010","fb0_nonzero":80484,"source":"existing","img":"ui_ctx_gain_setting_fb0.png"},{"i":27,"name":"yesno_opt_no","ctx":"0x9F5B8060","fb0_nonzero":81699,"source":"existing","img":"ui_ctx_yesno_opt_no_fb0.png"},{"i":28,"name":"liveview_mode","ctx":"0x9F5B80D0","fb0_nonzero":80594,"source":"existing","img":"ui_ctx_liveview_mode_fb0.png"},{"i":29,"name":"release_mode","ctx":"0x9F5B8110","fb0_nonzero":80535,"source":"existing","img":"ui_ctx_release_mode_fb0.png"},{"i":30,"name":"handheld_tripod","ctx":"0x9F5B8160","fb0_nonzero":79757,"source":"existing","img":"ui_ctx_handheld_tripod_fb0.png"},{"i":31,"name":"iso3","ctx":"0x9F5B83D0","fb0_nonzero":137428,"source":"existing","img":"ui_ctx_iso3_fb0.png"},{"i":32,"name":"yesno_opt_yes","ctx":"0x9F5B8440","fb0_nonzero":81849,"source":"existing","img":"ui_ctx_yesno_opt_yes_fb0.png"},{"i":33,"name":"iso4","ctx":"0x9F5B8480","fb0_nonzero":216998,"source":"existing","img":"ui_ctx_iso4_fb0.png"},{"i":34,"name":"sharp_level","ctx":"0x9F5B85D0","fb0_nonzero":107828,"source":"existing","img":"ui_ctx_sharp_level_fb0.png"},{"i":35,"name":"sharp_level2","ctx":"0x9F5B8670","fb0_nonzero":109571,"source":"existing","img":"ui_ctx_sharp_level2_fb0.png"},{"i":36,"name":"color_space","ctx":"0x9F5B86D0","fb0_nonzero":81610,"source":"existing","img":"ui_ctx_color_space_fb0.png"},{"i":37,"name":"edit_register","ctx":"0x9F5B8710","fb0_nonzero":107970,"source":"existing","img":"ui_ctx_edit_register_fb0.png"},{"i":38,"name":"register_menu","ctx":"0x9F5B8770","fb0_nonzero":80569,"source":"existing","img":"ui_ctx_register_menu_fb0.png"},{"i":39,"name":"slot_list2","ctx":"0x9F5B87C0","fb0_nonzero":218688,"source":"existing","img":"ui_ctx_slot_list2_fb0.png"},{"i":40,"name":"empty_title","ctx":"0x9F5B89F0","fb0_nonzero":192217,"source":"existing","img":"ui_ctx_empty_title_fb0.png"},{"i":41,"name":"empty_dash","ctx":"0x9F5B8A20","fb0_nonzero":165721,"source":"existing","img":"ui_ctx_empty_dash_fb0.png"},{"i":42,"name":"delete_picture","ctx":"0x9F5B8A50","fb0_nonzero":76524,"source":"existing","img":"ui_ctx_delete_picture_fb0.png"},{"i":43,"name":"delete_picture2","ctx":"0x9F5B8BB0","fb0_nonzero":76524,"source":"existing","img":"ui_ctx_delete_picture2_fb0.png"},{"i":44,"name":"u6610","ctx":"0x9F5B6610","fb0_nonzero":164054,"source":"ram_sig","img":"ui_ctx_u6610_fb0.png","hash":"993673ae88","sheet":0,"pos":4},{"i":45,"name":"u7b60","ctx":"0x9F5B7B60","fb0_nonzero":108015,"source":"ram_sig","img":"ui_ctx_u7b60_fb0.png","hash":"7be094aa36","sheet":0,"pos":19},{"i":46,"name":"u93b0","ctx":"0x9F5B93B0","fb0_nonzero":221979,"source":"ram_sig","img":"ui_ctx_u93b0_fb0.png","hash":"7d6060de9d","sheet":1,"pos":15},{"i":47,"name":"u9490","ctx":"0x9F5B9490","fb0_nonzero":137044,"source":"ram_sig","img":"ui_ctx_u9490_fb0.png","hash":"9f72738952","sheet":1,"pos":16},{"i":48,"name":"u9570","ctx":"0x9F5B9570","fb0_nonzero":218688,"source":"ram_sig","img":"ui_ctx_u9570_fb0.png","hash":"52d4b44496","sheet":1,"pos":17},{"i":49,"name":"u9c20","ctx":"0x9F5B9C20","fb0_nonzero":194063,"source":"ram_sig","img":"ui_ctx_u9c20_fb0.png","hash":"af25a660c2","sheet":1,"pos":18},{"i":50,"name":"u9df0","ctx":"0x9F5B9DF0","fb0_nonzero":80371,"source":"ram_sig","img":"ui_ctx_u9df0_fb0.png","hash":"1e7f343f75","sheet":1,"pos":19},{"i":51,"name":"u9e30","ctx":"0x9F5B9E30","fb0_nonzero":80186,"source":"ram_sig","img":"ui_ctx_u9e30_fb0.png","hash":"0fc0499922","sheet":2,"pos":0},{"i":52,"name":"u9e70","ctx":"0x9F5B9E70","fb0_nonzero":79156,"source":"ram_sig","img":"ui_ctx_u9e70_fb0.png","hash":"783eafe28a","sheet":2,"pos":1},{"i":53,"name":"u9ec0","ctx":"0x9F5B9EC0","fb0_nonzero":80468,"source":"ram_sig","img":"ui_ctx_u9ec0_fb0.png","hash":"7102a9d47a","sheet":2,"pos":2},{"i":54,"name":"u9f00","ctx":"0x9F5B9F00","fb0_nonzero":145916,"source":"ram_sig","img":"ui_ctx_u9f00_fb0.png","hash":"a0138a957c","sheet":2,"pos":3},{"i":55,"name":"u9f50","ctx":"0x9F5B9F50","fb0_nonzero":220334,"source":"ram_sig","img":"ui_ctx_u9f50_fb0.png","hash":"9b8a229374","sheet":2,"pos":4},{"i":56,"name":"u9ff0","ctx":"0x9F5B9FF0","fb0_nonzero":31283,"source":"ram_sig","img":"ui_ctx_u9ff0_fb0.png","hash":"5e6407ce71","sheet":2,"pos":5},{"i":57,"name":"ua040","ctx":"0x9F5BA040","fb0_nonzero":79344,"source":"ram_sig","img":"ui_ctx_ua040_fb0.png","hash":"2fa726dabc","sheet":2,"pos":6},{"i":58,"name":"ua120","ctx":"0x9F5BA120","fb0_nonzero":138435,"source":"ram_sig","img":"ui_ctx_ua120_fb0.png","hash":"3f5ae67459","sheet":2,"pos":7},{"i":59,"name":"ua190","ctx":"0x9F5BA190","fb0_nonzero":110876,"source":"ram_sig","img":"ui_ctx_ua190_fb0.png","hash":"f73b64eba8","sheet":2,"pos":8},{"i":60,"name":"ua2f0","ctx":"0x9F5BA2F0","fb0_nonzero":111550,"source":"ram_sig","img":"ui_ctx_ua2f0_fb0.png","hash":"91aeaf4bfc","sheet":2,"pos":9},{"i":61,"name":"ua370","ctx":"0x9F5BA370","fb0_nonzero":218604,"source":"ram_sig","img":"ui_ctx_ua370_fb0.png","hash":"1808d3c9b3","sheet":2,"pos":10},{"i":62,"name":"ua950","ctx":"0x9F5BA950","fb0_nonzero":80047,"source":"ram_sig","img":"ui_ctx_ua950_fb0.png","hash":"51aaafc4b3","sheet":2,"pos":11},{"i":63,"name":"ua990","ctx":"0x9F5BA990","fb0_nonzero":80110,"source":"ram_sig","img":"ui_ctx_ua990_fb0.png","hash":"aa89086bff","sheet":2,"pos":12},{"i":64,"name":"uaa10","ctx":"0x9F5BAA10","fb0_nonzero":106705,"source":"ram_sig","img":"ui_ctx_uaa10_fb0.png","hash":"0bfb0538a8","sheet":2,"pos":13},{"i":65,"name":"uaab0","ctx":"0x9F5BAAB0","fb0_nonzero":79667,"source":"ram_sig","img":"ui_ctx_uaab0_fb0.png","hash":"a1c5a8dfe0","sheet":2,"pos":14},{"i":66,"name":"uab70","ctx":"0x9F5BAB70","fb0_nonzero":50623,"source":"ram_sig","img":"ui_ctx_uab70_fb0.png","hash":"702aa240ce","sheet":2,"pos":15},{"i":67,"name":"uabb0","ctx":"0x9F5BABB0","fb0_nonzero":108506,"source":"ram_sig","img":"ui_ctx_uabb0_fb0.png","hash":"a562d62acd","sheet":2,"pos":16},{"i":68,"name":"uac10","ctx":"0x9F5BAC10","fb0_nonzero":218688,"source":"ram_sig","img":"ui_ctx_uac10_fb0.png","hash":"81661323ee","sheet":2,"pos":17},{"i":69,"name":"uad10","ctx":"0x9F5BAD10","fb0_nonzero":47721,"source":"ram_sig","img":"ui_ctx_uad10_fb0.png","hash":"d14460ce26","sheet":2,"pos":18},{"i":70,"name":"uad50","ctx":"0x9F5BAD50","fb0_nonzero":136378,"source":"ram_sig","img":"ui_ctx_uad50_fb0.png","hash":"7a857c14c2","sheet":2,"pos":19},{"i":71,"name":"uadc0","ctx":"0x9F5BADC0","fb0_nonzero":218688,"source":"ram_sig","img":"ui_ctx_uadc0_fb0.png","hash":"258603a674","sheet":3,"pos":0},{"i":72,"name":"uaeb0","ctx":"0x9F5BAEB0","fb0_nonzero":46351,"source":"ram_sig","img":"ui_ctx_uaeb0_fb0.png","hash":"1475ec1beb","sheet":3,"pos":1},{"i":73,"name":"uaef0","ctx":"0x9F5BAEF0","fb0_nonzero":135192,"source":"ram_sig","img":"ui_ctx_uaef0_fb0.png","hash":"7483367d2c","sheet":3,"pos":2},{"i":74,"name":"ub0d0","ctx":"0x9F5BB0D0","fb0_nonzero":80624,"source":"ram_sig","img":"ui_ctx_ub0d0_fb0.png","hash":"96fc9bf74f","sheet":3,"pos":3},{"i":75,"name":"ub110","ctx":"0x9F5BB110","fb0_nonzero":106730,"source":"ram_sig","img":"ui_ctx_ub110_fb0.png","hash":"e344a63120","sheet":3,"pos":4},{"i":76,"name":"ub170","ctx":"0x9F5BB170","fb0_nonzero":80787,"source":"ram_sig","img":"ui_ctx_ub170_fb0.png","hash":"cfcfcd31e0","sheet":3,"pos":5},{"i":77,"name":"ub1c0","ctx":"0x9F5BB1C0","fb0_nonzero":79644,"source":"ram_sig","img":"ui_ctx_ub1c0_fb0.png","hash":"b8100c85ca","sheet":3,"pos":6},{"i":78,"name":"ub210","ctx":"0x9F5BB210","fb0_nonzero":80971,"source":"ram_sig","img":"ui_ctx_ub210_fb0.png","hash":"71c7fc0a59","sheet":3,"pos":7},{"i":79,"name":"ub250","ctx":"0x9F5BB250","fb0_nonzero":108630,"source":"ram_sig","img":"ui_ctx_ub250_fb0.png","hash":"12dc9c9a97","sheet":3,"pos":8},{"i":80,"name":"ub2b0","ctx":"0x9F5BB2B0","fb0_nonzero":108310,"source":"ram_sig","img":"ui_ctx_ub2b0_fb0.png","hash":"de973bfd10","sheet":3,"pos":9},{"i":81,"name":"ub310","ctx":"0x9F5BB310","fb0_nonzero":81849,"source":"ram_sig","img":"ui_ctx_ub310_fb0.png","hash":"f39b135d3a","sheet":3,"pos":10},{"i":82,"name":"ub350","ctx":"0x9F5BB350","fb0_nonzero":109315,"source":"ram_sig","img":"ui_ctx_ub350_fb0.png","hash":"1daee01ea2","sheet":3,"pos":11},{"i":83,"name":"ub570","ctx":"0x9F5BB570","fb0_nonzero":220605,"source":"ram_sig","img":"ui_ctx_ub570_fb0.png","hash":"f096bdac8b","sheet":3,"pos":12},{"i":84,"name":"ub650","ctx":"0x9F5BB650","fb0_nonzero":220409,"source":"ram_sig","img":"ui_ctx_ub650_fb0.png","hash":"51553dcbf3","sheet":3,"pos":13},{"i":85,"name":"ub700","ctx":"0x9F5BB700","fb0_nonzero":80431,"source":"ram_sig","img":"ui_ctx_ub700_fb0.png","hash":"c1da73b168","sheet":3,"pos":14},{"i":86,"name":"ub740","ctx":"0x9F5BB740","fb0_nonzero":106507,"source":"ram_sig","img":"ui_ctx_ub740_fb0.png","hash":"8af93087e1","sheet":3,"pos":15},{"i":87,"name":"ub820","ctx":"0x9F5BB820","fb0_nonzero":81323,"source":"ram_sig","img":"ui_ctx_ub820_fb0.png","hash":"3c4a27948b","sheet":3,"pos":16},{"i":88,"name":"ub860","ctx":"0x9F5BB860","fb0_nonzero":81004,"source":"ram_sig","img":"ui_ctx_ub860_fb0.png","hash":"2582c4d38d","sheet":3,"pos":17},{"i":89,"name":"ub8a0","ctx":"0x9F5BB8A0","fb0_nonzero":81849,"source":"ram_sig","img":"ui_ctx_ub8a0_fb0.png","hash":"de10cddf57","sheet":3,"pos":18},{"i":90,"name":"ub920","ctx":"0x9F5BB920","fb0_nonzero":191682,"source":"ram_sig","img":"ui_ctx_ub920_fb0.png","hash":"a12a90ecaf","sheet":3,"pos":19},{"i":91,"name":"uba30","ctx":"0x9F5BBA30","fb0_nonzero":81355,"source":"ram_sig","img":"ui_ctx_uba30_fb0.png","hash":"8d5769b3b6","sheet":4,"pos":0},{"i":92,"name":"uba80","ctx":"0x9F5BBA80","fb0_nonzero":136244,"source":"ram_sig","img":"ui_ctx_uba80_fb0.png","hash":"d11e3cac21","sheet":4,"pos":1},{"i":93,"name":"ubaf0","ctx":"0x9F5BBAF0","fb0_nonzero":108614,"source":"ram_sig","img":"ui_ctx_ubaf0_fb0.png","hash":"6d7c66ba34","sheet":4,"pos":2},{"i":94,"name":"ubb50","ctx":"0x9F5BBB50","fb0_nonzero":221091,"source":"ram_sig","img":"ui_ctx_ubb50_fb0.png","hash":"b06ed7e71f","sheet":4,"pos":3},{"i":95,"name":"ubc50","ctx":"0x9F5BBC50","fb0_nonzero":76414,"source":"ram_sig","img":"ui_ctx_ubc50_fb0.png","hash":"3f951c8bfe","sheet":4,"pos":4},{"i":96,"name":"ubc90","ctx":"0x9F5BBC90","fb0_nonzero":80004,"source":"ram_sig","img":"ui_ctx_ubc90_fb0.png","hash":"2e3d8d9277","sheet":4,"pos":5},{"i":97,"name":"ubd70","ctx":"0x9F5BBD70","fb0_nonzero":136518,"source":"ram_sig","img":"ui_ctx_ubd70_fb0.png","hash":"4cd3c88e56","sheet":4,"pos":6},{"i":98,"name":"ube30","ctx":"0x9F5BBE30","fb0_nonzero":81489,"source":"ram_sig","img":"ui_ctx_ube30_fb0.png","hash":"1b617fc700","sheet":4,"pos":8},{"i":99,"name":"ubf20","ctx":"0x9F5BBF20","fb0_nonzero":193026,"source":"ram_sig","img":"ui_ctx_ubf20_fb0.png","hash":"ef01e63a06","sheet":4,"pos":9},{"i":100,"name":"ubff0","ctx":"0x9F5BBFF0","fb0_nonzero":81765,"source":"ram_sig","img":"ui_ctx_ubff0_fb0.png","hash":"fa8e69c9a1","sheet":4,"pos":10},{"i":101,"name":"uc070","ctx":"0x9F5BC070","fb0_nonzero":81966,"source":"ram_sig","img":"ui_ctx_uc070_fb0.png","hash":"fe8eb21c5a","sheet":4,"pos":11},{"i":102,"name":"uc100","ctx":"0x9F5BC100","fb0_nonzero":108413,"source":"ram_sig","img":"ui_ctx_uc100_fb0.png","hash":"cefa79e4d0","sheet":4,"pos":12},{"i":103,"name":"uc160","ctx":"0x9F5BC160","fb0_nonzero":109760,"source":"ram_sig","img":"ui_ctx_uc160_fb0.png","hash":"a2c97da673","sheet":4,"pos":13},{"i":104,"name":"uc1c0","ctx":"0x9F5BC1C0","fb0_nonzero":80543,"source":"ram_sig","img":"ui_ctx_uc1c0_fb0.png","hash":"ab9a8147ca","sheet":4,"pos":14},{"i":105,"name":"uc200","ctx":"0x9F5BC200","fb0_nonzero":81723,"source":"ram_sig","img":"ui_ctx_uc200_fb0.png","hash":"ae715f97e4","sheet":4,"pos":15},{"i":106,"name":"uc420","ctx":"0x9F5BC420","fb0_nonzero":137710,"source":"ram_sig","img":"ui_ctx_uc420_fb0.png","hash":"6fc1ec6dea","sheet":4,"pos":16},{"i":107,"name":"uc4f0","ctx":"0x9F5BC4F0","fb0_nonzero":161817,"source":"ram_sig","img":"ui_ctx_uc4f0_fb0.png","hash":"a4c0e7a3a1","sheet":4,"pos":17},{"i":108,"name":"uc570","ctx":"0x9F5BC570","fb0_nonzero":191385,"source":"ram_sig","img":"ui_ctx_uc570_fb0.png","hash":"470fd19111","sheet":4,"pos":18},{"i":109,"name":"uc600","ctx":"0x9F5BC600","fb0_nonzero":108326,"source":"ram_sig","img":"ui_ctx_uc600_fb0.png","hash":"ff03fe5636","sheet":4,"pos":19},{"i":110,"name":"uc690","ctx":"0x9F5BC690","fb0_nonzero":134442,"source":"ram_sig","img":"ui_ctx_uc690_fb0.png","hash":"a352a160e3","sheet":5,"pos":0},{"i":111,"name":"uc730","ctx":"0x9F5BC730","fb0_nonzero":106814,"source":"ram_sig","img":"ui_ctx_uc730_fb0.png","hash":"0deaf65161","sheet":5,"pos":1},{"i":112,"name":"uc7c0","ctx":"0x9F5BC7C0","fb0_nonzero":106516,"source":"ram_sig","img":"ui_ctx_uc7c0_fb0.png","hash":"825775f7b2","sheet":5,"pos":2},{"i":113,"name":"uc8a0","ctx":"0x9F5BC8A0","fb0_nonzero":144873,"source":"ram_sig","img":"ui_ctx_uc8a0_fb0.png","hash":"4aa73b643d","sheet":5,"pos":3},{"i":114,"name":"ucb10","ctx":"0x9F5BCB10","fb0_nonzero":53338,"source":"ram_sig","img":"ui_ctx_ucb10_fb0.png","hash":"f92e548509","sheet":5,"pos":4},{"i":115,"name":"ucbd0","ctx":"0x9F5BCBD0","fb0_nonzero":82502,"source":"ram_sig","img":"ui_ctx_ucbd0_fb0.png","hash":"c70eabe5f2","sheet":5,"pos":5},{"i":116,"name":"ucc40","ctx":"0x9F5BCC40","fb0_nonzero":143609,"source":"ram_sig","img":"ui_ctx_ucc40_fb0.png","hash":"14e6747d14","sheet":5,"pos":6},{"i":117,"name":"ucdd0","ctx":"0x9F5BCDD0","fb0_nonzero":79582,"source":"ram_sig","img":"ui_ctx_ucdd0_fb0.png","hash":"9aa54e3600","sheet":5,"pos":8},{"i":118,"name":"uce60","ctx":"0x9F5BCE60","fb0_nonzero":166294,"source":"ram_sig","img":"ui_ctx_uce60_fb0.png","hash":"85086f7adc","sheet":5,"pos":9},{"i":119,"name":"uce80","ctx":"0x9F5BCE80","fb0_nonzero":79054,"source":"ram_sig","img":"ui_ctx_uce80_fb0.png","hash":"f15c0e0e05","sheet":5,"pos":10},{"i":120,"name":"ucea0","ctx":"0x9F5BCEA0","fb0_nonzero":138216,"source":"ram_sig","img":"ui_ctx_ucea0_fb0.png","hash":"497c49260b","sheet":5,"pos":11},{"i":121,"name":"ucec0","ctx":"0x9F5BCEC0","fb0_nonzero":54046,"source":"ram_sig","img":"ui_ctx_ucec0_fb0.png","hash":"830d248914","sheet":5,"pos":12},{"i":122,"name":"ucee0","ctx":"0x9F5BCEE0","fb0_nonzero":108356,"source":"ram_sig","img":"ui_ctx_ucee0_fb0.png","hash":"31eac7a2fa","sheet":5,"pos":13},{"i":123,"name":"ucf20","ctx":"0x9F5BCF20","fb0_nonzero":53854,"source":"ram_sig","img":"ui_ctx_ucf20_fb0.png","hash":"c3ae185817","sheet":5,"pos":14},{"i":124,"name":"ucf60","ctx":"0x9F5BCF60","fb0_nonzero":24515,"source":"ram_sig","img":"ui_ctx_ucf60_fb0.png","hash":"e3eb680546","sheet":5,"pos":15},{"i":125,"name":"ud110","ctx":"0x9F5BD110","fb0_nonzero":105902,"source":"ram_sig","img":"ui_ctx_ud110_fb0.png","hash":"8f50b81ea0","sheet":5,"pos":16},{"i":126,"name":"ud250","ctx":"0x9F5BD250","fb0_nonzero":115180,"source":"ram_sig","img":"ui_ctx_ud250_fb0.png","hash":"2244374851","sheet":5,"pos":17},{"i":127,"name":"ud5f0","ctx":"0x9F5BD5F0","fb0_nonzero":108356,"source":"ram_sig","img":"ui_ctx_ud5f0_fb0.png","hash":"ba8c41687a","sheet":5,"pos":18},{"i":128,"name":"ud650","ctx":"0x9F5BD650","fb0_nonzero":80456,"source":"ram_sig","img":"ui_ctx_ud650_fb0.png","hash":"0b5289358d","sheet":5,"pos":19},{"i":129,"name":"ud6c0","ctx":"0x9F5BD6C0","fb0_nonzero":81375,"source":"ram_sig","img":"ui_ctx_ud6c0_fb0.png","hash":"a047052fa1","sheet":6,"pos":0},{"i":130,"name":"ud700","ctx":"0x9F5BD700","fb0_nonzero":81476,"source":"ram_sig","img":"ui_ctx_ud700_fb0.png","hash":"ad096da68f","sheet":6,"pos":1},{"i":131,"name":"ud740","ctx":"0x9F5BD740","fb0_nonzero":164100,"source":"ram_sig","img":"ui_ctx_ud740_fb0.png","hash":"50fb06bec9","sheet":6,"pos":2},{"i":132,"name":"ud800","ctx":"0x9F5BD800","fb0_nonzero":81699,"source":"ram_sig","img":"ui_ctx_ud800_fb0.png","hash":"a5dce60f23","sheet":6,"pos":3},{"i":133,"name":"ud840","ctx":"0x9F5BD840","fb0_nonzero":109255,"source":"ram_sig","img":"ui_ctx_ud840_fb0.png","hash":"44ff755e91","sheet":6,"pos":4},{"i":134,"name":"ud8a0","ctx":"0x9F5BD8A0","fb0_nonzero":80717,"source":"ram_sig","img":"ui_ctx_ud8a0_fb0.png","hash":"48a25929ad","sheet":6,"pos":5},{"i":135,"name":"ud8e0","ctx":"0x9F5BD8E0","fb0_nonzero":65606,"source":"ram_sig","img":"ui_ctx_ud8e0_fb0.png","hash":"966e62dacf","sheet":6,"pos":6},{"i":136,"name":"ud920","ctx":"0x9F5BD920","fb0_nonzero":81375,"source":"ram_sig","img":"ui_ctx_ud920_fb0.png","hash":"95a41c74b6","sheet":6,"pos":7},{"i":137,"name":"ud960","ctx":"0x9F5BD960","fb0_nonzero":108364,"source":"ram_sig","img":"ui_ctx_ud960_fb0.png","hash":"d9b410ec73","sheet":6,"pos":8},{"i":138,"name":"ud9c0","ctx":"0x9F5BD9C0","fb0_nonzero":83690,"source":"ram_sig","img":"ui_ctx_ud9c0_fb0.png","hash":"eaace7fea7","sheet":6,"pos":9},{"i":139,"name":"udad0","ctx":"0x9F5BDAD0","fb0_nonzero":134071,"source":"ram_sig","img":"ui_ctx_udad0_fb0.png","hash":"3a1fe76773","sheet":6,"pos":10},{"i":140,"name":"udbb0","ctx":"0x9F5BDBB0","fb0_nonzero":80704,"source":"ram_sig","img":"ui_ctx_udbb0_fb0.png","hash":"85ae4881d4","sheet":6,"pos":11},{"i":141,"name":"udc70","ctx":"0x9F5BDC70","fb0_nonzero":107946,"source":"ram_sig","img":"ui_ctx_udc70_fb0.png","hash":"b294a1d481","sheet":6,"pos":12},{"i":142,"name":"uddf0","ctx":"0x9F5BDDF0","fb0_nonzero":191972,"source":"ram_sig","img":"ui_ctx_uddf0_fb0.png","hash":"ff9b67644f","sheet":6,"pos":13},{"i":143,"name":"ude70","ctx":"0x9F5BDE70","fb0_nonzero":139300,"source":"ram_sig","img":"ui_ctx_ude70_fb0.png","hash":"4f153e1b91","sheet":6,"pos":14},{"i":144,"name":"udf30","ctx":"0x9F5BDF30","fb0_nonzero":106926,"source":"ram_sig","img":"ui_ctx_udf30_fb0.png","hash":"267d3e6504","sheet":6,"pos":15},{"i":145,"name":"udfc0","ctx":"0x9F5BDFC0","fb0_nonzero":138216,"source":"ram_sig","img":"ui_ctx_udfc0_fb0.png","hash":"fb63cb7bb6","sheet":6,"pos":16},{"i":146,"name":"ue040","ctx":"0x9F5BE040","fb0_nonzero":81125,"source":"ram_sig","img":"ui_ctx_ue040_fb0.png","hash":"c598c001f4","sheet":6,"pos":17},{"i":147,"name":"ue0a0","ctx":"0x9F5BE0A0","fb0_nonzero":79468,"source":"ram_sig","img":"ui_ctx_ue0a0_fb0.png","hash":"e7326c167d","sheet":6,"pos":18},{"i":148,"name":"ue100","ctx":"0x9F5BE100","fb0_nonzero":61293,"source":"ram_sig","img":"ui_ctx_ue100_fb0.png","hash":"295093bfae","sheet":6,"pos":19},{"i":149,"name":"ue1d0","ctx":"0x9F5BE1D0","fb0_nonzero":80327,"source":"ram_sig","img":"ui_ctx_ue1d0_fb0.png","hash":"e5cdc593b5","sheet":7,"pos":0},{"i":150,"name":"ue250","ctx":"0x9F5BE250","fb0_nonzero":80484,"source":"ram_sig","img":"ui_ctx_ue250_fb0.png","hash":"271d156c75","sheet":7,"pos":1},{"i":151,"name":"ue3e0","ctx":"0x9F5BE3E0","fb0_nonzero":107657,"source":"ram_sig","img":"ui_ctx_ue3e0_fb0.png","hash":"948afecf01","sheet":7,"pos":3},{"i":152,"name":"ue480","ctx":"0x9F5BE480","fb0_nonzero":80829,"source":"ram_sig","img":"ui_ctx_ue480_fb0.png","hash":"e75b28fbf7","sheet":7,"pos":4},{"i":153,"name":"ue510","ctx":"0x9F5BE510","fb0_nonzero":109838,"source":"ram_sig","img":"ui_ctx_ue510_fb0.png","hash":"895df464f4","sheet":7,"pos":5},{"i":154,"name":"ue570","ctx":"0x9F5BE570","fb0_nonzero":81741,"source":"ram_sig","img":"ui_ctx_ue570_fb0.png","hash":"9e8bf34a49","sheet":7,"pos":6},{"i":155,"name":"ue5b0","ctx":"0x9F5BE5B0","fb0_nonzero":25502,"source":"ram_sig","img":"ui_ctx_ue5b0_fb0.png","hash":"e79862138d","sheet":7,"pos":7},{"i":156,"name":"ue600","ctx":"0x9F5BE600","fb0_nonzero":81546,"source":"ram_sig","img":"ui_ctx_ue600_fb0.png","hash":"319d7cab98","sheet":7,"pos":8},{"i":157,"name":"ue640","ctx":"0x9F5BE640","fb0_nonzero":107785,"source":"ram_sig","img":"ui_ctx_ue640_fb0.png","hash":"8d5142b8da","sheet":7,"pos":9},{"i":158,"name":"ue6d0","ctx":"0x9F5BE6D0","fb0_nonzero":65376,"source":"ram_sig","img":"ui_ctx_ue6d0_fb0.png","hash":"2d7abc1149","sheet":7,"pos":10},{"i":159,"name":"ue870","ctx":"0x9F5BE870","fb0_nonzero":81642,"source":"ram_sig","img":"ui_ctx_ue870_fb0.png","hash":"80c5636634","sheet":7,"pos":11},{"i":160,"name":"ue9b0","ctx":"0x9F5BE9B0","fb0_nonzero":82090,"source":"ram_sig","img":"ui_ctx_ue9b0_fb0.png","hash":"9db337b2a8","sheet":7,"pos":12},{"i":161,"name":"ued00","ctx":"0x9F5BED00","fb0_nonzero":108911,"source":"ram_sig","img":"ui_ctx_ued00_fb0.png","hash":"514170a421","sheet":7,"pos":13},{"i":162,"name":"ued60","ctx":"0x9F5BED60","fb0_nonzero":81310,"source":"ram_sig","img":"ui_ctx_ued60_fb0.png","hash":"0809c6d988","sheet":7,"pos":14},{"i":163,"name":"uf230","ctx":"0x9F5BF230","fb0_nonzero":136536,"source":"ram_sig","img":"ui_ctx_uf230_fb0.png","hash":"0a61dc5e06","sheet":7,"pos":17},{"i":164,"name":"uf2a0","ctx":"0x9F5BF2A0","fb0_nonzero":191818,"source":"ram_sig","img":"ui_ctx_uf2a0_fb0.png","hash":"9a59c670ae","sheet":7,"pos":18},{"i":165,"name":"uf330","ctx":"0x9F5BF330","fb0_nonzero":80585,"source":"ram_sig","img":"ui_ctx_uf330_fb0.png","hash":"e7433d4d2c","sheet":7,"pos":19},{"i":166,"name":"uf370","ctx":"0x9F5BF370","fb0_nonzero":81033,"source":"ram_sig","img":"ui_ctx_uf370_fb0.png","hash":"4dac6e79a9","sheet":8,"pos":0},{"i":167,"name":"uf3c0","ctx":"0x9F5BF3C0","fb0_nonzero":223106,"source":"ram_sig","img":"ui_ctx_uf3c0_fb0.png","hash":"e1ced9f5a3","sheet":8,"pos":1},{"i":168,"name":"uf530","ctx":"0x9F5BF530","fb0_nonzero":220933,"source":"ram_sig","img":"ui_ctx_uf530_fb0.png","hash":"4c022144a6","sheet":8,"pos":2},{"i":169,"name":"uf670","ctx":"0x9F5BF670","fb0_nonzero":223230,"source":"ram_sig","img":"ui_ctx_uf670_fb0.png","hash":"e41833e9c1","sheet":8,"pos":3},{"i":170,"name":"uf990","ctx":"0x9F5BF990","fb0_nonzero":106032,"source":"ram_sig","img":"ui_ctx_uf990_fb0.png","hash":"11bd2d2ee4","sheet":8,"pos":4},{"i":171,"name":"ufa50","ctx":"0x9F5BFA50","fb0_nonzero":222976,"source":"ram_sig","img":"ui_ctx_ufa50_fb0.png","hash":"7ff1bd9b26","sheet":8,"pos":5},{"i":172,"name":"ufba0","ctx":"0x9F5BFBA0","fb0_nonzero":108115,"source":"ram_sig","img":"ui_ctx_ufba0_fb0.png","hash":"cf5485f3d6","sheet":8,"pos":6},{"i":173,"name":"ufc00","ctx":"0x9F5BFC00","fb0_nonzero":222976,"source":"ram_sig","img":"ui_ctx_ufc00_fb0.png","hash":"ac9431b9de","sheet":8,"pos":7},{"i":174,"name":"u7bc0","ctx":"0x9F5B7BC0","fb0_nonzero":167232,"source":"alt_template","img":"ui_ctx_u7bc0_fb0.png","hash":"77482f9e6f"},{"i":175,"name":"u7c40","ctx":"0x9F5B7C40","fb0_nonzero":136444,"source":"alt_template","img":"ui_ctx_u7c40_fb0.png","hash":"788cce9811"},{"i":176,"name":"u9150","ctx":"0x9F5B9150","fb0_nonzero":165282,"source":"alt_template","img":"ui_ctx_u9150_fb0.png","hash":"60f81004cf"},{"i":177,"name":"u9280","ctx":"0x9F5B9280","fb0_nonzero":192501,"source":"alt_template","img":"ui_ctx_u9280_fb0.png","hash":"80cb6fc963"},{"i":178,"name":"start_pause","ctx":"0x9F5B6CE0","fb0_nonzero":168487,"source":"other_step","img":"ui_ctx_start_pause_fb0.png","hash":"93711cad6e"},{"i":179,"name":"char_input","ctx":"0x9F5B9520","fb0_nonzero":152695,"source":"other_step","img":"ui_ctx_char_input_fb0.png","hash":"1c17182c58"}]</script>
 <script id="pages-data" type="application/json">[{"page":1,"file":"ui_gallery_page_01.png","first":0,"last":19,"count":20,"name_first":"playlist","name_last":"sharpness"},{"page":2,"file":"ui_gallery_page_02.png","first":20,"last":39,"count":20,"name_first":"slot_list","name_last":"slot_list2"},{"page":3,"file":"ui_gallery_page_03.png","first":40,"last":59,"count":20,"name_first":"empty_title","name_last":"ua190"},{"page":4,"file":"ui_gallery_page_04.png","first":60,"last":79,"count":20,"name_first":"ua2f0","name_last":"ub250"},{"page":5,"file":"ui_gallery_page_05.png","first":80,"last":99,"count":20,"name_first":"ub2b0","name_last":"ubf20"},{"page":6,"file":"ui_gallery_page_06.png","first":100,"last":119,"count":20,"name_first":"ubff0","name_last":"uce80"},{"page":7,"file":"ui_gallery_page_07.png","first":120,"last":139,"count":20,"name_first":"ucea0","name_last":"udad0"},{"page":8,"file":"ui_gallery_page_08.png","first":140,"last":159,"count":20,"name_first":"udbb0","name_last":"ue870"},{"page":9,"file":"ui_gallery_page_09.png","first":160,"last":179,"count":20,"name_first":"ue9b0","name_last":"char_input"}]</script>
+<script id="i18n-data" type="application/json">{"zh":{"doc_title":"D300 固件 UI 屏幕画廊（{total} 张）","h1":"D300 固件 UI 屏幕画廊","lang_aria":"界面语言","intro_html":"共 <b>{total}<\/b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/ui_gallery_manifest.json<\/code> 的 <code>entries<\/code> 索引一致（#000–#{last_idx}）。","source_html":"来源：<code>qemu-fr/tools/probe_ui_ctx.sh<\/code> 的 <code>ITEMS<\/code> 列表经 call-on-pc 探针 dump 的帧缓冲，截图脚本 <code>ui_shots.sh<\/code> 转 PNG；像素为固件自己画进帧缓冲的真实界面，帧缓冲证据与说明见 <a href=\"ui_framebuffer.md\">ui_framebuffer.md<\/a>。","overview_html":"静态总览：<a href=\"ui_gallery_contact_sheet.png\">缩略总览图（174 张 1/4 缩放）<\/a> · 分页总览 PNG（每页 20 张，4×5）：{page_links} · <a href=\"ui_gallery_pages.json\">ui_gallery_pages.json<\/a>","stat_screens":"<b>{total}<\/b>张屏幕","stat_existing":"<b>{n_existing}<\/b>existing（既有上下文）","stat_ramsig":"<b>{n_ramsig}<\/b>ram_sig（RAM 签名扫描）","stat_other":"<b>{n_other}<\/b>其他来源","stat_pages":"<b>{pg_count}<\/b>页分页总览（{page_size} 张/页）","stat_fmt":"<b>640×480<\/b>8bpp 灰度 FB0","filter_aria":"筛选","search_placeholder":"搜索 name / ctx，例如 iso、yesno、0x9F5B...","search_field_aria":"搜索字段","opt_all_fields":"全部字段（name + ctx）","opt_name_only":"仅 name","opt_ctx_only":"仅 ctx","src_aria":"来源筛选","opt_all_sources":"全部来源","opt_existing":"existing（{n_existing}）","opt_ramsig":"ram_sig（{n_ramsig}）","reset_btn":"重置","grid_aria":"屏幕缩略图网格","empty":"没有匹配的条目，试试清空搜索或重置筛选。","pages_summary":"分页总览图（{pg_count} 页，每页 20 张，4 列 × 5 行，320×240 / 张；点击看原图）","footer_html":"由 <code>qemu-fr/tools/ui_gallery_pages.py<\/code> 生成 · 数据内嵌自 <code>results/analysis/ui_gallery_manifest.json<\/code> · 图片经相对路径 <code>ui_ctx_&lt;name&gt;_fb0.png<\/code> 引用 · 纯静态、无外部依赖、可离线打开。","lightbox_aria":"放大查看","close_aria":"关闭","lb_raw":"打开原图 ↗","lb_prev":"← 上一张","lb_next":"下一张 →","zoom_aria":"放大查看 {name}","nz_short":"非零 {n}","count_shown":"显示 {v} / {t} 张","page_alt":"分页总览 第 {page} 页","page_caption":"第 {page} 页 · #{first}–#{last} · {name_first} … {name_last}","lb_ctx":"ctx","lb_nonzero":"非零像素","lb_source":"来源","lb_hash":"hash","lb_sheetpos":"sheet/pos","lb_file":"文件"},"en":{"doc_title":"D300 Firmware UI Screen Gallery ({total} screens)","h1":"D300 Firmware UI Screen Gallery","lang_aria":"Interface language","intro_html":"A total of <b>{total}<\/b> real firmware screens (640×480 grayscale, raw FB0 framebuffer pixels). The order matches the <code>entries<\/code> indices in <code>results/analysis/ui_gallery_manifest.json<\/code> (#000–#{last_idx}).","source_html":"Source: framebuffers dumped by the call-on-pc probe from the <code>ITEMS<\/code> list in <code>qemu-fr/tools/probe_ui_ctx.sh<\/code>, converted to PNG by the screenshot script <code>ui_shots.sh<\/code>; the pixels are the real screens drawn by the firmware into the framebuffer. See <a href=\"ui_framebuffer.md\">ui_framebuffer.md<\/a> for framebuffer evidence and notes.","overview_html":"Static overview: <a href=\"ui_gallery_contact_sheet.png\">contact sheet (174 screens at 1/4 scale)<\/a> · paged overview PNGs (20 screens per page, 4×5): {page_links} · <a href=\"ui_gallery_pages.json\">ui_gallery_pages.json<\/a>","stat_screens":"<b>{total}<\/b> screens","stat_existing":"<b>{n_existing}<\/b> existing (existing contexts)","stat_ramsig":"<b>{n_ramsig}<\/b> ram_sig (RAM signature scan)","stat_other":"<b>{n_other}<\/b> other sources","stat_pages":"<b>{pg_count}<\/b> overview pages ({page_size} screens/page)","stat_fmt":"<b>640×480<\/b> 8bpp grayscale FB0","filter_aria":"Filters","search_placeholder":"Search name / ctx, e.g. iso, yesno, 0x9F5B...","search_field_aria":"Search field","opt_all_fields":"All fields (name + ctx)","opt_name_only":"name only","opt_ctx_only":"ctx only","src_aria":"Source filter","opt_all_sources":"All sources","opt_existing":"existing ({n_existing})","opt_ramsig":"ram_sig ({n_ramsig})","reset_btn":"Reset","grid_aria":"Screen thumbnail grid","empty":"No matching entries. Try clearing the search or resetting the filters.","pages_summary":"Paged overview images ({pg_count} pages, 20 screens per page, 4 cols × 5 rows, 320×240 each; click to view full size)","footer_html":"Generated by <code>qemu-fr/tools/ui_gallery_pages.py<\/code> · Data embedded from <code>results/analysis/ui_gallery_manifest.json<\/code> · Images referenced via relative paths <code>ui_ctx_&lt;name&gt;_fb0.png<\/code> · Purely static, no external dependencies, works offline.","lightbox_aria":"Enlarge view","close_aria":"Close","lb_raw":"Open full image ↗","lb_prev":"← Prev","lb_next":"Next →","zoom_aria":"Enlarge {name}","nz_short":"non-zero {n}","count_shown":"Showing {v} / {t}","page_alt":"Overview page {page}","page_caption":"Page {page} · #{first}–#{last} · {name_first} … {name_last}","lb_ctx":"ctx","lb_nonzero":"Non-zero pixels","lb_source":"Source","lb_hash":"hash","lb_sheetpos":"sheet/pos","lb_file":"File"},"ja":{"doc_title":"D300 ファームウェア UI 画面ギャラリー（{total} 枚）","h1":"D300 ファームウェア UI 画面ギャラリー","lang_aria":"表示言語","intro_html":"実機ファームウェアの画面 <b>{total}<\/b> 枚（640×480 グレースケール、FB0 フレームバッファの生ピクセル）。順序は <code>results/analysis/ui_gallery_manifest.json<\/code> の <code>entries<\/code> インデックス（#000–#{last_idx}）と一致します。","source_html":"出典：<code>qemu-fr/tools/probe_ui_ctx.sh<\/code> の <code>ITEMS<\/code> リストを call-on-pc プローブでダンプしたフレームバッファを、スクリーンショットスクリプト <code>ui_shots.sh<\/code> で PNG に変換。ピクセルはファームウェアがフレームバッファに描画した実際の画面です。フレームバッファの証拠と説明は <a href=\"ui_framebuffer.md\">ui_framebuffer.md<\/a> を参照。","overview_html":"静的概要：<a href=\"ui_gallery_contact_sheet.png\">サムネイル一覧（174 枚・1/4 縮小）<\/a> · ページ別一覧 PNG（1 ページ 20 枚、4×5）：{page_links} · <a href=\"ui_gallery_pages.json\">ui_gallery_pages.json<\/a>","stat_screens":"<b>{total}<\/b> 枚の画面","stat_existing":"<b>{n_existing}<\/b> existing（既存コンテキスト）","stat_ramsig":"<b>{n_ramsig}<\/b> ram_sig（RAM シグネチャスキャン）","stat_other":"<b>{n_other}<\/b> その他の出典","stat_pages":"<b>{pg_count}<\/b> ページ一覧（{page_size} 枚/ページ）","stat_fmt":"<b>640×480<\/b> 8bpp グレースケール FB0","filter_aria":"絞り込み","search_placeholder":"name / ctx を検索（例: iso、yesno、0x9F5B...）","search_field_aria":"検索対象フィールド","opt_all_fields":"すべてのフィールド（name + ctx）","opt_name_only":"name のみ","opt_ctx_only":"ctx のみ","src_aria":"出典フィルター","opt_all_sources":"すべての出典","opt_existing":"existing（{n_existing}）","opt_ramsig":"ram_sig（{n_ramsig}）","reset_btn":"リセット","grid_aria":"画面サムネイル一覧","empty":"一致する項目がありません。検索を空にするかフィルターをリセットしてください。","pages_summary":"ページ別一覧画像（{pg_count} ページ、1 ページ 20 枚、4 列 × 5 行、320×240 / 枚、クリックで原寸表示）","footer_html":"<code>qemu-fr/tools/ui_gallery_pages.py<\/code> により生成 · データは <code>results/analysis/ui_gallery_manifest.json<\/code> から埋め込み · 画像は相対パス <code>ui_ctx_&lt;name&gt;_fb0.png<\/code> で参照 · 完全に静的・外部依存なし・オフラインで表示可能。","lightbox_aria":"拡大表示","close_aria":"閉じる","lb_raw":"元画像を開く ↗","lb_prev":"← 前へ","lb_next":"次へ →","zoom_aria":"{name} を拡大表示","nz_short":"非ゼロ {n}","count_shown":"{v} / {t} 枚を表示","page_alt":"一覧ページ {page}","page_caption":"{page} ページ · #{first}–#{last} · {name_first} … {name_last}","lb_ctx":"ctx","lb_nonzero":"非ゼロ画素","lb_source":"出典","lb_hash":"hash","lb_sheetpos":"sheet/pos","lb_file":"ファイル"}}</script>
 <script>
 (function () {
   "use strict";
   var DATA = JSON.parse(document.getElementById("manifest-data").textContent);
   var PAGES = JSON.parse(document.getElementById("pages-data").textContent);
+  var I18N = JSON.parse(document.getElementById("i18n-data").textContent);
+  var LANG_KEY = "d300_ui_gallery_lang";
+  var SUPPORTED = ["zh", "en", "ja"];
+  var LANG_ATTR = { zh: "zh-CN", en: "en", ja: "ja" };
   var grid = document.getElementById("grid");
   var qEl = document.getElementById("q");
   var fieldEl = document.getElementById("field");
@@ -203,7 +229,73 @@
   var countEl = document.getElementById("count");
   var emptyEl = document.getElementById("empty");
   var cards = [];
+  var thumbBtns = [];
+  var nzSpans = [];
+  var pageRefs = [];
   var visible = [];
+
+  // 统计参数（供界面文案占位符替换）
+  var nExisting = 0;
+  var nRamsig = 0;
+  DATA.forEach(function (it) {
+    if (it.source === "existing") nExisting++;
+    else if (it.source === "ram_sig") nRamsig++;
+  });
+  var pageLinks = PAGES.map(function (p) {
+    return '<a href="' + p.file + '">' + p.page + "</a>";
+  }).join(" ");
+  var PARAMS = {
+    total: DATA.length,
+    last_idx: DATA.length - 1,
+    n_existing: nExisting,
+    n_ramsig: nRamsig,
+    n_other: DATA.length - nExisting - nRamsig,
+    pg_count: PAGES.length,
+    page_size: 20,
+    page_links: pageLinks
+  };
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved && SUPPORTED.indexOf(saved) !== -1) return saved;
+    } catch (e) {}
+    var navs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < navs.length; i++) {
+      var l = String(navs[i] || "").toLowerCase();
+      if (l.indexOf("zh") === 0) return "zh";
+      if (l.indexOf("ja") === 0) return "ja";
+      if (l.indexOf("en") === 0) return "en";
+    }
+    return "zh";
+  }
+
+  var lang = detectLang();
+
+  function fmt(s, params) {
+    return String(s).replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(params, k) ? String(params[k]) : m;
+    });
+  }
+
+  function T(key, extra) {
+    var d = I18N[lang] || {};
+    var v = d[key];
+    if (v === undefined || v === null || v === "") v = (I18N.zh || {})[key];
+    if (v === undefined || v === null || v === "") v = (I18N.en || {})[key];
+    if (v === undefined || v === null || v === "") return key;
+    var p = {};
+    var k;
+    for (k in PARAMS) {
+      if (Object.prototype.hasOwnProperty.call(PARAMS, k)) p[k] = PARAMS[k];
+    }
+    if (extra) {
+      for (k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) p[k] = extra[k];
+      }
+    }
+    return fmt(v, p);
+  }
 
   function pad3(n) { return ("000" + n).slice(-3); }
 
@@ -216,7 +308,7 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "thumb";
-    btn.setAttribute("aria-label", "放大查看 " + it.name);
+    btn.setAttribute("aria-label", T("zoom_aria", { name: it.name }));
     btn.title = it.name + " · " + it.ctx;
 
     var img = document.createElement("img");
@@ -251,7 +343,7 @@
     ctx.textContent = it.ctx;
     var nz = document.createElement("span");
     nz.className = "nz";
-    nz.textContent = "非零 " + (it.fb0_nonzero == null ? "-" : it.fb0_nonzero);
+    nz.textContent = T("nz_short", { n: it.fb0_nonzero == null ? "-" : it.fb0_nonzero });
     meta.appendChild(ctx);
     meta.appendChild(nz);
 
@@ -261,6 +353,8 @@
     fig.appendChild(cap);
     grid.appendChild(fig);
     cards.push(fig);
+    thumbBtns.push(btn);
+    nzSpans.push(nz);
   });
 
   // 分页总览区
@@ -273,16 +367,38 @@
     a.rel = "noopener";
     var im = document.createElement("img");
     im.src = p.file;
-    im.alt = "分页总览 第 " + p.page + " 页";
+    im.alt = T("page_alt", { page: p.page });
     im.loading = "lazy";
     im.width = 1320;
     im.height = 1272;
+    var txt = document.createTextNode("");
     a.appendChild(im);
-    a.appendChild(document.createTextNode(
-      "第 " + p.page + " 页 · #" + pad3(p.first) + "–#" + pad3(p.last) +
-      " · " + p.name_first + " … " + p.name_last));
+    a.appendChild(txt);
     pgrid.appendChild(a);
+    pageRefs.push({ img: im, txt: txt, p: p });
   });
+
+  function updatePageRefs() {
+    pageRefs.forEach(function (r) {
+      var p = r.p;
+      r.img.alt = T("page_alt", { page: p.page });
+      r.txt.nodeValue = T("page_caption", {
+        page: p.page,
+        first: pad3(p.first),
+        last: pad3(p.last),
+        name_first: p.name_first,
+        name_last: p.name_last
+      });
+    });
+  }
+
+  function updateCardTexts() {
+    DATA.forEach(function (it, i) {
+      if (thumbBtns[i]) thumbBtns[i].setAttribute("aria-label", T("zoom_aria", { name: it.name }));
+      if (nzSpans[i]) nzSpans[i].textContent = T("nz_short", { n: it.fb0_nonzero == null ? "-" : it.fb0_nonzero });
+    });
+    updatePageRefs();
+  }
 
   // 筛选
   function applyFilter() {
@@ -304,7 +420,7 @@
       if (ok) visible.push(it.i);
       cards[it.i].hidden = !ok;
     });
-    countEl.textContent = "显示 " + visible.length + " / " + DATA.length + " 张";
+    countEl.textContent = T("count_shown", { v: visible.length, t: DATA.length });
     emptyEl.hidden = visible.length !== 0;
     if (dialog.open) syncNav();
   }
@@ -337,13 +453,13 @@
     lbTitle.appendChild(sm);
     lbInfo.innerHTML = "";
     var parts = [
-      ["ctx", it.ctx],
-      ["非零像素", it.fb0_nonzero == null ? "-" : String(it.fb0_nonzero)],
-      ["来源", it.source || "-"]
+      [T("lb_ctx"), it.ctx],
+      [T("lb_nonzero"), it.fb0_nonzero == null ? "-" : String(it.fb0_nonzero)],
+      [T("lb_source"), it.source || "-"]
     ];
-    if (it.hash) parts.push(["hash", it.hash]);
-    if (it.sheet != null) parts.push(["sheet/pos", it.sheet + "/" + it.pos]);
-    parts.push(["文件", it.img]);
+    if (it.hash) parts.push([T("lb_hash"), it.hash]);
+    if (it.sheet != null) parts.push([T("lb_sheetpos"), it.sheet + "/" + it.pos]);
+    parts.push([T("lb_file"), it.img]);
     parts.forEach(function (kv, n) {
       if (n) lbInfo.appendChild(document.createTextNode(" · "));
       lbInfo.appendChild(document.createTextNode(kv[0] + ": "));
@@ -387,11 +503,56 @@
   });
   document.addEventListener("keydown", function (e) {
     if (!dialog.open) return;
+    if (e.key === "Escape") { e.preventDefault(); dialog.close(); return; }
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
   });
 
-  applyFilter();
+  // 多语言
+  var langBtns = document.querySelectorAll("#lang-switch button[data-lang]");
+
+  function applyStaticTexts() {
+    document.documentElement.lang = LANG_ATTR[lang] || "zh-CN";
+    document.title = T("doc_title");
+    var els = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = T(els[i].getAttribute("data-i18n"));
+    }
+    els = document.querySelectorAll("[data-i18n-html]");
+    for (i = 0; i < els.length; i++) {
+      els[i].innerHTML = T(els[i].getAttribute("data-i18n-html"));
+    }
+    els = document.querySelectorAll("[data-i18n-placeholder]");
+    for (i = 0; i < els.length; i++) {
+      els[i].setAttribute("placeholder", T(els[i].getAttribute("data-i18n-placeholder")));
+    }
+    els = document.querySelectorAll("[data-i18n-aria-label]");
+    for (i = 0; i < els.length; i++) {
+      els[i].setAttribute("aria-label", T(els[i].getAttribute("data-i18n-aria-label")));
+    }
+    for (i = 0; i < langBtns.length; i++) {
+      langBtns[i].setAttribute("aria-pressed", langBtns[i].getAttribute("data-lang") === lang ? "true" : "false");
+    }
+  }
+
+  function applyLang() {
+    applyStaticTexts();
+    updateCardTexts();
+    if (dialog.open && cur >= 0) fillLightbox(cur);
+    applyFilter();
+  }
+
+  for (var bi = 0; bi < langBtns.length; bi++) {
+    langBtns[bi].addEventListener("click", function () {
+      var nl = this.getAttribute("data-lang");
+      if (!nl || SUPPORTED.indexOf(nl) === -1) return;
+      lang = nl;
+      try { localStorage.setItem(LANG_KEY, nl); } catch (e) {}
+      applyLang();
+    });
+  }
+
+  applyLang();
 })();
 </script>
 </body>

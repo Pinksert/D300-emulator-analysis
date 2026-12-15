@@ -1181,3 +1181,16 @@ bash tools/insn_diff_negctl.sh
 * 替代模板补 4 张（u7bc0/u7c40 空列表、u9150 选择条、u9280 图像风格）；屏幕方法表解析为 353 项/130 step；其它 step 出 2 张新屏（idx9 `0x216870` start_pause、idx51 `0x227A62` char_input）。
 * `probe_ui_ctx.sh` ITEMS 支持可选 `style? step/fb1_min`；180 项断言 PASS（2 其它 step 的 fb1_min=40000）；manifest/总览更新（180 格 1334×2904）；`ui_contact_sheet.py` 解析可选字段。
 * 新 `ui_gallery_pages.py` → 9 张分页图 + pages.json + `ui_gallery.html`（搜索/过滤/放大）；`partial_recovery.md` 记录 38 张局部/过渡画面 poke 结论（无一恢复）。gate_all 26 行全绿。
+
+
+---
+
+## 27. 三语画廊 + 固件语言资源/切换机制（2026-12-16 凌晨 3）
+
+* `ui_gallery_pages.py` 升级三语（中/EN/日本語，43 key×3），`ui_gallery.html` 59,944 B；分页/总览不变，重生成字节一致。
+* 新 `tools/lang_blocks.py` → `language_blocks.json/.md`：15 语言槽（Polski..한국어）各 4 张字符串表；
+  装载器 `0x19C3A4`（跳表 `0x1CFAB0`）、包装 `0x21A228`、设置字节 `0x9F595AB0` bits3..6、
+  映射表 `0x1C8934`、写入口 `0x178B8A`；当前生效表=槽13 日本語。
+* 新 `tools/probe_lang.sh` → `language_switch.json/.md`：ARG4=13 复现基线；11/12 中文 `未登□`；
+  0/3/14 缺字框（表已换）。开放项：拉丁/韩文字体/编码模式切换未定位。
+* 证据图：`lang_probe_idx3_tofu_fb0.png`、`lang_probe_idx12_cn_fb0.png`；gate_all 26 行全绿。
