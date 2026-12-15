@@ -8651,3 +8651,17 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   85,725（白黒/セピア/クール）、`0x9F5B6690` yesno2 54,046（はい/いいえ）。
 * `probe_ui_ctx.sh` 扩到 15 上下文全 PASS；`ui_contact_sheet.py` → 1320×1000 十五格总览。
 * 未纳入：6604（标题截断错位）、69F0（文字重叠）、69D0（同 6690）；其余 48 候选 4s 无 raw。
+
+
+## 121. 真实屏幕画廊扩到 26 张：高段上下文新增 11 张
+
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十四。
+
+* 扫高段 0x9F5B7000–8FFF 候选（238 个对齐指针；并发过高致 WSL 重启，已完前 41 个 raw
+  得 21 个唯一画面）；新增 11 张完整界面：folder_select 7030 79007、delete_all 70C0 63720、
+  delete_count 7150 63276、quick_adjust 71F0 164761、sharpness 7270 136444、slot_list 74F0
+  215578、folder_list 79B0 191631、iso1 7CF0 216998、iso2 7DE0 193414、shutter 8200 218688、
+  mymenu 8900 191341。
+* `probe_ui_ctx.sh` 扩到 26 上下文全 PASS；`ui_contact_sheet.py` → 1320×1744 总览（26 格）。
+* 低段 0x60xx–64xx（11 个）扫描无新完整屏；7BC0/7C40 空面板、7010/7100 标题截断等未纳入。
+* `gate_all.sh` 仍 26 行全绿。

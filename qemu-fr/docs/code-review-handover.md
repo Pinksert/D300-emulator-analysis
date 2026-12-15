@@ -1142,3 +1142,17 @@ bash tools/insn_diff_negctl.sh
   （54,046）。PNG：`results/analysis/ui_ctx_{retouch,sky_tone,bw_tone,yesno2}_fb0.png`。
 * `probe_ui_ctx.sh` 扩到 15 上下文（非零精确匹配、FB1>=75000、md5 互异）PASS；
   `ui_contact_sheet.py` 重生成 1320×1000 总览图。gate_all 26 行全绿。
+
+
+---
+
+## 24. 屏幕画廊扩到 26 张（2026-12-15 深夜 2）
+
+* 高段（0x9F5B70xx–8Fxx）新增 11 张完整界面：文件夹选择/删除全部确认/删除张数确认/
+  快速调整/轮廓滤镜调整/槽位列表 C8..C1/文件夹条目列表/ISO 列表×2/快门速度菜单/01 未登録。
+  PNG：`results/analysis/ui_ctx_{folder_select,delete_all,delete_count,quick_adjust,
+  sharpness,slot_list,folder_list,iso1,iso2,shutter,mymenu}_fb0.png`。
+* `probe_ui_ctx.sh` 扩到 26 上下文（非零精确匹配、FB1>=75000、md5 互异）PASS；
+  `ui_contact_sheet.py` 重生成 1320×1744 总览（26 格）。
+* 注意：高段并行扫描用 P6 曾触发 WSL 重启，已改为建议并发≤4；已完 41 个候选足够新增。
+  gate_all 26 行全绿。

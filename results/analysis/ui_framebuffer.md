@@ -346,3 +346,39 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - 未纳入：`0x9F5B6604`（51724，菜单标题文字被截在左边界外/错位）、`0x9F5B69F0`
   （108361，文字重叠）、`0x9F5B69D0`（与 6690 同 md5）；其余 48 个候选在 4s 内无 raw
   （多数不是屏幕上下文指针或会跑飞）。
+
+---
+
+## 十四、屏幕画廊扩到 26 张：高段上下文（0x9F5B70xx–8Fxx）新增 11 张
+
+继续扫 ROM 高段 `0x9F5B7000–0x9F5B8FFF` 的 238 个 4 字节对齐候选（并行 `timeout 4`，
+12M 步、C=候选、0x1FB206；中途 WSL 因并发过高重启，已有 41 个 raw 足以筛出 21 个唯一
+画面）。把 11 张完整清晰界面加入画廊（总数 15 → **26 张**）：
+
+| 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
+|---|---|---|---|---|---|
+| folder_select | `0x9F5B7030` | 79,007 | `8e0544fdf821` | ND300 / 全てのフォルダー / 記録中のフォルダー[OK] | `ui_ctx_folder_select_fb0.png` |
+| delete_all | `0x9F5B70C0` | 63,720 | `dcebbf64e358` | 感叹号 + 全ての画像を削除します。よろしいですか? + はい / いいえ[OK] | `ui_ctx_delete_all_fb0.png` |
+| delete_count | `0x9F5B7150` | 63,276 | `ae665406b170` | 感叹号 + 削除しますか? / 0 枚 + はい / いいえ[OK] | `ui_ctx_delete_count_fb0.png` |
+| quick_adjust | `0x9F5B71F0` | 164,761 | `aba384bcaca2` | クイック調整：輪郭強調 / コントラスト / 明るさ / 色の濃さ(彩度) / 色合い(色相) | `ui_ctx_quick_adjust_fb0.png` |
+| sharpness | `0x9F5B7270` | 136,444 | `de2372880687` | 輪郭強調：輪郭強調 / コントラスト / 明るさ / フィルター効果 / 調色 | `ui_ctx_sharpness_fb0.png` |
+| slot_list | `0x9F5B74F0` | 215,578 | `bd630b58e48e` | 命名槽位列表：C8 未登録 … C1 未登録（高亮+箭头）… C7 未登録 | `ui_ctx_slot_list_fb0.png` |
+| folder_list | `0x9F5B79B0` | 191,631 | `83fa9169f938` | 文件夹条目：-- 未登録 ×4 + OK | `ui_ctx_folder_list_fb0.png` |
+| iso1 | `0x9F5B7CF0` | 216,998 | `cd3f097845bb` | ISO 列表 A：1100/1600/2200/200[OK]/HI 0.5/HI 1/560/800 | `ui_ctx_iso1_fb0.png` |
+| iso2 | `0x9F5B7DE0` | 193,414 | `c0dedd9ac9c2` | ISO 列表 B：L0 1/200[OK]/400/800/1600/3200/HI 1 | `ui_ctx_iso2_fb0.png` |
+| shutter | `0x9F5B8200` | 218,688 | `c74fac8e3139` | 快门速度菜单：1/… 1/640秒/1/500秒/1/400秒/1/320秒/1/250秒/1/200秒/1/1000秒 | `ui_ctx_shutter_fb0.png` |
+| mymenu | `0x9F5B8900` | 191,341 | `652ef2c16e33` | 01 未登録 [OK] 单条列表 | `ui_ctx_mymenu_fb0.png` |
+
+![快门速度菜单（C=0x9F5B8200）](ui_ctx_shutter_fb0.png)
+
+![ISO 列表（C=0x9F5B7CF0）](ui_ctx_iso1_fb0.png)
+
+- `probe_ui_ctx.sh` 现覆盖 **26 个上下文**（全部 12M 步、FB0 非零逐一精确匹配、
+  FB1 非零≥75,000、26 张 md5 互异，全 PASS）。
+- `ui_contact_sheet.py` 重生成 26 格总览：`results/analysis/ui_gallery_contact_sheet.png`
+  （1320×1744，4 列 × 7 行，最后一行 2 格）。
+- 未纳入：`0x9F5B7BC0/7C40` 只有标题+空白大面板（无条目）、`0x9F5B7010/7100/7190` 标题被
+  截断、`0x9F5B7050/8500` 26081、`0x9F5B8300` 24033、`0x9F5B7ED0/7F00/7F20` 等只有
+  标题/局部（重叠或截断）；低段 `0x9F5B6150/62D4` 同样只有标题/首行被裁。
+- 说明：高段全量扫描因一次并发过高导致 WSL 重启（只完成前 41 个候选），但已有结果已
+  覆盖本轮新增；后续若继续扩画廊建议并发不超过 4。
