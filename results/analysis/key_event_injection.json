@@ -1,0 +1,100 @@
+{
+  "title": "key_event_injection",
+  "date": "2026-12-16",
+  "firmware": "data/B3000111.bin",
+  "qemu": "~/qemu/build-fr/qemu-system-fr (未重建)",
+  "script": "qemu-fr/tools/probe_key_evt.sh",
+  "summary": {
+    "success_screen_switch_event": "0x00400000",
+    "success_action_event": "0x00080000",
+    "event_slot": "u32[0x9F58DEA4] (fallback dequeued event when twai_sem(14) fails)",
+    "event_wait_accumulator": "u32[0x9F58DEA0]",
+    "sem14_twai_sem_ret": "0xFFFFFFEF (-17)",
+    "frame_with_call_sp_9F7F0000": {"FP": "0x9F7EFFE8", "FP_minus4": "0x9F7EFFE4"},
+    "first_event_read_step": 6153599,
+    "screen_switch_fb0": {
+      "before_md5": "88b08e86f9d4",
+      "before_nonzero": 136361,
+      "after_md5": "2569c1470806",
+      "after_nonzero": 222976,
+      "diff_px": 182594,
+      "bbox": [52, 66, 587, 477],
+      "before_screen": "播放列表对话框 -- 未登録 [OK]",
+      "after_screen": "播放菜单 削除/プリント指定(DPOF)/非表示設定/再生画面設定/…（削除高亮）",
+      "png_before": "results/analysis/keyevt_playlist_fb0.png",
+      "png_after": "results/analysis/keyevt_evt400000_switch_fb0.png"
+    }
+  },
+  "recipe_screen_switch": {
+    "steps": 25000000,
+    "call_on_pc": "0x407DC",
+    "call_target": "0x1FB206",
+    "call_arg4": 0,
+    "call_ret": "0x1FB206",
+    "call_sp": "0x9F7F0000",
+    "call_frame": 0,
+    "call_noint": 1,
+    "poke_on_pc": "0x1FB2A4",
+    "poke_max": 1,
+    "poke_set": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F58DEA4:!FFFF,9F58DEA4:0040",
+    "poke_groups": 6,
+    "expected": {
+      "reg_hit": {"pc": "0x1FB5C4", "step": 6153996, "r8": "0x00400000"},
+      "fb0_md5": "2569c1470806",
+      "elapsed_s": 1.12
+    }
+  },
+  "recipe_action_event": {
+    "steps": 25000000,
+    "same_as_screen_switch_except_poke_set_last_group": "9F58DEA4:0008",
+    "event": "0x00080000",
+    "poke_set": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F58DEA4:!FFFF,9F58DEA4:0008",
+    "expected": {
+      "reg_hit": [
+        {"pc": "0x1FB472", "step": 6153991, "r8": "0x00080000"},
+        {"pc": "0x24A4E6", "step": 6347844, "r8": "0x00080000", "r4": "0x32"}
+      ],
+      "fb0_md5": "88b08e86f9d4",
+      "note": "回调门字节 E3/E4=0，无状态写入"
+    }
+  },
+  "runs": [
+    {"n": 1, "tag": "keyevt_base_play(bad arg)", "steps": 12000000, "elapsed_s": 20.0, "rc": 124, "config_error": "call-ret=1", "result": "作废"},
+    {"n": 2, "tag": "keyevt_base_play", "steps": 12000000, "ctx": "0x9F5BDD30", "event": null, "elapsed_s": 0.77, "fb0_md5": "88b08e86f9d4", "fb0_nonzero": 136361, "result": "基线 PASS"},
+    {"n": 3, "tag": "keyevt_evt80000_play", "steps": 12000000, "ctx": "0x9F5BDD30", "inject": "FP-4=0x00800000 @0x1FB2A4", "elapsed_s": 0.72, "fb0_md5": "88b08e86f9d4", "fb0_nonzero": 136361, "result": "直接写 FP-4 无效"},
+    {"n": 4, "tag": "keyevt_stack_evt80000", "steps": 12000000, "ctx": "0x9F5BDD30", "inject": "FP-4=0x00800000 @0x1FB2A4", "elapsed_s": 0.72, "fb0_md5": "88b08e86f9d4", "obs": "[0x9F7EFFE4]=0x00800000, FP=0x9F7EFFE8", "result": "确认 FP-4 地址/未被消费"},
+    {"n": 5, "tag": "keyevt_evt400000_switch", "steps": 12000000, "ctx": "0x9F5BDD30", "inject": "FP-4=0x00400000 @0x1FB2A4, ret=0x1FB206", "elapsed_s": 0.72, "fb0_md5": "88b08e86f9d4", "result": "直接写 FP-4 不派发"},
+    {"n": 6, "tag": "keyevt_tr80000", "steps": 2360000, "trace_insns": 2360000, "inject": "FP-4=0x00800000 @0x1FB2A4", "elapsed_s": 0.82, "obs": "0x1FB30E 未到; 2.36M 仍在 0x1619xx 绘制", "result": "定位绘制耗时"},
+    {"n": 7, "tag": "keyevt_evt80000_20M", "steps": 20000000, "ctx": "0x9F5BDD30", "inject": "FP-4=0x00800000 @0x1FB2A4", "elapsed_s": 1.07, "fb0_md5": "88b08e86f9d4", "result": "20M 仍未派发"},
+    {"n": 8, "tag": "keyevt_base_play_20M", "steps": 20000000, "ctx": "0x9F5BDD30", "elapsed_s": 1.07, "fb0_md5": "88b08e86f9d4", "final_pc": "0x4069C", "result": "基线稳定"},
+    {"n": 9, "tag": "keyevt_tr400000", "steps": 8000000, "trace_insns": 8000000, "inject": "FP-4=0x00400000 @0x1FB2A4", "elapsed_s": 1.92, "obs": "0x1FB30E/314/316 @6153599..601 → 0x138D4C → 0x138CA0 轮询到 8M; 0x1FB318 0 次", "result": "证明 0x138D4C 阻塞点"},
+    {"n": 10, "tag": "keyevt_mem_62", "steps": 6200000, "ctx": "0x9F5BDD30", "elapsed_s": 0.62, "obs": "[0x9F58DEA0]=0xFE000000,[0x9F58DEA4]=0xFE000000", "result": "找到回退槽"},
+    {"n": 11, "tag": "keyevt_natc", "steps": 1450000, "ctx": null, "elapsed_s": 0.47, "obs": "u32[0x9F5A3118]=0x00000000", "result": "自然 C=0，必须先写 C"},
+    {"n": 12, "tag": "keyevt_dea4_400000", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x00400000", "inject": "C+DEA4 poke @0x1FB2A4", "ret": "0x1FB206", "elapsed_s": 1.12, "reg_hit": {"pc": "0x1FB5C4", "step": 6153996, "r8": "0x00400000"}, "fb0_md5": "2569c1470806", "fb0_nonzero": 222976, "result": "成功：真实事件→切屏"},
+    {"n": 13, "tag": "keyevt_act80000", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x00080000", "elapsed_s": 1.07, "reg_hit": {"pc": "0x1FB472", "step": 6153991, "r8": "0x00080000"}, "fb0_md5": "88b08e86f9d4", "result": "成功：事件→动作块"},
+    {"n": 14, "tag": "keyevt_evt40000000", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x40000000", "dea0_cleared": false, "elapsed_s": 1.22, "reg_hit": null, "fb0_md5": "88b08e86f9d4", "result": "被 E&(E^DEA0)=0 门挡住"},
+    {"n": 15, "tag": "keyevt_act80000_gate", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x00080000", "extra_poke": "E3/E4=01/0A", "elapsed_s": 1.17, "reg_hit": {"pc": "0x24A4E6", "step": 6347844, "r8": "0x00080000", "r4": "0x32"}, "mem_9F5A1360": "ff ff ff ff 后全 0（1375=00）", "result": "回调入口命中；状态写未发生"},
+    {"n": 16, "tag": "keyevt_evt20000000", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x20000000", "dea0_cleared": false, "elapsed_s": 1.27, "reg_hit": null, "fb0_md5": "88b08e86f9d4", "result": "被门挡住"},
+    {"n": 17, "tag": "keyevt_sem14err", "steps": 6170000, "ctx": "0x9F5BDD30", "elapsed_s": 0.57, "reg_hit": {"pc": "0x138CB4", "step": 6153762, "r4": "0xFFFFFFEF", "r5": "0xFFFFFFFF"}, "result": "twai_sem(14,-1) 失败 -17"},
+    {"n": 18, "tag": "keyevt_evt20000000b", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x20000000", "dea0_cleared": true, "elapsed_s": 20.02, "rc": 124, "reg_hit": {"pc": "0x208138", "step": 6154035, "r10": "0x20000000"}, "result": "处理器命中后 0x139076 空转超时"},
+    {"n": 19, "tag": "keyevt_evt40000000b", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x40000000", "dea0_cleared": true, "elapsed_s": 1.27, "reg_hit": {"pc": "0x20810A", "step": 6154041, "r10": "0x40000000"}, "fb0_md5": "88b08e86f9d4", "result": "事件被处理，画面不变"},
+    {"n": 20, "tag": "keyevt_act80000_dlgstate", "steps": 25000000, "ctx": "0x9F5BDD30", "event": "0x00080000", "elapsed_s": 1.07, "reg_hit": {"pc": "0x24A4E6", "step": 6347844}, "obs": "u8[0x9F5A01E3]=0,u8[0x9F5A01E4]=0 (0x9F5A01EF=0x80)", "result": "解释回调为何无状态写"}
+  ],
+  "timeline_recipe_screen_switch": [
+    {"step": 1436753, "pc": "0x407DC", "event": "call-on-pc 劫持 → 0x1FB206"},
+    {"step": 2347262, "pc": "0x1FB2A4", "event": "poke-set 6 组: C=0x9F5BDD30, DEA4=0x00400000"},
+    {"step": 6153599, "pc": "0x1FB30E", "event": "准备 call 0x138D4C (r4=[FP-4]=0)"},
+    {"step": 6153602, "pc": "0x138D4C", "event": "arg=0 路径 → 0x139076 等事件"},
+    {"step": 6153631, "pc": "0x138CA0", "event": "twai_sem(14,-1) 失败(-17)，返回 [0x9F58DEA4]=0x00400000"},
+    {"step": 6153996, "pc": "0x1FB5C4", "event": "REG: r8=0x00400000 → 写 C=0x9F5B6C30, r9=2"},
+    {"step": 6153998, "pc": "0x1FB206", "event": "ret 到 0x1FB206 重入 → 用新 C 重绘"},
+    {"step": 25000000, "event": "dump FB0 = 播放菜单 md5 2569c1470806"}
+  ],
+  "open_items": [
+    "真实硬件按键矩阵/扫描状态机 0x137C72/0x1381F6/0x1382B2 的硬件输入源未建模，未注入物理按键",
+    "sem14/twai_sem(14) 返回 -17，事件环 0x9F58DE4C + 0x138C72 入队无法经信号量唤醒",
+    "0x20000000/0x40000000 在 0x207FC0 的处理器语义（导航？）及为何 playlist C 上画面不变未定",
+    "0x24A4E6 经事件路径的完整状态写入未打通（E3/E4 被 0x2497E0 重置；单 poke 点无法兼顾）",
+    "0x01000000 键位变化事件未单独跑"
+  ]
+}

@@ -1,0 +1,204 @@
+{
+ "tool": "qemu-fr/tools/op_sim.py",
+ "mode": "call",
+ "ctx": "0x9F5BDD30",
+ "target": "0x0024A4E6",
+ "arg4": 0,
+ "ret": "0x000407DC",
+ "frame": 0,
+ "steps": 12000000,
+ "mem_addr": "0x9F5A1360",
+ "mem_len": 256,
+ "runs": 2,
+ "before": {
+  "run": {
+   "tag": "op_op_action_ok_480_base",
+   "rc": 0,
+   "elapsed_s": 1.115,
+   "timed_out": false,
+   "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F5A01E2:!00FF,9F5A01E2:0001,9F5A01E4:!FF00,9F5A01E4:0A00",
+   "call": {
+    "target": 2077190,
+    "arg4": 0,
+    "ret": 264156,
+    "frame": 0
+   },
+   "qemu_json": {
+    "firmware": "qemu-system-fr",
+    "stop_pc": 0,
+    "steps": 12000000,
+    "pc": 263840,
+    "r": [
+     4261412864,
+     2675900348,
+     3253910,
+     0,
+     14,
+     4294967295,
+     2673401412,
+     2675900312,
+     2673401504,
+     2673401404,
+     2673401396,
+     2673401408,
+     2147483477,
+     30,
+     1088,
+     33712
+    ],
+    "ps": {
+     "c": 0,
+     "v": 0,
+     "z": 0,
+     "n": 0,
+     "i": 1,
+     "s": 0,
+     "t": 0,
+     "d0": 0,
+     "d1": 0,
+     "ilm": 30,
+     "word": 1966096
+    },
+    "dr": {
+     "tbr": 982016,
+     "rp": 1282188,
+     "ssp": 33784,
+     "usp": 2675900308,
+     "mdh": 6,
+     "mdl": 0
+    },
+    "halted": false,
+    "halt_reason": null,
+    "mnemonics": {}
+   },
+   "raw_len": 256,
+   "log_key_lines": [
+    "FR: poke-set 8 组（本拍改了 4 组）pc=0x000407dc 第 1 次 steps=1393243",
+    "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+    "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+    "FR: 内存快照已写出 /home/poohfch/d300work/op_op_action_ok_480_base.raw（addr=0x9f5a1360 len=0x100）"
+   ]
+  },
+  "analysis": {
+   "raw_len": 256,
+   "mem_addr": "0x9F5A1360",
+   "mem_len": 256,
+   "complete": true,
+   "mem_md5": "128c9f69a37fcce95689fa6907be003f",
+   "head_hex": "ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "after": {
+  "run": {
+   "tag": "op_op_action_ok_480_call",
+   "rc": 0,
+   "elapsed_s": 0.516,
+   "timed_out": false,
+   "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F5A01E2:!00FF,9F5A01E2:0001,9F5A01E4:!FF00,9F5A01E4:0A00",
+   "call": {
+    "target": 2401510,
+    "arg4": 0,
+    "ret": 264156,
+    "frame": 0
+   },
+   "qemu_json": {
+    "firmware": "qemu-system-fr",
+    "stop_pc": 0,
+    "steps": 12000000,
+    "pc": 264156,
+    "r": [
+     2673596480,
+     24,
+     365,
+     0,
+     7,
+     134217728,
+     1805432,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     608,
+     0,
+     2675900416
+    ],
+    "ps": {
+     "c": 0,
+     "v": 0,
+     "z": 0,
+     "n": 1,
+     "i": 0,
+     "s": 1,
+     "t": 0,
+     "d0": 0,
+     "d1": 0,
+     "ilm": 31,
+     "word": 2031656
+    },
+    "dr": {
+     "tbr": 982016,
+     "rp": 264156,
+     "ssp": 33792,
+     "usp": 2675900416,
+     "mdh": 0,
+     "mdl": 36500
+    },
+    "halted": false,
+    "halt_reason": null,
+    "mnemonics": {}
+   },
+   "raw_len": 256,
+   "log_key_lines": [
+    "FR: poke-set 8 组（本拍改了 4 组）pc=0x000407dc 第 1 次 steps=1393243",
+    "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+    "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x0024a4e6 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+    "FR: 内存快照已写出 /home/poohfch/d300work/op_op_action_ok_480_call.raw（addr=0x9f5a1360 len=0x100）"
+   ]
+  },
+  "analysis": {
+   "raw_len": 256,
+   "mem_addr": "0x9F5A1360",
+   "mem_len": 256,
+   "complete": true,
+   "mem_md5": "aac7cc170a89a5049b8cb7b8206cc08d",
+   "head_hex": "0000000000000000000000000000630b1e173b3b0006000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "diff": {
+  "ok": true,
+  "len": 256,
+  "changed_bytes": 11,
+  "changed_offsets_head": [
+   0,
+   1,
+   2,
+   3,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21
+  ],
+  "pass": true,
+  "changed_bytes_hex": [
+   "9F5A1360:FF->00",
+   "9F5A1361:FF->00",
+   "9F5A1362:FF->00",
+   "9F5A1363:FF->00",
+   "9F5A136E:00->63",
+   "9F5A136F:00->0B",
+   "9F5A1370:00->1E",
+   "9F5A1371:00->17",
+   "9F5A1372:00->3B",
+   "9F5A1373:00->3B",
+   "9F5A1375:00->06"
+  ],
+  "before_head_hex": "ffffffff00000000000000000000000000000000000000000000000000000000",
+  "after_head_hex": "0000000000000000000000000000630b1e173b3b000600000000000000000000"
+ },
+ "pass": true
+}

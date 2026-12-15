@@ -1,0 +1,386 @@
+{
+ "tool": "qemu-fr/tools/op_sim.py",
+ "mode": "cursor",
+ "ctx": "0x9F5B66D0",
+ "field": "C+0x0C",
+ "field_addr": "0x9F5B66DC",
+ "step": "0x001FB206",
+ "steps": 12000000,
+ "mem_addr": "0x9F3E2B20",
+ "mem_len": 460800,
+ "runs": 3,
+ "states": [
+  {
+   "label": "s0_base",
+   "cursor_value": 0,
+   "op": "BASE",
+   "run": {
+    "tag": "op_op_retouch_274_s0_base",
+    "rc": 0,
+    "elapsed_s": 0.667,
+    "timed_out": false,
+    "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:66D0,9F5B66DC:!FFFF",
+    "call": {
+     "target": 2077190,
+     "arg4": 0,
+     "ret": 264156,
+     "frame": 0
+    },
+    "qemu_json": {
+     "firmware": "qemu-system-fr",
+     "stop_pc": 0,
+     "steps": 12000000,
+     "pc": 1795282,
+     "r": [
+      0,
+      260,
+      3290090,
+      0,
+      39,
+      8,
+      40,
+      0,
+      3290095,
+      0,
+      39,
+      2671671717,
+      1795248,
+      2,
+      2675899840,
+      2675899836
+     ],
+     "ps": {
+      "c": 1,
+      "v": 0,
+      "z": 0,
+      "n": 0,
+      "i": 0,
+      "s": 1,
+      "t": 0,
+      "d0": 0,
+      "d1": 0,
+      "ilm": 31,
+      "word": 2031649
+     },
+     "dr": {
+      "tbr": 982016,
+      "rp": 1442452,
+      "ssp": 33792,
+      "usp": 2675900276,
+      "mdh": 0,
+      "mdl": 1277952
+     },
+     "halted": false,
+     "halt_reason": null,
+     "mnemonics": {}
+    },
+    "raw_len": 460800,
+    "log_key_lines": [
+     "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+     "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+     "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+     "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+    ]
+   },
+   "analysis": {
+    "raw_len": 460800,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "complete": true,
+    "mem_md5": "7ee00ea2c7b52917c92c30e85d4c9b52",
+    "fb": {
+     "fb0": {
+      "len": 307200,
+      "nonzero": 206085,
+      "md5": "8e07ba77b2e5818ce75d010ffe894e47"
+     },
+     "fb1": {
+      "len": 76800,
+      "nonzero": 76800,
+      "md5": "7a0bb528b2ef3a883a94a4ad18ef0292"
+     },
+     "fb2": {
+      "len": 76800,
+      "nonzero": 76800,
+      "md5": "9d1c89647c38f9c8155e82b4e917aae6"
+     }
+    },
+    "fb0_nonzero": 206085,
+    "fb0_md5": "8e07ba77b2e5818ce75d010ffe894e47"
+   },
+   "reused": false,
+   "index": 0,
+   "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s0_base_fb0.png"
+  },
+  {
+   "label": "s1_down",
+   "cursor_value": 1,
+   "op": "DOWN",
+   "run": {
+    "tag": "op_op_retouch_274_s1_down",
+    "rc": 0,
+    "elapsed_s": 0.616,
+    "timed_out": false,
+    "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:66D0,9F5B66DC:!FFFF,9F5B66DC:0001",
+    "call": {
+     "target": 2077190,
+     "arg4": 0,
+     "ret": 264156,
+     "frame": 0
+    },
+    "qemu_json": {
+     "firmware": "qemu-system-fr",
+     "stop_pc": 0,
+     "steps": 12000000,
+     "pc": 1795324,
+     "r": [
+      0,
+      220,
+      3333470,
+      0,
+      8,
+      8,
+      40,
+      0,
+      3333578,
+      256,
+      8,
+      2671720348,
+      1795248,
+      2,
+      2675899840,
+      2675899836
+     ],
+     "ps": {
+      "c": 1,
+      "v": 0,
+      "z": 0,
+      "n": 0,
+      "i": 0,
+      "s": 1,
+      "t": 0,
+      "d0": 0,
+      "d1": 0,
+      "ilm": 31,
+      "word": 2031649
+     },
+     "dr": {
+      "tbr": 982016,
+      "rp": 1442452,
+      "ssp": 33792,
+      "usp": 2675900276,
+      "mdh": 0,
+      "mdl": 1
+     },
+     "halted": false,
+     "halt_reason": null,
+     "mnemonics": {}
+    },
+    "raw_len": 460800,
+    "log_key_lines": [
+     "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+     "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+     "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+     "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+    ]
+   },
+   "analysis": {
+    "raw_len": 460800,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "complete": true,
+    "mem_md5": "a1538dc2066688f93bf462339f6ba1d8",
+    "fb": {
+     "fb0": {
+      "len": 307200,
+      "nonzero": 205397,
+      "md5": "f096f61dba3ef8979ad28d6171600f8c"
+     },
+     "fb1": {
+      "len": 76800,
+      "nonzero": 76800,
+      "md5": "13a511852d54df244e927c238b039588"
+     },
+     "fb2": {
+      "len": 76800,
+      "nonzero": 76800,
+      "md5": "3a8c4b5e32c4190632db9f5f1116ccd6"
+     }
+    },
+    "fb0_nonzero": 205397,
+    "fb0_md5": "f096f61dba3ef8979ad28d6171600f8c"
+   },
+   "reused": false,
+   "index": 1,
+   "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s1_down_fb0.png"
+  },
+  {
+   "label": "s2_down",
+   "cursor_value": 2,
+   "op": "DOWN",
+   "run": {
+    "tag": "op_op_retouch_274_s2_down",
+    "rc": 0,
+    "elapsed_s": 0.567,
+    "timed_out": false,
+    "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:66D0,9F5B66DC:!FFFF,9F5B66DC:0002",
+    "call": {
+     "target": 2077190,
+     "arg4": 0,
+     "ret": 264156,
+     "frame": 0
+    },
+    "qemu_json": {
+     "firmware": "qemu-system-fr",
+     "stop_pc": 0,
+     "steps": 12000000,
+     "pc": 1442442,
+     "r": [
+      0,
+      556,
+      3253910,
+      0,
+      38,
+      8,
+      40,
+      0,
+      3253945,
+      240,
+      38,
+      2671747534,
+      1795248,
+      2,
+      2675899920,
+      2675899916
+     ],
+     "ps": {
+      "c": 1,
+      "v": 0,
+      "z": 0,
+      "n": 0,
+      "i": 0,
+      "s": 1,
+      "t": 0,
+      "d0": 0,
+      "d1": 0,
+      "ilm": 31,
+      "word": 2031649
+     },
+     "dr": {
+      "tbr": 982016,
+      "rp": 1442452,
+      "ssp": 33792,
+      "usp": 2675900276,
+      "mdh": 7,
+      "mdl": 4
+     },
+     "halted": false,
+     "halt_reason": null,
+     "mnemonics": {}
+    },
+    "raw_len": 460800,
+    "log_key_lines": [
+     "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+     "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+     "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+     "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+    ]
+   },
+   "analysis": {
+    "raw_len": 460800,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "complete": true,
+    "mem_md5": "3818af984b3da76f175d38aa118864f4",
+    "fb": {
+     "fb0": {
+      "len": 307200,
+      "nonzero": 205596,
+      "md5": "737d639b3a665ed9fd52924559743afd"
+     },
+     "fb1": {
+      "len": 76800,
+      "nonzero": 76800,
+      "md5": "a6cca2e5ba77734f7106532c2e535410"
+     },
+     "fb2": {
+      "len": 76800,
+      "nonzero": 76800,
+      "md5": "8eb40f5972b0033fdef3c6281ac79cbc"
+     }
+    },
+    "fb0_nonzero": 205596,
+    "fb0_md5": "737d639b3a665ed9fd52924559743afd"
+   },
+   "reused": false,
+   "index": 2,
+   "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s2_down_fb0.png"
+  }
+ ],
+ "steps_out": [
+  {
+   "index": 1,
+   "op": "DOWN",
+   "from": 0,
+   "to": 1,
+   "before_label": "s0_base",
+   "after_label": "s1_down",
+   "before_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s0_base_fb0.png",
+   "after_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s1_down_fb0.png",
+   "before_fb0_nonzero": 206085,
+   "after_fb0_nonzero": 205397,
+   "before_fb0_md5": "8e07ba77b2e5818ce75d010ffe894e47",
+   "after_fb0_md5": "f096f61dba3ef8979ad28d6171600f8c",
+   "diff": {
+    "ok": true,
+    "changed_pixels": 51456,
+    "changed_ratio": 0.1675,
+    "max_abs_delta": 255,
+    "mean_abs_delta": 26.8425,
+    "bbox": [
+     52,
+     24,
+     587,
+     127
+    ],
+    "pass": true,
+    "changed": true,
+    "diff_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s1_down_diff.png"
+   },
+   "pass": true
+  },
+  {
+   "index": 2,
+   "op": "DOWN",
+   "from": 1,
+   "to": 2,
+   "before_label": "s1_down",
+   "after_label": "s2_down",
+   "before_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s1_down_fb0.png",
+   "after_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s2_down_fb0.png",
+   "before_fb0_nonzero": 205397,
+   "after_fb0_nonzero": 205596,
+   "before_fb0_md5": "f096f61dba3ef8979ad28d6171600f8c",
+   "after_fb0_md5": "737d639b3a665ed9fd52924559743afd",
+   "diff": {
+    "ok": true,
+    "changed_pixels": 51456,
+    "changed_ratio": 0.1675,
+    "max_abs_delta": 255,
+    "mean_abs_delta": 27.0425,
+    "bbox": [
+     52,
+     80,
+     587,
+     183
+    ],
+    "pass": true,
+    "changed": true,
+    "diff_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_retouch_s2_down_diff.png"
+   },
+   "pass": true
+  }
+ ],
+ "total_elapsed_s": 1.99,
+ "pass": true
+}

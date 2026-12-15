@@ -169,7 +169,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_ui.sh` / `parity_ui.py` | 屏显文本验收：**六个菜单**（17/23/24/15/24/24 条）与 Oracle 逐条比 |
 | `ui_shots.sh` | **画面闸门**：五个界面状态（含帮助浮层）各导 640x480 PPM，断言尺寸、颜色数、非主色占比 |
 | `gen_help.py` | 从固件三张指针表（`0x3A6478`/`0x3A6564`/`0x3A6894`）抽标签与帮助正文，生成 `hw/fr/d300_help.h` |
-| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；`--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲**；`--vram --ctx 0x9F5B6ED0` 可指定任意屏幕上下文 |
+| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；`--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲**；`--vram --ctx 0x9F5B6ED0` 可指定任意屏幕上下文；**`--op`** 实时操作模式：带 `fr-cpu.live-cmd-file` 通道并让屏幕 step 返回后重入自身（`call-ret=0x1FB206`），配合 `d300_view.py --op` 用 `op_keymap.json` 把按键写成 RAM 命令/事件，实测 MENU 事件切屏 |
 | `d300_view.py` | **自带 VNC 客户端**（RFB 3.8 + Raw）：Windows 侧看画面、转发方向键 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |
@@ -197,6 +197,11 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_ui_ctx.sh` | **多上下文真实屏幕全集断言**（gate_all #25）：同一 `0x1FB206` 换 **180 个**上下文 C（含 2 个其它屏幕 step）调 12M 步 —— 覆盖拍摄/播放/自定义/设置/网络/打印/修图/白平衡/ISO/快门/AF/闪光/电池/语言/日期等菜单；180 张 FB0 非零逐一精确匹配、FB1 非零≥75,000（其它 step 2 张 ≥40,000）、md5 互异 |
 | `ui_gallery_pages.py` | **分页总览 + 三语 HTML 画廊生成器**（纯 Python）：每 20 张一页（4×5，1/2 缩放，1320×1272）→ `ui_gallery_page_01..09.png` + `ui_gallery_pages.json`；单文件 `ui_gallery.html`（响应式网格、搜索/过滤/放大、**中文/English/日本語** 一键切换 43 key×3、localStorage 记忆、浏览器语言回退，引用相对路径 PNG） |
 | `lang_blocks.py` | **15 套界面语言资源盘点**（纯 Python 静态）：解析 `0x19C3A4` 跳表 15 分支 → 每语言 4 张字符串表基址、样例文案、块指针范围；机制 `0x21A228`/设置字节 `0x9F595AB0` bits3..6/映射表 `0x1C8934` → `language_blocks.json` |
+| `op_sim.py` | **离线操作模拟器**：`cursor` 模式对真实上下文 C 的 `C+0x0C/+0x0E` 光标字段执行 DOWN/UP/HOME/SET 并重绘（`0x1FB206`），`call` 模式调动作/设置函数（如 `0x19C3A4`、`0x24A4E6`）；全局 flock + killpg，产出前后 PNG/diff/JSON |
+| `op_selftest.sh` | **固件操作模拟一键自检**：retouch/quick_adjust 固定场景断言非零像素、md5、变化像素数与包围盒，外加无残留 QEMU 检查；已入 `gate_all.sh` |
+| `probe_key_evt.sh` | **事件注入探针**：在 `probe_key_evt.sh` 配置上支持自定义 poke-on-pc/evtat/REGLOG/TRACE；实证 `0x9F58DEA4` 事件回退槽注入 `0x00400000` 让 `0x1FB206` 切到播放菜单（见 `key_event_injection.md`） |
+| `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧断言初始播放列表 `136,361/88b08e86f9d4` → 写 MENU 事件命令 → 抓帧断言播放菜单 `222,976/2569c1470806`；自动选空闲端口、killpg |
+| `op_keymap.json` / `live-cmd` | 前端按键映射与 QEMU 运行时 RAM 命令文件：仅 `MENU` 已验证（`W32 DEA0=0; W32 DEA4=0x00400000`），其余键为空；命令 `W8/W16/W32/OR/AND`、只写可写 RAM、默认关闭 |
 | `probe_lang.sh` | **语言切换探针**：在 `probe_call_ui_fb.sh` 配置上支持 call 链 `TARGET/ARG4/RET`、追加 poke-set（≤8 组）、任意 RAM 区 dump；Python killpg 清理；用它实证 `0x19C3A4` 装载语言表、设置字段→语言槽映射（见 `language_blocks.md`/`language_switch.md`） |
 | `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 180 张画面拼成总览 PNG（纯 Python 手写 PNG，无 PIL；>32 张自动 1/4 缩放 8 列）：`results/analysis/ui_gallery_contact_sheet.png`（1334×2904）；逐项清单元数据见 `results/analysis/ui_gallery_manifest.json` |
 | `probe_ui_fb_src.sh` | **FB1/FB2 放大显示断言**（gate_all #26）：`d300-ui` vram 模式配 `fb-w=320 fb-h=240 fb-addr=0x9F42DB20/0x9F440720`，导出显示表面 640×480 全灰度且逐像素 == 源 FB 2x2 最近邻放大（0 差异），非零 76,800 |

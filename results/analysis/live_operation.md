@@ -1,0 +1,80 @@
+# 实时操作模拟（live-cmd 通道 + 固件事件注入）结果
+
+日期：2026-12-16（凌晨续）　固件：`data/B3000111.bin`　QEMU：`~/qemu/build-fr/qemu-system-fr`（已重编译）
+
+## 0. 结论
+
+- **打通“运行时按键/事件 → 真固件切屏 → VNC/帧缓冲实时更新”**：
+  - 新 QEMU 探针 `fr-cpu.live-cmd-file`（`qemu-fr/target/fr/{cpu.h,cpu.c,helper.h,helper.c,translate.c}`）
+    让**运行中的 QEMU** 在空闲 PC（`0x407DC`）/每 4096 步节流读取一个小文本命令文件，
+    把 `W8/W16/W32`、`OR/AND` 写到客户机可写 RAM（默认关闭、不改 PC/寄存器/MMIO）。
+  - 新前端 `run-ui.sh --op` + `d300_view.py --op` + `op_keymap.json`：查看器按键 → 写 live-cmd
+    → QEMU 应用 → 固件重绘 → VNC 显示新屏。
+  - 实测（`live_op_selftest.py`，PASS，约 1.5s 全流程）：
+    1. `run-ui.sh --op` 起 `d300-b`/VNC，默认 `ctx=0x9F5BDD30` 播放列表对话框
+       `-- 未登録 [OK]`：FB0 非零 136,361，md5 `88b08e86f9d4`（VNC 抓帧一致）；
+    2. 写入 live-cmd：
+       ```
+       W32 0x9F58DEA0 0x00000000
+       W32 0x9F58DEA4 0x00400000
+       ```
+       固件屏幕事件等待循环 `0x139076` 从回退槽 `0x9F58DEA4` 取到事件 `0x00400000`
+       → `0x1FB5C4` 分派 → `u32[0x9F5A3118]=0x9F5B6C30`；`call-ret=0x1FB206` 重入重绘；
+    3. VNC 下一帧：真实固件「播放菜单」屏 `削除 / プリント指定(DPOF) / 非表示設定 / 再生画面設定 / …`：
+       FB0 非零 **222,976**，md5 **`2569c1470806`**（与 `key_event_injection.md` 静态探针结果一致）。
+  - 证据图：`live_op_before_fb0.png`（播放列表对话框）→ `live_op_after_menu_fb0.png`（播放菜单）。
+
+## 1. 关键修复（本轮实测发现）
+
+1. **`fr_live_ram_io` 的 `plen` 入/出参**：QEMU 8.2 `address_space_translate()` 把 `plen` 当
+   入/出参（`address_space_translate_internal` 用 `min(section, *plen)`），初版传 `0` 导致
+   全部命令被拒（`plen < width`）。改为 `hwaddr plen = width;` 并在 RCU 读锁内翻译；
+   实测所有可写 RAM 区域（SDRAM/VRAM/nodes…）写入成功。
+2. **`run-ui.sh --op` 的返回点**：原 `--vram` 的 `call-ret=0x407DC` 会让事件分派后
+   `0x1FB206` 返回空闲点、不再重绘；`--op` 模式改为 `call-ret=0x1FB206`（step 返回后重入自身），
+   事件切屏后立刻绘制新上下文。非 `--op` 的 `--vram` 行为不变（仍 `0x407DC`）。
+3. **事件回退槽门槛**：`0x139076` 条件是 `E & (E ^ u32[0x9F58DEA0]) != 0`；
+   连续发送事件时先把 `0x9F58DEA0` 清 0 再写 `0x9F58DEA4=E`，避免重复/包含事件被挡。
+4. 默认 `op_keymap.json` 填入**唯一已实测**的 `MENU` 键（上述两条命令），其余键保持为空；
+   `test_live_cmd.py` 改为白名单校验（MENU 精确匹配，其余必须空）。
+
+## 2. 入口与文件
+
+| 文件 | 作用 |
+|---|---|
+| `qemu-fr/tools/run-ui.sh --op [--ctx C] [--n N]` | 起真固件 VNC + live-cmd 通道（隐含 --vram；清空 live-cmd；`call-ret=0x1FB206`） |
+| `qemu-fr/tools/d300_view.py --op [--port 59xx]` | 查看 + 按键：按 `op_keymap.json` 写 live-cmd（`M`=MENU 等 token 映射见 `interactive_ops_design.md`） |
+| `qemu-fr/tools/op_keymap.json` | 已验证 `MENU` → `W32 DEA0=0; W32 DEA4=0x00400000` |
+| `qemu-fr/tools/live_op_selftest.py` | 无人工干预的实时端到端自检（自动选空闲 VNC 端口、纯 Python RFB 抓帧、killpg） |
+| `results/analysis/live_op_selftest.json` | 自检结果（前后非零像素/md5/命令/日志证据/PASS） |
+| `qemu-fr/target/fr/*`（5 文件） | live-cmd 探针实现（含本轮 plen/RCU 修复） |
+| `qemu-fr/tools/probe_key_evt.sh` + `key_event_injection.md/.json` | 静态事件注入配方（同一切屏事件，25M 步 dump；15+ 实验矩阵与失败边界） |
+| `qemu-fr/tools/op_sim.py` + `op_selftest.sh` + `operation_sim.md/.json` | **离线操作模拟**：8 个光标操作步骤（4 上下文 DOWN 移动高亮/标题）+ 2 个动作调用（语言切换、`0x24A4E6` 确认写状态）全 PASS |
+
+## 3. 当前能力边界（诚实清单）
+
+- 已**实证**的实时按键：`MENU`（`0x00400000`），在默认播放列表屏切到播放菜单；
+  `0x80000`/`0x800000` 动作派发在菜单屏上使画面变暗（中间态/无后续，不可作为稳定操作）；
+  `0x40000000` 会造成 PC 跑飞（实测 pc=0xfffffff8，需重启会话），不要放进 keymap。
+- 真实**按键矩阵/扫描状态机**（`0x137C72/0x1381F6/0x1382B2`、任务 7 `0x175192`、
+  键位掩码表）未完成逆向；硬件键位寄存器/来源未定（`key_input_path.md` 未产出）。
+- 交互按键表目前只有 `MENU`；方向/OK/返回 的实时事件码尚未确定（`0x1FB206` 内
+  `0x100/0x200` 等分支需配合 flags/上下文，实测无稳定画面变化）。
+- `live-cmd` 只有绝对写/OR/AND，无相对加减/函数调用；`op_sim.py` 的光标/动作序列是
+  离线一屏一次 QEMU 的确定性验证路径，不是 60fps 交互路径。
+- QEMU 新编译已包含 live-cmd；`gate_all.sh` 追加 2 行（`实时操作事件`、`固件操作模拟`）→ 共 28 行。
+
+## 4. 复现
+
+```bash
+# 一键实时自检（自动挑空闲 VNC 端口，约 1-3s）
+cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+python3 qemu-fr/tools/live_op_selftest.py --port 0
+
+# 手工交互（WSL 起 QEMU，Windows/浏览器打开 d300_view.py --op）
+bash qemu-fr/tools/run-ui.sh --op --n 57
+python3 qemu-fr/tools/d300_view.py --op --port 5957     # 按 M（MENU）触发切屏
+
+# 离线操作模拟自检
+bash qemu-fr/tools/op_selftest.sh
+```

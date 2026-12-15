@@ -505,3 +505,42 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - `ARG4=0/3/14`（Polski/English/한국어）：标题 `-- □□□`，三者逐像素相同（FB0 136,220）→ 表确已切换（RAM dump 实证 `0x9F5B6600..` 变为目标语言 4 表），但拉丁/谚文字符未命中字模。
 - `TARGET=0x21A228` + poke `9F595AB0:6800`（id=13）：dump `0x9F5B6000` 四表变为 `0x43A698/0x43A67C/0x43A260/0x439C28`（槽 0 Polski），全链路实证。
 - **开放项**：要得到真正英文/拉丁界面还缺字体/编码模式切换（另一个全局或初始化调用）；`0x19C3A4` 只切字符串表。证据图 `lang_probe_idx3_tofu_fb0.png` / `lang_probe_idx12_cn_fb0.png`。
+
+---
+
+## 十八、操作模拟：离线操作 + 实时事件切屏（2026-12-16 凌晨 4）
+
+从“只出画面”走到“能模拟操作”，两条路径都已实证；详见 `operation_sim.md`、`key_event_injection.md`、`live_operation.md`、`interactive_ops_design.md`。
+
+### 1. 离线操作（op_sim.py，10/10 PASS）
+
+- **光标/状态机级（8 步）**：绝对写 `u32[0x9F5A3118]=C` 与 `u16[C+0x0C]`/`C+0x0E` 后伪调 `0x1FB206` 重绘：
+  - `0x9F5B66D0` retouch `C+0x0C` DOWN ×2：高亮 D-ライ→赤目補正→トリミング；
+  - `0x9F5B6ED0` display_opts `C+0x0C` DOWN ×2；`0x9F5B71F0` quick_adjust 用 `C+0x0E`（标题项）；
+  - `0x9F5B7BC0` u7bc0 `C+0x0C` DOWN ×2（与 `partial_recovery.md` md5 对齐）。
+- **动作级（2 步）**：`0x19C3A4(r4=12)+ret=0x1FB206`（语言切中文，像素差 1,848）；直接调 `0x24A4E6(r4=0)`
+  （E3=1/E4=0x0A/E6[0]=0 → `u8[0x9F5A1375] 00→06`，0.52s 不挂起）。`op_selftest.sh` 断言 14 项 PASS。
+- 已知直接调 `0x1FB472` 会挂 90s（未重试）。
+
+### 2. 事件注入（probe_key_evt.sh，15+ 次实测）
+
+- `0x1FB206` 每轮经 `0x138D4C` 从事件等待循环取事件；本环境 `twai_sem(14,-1)` 返回 −17（−EINVAL 类），
+  `0x138CA0` 出队失败返回 `u32[0x9F58DEA4]`；`0x139076` 门槛 `E & (E ^ u32[0x9F58DEA0]) != 0`。
+- 在 `0x1FB2A4` 处 poke `0x9F58DEA4=0x00400000`、`RET=0x1FB206`：6.15M 步 `0x1FB5C4` 命中
+  → C 切到 `0x9F5B6C30` → 25M 步得到真实「播放菜单」屏（FB0 222,976 / md5 `2569c1470806`，
+  相对基线 136,361 / `88b08e86f9d4` 变化 182,594 px）。`0x80000/0x800000` 走 `0x1FB472` 动作块；
+  `0x20000000` 需清 DEA0，否则空转；`0x40000000` 会跑飞（勿用）。
+
+### 3. 实时通道（QEMU `fr-cpu.live-cmd-file` + `run-ui.sh --op`，端到端 PASS）
+
+- QEMU 新增 live-cmd 探针：运行期在 `0x407DC`/每 4096 步节流读小文件，`W8/W16/W32/OR/AND` 只写
+  可写 RAM；默认关闭；RCU + `plen` 入参修复后写入正常。
+- `run-ui.sh --op` 用 `call-ret=0x1FB206` 重入重绘；`d300_view.py --op` 按 `op_keymap.json` 把键写成命令。
+- `live_op_selftest.py`（纯 Python RFB 抓帧，自动选端口）：播放列表 136,361/`88b08e86f9d4`
+  → live-cmd 写 `W32 0x9F58DEA0 0` + `W32 0x9F58DEA4 0x00400000` → 0.4-0.7s 后 VNC 帧为播放菜单
+  222,976/`2569c1470806`；PASS。证据图 `live_op_before_fb0.png` / `live_op_after_menu_fb0.png`。
+
+### 4. 边界
+
+- 按键矩阵/扫描硬件路径未解（任务 7 等静态分析见 `task7_dispatch.md`），真实方向/OK/返回的实时
+  事件码未定；当前 keymap 仅 MENU 一键；live-cmd 无相对加减/函数调用。

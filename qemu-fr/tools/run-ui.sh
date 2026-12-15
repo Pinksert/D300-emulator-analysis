@@ -14,6 +14,14 @@
 #                                        # 仅与 --vram 一起用：指定屏幕上下文 C
 #                                        # （默认 0x9F5BDD30，poke 进 u32[0x9F5A3118]）
 #
+#   bash tools/run-ui.sh --op           # 真固件屏 + 运行时操作通道（隐含 --vram）：
+#                                        # 启动 QEMU 时带 fr-cpu.live-cmd-file，并清空
+#                                        # tools/op_live_cmd.txt；d300_view.py --op 把
+#                                        # 按键按 tools/op_keymap.json 的命令写进该文件
+#                                        # （keymap 默认骨架为空，不注入任何 RAM 写）
+#   bash tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap tools/op_keymap.json
+#                                        # 自定义 live-cmd 文件与按键映射表
+#
 # 背景：这版 QEMU 只编了 `-display none` / `dbus`，**没有 gtk/sdl**
 # （`-display help` 可见）。但 `CONFIG_VNC=y` 是有的 —— VNC 不是 `-display`
 # 的后端，而是独立的 `-vnc` 选项，所以 help 里看不到它。
@@ -46,6 +54,11 @@ SEL=""
 POPUP=""
 FORCE_GTK=0
 VRAM=0
+OP=0
+LIVE_CMD=""
+LIVE_CMD_SET=0
+KEYMAP=""
+KEYMAP_SET=0
 CTX="0x9F5BDD30"
 CTX_SET=0
 
@@ -57,9 +70,12 @@ while [ $# -gt 0 ]; do
         --popup)    POPUP=true; shift ;;
         --gtk)      FORCE_GTK=1; shift ;;
         --vram)     VRAM=1; shift ;;
+        --op)       OP=1; VRAM=1; shift ;;
+        --live-cmd) LIVE_CMD="$2"; LIVE_CMD_SET=1; shift 2 ;;
+        --keymap|--keys-file) KEYMAP="$2"; KEYMAP_SET=1; shift 2 ;;
         --ctx)      CTX="$2"; CTX_SET=1; shift 2 ;;
         --a)        MACH=d300-a; FWNAME=A3000111.bin; shift ;;
-        -h|--help)  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)  sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)          echo "未知参数：$1" >&2; exit 2 ;;
     esac
 done
@@ -69,6 +85,13 @@ done
 if [ "$CTX_SET" -eq 1 ] && [ "$VRAM" -ne 1 ]; then
     echo "--ctx 只能与 --vram 一起使用" >&2; exit 2
 fi
+if [ "$LIVE_CMD_SET" -eq 1 ] || [ "$KEYMAP_SET" -eq 1 ]; then
+    if [ "$OP" -ne 1 ]; then
+        echo "--live-cmd/--keymap 只能与 --op 一起使用" >&2; exit 2
+    fi
+fi
+LIVE_CMD="${LIVE_CMD:-$HERE/op_live_cmd.txt}"
+KEYMAP="${KEYMAP:-$HERE/op_keymap.json}"
 case "$CTX" in
     0x[0-9A-Fa-f]*|0X[0-9A-Fa-f]*)
         case "${CTX#0[xX]}" in *[!0-9A-Fa-f]*|"") echo "无效的 --ctx 十六进制值：$CTX" >&2; exit 2 ;; esac
@@ -95,6 +118,10 @@ if [ "$VRAM" -eq 1 ]; then
         D300_LCD=1 D300_LCD_LOG=1 D300_UI_VRAM=1
     CTXHEX=$(printf '%08X' $((CTX)))
     CTXHI="${CTXHEX:0:4}"; CTXLO="${CTXHEX:4:4}"
+    # --op：屏幕 step 结束后回到 0x1FB206 自身（重入画新屏）而不是空闲点；
+    # 这样 live-cmd 注入一个事件切屏后，固件会立刻绘制新上下文。
+    CALL_RET=0x407DC
+    [ "$OP" -eq 1 ] && CALL_RET=0x1FB206
     extra+=(
       -global fr-cpu.tick-every=200 -global fr-cpu.tick-after=200000
       -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000
@@ -106,10 +133,28 @@ if [ "$VRAM" -eq 1 ]; then
       -global "fr-cpu.poke-set=9F5A3118:$CTXHI,9F5A311A:$CTXLO"
       -global fr-cpu.poke-max=1
       -global fr-cpu.call-on-pc=0x407DC -global fr-cpu.call-target=0x1FB206
-      -global fr-cpu.call-ret=0x407DC -global fr-cpu.call-max=1
+      -global "fr-cpu.call-ret=$CALL_RET" -global fr-cpu.call-max=1
       -global fr-cpu.call-frame=0 -global fr-cpu.call-sp=0x9F7F0000
       -global fr-cpu.call-noint=1
     )
+fi
+
+if [ "$OP" -eq 1 ]; then
+    # 运行时操作通道：QEMU 在 0x407DC 命中点和每 4096 条指令处节流读 live-cmd 文件
+    # （文件上限 16KB、内容变化才执行、只写可写 RAM）。启动前清空，避免旧命令被重放。
+    mkdir -p "$(dirname "$LIVE_CMD")" || {
+        echo "无法创建 live-cmd 目录：$LIVE_CMD" >&2; exit 2
+    }
+    : > "$LIVE_CMD" || {
+        echo "无法初始化 live-cmd 文件：$LIVE_CMD" >&2; exit 2
+    }
+    extra+=(
+      -global "fr-cpu.live-cmd-file=$LIVE_CMD"
+      -global "fr-cpu.live-cmd-pc=0x407DC"
+      -global "fr-cpu.live-cmd-every=4096"
+      -global "fr-cpu.live-cmd-poll-ms=20"
+    )
+    echo "操作通道：live-cmd=$LIVE_CMD（已清空；keymap=$KEYMAP）"
 fi
 
 DISPLAYS="$("$QEMU" -display help 2>&1 || true)"
@@ -124,7 +169,12 @@ elif have sdl; then
 else
     echo "这版 QEMU 没有 gtk/sdl，改用 VNC（$MACH）"
     echo "  VNC 地址：localhost:$((5900 + VNCN))（WSL2 会转发到 Windows）"
-    echo "  看画面：  python qemu-fr/tools/d300_view.py --port $((5900 + VNCN))"
+    if [ "$OP" -eq 1 ]; then
+        echo "  看画面+操作：python qemu-fr/tools/d300_view.py --op --port $((5900 + VNCN))"
+        echo "    （keymap 默认 qemu-fr/tools/op_keymap.json；如自定义了 --live-cmd/--keymap，viewer 传同样参数）"
+    else
+        echo "  看画面：  python qemu-fr/tools/d300_view.py --port $((5900 + VNCN))"
+    fi
     echo "  只抓一张：python qemu-fr/tools/d300_view.py --port $((5900 + VNCN)) --grab shot.png"
     echo
     exec "$QEMU" -M "$MACH" -bios "$fw" -display none -vnc ":$VNCN" \

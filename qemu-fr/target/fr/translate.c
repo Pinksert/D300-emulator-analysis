@@ -65,6 +65,7 @@ static TCGv_i64 cpu_inject_budget; /* 周期注入剩余预算（运行期读写
 static TCGv_i64 cpu_tick_budget;   /* 系统节拍剩余预算 */
 static TCGv_i64 cpu_evt_budget;    /* 设备事件剩余预算 */
 static TCGv_i64 cpu_evt2_budget;   /* 第二路设备事件剩余预算 */
+static TCGv_i64 cpu_live_cmd_budget; /* 运行时操作通道按步轮询剩余预算 */
 static TCGv_i32 cpu_pending_pc;      /* 延迟槽欠账：跳转目标 */
 static TCGv_i32 cpu_pending_valid;   /* 0/1：条件分支不成立时为 0 */
 
@@ -100,6 +101,8 @@ void fr_translate_init(void)
         tcg_env, offsetof(CPUArchState, evt_budget), "evt_budget");
     cpu_evt2_budget = tcg_global_mem_new_i64(
         tcg_env, offsetof(CPUArchState, evt2_budget), "evt2_budget");
+    cpu_live_cmd_budget = tcg_global_mem_new_i64(
+        tcg_env, offsetof(CPUArchState, live_cmd_budget), "live_cmd_budget");
     cpu_pending_pc = tcg_global_mem_new_i32(tcg_env,
                                             offsetof(CPUArchState, pending_pc),
                                             "pending_pc");
@@ -373,6 +376,18 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
         gen_helper_fr_poke(tcg_env, tcg_constant_i32(pc));
     }
     /*
+     * 运行时操作通道（live-cmd-file / live-cmd-pc，默认关）：命中 PC 时读前端
+     * 维护的命令文件并写 RAM。只在属性非空时翻译进 TB，默认零开销；helper
+     * 内部按 live-cmd-poll-ms 节流、按文件内容变化才执行，且只改 RAM，
+     * 不碰 PC/寄存器，所以回来继续执行本条指令即可，不需要 exit_tb。
+     */
+    if (unlikely(ctx->env->live_cmd_file != NULL &&
+                 *ctx->env->live_cmd_file != '\0' &&
+                 ctx->env->live_cmd_pc != 0 &&
+                 pc == ctx->env->live_cmd_pc)) {
+        gen_helper_fr_live_cmd(tcg_env, tcg_constant_i32(pc));
+    }
+    /*
      * 有序事件源（§79）：只在火焰点 PC 上挂一次；evtat-set 为空时条件不成立。
      * 用途：按步号投 set_flg（走真内核服务），表达"先 A 后 B"的事件序列。
      *
@@ -571,6 +586,23 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
             tcg_gen_exit_tb(NULL, 0);
         }
         gen_set_label(no_evt2);
+    }
+
+    /*
+     * 运行时操作通道按步轮询（live-cmd-every，默认 0 = 关；需同时设 live-cmd-file）。
+     * 作为按 PC 触发的兜底：固件停在别的循环里时也能在 N 条指令内看到命令。
+     * helper 只写 RAM，不改 PC/寄存器，所以不用 exit_tb。
+     */
+    if (unlikely(ctx->env->live_cmd_every != 0 &&
+                 ctx->env->live_cmd_file != NULL &&
+                 *ctx->env->live_cmd_file != '\0')) {
+        TCGLabel *no_live = gen_new_label();
+
+        tcg_gen_subi_i64(cpu_live_cmd_budget, cpu_live_cmd_budget, 1);
+        tcg_gen_brcondi_i64(TCG_COND_GT, cpu_live_cmd_budget, 0, no_live);
+
+        gen_helper_fr_live_cmd(tcg_env, tcg_constant_i32(ctx->base.pc_next));
+        gen_set_label(no_live);
     }
 }
 

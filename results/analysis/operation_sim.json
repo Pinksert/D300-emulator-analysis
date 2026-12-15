@@ -1,0 +1,2035 @@
+{
+ "tool": "qemu-fr/tools/op_sim.py",
+ "firmware": "data/B3000111.bin",
+ "date": "2026-12-16",
+ "mechanisms": {
+  "A_cursor": {
+   "how": "poke-set 绝对写 u32[0x9F5A3118]=C，并把 u16[C+0x0C] 或 u16[C+0x0E] 置成目标行号；0x407DC 伪调用屏幕 step 0x1FB206 重绘后 dump FB0(0x9F3E2B20,0x4B000)",
+   "evidence": "C+0x0C 对 retouch/display_opts/u7bc0 选中行生效；C+0x0E 对 quick_adjust(0x9F5B71F0) 标题项生效；quick_adjust C+0x0C=1 与基线同 md5(aba384bcaca2) 无影响",
+   "status": "PASS（8 个操作步骤，4 个上下文）"
+  },
+  "B_action_call": {
+   "how": "0x407DC 伪调用固件动作/设置函数（call-noint=1、call-frame=0、call-sp=0x9F7F0000），pair-baseline 先跑只调 step 的基线",
+   "evidence": [
+    "0x19C3A4(r4=12) 返回 0x1FB206：语言资源切换，playlist 标题变化，FB0 136361->137209，1848 px，bbox [146,70,257,105]",
+    "0x24A4E6(r4=0) 返回 0x407DC：动作表 879..888 回调 case1 执行，9F5A1375 00->06（+时间戳写 9F5A136E..1373），0.52s 未挂起"
+   ],
+   "status": "PASS（2 个动作级验证）"
+  },
+  "C_event_queue": {
+   "how": "未实现：0x1FB206 事件字 FP-4 每次被清 0（ui_events.md §1.4），直投事件字不可达；固件键扫描/环形队列注入未打通",
+   "status": "未打通（保留后续）"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "retouch_down",
+   "description": "修图菜单(0x9F5B66D0) C+0x0C 光标 DOWN×2：D-ライ→赤目補正→トリミング",
+   "result": {
+    "tool": "qemu-fr/tools/op_sim.py",
+    "mode": "cursor",
+    "ctx": "0x9F5B66D0",
+    "field": "C+0x0C",
+    "field_addr": "0x9F5B66DC",
+    "step": "0x001FB206",
+    "steps": 12000000,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "runs": 3,
+    "states": [
+     {
+      "label": "s0_base",
+      "cursor_value": 0,
+      "op": "BASE",
+      "run": {
+       "tag": "op_op_retouch_274_s0_base",
+       "rc": 0,
+       "elapsed_s": 0.667,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:66D0,9F5B66DC:!FFFF",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 1795282,
+        "r": [
+         0,
+         260,
+         3290090,
+         0,
+         39,
+         8,
+         40,
+         0,
+         3290095,
+         0,
+         39,
+         2671671717,
+         1795248,
+         2,
+         2675899840,
+         2675899836
+        ],
+        "ps": {
+         "c": 1,
+         "v": 0,
+         "z": 0,
+         "n": 0,
+         "i": 0,
+         "s": 1,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031649
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1442452,
+         "ssp": 33792,
+         "usp": 2675900276,
+         "mdh": 0,
+         "mdl": 1277952
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "7ee00ea2c7b52917c92c30e85d4c9b52",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 206085,
+         "md5": "8e07ba77b2e5818ce75d010ffe894e47"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "7a0bb528b2ef3a883a94a4ad18ef0292"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "9d1c89647c38f9c8155e82b4e917aae6"
+        }
+       },
+       "fb0_nonzero": 206085,
+       "fb0_md5": "8e07ba77b2e5818ce75d010ffe894e47"
+      },
+      "reused": false,
+      "index": 0,
+      "png": "results/analysis/op_retouch_s0_base_fb0.png"
+     },
+     {
+      "label": "s1_down",
+      "cursor_value": 1,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_retouch_274_s1_down",
+       "rc": 0,
+       "elapsed_s": 0.616,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:66D0,9F5B66DC:!FFFF,9F5B66DC:0001",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 1795324,
+        "r": [
+         0,
+         220,
+         3333470,
+         0,
+         8,
+         8,
+         40,
+         0,
+         3333578,
+         256,
+         8,
+         2671720348,
+         1795248,
+         2,
+         2675899840,
+         2675899836
+        ],
+        "ps": {
+         "c": 1,
+         "v": 0,
+         "z": 0,
+         "n": 0,
+         "i": 0,
+         "s": 1,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031649
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1442452,
+         "ssp": 33792,
+         "usp": 2675900276,
+         "mdh": 0,
+         "mdl": 1
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "a1538dc2066688f93bf462339f6ba1d8",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 205397,
+         "md5": "f096f61dba3ef8979ad28d6171600f8c"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "13a511852d54df244e927c238b039588"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "3a8c4b5e32c4190632db9f5f1116ccd6"
+        }
+       },
+       "fb0_nonzero": 205397,
+       "fb0_md5": "f096f61dba3ef8979ad28d6171600f8c"
+      },
+      "reused": false,
+      "index": 1,
+      "png": "results/analysis/op_retouch_s1_down_fb0.png"
+     },
+     {
+      "label": "s2_down",
+      "cursor_value": 2,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_retouch_274_s2_down",
+       "rc": 0,
+       "elapsed_s": 0.567,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:66D0,9F5B66DC:!FFFF,9F5B66DC:0002",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 1442442,
+        "r": [
+         0,
+         556,
+         3253910,
+         0,
+         38,
+         8,
+         40,
+         0,
+         3253945,
+         240,
+         38,
+         2671747534,
+         1795248,
+         2,
+         2675899920,
+         2675899916
+        ],
+        "ps": {
+         "c": 1,
+         "v": 0,
+         "z": 0,
+         "n": 0,
+         "i": 0,
+         "s": 1,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031649
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1442452,
+         "ssp": 33792,
+         "usp": 2675900276,
+         "mdh": 7,
+         "mdl": 4
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "3818af984b3da76f175d38aa118864f4",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 205596,
+         "md5": "737d639b3a665ed9fd52924559743afd"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "a6cca2e5ba77734f7106532c2e535410"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "8eb40f5972b0033fdef3c6281ac79cbc"
+        }
+       },
+       "fb0_nonzero": 205596,
+       "fb0_md5": "737d639b3a665ed9fd52924559743afd"
+      },
+      "reused": false,
+      "index": 2,
+      "png": "results/analysis/op_retouch_s2_down_fb0.png"
+     }
+    ],
+    "steps_out": [
+     {
+      "index": 1,
+      "op": "DOWN",
+      "from": 0,
+      "to": 1,
+      "before_label": "s0_base",
+      "after_label": "s1_down",
+      "before_png": "results/analysis/op_retouch_s0_base_fb0.png",
+      "after_png": "results/analysis/op_retouch_s1_down_fb0.png",
+      "before_fb0_nonzero": 206085,
+      "after_fb0_nonzero": 205397,
+      "before_fb0_md5": "8e07ba77b2e5818ce75d010ffe894e47",
+      "after_fb0_md5": "f096f61dba3ef8979ad28d6171600f8c",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 51456,
+       "changed_ratio": 0.1675,
+       "max_abs_delta": 255,
+       "mean_abs_delta": 26.8425,
+       "bbox": [
+        52,
+        24,
+        587,
+        127
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_retouch_s1_down_diff.png"
+      },
+      "pass": true
+     },
+     {
+      "index": 2,
+      "op": "DOWN",
+      "from": 1,
+      "to": 2,
+      "before_label": "s1_down",
+      "after_label": "s2_down",
+      "before_png": "results/analysis/op_retouch_s1_down_fb0.png",
+      "after_png": "results/analysis/op_retouch_s2_down_fb0.png",
+      "before_fb0_nonzero": 205397,
+      "after_fb0_nonzero": 205596,
+      "before_fb0_md5": "f096f61dba3ef8979ad28d6171600f8c",
+      "after_fb0_md5": "737d639b3a665ed9fd52924559743afd",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 51456,
+       "changed_ratio": 0.1675,
+       "max_abs_delta": 255,
+       "mean_abs_delta": 27.0425,
+       "bbox": [
+        52,
+        80,
+        587,
+        183
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_retouch_s2_down_diff.png"
+      },
+      "pass": true
+     }
+    ],
+    "total_elapsed_s": 1.99,
+    "pass": true
+   }
+  },
+  {
+   "name": "display_opts_down",
+   "description": "回放显示选项(0x9F5B6ED0) C+0x0C 光标 DOWN×2：設定終了→フォーカスポイント→ハイライト",
+   "result": {
+    "tool": "qemu-fr/tools/op_sim.py",
+    "mode": "cursor",
+    "ctx": "0x9F5B6ED0",
+    "field": "C+0x0C",
+    "field_addr": "0x9F5B6EDC",
+    "step": "0x001FB206",
+    "steps": 12000000,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "runs": 3,
+    "states": [
+     {
+      "label": "s0_base",
+      "cursor_value": 0,
+      "op": "BASE",
+      "run": {
+       "tag": "op_op_display_opts_289_s0_base",
+       "rc": 0,
+       "elapsed_s": 0.666,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:6ED0,9F5B6EDC:!FFFF",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 263292,
+        "r": [
+         4261412864,
+         2675900348,
+         3253910,
+         0,
+         14,
+         4294967295,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         2147483477,
+         26,
+         1088,
+         33632
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 0,
+         "n": 0,
+         "i": 0,
+         "s": 0,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 18,
+         "word": 1179648
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33784,
+         "usp": 2675900308,
+         "mdh": 6,
+         "mdl": 0
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "89d053989e5bf366e0f3c73ee8a2bd93",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 191972,
+         "md5": "28950f673a77cb372db33f8f34923d24"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "7fe636a94940e15b41c947039ff7db36"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "cfb6c93626f86e26f7e48caa01682557"
+        }
+       },
+       "fb0_nonzero": 191972,
+       "fb0_md5": "28950f673a77cb372db33f8f34923d24"
+      },
+      "reused": false,
+      "index": 0,
+      "png": "results/analysis/op_display_opts_s0_base_fb0.png"
+     },
+     {
+      "label": "s1_down",
+      "cursor_value": 1,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_display_opts_289_s1_down",
+       "rc": 0,
+       "elapsed_s": 0.666,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:6ED0,9F5B6EDC:!FFFF,9F5B6EDC:0001",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 268682,
+        "r": [
+         4261412864,
+         2675900348,
+         3386570,
+         0,
+         14,
+         4294967295,
+         2673401412,
+         2675900312,
+         1744830464,
+         31,
+         2673401396,
+         2673401408,
+         268664,
+         2147483477,
+         33712,
+         33708
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 1,
+         "n": 0,
+         "i": 1,
+         "s": 0,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 30,
+         "word": 1966100
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 263860,
+         "ssp": 33784,
+         "usp": 2675900308,
+         "mdh": 6,
+         "mdl": 0
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "31557a0268893f0ee46d8aaade570874",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 190832,
+         "md5": "4438bc01eaee2f60a59f88296b75eec5"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "d06e1646e293ba08f39b0bc4c3253d26"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "d6a9e95d30dffb0145b1f6054266b9e3"
+        }
+       },
+       "fb0_nonzero": 190832,
+       "fb0_md5": "4438bc01eaee2f60a59f88296b75eec5"
+      },
+      "reused": false,
+      "index": 1,
+      "png": "results/analysis/op_display_opts_s1_down_fb0.png"
+     },
+     {
+      "label": "s2_down",
+      "cursor_value": 2,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_display_opts_289_s2_down",
+       "rc": 0,
+       "elapsed_s": 0.666,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:6ED0,9F5B6EDC:!FFFF,9F5B6EDC:0002",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 263838,
+        "r": [
+         4261412864,
+         2675900348,
+         3386570,
+         0,
+         14,
+         4294967295,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         2147483477,
+         30,
+         1088,
+         33712
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 0,
+         "n": 0,
+         "i": 1,
+         "s": 0,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 30,
+         "word": 1966096
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33784,
+         "usp": 2675900308,
+         "mdh": 6,
+         "mdl": 0
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "903aadacf8d50a0957b4ec83d3f44999",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 192010,
+         "md5": "7dfe6746f084d420fed6879319a70292"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "5be5ccebfbadbb22e4bbd6bb781ca61a"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "78c6ca71f55d5bb8f888036ac3e610df"
+        }
+       },
+       "fb0_nonzero": 192010,
+       "fb0_md5": "7dfe6746f084d420fed6879319a70292"
+      },
+      "reused": false,
+      "index": 2,
+      "png": "results/analysis/op_display_opts_s2_down_fb0.png"
+     }
+    ],
+    "steps_out": [
+     {
+      "index": 1,
+      "op": "DOWN",
+      "from": 0,
+      "to": 1,
+      "before_label": "s0_base",
+      "after_label": "s1_down",
+      "before_png": "results/analysis/op_display_opts_s0_base_fb0.png",
+      "after_png": "results/analysis/op_display_opts_s1_down_fb0.png",
+      "before_fb0_nonzero": 191972,
+      "after_fb0_nonzero": 190832,
+      "before_fb0_md5": "28950f673a77cb372db33f8f34923d24",
+      "after_fb0_md5": "4438bc01eaee2f60a59f88296b75eec5",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 51456,
+       "changed_ratio": 0.1675,
+       "max_abs_delta": 255,
+       "mean_abs_delta": 27.2958,
+       "bbox": [
+        52,
+        90,
+        587,
+        241
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_display_opts_s1_down_diff.png"
+      },
+      "pass": true
+     },
+     {
+      "index": 2,
+      "op": "DOWN",
+      "from": 1,
+      "to": 2,
+      "before_label": "s1_down",
+      "after_label": "s2_down",
+      "before_png": "results/analysis/op_display_opts_s1_down_fb0.png",
+      "after_png": "results/analysis/op_display_opts_s2_down_fb0.png",
+      "before_fb0_nonzero": 190832,
+      "after_fb0_nonzero": 192010,
+      "before_fb0_md5": "4438bc01eaee2f60a59f88296b75eec5",
+      "after_fb0_md5": "7dfe6746f084d420fed6879319a70292",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 51456,
+       "changed_ratio": 0.1675,
+       "max_abs_delta": 255,
+       "mean_abs_delta": 26.7655,
+       "bbox": [
+        52,
+        194,
+        587,
+        345
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_display_opts_s2_down_diff.png"
+      },
+      "pass": true
+     }
+    ],
+    "total_elapsed_s": 2.16,
+    "pass": true
+   }
+  },
+  {
+   "name": "quick_adjust_down",
+   "description": "快速调整菜单(0x9F5B71F0) C+0x0E 项指针 DOWN×2：标题 クイック調整→輪郭強調→コントラスト",
+   "result": {
+    "tool": "qemu-fr/tools/op_sim.py",
+    "mode": "cursor",
+    "ctx": "0x9F5B71F0",
+    "field": "C+0x0E",
+    "field_addr": "0x9F5B71FE",
+    "step": "0x001FB206",
+    "steps": 12000000,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "runs": 3,
+    "states": [
+     {
+      "label": "s0_base",
+      "cursor_value": 0,
+      "op": "BASE",
+      "run": {
+       "tag": "op_op_quick_adjust_299_s0_base",
+       "rc": 0,
+       "elapsed_s": 0.717,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:71F0,9F5B71FE:!FFFF",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 264912,
+        "r": [
+         4261412864,
+         2675900348,
+         3352910,
+         0,
+         14,
+         4294967295,
+         0,
+         1744830744,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         264772,
+         26,
+         1744830744,
+         33624
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 1,
+         "n": 0,
+         "i": 1,
+         "s": 0,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 18,
+         "word": 1179668
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 263300,
+         "ssp": 33784,
+         "usp": 2675900308,
+         "mdh": 0,
+         "mdl": 2160
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_quick_adjust_299_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "16bbd342c6d428cecb81c10b2cf99e67",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 164761,
+         "md5": "aba384bcaca2db56e635ce2d735ca1c4"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "9c5e506fdbd01d3932165fcfce1d9621"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "b0b7db62a32ccf72f146a25fea0e008d"
+        }
+       },
+       "fb0_nonzero": 164761,
+       "fb0_md5": "aba384bcaca2db56e635ce2d735ca1c4"
+      },
+      "reused": false,
+      "index": 0,
+      "png": "results/analysis/op_quick_adjust_s0_base_fb0.png"
+     },
+     {
+      "label": "s1_down",
+      "cursor_value": 1,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_quick_adjust_299_s1_down",
+       "rc": 0,
+       "elapsed_s": 0.717,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:71F0,9F5B71FE:!FFFF,9F5B71FE:0001",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 1282210,
+        "r": [
+         4261412864,
+         2675900348,
+         3337250,
+         0,
+         4261412864,
+         4261412864,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         2673401508,
+         12,
+         2675900316,
+         2675900308
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 0,
+         "n": 1,
+         "i": 0,
+         "s": 1,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031656
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33792,
+         "usp": 2675900308,
+         "mdh": 0,
+         "mdl": 2172
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_quick_adjust_299_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "e49395c88502d7d82121719573b63b40",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 164316,
+         "md5": "1d460d636528b1d01b1f6cf498b6821d"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "f73edc8f299477031d17136b1909d83e"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "58fa1317c3d7a6d455a4d996d070a178"
+        }
+       },
+       "fb0_nonzero": 164316,
+       "fb0_md5": "1d460d636528b1d01b1f6cf498b6821d"
+      },
+      "reused": false,
+      "index": 1,
+      "png": "results/analysis/op_quick_adjust_s1_down_fb0.png"
+     },
+     {
+      "label": "s2_down",
+      "cursor_value": 2,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_quick_adjust_299_s2_down",
+       "rc": 0,
+       "elapsed_s": 0.716,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:71F0,9F5B71FE:!FFFF,9F5B71FE:0002",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 1281236,
+        "r": [
+         4261412864,
+         2675900348,
+         3290450,
+         0,
+         4294967279,
+         4294967295,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         4294967279,
+         12,
+         2675900316,
+         2675900308
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 0,
+         "n": 1,
+         "i": 0,
+         "s": 1,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031656
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33792,
+         "usp": 2675900308,
+         "mdh": 0,
+         "mdl": 2184
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_quick_adjust_299_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "8f9e2bd1363ba97d3f754320dea6eef2",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 165584,
+         "md5": "cad432ef21d89dd65ed9fa353c66d2c1"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "60eead5614d1bad60f2e5a54e2d8d4ad"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "680748471486be2cf3b1b1c22bd0edbb"
+        }
+       },
+       "fb0_nonzero": 165584,
+       "fb0_md5": "cad432ef21d89dd65ed9fa353c66d2c1"
+      },
+      "reused": false,
+      "index": 2,
+      "png": "results/analysis/op_quick_adjust_s2_down_fb0.png"
+     }
+    ],
+    "steps_out": [
+     {
+      "index": 1,
+      "op": "DOWN",
+      "from": 0,
+      "to": 1,
+      "before_label": "s0_base",
+      "after_label": "s1_down",
+      "before_png": "results/analysis/op_quick_adjust_s0_base_fb0.png",
+      "after_png": "results/analysis/op_quick_adjust_s1_down_fb0.png",
+      "before_fb0_nonzero": 164761,
+      "after_fb0_nonzero": 164316,
+      "before_fb0_md5": "aba384bcaca2db56e635ce2d735ca1c4",
+      "after_fb0_md5": "1d460d636528b1d01b1f6cf498b6821d",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 4187,
+       "changed_ratio": 0.01363,
+       "max_abs_delta": 234,
+       "mean_abs_delta": 2.9296,
+       "bbox": [
+        70,
+        104,
+        295,
+        139
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_quick_adjust_s1_down_diff.png"
+      },
+      "pass": true
+     },
+     {
+      "index": 2,
+      "op": "DOWN",
+      "from": 1,
+      "to": 2,
+      "before_label": "s1_down",
+      "after_label": "s2_down",
+      "before_png": "results/analysis/op_quick_adjust_s1_down_fb0.png",
+      "after_png": "results/analysis/op_quick_adjust_s2_down_fb0.png",
+      "before_fb0_nonzero": 164316,
+      "after_fb0_nonzero": 165584,
+      "before_fb0_md5": "1d460d636528b1d01b1f6cf498b6821d",
+      "after_fb0_md5": "cad432ef21d89dd65ed9fa353c66d2c1",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 3154,
+       "changed_ratio": 0.010267,
+       "max_abs_delta": 234,
+       "mean_abs_delta": 2.2073,
+       "bbox": [
+        70,
+        104,
+        291,
+        139
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_quick_adjust_s2_down_diff.png"
+      },
+      "pass": true
+     }
+    ],
+    "total_elapsed_s": 2.32,
+    "pass": true
+   }
+  },
+  {
+   "name": "u7bc0_down",
+   "description": "空列表态快速调整(0x9F5B7BC0) C+0x0C 光标 DOWN×2：亮带/参数名 移动到 輪郭強調→コントラスト",
+   "result": {
+    "tool": "qemu-fr/tools/op_sim.py",
+    "mode": "cursor",
+    "ctx": "0x9F5B7BC0",
+    "field": "C+0x0C",
+    "field_addr": "0x9F5B7BCC",
+    "step": "0x001FB206",
+    "steps": 12000000,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "runs": 3,
+    "states": [
+     {
+      "label": "s0_base",
+      "cursor_value": 0,
+      "op": "BASE",
+      "run": {
+       "tag": "op_op_u7bc0_309_s0_base",
+       "rc": 0,
+       "elapsed_s": 0.767,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:7BC0,9F5B7BCC:!FFFF",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 1281244,
+        "r": [
+         4261412864,
+         2675900348,
+         3352910,
+         36,
+         4261412864,
+         4294967295,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         2673401508,
+         12,
+         2675900316,
+         2675900308
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 0,
+         "n": 1,
+         "i": 0,
+         "s": 1,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031656
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33792,
+         "usp": 2675900308,
+         "mdh": 0,
+         "mdl": 3660
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_u7bc0_309_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "35e505eb36bcc2f2ad870d1e12dc733c",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 167232,
+         "md5": "77482f9e6f3cd3485c93101e6caebeb7"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "c073322ebc288fb3aeda0c89fd82ce22"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "c13345927cac2066a0c2b8655ffbb003"
+        }
+       },
+       "fb0_nonzero": 167232,
+       "fb0_md5": "77482f9e6f3cd3485c93101e6caebeb7"
+      },
+      "reused": false,
+      "index": 0,
+      "png": "results/analysis/op_u7bc0_s0_base_fb0.png"
+     },
+     {
+      "label": "s1_down",
+      "cursor_value": 1,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_u7bc0_309_s1_down",
+       "rc": 0,
+       "elapsed_s": 0.817,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:7BC0,9F5B7BCC:!FFFF,9F5B7BCC:0001",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 263820,
+        "r": [
+         4261412864,
+         2675900348,
+         3337250,
+         0,
+         14,
+         4294967295,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         2147483477,
+         12,
+         2675900316,
+         33784
+        ],
+        "ps": {
+         "c": 0,
+         "v": 0,
+         "z": 0,
+         "n": 0,
+         "i": 1,
+         "s": 0,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 30,
+         "word": 1966096
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33784,
+         "usp": 2675900308,
+         "mdh": 0,
+         "mdl": 3672
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_u7bc0_309_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "6371b5db8da8df6e9177b192ee28aebc",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 164316,
+         "md5": "bb8057255b2fa63c6e7c92b7d9ff2b72"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "3ce47ec2e08c0e4f474e8aeb070cf378"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "014929c2aaaaef84473c25275181e6f7"
+        }
+       },
+       "fb0_nonzero": 164316,
+       "fb0_md5": "bb8057255b2fa63c6e7c92b7d9ff2b72"
+      },
+      "reused": false,
+      "index": 1,
+      "png": "results/analysis/op_u7bc0_s1_down_fb0.png"
+     },
+     {
+      "label": "s2_down",
+      "cursor_value": 2,
+      "op": "DOWN",
+      "run": {
+       "tag": "op_op_u7bc0_309_s2_down",
+       "rc": 0,
+       "elapsed_s": 20.778,
+       "timed_out": false,
+       "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:7BC0,9F5B7BCC:!FFFF,9F5B7BCC:0002",
+       "call": {
+        "target": 2077190,
+        "arg4": 0,
+        "ret": 264156,
+        "frame": 0
+       },
+       "qemu_json": {
+        "firmware": "qemu-system-fr",
+        "stop_pc": 0,
+        "steps": 12000000,
+        "pc": 263800,
+        "r": [
+         4261412864,
+         2675900348,
+         3290450,
+         0,
+         14,
+         4294967295,
+         2673401412,
+         2675900312,
+         2673401504,
+         2673401404,
+         2673401396,
+         2673401408,
+         4294967125,
+         12,
+         33780,
+         33780
+        ],
+        "ps": {
+         "c": 1,
+         "v": 0,
+         "z": 0,
+         "n": 1,
+         "i": 0,
+         "s": 0,
+         "t": 0,
+         "d0": 0,
+         "d1": 0,
+         "ilm": 31,
+         "word": 2031625
+        },
+        "dr": {
+         "tbr": 982016,
+         "rp": 1282188,
+         "ssp": 33784,
+         "usp": 2675900308,
+         "mdh": 0,
+         "mdl": 3684
+        },
+        "halted": false,
+        "halt_reason": null,
+        "mnemonics": {}
+       },
+       "raw_len": 460800,
+       "log_key_lines": [
+        "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
+        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_u7bc0_309_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+       ]
+      },
+      "analysis": {
+       "raw_len": 460800,
+       "mem_addr": "0x9F3E2B20",
+       "mem_len": 460800,
+       "complete": true,
+       "mem_md5": "73d846d295b5904b12b96512341bcd86",
+       "fb": {
+        "fb0": {
+         "len": 307200,
+         "nonzero": 165584,
+         "md5": "c55339a2f216f275131ae4a8847e3c00"
+        },
+        "fb1": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "bb3f74baaf84dbfd5c6513423d4f5603"
+        },
+        "fb2": {
+         "len": 76800,
+         "nonzero": 76800,
+         "md5": "7ed7e563bb6a02c54772fddf823578ce"
+        }
+       },
+       "fb0_nonzero": 165584,
+       "fb0_md5": "c55339a2f216f275131ae4a8847e3c00"
+      },
+      "reused": false,
+      "index": 2,
+      "png": "results/analysis/op_u7bc0_s2_down_fb0.png"
+     }
+    ],
+    "steps_out": [
+     {
+      "index": 1,
+      "op": "DOWN",
+      "from": 0,
+      "to": 1,
+      "before_label": "s0_base",
+      "after_label": "s1_down",
+      "before_png": "results/analysis/op_u7bc0_s0_base_fb0.png",
+      "after_png": "results/analysis/op_u7bc0_s1_down_fb0.png",
+      "before_fb0_nonzero": 167232,
+      "after_fb0_nonzero": 164316,
+      "before_fb0_md5": "77482f9e6f3cd3485c93101e6caebeb7",
+      "after_fb0_md5": "bb8057255b2fa63c6e7c92b7d9ff2b72",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 51456,
+       "changed_ratio": 0.1675,
+       "max_abs_delta": 209,
+       "mean_abs_delta": 27.4383,
+       "bbox": [
+        52,
+        98,
+        587,
+        197
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_u7bc0_s1_down_diff.png"
+      },
+      "pass": true
+     },
+     {
+      "index": 2,
+      "op": "DOWN",
+      "from": 1,
+      "to": 2,
+      "before_label": "s1_down",
+      "after_label": "s2_down",
+      "before_png": "results/analysis/op_u7bc0_s1_down_fb0.png",
+      "after_png": "results/analysis/op_u7bc0_s2_down_fb0.png",
+      "before_fb0_nonzero": 164316,
+      "after_fb0_nonzero": 165584,
+      "before_fb0_md5": "bb8057255b2fa63c6e7c92b7d9ff2b72",
+      "after_fb0_md5": "c55339a2f216f275131ae4a8847e3c00",
+      "diff": {
+       "ok": true,
+       "changed_pixels": 51456,
+       "changed_ratio": 0.1675,
+       "max_abs_delta": 209,
+       "mean_abs_delta": 27.4203,
+       "bbox": [
+        52,
+        150,
+        587,
+        249
+       ],
+       "pass": true,
+       "changed": true,
+       "diff_png": "results/analysis/op_u7bc0_s2_down_diff.png"
+      },
+      "pass": true
+     }
+    ],
+    "total_elapsed_s": 22.53,
+    "pass": true
+   }
+  },
+  {
+   "name": "lang_switch_cn",
+   "description": "动作入口 0x19C3A4(r4=12, ret=0x1FB206)：语言资源槽切换，playlist 日语->中文变体，FB0 变化",
+   "result": {
+    "tool": "qemu-fr/tools/op_sim.py",
+    "mode": "call",
+    "ctx": "0x9F5BDD30",
+    "target": "0x0019C3A4",
+    "arg4": 12,
+    "ret": "0x001FB206",
+    "frame": 0,
+    "steps": 12000000,
+    "mem_addr": "0x9F3E2B20",
+    "mem_len": 460800,
+    "runs": 2,
+    "before": {
+     "run": {
+      "tag": "op_op_lang_cn_352_base",
+      "rc": 0,
+      "elapsed_s": 0.768,
+      "timed_out": false,
+      "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30",
+      "call": {
+       "target": 2077190,
+       "arg4": 0,
+       "ret": 264156,
+       "frame": 0
+      },
+      "qemu_json": {
+       "firmware": "qemu-system-fr",
+       "stop_pc": 0,
+       "steps": 12000000,
+       "pc": 263840,
+       "r": [
+        4261412864,
+        2675900348,
+        3253910,
+        0,
+        14,
+        4294967295,
+        2673401412,
+        2675900312,
+        2673401504,
+        2673401404,
+        2673401396,
+        2673401408,
+        2147483477,
+        30,
+        1088,
+        33712
+       ],
+       "ps": {
+        "c": 0,
+        "v": 0,
+        "z": 0,
+        "n": 0,
+        "i": 1,
+        "s": 0,
+        "t": 0,
+        "d0": 0,
+        "d1": 0,
+        "ilm": 30,
+        "word": 1966096
+       },
+       "dr": {
+        "tbr": 982016,
+        "rp": 1282188,
+        "ssp": 33784,
+        "usp": 2675900308,
+        "mdh": 6,
+        "mdl": 0
+       },
+       "halted": false,
+       "halt_reason": null,
+       "mnemonics": {}
+      },
+      "raw_len": 460800,
+      "log_key_lines": [
+       "FR: poke-set 4 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+       "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+       "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_lang_cn_352_base.raw（addr=0x9f3e2b20 len=0x70800）"
+      ]
+     },
+     "analysis": {
+      "raw_len": 460800,
+      "mem_addr": "0x9F3E2B20",
+      "mem_len": 460800,
+      "complete": true,
+      "mem_md5": "f5eb85e68a4e26692fabf88b9a78e4cf",
+      "fb": {
+       "fb0": {
+        "len": 307200,
+        "nonzero": 136361,
+        "md5": "88b08e86f9d4671765a9c1f5923764ef"
+       },
+       "fb1": {
+        "len": 76800,
+        "nonzero": 76800,
+        "md5": "abf99df5abc27c3c4897ec0419c7fd10"
+       },
+       "fb2": {
+        "len": 76800,
+        "nonzero": 76800,
+        "md5": "6a63c0db94350e24501e1e6ddcb5c8da"
+       }
+      },
+      "fb0_nonzero": 136361,
+      "fb0_md5": "88b08e86f9d4671765a9c1f5923764ef"
+     },
+     "png": "results/analysis/op_lang_cn_before_fb0.png"
+    },
+    "after": {
+     "run": {
+      "tag": "op_op_lang_cn_352_call",
+      "rc": 0,
+      "elapsed_s": 0.817,
+      "timed_out": false,
+      "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30",
+      "call": {
+       "target": 1688484,
+       "arg4": 12,
+       "ret": 2077190,
+       "frame": 0
+      },
+      "qemu_json": {
+       "firmware": "qemu-system-fr",
+       "stop_pc": 0,
+       "steps": 12000000,
+       "pc": 268366,
+       "r": [
+        98,
+        224,
+        3253910,
+        0,
+        2,
+        32,
+        2673401412,
+        2675900312,
+        16,
+        2673401404,
+        2673401396,
+        2673401408,
+        268872,
+        263776,
+        348592,
+        33568
+       ],
+       "ps": {
+        "c": 1,
+        "v": 0,
+        "z": 1,
+        "n": 0,
+        "i": 1,
+        "s": 0,
+        "t": 0,
+        "d0": 0,
+        "d1": 0,
+        "ilm": 18,
+        "word": 1179669
+       },
+       "dr": {
+        "tbr": 982016,
+        "rp": 268882,
+        "ssp": 33784,
+        "usp": 2675900308,
+        "mdh": 6,
+        "mdl": 32
+       },
+       "halted": false,
+       "halt_reason": null,
+       "mnemonics": {}
+      },
+      "raw_len": 460800,
+      "log_key_lines": [
+       "FR: poke-set 4 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
+       "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+       "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x0019c3a4 r4=0x0000000c ret=0x001fb206（第 1 次 steps=1436753）",
+       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_lang_cn_352_call.raw（addr=0x9f3e2b20 len=0x70800）"
+      ]
+     },
+     "analysis": {
+      "raw_len": 460800,
+      "mem_addr": "0x9F3E2B20",
+      "mem_len": 460800,
+      "complete": true,
+      "mem_md5": "201c5eb406da3d45165cb659987f4067",
+      "fb": {
+       "fb0": {
+        "len": 307200,
+        "nonzero": 137209,
+        "md5": "60f04bcd7306fb53bdc27cab18c6b6b6"
+       },
+       "fb1": {
+        "len": 76800,
+        "nonzero": 76800,
+        "md5": "3b51cf1a0e4ea3950ef6b7212b0e477c"
+       },
+       "fb2": {
+        "len": 76800,
+        "nonzero": 76800,
+        "md5": "55a90415b03db9d3524126844a488430"
+       }
+      },
+      "fb0_nonzero": 137209,
+      "fb0_md5": "60f04bcd7306fb53bdc27cab18c6b6b6"
+     },
+     "png": "results/analysis/op_lang_cn_after_fb0.png"
+    },
+    "diff": {
+     "ok": true,
+     "changed_pixels": 1848,
+     "changed_ratio": 0.006016,
+     "max_abs_delta": 234,
+     "mean_abs_delta": 1.2946,
+     "bbox": [
+      146,
+      70,
+      257,
+      105
+     ],
+     "pass": true,
+     "diff_png": "results/analysis/op_lang_cn_diff.png"
+    },
+    "pass": true
+   }
+  },
+  {
+   "name": "action_callback_ok",
+   "description": "动作表回调 0x24A4E6(C=0x9F5BDD30, E3=1, E4=0x0A, E6[0]=0)：执行 case1，写 9F5A1375=06",
+   "result": {
+    "tool": "qemu-fr/tools/op_sim.py",
+    "mode": "call",
+    "ctx": "0x9F5BDD30",
+    "target": "0x0024A4E6",
+    "arg4": 0,
+    "ret": "0x000407DC",
+    "frame": 0,
+    "steps": 12000000,
+    "mem_addr": "0x9F5A1360",
+    "mem_len": 256,
+    "runs": 2,
+    "before": {
+     "run": {
+      "tag": "op_op_action_ok_480_base",
+      "rc": 0,
+      "elapsed_s": 1.115,
+      "timed_out": false,
+      "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F5A01E2:!00FF,9F5A01E2:0001,9F5A01E4:!FF00,9F5A01E4:0A00",
+      "call": {
+       "target": 2077190,
+       "arg4": 0,
+       "ret": 264156,
+       "frame": 0
+      },
+      "qemu_json": {
+       "firmware": "qemu-system-fr",
+       "stop_pc": 0,
+       "steps": 12000000,
+       "pc": 263840,
+       "r": [
+        4261412864,
+        2675900348,
+        3253910,
+        0,
+        14,
+        4294967295,
+        2673401412,
+        2675900312,
+        2673401504,
+        2673401404,
+        2673401396,
+        2673401408,
+        2147483477,
+        30,
+        1088,
+        33712
+       ],
+       "ps": {
+        "c": 0,
+        "v": 0,
+        "z": 0,
+        "n": 0,
+        "i": 1,
+        "s": 0,
+        "t": 0,
+        "d0": 0,
+        "d1": 0,
+        "ilm": 30,
+        "word": 1966096
+       },
+       "dr": {
+        "tbr": 982016,
+        "rp": 1282188,
+        "ssp": 33784,
+        "usp": 2675900308,
+        "mdh": 6,
+        "mdl": 0
+       },
+       "halted": false,
+       "halt_reason": null,
+       "mnemonics": {}
+      },
+      "raw_len": 256,
+      "log_key_lines": [
+       "FR: poke-set 8 组（本拍改了 4 组）pc=0x000407dc 第 1 次 steps=1393243",
+       "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+       "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_action_ok_480_base.raw（addr=0x9f5a1360 len=0x100）"
+      ]
+     },
+     "analysis": {
+      "raw_len": 256,
+      "mem_addr": "0x9F5A1360",
+      "mem_len": 256,
+      "complete": true,
+      "mem_md5": "128c9f69a37fcce95689fa6907be003f",
+      "head_hex": "ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "after": {
+     "run": {
+      "tag": "op_op_action_ok_480_call",
+      "rc": 0,
+      "elapsed_s": 0.516,
+      "timed_out": false,
+      "poke": "9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F5A01E2:!00FF,9F5A01E2:0001,9F5A01E4:!FF00,9F5A01E4:0A00",
+      "call": {
+       "target": 2401510,
+       "arg4": 0,
+       "ret": 264156,
+       "frame": 0
+      },
+      "qemu_json": {
+       "firmware": "qemu-system-fr",
+       "stop_pc": 0,
+       "steps": 12000000,
+       "pc": 264156,
+       "r": [
+        2673596480,
+        24,
+        365,
+        0,
+        7,
+        134217728,
+        1805432,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        608,
+        0,
+        2675900416
+       ],
+       "ps": {
+        "c": 0,
+        "v": 0,
+        "z": 0,
+        "n": 1,
+        "i": 0,
+        "s": 1,
+        "t": 0,
+        "d0": 0,
+        "d1": 0,
+        "ilm": 31,
+        "word": 2031656
+       },
+       "dr": {
+        "tbr": 982016,
+        "rp": 264156,
+        "ssp": 33792,
+        "usp": 2675900416,
+        "mdh": 0,
+        "mdl": 36500
+       },
+       "halted": false,
+       "halt_reason": null,
+       "mnemonics": {}
+      },
+      "raw_len": 256,
+      "log_key_lines": [
+       "FR: poke-set 8 组（本拍改了 4 组）pc=0x000407dc 第 1 次 steps=1393243",
+       "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
+       "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x0024a4e6 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
+       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_action_ok_480_call.raw（addr=0x9f5a1360 len=0x100）"
+      ]
+     },
+     "analysis": {
+      "raw_len": 256,
+      "mem_addr": "0x9F5A1360",
+      "mem_len": 256,
+      "complete": true,
+      "mem_md5": "aac7cc170a89a5049b8cb7b8206cc08d",
+      "head_hex": "0000000000000000000000000000630b1e173b3b0006000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "diff": {
+     "ok": true,
+     "len": 256,
+     "changed_bytes": 11,
+     "changed_offsets_head": [
+      0,
+      1,
+      2,
+      3,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21
+     ],
+     "pass": true,
+     "changed_bytes_hex": [
+      "9F5A1360:FF->00",
+      "9F5A1361:FF->00",
+      "9F5A1362:FF->00",
+      "9F5A1363:FF->00",
+      "9F5A136E:00->63",
+      "9F5A136F:00->0B",
+      "9F5A1370:00->1E",
+      "9F5A1371:00->17",
+      "9F5A1372:00->3B",
+      "9F5A1373:00->3B",
+      "9F5A1375:00->06"
+     ],
+     "before_head_hex": "ffffffff00000000000000000000000000000000000000000000000000000000",
+     "after_head_hex": "0000000000000000000000000000630b1e173b3b000600000000000000000000"
+    },
+    "pass": true
+   }
+  }
+ ],
+ "selftest": {
+  "script": "qemu-fr/tools/op_selftest.sh",
+  "runs": 3,
+  "asserts": [
+   "retouch S0/S1 fb0_nonzero 206085/205397",
+   "retouch md5 前缀 8e07ba77b2e5/f096f61dba3e",
+   "retouch changed_pixels=51456 bbox=[52,24,587,127]",
+   "quick_adjust SET:2 fb0_nonzero=165584 md5 前缀 cad432ef21d8",
+   "无残留 qemu-system-fr"
+  ],
+  "status": "PASS"
+ },
+ "qemu_runs_this_round": 36,
+ "max_timeout_s": 12
+}

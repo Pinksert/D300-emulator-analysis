@@ -1194,3 +1194,18 @@ bash tools/insn_diff_negctl.sh
 * 新 `tools/probe_lang.sh` → `language_switch.json/.md`：ARG4=13 复现基线；11/12 中文 `未登□`；
   0/3/14 缺字框（表已换）。开放项：拉丁/韩文字体/编码模式切换未定位。
 * 证据图：`lang_probe_idx3_tofu_fb0.png`、`lang_probe_idx12_cn_fb0.png`；gate_all 26 行全绿。
+
+
+---
+
+## 28. 操作模拟：从“看画面”到“能操作”（2026-12-16 凌晨 4）
+
+* 四队：opfront（QEMU `fr-cpu.live-cmd-*` 运行时命令通道 + run-ui --op/d300_view --op）、
+  opsim（op_sim.py 离线操作，10/10 PASS + op_selftest.sh）、keyevt（事件回退槽注入实测，
+  `0x00400000` 切播放菜单）、keysrc（未交付，取消；按键矩阵逆向仍开放）。
+* 重编译 QEMU 并修 live-cmd 两处：`plen=width`（入/出参，初版 0 全拒）+ RCU 读锁；
+  `run-ui --op` `call-ret=0x1FB206` 重入重绘；默认 keymap 仅 MENU 已实测。
+* `live_op_selftest.py` PASS（播放列表 136,361/`88b08e86f9d4` → 播放菜单 222,976/`2569c1470806`）；
+  gate_all 加 2 行（实时操作事件/固件操作模拟）→ 28 行。
+* 文档：live_operation.md、key_event_injection.md、operation_sim.md、interactive_ops_design.md §5、
+  ui_framebuffer §十八、realos §125、README 工具表。边界：实时方向/OK/返回事件码未定。

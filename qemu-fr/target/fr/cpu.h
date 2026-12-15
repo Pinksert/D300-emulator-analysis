@@ -459,6 +459,26 @@ typedef struct CPUArchState {
     char *memdump_file;    /* property memdump-file（空=不 dump） */
     uint32_t memdump_addr; /* property memdump-addr */
     uint32_t memdump_len;  /* property memdump-len */
+
+    /*
+     * 运行时操作通道（interactive ops，默认关；见 results/analysis/interactive_ops_design.md）：
+     *   live_cmd_file     ：命令文件路径（NULL/空 = 关；翻译期就不插 helper，零开销）
+     *   live_cmd_pc       ：命中该 PC 时检查命令（默认 0x407DC = 空闲任务 `bra -1` 自旋点；
+     *                       传 0 关掉按 PC 触发）
+     *   live_cmd_every    ：>0 时每 N 条指令也检查一次（预算递减，0 = 只按 PC）
+     *   live_cmd_poll_ms  ：两次读命令文件的最小间隔（毫秒；0 = 每次命中都读；默认 20）
+     *   live_cmd_budget   ：live_cmd_every 的剩余预算（运行态，复位时重置）
+     *
+     * 命令文件由前端（qemu-fr/tools/run-ui.sh --op + d300_view.py --op）维护；
+     * helper 读文件并直接写客户机 RAM（只写可写 RAM、大端、自然对齐），不碰
+     * MMIO、不改 PC/寄存器，所以不需要 exit_tb。文件内容不变则跳过；前端每次
+     * 更新都写递增 seq/ts 注释，保证同一键连按也能被识别为新内容。
+     */
+    char *live_cmd_file;
+    uint32_t live_cmd_pc;
+    uint64_t live_cmd_every;
+    uint32_t live_cmd_poll_ms;
+    uint64_t live_cmd_budget;
 } FRCPUState;
 
 static inline uint32_t fr_get_ps(const CPUArchState *env)

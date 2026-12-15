@@ -92,6 +92,7 @@ static void fr_cpu_reset_hold(Object *obj)
     env->evt_count = 0;
     env->evt2_budget = env->evt2_every;
     env->evt2_count = 0;
+    env->live_cmd_budget = env->live_cmd_every;
 
 #ifndef CONFIG_USER_ONLY
     {
@@ -269,6 +270,11 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_STRING("memdump-file", FRCPU, env.memdump_file),
     DEFINE_PROP_UINT32("memdump-addr", FRCPU, env.memdump_addr, 0),
     DEFINE_PROP_UINT32("memdump-len", FRCPU, env.memdump_len, 0),
+    /* 运行时操作通道（默认关；见 cpu.h 与 interactive_ops_design.md） */
+    DEFINE_PROP_STRING("live-cmd-file", FRCPU, env.live_cmd_file),
+    DEFINE_PROP_UINT32("live-cmd-pc", FRCPU, env.live_cmd_pc, 0x407DC),
+    DEFINE_PROP_UINT64("live-cmd-every", FRCPU, env.live_cmd_every, 0),
+    DEFINE_PROP_UINT32("live-cmd-poll-ms", FRCPU, env.live_cmd_poll_ms, 20),
     DEFINE_PROP_END_OF_LIST(),
 };
 

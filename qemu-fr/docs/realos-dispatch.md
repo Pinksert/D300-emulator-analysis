@@ -8714,3 +8714,21 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   ARG4=13 逐像素复现日文基线；ARG4=11/12 中文渲染 `未登□`；ARG4=0/3/14 拉丁/谚文
   变 3 个缺字框（表已换、字模缺）。开放项：字体/编码模式切换。
 * HTML 画廊三语（中/英/日 43 key×3）+ localStorage 回退由 `ui_gallery_pages.py` 生成，`ui_gallery.html` 59,944 B。
+
+
+## 125. 操作模拟：光标/动作离线验证 + 事件注入 + live-cmd 实时切屏（2026-12-16 凌晨 4）
+
+详见 **[`../../results/analysis/live_operation.md`](../../results/analysis/live_operation.md)**、
+`operation_sim.md`、`key_event_injection.md`、`interactive_ops_design.md`。
+
+* `op_sim.py`（10/10 PASS）：4 个真实上下文 `C+0x0C/C+0x0E` 光标 DOWN 重绘（retouch/display_opts/
+  quick_adjust/u7bc0，变化 51,456 px 高亮带或标题字形）+ 动作调用（`0x19C3A4` 中文切换、
+  `0x24A4E6` 写 `u8[0x9F5A1375]=6`）；`op_selftest.sh` 14 项断言 PASS。
+* 事件注入：`twai_sem(14,-1)` 返回 −17 → `0x138CA0` 回退返回 `u32[0x9F58DEA4]`；
+  `0x139076` 门槛 `E & (E^u32[0x9F58DEA0])!=0`。poke `DEA4=0x00400000` + `RET=0x1FB206`
+  → `0x1FB5C4` → C=0x9F5B6C30 → 播放菜单（FB0 222,976 / `2569c1470806`）。
+* QEMU 新探针 `fr-cpu.live-cmd-file/-pc/-every/-poll-ms`（target/fr 5 文件）：运行期节流读命令文件，
+  只写可写 RAM（W/OR/AND）；修掉 `plen` 入参 0 与缺 RCU 读锁；`run-ui.sh --op` 改 `call-ret=0x1FB206`
+  重入；`d300_view.py --op` + `op_keymap.json`（仅 MENU 已实测）。
+* `live_op_selftest.py` 端到端 PASS（1.5s）：VNC 抓帧 136,361/`88b08e86f9d4` → MENU 事件 → 222,976/
+  `2569c1470806`；入 `gate_all.sh`（现 28 行）。`test_live_cmd.py` 4 项 PASS。

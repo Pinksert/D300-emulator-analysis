@@ -21,3 +21,7 @@ hw/esp32c3-nor-reader/firmware/sdkconfig.old
 
 # 0x7000 扫描的中间缓存（163MB，由 emu/probe/exp_7000_scan.py 生成）
 emu/probe/*.pkl
+
+# 运行时操作通道临时文件（run-ui.sh --op / live_op_selftest.py 生成）
+qemu-fr/tools/op_live_cmd.txt
+qemu-fr/tools/op_live_cmd.txt.tmp

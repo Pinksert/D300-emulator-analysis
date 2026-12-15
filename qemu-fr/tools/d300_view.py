@@ -35,6 +35,8 @@ Windows 上没有内置 VNC 客户端。这个脚本就是最小替代：RFB 3.8
 
 import argparse
 import http.server
+import json
+import os
 import socket
 import struct
 import sys
@@ -46,6 +48,134 @@ try:
     from PIL import Image
 except ImportError:
     raise SystemExit("缺 Pillow：pip install pillow")
+
+
+# ------------------------------------------------------------ 运行时操作通道
+DEFAULT_KEYMAP = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "op_keymap.json")
+DEFAULT_LIVE_CMD = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "op_live_cmd.txt")
+
+# VNC keysym -> 规范键名（与 op_keymap.json 的键名一致）
+KEYSYM_TO_TOKEN = {
+    0xFF52: "UP", 0xFF54: "DOWN", 0xFF51: "LEFT", 0xFF53: "RIGHT",
+    0xFF0D: "OK", 0xFF1B: "BACK", 0xFF08: "BS",
+    0xFF55: "PAGEUP", 0xFF56: "PAGEDOWN",
+    0xFF50: "HOME", 0xFF57: "END", 0xFF09: "TAB",
+    0x20: "SPACE",
+    0x6D: "MENU", 0x4D: "MENU",        # m / M
+    0x70: "PLAY", 0x50: "PLAY",        # p / P
+    0x64: "DELETE", 0x44: "DELETE",    # d / D
+    0x69: "INFO", 0x49: "INFO",        # i / I
+    0x74: "THUMB", 0x54: "THUMB",      # t / T
+}
+
+
+class OpChannel:
+    """按键 -> live-cmd 命令文件（QEMU fr-cpu.live-cmd-file）。
+
+    只负责：读 keymap（按键语义 100% 由外部 JSON 决定）、把该键的命令列表
+    原子写入 live-cmd 文件、写 seq/ts 头注释让同一键连按也产生新内容、简单节流。
+    on_key() 返回 True 表示该键已由操作通道处理（调用方不要再发给 VNC）。
+    """
+
+    def __init__(self, live_path, keymap_path, min_interval=0.02, verbose=False):
+        self.live_path = live_path
+        self.keymap_path = keymap_path
+        self.min_interval = max(0.0, float(min_interval))
+        self.verbose = bool(verbose)
+        self.lock = threading.Lock()
+        self.seq = 0
+        self.last_write = 0.0
+        self._down_handled = set()
+        self.map = self._load_keymap(keymap_path)
+        print("操作通道：live-cmd=%s  keymap=%s（已映射 %d 个按键）"
+              % (live_path, keymap_path, len(self.map)))
+        if not self.map:
+            print("操作通道：keymap 为空，按键不会写 live-cmd 文件"
+                  "（按 results/analysis/interactive_ops_design.md 填入 operation_sim.md 的配方）")
+
+    @staticmethod
+    def _load_keymap(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+        except FileNotFoundError:
+            print("操作通道：找不到 keymap %s，按空表处理" % path)
+            return {}
+        except (OSError, ValueError) as e:
+            print("操作通道：keymap 读取/解析失败（%s）：%s，按空表处理" % (path, e))
+            return {}
+        table = raw
+        if isinstance(raw, dict) and isinstance(raw.get("keys"), dict):
+            table = raw["keys"]
+        if not isinstance(table, dict):
+            print("操作通道：keymap 顶层应为对象，按空表处理")
+            return {}
+        out = {}
+        for name, ent in table.items():
+            if not isinstance(name, str) or name.startswith("_"):
+                continue
+            cmds = ent.get("cmds", []) if isinstance(ent, dict) else ent
+            if not isinstance(cmds, list):
+                print("操作通道：keymap[%s] 的 cmds 不是数组，已跳过" % name)
+                continue
+            clean = []
+            for c in cmds:
+                if not isinstance(c, str):
+                    continue
+                # 单条命令内不允许换行（换行会被 QEMU 当成两条命令）
+                c = c.replace("\r", " ").replace("\n", " ").strip()
+                if c:
+                    clean.append(c)
+            if clean:
+                out[name.strip().upper()] = clean
+        return out
+
+    def _write(self, token, cmds):
+        now = time.monotonic()
+        with self.lock:
+            if (self.min_interval > 0 and self.last_write > 0 and
+                    (now - self.last_write) < self.min_interval):
+                if self.verbose:
+                    print("操作通道：节流丢弃 key=%s（间隔 < %.0f ms）"
+                          % (token, self.min_interval * 1000))
+                return False
+            self.seq += 1
+            self.last_write = now
+            header = "# d300-live-cmd seq=%d ts=%d key=%s\n" % (
+                self.seq, time.time_ns(), token)
+            content = header + "\n".join(cmds) + "\n"
+            try:
+                d = os.path.dirname(os.path.abspath(self.live_path))
+                if d:
+                    os.makedirs(d, exist_ok=True)
+                tmp = self.live_path + ".tmp"
+                with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(content)
+                os.replace(tmp, self.live_path)
+            except OSError as e:
+                print("操作通道：写 live-cmd 失败（%s）：%s" % (self.live_path, e))
+                return False
+            print("操作通道：key=%s -> 写 %d 条命令（seq=%d）"
+                  % (token, len(cmds), self.seq))
+            return True
+
+    def on_key(self, keysym, down):
+        token = KEYSYM_TO_TOKEN.get(keysym)
+        if token is None:
+            return False
+        cmds = self.map.get(token)
+        if not cmds:
+            return False
+        if not down:
+            if keysym in self._down_handled:
+                self._down_handled.discard(keysym)
+                return True
+            return False
+        self._down_handled.add(keysym)
+        self._write(token, cmds)
+        return True
 
 
 # ---------------------------------------------------------------- RFB 客户端
@@ -207,7 +337,7 @@ PAGE = """<!doctype html>
   <div id="hint">
     <kbd>&#8593;&#8595;</kbd> 选择 &nbsp; <kbd>&#8592;&#8594;</kbd> 切页签 &nbsp;
     <kbd>PgUp/PgDn</kbd> 翻页 &nbsp; <kbd>Enter</kbd> 开浮层 &nbsp;
-    <kbd>Esc</kbd> 返回 &nbsp;&middot;&nbsp; 先点一下画面取得焦点
+    <kbd>Esc</kbd> 返回 &nbsp;&middot;&nbsp; 先点一下画面取得焦点 __OPHINT__
   </div>
 </div>
 <script>
@@ -261,10 +391,16 @@ tick();
 """
 
 
-def web(host, port, http_port, seconds=0, open_browser=True):
+def web(host, port, http_port, seconds=0, open_browser=True, op=None):
     """本地 HTTP + 浏览器页面。零 GUI 依赖，键盘天然可用。"""
     vnc = Vnc(host, port)
     print("已连上 %s:%d  屏幕 %dx%d" % (host, port, vnc.w, vnc.h))
+
+    op_hint = ""
+    if op is not None:
+        op_hint = (" &nbsp;·&nbsp; 操作通道：<kbd>M</kbd> 菜单 "
+                   "<kbd>P</kbd> 播放 <kbd>D</kbd> 删除 <kbd>I</kbd> 信息")
+    page = PAGE.replace("__OPHINT__", op_hint).encode("utf-8")
 
     lock = threading.Lock()
     img = new_image(vnc)
@@ -302,7 +438,7 @@ def web(host, port, http_port, seconds=0, open_browser=True):
 
         def do_GET(self):
             if self.path == "/" or self.path.startswith("/index"):
-                self._send(200, "text/html; charset=utf-8", PAGE.encode())
+                self._send(200, "text/html; charset=utf-8", page)
             elif self.path == "/version":
                 with lock:
                     v = st["ver"]
@@ -321,8 +457,11 @@ def web(host, port, http_port, seconds=0, open_browser=True):
             n = int(self.headers.get("Content-Length", "0"))
             body = self.rfile.read(n).decode()
             try:
-                ks, down = body.split(",")
-                vnc.key(int(ks), down == "1")
+                ks_s, down_s = body.split(",")
+                ks = int(ks_s)
+                down = (down_s == "1")
+                if op is None or not op.on_key(ks, down):
+                    vnc.key(ks, down)
             except Exception:                 # noqa: BLE001
                 pass
             self._send(200, "text/plain", b"ok")
@@ -360,7 +499,7 @@ KEYSYMS = {
 }
 
 
-def tk_view(host, port, seconds=0):
+def tk_view(host, port, seconds=0, op=None):
     """Tk 窗口。需要 tkinter —— 很多 Windows Python 发行版没带，所以非默认。"""
     import queue
     import tkinter as tk
@@ -405,6 +544,8 @@ def tk_view(host, port, seconds=0):
         if ks is None and len(event.char) == 1:
             ks = ord(event.char)
         if ks is None:
+            return
+        if op is not None and op.on_key(ks, down):
             return
         try:
             vnc.key(ks, down)
@@ -456,7 +597,22 @@ def main():
     ap.add_argument("--wait", type=float, default=0, help="先等这么多秒")
     ap.add_argument("--seconds", type=float, default=0,
                     help="N 秒后自动退出（自测用）")
+    ap.add_argument("--op", action="store_true",
+                    help="开启运行时操作通道：按键按 keymap 写入 live-cmd 文件")
+    ap.add_argument("--live-cmd", default=None,
+                    help="live-cmd 文件路径（默认同目录 op_live_cmd.txt，需与 run-ui.sh --op 一致）")
+    ap.add_argument("--keymap", default=None,
+                    help="按键→命令映射 JSON（默认同目录 op_keymap.json）")
+    ap.add_argument("--op-min-interval", type=float, default=0.02,
+                    help="写 live-cmd 文件的最小间隔秒（默认 0.02）")
+    ap.add_argument("--op-verbose", action="store_true", help="打印节流等细节")
     a = ap.parse_args()
+
+    op = None
+    if a.op or a.live_cmd is not None or a.keymap is not None:
+        op = OpChannel(a.live_cmd or DEFAULT_LIVE_CMD,
+                       a.keymap or DEFAULT_KEYMAP,
+                       a.op_min_interval, a.op_verbose)
 
     if a.wait > 0:
         time.sleep(a.wait)
@@ -466,9 +622,9 @@ def main():
             if a.grab:
                 return grab(a.host, a.port, a.grab)
             if a.tk:
-                return tk_view(a.host, a.port, a.seconds)
+                return tk_view(a.host, a.port, a.seconds, op=op)
             return web(a.host, a.port, a.http_port, a.seconds,
-                       open_browser=not a.no_browser)
+                       open_browser=not a.no_browser, op=op)
         except (ConnectionRefusedError, socket.timeout, OSError) as e:
             if attempt == 0:
                 print("连不上 %s:%d（%s）—— 先跑 tools/run-ui.sh" % (a.host, a.port, e))

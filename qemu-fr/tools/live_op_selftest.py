@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""live_op_selftest.py —— 实时“按键/事件 → 固件画面切换”端到端自检。
+
+做两件事（全部在 WSL/Linux 下运行；不动固件，不改 QEMU）：
+  1. 起一个真实 QEMU（-display none -vnc :<port>）并带 fr-cpu.live-cmd-* 运行时通道；
+     从 VNC（纯 Python RFB，无 Pillow）抓**初始真实固件屏**：播放列表对话框
+     `-- 未登録 [OK]`（C=0x9F5BDD30，FB0 非零 136,361，md5 88b08e86f9d4）。
+  2. 往 live-cmd 文件原子写入一条操作命令（相当于“按一下 MENU”事件）：
+         W32 0x9F58DEA0 0x00000000
+         W32 0x9F58DEA4 0x00400000
+     QEMU 在屏幕事件等待循环里应用它（0x139076→0x1FB5C4→设 C=0x9F5B6C30 →
+     call-ret=0x1FB206 重入重绘），再从 VNC 抓帧：得到真实固件的「播放菜单」
+     （FB0 非零 222,976，md5 2569c1470806）。
+  断言前后指纹与预期一致、QEMU 全程存活、无残留进程。
+
+用法：
+    python3 qemu-fr/tools/live_op_selftest.py [--port 58] [--timeout 25]
+                                              [--out results/analysis]
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import time
+import zlib
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+FW = REPO / "data" / "B3000111.bin"
+QEMU = Path(os.environ.get("D300_QEMU",
+                           str(Path.home() / "qemu/build-fr/qemu-system-fr")))
+
+BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
+MENU_EXPECT = {"nz": 222976, "md5": "2569c1470806"}
+EVT_MENU = 0x00400000
+
+
+def log(msg):
+    print("[live-op] %s" % msg, flush=True)
+
+
+# --------------------------- VNC 抓帧（无第三方库） ---------------------------
+
+def _recv_exact(s, n):
+    buf = b""
+    while len(buf) < n:
+        c = s.recv(n - len(buf))
+        if not c:
+            raise ConnectionError("vnc eof")
+        buf += c
+    return buf
+
+
+def vnc_grab_gray(port, timeout=3.0):
+    """连 VNC 取一帧，返回 (w, h, gray_bytes)。像素为灰度（d300-ui 表面 R=G=B）。"""
+    s = socket.create_connection(("127.0.0.1", port), timeout=timeout)
+    s.settimeout(timeout)
+    try:
+        ver = _recv_exact(s, 12)
+        if not ver.startswith(b"RFB "):
+            raise RuntimeError("not RFB: %r" % ver[:12])
+        s.sendall(b"RFB 003.008\n")
+        n = _recv_exact(s, 1)[0]
+        types = _recv_exact(s, n)
+        if n == 0:
+            ln = struct.unpack(">I", _recv_exact(s, 4))[0]
+            raise RuntimeError("vnc refused: " + _recv_exact(s, ln).decode("latin1"))
+        if 1 not in types:
+            raise RuntimeError("vnc no None auth: %r" % (types,))
+        s.sendall(b"\x01")
+        if struct.unpack(">I", _recv_exact(s, 4))[0] != 0:
+            raise RuntimeError("vnc auth failed")
+        s.sendall(b"\x01")                       # ClientInit shared=1
+        w, h = struct.unpack(">HH", _recv_exact(s, 4))
+        _recv_exact(s, 16)                       # ServerInit pixel format
+        nlen = struct.unpack(">I", _recv_exact(s, 4))[0]
+        _recv_exact(s, nlen)
+        # 32bpp depth24 little-endian truecolor：R<<16 G<<8 B
+        s.sendall(b"\x00\x00\x00\x00" +
+                  struct.pack(">BBBBHHHBBBxxx", 32, 24, 0, 1, 255, 255, 255,
+                              16, 8, 0))
+        s.sendall(struct.pack(">BxHi", 2, 1, 0))  # SetEncodings: raw only
+        s.sendall(struct.pack(">BBHHHH", 3, 0, 0, 0, w, h))
+        while True:
+            mt = _recv_exact(s, 1)[0]
+            if mt == 0:                          # FramebufferUpdate
+                _recv_exact(s, 1)
+                nrect = struct.unpack(">H", _recv_exact(s, 2))[0]
+                pix = bytearray(w * h * 4)
+                for _ in range(nrect):
+                    rx, ry, rw, rh, enc = struct.unpack(">HHHHi",
+                                                        _recv_exact(s, 12))
+                    if enc != 0:
+                        raise RuntimeError("unexpected vnc encoding %d" % enc)
+                    data = _recv_exact(s, rw * rh * 4)
+                    for yy in range(rh):
+                        dst = ((ry + yy) * w + rx) * 4
+                        pix[dst:dst + rw * 4] = data[yy * rw * 4:(yy + 1) * rw * 4]
+                gray = bytes(pix[4 * i + 1] for i in range(w * h))
+                return w, h, gray
+            elif mt == 1:                        # SetColourMapEntries
+                _recv_exact(s, 3)
+                ncol = struct.unpack(">H", _recv_exact(s, 2))[0]
+                _recv_exact(s, ncol * 6)
+            elif mt == 2:                        # Bell
+                continue
+            elif mt == 3:                        # ServerCutText
+                _recv_exact(s, 3)
+                ln = struct.unpack(">I", _recv_exact(s, 4))[0]
+                _recv_exact(s, ln)
+            else:
+                raise RuntimeError("unknown vnc msg %d" % mt)
+    finally:
+        s.close()
+
+
+def save_gray_png(path, data, w, h):
+    def chunk(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    rows = b"".join(b"\x00" + data[y * w:(y + 1) * w] for y in range(h))
+    png = (b"\x89PNG\r\n\x1a\n" +
+           chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) +
+           chunk(b"IDAT", zlib.compress(rows, 6)) +
+           chunk(b"IEND", b""))
+    Path(path).write_bytes(png)
+
+
+def fingerprint(gray):
+    nz = sum(1 for b in gray if b)
+    return nz, hashlib.md5(gray).hexdigest()[:12]
+
+
+# ------------------------------- QEMU 启动 -------------------------------
+
+def qemu_env():
+    env = dict(os.environ)
+    env.update({
+        "D300_DISPATCH": "1", "D300_EVT": "1", "D300_DONE": "1",
+        "D300_SER50_RDY7": "1", "D300_SER50_STS104": "0x30",
+        "D300_SER50_STS107": "0x08", "D300_EXPEED": "1",
+        "D300_DUAL60_DEV": "1", "D300_DUAL60_STATUS": "0x8C",
+        "D300_LCD": "1", "D300_LCD_LOG": "1", "D300_UI_VRAM": "1",
+    })
+    return env
+
+
+def qemu_args(live_cmd, ctx, vnc_disp):
+    hi = (ctx >> 16) & 0xFFFF
+    lo = ctx & 0xFFFF
+    return [
+        "-M", "d300-b", "-bios", str(FW),
+        "-global", "fr-cpu.tick-every=200", "-global", "fr-cpu.tick-after=200000",
+        "-global", "fr-cpu.evt-every=20000", "-global", "fr-cpu.evt-after=220000",
+        "-global", "fr-cpu.evt2-vecs=0x15,0x16,0x17,0x1E,0x1F,0x21,0x23,0x2F",
+        "-global", "fr-cpu.evt2-every=20000", "-global", "fr-cpu.evt2-after=210000",
+        "-global", "fr-cpu.evtat-on-pc=0x407DC",
+        "-global", "fr-cpu.evtat-set=110000:7:80000000,190000:7:8000000",
+        "-global", "fr-cpu.poke-on-pc=0x407DC",
+        "-global", "fr-cpu.poke-set=9F5A3118:%04X,9F5A311A:%04X" % (hi, lo),
+        "-global", "fr-cpu.poke-max=1",
+        "-global", "fr-cpu.call-on-pc=0x407DC",
+        "-global", "fr-cpu.call-target=0x1FB206",
+        "-global", "fr-cpu.call-ret=0x1FB206",
+        "-global", "fr-cpu.call-max=1",
+        "-global", "fr-cpu.call-frame=0",
+        "-global", "fr-cpu.call-sp=0x9F7F0000",
+        "-global", "fr-cpu.call-noint=1",
+        "-global", "fr-cpu.live-cmd-file=%s" % live_cmd,
+        "-global", "fr-cpu.live-cmd-pc=0x407DC",
+        "-global", "fr-cpu.live-cmd-every=4096",
+        "-global", "fr-cpu.live-cmd-poll-ms=20",
+        "-display", "none", "-vnc", ":%d" % vnc_disp,
+        "-serial", "none", "-monitor", "none",
+    ]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=0, help="VNC display number (:N → TCP 5900+N)；0=自动找空闲")
+    ap.add_argument("--timeout", type=float, default=25.0)
+    ap.add_argument("--ctx", type=lambda x: int(x, 0), default=0x9F5BDD30)
+    ap.add_argument("--out", default=str(REPO / "results" / "analysis"))
+    ap.add_argument("--keep", action="store_true", help="保留临时 live-cmd/log")
+    a = ap.parse_args()
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    live = REPO / "qemu-fr" / "tools" / "op_live_cmd.txt"
+    logf = Path("/tmp/live_op_selftest.log")
+    if a.port == 0:
+        for dnum in range(10, 200):
+            probe = socket.socket()
+            try:
+                probe.bind(("127.0.0.1", 5900 + dnum))
+                a.port = dnum
+                break
+            except OSError:
+                continue
+            finally:
+                probe.close()
+        if a.port == 0:
+            raise SystemExit("找不到空闲 VNC 端口")
+        log("自动选择 VNC :%d (tcp %d)" % (a.port, 5900 + a.port))
+    live.write_text("", encoding="utf-8")
+    result = {"tool": "qemu-fr/tools/live_op_selftest.py", "port": a.port,
+              "ctx": "0x%08X" % a.ctx,
+              "expect_before": BASE_EXPECT, "expect_after": MENU_EXPECT,
+              "event": "0x%08X" % EVT_MENU, "steps": []}
+
+    if not QEMU.exists() or not FW.exists():
+        log("缺少 QEMU 或固件：%s / %s" % (QEMU, FW))
+        return 2
+    logf_f = open(logf, "w", encoding="utf-8")
+    logf_f.write("# live_op_selftest qemu log\n")
+    logf_f.flush()
+    proc = subprocess.Popen([str(QEMU)] + qemu_args(live, a.ctx, a.port),
+                            env=qemu_env(), stdin=subprocess.DEVNULL,
+                            stdout=logf_f, stderr=logf_f,
+                            start_new_session=True)
+    ok = False
+    try:
+        # 1) 等初始屏指纹匹配
+        t0 = time.time()
+        before = None
+        while time.time() - t0 < a.timeout:
+            if proc.poll() is not None:
+                raise RuntimeError("QEMU 提前退出 rc=%s" % proc.returncode)
+            try:
+                w, h, gray = vnc_grab_gray(5900 + a.port, timeout=1.5)
+            except Exception:
+                time.sleep(0.2)
+                continue
+            nz, md5 = fingerprint(gray)
+            if (nz, md5) == (BASE_EXPECT["nz"], BASE_EXPECT["md5"]):
+                before = (w, h, gray, nz, md5)
+                break
+            time.sleep(0.2)
+        if before is None:
+            raise RuntimeError("等待初始屏指纹超时")
+        w, h, gray, nz, md5 = before
+        save_gray_png(out / "live_op_before_fb0.png", gray, w, h)
+        result["steps"].append({"name": "before", "nz": nz, "md5": md5,
+                                "png": "results/analysis/live_op_before_fb0.png"})
+        log("初始屏 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w, h, nz, md5, time.time() - t0))
+
+        # 2) 写操作命令（MENU 事件）
+        tmp = str(live) + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            f.write("# d300-live-cmd seq=1 ts=%d key=MENU\n" % time.time_ns())
+            f.write("W32 0x9F58DEA0 0x00000000\n")
+            f.write("W32 0x9F58DEA4 0x%08X\n" % EVT_MENU)
+        os.replace(tmp, live)
+        result["command"] = "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU
+
+        # 3) 等切屏后的指纹
+        t1 = time.time()
+        after = None
+        while time.time() - t1 < a.timeout:
+            if proc.poll() is not None:
+                raise RuntimeError("QEMU 切屏后退出 rc=%s" % proc.returncode)
+            try:
+                w2, h2, gray2 = vnc_grab_gray(5900 + a.port, timeout=1.5)
+            except Exception:
+                time.sleep(0.2)
+                continue
+            nz2, md52 = fingerprint(gray2)
+            if (nz2, md52) == (MENU_EXPECT["nz"], MENU_EXPECT["md5"]):
+                after = (w2, h2, gray2, nz2, md52)
+                break
+            time.sleep(0.2)
+        if after is None:
+            raise RuntimeError("等待切屏后指纹超时")
+        w2, h2, gray2, nz2, md52 = after
+        save_gray_png(out / "live_op_after_menu_fb0.png", gray2, w2, h2)
+        result["steps"].append({"name": "after_menu_event", "nz": nz2,
+                                "md5": md52,
+                                "png": "results/analysis/live_op_after_menu_fb0.png"})
+        log("切屏后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w2, h2, nz2, md52, time.time() - t1))
+        result["qemu_alive_at_end"] = (proc.poll() is None)
+        if not result["qemu_alive_at_end"]:
+            raise RuntimeError("QEMU 在断言时已退出")
+        ok = True
+    except Exception as e:
+        result["error"] = str(e)
+        log("FAIL：%s" % e)
+    finally:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=3)
+        except Exception:
+            pass
+
+    # 检查日志出现 FR-LIVE 应用成功
+    logtxt = ""
+    try:
+        logtxt = logf.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        pass
+    live_lines = [ln for ln in logtxt.splitlines() if "FR-LIVE:" in ln]
+    result["fr_live_applied"] = any("成功 2 / 失败 0" in ln for ln in live_lines)
+    if ok and not result["fr_live_applied"]:
+        ok = False
+        result["error"] = "QEMU 日志未见 FR-LIVE 应用成功（成功 2 / 失败 0）"
+    result["verdict"] = "PASS" if ok else "FAIL"
+    left = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
+                          capture_output=True, text=True).stdout.strip()
+    result["qemu_left"] = left
+    out_json = out / "live_op_selftest.json"
+    out_json.write_text(json.dumps(result, ensure_ascii=False, indent=1),
+                        encoding="utf-8", newline="\n")
+    if not a.keep:
+        try:
+            live.unlink()
+        except OSError:
+            pass
+    log("%s -> %s" % (result["verdict"], out_json))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
