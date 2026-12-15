@@ -6,7 +6,15 @@
   "nz": 136361,
   "md5": "88b08e86f9d4"
  },
- "expect_after": {
+ "expect_after_menu": {
+  "nz": 222976,
+  "md5": "2569c1470806"
+ },
+ "expect_after_down": {
+  "nz": 222976,
+  "md5": "3cbf21b1d7b4"
+ },
+ "expect_after_up": {
   "nz": 222976,
   "md5": "2569c1470806"
  },
@@ -23,9 +31,25 @@
    "nz": 222976,
    "md5": "2569c1470806",
    "png": "results/analysis/live_op_after_menu_fb0.png"
+  },
+  {
+   "name": "after_menu_down",
+   "nz": 222976,
+   "md5": "3cbf21b1d7b4",
+   "png": "results/analysis/live_op_after_down_fb0.png"
+  },
+  {
+   "name": "after_menu_up",
+   "nz": 222976,
+   "md5": "2569c1470806",
+   "png": "results/analysis/live_op_after_up_fb0.png"
   }
  ],
- "command": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x00400000",
+ "commands": {
+  "MENU": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x00400000",
+  "DOWN": "INC16 0x9F5B6C3C 0x0010; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x00400000",
+  "UP": "DEC16 0x9F5B6C3C 0x0000; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x00400000"
+ },
  "qemu_alive_at_end": true,
  "fr_live_applied": true,
  "verdict": "PASS",

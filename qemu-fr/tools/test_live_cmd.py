@@ -42,6 +42,10 @@ HEX_OPS = {
     "W8": ("W", 1), "W16": ("W", 2), "W32": ("W", 4),
     "OR8": ("OR", 1), "OR16": ("OR", 2), "OR32": ("OR", 4),
     "AND8": ("AND", 1), "AND16": ("AND", 2), "AND32": ("AND", 4),
+    "ADD8": ("ADD", 1), "ADD16": ("ADD", 2), "ADD32": ("ADD", 4),
+    "SUB8": ("SUB", 1), "SUB16": ("SUB", 2), "SUB32": ("SUB", 4),
+    "INC8": ("INC", 1), "INC16": ("INC", 2), "INC32": ("INC", 4),
+    "DEC8": ("DEC", 1), "DEC16": ("DEC", 2), "DEC32": ("DEC", 4),
 }
 HEX_RE = re.compile(r"^(?:0[xX])?[0-9a-fA-F]+$")
 
@@ -81,10 +85,10 @@ def parse_live_line(line):
     elif width == 2:
         val &= 0xFFFF
         if addr & 1:
-            raise ValueError("W16/OR16/AND16 unaligned: 0x%x" % addr)
+            raise ValueError("W16/OR16/AND16/... unaligned: 0x%x" % addr)
     else:
         if addr & 3:
-            raise ValueError("W32/OR32/AND32 unaligned: 0x%x" % addr)
+            raise ValueError("W32/OR32/AND32/... unaligned: 0x%x" % addr)
     return kind, width, addr, val
 
 
@@ -111,8 +115,17 @@ def simulate_batch(text, mem):
             new = val
         elif kind == "OR":
             new = old | val
-        else:
+        elif kind == "AND":
             new = old & val
+        elif kind == "ADD":
+            new = old + val
+        elif kind == "SUB":
+            new = old - val
+        elif kind == "INC":
+            new = old + 1 if old < val else old
+        else:  # DEC
+            new = old - 1 if old > val else old
+        new &= (1 << (8 * width)) - 1
         for i, b in enumerate(encode_be(new, width)):
             mem[addr + i] = b
         applied += 1
@@ -130,6 +143,13 @@ def test_parser_and_semantics():
         "OR", 2, 0x9F5A3118, 0x80)
     assert parse_live_line("AND16 0x9F5A3118 0xFFFE") == (
         "AND", 2, 0x9F5A3118, 0xFFFE)
+    assert parse_live_line("ADD16 0x9F5B6C3C 0x0001") == (
+        "ADD", 2, 0x9F5B6C3C, 1)
+    assert parse_live_line("SUB16 0x9F5B6C3C 1") == ("SUB", 2, 0x9F5B6C3C, 1)
+    assert parse_live_line("INC16 0x9F5B6C3C 0x0010") == (
+        "INC", 2, 0x9F5B6C3C, 0x10)
+    assert parse_live_line("DEC32 0x9F5B6C3C 0") == (
+        "DEC", 4, 0x9F5B6C3C, 0)
     assert parse_live_line("9F5A3118:0001") == ("OR", 2, 0x9F5A3118, 1)
     assert parse_live_line("W16 0x9F5A3118 0x12345")[3] == 0x2345  # 截到 16 位
 
@@ -163,6 +183,21 @@ def test_parser_and_semantics():
     mem3 = {}
     simulate_batch("OR16 0x9F5A3000 0x8000\n", mem3)
     assert bytes(mem3[0x9F5A3000 + i] for i in range(2)) == b"\x80\x00"
+    # ADD/SUB/INC/DEC（含饱和边界、回绕掩码）
+    mem4 = {}
+    simulate_batch(
+        "W16 0x9F5A4000 0x0010\n"
+        "INC16 0x9F5A4000 0x0010\n"      # 已在 MAX，不变
+        "DEC16 0x9F5A4000 0x0000\n"      # 0x10 -> 0x0F
+        "ADD16 0x9F5A4000 0x0002\n"      # -> 0x11
+        "SUB16 0x9F5A4000 0x0020\n"      # 回绕 -> 0xFFF1
+        "W8 0x9F5A4002 0x00\n"
+        "DEC8 0x9F5A4002 0x00\n"         # 下限 0，不变
+        "INC8 0x9F5A4002 0xFF\n"         # -> 0x01
+        "ADD8 0x9F5A4002 0xFF\n",        # -> 0x00
+        mem4)
+    assert bytes(mem4[0x9F5A4000 + i] for i in range(2)) == b"\xFF\xF1"
+    assert mem4[0x9F5A4002] == 0x00
     return True
 
 
@@ -173,20 +208,38 @@ VERIFIED_DEFAULT = {
 }
 
 
+# 默认 keymap 的“已验证允许写入”白名单（2026-12-16 实时 VNC 实测）：
+#   playlist 下 MENU -> 播放菜单；menu 下 UP/DOWN 改 C+0x0C(0..16) 并重发事件重绘。
+VERIFIED_STATES = {
+    "playlist": {
+        "MENU": (["W32 0x9F58DEA0 0x00000000", "W32 0x9F58DEA4 0x00400000"], "menu"),
+    },
+    "menu": {
+        "UP": (["DEC16 0x9F5B6C3C 0x0000", "W32 0x9F58DEA0 0x00000000",
+                "W32 0x9F58DEA4 0x00400000"], None),
+        "DOWN": (["INC16 0x9F5B6C3C 0x0010", "W32 0x9F58DEA0 0x00000000",
+                  "W32 0x9F58DEA4 0x00400000"], None),
+    },
+}
+
+
 def test_default_keymap_is_empty_skeleton():
     path = os.path.join(HERE, "op_keymap.json")
     with open(path, "r", encoding="utf-8") as f:
         raw = json.load(f)
-    keys = raw["keys"]
-    for name, ent in keys.items():
-        cmds = ent["cmds"]
-        expect = VERIFIED_DEFAULT.get(name, [])
-        assert cmds == expect, ("%s 默认 keymap 含未验证写入: %r（期望 %r）"
-                                % (name, cmds, expect))
-    # 任何以后填入的命令都必须是合法 live-cmd 行
-    for name, ent in keys.items():
-        for c in ent.get("cmds", []):
-            parse_live_line(c)
+    assert raw.get("initial_state") == "playlist"
+    assert raw.get("keys", {}) == {}, "顶层 keys 应为空（全部在 states 中）"
+    states = raw["states"]
+    assert set(states) == set(VERIFIED_STATES), set(states)
+    for sname, keys in states.items():
+        expect_keys = VERIFIED_STATES[sname]
+        assert set(keys) == set(expect_keys), (sname, sorted(keys))
+        for name, ent in keys.items():
+            cmds, goto = expect_keys[name]
+            assert ent["cmds"] == cmds, (sname, name, ent["cmds"])
+            assert ent.get("goto") == goto, (sname, name, ent.get("goto"))
+            for c in cmds:
+                parse_live_line(c)
     return True
 
 
@@ -256,6 +309,40 @@ def test_op_channel():
     return True
 
 
+def test_stateful_op_channel():
+    """状态化 keymap：状态隔离 + goto 切换 + 未映射键回退。"""
+    with tempfile.TemporaryDirectory() as td:
+        keymap = os.path.join(td, "km.json")
+        live = os.path.join(td, "live.txt")
+        with open(keymap, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({
+                "initial_state": "playlist",
+                "states": {
+                    "playlist": {"MENU": {"cmds": ["W32 0x9F58DEA0 0x00000000"],
+                                          "goto": "menu"}},
+                    "menu": {"DOWN": ["INC16 0x9F5B6C3C 0x0010"],
+                             "UP": [{"bad": 1}]},
+                },
+                "keys": {"MENU": ["W32 0x9F58DEA0 0x00000000"]},
+            }, f)
+        ch = d300_view.OpChannel(live, keymap, min_interval=0.0)
+        assert ch.state == "playlist"
+        assert ch.states["menu"]["DOWN"]["cmds"][0] == "INC16 0x9F5B6C3C 0x0010"
+        assert "UP" not in ch.states["menu"]          # 非法条目被丢弃
+        assert ch.on_key(0xFF54, True) is False       # playlist 下 DOWN 未映射
+        assert ch.on_key(0x4D, True) is True          # playlist 下 MENU
+        assert ch.state == "menu"
+        assert ch.on_key(0x4D, False) is True         # keyup 被消耗
+        txt = open(live, "r", encoding="utf-8", newline="").read()
+        assert "key=MENU" in txt and "W32 0x9F58DEA0 0x00000000" in txt
+        assert ch.on_key(0xFF54, True) is True        # menu 下 DOWN
+        txt = open(live, "r", encoding="utf-8", newline="").read()
+        assert "key=DOWN" in txt and "INC16 0x9F5B6C3C 0x0010" in txt
+        assert ch.state == "menu"
+        assert ch.on_key(0xFF52, True) is False       # menu 下 UP 非法被丢且无兜底
+    return True
+
+
 def test_sources_wired():
     sh = open(os.path.join(HERE, "run-ui.sh"), "r", encoding="utf-8").read()
     for token in ("--op)", "--live-cmd", "--keymap|--keys-file",
@@ -288,8 +375,9 @@ def test_sources_wired():
 def main():
     tests = [
         ("命令语法/大端/OR-AND 语义（参考实现）", test_parser_and_semantics),
-        ("默认 op_keymap.json 骨架为空且格式合法", test_default_keymap_is_empty_skeleton),
+        ("默认 op_keymap.json 状态化白名单与格式合法", test_default_keymap_is_empty_skeleton),
         ("OpChannel 按键→文件写入/seq/节流", test_op_channel),
+        ("状态化 OpChannel（状态隔离/goto/回退）", test_stateful_op_channel),
         ("源码接线静态检查", test_sources_wired),
     ]
     failed = 0

@@ -40,7 +40,19 @@ QEMU = Path(os.environ.get("D300_QEMU",
 
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
 MENU_EXPECT = {"nz": 222976, "md5": "2569c1470806"}
+DOWN_EXPECT = {"nz": 222976, "md5": "3cbf21b1d7b4"}
 EVT_MENU = 0x00400000
+CURSOR_ADDR = "0x9F5B6C3C"          # 播放菜单上下文 C=0x9F5B6C30 的 C+0x0C 光标
+
+
+def _write_live(live, seq, key, lines):
+    tmp = str(live) + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# d300-live-cmd seq=%d ts=%d key=%s\n" %
+                (seq, time.time_ns(), key))
+        for ln in lines:
+            f.write(ln + "\n")
+    os.replace(tmp, live)
 
 
 def log(msg):
@@ -213,7 +225,9 @@ def main():
     live.write_text("", encoding="utf-8")
     result = {"tool": "qemu-fr/tools/live_op_selftest.py", "port": a.port,
               "ctx": "0x%08X" % a.ctx,
-              "expect_before": BASE_EXPECT, "expect_after": MENU_EXPECT,
+              "expect_before": BASE_EXPECT, "expect_after_menu": MENU_EXPECT,
+              "expect_after_down": DOWN_EXPECT,
+              "expect_after_up": MENU_EXPECT,
               "event": "0x%08X" % EVT_MENU, "steps": []}
 
     if not QEMU.exists() or not FW.exists():
@@ -253,40 +267,67 @@ def main():
         log("初始屏 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w, h, nz, md5, time.time() - t0))
 
-        # 2) 写操作命令（MENU 事件）
-        tmp = str(live) + ".tmp"
-        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-            f.write("# d300-live-cmd seq=1 ts=%d key=MENU\n" % time.time_ns())
-            f.write("W32 0x9F58DEA0 0x00000000\n")
-            f.write("W32 0x9F58DEA4 0x%08X\n" % EVT_MENU)
-        os.replace(tmp, live)
-        result["command"] = "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU
-
-        # 3) 等切屏后的指纹
-        t1 = time.time()
-        after = None
-        while time.time() - t1 < a.timeout:
-            if proc.poll() is not None:
-                raise RuntimeError("QEMU 切屏后退出 rc=%s" % proc.returncode)
-            try:
-                w2, h2, gray2 = vnc_grab_gray(5900 + a.port, timeout=1.5)
-            except Exception:
+        def wait_fp(expect, timeout, label):
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                if proc.poll() is not None:
+                    raise RuntimeError("QEMU 在 %s 后退出 rc=%s" % (label, proc.returncode))
+                try:
+                    ww, hh, gg = vnc_grab_gray(5900 + a.port, timeout=1.5)
+                except Exception:
+                    time.sleep(0.2)
+                    continue
+                nz2, md52 = fingerprint(gg)
+                if (nz2, md52) == (expect["nz"], expect["md5"]):
+                    return ww, hh, gg, nz2, md52
                 time.sleep(0.2)
-                continue
-            nz2, md52 = fingerprint(gray2)
-            if (nz2, md52) == (MENU_EXPECT["nz"], MENU_EXPECT["md5"]):
-                after = (w2, h2, gray2, nz2, md52)
-                break
-            time.sleep(0.2)
-        if after is None:
-            raise RuntimeError("等待切屏后指纹超时")
-        w2, h2, gray2, nz2, md52 = after
+            raise RuntimeError("等待 %s 后指纹超时" % label)
+
+        # 2) 写操作命令（MENU 事件）→ 播放菜单
+        _write_live(live, 1, "MENU", [
+            "W32 0x9F58DEA0 0x00000000",
+            "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+        ])
+        result["commands"] = {
+            "MENU": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+            "DOWN": "INC16 %s 0x0010; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % (CURSOR_ADDR, EVT_MENU),
+            "UP": "DEC16 %s 0x0000; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % (CURSOR_ADDR, EVT_MENU),
+        }
+        w2, h2, gray2, nz2, md52 = wait_fp(MENU_EXPECT, a.timeout, "MENU 切屏")
         save_gray_png(out / "live_op_after_menu_fb0.png", gray2, w2, h2)
-        result["steps"].append({"name": "after_menu_event", "nz": nz2,
-                                "md5": md52,
+        result["steps"].append({"name": "after_menu_event", "nz": nz2, "md5": md52,
                                 "png": "results/analysis/live_op_after_menu_fb0.png"})
-        log("切屏后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
-            (w2, h2, nz2, md52, time.time() - t1))
+        log("MENU 切屏后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w2, h2, nz2, md52, time.time() - t0))
+
+        # 3) menu 下 DOWN：INC16 光标 0→1 + 重发 MENU 事件重绘 → 高亮第二项
+        t_dn = time.time()
+        _write_live(live, 2, "DOWN", [
+            "INC16 %s 0x0010" % CURSOR_ADDR,
+            "W32 0x9F58DEA0 0x00000000",
+            "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+        ])
+        w3, h3, gray3, nz3, md53 = wait_fp(DOWN_EXPECT, a.timeout, "DOWN 移动高亮")
+        save_gray_png(out / "live_op_after_down_fb0.png", gray3, w3, h3)
+        result["steps"].append({"name": "after_menu_down", "nz": nz3, "md5": md53,
+                                "png": "results/analysis/live_op_after_down_fb0.png"})
+        log("DOWN 高亮移动后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w3, h3, nz3, md53, time.time() - t_dn))
+
+        # 4) menu 下 UP：DEC16 光标 1→0 + 重发事件重绘 → 回到首项高亮
+        t_up = time.time()
+        _write_live(live, 3, "UP", [
+            "DEC16 %s 0x0000" % CURSOR_ADDR,
+            "W32 0x9F58DEA0 0x00000000",
+            "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+        ])
+        w4, h4, gray4, nz4, md54 = wait_fp(MENU_EXPECT, a.timeout, "UP 返回首项")
+        save_gray_png(out / "live_op_after_up_fb0.png", gray4, w4, h4)
+        result["steps"].append({"name": "after_menu_up", "nz": nz4, "md5": md54,
+                                "png": "results/analysis/live_op_after_up_fb0.png"})
+        log("UP 返回首项后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
+            (w4, h4, nz4, md54, time.time() - t_up))
+
         result["qemu_alive_at_end"] = (proc.poll() is None)
         if not result["qemu_alive_at_end"]:
             raise RuntimeError("QEMU 在断言时已退出")
@@ -311,10 +352,12 @@ def main():
     except OSError:
         pass
     live_lines = [ln for ln in logtxt.splitlines() if "FR-LIVE:" in ln]
-    result["fr_live_applied"] = any("成功 2 / 失败 0" in ln for ln in live_lines)
+    result["fr_live_applied"] = (
+        any("成功 2 / 失败 0" in ln for ln in live_lines) and
+        any("成功 3 / 失败 0" in ln for ln in live_lines))
     if ok and not result["fr_live_applied"]:
         ok = False
-        result["error"] = "QEMU 日志未见 FR-LIVE 应用成功（成功 2 / 失败 0）"
+        result["error"] = "QEMU 日志未见 FR-LIVE 应用成功（成功 2/3 / 失败 0）"
     result["verdict"] = "PASS" if ok else "FAIL"
     left = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
                           capture_output=True, text=True).stdout.strip()

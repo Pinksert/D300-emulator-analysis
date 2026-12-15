@@ -200,8 +200,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `op_sim.py` | **离线操作模拟器**：`cursor` 模式对真实上下文 C 的 `C+0x0C/+0x0E` 光标字段执行 DOWN/UP/HOME/SET 并重绘（`0x1FB206`），`call` 模式调动作/设置函数（如 `0x19C3A4`、`0x24A4E6`）；全局 flock + killpg，产出前后 PNG/diff/JSON |
 | `op_selftest.sh` | **固件操作模拟一键自检**：retouch/quick_adjust 固定场景断言非零像素、md5、变化像素数与包围盒，外加无残留 QEMU 检查；已入 `gate_all.sh` |
 | `probe_key_evt.sh` | **事件注入探针**：在 `probe_key_evt.sh` 配置上支持自定义 poke-on-pc/evtat/REGLOG/TRACE；实证 `0x9F58DEA4` 事件回退槽注入 `0x00400000` 让 `0x1FB206` 切到播放菜单（见 `key_event_injection.md`） |
-| `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧断言初始播放列表 `136,361/88b08e86f9d4` → 写 MENU 事件命令 → 抓帧断言播放菜单 `222,976/2569c1470806`；自动选空闲端口、killpg |
-| `op_keymap.json` / `live-cmd` | 前端按键映射与 QEMU 运行时 RAM 命令文件：仅 `MENU` 已验证（`W32 DEA0=0; W32 DEA4=0x00400000`），其余键为空；命令 `W8/W16/W32/OR/AND`、只写可写 RAM、默认关闭 |
+| `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧，自动选空闲端口/killpg；4 步断言：播放列表 `136,361/88b08e86f9d4` → MENU 事件 → 播放菜单 `222,976/2569c1470806` → DOWN(`INC16` 光标+重发事件) → 高亮第二项 `3cbf21b1d7b4` → UP(`DEC16`) 回首项 `2569c1470806` |
+| `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`initial_state=playlist` 时 `MENU` 注入事件 `0x00400000` 进 `menu`（goto）；`menu` 下 `UP/DOWN` 用 `DEC16/INC16 0x9F5B6C3C`（光标 0..16）+ 重发事件重绘；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭 |
 | `probe_lang.sh` | **语言切换探针**：在 `probe_call_ui_fb.sh` 配置上支持 call 链 `TARGET/ARG4/RET`、追加 poke-set（≤8 组）、任意 RAM 区 dump；Python killpg 清理；用它实证 `0x19C3A4` 装载语言表、设置字段→语言槽映射（见 `language_blocks.md`/`language_switch.md`） |
 | `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 180 张画面拼成总览 PNG（纯 Python 手写 PNG，无 PIL；>32 张自动 1/4 缩放 8 列）：`results/analysis/ui_gallery_contact_sheet.png`（1334×2904）；逐项清单元数据见 `results/analysis/ui_gallery_manifest.json` |
 | `probe_ui_fb_src.sh` | **FB1/FB2 放大显示断言**（gate_all #26）：`d300-ui` vram 模式配 `fb-w=320 fb-h=240 fb-addr=0x9F42DB20/0x9F440720`，导出显示表面 640×480 全灰度且逐像素 == 源 FB 2x2 最近邻放大（0 差异），非零 76,800 |

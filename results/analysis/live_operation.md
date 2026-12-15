@@ -78,3 +78,28 @@ python3 qemu-fr/tools/d300_view.py --op --port 5957     # 按 M（MENU）触发�
 # 离线操作模拟自检
 bash qemu-fr/tools/op_selftest.sh
 ```
+
+
+---
+
+## 5. 扩展（01:40）：ADD/SUB/INC/DEC + 状态化 keymap，UP/DOWN 实时导航实测
+
+上面 §3 的“仅 MENU”已扩展为**播放菜单上下移动**：
+
+1. **live-cmd 新命令**（`helper.c` + 重建）：`ADD/SUB` 8/16/32（模宽度加减）；`INC8/16/32 ADDR MAX`
+   （旧值 < MAX 才 +1）与 `DEC8/16/32 ADDR MIN`（旧值 > MIN 才 -1）——带边界饱和，避免越界光标。
+2. **`d300_view.py` OpChannel 状态化 keymap**：支持
+   `{"initial_state":"playlist","states":{...,"MENU":{"cmds":[...],"goto":"menu"}}}`；
+   只在当前状态匹配按键、成功写文件后按 `goto` 切状态，顶层 `keys` 可作全局兜底；旧平铺格式保持兼容。
+3. **`op_keymap.json` 现为状态化**：
+   - `playlist`（默认 C=0x9F5BDD30）：`MENU` → 清 `0x9F58DEA0`、写事件 `0x00400000` → 切到 `menu`；
+   - `menu`（固件 C=0x9F5B6C30，播放菜单 17 项，光标 `u16[0x9F5B6C3C]`=0..16）：
+     `DOWN` → `INC16 0x9F5B6C3C 0x0010` + 清 DEA0/写 DEA4=0x00400000（事件令屏幕 step 返回并重入重绘）；
+     `UP` → `DEC16 0x9F5B6C3C 0x0000` + 同上。
+   - 光标 0→1 实测：高亮从「削除」移到「再生フォルダー設定」（FB0 非零 222,976，md5 `3cbf21b1d7b4`）；
+     1→0 回到 `2569c1470806`；`DEC16` 在 0 时保持 0（逐像素回到菜单初始屏）；光标 8 高亮「プリント指定(DPOF)」。
+4. **`live_op_selftest.py` 升级为 4 步端到端**（仍 ~3.5s，PASS）：
+   `before 88b08e86f9d4` → `MENU 2569c1470806` → `DOWN 3cbf21b1d7b4` → `UP 2569c1470806`；
+   产物新增 `live_op_after_down_fb0.png` / `live_op_after_up_fb0.png`；`gate_all.sh` 仍 28 行全绿。
+5. `test_live_cmd.py` 扩到 5 项（新增 ADD/SUB/INC/DEC 参考语义与状态化 OpChannel 单测）。
+   边界不变：其它方向/OK/返回/其它屏的键仍待按键硬件通路或更多事件码实测。

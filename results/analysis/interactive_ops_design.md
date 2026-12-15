@@ -341,3 +341,16 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
    实时路径目前只实测了事件注入（MENU）。事件码语义见 `key_event_injection.md` /
    `live_operation.md`：`0x00400000`=切到播放菜单；`0x80000/0x800000` 在菜单屏上只会变暗；
    `0x40000000` 会跑飞（不要放进 keymap）。
+
+
+---
+
+## 6. 再补记（01:40）：相对算术命令 + 状态化 keymap + 真实 UP/DOWN
+
+* live-cmd 新增 `ADD/SUB 8/16/32`（模宽度加减）与 `INC/ DEC 8/16/32 ADDR MAX/MIN`（饱和 ±1）；
+  用于交互光标 0..16 不越界。
+* `OpChannel` 支持状态化 keymap（`initial_state` + `states` + 条目 `goto`），平铺格式向后兼容；
+  `op_keymap.json` 改为 `playlist`(MENU→goto menu) / `menu`(UP/DOWN) 两状态。
+* `menu` 下 UP/DOWN 实测：`INC16 0x9F5B6C3C 0x0010` + 清 DEA0/写 DEA4=0x00400000 →
+  md5 `3cbf21b1d7b4`（高亮第二项「再生フォルダー設定」）；`DEC16 ... 0x0000` 回到 `2569c1470806`。
+* `live_op_selftest.py` 现在断言 4 步（before/MENU/DOWN/UP）全 PASS；`test_live_cmd.py` 5 项全 PASS。

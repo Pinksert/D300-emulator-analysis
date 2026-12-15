@@ -1041,10 +1041,14 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
  *   - 大端：W16/W32 按大端字节序编码；对齐要求 W16 2 字节、W32 4 字节（W8 任意）。
  *
  * 命令文件（文本，LF/CRLF 均可，# 起为注释）：
- *   W8/W16/W32 ADDR VAL        直接赋值
- *   OR8/OR16/OR32 ADDR MASK    读-改-写 |= MASK
- *   AND8/AND16/AND32 ADDR MASK 读-改-写 &= MASK
- *   ADDR:VAL16                 简写，等价 OR16 ADDR VAL16
+ *   W8/W16/W32 ADDR VAL         直接赋值
+ *   OR8/OR16/OR32 ADDR MASK     读-改-写 |= MASK
+ *   AND8/AND16/AND32 ADDR MASK  读-改-写 &= MASK
+ *   ADD8/ADD16/ADD32 ADDR VAL   读-改-写 += VAL（模 2^width）
+ *   SUB8/SUB16/SUB32 ADDR VAL   读-改-写 -= VAL（模 2^width）
+ *   INC8/INC16/INC32 ADDR MAX   饱和 +1：旧值 < MAX 才加 1，否则不变
+ *   DEC8/DEC16/DEC32 ADDR MIN   饱和 -1：旧值 > MIN 才减 1，否则不变
+ *   ADDR:VAL16                  简写，等价 OR16 ADDR VAL16
  * 数字均为十六进制，可带 0x 前缀；空行忽略。
  */
 #define FR_LIVE_CMD_MAX 16384
@@ -1130,12 +1134,16 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
 {
     static const struct {
         const char *name;
-        int kind;            /* 0=写, 1=OR, 2=AND */
+        int kind;            /* 0=写, 1=OR, 2=AND, 3=ADD, 4=SUB */
         unsigned width;      /* 1/2/4 字节 */
     } ops[] = {
         { "W8", 0, 1 }, { "W16", 0, 2 }, { "W32", 0, 4 },
         { "OR8", 1, 1 }, { "OR16", 1, 2 }, { "OR32", 1, 4 },
         { "AND8", 2, 1 }, { "AND16", 2, 2 }, { "AND32", 2, 4 },
+        { "ADD8", 3, 1 }, { "ADD16", 3, 2 }, { "ADD32", 3, 4 },
+        { "SUB8", 4, 1 }, { "SUB16", 4, 2 }, { "SUB32", 4, 4 },
+        { "INC8", 5, 1 }, { "INC16", 5, 2 }, { "INC32", 5, 4 },
+        { "DEC8", 6, 1 }, { "DEC16", 6, 2 }, { "DEC32", 6, 4 },
     };
     char *hash = strchr(line, '#');
     const char *p, *args, *q;
@@ -1183,7 +1191,7 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
         if (kind < 0) {
             (*fail)++;
             error_report("FR-LIVE: %s:%u: 无法解析命令 \"%s\""
-                         "（支持 W8/W16/W32、OR8/16/32、AND8/16/32、ADDR:VAL16）",
+                         "（支持 W8/16/32、OR/AND/ADD/SUB 8/16/32、ADDR:VAL16）",
                          path, lineno, p);
             return;
         }
@@ -1238,7 +1246,19 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
             return;
         }
         old = fr_live_decode(buf, width);
-        nv = (kind == 1) ? (old | val) : (old & val);
+        switch (kind) {
+        case 1:  nv = old | val; break;
+        case 2:  nv = old & val; break;
+        case 3:  nv = old + val; break;
+        case 4:  nv = old - val; break;
+        case 5:  nv = (old < val) ? old + 1 : old; break;   /* INC: val=上限 */
+        default: nv = (old > val) ? old - 1 : old; break;   /* DEC: val=下限 */
+        }
+        if (width == 1) {
+            nv &= 0xFFu;
+        } else if (width == 2) {
+            nv &= 0xFFFFu;
+        }
         if (nv != old) {
             fr_live_encode(buf, width, nv);
             if (!fr_live_ram_io(addr, buf, width, true)) {
@@ -1251,7 +1271,9 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
         qemu_log_mask(LOG_UNIMP,
                       "FR-LIVE: %s [0x%08x] 0x%0*x -> 0x%0*x（%u 字节）"
                       "pc=0x%08x steps=%" PRIu64 "\n",
-                      kind == 1 ? "OR" : "AND", addr,
+                      kind == 1 ? "OR" : kind == 2 ? "AND" :
+                      kind == 3 ? "ADD" : kind == 4 ? "SUB" :
+                      kind == 5 ? "INC" : "DEC", addr,
                       (int)(width * 2), old, (int)(width * 2), nv, width,
                       pc, env->insn_count);
     }

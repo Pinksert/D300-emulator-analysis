@@ -544,3 +544,17 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 - 按键矩阵/扫描硬件路径未解（任务 7 等静态分析见 `task7_dispatch.md`），真实方向/OK/返回的实时
   事件码未定；当前 keymap 仅 MENU 一键；live-cmd 无相对加减/函数调用。
+
+
+---
+
+## 十九、交互操作扩到真实导航：MENU/UP/DOWN（2026-12-16 凌晨 5）
+
+* live-cmd 增 `ADD/SUB/INC(MAX)/DEC(MIN)` 8/16/32；`d300_view.py` keymap 支持状态机；
+  `op_keymap.json` 状态化：`playlist`—MENU（事件 0x00400000）→ `menu`，`menu`—UP/DOWN 改
+  `u16[0x9F5B6C3C]`（0..16，播放菜单 17 项）+ 重发事件重绘。
+* 实测：初始播放列表 `136,361/88b08e86f9d4` → MENU → 播放菜单 `222,976/2569c1470806`
+  → DOWN → 高亮「再生フォルダー設定」`222,976/3cbf21b1d7b4` → UP → 回到 `2569c1470806`。
+  `live_op_selftest.py` 4 步 PASS（~3.5s）；`test_live_cmd.py` 5 项 PASS；`gate_all.sh` 28 行。
+* 光标 8 对应「プリント指定(DPOF)」、光标 16 有效；超界（20）仍能画但非合法项 → 用 DEC/INC 限幅。
+* 边界：其它屏/其它键（OK/返回/左右/功能键）尚未映射；真实按键扫描通路仍待逆向。

@@ -1,66 +1,35 @@
 {
-  "_comment": "D300 按键 -> live-cmd 命令表（run-ui.sh --op + d300_view.py --op）。默认只填入已实测验证的 MENU 键（在默认 ctx=0x9F5BDD30 播放列表对话框：注入事件 0x00400000 -> 固件切到播放菜单 C=0x9F5B6C30，VNC 画面 md5 2569c1470806；见 results/analysis/live_op_selftest.json / operation_sim.md）。其余键未验证，保持为空；不要凭空填 RAM 写入。每条事件命令先清事件回退槽 0x9F58DEA0 再写 0x9F58DEA4，避免重复事件被 E&(E^DEA0)==0 门挡住。",
-  "_command_format": "每行一条命令：# 起为注释；数字均为十六进制（可带 0x）。W8/W16/W32 ADDR VAL 直接赋值；OR8/OR16/OR32 ADDR MASK 按位或；AND8/AND16/AND32 ADDR MASK 按位与；ADDR:VAL16 等价 OR16 ADDR VAL16。只写可写 RAM（不能碰 ROM/MMIO），大端序，W16 需 2 字节对齐、W32 需 4 字节对齐。",
+  "_comment": "D300 按键 -> live-cmd 命令表（run-ui.sh --op + d300_view.py --op）。状态化：初始 playlist（ctx=0x9F5BDD30 播放列表对话框），按 MENU 注入事件 0x00400000 进入 menu（固件 C=0x9F5B6C30 播放菜单，17 项），goto=menu；menu 下 UP/DOWN 用带上/下限的 DEC16/INC16 改 u16[C+0x0C]=0x9F5B6C3C（0..16），随后清 0x9F58DEA0 并重发事件 0x00400000 让屏幕 step 重入重绘。以上均为 2026-12-16 实时 VNC 实测（见 live_operation.md / live_op_selftest.py）；其余按键未验证，保持未映射（不编造 RAM 写入）。",
+  "_state_schema": "{\"initial_state\":\"<name>\", \"states\": {\"<name>\": {\"<KEY>\": {\"cmds\":[\"...\"], \"goto\":\"<next state>\"} }}}；goto 可省；也兼容旧平铺格式 {\"MENU\":{\"cmds\":[...]}} 或 {\"keys\":{...}}。",
+  "_command_format": "每行一条：# 起为注释；数字十六进制（可带 0x）。W8/16/32 赋值；OR/AND 按位；ADD/SUB 相对加减；INC8/16/32 ADDR MAX（旧值<MAX 则 +1，否则不变）；DEC8/16/32 ADDR MIN（旧值>MIN 则 -1，否则不变）；ADDR:VAL16 = OR16。只写可写 RAM（拒 ROM/MMIO/跨区），大端；W16/OR16/... 需 2 字节对齐、W32/... 需 4 字节对齐。",
   "_tokens": "d300_view.py 识别的按键名：UP DOWN LEFT RIGHT OK(Enter) BACK(Esc) BS(Backspace) MENU(M) PLAY(P) DELETE(D) INFO(I) THUMB(T) PAGEUP PAGEDOWN HOME END TAB SPACE",
-  "_schema": "顶层可以是 {\"keys\": {...}} 或平铺 {...}；每个键的值可以是 {\"cmds\": [\"...\"]} 或字符串数组。前端会在写文件时自动加 \"# d300-live-cmd seq=... ts=... key=...\" 头注释，确保同一键连按也被 QEMU 识别为新内容。",
-  "_example_format": "{\"UP\": {\"cmds\": [\"W16 <ADDR> <VAL>\", \"OR16 <ADDR> <MASK>\"]}}",
-  "keys": {
-    "UP": {
-      "cmds": []
+  "initial_state": "playlist",
+  "states": {
+    "playlist": {
+      "MENU": {
+        "cmds": [
+          "W32 0x9F58DEA0 0x00000000",
+          "W32 0x9F58DEA4 0x00400000"
+        ],
+        "goto": "menu"
+      }
     },
-    "DOWN": {
-      "cmds": []
-    },
-    "LEFT": {
-      "cmds": []
-    },
-    "RIGHT": {
-      "cmds": []
-    },
-    "OK": {
-      "cmds": []
-    },
-    "BACK": {
-      "cmds": []
-    },
-    "MENU": {
-      "cmds": [
-        "W32 0x9F58DEA0 0x00000000",
-        "W32 0x9F58DEA4 0x00400000"
-      ]
-    },
-    "PLAY": {
-      "cmds": []
-    },
-    "DELETE": {
-      "cmds": []
-    },
-    "INFO": {
-      "cmds": []
-    },
-    "THUMB": {
-      "cmds": []
-    },
-    "PAGEUP": {
-      "cmds": []
-    },
-    "PAGEDOWN": {
-      "cmds": []
-    },
-    "HOME": {
-      "cmds": []
-    },
-    "END": {
-      "cmds": []
-    },
-    "TAB": {
-      "cmds": []
-    },
-    "SPACE": {
-      "cmds": []
-    },
-    "BS": {
-      "cmds": []
+    "menu": {
+      "UP": {
+        "cmds": [
+          "DEC16 0x9F5B6C3C 0x0000",
+          "W32 0x9F58DEA0 0x00000000",
+          "W32 0x9F58DEA4 0x00400000"
+        ]
+      },
+      "DOWN": {
+        "cmds": [
+          "INC16 0x9F5B6C3C 0x0010",
+          "W32 0x9F58DEA0 0x00000000",
+          "W32 0x9F58DEA4 0x00400000"
+        ]
+      }
     }
-  }
+  },
+  "keys": {}
 }

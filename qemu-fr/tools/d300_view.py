@@ -74,9 +74,16 @@ KEYSYM_TO_TOKEN = {
 class OpChannel:
     """按键 -> live-cmd 命令文件（QEMU fr-cpu.live-cmd-file）。
 
-    只负责：读 keymap（按键语义 100% 由外部 JSON 决定）、把该键的命令列表
-    原子写入 live-cmd 文件、写 seq/ts 头注释让同一键连按也产生新内容、简单节流。
-    on_key() 返回 True 表示该键已由操作通道处理（调用方不要再发给 VNC）。
+    只负责：读 keymap、把该键的命令列表原子写入 live-cmd 文件、写 seq/ts 头注释
+    让同一键连按也产生新内容、节流；on_key() 返回 True 表示该键已由操作通道处理。
+
+    支持两种 keymap：
+      * 平铺：{"MENU": {"cmds":[...]}, ...} 或 {"keys": {...}}
+      * 状态化：{"initial_state":"playlist",
+                 "states":{"playlist":{"MENU":{"cmds":[...],"goto":"menu"}},
+                           "menu":{"DOWN":{"cmds":[...]}}}}
+        当前状态只匹配该状态的键；成功发送后若条目带 goto/"next"/"state"，
+        则把当前状态切到目标名（前端侧状态机，用于跨屏按键语义不同的场景）。
     """
 
     def __init__(self, live_path, keymap_path, min_interval=0.02, verbose=False):
@@ -88,31 +95,22 @@ class OpChannel:
         self.seq = 0
         self.last_write = 0.0
         self._down_handled = set()
-        self.map = self._load_keymap(keymap_path)
+        self.map, self.states, self.state = self._load_keymaps(keymap_path)
+        total = len(self.map) + sum(len(v) for v in self.states.values())
         print("操作通道：live-cmd=%s  keymap=%s（已映射 %d 个按键）"
-              % (live_path, keymap_path, len(self.map)))
-        if not self.map:
-            print("操作通道：keymap 为空，按键不会写 live-cmd 文件"
-                  "（按 results/analysis/interactive_ops_design.md 填入 operation_sim.md 的配方）")
+              % (live_path, keymap_path, total))
+        if self.states:
+            print("操作通道：状态化 keymap initial_state=%s，状态 %s"
+                  % (self.state, ", ".join(sorted(self.states))))
+        elif not self.map:
+            print("操作通道：keymap 为空，按键不会写 live-cmd 文件")
 
     @staticmethod
-    def _load_keymap(path):
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                raw = json.load(f)
-        except FileNotFoundError:
-            print("操作通道：找不到 keymap %s，按空表处理" % path)
-            return {}
-        except (OSError, ValueError) as e:
-            print("操作通道：keymap 读取/解析失败（%s）：%s，按空表处理" % (path, e))
-            return {}
-        table = raw
-        if isinstance(raw, dict) and isinstance(raw.get("keys"), dict):
-            table = raw["keys"]
-        if not isinstance(table, dict):
-            print("操作通道：keymap 顶层应为对象，按空表处理")
-            return {}
+    def _norm_table(table, path, scope=""):
         out = {}
+        if not isinstance(table, dict):
+            print("操作通道：keymap%s 不是对象，已忽略" % scope)
+            return out
         for name, ent in table.items():
             if not isinstance(name, str) or name.startswith("_"):
                 continue
@@ -120,6 +118,11 @@ class OpChannel:
             if not isinstance(cmds, list):
                 print("操作通道：keymap[%s] 的 cmds 不是数组，已跳过" % name)
                 continue
+            goto = None
+            if isinstance(ent, dict):
+                g = ent.get("goto", ent.get("next", ent.get("state")))
+                if g is not None:
+                    goto = str(g)
             clean = []
             for c in cmds:
                 if not isinstance(c, str):
@@ -129,8 +132,40 @@ class OpChannel:
                 if c:
                     clean.append(c)
             if clean:
-                out[name.strip().upper()] = clean
+                out[name.strip().upper()] = {"cmds": clean, "goto": goto}
         return out
+
+    @classmethod
+    def _load_keymaps(cls, path):
+        """返回 (flat_map, states, initial_state)；读失败按空表处理。"""
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+        except FileNotFoundError:
+            print("操作通道：找不到 keymap %s，按空表处理" % path)
+            return {}, {}, None
+        except (OSError, ValueError) as e:
+            print("操作通道：keymap 读取/解析失败（%s）：%s，按空表处理" % (path, e))
+            return {}, {}, None
+        if isinstance(raw, dict) and isinstance(raw.get("states"), dict) and raw["states"]:
+            states = {}
+            for sname, stab in raw["states"].items():
+                norm = cls._norm_table(stab, path, ".states.%s" % sname)
+                if norm:
+                    states[str(sname)] = norm
+            initial = raw.get("initial_state")
+            if initial not in states:
+                initial = next(iter(states))
+            flat = {}
+            if isinstance(raw.get("keys"), dict):
+                flat = {k: v["cmds"] for k, v in
+                        cls._norm_table(raw["keys"], path, ".keys").items()}
+            return flat, states, initial
+        # 平铺格式：{"keys":{...}} 或顶层直接是按键表
+        table = raw["keys"] if (isinstance(raw, dict) and
+                                isinstance(raw.get("keys"), dict)) else raw
+        norm = cls._norm_table(table, path)
+        return {k: v["cmds"] for k, v in norm.items()}, {}, None
 
     def _write(self, token, cmds):
         now = time.monotonic()
@@ -161,20 +196,38 @@ class OpChannel:
                   % (token, len(cmds), self.seq))
             return True
 
+    def _lookup(self, token):
+        """按当前状态取 (cmds, goto)；状态化时允许顶层 keys 作全局兜底。"""
+        if self.states:
+            ent = self.states.get(self.state, {}).get(token)
+            if ent is not None:
+                return ent["cmds"], ent.get("goto")
+            if token in self.map:
+                return self.map[token], None
+            return None
+        if token in self.map:
+            return self.map[token], None
+        return None
+
     def on_key(self, keysym, down):
         token = KEYSYM_TO_TOKEN.get(keysym)
         if token is None:
             return False
-        cmds = self.map.get(token)
-        if not cmds:
+        found = self._lookup(token)
+        if found is None:
             return False
+        cmds, goto = found
         if not down:
             if keysym in self._down_handled:
                 self._down_handled.discard(keysym)
                 return True
             return False
         self._down_handled.add(keysym)
-        self._write(token, cmds)
+        ok = self._write(token, cmds)
+        if ok and goto:
+            with self.lock:
+                self.state = goto
+            print("操作通道：状态切换 %s -> %s" % (token, goto))
         return True
 
 

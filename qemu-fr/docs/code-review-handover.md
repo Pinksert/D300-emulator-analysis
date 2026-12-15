@@ -1209,3 +1209,15 @@ bash tools/insn_diff_negctl.sh
   gate_all 加 2 行（实时操作事件/固件操作模拟）→ 28 行。
 * 文档：live_operation.md、key_event_injection.md、operation_sim.md、interactive_ops_design.md §5、
   ui_framebuffer §十八、realos §125、README 工具表。边界：实时方向/OK/返回事件码未定。
+
+
+---
+
+## 29. 交互导航：MENU + UP/DOWN + 状态化 keymap（2026-12-16 凌晨 5）
+
+* live-cmd 加 ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32；OpChannel 支持 initial_state/states/goto 状态机，
+  `op_keymap.json` 改为 playlist(MENU→goto menu) / menu(UP/DOWN 改 0x9F5B6C3C 后重发 0x400000 重绘)。
+* 实时 VNC 实测链：88b08e86f9d4 → 2569c1470806 → DOWN 3cbf21b1d7b4 → UP 2569c1470806；
+  `live_op_selftest.py` 4 步 PASS；`test_live_cmd.py` 5 项 PASS；gate_all 28 行。
+* 播放菜单 17 项（0..16）；超界 20 会画非法项，故用饱和 INC/DEC。
+* 文档：live_operation §5、interactive_ops_design §6、ui_framebuffer §十九、realos §126、README 两行。

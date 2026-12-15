@@ -8732,3 +8732,12 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   重入；`d300_view.py --op` + `op_keymap.json`（仅 MENU 已实测）。
 * `live_op_selftest.py` 端到端 PASS（1.5s）：VNC 抓帧 136,361/`88b08e86f9d4` → MENU 事件 → 222,976/
   `2569c1470806`；入 `gate_all.sh`（现 28 行）。`test_live_cmd.py` 4 项 PASS。
+
+
+## 126. 交互导航实测：MENU 进播放菜单 + UP/DOWN 移动高亮（2026-12-16 凌晨 5）
+
+* live-cmd 增 `ADD/SUB/INC/DEC`（8/16/32）；`INC/DEC` 带 MAX/MIN 饱和；`OpChannel` 状态化 keymap；
+  `op_keymap.json`：`playlist`(MENU→menu, 事件 0x00400000) / `menu`(UP/DOWN 改 `u16[0x9F5B6C3C]` 后重发事件重绘)。
+* 实时 VNC 指纹链：`136,361/88b08e86f9d4` → MENU → `222,976/2569c1470806` → DOWN → `222,976/3cbf21b1d7b4`
+  → UP → `222,976/2569c1470806`；`live_op_selftest.py` 4 步 PASS；`test_live_cmd.py` 5 项 PASS。
+* 播放菜单 17 项（光标 0..16）；0=削除、1=再生フォルダー設定、8=プリント指定(DPOF)；超界 20 非合法。
