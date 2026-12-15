@@ -186,6 +186,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_ser50_hw2.sh` / `probe_ser50_hw2b.sh` | hw2 的运行验证：前者比两种 `D300_SER50_REPLY` 下的时钟沿/完整轮次；后者在 `0x1254EE` 用 reglog 直接取应答字 `r5` |
 | `probe_read_pcs.sh` | 批量数一组 PC 的执行次数，**末尾强制带阳性对照**（`0x1200AC`），防"探针没工作" |
 | `device_sensitivity.py` | **设备验收敏感性矩阵**：黄金窗口执行过的指令里，有没有立即数落在各设备范围 ⇒ 判定 35/35 对每个设备"敏感/盲"（当前 4 个盲：disp/done/dev5c/dual60） |
+| `probe_record_chain.sh` | 记录链第一道门的 SER50 门控 A/B：`D300_SER50_STS107=0x08` → `0x198692` 96 次（关掉时 0，门1 判 116 次都到） |
+| `probe_record_writer.sh` | 记录链硬门写者的 A/B：加 flag14 bit25 时 `0x199272` 被调用并 `0x19930A` 写 `u8[0x9F5A310B]=1`，去掉时 `0x1982BC`/`0x19930A`=0（反向对照成立） |
+| `probe_call_ui.sh` | 用新探针 `call-on-pc` 从空闲点伪调用 `0x1FB472`（ui_events §3.2）：poke C=0x9F5BDD30 + call-frame=28 + 外部栈；实测进入 `0x1FB472→0x1629E4` 并跑 115k 步绘制，但被 tick 抢占后未返回（24A4E6 未命中） |
 | `probe_dual60.sh` | `d300_dual60` 的断言型 gate：`D300_DUAL60_DEV=1 STATUS=0x8C` vs `0x00` 两跑同事件 —— 8C 时 `0x15CBB2` 写 84A2=1 且 `0x17339C` 子系统被调，0x00 时两者皆 0（循环头两边都 2，防没跑到） |
 | `probe_dev5c.sh` | `d300_dev5c` 的断言型 gate：开/关 `D300_DEV5C` 同配置跑 1.5M 步 —— 开时 vec 0x33 ISR 入口 579 次、`set_flg(17,2)` 560 次；关时 ISR=0 且两边都到任务 17 等待点 |
 | `probe_disp.sh` | `d300_disp` 的断言型 gate：开/关 `D300_DISPATCH` 跑 300k 步 —— 开时请求调度 20 次/撤销 17 次，关时 FR-DISP 全 0；同时如实打印"优先级查询=0"这个未覆盖半边 |
