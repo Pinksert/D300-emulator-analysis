@@ -186,6 +186,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_ser50_hw2.sh` / `probe_ser50_hw2b.sh` | hw2 的运行验证：前者比两种 `D300_SER50_REPLY` 下的时钟沿/完整轮次；后者在 `0x1254EE` 用 reglog 直接取应答字 `r5` |
 | `probe_read_pcs.sh` | 批量数一组 PC 的执行次数，**末尾强制带阳性对照**（`0x1200AC`），防"探针没工作" |
 | `device_sensitivity.py` | **设备验收敏感性矩阵**：黄金窗口执行过的指令里，有没有立即数落在各设备范围 ⇒ 判定 35/35 对每个设备"敏感/盲"（当前 4 个盲：disp/done/dev5c/dual60） |
+| `probe_dual60.sh` | `d300_dual60` 的断言型 gate：`D300_DUAL60_DEV=1 STATUS=0x8C` vs `0x00` 两跑同事件 —— 8C 时 `0x15CBB2` 写 84A2=1 且 `0x17339C` 子系统被调，0x00 时两者皆 0（循环头两边都 2，防没跑到） |
+| `probe_dev5c.sh` | `d300_dev5c` 的断言型 gate：开/关 `D300_DEV5C` 同配置跑 1.5M 步 —— 开时 vec 0x33 ISR 入口 579 次、`set_flg(17,2)` 560 次；关时 ISR=0 且两边都到任务 17 等待点 |
+| `probe_disp.sh` | `d300_disp` 的断言型 gate：开/关 `D300_DISPATCH` 跑 300k 步 —— 开时请求调度 20 次/撤销 17 次，关时 FR-DISP 全 0；同时如实打印"优先级查询=0"这个未覆盖半边 |
 | `probe_done.sh` | `d300_done` 的断言型 gate：开/关设备各注入 vec 0x29，断言"ISR 入口两次都到、bit15 支只在开时到"（两次轨迹长度相同） |
 | `probe_lcd.sh` | `d300_lcd` 的断言型 gate：开/关 `D300_LCD` 两次同配置跑 700k 步，断言"几何 640x480 只在开时出现"（反向对照成立） |
 | `probe_bit_reg.sh` / `probe_bit27_reg.sh` / `probe_bit27_reg2.sh` | 等待位分派探针：看 `wai_flg` 返回字 r0、`0x15D15C` 寄存器、`ldub` 后的值（注意 `0x15D16A` 读的是 `u8[0x84A2]`） |

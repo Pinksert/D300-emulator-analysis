@@ -23,4 +23,8 @@ run "条件分支差分"     python3 tools/branch_diff.py
 run "控制流四条差分"   python3 tools/ctrl4_diff.py
 run "显示控制器断言"   bash tools/probe_lcd.sh
 run "完成通道断言"     bash tools/probe_done.sh
+run "双通道器件断言"   bash tools/probe_dual60.sh
+run "门铃器件断言"     bash tools/probe_dev5c.sh
+run "调度器器件断言"   bash tools/probe_disp.sh
+run "记录链门控"       bash tools/probe_record_chain.sh
 run "覆盖总账"         python3 tools/coverage_ledger.py
