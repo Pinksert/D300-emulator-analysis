@@ -8622,3 +8622,19 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * `probe_ui_ctx.sh` 扩到 11 上下文；确认对话框 FB1 非零 75,712（有 0 边角），断言改
   “FB1 非零 ≥75,000”，其余 9 张仍 76,800，11 张 md5 互异。`gate_all.sh` 仍 25 行全绿。
 * 其余候选（局部/重叠/无快照）与边角说明见 ui_framebuffer §十一。
+
+
+## 119. 画面输出并行收口：FB1/FB2 放大显示、VNC 多上下文、总览图、色彩调查
+
+1. **`d300_ui` vram 几何可配**：属性 `fb-w`/`fb-h`（默认 640/480），源小于表面时最近邻
+   放大（320×240→2×2）。新 `tools/probe_ui_fb_src.sh`（**gate_all #26**）：FB1
+   `0x9F42DB20`、FB2 `0x9F440720` 各 12M 步，显示表面全灰度且逐像素==源 2×2 放大
+   （0 差异）、源非零 76,800。PASS。
+2. **VNC 多画面**：`run-ui.sh --vram --ctx <hex>`；`probe_vram_vnc.sh` 追加
+   ctx=0x9F5B6ED0 断言（全灰度、非零精确 191,972、抓帧时存活）。PASS。
+3. **总览图**：`tools/ui_contact_sheet.py` → `results/analysis/ui_gallery_contact_sheet.png`
+   （11 张 1/2 缩放 4 列网格，1320×752）；追加候选 6A70..6C00 均 FB0=0 未新增完整屏。
+4. **色彩调查**：`results/analysis/fb_color_mapping.md` + `tools/fb_color_analysis.py`：
+   初始化无 256 项调色板；FB1≠FB2（多数画面值编码不同，更正 §二“同内容”）；
+   FB0→FB1 无固定查表（11 画面 36 个 FB0 值中 6 个多映射）⇒ 灰度直读保留为近似。
+5. `gate_all.sh` 现 **26 行全绿**。

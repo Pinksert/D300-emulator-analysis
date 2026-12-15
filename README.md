@@ -169,7 +169,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_ui.sh` / `parity_ui.py` | 屏显文本验收：**六个菜单**（17/23/24/15/24/24 条）与 Oracle 逐条比 |
 | `ui_shots.sh` | **画面闸门**：五个界面状态（含帮助浮层）各导 640x480 PPM，断言尺寸、颜色数、非主色占比 |
 | `gen_help.py` | 从固件三张指针表（`0x3A6478`/`0x3A6564`/`0x3A6894`）抽标签与帮助正文，生成 `hw/fr/d300_help.h` |
-| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；加 `--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲** |
+| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；`--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲**；`--vram --ctx 0x9F5B6ED0` 可指定任意屏幕上下文 |
 | `d300_view.py` | **自带 VNC 客户端**（RFB 3.8 + Raw）：Windows 侧看画面、转发方向键 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |
@@ -193,8 +193,11 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_call_ui_fb.sh` | 调 UI 块/屏幕到绘制完成后用 `memdump-*` dump `0x9F3E2B20` 帧缓冲（FB0+FB1/FB2）并转 PNG；参数 `STEPS TAG HIJACK TARGET FRAME [CTX]`；`TARGET=0x1FB206 FRAME=0`（真入口，12M 步）画出完整屏幕「-- 未登録 [OK]」；`CTX` 是 poke 进 `u32[0x9F5A3118]` 的上下文 C（默认 `0x9F5BDD30`） |
 | `probe_ui_fb.sh` | **帧缓冲绘制断言**（gate_all #20）：A 劫持 4.3M 步 FB0 非零 53,395/白 50,027；B 不劫持同 4.3M 步全 0；S 真入口 0x1FB206 12M 步完整屏幕（非零 136,361/暗面板29 113,632/亮像素 16,381）；steps 三重核对 |
 | `probe_vram_window.sh` | **帧缓冲镜像显示断言**（gate_all #21）：`d300-ui` 的 `vram` 模式（`D300_UI_VRAM=1` 或 `-global d300-ui.vram=on`）把固件帧缓冲 `0x9F3E2B20`（640×480 8bpp，值→灰直读）刷进 QEMU 显示表面；A 劫持 0x1FB206 12M 步显示表面逐像素==FB0（非零 136,361，0 差异），B 不劫持显示表面全黑（反证不是重建图），C steps 核对 |
-| `probe_vram_vnc.sh` | **VNC 真实画面端到端断言**（gate_all #24）：真起 QEMU `-display none -vnc :47` + 探针配置，call-on-pc 调 0x1FB206 后纯 Python RFB 客户端抓帧 —— 640×480 全灰度、非零 136,361 / 值29 113,632 / 亮≥200 16,381，且抓帧时 QEMU 仍存活（屏内循环在跑） |
+| `probe_vram_vnc.sh` | **VNC 真实画面端到端断言**（gate_all #24）：真起 QEMU `-display none -vnc` + 探针配置，纯 Python RFB 客户端抓帧 —— 默认 ctx=0x9F5BDD30：640×480 全灰度、非零 136,361 / 值29 113,632 / 亮≥200 16,381；追加非默认 ctx=0x9F5B6ED0：全灰度且非零精确 191,972；抓帧时 QEMU 均存活 |
 | `probe_ui_ctx.sh` | **多上下文真实屏幕画廊断言**（gate_all #25）：同一 `0x1FB206` 换 **11 个**上下文 C 调 12M 步 —— 播放入口/自拍定时/再開/删除确认/開始·间隔/回放显示选项(4项、2项)/する·しない/帧前进方式/解除隐藏项确认/解除打印标记确认；11 张 FB0 非零逐一精确匹配、FB1 非零≥75,000、md5 互异 |
+| `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 11 张画面缩 1/2 拼成一张总览 PNG（纯 Python 手写 PNG，无 PIL）：`results/analysis/ui_gallery_contact_sheet.png`（1320×752） |
+| `probe_ui_fb_src.sh` | **FB1/FB2 放大显示断言**（gate_all #26）：`d300-ui` vram 模式配 `fb-w=320 fb-h=240 fb-addr=0x9F42DB20/0x9F440720`，导出显示表面 640×480 全灰度且逐像素 == 源 FB 2x2 最近邻放大（0 差异），非零 76,800 |
+| `fb_color_analysis.py` | 8bpp 色彩调查工具：FB0/FB1/FB2 直方图、FB1≠FB2 检查、FB0(2x,2y)→FB1 函数性检验；结论见 `results/analysis/fb_color_mapping.md` |
 | `probe_dual60.sh` | `d300_dual60` 的断言型 gate：`D300_DUAL60_DEV=1 STATUS=0x8C` vs `0x00` 两跑同事件 —— 8C 时 `0x15CBB2` 写 84A2=1 且 `0x17339C` 子系统被调，0x00 时两者皆 0（循环头两边都 2，防没跑到） |
 | `probe_dev5c.sh` | `d300_dev5c` 的断言型 gate：开/关 `D300_DEV5C` 同配置跑 1.5M 步 —— 开时 vec 0x33 ISR 入口 579 次、`set_flg(17,2)` 560 次；关时 ISR=0 且两边都到任务 17 等待点 |
 | `probe_disp.sh` | `d300_disp` 的断言型 gate：开/关 `D300_DISPATCH` 跑 300k 步 —— 开时请求调度 20 次/撤销 17 次，关时 FR-DISP 全 0；同时如实打印"优先级查询=0"这个未覆盖半边 |

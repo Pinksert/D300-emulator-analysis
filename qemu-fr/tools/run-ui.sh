@@ -10,6 +10,9 @@
 #                                        # （0x9F3E2B20，值→灰），用 call-on-pc 从空闲点
 #                                        # 调 0x1FB206 约 12M 步后出现完整屏幕（-- 未登録 [OK]）
 #                                        # 并停留在屏内事件循环，窗口里能一直看
+#   bash tools/run-ui.sh --vram --ctx 0x9F5B6ED0
+#                                        # 仅与 --vram 一起用：指定屏幕上下文 C
+#                                        # （默认 0x9F5BDD30，poke 进 u32[0x9F5A3118]）
 #
 # 背景：这版 QEMU 只编了 `-display none` / `dbus`，**没有 gtk/sdl**
 # （`-display help` 可见）。但 `CONFIG_VNC=y` 是有的 —— VNC 不是 `-display`
@@ -43,6 +46,8 @@ SEL=""
 POPUP=""
 FORCE_GTK=0
 VRAM=0
+CTX="0x9F5BDD30"
+CTX_SET=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -52,13 +57,24 @@ while [ $# -gt 0 ]; do
         --popup)    POPUP=true; shift ;;
         --gtk)      FORCE_GTK=1; shift ;;
         --vram)     VRAM=1; shift ;;
+        --ctx)      CTX="$2"; CTX_SET=1; shift 2 ;;
         --a)        MACH=d300-a; FWNAME=A3000111.bin; shift ;;
-        -h|--help)  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)          echo "未知参数：$1" >&2; exit 2 ;;
     esac
 done
 
 [ -x "$QEMU" ] || { echo "找不到 $QEMU，先跑 tools/wsl_build.sh"; exit 2; }
+
+if [ "$CTX_SET" -eq 1 ] && [ "$VRAM" -ne 1 ]; then
+    echo "--ctx 只能与 --vram 一起使用" >&2; exit 2
+fi
+case "$CTX" in
+    0x[0-9A-Fa-f]*|0X[0-9A-Fa-f]*)
+        case "${CTX#0[xX]}" in *[!0-9A-Fa-f]*|"") echo "无效的 --ctx 十六进制值：$CTX" >&2; exit 2 ;; esac
+        [ "${#CTX}" -le 10 ] || { echo "--ctx 超出 32 位：$CTX" >&2; exit 2; } ;;
+    *) echo "无效的 --ctx 十六进制值：$CTX" >&2; exit 2 ;;
+esac
 
 fw=""
 for d in "${FW_DIRS[@]}"; do
@@ -77,6 +93,8 @@ if [ "$VRAM" -eq 1 ]; then
         D300_SER50_RDY7=1 D300_SER50_STS104=0x30 D300_SER50_STS107=0x08 \
         D300_EXPEED=1 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
         D300_LCD=1 D300_LCD_LOG=1 D300_UI_VRAM=1
+    CTXHEX=$(printf '%08X' $((CTX)))
+    CTXHI="${CTXHEX:0:4}"; CTXLO="${CTXHEX:4:4}"
     extra+=(
       -global fr-cpu.tick-every=200 -global fr-cpu.tick-after=200000
       -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000
@@ -85,7 +103,7 @@ if [ "$VRAM" -eq 1 ]; then
       -global fr-cpu.evtat-on-pc=0x407DC
       -global "fr-cpu.evtat-set=110000:7:80000000,190000:7:8000000"
       -global fr-cpu.poke-on-pc=0x407DC
-      -global fr-cpu.poke-set=9F5A3118:9F5B,9F5A311A:DD30
+      -global "fr-cpu.poke-set=9F5A3118:$CTXHI,9F5A311A:$CTXLO"
       -global fr-cpu.poke-max=1
       -global fr-cpu.call-on-pc=0x407DC -global fr-cpu.call-target=0x1FB206
       -global fr-cpu.call-ret=0x407DC -global fr-cpu.call-max=1

@@ -1116,3 +1116,17 @@ bash tools/insn_diff_negctl.sh
   `0x9F5B6B10`（解除打印标记确认）。PNG 存 `results/analysis/ui_ctx_*_fb0.png`。
 * `probe_ui_ctx.sh` 扩到 11 上下文；FB1 断言改 ≥75,000（两张确认对话框 75,712）；11 张 md5 互异；
   gate_all 25 行全绿。明细 ui_framebuffer §十一、realos §118。
+
+
+---
+
+## 22. 画面输出并行完善（2026-12-15 晚 2）
+
+* `d300_ui.c` vram 模式加 `fb-w`/`fb-h`（默认 640/480）最近邻放大；新
+  `probe_ui_fb_src.sh`（gate_all #26）验证 FB1/FB2 320×240 → 640×480 逐像素 0 差异。
+* `run-ui.sh --vram --ctx <hex>`；`probe_vram_vnc.sh` 追加 ctx=0x9F5B6ED0 端到端断言
+  （非零精确 191,972）。
+* 新 `ui_contact_sheet.py` + `results/analysis/ui_gallery_contact_sheet.png`（11 张总览）。
+* 新 `fb_color_analysis.py` + `results/analysis/fb_color_mapping.md`：无 256 调色板；
+  FB1≠FB2、FB0→FB1 无固定查表（更正 §二）；灰度直读为近似。
+* gate_all 26 行全绿。

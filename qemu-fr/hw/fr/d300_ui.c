@@ -87,10 +87,12 @@ struct D300UIState {
     uint32_t nonempty;  /* 描述符表里文本长度非 0 的条目数 */
     uint32_t text_bytes;
 
-    /* 固件帧缓冲镜像模式：读 0x9F3E2B20 的 640x480 8bpp 缓冲 → 显示表面 */
+    /* 固件帧缓冲镜像模式：读 fb_w×fb_h 8bpp 缓冲（默认 640x480）→ 640x480 表面 */
     bool vram;
     uint32_t fb_addr;
-    uint8_t *fb;
+    uint32_t fb_w;      /* 源帧缓冲宽度（property fb-w，默认 640） */
+    uint32_t fb_h;      /* 源帧缓冲高度（property fb-h，默认 480） */
+    uint8_t *fb;        /* 源帧缓冲快照，长度 fb_w * fb_h */
 };
 
 OBJECT_DECLARE_SIMPLE_TYPE(D300UIState, D300_UI)
@@ -268,10 +270,13 @@ static void d300_ui_parse(D300UIState *s)
 static D300UIState *g_ui;
 
 /*
- * 固件帧缓冲镜像（vram 模式）：FB0 是 640x480、1 字节/像素的 8bpp 缓冲，
- * 值 0=背景、255=白面板、24..238=字/图标/暗面板。真实性边界：
+ * 固件帧缓冲镜像（vram 模式）：源帧缓冲是 fb_w×fb_h、1 字节/像素的 8bpp
+ * 缓冲（默认 FB0 640x480；也可配成 FB1/FB2 的 320x240），值 0=背景、
+ * 255=白面板、24..238=字/图标/暗面板。真实性边界：
  *   - 像素来自客户机内存（固件绘制代码写的），逐字节照搬；
  *   - 值→RGB 的真实映射（调色板/LUT）未解出，这里按 灰度 直读。
+ *   - 源比 640x480 表面小时按最近邻放大：目标 (x,y) 取源
+ *     (x*fb_w/width, y*fb_h/height)；整除时即 2x2 块（320x240→640x480）。
  */
 static void d300_ui_render_vram(D300UIState *s)
 {
@@ -282,16 +287,18 @@ static void d300_ui_render_vram(D300UIState *s)
     uint8_t *base = surface_data(sf);
     int x, y;
 
-    if (s->fb == NULL ||
-        !guest_read(s->fb_addr, s->fb, (size_t)D300_UI_W * D300_UI_H)) {
+    if (s->fb == NULL || s->fb_w == 0 || s->fb_h == 0 ||
+        width <= 0 || height <= 0 ||
+        !guest_read(s->fb_addr, s->fb, (size_t)s->fb_w * s->fb_h)) {
         return;
     }
     for (y = 0; y < height; y++) {
         uint32_t *row = (uint32_t *)(base + (size_t)y * stride);
-        const uint8_t *src = s->fb + (size_t)y * D300_UI_W;
+        const uint8_t *src = s->fb +
+            (size_t)((uint64_t)y * s->fb_h / (uint64_t)height) * s->fb_w;
 
         for (x = 0; x < width; x++) {
-            uint32_t v = src[x];
+            uint32_t v = src[(uint64_t)x * s->fb_w / (uint64_t)width];
 
             row[x] = (v << 16) | (v << 8) | v;
         }
@@ -1064,13 +1071,13 @@ static void d300_ui_realize(DeviceState *dev, Error **errp)
             s->vram = true;         /* 环境变量与 -global d300-ui.vram=on 等价 */
         }
     }
-    s->fb = g_malloc0((size_t)D300_UI_W * D300_UI_H);
+    s->fb = g_malloc0((size_t)s->fb_w * s->fb_h);
     if (s->vram) {
         d300_ui_render_vram(s);
         dpy_gfx_update_full(s->con);
         qemu_log_mask(LOG_UNIMP,
-                      "D300-UI: vram 模式（镜像固件帧缓冲 0x%08x 640x480 8bpp）\n",
-                      s->fb_addr);
+                      "D300-UI: vram 模式（镜像固件帧缓冲 0x%08x %ux%u 8bpp）\n",
+                      s->fb_addr, (unsigned)s->fb_w, (unsigned)s->fb_h);
         return;
     }
 
@@ -1119,6 +1126,8 @@ static Property d300_ui_props[] = {
     DEFINE_PROP_UINT32("pool-end", D300UIState, pool_end, 0x003AD000),
     DEFINE_PROP_BOOL("vram", D300UIState, vram, false),
     DEFINE_PROP_UINT32("fb-addr", D300UIState, fb_addr, 0x9F3E2B20),
+    DEFINE_PROP_UINT32("fb-w", D300UIState, fb_w, D300_UI_W),
+    DEFINE_PROP_UINT32("fb-h", D300UIState, fb_h, D300_UI_H),
     DEFINE_PROP_END_OF_LIST(),
 };
 
