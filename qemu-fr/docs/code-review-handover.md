@@ -1093,3 +1093,15 @@ bash tools/insn_diff_negctl.sh
 * `run-ui.sh` 加 `--vram` 交互看真实帧。
 * 坑：RFB SetEncodings 的 encoding 是 i32 不是 i16，写错会握手成功后取帧超时。
 * gate_all 24 行全绿。
+
+
+---
+
+## 20. 多上下文真实屏幕画廊（2026-12-15 续 4）
+
+* `probe_call_ui_fb.sh` 加第 6 参 `CTX`（默认 `0x9F5BDD30`）→ poke C 到其它屏幕上下文，
+  同一 `0x1FB206` 画出五张真实固件界面：播放入口 / 自拍定时菜单 / 再開菜单 / 删除确认 /
+  開始·间隔设置（FB0 非零 136,361 / 109,736 / 81,003 / 37,603 / 53,374）。
+* 新 `probe_ui_ctx.sh`（**gate_all #25**）：五上下文 12M 步，非零像素精确匹配 + FB1 全满 +
+  md5 互异；PNG 存 `results/analysis/ui_ctx_*_fb0.png`。
+* gate_all 25 行全绿。

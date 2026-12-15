@@ -3,9 +3,10 @@
 # 用 fr-cpu.memdump-* 把显示缓冲（VRAM 区）原样 dump 出来并转成 PNG。
 #
 #   bash tools/probe_call_ui_fb.sh [STEPS=1630000] [TAG=fb] [HIJACK=1]
-#                               [TARGET=0x1FB472] [FRAME=28]
+#                               [TARGET=0x1FB472] [FRAME=28] [CTX=0x9F5BDD30]
 #   HIJACK=0 时不带 call-on-pc（反向对照：同配置跑同一步数，帧缓冲应全 0）
 #   TARGET=0x1FB206 时用 FRAME=0（它自己做 enter #28，是真函数入口）
+#   CTX 是 poke 进 u32[0x9F5A3118] 的屏幕上下文 C（默认播放入口 0x9F5BDD30）
 #
 # 依赖：
 #   - call-on-pc / call-frame / call-sp / call-noint（target/fr 探针，默认关）
@@ -23,6 +24,9 @@ TAG="${2:-fb}"
 HIJACK="${3:-1}"
 TARGET="${4:-0x1FB472}"
 FRAME="${5:-28}"
+CTX="${6:-0x9F5BDD30}"
+CTXHEX=$(printf '%08X' $((CTX)))
+CTXHI="${CTXHEX:0:4}"; CTXLO="${CTXHEX:4:4}"
 LOG="$HOME/d300work/$TAG.log"; RAW="$HOME/d300work/$TAG.raw"
 rm -f "$LOG" "$RAW" "$HOME/d300work/$TAG.json"
 EXTRA=()
@@ -45,7 +49,7 @@ env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 \
   -global fr-cpu.evtat-on-pc=0x407DC \
   -global "fr-cpu.evtat-set=110000:7:80000000,190000:7:8000000" \
   -global fr-cpu.poke-on-pc=0x407DC \
-  -global fr-cpu.poke-set=9F5A3118:9F5B,9F5A311A:DD30 -global fr-cpu.poke-max=1 \
+  -global "fr-cpu.poke-set=9F5A3118:$CTXHI,9F5A311A:$CTXLO" -global fr-cpu.poke-max=1 \
   "${EXTRA[@]}" \
   -global fr-cpu.dump-at-step="$STEPS" -global fr-cpu.dump-file="$HOME/d300work/$TAG.json" \
   -global fr-cpu.memdump-file="$RAW" \

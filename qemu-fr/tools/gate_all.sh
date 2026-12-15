@@ -33,4 +33,5 @@ run "帧缓冲镜像显示"   bash tools/probe_vram_window.sh
 run "0x60 事件裁定"    bash tools/probe_vec1b.sh
 run "位串行 GPIO 断言" bash tools/probe_expeed.sh
 run "VNC 真实画面"     bash tools/probe_vram_vnc.sh
+run "多上下文真实屏幕" bash tools/probe_ui_ctx.sh
 run "覆盖总账"         python3 tools/coverage_ledger.py

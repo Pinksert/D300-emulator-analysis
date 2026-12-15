@@ -190,10 +190,11 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_record_chain.sh` | 记录链第一道门的 SER50 门控 A/B：`D300_SER50_STS107=0x08` → `0x198692` 96 次（关掉时 0，门1 判 116 次都到） |
 | `probe_record_writer.sh` | 记录链硬门写者的 A/B：加 flag14 bit25 时 `0x199272` 被调用并 `0x19930A` 写 `u8[0x9F5A310B]=1`，去掉时 `0x1982BC`/`0x19930A`=0（反向对照成立） |
 | `probe_call_ui.sh` | 用 `call-on-pc` 从空闲点伪调用 `0x1FB472`（ui_events §3.2）：poke C=0x9F5BDD30 + call-frame=28 + 外部栈；加 `call-noint=1`（第6参）后 `0x1629E4` 跑 192,484 步正常返回，链走到 `0x1FB4C6/4CA/50C→24A4E6` |
-| `probe_call_ui_fb.sh` | 调 UI 块/屏幕到绘制完成后用 `memdump-*` dump `0x9F3E2B20` 帧缓冲（FB0+FB1/FB2）并转 PNG；参数 `STEPS TAG HIJACK TARGET FRAME`；`TARGET=0x1FB206 FRAME=0`（真入口，12M 步）画出完整屏幕「-- 未登録 [OK]」 |
+| `probe_call_ui_fb.sh` | 调 UI 块/屏幕到绘制完成后用 `memdump-*` dump `0x9F3E2B20` 帧缓冲（FB0+FB1/FB2）并转 PNG；参数 `STEPS TAG HIJACK TARGET FRAME [CTX]`；`TARGET=0x1FB206 FRAME=0`（真入口，12M 步）画出完整屏幕「-- 未登録 [OK]」；`CTX` 是 poke 进 `u32[0x9F5A3118]` 的上下文 C（默认 `0x9F5BDD30`） |
 | `probe_ui_fb.sh` | **帧缓冲绘制断言**（gate_all #20）：A 劫持 4.3M 步 FB0 非零 53,395/白 50,027；B 不劫持同 4.3M 步全 0；S 真入口 0x1FB206 12M 步完整屏幕（非零 136,361/暗面板29 113,632/亮像素 16,381）；steps 三重核对 |
 | `probe_vram_window.sh` | **帧缓冲镜像显示断言**（gate_all #21）：`d300-ui` 的 `vram` 模式（`D300_UI_VRAM=1` 或 `-global d300-ui.vram=on`）把固件帧缓冲 `0x9F3E2B20`（640×480 8bpp，值→灰直读）刷进 QEMU 显示表面；A 劫持 0x1FB206 12M 步显示表面逐像素==FB0（非零 136,361，0 差异），B 不劫持显示表面全黑（反证不是重建图），C steps 核对 |
 | `probe_vram_vnc.sh` | **VNC 真实画面端到端断言**（gate_all #24）：真起 QEMU `-display none -vnc :47` + 探针配置，call-on-pc 调 0x1FB206 后纯 Python RFB 客户端抓帧 —— 640×480 全灰度、非零 136,361 / 值29 113,632 / 亮≥200 16,381，且抓帧时 QEMU 仍存活（屏内循环在跑） |
+| `probe_ui_ctx.sh` | **多上下文真实屏幕画廊断言**（gate_all #25）：同一 `0x1FB206` 换 5 个上下文 C 调 12M 步 —— 播放入口/自拍定时菜单/再開菜单/删除确认/開始·间隔设置；五张 FB0 非零像素 136,361/109,736/81,003/37,603/53,374 精确匹配、FB1 全满、md5 互异 |
 | `probe_dual60.sh` | `d300_dual60` 的断言型 gate：`D300_DUAL60_DEV=1 STATUS=0x8C` vs `0x00` 两跑同事件 —— 8C 时 `0x15CBB2` 写 84A2=1 且 `0x17339C` 子系统被调，0x00 时两者皆 0（循环头两边都 2，防没跑到） |
 | `probe_dev5c.sh` | `d300_dev5c` 的断言型 gate：开/关 `D300_DEV5C` 同配置跑 1.5M 步 —— 开时 vec 0x33 ISR 入口 579 次、`set_flg(17,2)` 560 次；关时 ISR=0 且两边都到任务 17 等待点 |
 | `probe_disp.sh` | `d300_disp` 的断言型 gate：开/关 `D300_DISPATCH` 跑 300k 步 —— 开时请求调度 20 次/撤销 17 次，关时 FR-DISP 全 0；同时如实打印"优先级查询=0"这个未覆盖半边 |

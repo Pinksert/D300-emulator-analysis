@@ -8590,3 +8590,21 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 踩坑：RFB `SetEncodings` 的 encoding 字段必须是 4 字节（`>BxHi`），写成 2 字节会卡在
   等剩余消息字节，握手成功但永远等不到 FramebufferUpdate。
 * `gate_all.sh` 现 **24 行全绿**。
+
+
+## 117. 多上下文真实屏幕（`probe_ui_ctx.sh`，gate_all #25）
+
+完整数据/图片见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十。
+
+* `0x1FB206` 读全局 `C=u32[0x9F5A3118]` 选屏幕数据；`probe_call_ui_fb.sh` 新增第 6 参
+  `CTX` 可换上下文。仍走空闲点 `0x407DC` 伪调用 + `call-noint=1` + 12M 步。
+* 实测五张真实固件界面（FB0 非零精确值）：playlist `0x9F5BDD30` 136,361 /
+  timer `0x9F5B6D20` 109,736（2秒/3秒/5秒/10秒）/ playback `0x9F5B6DB0` 81,003
+  （再開/インターバル設定/終了）/ delete_confirm `0x9F5B6DD0` 37,603
+  （「メモリーカード内のデータを全て削除します。よろしいですか？」）/
+  interval `0x9F5B6CE0` 53,374（開始/インターバル設定）。
+* 新工具 `tools/probe_ui_ctx.sh`（**gate_all #25**）：五上下文各 12M 步 → steps 校验、
+  FB0 非零逐一精确匹配、FB1 全满、五张 md5 互异。PNG 在 `results/analysis/ui_ctx_*_fb0.png`。
+* 边界：合成调用上下文；`0x9F5B6C30` 画出的列表文字重叠（过渡态），6D80/6B70/6B90 FB0 全 0，
+  6D00/6D40 未产出快照，均未纳入画廊。
+* `gate_all.sh` 现 **25 行全绿**。
