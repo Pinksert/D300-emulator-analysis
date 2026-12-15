@@ -484,18 +484,25 @@ static uint64_t ser50_evt_read(void *opaque, hwaddr off, unsigned size)
     if (off + size > 4) {
         return 0;
     }
-    buf[0] = s->evt_latch;
+    bool pinned = s->evt_pin_on && s->env &&
+                  s->env->insn_count >= s->evt_pin_step;
+
+    buf[0] = pinned ? s->evt_pin_val : s->evt_latch;
     for (i = 0; i < size; i++) {
         v = (v << 8) | buf[off + i];
     }
     if (off == 0) {
         s->evt_reads++;
-        if (s->evt_reads <= 8 || (s->evt_reads % 64) == 0) {
+        if (s->evt_reads <= 8 || (s->evt_reads % 64) == 0 ||
+            pinned) {
             qemu_log_mask(LOG_UNIMP,
-                          "FR-SER50: 读事件字节 0x%08X -> 0x%02X（第 %u 次）\n",
-                          SER50_EVT_ADDR, buf[0], s->evt_reads);
+                          "FR-SER50: 读事件字节 0x%08X -> 0x%02X（第 %u 次%s）\n",
+                          SER50_EVT_ADDR, buf[0], s->evt_reads,
+                          pinned ? "，PIN" : "");
         }
-        s->evt_latch = 0;       /* 取走即清（边沿语义；删这行 = 电平保持） */
+        if (!pinned) {
+            s->evt_latch = 0;   /* 取走即清（边沿语义；删这行 = 电平保持） */
+        }
     }
     return v;
 }
@@ -503,6 +510,22 @@ static uint64_t ser50_evt_read(void *opaque, hwaddr off, unsigned size)
 static void ser50_evt_write(void *opaque, hwaddr off, uint64_t val,
                             unsigned size)
 {
+    D300Ser50State *s = opaque;
+
+    /*
+     * 测试开关（D300_SER50_EVT_WR，默认关）：允许 poke/guest 写 off==0，
+     * 直接把首字节写进 evt_latch。默认关时下面的忽略逻辑与改动前逐位一致。
+     */
+    if (s->evt_writable && off == 0 && size >= 1) {
+        uint8_t b = (uint8_t)((val >> (8 * (size - 1))) & 0xFF);
+
+        s->evt_latch = b;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-SER50: [EVT_WR] 写事件字节 0x%08X <- 0x%02X"
+                      "（现 0x%02X）\n", SER50_EVT_ADDR, b, s->evt_latch);
+        return;
+    }
+
     /*
      * 固件不写这个字节（全镜像 0 个静态写点）。真写了只留痕：事件位归设备，
      * 客户机写不进来 —— 与 d300_evt.c 对 0x60 的 bit5..7 的处理同一口径。
@@ -570,6 +593,26 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
         const char *v = getenv("D300_SER50_IRQ");
 
         s->irq_on = (v && *v && *v != '0');
+        s->evt_writable = d300_env_on("D300_SER50_EVT_WR");
+        {
+            const char *pin = getenv("D300_SER50_EVT_PIN");
+
+            if (pin && *pin) {
+                char *end = NULL;
+                unsigned long long st = strtoull(pin, &end, 16);
+
+                if (end && *end == ':') {
+                    char *end2 = NULL;
+                    unsigned long bv = strtoul(end + 1, &end2, 16);
+
+                    if (end2 != end + 1) {
+                        s->evt_pin_on = true;
+                        s->evt_pin_step = (uint64_t)st;
+                        s->evt_pin_val = (uint8_t)bv;
+                    }
+                }
+            }
+        }
         s->irq_vec = ser50_env_u8("D300_SER50_VEC", SER50_EVT_VEC);
         s->irq_level = ser50_env_u8("D300_SER50_LEVEL", SER50_EVT_LVL);
     }

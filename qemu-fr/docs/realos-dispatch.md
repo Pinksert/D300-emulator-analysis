@@ -8305,3 +8305,27 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 2. **判"qemu 跑没跑"看 `dump-file` 的 `steps`**，不是看 stderr 空不空。
 3. **不要用 `grep` 直接匹配 PC**：轨迹里是 `%08x` 小写补零（`0015c8dc`），
    `grep 0x15C8DC` 恒不中。用 `python3` 的 `int(p[1],16)`。
+
+## 105. vec 0x2C 自然路径打通：gate1 打开后的一次事件就能唤醒任务 21 跑完整第二圈
+
+完整数据见 **[`../../results/analysis/natural_wake.md`](../../results/analysis/natural_wake.md)**。要点：
+
+* **条件**：gate1（`0x1A491E` 读 `u8[desc+0x103]&8`）在 step 633,729 被 `0x1A3706` 写成 0xFF；
+  之后一次 **vec 0x2C 中断 + `u8[0x6B000034]` bit0=1** 就能走完
+  `0x42E72 → 0x1A4902 → 0x1A4928（gate1 通过）→ 0x1A36DA 返回 0 → 清 +0x4F / 写 0x84xx 数组
+  → 0x1A49DA/0x1A49EA set_flg(7, bit24/bit29/bit31)` → **`wai_flg(7,0x88880018,2)` 命中 bit31**。
+* **实测**（140 万步，A/B/C 三组）：B 组 `0x15C8DC`（循环头）1→2、`0x15CFF0` 0→1、
+  `0x1A49EA` 0→1；C 组（注入但事件字节=0）入口同样 29→30 但 `0x1A4902` 不增、不唤醒。
+* **第二圈 ≈393k 步、2,933 个 PC，不是只跑派发器**（修正 §90 只按"新 PC 集"判断的读法）：
+  1,071,116 循环头 → 1,464,177 再次 `wai_flg(7)`；`0x1A3706`/`0x15CB52` 各第 2 次；
+  期间**无显示写**（15 个 `0x40040000` 引用点 0 次）、无 ser50 读写调用、tick 有事件支仍 0；
+  结束后回到与基线相同的空闲。
+* **可重复**：`inject-every=500000` 3M 步 → 4 次唤醒（`0x1A49EA`=4、循环头=5），
+  lap2/3/4 的 PC 集完全相同、无显示写。每圈只走 bit31 一路；掩码其余 5 位（bit3/4/15/19/27）
+  要别的来源。
+* **两个坑**：① `inject-at-step=1200000` 没生效不是注入坏了 —— 那一拍 PC=0x40B6A、
+  `PS=0x00120004` **I=0**，`fr_raise_irq` 当场门槛静默 return；选空闲自旋 `0x407DC`
+  （`PS=0x001f0030`，I=1/ILM=0x1F）的 insn_count 就能受理。② `poke` 写设备 MMIO `0x6B000034`
+  会触发 QEMU fatal `cpu_io_recompile: could not find TB for pc=(nil)` ⇒ 用默认关的
+  `D300_SER50_EVT_WR` / `D300_SER50_EVT_PIN="HEXSTEP:HEXBYTE"` 测试开关，不改默认行为
+  （`gate_all.sh` 14 行仍全绿）。

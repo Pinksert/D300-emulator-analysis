@@ -93,9 +93,28 @@ typedef struct D300Ser50State {
      * 仍然落到未映射区，35/35 基线与改动前逐位一致。
      */
     bool irq_on;                /* D300_SER50_IRQ：总开关，默认 false */
+    /*
+     * D300_SER50_EVT_WR：测试开关，默认 false。
+     * 真机上 0x6B000034 的事件字节只有器件能写（全镜像 0 个静态写点），
+     * 客户机写应被忽略。但要用 poke 在指定时刻摆出 bit0=1 来验证
+     * 「vec 0x2C 受理后 ISR 能不能走到 set_flg(7,0x80000000)」时，
+     * poke 走的就是 guest 写路径 —— 所以留这个默认关的旋钮，
+     * 打开后才接受 off==0 的写并直接改 evt_latch（见 ser50_evt_write）。
+     */
+    bool evt_writable;
     uint8_t irq_vec;            /* D300_SER50_VEC，默认 0x2C */
     uint8_t irq_level;          /* D300_SER50_LEVEL，默认 0x12 */
     uint8_t evt_latch;          /* bit ch = 该通道有未取走的事件 */
+    /*
+     * 测试开关 D300_SER50_EVT_PIN="HEXSTEP:HEXBYTE"，默认关。
+     * 到 insn_count >= step 之后，0x6B000034 的事件字节恒读为该值（不读清）。
+     * 用途：验证「gate1 打开后的 vec 0x2C 能否走到 set_flg(7,0x80000000)」，
+     * 而不必对设备 MMIO 做 poke（helper 对 MMIO 做 cpu_stw_data 会触发
+     * cpu_io_recompile fatal）。
+     */
+    bool evt_pin_on;
+    uint64_t evt_pin_step;
+    uint8_t evt_pin_val;
     CPUArchState *env;          /* 板级在 create_cpu 之后注入；NULL = 只锁存不发中断 */
     MemoryRegion evt_iomem;     /* 0x6B000034 那 4 字节（只在 irq_on 时建） */
     uint32_t irq_count;
