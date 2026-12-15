@@ -1009,6 +1009,42 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc)
 }
 
 /*
+ * 伪 call 注入（call-on-pc 门控，默认关）。
+ *
+ * 语义：在 call_on_pc 这条指令**执行之前**，把 r4 设为 call_arg4、RP(dr1) 设为
+ * call_ret（0 则用下一条 PC）、PC 设为 call_target，返回 1 让翻译层 exit_tb。
+ * 目标函数 ret 时回到 call_ret，然后那条原始指令会在下一圈照常执行。
+ * 不走栈，所以用的是当前上下文的栈（比如空闲任务栈），别在栈很浅的地方用。
+ */
+uint32_t HELPER(fr_callprobe)(CPUArchState *env, uint32_t pc, uint32_t next_pc)
+{
+    if (env->call_on_pc == 0 || pc != env->call_on_pc) {
+        return 0;
+    }
+    if (env->call_max != 0 && env->call_count >= env->call_max) {
+        return 0;
+    }
+    env->call_count++;
+    env->r[4] = env->call_arg4;
+    if (env->call_sp != 0) {
+        env->r[15] = env->call_sp;
+    }
+    if (env->call_frame != 0) {
+        /* 模拟 enter #frame：给被调块一个 r14 帧（与 0x1FB206 的 enter #28 同形） */
+        env->r[14] = env->r[15];
+        env->r[15] = (env->r[15] - env->call_frame * 4) & 0xFFFFFFFFu;
+    }
+    env->rp = env->call_ret ? env->call_ret : next_pc;
+    env->pc = env->call_target;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-CALL: 在 pc=0x%08x 劫持 → call 0x%08x r4=0x%08x ret=0x%08x"
+                  "（第 %u 次 steps=%" PRIu64 "）\n",
+                  pc, env->call_target, env->call_arg4, env->rp,
+                  env->call_count, env->insn_count);
+    return 1;
+}
+
+/*
  * 寄存器反事实（regset-on-pc 门控，默认关）。
  *
  * 为什么要它：§69 追到 0x138466 `cmp #1, r4` 时，用 reglog 看到 r4=0，

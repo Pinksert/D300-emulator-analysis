@@ -406,6 +406,22 @@ typedef struct CPUArchState {
      */
     uint32_t setflg_fired;
     /*
+     * 调用注入探针（call-on-pc / call-target / call-arg4 / call-ret / call-max，默认关）：
+     * 执行到 call_on_pc 这一条之前，替"外部"做一次伪 call：r4=arg4、RP=call_ret
+     * （默认 pc+len）、PC=call_target，然后结束本 TB。目标函数 ret 后回到 call_ret，
+     * 原指令在下一圈照常执行（call_max 限制次数）。用途：从空闲态/等待态直接
+     * 验证某个函数的副作用（ui_events.md §3.2 的 0x1FB472、§3.3 的回调等），
+     * 不依赖能否从固件事件链走到那里。
+     */
+    uint32_t call_on_pc;
+    uint32_t call_target;
+    uint32_t call_arg4;
+    uint32_t call_ret;
+    uint32_t call_max;
+    uint32_t call_count;
+    uint32_t call_frame;   /* 非 0：劫持时先做 enter #call_frame（r14=old SP, r15-=frame*4） */
+    uint32_t call_sp;      /* 非 0：劫持前把 r15 换成该值（用安全栈） */
+    /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *
      * 为什么要它：启动链走到头时 `ret` / `reti` 会把 PC 弹成 0（frbox 侧

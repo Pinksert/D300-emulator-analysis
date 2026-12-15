@@ -8453,3 +8453,43 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   与 §71.1 一致 ⇒ `0D51∈{2,3}` 从未被配置。
 * ⇒ 记录链在 `0x19878C` 前需要 `310B`（可达但上游 bit25 无人置）+ `0D51∈{2,3}` + `0D00=0xD`，
   后两者无写者；与 §71.7 显示初始化死代码同构。详见 `results/analysis/record_writer.md` §八。
+
+## 111. 新探针 `call-on-pc`：从空闲点伪调用固件函数；首次尝试 0x1FB472
+
+新增 QEMU 侧调试探针（`target/fr`，默认全关，19 行 `gate_all` 不变）：
+
+```
+-global fr-cpu.call-on-pc=0x407DC     触发点
+-global fr-cpu.call-target=0x1FB472   目标
+-global fr-cpu.call-arg4=0            r4
+-global fr-cpu.call-frame=28          模拟 enter #28（r14=oldSP, r15-=28*4）
+-global fr-cpu.call-sp=0x9F7F0000     换外部安全栈（0=沿用当前 r15）
+-global fr-cpu.call-ret=0x407DC       RP（0=下一条 PC）
+-global fr-cpu.call-max=1             只劫持一次
+```
+
+机制：translate 里插 helper（在 poke/evtat/regset 之后、指令之前）。命中且次数未到就设
+`r4=arg4`、可选换 r15 / 做 `enter` 帧、`rp=call-ret`、`pc=target`，返回 1 让 TB `exit_tb`；
+目标 `ret` 后回到 `call-ret`，原指令下一圈照常执行。日志 `FR-CALL: 在 pc=... 劫持 → call ...`。
+
+实测（`tools/probe_call_ui.sh`，自然链路 + poke `u32[0x9F5A3118]=0x9F5BDD30`，
+`0x407DC` 空闲点 r14=0、r15=0x68000be8、C 原本 0）：
+
+1. 劫持成功：step 1,436,753 打 `FR-CALL ... call 0x001fb472`；trace 里 `0x1FB472`=1、
+   `0x1629E4`（它调用的画高亮/渲染块）=1；执行了约 115k 步进入 `0x1629E4` 的绘制循环
+   （`0x1627E2` 填充循环，reglog 时 r9=0x40/r13=0x3f/r5=0x9F3ED22A/r8=0x7E）。
+2. **没走到底**：`0x1FB4B6` / `0x1FB4C6` / `0x1FB4CA` / `0x1FB50C` / `0x24A4E6` 全是 0。
+   在 step 1,551,929 tick 中断落在 `0x1627E6` 上，之后 trace 里转到别的任务，再也没回到
+   `0x16xxxx`（到 1.8M 步 `0x407DC` 也没有再出现）。
+3. **两个必需的坑**：
+   * 不给 `call-frame=28` 时 r14 是 0，`0x1FB472` 的 `sth #-24,r14` 写到 0xFFFFFFE8；
+     不给 `call-sp` 时用空闲上下文的 r15=0x68000be8，嵌套调用压栈向下覆盖到内核区，
+     在 step 1,438,000 出现跑飞（PC→0xC006E026，调度器取到坏 TCB 上下文）；`call-sp=0x9F7F0000`
+     后无跑飞（0 条坏 PC）。
+   * `0x1FB472` 是 `0x1FB206` 内部的**块**不是函数入口：它直接用 r14 帧（`sth #-24`等）、
+     不保存 RP，所以必须先 `call-frame=28` 才能安全进。
+4. 结论：探针本身工作正常，能证明"伪调用 + 安全栈 + 帧"三件套齐了就能把固件块跑起来；
+   但 `0x1FB472 → 0x1629E4` 这条绘制路径在空闲任务上下文里被 tick 抢占后未返回
+   （原因未定：空闲任务被抢占后调度未再选它 / 绘制例程本身挂在某个等待上）。
+   下一步：改成直接调更小的叶子（如 `0x24A4E6`，ui_events.md §3.3）或用 `call-target=0x1FB206`
+   入口并给齐它需要的寄存器/状态，或在 `call-on-pc` 合并 tick-free 窗口。

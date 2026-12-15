@@ -70,6 +70,7 @@ DEF_HELPER_2(fr_pslog, void, env, i32)      /* PS 变化日志（PS 不在内存
 DEF_HELPER_2(fr_splog, void, env, i32)      /* SP + [SP]/[SP+4] 采样（reti 弹帧前） */
 DEF_HELPER_2(fr_reglog, void, env, i32)     /* r0..r7 + ps 采样（reglog-on-pc） */
 DEF_HELPER_2(fr_regset, void, env, i32)     /* 改一个寄存器（regset-on-pc，反事实） */
+DEF_HELPER_3(fr_callprobe, i32, env, i32, i32)  /* 伪 call 注入（call-on-pc）；返回本次是否真劫持了 */
 DEF_HELPER_2(fr_evtat, i32, env, i32)      /* 到点投一次 set_flg（evtat-set）；返回本次是否真投了 */
 DEF_HELPER_2(fr_poke, void, env, i32)       /* [poke-addr] |= poke-mask（不碰内核） */
 DEF_HELPER_2(fr_tick, void, env, i32)       /* 系统节拍：每 tick-every 条指令拉 vec 0x18 */

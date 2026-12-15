@@ -400,6 +400,22 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     }
 
     /*
+     * 伪 call 注入（call-on-pc）：执行到该 PC 之前，若 helper 返回 1（本次真劫持了），
+     * env->pc 已是 call_target，exit_tb 交给主循环从新 PC 取指；返回 0 时照常执行原指令。
+     */
+    if (unlikely(ctx->env->call_on_pc != 0 &&
+                 pc == ctx->env->call_on_pc)) {
+        TCGv_i32 fired = tcg_temp_new_i32();
+        TCGLabel *no_fire = gen_new_label();
+
+        gen_helper_fr_callprobe(fired, tcg_env, tcg_constant_i32(pc),
+                                tcg_constant_i32(pc + len));
+        tcg_gen_brcondi_i32(TCG_COND_EQ, fired, 0, no_fire);
+        tcg_gen_exit_tb(NULL, 0);
+        gen_set_label(no_fire);
+    }
+
+    /*
      * 寄存器反事实（§70.5 / §73）：
      *   单组：regset-on-pc + regset-reg + regset-val；
      *   多组：regset-set="PC:REG:VAL,…" —— 这种情况**每条指令都插**，由 helper
