@@ -1105,3 +1105,14 @@ bash tools/insn_diff_negctl.sh
 * 新 `probe_ui_ctx.sh`（**gate_all #25**）：五上下文 12M 步，非零像素精确匹配 + FB1 全满 +
   md5 互异；PNG 存 `results/analysis/ui_ctx_*_fb0.png`。
 * gate_all 25 行全绿。
+
+
+---
+
+## 21. 屏幕画廊扩到 11 张（2026-12-15 晚）
+
+* 第二批 6 张完整固件界面：`0x9F5B6ED0`（設定終了 4 项选项）、`0x9F5B6BC0`（2 项选项）、
+  `0x9F5B6E00`（する/しない）、`0x9F5B6E40`（帧前进方式带图标）、`0x9F5B6F80`（解除隐藏项确认）、
+  `0x9F5B6B10`（解除打印标记确认）。PNG 存 `results/analysis/ui_ctx_*_fb0.png`。
+* `probe_ui_ctx.sh` 扩到 11 上下文；FB1 断言改 ≥75,000（两张确认对话框 75,712）；11 张 md5 互异；
+  gate_all 25 行全绿。明细 ui_framebuffer §十一、realos §118。

@@ -263,3 +263,31 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - 某些候选上下文不在本画廊里：`0x9F5B6C30`（222,976 非零）画出的列表文字有明显重叠
   （像切屏/滚动中的过渡态）；`0x9F5B6D80` / `0x9F5B6B70` / `0x9F5B6B90` 的 FB0 全 0 而 FB1
   全满（背景全黑）；`0x9F5B6D00` / `0x9F5B6D40` 在该配置下 12M 步没产出快照（未细查）。
+
+---
+
+## 十一、屏幕画廊扩到 11 张（第二批 6 张完整界面）
+
+按 §十 的方法继续扫 `0x9F5B6xxx` 的其它上下文，新增 6 张**完整、无重叠**的真实固件界面
+（`probe_ui_ctx.sh` 现已覆盖 11 个上下文，全部 12M 步、FB0 非零精确匹配、md5 互异）：
+
+| 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
+|---|---|---|---|---|---|
+| display_opts | `0x9F5B6ED0` | 191,972 | `28950f673a77` | 「設定終了」+ OK：フォーカスポイント / ハイライト / RGBヒストグラム / 撮影情報（带复选框，首行高亮） | `ui_ctx_display_opts_fb0.png` |
+| display_opts2 | `0x9F5B6BC0` | 80,484 | `e924b7b82f32` | 「設定終了」+ OK：撮影情報 / 日付 | `ui_ctx_display_opts2_fb0.png` |
+| yesno | `0x9F5B6E00` | 81,699 | `c10851299fd1` | する / しない（しない高亮）+ OK | `ui_ctx_yesno_fb0.png` |
+| frame_advance | `0x9F5B6E40` | 80,617 | `bf2ef6c59b53` | 带帧/播放图标的三项：後ろのコマ / 前のコマ / 直前コマ送り方向に従う | `ui_ctx_frame_advance_fb0.png` |
+| clear_hidden | `0x9F5B6F80` | 62,715 | `4b3c75a45775` | 感叹号 + 「非表示設定を一括解除しますか?」+ はい / いいえ[OK] | `ui_ctx_clear_hidden_fb0.png` |
+| clear_print | `0x9F5B6B10` | 61,995 | `f0cda0ad4c4d` | 感叹号 + 「プリント指定を一括解除しますか?」+ はい / いいえ[OK] | `ui_ctx_clear_print_fb0.png` |
+
+![回放显示选项（C=0x9F5B6ED0）](ui_ctx_display_opts_fb0.png)
+
+![解除隐藏项确认（C=0x9F5B6F80）](ui_ctx_clear_hidden_fb0.png)
+
+**补充观察**：
+- 确认对话框（clear_hidden/clear_print）的 FB1 非零 75,712（有 1,088 个值为 0 的边角），
+  所以 `probe_ui_ctx.sh` 的 FB1 断言改为“非零 ≥75,000”，其余 9 张仍是 76,800 全满。
+- 同批扫到的其它候选未纳入：`0x9F5B6E60/6EB0/6EF0/6D80/6B70/6B90/6BF0` 只有 title/局部或全黑；
+  `0x9F5B6AD0/6C50/6C60` 只画出标题/首行（重叠或截断，像过渡态）；
+  `0x9F5B6F40/6F60/6FA0/6FC0/6FE0/6A10/6A50/6A70/6A90/6AF0/6B30/6B50/6BB0/6C00`
+  在 12M 步内没产出快照；`0x9F5B6E00` 与 `0x9F5B6E90` 内容相同（后者未重复列为条目）。
