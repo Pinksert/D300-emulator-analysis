@@ -8313,7 +8313,7 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 * **条件**：gate1（`0x1A491E` 读 `u8[desc+0x103]&8`）在 step 633,729 被 `0x1A3706` 写成 0xFF；
   之后一次 **vec 0x2C 中断 + `u8[0x6B000034]` bit0=1** 就能走完
   `0x42E72 → 0x1A4902 → 0x1A4928（gate1 通过）→ 0x1A36DA 返回 0 → 清 +0x4F / 写 0x84xx 数组
-  → 0x1A49DA/0x1A49EA set_flg(7, bit24/bit29/bit31)` → **`wai_flg(7,0x88880018,2)` 命中 bit31**。
+  → 0x1A4980/0x1A49DA/0x1A49EA set_flg(7, bit24/bit29/bit31)` → **`wai_flg(7,0x88880018,2)` 命中 bit31**。
 * **实测**（140 万步，A/B/C 三组）：B 组 `0x15C8DC`（循环头）1→2、`0x15CFF0` 0→1、
   `0x1A49EA` 0→1；C 组（注入但事件字节=0）入口同样 29→30 但 `0x1A4902` 不增、不唤醒。
 * **第二圈 ≈393k 步、2,933 个 PC，不是只跑派发器**（修正 §90 只按"新 PC 集"判断的读法）：

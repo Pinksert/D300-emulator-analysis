@@ -19,8 +19,9 @@
   → bit0=1 → 0x1A4902(ch=0)
     → 0x1A4924 gate1（u8[0x60000103]&8）通过（此前 29 次都卡在这里）
     → 0x1A36DA 返回 0（gate2 满足）→ 0x1A4936… 清 +0x4F/写 0x84xx 数组
-    → 0x1A49DA int#0x40  set_flg(7, 0x01000000)   ; bit24
-    → 0x1A49EA int#0x40  set_flg(7, 0x80000000)   ; bit31 ← 在 0x88880018 里
+    → 0x1A4970/0x1A4980 int#0x40  set_flg(7, 0x01000000)  ; bit24
+    → 0x1A49CE/0x1A49DA int#0x40  set_flg(7, 0x20000000)  ; bit29
+    → 0x1A49DE/0x1A49EA int#0x40  set_flg(7, 0x80000000)  ; bit31 ← 在 0x88880018 里
 ```
 
 实测（`probe_unlock_natural3.sh`，140 万步）：`0x15C8DC`（任务 21 循环头）**1 → 2**、
