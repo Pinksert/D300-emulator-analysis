@@ -1,0 +1,108 @@
+{
+  "tool": "launcher_selftest.py",
+  "bat": "start-d300.bat",
+  "display": 7,
+  "vnc_port": 5907,
+  "http_port": 8771,
+  "elapsed_s": 35.0,
+  "passed": 19,
+  "total": 19,
+  "all_ok": true,
+  "checks": [
+    {
+      "name": "Web 控制台就绪（/status）",
+      "ok": true,
+      "detail": "4.50s"
+    },
+    {
+      "name": "status.op=true",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "VNC 640x480 (QEMU)",
+      "ok": true,
+      "detail": "{'w': 640, 'h': 480, 'name': 'QEMU'}"
+    },
+    {
+      "name": "初始状态 playlist",
+      "ok": true,
+      "detail": "playlist"
+    },
+    {
+      "name": "初始可用键 [MENU]",
+      "ok": true,
+      "detail": "['MENU']"
+    },
+    {
+      "name": "/frame 长度 640*480*3",
+      "ok": true,
+      "detail": "921600"
+    },
+    {
+      "name": "MENU ok + state playlist->menu",
+      "ok": true,
+      "detail": "menu"
+    },
+    {
+      "name": "MENU 后画面变化",
+      "ok": true,
+      "detail": "1d1a8b9e->4bc7aad4"
+    },
+    {
+      "name": "menu 可用键 [DOWN,MENU,OK,UP]",
+      "ok": true,
+      "detail": "['DOWN', 'MENU', 'OK', 'UP']"
+    },
+    {
+      "name": "未映射 LEFT 不伪造事件",
+      "ok": true,
+      "detail": "unmapped"
+    },
+    {
+      "name": "DOWN ok + state 保持 menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "DOWN 后画面变化",
+      "ok": true,
+      "detail": "4bc7aad4->f5295de9"
+    },
+    {
+      "name": "OK ok + state 保持 menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OK 后画面变化（打开子菜单）",
+      "ok": true,
+      "detail": "f5295de9->58e8016c"
+    },
+    {
+      "name": "MENU(2) ok + state 保持 menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "MENU(2) 后画面变化（关闭子菜单）",
+      "ok": true,
+      "detail": "58e8016c->f5295de9"
+    },
+    {
+      "name": "launcher 退出码 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "日志含 [cleanup] / STOPPED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "退出后 WSL 无残留 QEMU 会话（ui_session status 非 0）",
+      "ok": true,
+      "detail": "NOT_RUNNING: VNC port 5907 pid=none"
+    }
+  ]
+}

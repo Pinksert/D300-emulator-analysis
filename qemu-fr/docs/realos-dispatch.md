@@ -8842,3 +8842,13 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 新增 `tools/live_ui_selftest.py` 端到端自检并入 `gate_all.sh` 第 33 行
   "可操作界面"；`test_live_cmd.py` 6 项全过。详见 handover §9.15 与
   `results/analysis/web_console_ui.md`。
+
+
+## 135. Windows 一键启动 `start-d300.bat`（2026-12-17 凌晨）
+
+* 根目录 `start-d300.bat`：双击 = WSL 起 QEMU（VNC+live-cmd）→ 等端口 → Windows 起
+  Web 控制台 + 开浏览器；退出清理；`stop` 清理；`[N]` 换显示号；复用已有会话。
+* WSL 侧 `qemu-fr/tools/ui_session.sh` 管会话（避开 cmd→wsl.exe 对 bash -c 一行式的
+  二次转义）；`d300_view.py` 写 live-cmd 的 `os.replace` 加 50×5ms 重试修 WinError 5。
+* 自检 `qemu-fr/tools/launcher_selftest.py`（显示号 7）：**19/19 PASS**；详见 handover §9.16
+  与 `results/analysis/oneclick_bat.md`。

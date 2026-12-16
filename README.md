@@ -90,7 +90,25 @@ bash tools/wsl_build.sh --clone
 bash tools/wsl_smoke.sh
 ```
 
-### 3.1 可操作界面（两分钟上手）
+### 3.1 可操作界面（一键启动 / 两分钟上手）
+
+**Windows 一键启动**：双击项目根目录的 **`start-d300.bat`**（或命令行 `start-d300.bat`）。
+它会自动：在 WSL 后台起真实固件的 QEMU（`d300-b`，VNC 5901 + live-cmd 操作通道）→
+等 VNC 端口就绪 → 起 Windows 侧 `d300_view.py --op` Web 控制台并打开浏览器
+`http://127.0.0.1:8765/`。关闭控制台窗口（Ctrl+C）会自动清理本次启动的 QEMU；
+若检测到 VNC 5901 已有会话在跑则直接复用（退出时保留该会话）。
+
+```bat
+start-d300.bat          :: 显示号 1 → VNC 5901 / Web 8765
+start-d300.bat 2        :: 显示号 2 → VNC 5902 / Web 8766
+start-d300.bat stop     :: 停掉由本脚本启动的 QEMU 会话（pid 文件 /tmp/d300_ui_N.pid）
+```
+
+前置：WSL 里已按 §3 构建 `~/qemu/build-fr/qemu-system-fr`；Windows PATH 有 Python 3
+（浏览器模式不需要 Pillow）。任一步失败窗口会保留并打印日志尾部。自检（隔离用显示号 7）：
+`python qemu-fr/tools/launcher_selftest.py` → `results/analysis/launcher_selftest.json`。
+
+手动方式（两终端，WSL + 任意侧 Python）：
 
 ```bash
 # 终端 1（WSL）：起真实固件 + VNC + live-cmd 运行时操作通道
@@ -194,7 +212,10 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `ui_shots.sh` | **画面闸门**：五个界面状态（含帮助浮层）各导 640x480 PPM，断言尺寸、颜色数、非主色占比 |
 | `gen_help.py` | 从固件三张指针表（`0x3A6478`/`0x3A6564`/`0x3A6894`）抽标签与帮助正文，生成 `hw/fr/d300_help.h` |
 | `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；`--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲**；`--vram --ctx 0x9F5B6ED0` 可指定任意屏幕上下文；**`--op`** 实时操作模式：带 `fr-cpu.live-cmd-file` 通道并让屏幕 step 返回后重入自身（`call-ret=0x1FB206`），配合 `d300_view.py --op` 的**可操作 Web 控制台**用 `op_keymap.json` 把按键写成 RAM 命令/事件，实测 MENU/方向/OK 切屏 |
-| `d300_view.py` | **可操作 Web 控制台 + VNC 客户端**（RFB 3.8 + Raw）：浏览器打开即见实时固件画面与虚拟相机按键（点击或键盘）；右侧显示 keymap 当前状态/可用按键/操作日志，支持截图、全屏、重载 keymap；后端 `/status`、`/frame`、`/op`、`/reload`、`/key`；浏览器模式**不需要 Pillow**（`blit_rgb` 直接拼 RGB），`--grab/--tk` 才需要 Pillow |
+| `start-d300.bat` | **Windows 一键启动**：双击即可起 WSL QEMU（`run-ui.sh --op`）+ 等 VNC 就绪 + 起 Windows 侧 Web 控制台并开浏览器；`start-d300.bat [N]` 换显示号，`start-d300.bat stop` 清理由它启动的会话；退出/Ctrl+C 自动清理本次 QEMU；失败保留窗口并打印日志尾 |
+| `ui_session.sh` | `start-d300.bat` 的 WSL 会话管理（简单参数，避开 cmd→wsl.exe 的引号转义坑）：`start N [timeout]`（端口已监听→退出码 3 REUSED；否则 `setsid` 后台起 `run-ui.sh --op --n N`，PID 写 `/tmp/d300_ui_N.pid`、日志 `/tmp/d300_ui_N.log`，轮询 VNC 端口就绪）、`stop N`、`stop-all`、`logtail N`、`status N`；只 kill comm==`qemu-system-fr` 的 PID 防误杀 |
+| `launcher_selftest.py` | **一键启动 bat 端到端自检**（Windows Python 运行）：用显示号 7（VNC 5907/HTTP 8771）隔离，起 `start-d300.bat 7` → 校验 `/status`、`/frame`（640×480×3）→ `POST /op` MENU/DOWN/OK/MENU 画面指纹变化、未映射 LEFT → 等 viewer 到点退出 → 校验 rc=0、日志 cleanup、WSL 无残留 QEMU；**19/19 PASS** |
+| `d300_view.py` | **可操作 Web 控制台 + VNC 客户端**（RFB 3.8 + Raw）：浏览器打开即见实时固件画面与虚拟相机按键（点击或键盘）；右侧显示 keymap 当前状态/可用按键/操作日志，支持截图、全屏、重载 keymap；后端 `/status`、`/frame`、`/op`、`/reload`、`/key`；浏览器模式**不需要 Pillow**（`blit_rgb` 直接拼 RGB），`--grab/--tk` 才需要 Pillow；写 live-cmd 的 `os.replace` 遇 Windows→WSL 文件占用（WinError 5）会短暂重试（50×5ms） |
 | `d300_console.html` | **可操作控制台前端**：Nikon D300 风格深色面板 —— 640×480 实时 LCD、相机按键（MENU/PLAY/DEL/INFO/THUMB/BACK + 方向盘/OK）、状态徽标、可用键高亮、未映射键提示（不伪造事件）、操作日志、截图/全屏；键盘快捷键 `M/P/D/I/T`、方向键、`Enter=OK`、`Esc=BACK`；有 `--op` 走 `/op` live-cmd，否则回落 `/key` VNC 转发 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |

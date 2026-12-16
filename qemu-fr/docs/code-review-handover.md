@@ -1704,3 +1704,42 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `test_live_cmd.py` 扩到 6 项（新增 press_token/snapshot/reload 单测 + console 静态检查）。
 - 预览截图 `results/analysis/ui_console_preview.png`（无头 Edge 实拍，playlist 初始态）。
 - `gate_all.sh` 32 → **33 行全绿**（`gate_36.log`）；README §3.1 增加两分钟上手。
+
+
+### 9.16 第八轮：Windows 一键启动 `start-d300.bat` + `ui_session.sh` + 启动自检（2026-12-17 凌晨）
+
+- **需求**：把"可操作界面"做成一键启动的 Windows bat。
+- **`start-d300.bat`**（仓库根）：双击 → `[1/3]` WSL 起 QEMU（`run-ui.sh --op --n N`，VNC 5900+N）
+  → `[2/3]` 等 VNC 端口就绪 → `[3/3]` Windows 侧 `python qemu-fr\tools\d300_view.py --op
+  --port 5900+N --http-port 8764+N` 并自动开浏览器 `http://127.0.0.1:8765/`。退出/Ctrl+C 自动
+  `ui_session.sh stop N` 清理本次启动的 QEMU；检测到端口已监听则复用已有会话（退出不杀）。
+  支持 `start-d300.bat [N]`（换显示号）、`start-d300.bat stop`（`stop-all`）、测试用环境变量
+  `D300_NO_BROWSER=1` / `D300_UI_SECONDS=n` / `D300_KEYMAP=path`。bat 纯 ASCII + CRLF +
+  `chcp 65001`，中文项目路径经 `%~dp0`→`%CD%` 传给 `wsl.exe --cd "%ROOT%"`（实测中文路径正常）。
+- **`qemu-fr/tools/ui_session.sh`**：会话逻辑放 WSL 侧，bat 只传简单参数。原因：实测
+  **cmd.exe 把 `wsl.exe bash -c "带 | && $(...) 的命令串"` 传给 WSL 时会被二次转义**
+  （报 `bash: -c: line 2: syntax error near unexpected token '2'`），复杂 shell 一行式不可靠。
+  - `start N [timeout=20]`：`ss -ltn` 判 `:5900+N ` 已监听 → `REUSED` 退出码 **3**；否则清理旧
+    pid，用 `setsid bash -c 'echo $$ > pid; shift; exec bash run-ui.sh --op --n N'` 脱离
+    `wsl.exe` 会话后台启动（PID 全程不变直到 `run-ui.sh` exec QEMU）；每 0.1s 轮询端口，
+    进程提前退出/超时 → 退出码 1。
+  - `stop N` / `stop-all`：只对 `ps -p PID -o comm=` == `qemu-system-fr` 的 PID 发 TERM（30×0.1s
+    后仍在则 KILL），防 PID 复用误杀；`logtail N [lines]`、`status N`。
+  - 实测：`start` 跨 `wsl.exe` 调用后台 QEMU 存活；`stop-all` 清空；`start-d300.bat stop`
+    运行中停掉 QEMU（viewer 报"连接被对端关闭"正常退出）。
+- **Python→WSL live-cmd 写竞态修复**（`d300_view.py` `OpChannel._write`）：一键流程里
+  Windows Python 写 `op_live_cmd.txt`、WSL QEMU 轮询读，QEMU 恰好打开目标文件时
+  `os.replace(tmp, live)` 偶发 `[WinError 5] 拒绝访问`（实测自检第一次 17/19，仅 OK 一步失败）。
+  改为写 tmp 后 `os.replace` 最多重试 **50×5ms**（QEMU 读完即关），仍失败才报错。
+- **端到端自检** `qemu-fr/tools/launcher_selftest.py`（Windows Python 运行）：用**显示号 7**
+  （VNC 5907 / HTTP 8771）避免干扰默认会话；`D300_NO_BROWSER=1 D300_UI_SECONDS=30` 起
+  `start-d300.bat 7`；断言 `/status`（op=true、VNC 640×480、初始 playlist、可用键 [MENU]）、
+  `/frame` 921,600 字节；`POST /op`：MENU→菜单画面变（`1d1a8b9e→4bc7aad4`、可用键
+  DOWN/MENU/OK/UP）、LEFT 未映射不伪造、DOWN→画面变（`f5295de9`）、OK→画面变
+  （`58e8016c`，子菜单）、MENU→画面变回（`f5295de9`）；viewer 到点退出 rc=0、日志含
+  `[cleanup]` + `STOPPED: display :7`、`ui_session.sh status 7` 为 NOT_RUNNING；**19/19 PASS**
+  （36.4s，`results/analysis/launcher_selftest.json`）；日志落
+  `qemu-fr/tests/actual/launcher_selftest.log`（已忽略）。
+- 实测另两种路径：复用（已有 :1 会话 → bat 输出 `reusing running session`，退出后会话仍在，
+  `stop-all` 清理）；运行中 `start-d300.bat stop` → `STOPPED: 1 session(s)`、pid 文件消失、
+  launcher 正常退出 0。

@@ -192,7 +192,19 @@ class OpChannel:
                 tmp = self.live_path + ".tmp"
                 with open(tmp, "w", encoding="utf-8", newline="\n") as f:
                     f.write(content)
-                os.replace(tmp, self.live_path)
+                # Windows 侧写 -> WSL QEMU 轮询读同一文件（drvfs）：QEMU 恰好打开目标文件时
+                # os.replace 会偶发 WinError 5（拒绝访问）。QEMU 读完即关，短暂重试即可。
+                last = None
+                for _ in range(50):
+                    try:
+                        os.replace(tmp, self.live_path)
+                        last = None
+                        break
+                    except OSError as e:
+                        last = e
+                        time.sleep(0.005)
+                if last is not None:
+                    raise last
             except OSError as e:
                 print("操作通道：写 live-cmd 失败（%s）：%s" % (self.live_path, e))
                 return False
