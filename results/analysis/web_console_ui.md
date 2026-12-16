@@ -20,7 +20,7 @@
 - **控制台界面**（`qemu-fr/tools/d300_console.html`）：
   - 左侧：640×480 实时固件 LCD（VNC Raw 帧，无插值像素化显示）；
   - 右上状态：连接状态、模式（状态化 keymap / 只读画面）、当前 keymap 状态（如
-    `playlist` / `menu`）、VNC 分辨率；
+    `playlist` / `menu0..menu8`）、VNC 分辨率；
   - 右侧相机按键：`MENU / PLAY / DEL / INFO / THUMB / BACK` + 方向盘 + `OK`；
     当前状态可用键高亮（琥珀色），未映射键变暗，点击时提示"当前状态未映射，
     不伪造事件"；
@@ -30,10 +30,13 @@
   - 键盘快捷键：`M`=MENU、`P`=PLAY、`D`=DELETE、`I`=INFO、`T`=THUMB、
     方向键、`Enter`=OK、`Esc`=BACK、`PgUp/PgDn` 等。
 - **实测链路**（`live_ui_selftest.py` 全自动抓帧验证）：
-  `playlist`（播放列表对话框）→ MENU → 播放菜单 → DOWN 高亮项 1 →
-  OK 打开「再生フォルダー設定」子菜单 → MENU 返回菜单（光标保留）→ UP 回首项。
-  画面指纹：`136,361/88b08e86f9d4` → `222,976/2569c1470806` →
-  `222,976/3cbf21b1d7b4` → `214,079/ed9bc2753d66` → `3cbf21b1d7b4` → `2569c1470806`。
+  `playlist`（播放列表对话框）→ MENU → `menu0`（播放菜单第 1 页，干净布局）→ DOWN →
+  `menu1`（翻到第 2 页，高亮项 1「再生フォルダー設定」）→ OK 打开子菜单 →
+  MENU 返回菜单（page2 光标保留）→ UP 回 `menu0` 页首项。
+  画面指纹（2026-12-17 画面修复后）：`136,361/88b08e86f9d4` → `222,976/03df06ecba40` →
+  `222,976/2149dfcf13a4` → `214,079/6d99da34d467` → `2149dfcf13a4` → `03df06ecba40`。
+  修复前旧指纹（`2569c1470806`/`3cbf21b1d7b4`/`ed9bc2753d66`）对应文字重叠的旧画面，见
+  `results/analysis/menu_cleanup.md`。
 
 ## 2. 后端改动（`qemu-fr/tools/d300_view.py`）
 
@@ -99,10 +102,13 @@ RGB bytearray；`Image` 改为可选导入，只有 `--grab` / `--tk` 需要 Pil
 
 ## 4. 用法提示
 
-- 默认 `op_keymap.json` 只包含已实测映射：
-  - `playlist`：`MENU` → 播放菜单并切状态 `menu`；
-  - `menu`：`UP/DOWN` 改光标（`0x9F5B6C3C`，0..16）+ 重发 `0x00400000` 重绘，
-    `OK` 写 `0x04000000` 动作事件，`MENU` 写 `0x00400000` 关闭子菜单/重绘。
+- 默认 `op_keymap.json` 只包含已实测映射（2026-12-17 画面修复后）：
+  - `playlist`：`MENU` → 写播放菜单 page1 参数并切状态 `menu0`；
+  - `menu0..menu8`：对应播放菜单 9 项光标（`menu0`=削除 … `menu8`=プリント指定(DPOF)）；
+    `UP/DOWN` 移到目标项所在页/行（page1 项0..7、page2 项1..8，每次重写布局
+    `0x9F5BFDF0`/可见行 8/记录表基址/行号）并写 `0x00400000` 重绘；`OK` 写 `0x04000000`
+    动作事件（状态保持）；`MENU` 重写当前页/行 + `0x00400000` 关闭子菜单/重绘（光标保留）。
+    详见 `menu_cleanup.md`。
 - 想加新按键：编辑 `qemu-fr/tools/op_keymap.json` 后点界面"重载 keymap"（`/reload`），
   无需重启 QEMU；未验证的键保持未映射，未映射按键不会写入伪造命令。
 - 无 `--op` 启动时控制台自动降级为只读画面 + VNC 键转发（适合 d300_ui 重建界面模式）。

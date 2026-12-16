@@ -8852,3 +8852,15 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   二次转义）；`d300_view.py` 写 live-cmd 的 `os.replace` 加 50×5ms 重试修 WinError 5。
 * 自检 `qemu-fr/tools/launcher_selftest.py`（显示号 7）：**19/19 PASS**；详见 handover §9.16
   与 `results/analysis/oneclick_bat.md`。
+
+
+## 136. 播放菜单错乱修复：6C30 布局/越界 + keymap 分页（2026-12-17 凌晨）
+
+* 根因：`C=0x9F5B6C30` boot 值 `+0x18=0x9F5BFDD8`（x=35 紧凑 8 行）导致图标与 x=70 标签叠字；
+  `+0x0A=9` 使第 9 项读越界坐标（(73,61)→行2 x=146），DPOF 叠到第 2 行。菜单实为 9 项。
+* 修复（live-cmd，不改固件）：每次重绘前写 `+0x18=0x9F5BFDF0`、`+0x0A=8`、
+  `+0x1C`=page1 `0x9F5B6C50`/page2 `0x9F5B6C60`、`+0x0C` 行0..7、`+0x0E=0`。
+  `op_keymap.json` → `playlist`+`menu0..menu8`（自动翻页，OK/MENU 保留）。
+* 新指纹：page1 `222,976/03df06ecba40`；page2 项1 `2149dfcf13a4`；子菜单 `214,079/6d99da34d467`；
+  DPOF `0f140df808ce`。`live_ui_selftest`/`live_op_selftest`/`launcher_selftest 19/19`/`test_live_cmd 6/6` 全过；
+  详见 `results/analysis/menu_cleanup.md` 与 handover §9.17。

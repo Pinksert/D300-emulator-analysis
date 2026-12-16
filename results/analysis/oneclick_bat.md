@@ -76,9 +76,11 @@ QEMU（WSL）每 20ms 轮询读取。当 QEMU 恰好打开目标文件时，Wind
 - 启动 `start-d300.bat 7`，约 4–5 秒内 `/status` 就绪：
   `op=true`、VNC `640x480 (QEMU)`、`state=playlist`、`available=["MENU"]`；
 - `/frame` 长度 921,600（640×480×3）；
-- `POST /op`：`MENU` → state `menu`（prev `playlist`）、可用键 `[DOWN,MENU,OK,UP]`、
-  画面 `1d1a8b9e → 4bc7aad4`；`LEFT` → `ok=false/mapped=false/reason=unmapped`（不伪造事件）；
-  `DOWN` → 画面 `f5295de9`；`OK` → 画面 `58e8016c`（打开子菜单）；`MENU` → 画面回到 `f5295de9`；
+- `POST /op`：`MENU` → state `menu0`（prev `playlist`）、可用键 `[DOWN,MENU,OK,UP]`、
+  画面变化；`LEFT` → `ok=false/mapped=false/reason=unmapped`（不伪造事件）；
+  `DOWN` → state `menu1`、画面变化；`OK` → 保持 `menu1`、打开子菜单（画面变化）；
+  `MENU` → 保持 `menu1`、关闭子菜单（画面回到 page2 内容）；
+  （2026-12-17 播放菜单画面修复后，状态名从 `menu` 细化为 `menu0..menu8`，见 `menu_cleanup.md`。）
 - viewer 到点退出后 launcher 退出码 0，日志含 `[cleanup] Stopping QEMU session` 与
   `STOPPED: display :7`，`ui_session.sh status 7` 返回 `NOT_RUNNING`；
 - 结果 **19/19 PASS**（约 36 秒），已落盘 `results/analysis/launcher_selftest.json`。

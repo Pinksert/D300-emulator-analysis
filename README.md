@@ -126,11 +126,17 @@ THUMB / BACK + 方向盘与 OK）。当前 keymap 状态下可用的按键会高
 重载 keymap、保存截图、全屏。键盘同样可用（`M`=MENU、`P`=PLAY、`D`=DELETE、
 `I`=INFO、`T`=THUMB、方向键、`Enter`=OK、`Esc`=BACK、`PgUp/PgDn` 等）。
 
-默认实测链路：`playlist`（播放列表对话框）按 **MENU** → 播放菜单（17 项）；
-**↑/↓** 移动高亮（`0x9F5B6C3C` 0..16）；**OK** 打开「再生フォルダー設定」子菜单；
+默认实测链路：`playlist`（播放列表对话框）按 **MENU** → 播放菜单（9 项，干净三列布局：
+左列图标/当前值、右列文字）；**↑/↓** 在 9 项间移动高亮（`menu0..menu8`，自动在
+第 1 页项 0..7 / 第 2 页项 1..8 之间翻页）；**OK** 打开「再生フォルダー設定」子菜单；
 **MENU** 关闭子菜单返回菜单（光标保留）。keymap 可在 `qemu-fr/tools/op_keymap.json`
 扩展；每次点击/按键都会原子写入 `fr-cpu.live-cmd-file`，QEMU 在 `0x138CA0`
 （仅 UI 等待包装器 RP 范围）注入事件并重绘真实固件画面。
+
+> 播放菜单画面修复（2026-12-17）：固件 boot 上下文 `C=0x9F5B6C30` 自带布局 `0x9F5BFDD8`
+> （x=35 紧凑 8 行）+ 可见行 9 项，会把图标与 x=70 标签叠在一起、第 9 项坐标越界叠到第 2 行。
+> `op_keymap.json` 每次重绘前改写成正确富菜单元数据（布局 `0x9F5BFDF0`、可见行 8、
+> 记录表指针分页 `0x9F5B6C50`/`0x9F5B6C60`），详见 `results/analysis/menu_cleanup.md`。
 
 **阶段 1 的预期输出**（`PASS` 判据）：
 
@@ -250,9 +256,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `op_sim.py` | **离线操作模拟器**：`cursor` 模式对真实上下文 C 的 `C+0x0C/+0x0E` 光标字段执行 DOWN/UP/HOME/SET 并重绘（`0x1FB206`），`call` 模式调动作/设置函数（如 `0x19C3A4`、`0x24A4E6`）；全局 flock + killpg，产出前后 PNG/diff/JSON |
 | `op_selftest.sh` | **固件操作模拟一键自检**：retouch/quick_adjust 固定场景断言非零像素、md5、变化像素数与包围盒，外加无残留 QEMU 检查；已入 `gate_all.sh` |
 | `probe_key_evt.sh` | **事件注入探针**：在 `probe_key_evt.sh` 配置上支持自定义 poke-on-pc/evtat/REGLOG/TRACE；实证 `0x9F58DEA4` 事件回退槽注入 `0x00400000` 让 `0x1FB206` 切到播放菜单（见 `key_event_injection.md`） |
-| `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧，自动选空闲端口/killpg；6 步断言：播放列表 `136,361/88b08e86f9d4` → MENU → 播放菜单 `222,976/2569c1470806` → DOWN → 「再生フォルダー設定」高亮 `3cbf21b1d7b4` → OK(事件 0x04000000) → 播放文件夹子菜单 `214,079/ed9bc2753d66` → MENU 返回菜单（光标保留）`3cbf21b1d7b4` → UP → 首项 `2569c1470806` |
-| `live_ui_selftest.py` | **可操作界面端到端自检**（入 `gate_all.sh`）：起真实 QEMU（live-cmd+VNC 空闲端口）与 `d300_view.py` Web 控制台；HTTP 校验 `/` 页面含虚拟按键、`/status`（op/state/available）、`/frame` 画面指纹；`POST /op` 依次 MENU→DOWN→OK→MENU→UP 全屏切换断言、未映射 LEFT 不写 live-cmd、`/reload` 状态保留；自动清理无残留 QEMU |
-| `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`playlist`—MENU→goto `menu`；`menu`—UP/DOWN `DEC16/INC16 0x9F5B6C3C`（0..16）重发事件 `0x00400000` 重绘、OK 写事件 `0x04000000`、MENU 重发 `0x00400000` 关闭子菜单/重绘；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭；可选 `live-cmd-rp-lo/hi` 按 RP=dr1 过滤调用者（0/0 关）；`--op` 用 `pc=0x138CA0`+RP∈[0x138D4C,0x139130)（共享出队入口仅限 UI 等待包装器，避免被其它任务抢走事件） |
+| `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧，自动选空闲端口/killpg；每步先写 6C30 上下文修正（布局 `0x9F5BFDF0`/可见行 8/记录表分页/行号），6 步断言：播放列表 `136,361/88b08e86f9d4` → MENU → 播放菜单 page1 `222,976/03df06ecba40` → DOWN → page2 项1「再生フォルダー設定」高亮 `222,976/2149dfcf13a4` → OK(事件 0x04000000) → 文件夹子菜单 `214,079/6d99da34d467` → MENU 返回 page2 `2149dfcf13a4` → UP → page1 `03df06ecba40` |
+| `live_ui_selftest.py` | **可操作界面端到端自检**（入 `gate_all.sh`）：起真实 QEMU（live-cmd+VNC 空闲端口）与 `d300_view.py` Web 控制台；HTTP 校验 `/` 页面含虚拟按键、`/status`（op/state/available）、`/frame` 画面指纹；`POST /op`：MENU→`menu0`(page1 `03df06ecba40`) → DOWN→`menu1`(page2 `2149dfcf13a4`) → OK→子菜单(`6d99da34d467`) → MENU→page2 → UP→page1；未映射 LEFT 不写 live-cmd、`/reload` 状态保留 `menu0`；只统计本次 VNC 端口上的残留 QEMU |
+| `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`playlist`、`menu0..menu8` 共 10 状态；每次切页/重绘先写 6C30 修正（`W32 0x9F5B6C48=0x9F5BFDF0`、`W16 0x9F5B6C3A=8`、记录表 `0x9F5B6C4C` page1 `0x9F5B6C50`/page2 `0x9F5B6C60`、光标行 `0x9F5B6C3C` 0..7、`0x9F5B6C3E=0`）→ 清 DEA0/写 DEA4=`0x00400000` 重绘；`playlist.MENU`→`goto menu0`；`menu_i` 的 UP/DOWN 在项 0..8 间移动并自动翻页（项0 在 page1 行0；项1..8 在 page2 行 item-1；首尾饱和）、OK 写 `0x04000000`、MENU 关闭子菜单/重绘并保留页/光标；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭；`--op` 用 `pc=0x138CA0`+RP∈[0x138D4C,0x139130)（共享出队入口仅限 UI 等待包装器，避免被其它任务抢走事件） |
 | `probe_lang.sh` | **语言切换探针**：在 `probe_call_ui_fb.sh` 配置上支持 call 链 `TARGET/ARG4/RET`、追加 poke-set（≤8 组）、任意 RAM 区 dump；Python killpg 清理；用它实证 `0x19C3A4` 装载语言表、设置字段→语言槽映射（见 `language_blocks.md`/`language_switch.md`） |
 | `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 180 张画面拼成总览 PNG（纯 Python 手写 PNG，无 PIL；>32 张自动 1/4 缩放 8 列）：`results/analysis/ui_gallery_contact_sheet.png`（1334×2904）；逐项清单元数据见 `results/analysis/ui_gallery_manifest.json` |
 | `probe_ui_fb_src.sh` | **FB1/FB2 放大显示断言**（gate_all #26）：`d300-ui` vram 模式配 `fb-w=320 fb-h=240 fb-addr=0x9F42DB20/0x9F440720`，导出显示表面 640×480 全灰度且逐像素 == 源 FB 2x2 最近邻放大（0 差异），非零 76,800 |

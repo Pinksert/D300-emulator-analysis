@@ -11,7 +11,7 @@
          W32 0x9F58DEA4 0x00400000
      QEMU 在屏幕事件等待循环里应用它（0x139076→0x1FB5C4→设 C=0x9F5B6C30 →
      call-ret=0x1FB206 重入重绘），再从 VNC 抓帧：得到真实固件的「播放菜单」
-     （FB0 非零 222,976，md5 2569c1470806）。
+     （page1 干净画面：FB0 非零 222,976，md5 03df06ecba40；DOWN 翻到 page2 项1 高亮 md5 2149dfcf13a4）。
   断言前后指纹与预期一致、QEMU 全程存活、无残留进程。
 
 用法：
@@ -39,12 +39,34 @@ QEMU = Path(os.environ.get("D300_QEMU",
                            str(Path.home() / "qemu/build-fr/qemu-system-fr")))
 
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
-MENU_EXPECT = {"nz": 222976, "md5": "2569c1470806"}
-DOWN_EXPECT = {"nz": 222976, "md5": "3cbf21b1d7b4"}
-OK_EXPECT = {"nz": 214079, "md5": "ed9bc2753d66"}   # 再生フォルダー設定子菜单
+MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # page1（项 0..7，干净布局）
+DOWN_EXPECT = {"nz": 222976, "md5": "2149dfcf13a4"}   # page2（项 1..8，项1 高亮）
+OK_EXPECT = {"nz": 214079, "md5": "6d99da34d467"}     # 再生フォルダー設定子菜单
 EVT_MENU = 0x00400000
 EVT_OK = 0x04000000
-CURSOR_ADDR = "0x9F5B6C3C"          # 播放菜单上下文 C=0x9F5B6C30 的 C+0x0C 光标
+# 播放菜单上下文 C=0x9F5B6C30 的修正：boot 给的 (+0x18 布局 0x9F5BFDD8=紧凑 x35 8 行,+0x0A 可见 9 行,
+# 记录表 0x9F5B6C50 9 项) 直接画会图标叠字 + 第 9 项越界叠到第 2 行。改为正确富菜单元数据：
+#   +0x18=0x9F5BFDF0（x=73 图标|值|文字三列 8 行布局）, +0x0A=8, +0x1C=记录表基址按页偏移
+#   page1=0x9F5B6C50（项 0..7）、page2=0x9F5B6C60（项 1..8）；+0x0C 光标行 0..7、+0x0E=0。
+CTX_LAYOUT_ADDR = "0x9F5B6C48"
+CTX_VIS_ADDR = "0x9F5B6C3A"
+CTX_REC_ADDR = "0x9F5B6C4C"
+CTX_ROW_ADDR = "0x9F5B6C3C"
+CTX_SCROLL_ADDR = "0x9F5B6C3E"
+CTX_LAYOUT_VAL = 0x9F5BFDF0
+REC_PAGE1 = 0x9F5B6C50
+REC_PAGE2 = 0x9F5B6C60
+
+
+def page_lines(rec_base, row):
+    """写入干净播放菜单页参数：布局/可见行数/记录表基址/光标行/滚动偏移。"""
+    return [
+        "W32 %s 0x%08X" % (CTX_LAYOUT_ADDR, CTX_LAYOUT_VAL),
+        "W16 %s 0x0008" % CTX_VIS_ADDR,
+        "W32 %s 0x%08X" % (CTX_REC_ADDR, rec_base),
+        "W16 %s 0x%04X" % (CTX_ROW_ADDR, row),
+        "W16 %s 0x0000" % CTX_SCROLL_ADDR,
+    ]
 
 
 def _write_live(live, seq, key, lines):
@@ -293,16 +315,16 @@ def main():
             raise RuntimeError("等待 %s 后指纹超时" % label)
 
         # 2) 写操作命令（MENU 事件）→ 播放菜单
-        _write_live(live, 1, "MENU", [
+        _write_live(live, 1, "MENU", page_lines(REC_PAGE1, 0) + [
             "W32 0x9F58DEA0 0x00000000",
             "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
         ])
         result["commands"] = {
-            "MENU": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
-            "DOWN": "INC16 %s 0x0010; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % (CURSOR_ADDR, EVT_MENU),
+            "MENU": "page1(row0) + W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+            "DOWN": "page2(row0) + W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
             "OK": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_OK,
-            "MENU(back)": "W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
-            "UP": "DEC16 %s 0x0000; W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % (CURSOR_ADDR, EVT_MENU),
+            "MENU(back)": "page2(row0) + W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
+            "UP": "page1(row0) + W32 0x9F58DEA0 0; W32 0x9F58DEA4 0x%08X" % EVT_MENU,
         }
         w2, h2, gray2, nz2, md52 = wait_fp(MENU_EXPECT, a.timeout, "MENU 切屏")
         save_gray_png(out / "live_op_after_menu_fb0.png", gray2, w2, h2)
@@ -313,8 +335,7 @@ def main():
 
         # 3) menu 下 DOWN：INC16 光标 0→1 + 重发 MENU 事件重绘 → 高亮第二项
         t_dn = time.time()
-        _write_live(live, 2, "DOWN", [
-            "INC16 %s 0x0010" % CURSOR_ADDR,
+        _write_live(live, 2, "DOWN", page_lines(REC_PAGE2, 0) + [
             "W32 0x9F58DEA0 0x00000000",
             "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
         ])
@@ -340,7 +361,7 @@ def main():
 
         # 5) 子菜单按 MENU：重发 0x00400000 关闭子菜单并重绘菜单（光标仍在1）
         t_bk = time.time()
-        _write_live(live, 4, "MENU", [
+        _write_live(live, 4, "MENU", page_lines(REC_PAGE2, 0) + [
             "W32 0x9F58DEA0 0x00000000",
             "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
         ])
@@ -353,8 +374,7 @@ def main():
 
         # 6) menu 下 UP：DEC16 光标 1→0 + 重发事件重绘 → 回到首项高亮
         t_up = time.time()
-        _write_live(live, 5, "UP", [
-            "DEC16 %s 0x0000" % CURSOR_ADDR,
+        _write_live(live, 5, "UP", page_lines(REC_PAGE1, 0) + [
             "W32 0x9F58DEA0 0x00000000",
             "W32 0x9F58DEA4 0x%08X" % EVT_MENU,
         ])
@@ -389,15 +409,21 @@ def main():
     except OSError:
         pass
     live_lines = [ln for ln in logtxt.splitlines() if "FR-LIVE:" in ln]
+    # 2026-12-17：菜单命令改为 7 行（页参数 5 + DEA0 + DEA4）；OK 仍 2 行。
+    # 要求每条应用记录都 失败 0，且同时出现 成功 7 与 成功 2。
     result["fr_live_applied"] = (
-        any("成功 2 / 失败 0" in ln for ln in live_lines) and
-        any("成功 3 / 失败 0" in ln for ln in live_lines))
+        len(live_lines) >= 2 and
+        all("失败 0" in ln for ln in live_lines) and
+        any("成功 7 / 失败 0" in ln for ln in live_lines) and
+        any("成功 2 / 失败 0" in ln for ln in live_lines))
     if ok and not result["fr_live_applied"]:
         ok = False
-        result["error"] = "QEMU 日志未见 FR-LIVE 应用成功（成功 2/3 / 失败 0）"
+        result["error"] = "QEMU 日志未见 FR-LIVE 应用成功（需 成功 7 / 成功 2 且失败 0）"
     result["verdict"] = "PASS" if ok else "FAIL"
-    left = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
-                          capture_output=True, text=True).stdout.strip()
+    # 只统计本次自检 VNC 显示号（:a.port）上的 QEMU；不把用户其它会话算残留
+    left_raw = subprocess.run(["pgrep", "-f", "qemu-system-fr.*-vnc :%d" % a.port],
+                              capture_output=True, text=True).stdout.strip()
+    left = len([x for x in left_raw.splitlines() if x.strip()])
     result["qemu_left"] = left
     out_json = out / "live_op_selftest.json"
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=1),

@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 34359,
+ "http_port": 35793,
  "steps": [
   {
    "name": "server_ready",
@@ -18,7 +18,15 @@
     "state": "playlist",
     "initial_state": "playlist",
     "states": [
-     "menu",
+     "menu0",
+     "menu1",
+     "menu2",
+     "menu3",
+     "menu4",
+     "menu5",
+     "menu6",
+     "menu7",
+     "menu8",
      "playlist"
     ],
     "available": [
@@ -28,7 +36,55 @@
      "playlist": [
       "MENU"
      ],
-     "menu": [
+     "menu0": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu1": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu2": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu3": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu4": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu5": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu6": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu7": [
+      "DOWN",
+      "MENU",
+      "OK",
+      "UP"
+     ],
+     "menu8": [
       "DOWN",
       "MENU",
       "OK",
@@ -55,18 +111,23 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu",
+    "state": "menu0",
     "prev_state": "playlist",
-    "goto": "menu",
+    "goto": "menu0",
     "reason": null,
     "cmds": [
-     "W32 0x9F58DEA0 0x00000000",
+     "W32 0x9F5B6C48 0x9F5BFDF0",
+     "W16 0x9F5B6C3A 0x0008",
+     "W32 0x9F5B6C4C 0x9F5B6C50",
+     "W16 0x9F5B6C3C 0x0000",
+     "W16 0x9F5B6C3E 0x0000",
+     "W16 0x9F58DEA0 0x0000",
      "W32 0x9F58DEA4 0x00400000"
     ]
    },
    "frame": {
     "nz": 222976,
-    "md5": "2569c1470806"
+    "md5": "03df06ecba40"
    }
   },
   {
@@ -74,19 +135,23 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu",
-    "prev_state": "menu",
-    "goto": null,
+    "state": "menu1",
+    "prev_state": "menu0",
+    "goto": "menu1",
     "reason": null,
     "cmds": [
-     "INC16 0x9F5B6C3C 0x0010",
-     "W32 0x9F58DEA0 0x00000000",
+     "W32 0x9F5B6C48 0x9F5BFDF0",
+     "W16 0x9F5B6C3A 0x0008",
+     "W32 0x9F5B6C4C 0x9F5B6C60",
+     "W16 0x9F5B6C3C 0x0000",
+     "W16 0x9F5B6C3E 0x0000",
+     "W16 0x9F58DEA0 0x0000",
      "W32 0x9F58DEA4 0x00400000"
     ]
    },
    "frame": {
     "nz": 222976,
-    "md5": "3cbf21b1d7b4"
+    "md5": "2149dfcf13a4"
    }
   },
   {
@@ -94,18 +159,18 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu",
-    "prev_state": "menu",
+    "state": "menu1",
+    "prev_state": "menu1",
     "goto": null,
     "reason": null,
     "cmds": [
-     "W32 0x9F58DEA0 0x00000000",
+     "W16 0x9F58DEA0 0x0000",
      "W32 0x9F58DEA4 0x04000000"
     ]
    },
    "frame": {
     "nz": 214079,
-    "md5": "ed9bc2753d66"
+    "md5": "6d99da34d467"
    }
   },
   {
@@ -113,18 +178,23 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu",
-    "prev_state": "menu",
+    "state": "menu1",
+    "prev_state": "menu1",
     "goto": null,
     "reason": null,
     "cmds": [
-     "W32 0x9F58DEA0 0x00000000",
+     "W32 0x9F5B6C48 0x9F5BFDF0",
+     "W16 0x9F5B6C3A 0x0008",
+     "W32 0x9F5B6C4C 0x9F5B6C60",
+     "W16 0x9F5B6C3C 0x0000",
+     "W16 0x9F5B6C3E 0x0000",
+     "W16 0x9F58DEA0 0x0000",
      "W32 0x9F58DEA4 0x00400000"
     ]
    },
    "frame": {
     "nz": 222976,
-    "md5": "3cbf21b1d7b4"
+    "md5": "2149dfcf13a4"
    }
   },
   {
@@ -132,19 +202,23 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu",
-    "prev_state": "menu",
-    "goto": null,
+    "state": "menu0",
+    "prev_state": "menu1",
+    "goto": "menu0",
     "reason": null,
     "cmds": [
-     "DEC16 0x9F5B6C3C 0x0000",
-     "W32 0x9F58DEA0 0x00000000",
+     "W32 0x9F5B6C48 0x9F5BFDF0",
+     "W16 0x9F5B6C3A 0x0008",
+     "W32 0x9F5B6C4C 0x9F5B6C50",
+     "W16 0x9F5B6C3C 0x0000",
+     "W16 0x9F5B6C3E 0x0000",
+     "W16 0x9F58DEA0 0x0000",
      "W32 0x9F58DEA4 0x00400000"
     ]
    },
    "frame": {
     "nz": 222976,
-    "md5": "2569c1470806"
+    "md5": "03df06ecba40"
    }
   },
   {
@@ -152,7 +226,7 @@
    "resp": {
     "ok": false,
     "mapped": false,
-    "state": "menu",
+    "state": "menu0",
     "prev_state": null,
     "goto": null,
     "reason": "unmapped",
@@ -161,11 +235,11 @@
   },
   {
    "name": "reload_ok",
-   "state": "menu"
+   "state": "menu0"
   }
  ],
  "qemu_alive_at_end": true,
  "viewer_alive_at_end": true,
- "qemu_left": "0",
+ "qemu_left": 0,
  "verdict": "PASS"
 }

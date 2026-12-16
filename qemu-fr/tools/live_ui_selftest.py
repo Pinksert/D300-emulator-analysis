@@ -9,13 +9,13 @@
      - GET / 含虚拟按键与画布（data-token="MENU"/"OK"、id="cv"）；
      - GET /status：op=true、初始 state=playlist、available=[MENU]、640x480；
      - 初始画面指纹 == BASE_EXPECT；
-     - POST /op MENU -> 状态 playlist→menu，画面变播放菜单 MENU_EXPECT；
-     - POST /op DOWN -> 高亮下移 DOWN_EXPECT；
-     - POST /op OK -> 打开子菜单 OK_EXPECT；
-     - POST /op MENU -> 返回菜单 DOWN_EXPECT（光标保留）；
-     - POST /op UP -> 回首项 MENU_EXPECT；
+     - POST /op MENU -> 状态 playlist→menu0（第 1 页：9 项中的前 8 项，修复后的干净布局），画面 MENU_EXPECT；
+     - POST /op DOWN -> 状态 menu0→menu1（翻到第 2 页：项 1..8），高亮「再生フォルダー設定」DOWN_EXPECT；
+     - POST /op OK -> 打开子菜单 OK_EXPECT（背景为干净的 menu1 页）；
+     - POST /op MENU -> 返回菜单 DOWN_EXPECT（menu1 页、光标保留）；
+     - POST /op UP -> 回首项 MENU_EXPECT（回第 1 页 menu0）；
      - POST /op LEFT（未映射）-> ok=false mapped=false，不写 live-cmd 文件；
-     - POST /reload -> ok=true，状态保留 menu；
+     - POST /reload -> ok=true，状态保留 menu0；
   4. 收尾杀 QEMU/viewer，断言无残留 qemu-system-fr。
 
 用法（WSL）：
@@ -45,9 +45,9 @@ WORK = Path(os.environ.get("D300_WORK", "/home/poohfch/d300work"))
 WORK.mkdir(parents=True, exist_ok=True)
 
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
-MENU_EXPECT = {"nz": 222976, "md5": "2569c1470806"}
-DOWN_EXPECT = {"nz": 222976, "md5": "3cbf21b1d7b4"}
-OK_EXPECT = {"nz": 214079, "md5": "ed9bc2753d66"}
+MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # page1（项 0..7；布局/可见行数已修）
+DOWN_EXPECT = {"nz": 222976, "md5": "2149dfcf13a4"}   # page2（项 1..8；项1 高亮）
+OK_EXPECT = {"nz": 214079, "md5": "6d99da34d467"}     # 再生フォルダー設定子菜单（干净背景）
 
 
 def log(m):
@@ -260,23 +260,23 @@ def main():
                 result["steps"][-1]["frame"] = fp2
             return j
 
-        # 4) MENU playlist -> menu
+        # 4) MENU playlist -> menu0（第 1 页）
         j = op("MENU", MENU_EXPECT, "MENU 播放菜单")
-        assert j["ok"] and j["mapped"] and j["state"] == "menu", j
+        assert j["ok"] and j["mapped"] and j["state"] == "menu0", j
         assert j["prev_state"] == "playlist", j
         assert set(j["status"]["available"]) == {"MENU", "UP", "DOWN", "OK"}, j
-        # 5) DOWN 高亮下移
-        j = op("DOWN", DOWN_EXPECT, "DOWN 高亮项1")
-        assert j["ok"] and j["state"] == "menu", j
-        # 6) OK 打开子菜单
+        # 5) DOWN -> menu1（翻到第 2 页，高亮项 1 再生フォルダー設定）
+        j = op("DOWN", DOWN_EXPECT, "DOWN 翻页高亮项1")
+        assert j["ok"] and j["state"] == "menu1", j
+        # 6) OK 打开子菜单（状态仍 menu1）
         j = op("OK", OK_EXPECT, "OK 子菜单")
-        assert j["ok"] and j["state"] == "menu", j
-        # 7) MENU 返回菜单（光标保留）
+        assert j["ok"] and j["state"] == "menu1", j
+        # 7) MENU 返回菜单（menu1 页、光标保留）
         j = op("MENU", DOWN_EXPECT, "MENU 返回菜单")
-        assert j["ok"] and j["state"] == "menu", j
-        # 8) UP 回首项
+        assert j["ok"] and j["state"] == "menu1", j
+        # 8) UP 回首项（回第 1 页 menu0）
         j = op("UP", MENU_EXPECT, "UP 回项0")
-        assert j["ok"] and j["state"] == "menu", j
+        assert j["ok"] and j["state"] == "menu0", j
         # 9) 未映射 LEFT：不得写文件 / 不得改状态
         before_txt = live.read_text(encoding="utf-8", errors="replace")
         j = op("LEFT")
@@ -289,9 +289,9 @@ def main():
         assert code == 200
         rj = json.loads(data.decode("utf-8"))
         assert rj.get("ok") is True and rj.get("op") is True
-        assert rj.get("state") == "menu", rj
+        assert rj.get("state") == "menu0", rj
         result["steps"].append({"name": "reload_ok", "state": rj.get("state")})
-        log("/reload OK：keymap 重载后状态仍为 menu")
+        log("/reload OK：keymap 重载后状态仍为 menu0")
 
         result["qemu_alive_at_end"] = qproc.poll() is None
         result["viewer_alive_at_end"] = vproc.poll() is None
@@ -320,12 +320,14 @@ def main():
             except OSError:
                 pass
 
-    left = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
-                          capture_output=True, text=True).stdout.strip() or "0"
+    # 只统计本次自检用的 VNC 显示号（:vdisp）上的 QEMU；不把用户其它会话算残留
+    left_raw = subprocess.run(["pgrep", "-f", "qemu-system-fr.*-vnc :%d" % vdisp],
+                              capture_output=True, text=True).stdout.strip()
+    left = len([x for x in left_raw.splitlines() if x.strip()])
     result["qemu_left"] = left
-    if str(left) not in ("0", ""):
+    if left:
         ok = False
-        result.setdefault("error", "残留 qemu-system-fr 进程数=%s" % left)
+        result.setdefault("error", "本次 VNC :%d 残留 qemu-system-fr 进程数=%d" % (vdisp, left))
     result["verdict"] = "PASS" if ok else "FAIL"
     out_json = out / "live_ui_selftest.json"
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",

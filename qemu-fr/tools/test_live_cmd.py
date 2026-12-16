@@ -4,8 +4,8 @@
 
 不依赖 QEMU，也不启动任何模拟器：
   1. 用与 helper.c 同规格的参考解析器检查命令语法、大端/对齐/OR/AND 语义；
-  2. 检查默认 op_keymap.json 只含已验证的 MENU 事件命令（其余键为空），
-     并验证任何已填命令都符合 live-cmd 语法；
+  2. 检查默认 op_keymap.json 的状态表（playlist + menu0..menu8）与命令逐条匹配
+     （含 6C30 上下文画面修正/分页参数、边界饱和、OK/MENU），并验证命令符合 live-cmd 语法；
   3. 实例化 d300_view.OpChannel，验证按键→命令列表、seq/ts 头注释、
      原子写、keyup 不重复写、未映射键回退、节流等行为；
   4. 静态检查 run-ui.sh 的 --op 接线与 C 源里的 live-cmd 属性名。
@@ -201,30 +201,56 @@ def test_parser_and_semantics():
     return True
 
 
-# 默认 keymap 的“已验证允许写入”白名单：只允许实测过的 MENU 事件（见
-# results/analysis/live_op_selftest.json）；其余键必须为空。
-VERIFIED_DEFAULT = {
-    "MENU": ["W32 0x9F58DEA0 0x00000000", "W32 0x9F58DEA4 0x00400000"],
-}
+# 默认 keymap 的“已验证允许写入”白名单（2026-12-17 清理播放菜单画面后）：
+#   每个状态切页/重绘前先写 6C30 上下文修正（布局 0x9F5BFDF0、可见行 8、记录表基址、
+#   光标行 0..7、scroll=0），再清 DEA0/写事件 0x00400000 重绘。
+#   playlist MENU -> menu0（page1 项0..7）；menu0..menu8 对应 9 项光标位置
+#   （0 走 page1 row0；1..8 走 page2 row=item-1）。
+EXPECT_LAYOUT = 0x9F5BFDF0
+EXPECT_REC_P1 = 0x9F5B6C50
+EXPECT_REC_P2 = 0x9F5B6C60
 
 
-# 默认 keymap 的“已验证允许写入”白名单（2026-12-16 实时 VNC 实测）：
-#   playlist 下 MENU -> 播放菜单；menu 下 UP/DOWN 改 C+0x0C(0..16) 并重发事件重绘。
-VERIFIED_STATES = {
-    "playlist": {
-        "MENU": (["W32 0x9F58DEA0 0x00000000", "W32 0x9F58DEA4 0x00400000"], "menu"),
-    },
-    "menu": {
-        "UP": (["DEC16 0x9F5B6C3C 0x0000", "W32 0x9F58DEA0 0x00000000",
-                "W32 0x9F58DEA4 0x00400000"], None),
-        "DOWN": (["INC16 0x9F5B6C3C 0x0010", "W32 0x9F58DEA0 0x00000000",
-                  "W32 0x9F58DEA4 0x00400000"], None),
-        # OK：动作事件 0x04000000（光标1 打开播放文件夹子菜单；光标0 变暗处理态）
-        "OK": (["W32 0x9F58DEA0 0x00000000", "W32 0x9F58DEA4 0x04000000"], None),
-        # MENU 在 menu 下：重发 0x00400000 关闭子菜单并重绘菜单（光标保留）
-        "MENU": (["W32 0x9F58DEA0 0x00000000", "W32 0x9F58DEA4 0x00400000"], None),
-    },
-}
+def expected_page_cmds(item_idx):
+    if item_idx == 0:
+        rec, row = EXPECT_REC_P1, 0
+    else:
+        rec, row = EXPECT_REC_P2, item_idx - 1
+    return [
+        "W32 0x9F5B6C48 0x%08X" % EXPECT_LAYOUT,
+        "W16 0x9F5B6C3A 0x0008",
+        "W32 0x9F5B6C4C 0x%08X" % rec,
+        "W16 0x9F5B6C3C 0x%04X" % row,
+        "W16 0x9F5B6C3E 0x0000",
+    ]
+
+
+def expected_open_cmds(item_idx):
+    return expected_page_cmds(item_idx) + [
+        "W16 0x9F58DEA0 0x0000",
+        "W32 0x9F58DEA4 0x00400000",
+    ]
+
+
+def expected_states():
+    out = {
+        "playlist": {
+            "MENU": (expected_open_cmds(0), "menu0"),
+        },
+    }
+    for i in range(9):
+        up = max(i - 1, 0)
+        down = min(i + 1, 8)
+        out["menu%d" % i] = {
+            "UP": (expected_open_cmds(up), "menu%d" % up),
+            "DOWN": (expected_open_cmds(down), "menu%d" % down),
+            "OK": (["W16 0x9F58DEA0 0x0000", "W32 0x9F58DEA4 0x04000000"], None),
+            "MENU": (expected_open_cmds(i), None),
+        }
+    return out
+
+
+VERIFIED_STATES = expected_states()
 
 
 def test_default_keymap_is_empty_skeleton():

@@ -1743,3 +1743,39 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - 实测另两种路径：复用（已有 :1 会话 → bat 输出 `reusing running session`，退出后会话仍在，
   `stop-all` 清理）；运行中 `start-d300.bat stop` → `STOPPED: 1 session(s)`、pid 文件消失、
   launcher 正常退出 0。
+
+
+### 9.17 第九轮：播放菜单错乱根因与修复（上下文布局/越界 + keymap 分页，2026-12-17 凌晨）
+
+- **现象**：Web 控制台 MENU 进入播放菜单（固件 `C=0x9F5B6C30`）后文字大面积重叠：
+  左侧图标压住首字（撮/削/縦/非等），第 2 行出现缩进的「プリント指定(DPOF)」，
+  正确位置应为「再生フォルダー設定」。旧自检只比整屏指纹 `2569c1470806`（错乱画面），
+  未人工核对图像。
+- **根因（读上下文 + 对照 `ufc00` 干净模板）**：
+  1. 固件 boot（step ~146k）写入 `+0x18=0x9F5BFDD8`：布局头 `{count=8, ptr=0x9F5C010C}`，
+     8 行 x=35（像素 x=70）；而该菜单有左侧图标/值列（x≈56..107）→ 标签从 x=70 起与图标叠字。
+     `ufc00`（idx=317 模板）用 `0x9F5BFDF0`（x=73 → 标签 x≈146）即干净三列布局。
+  2. `+0x0A=9`（可见行=9）但布局只有 8 个坐标：第 9 项读越界坐标（下一段 `(73,61)`→(146,122)），
+     于是第 9 项 DPOF 画到第 2 行并与原行叠画。
+  3. 该菜单实为 **9 项**（0 削除 / 1 再生フォルダー設定 / 2 非表示設定 / 3 再生画面設定 /
+     4 撮影直後の画像確認 / 5 削除後の次再生画像 / 6 縦位置自動回転 / 7 スライドショー /
+     8 プリント指定(DPOF)）；旧文档"17 项"为 `+0x0A=9` 误记。
+- **修复（仅 live-cmd 写上下文，不改 QEMU/固件代码）**：每次切页/重绘前写
+  `+0x18=0x9F5BFDF0`、`+0x0A=8`、`+0x1C=记录表基址`、`+0x0C=行 0..7`、`+0x0E=0`，
+  清 DEA0 写 DEA4=`0x00400000` 重绘。分页：page1 `0x9F5B6C50`（项 0..7，行=项）、
+  page2 `0x9F5B6C60`（项 1..8，行=项-1；标签/图标/值/动作索引都随 `S=行` 对齐，OK 动作正常）。
+- **keymap**：`op_keymap.json` 由 `playlist`/`menu` 扩为 `playlist` + `menu0..menu8`：
+  `playlist.MENU`→`menu0`；`menu_i` 的 UP/DOWN→目标项状态（写入目标页/行参数后重绘，首尾饱和）、
+  OK 写 `0x04000000`（状态保持）、MENU 重写当前页/行 + `0x00400000`（关子菜单/重绘）。
+  `live_op_selftest.py` 同步改为每步写页参数；`test_live_cmd.py` 白名单同步。
+- **新指纹**（干净画面）：playlist `136,361/88b08e86f9d4`；MENU(page1) `222,976/03df06ecba40`；
+  DOWN(page2 项1 高亮) `222,976/2149dfcf13a4`；OK(文件夹子菜单) `214,079/6d99da34d467`；
+  MENU 返回 page2 `2149dfcf13a4`；UP 回 page1 `03df06ecba40`；DPOF 高亮 `222,976/0f140df808ce`。
+- **验收**：`test_live_cmd.py` 6/6；`live_ui_selftest.py` PASS；`live_op_selftest.py` PASS
+  （FR-LIVE 成功 7/成功 2 失败 0）；`launcher_selftest.py` 19/19 PASS；Web keymap 连续
+  DOWN×9 遍历 `menu0..menu8`（menu8=DPOF 干净、边界饱和）+ UP×8 回 `menu0`。
+  另修两个自检的"残留 QEMU"判定：只统计本次自检 VNC 显示号（`qemu-system-fr.*-vnc :N`），
+  不再把用户自己运行的 `:1` 会话算作残留。
+- 证据/报告：`results/analysis/menu_cleanup.md`，图 `menu_before_garbled.png` /
+  `menu_after_clean_page1.png` / `menu_after_clean_page2.png` / `menu_after_clean_page2_dpof.png` /
+  `menu_after_submenu_folder.png`。历史指纹仅保留在 2026-12-16 旧记录中。

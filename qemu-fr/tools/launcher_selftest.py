@@ -8,7 +8,7 @@
   1. 以 D300_NO_BROWSER=1 D300_UI_SECONDS=30 运行 `start-d300.bat 7`；
   2. 轮询 http://127.0.0.1:8771/status 等到 Web 控制台就绪；
   3. 校验 /status（op=true, 640x480, state=playlist, available=[MENU]）、/frame 640*480*3；
-  4. POST /op：MENU → DOWN → OK → MENU，每步校验 state/available 与画面指纹变化；
+  4. POST /op：MENU → DOWN → OK → MENU，每步校验 state（playlist→menu0→menu1）/available 与画面指纹变化；
      未映射键 LEFT 必须 ok=False/mapped=False 且 state 不变；
   5. 等 bat 自行退出（viewer --seconds 到点 → cleanup 杀 QEMU），校验 rc=0、
      日志含 cleanup / STOPPED、WSL 内显示号 7 的 VNC 端口与 pid 文件均已消失；
@@ -133,32 +133,33 @@ def main():
         h0 = hashlib.sha256(frame).hexdigest()
 
         r = http_post("/op", "MENU")
-        check("MENU ok + state playlist->menu",
-              r.get("ok") is True and r.get("state") == "menu"
+        check("MENU ok + state playlist->menu0",
+              r.get("ok") is True and r.get("state") == "menu0"
               and r.get("prev_state") == "playlist", r.get("state"))
         h1 = wait_until(lambda: (lambda h: h if h != h0 else None)(frame_hash()), 10.0, 0.3)
         check("MENU 后画面变化", bool(h1), h0[:8] + "->" + (h1 or "?")[:8])
         st = status()
-        check("menu 可用键 [DOWN,MENU,OK,UP]",
+        check("menu0 可用键 [DOWN,MENU,OK,UP]",
               st.get("available") == ["DOWN", "MENU", "OK", "UP"], st.get("available"))
 
         r = http_post("/op", "LEFT")
         check("未映射 LEFT 不伪造事件",
               r.get("ok") is False and r.get("mapped") is False
-              and r.get("reason") == "unmapped" and r.get("state") == "menu", r.get("reason"))
+              and r.get("reason") == "unmapped" and r.get("state") == "menu0", r.get("reason"))
 
         r = http_post("/op", "DOWN")
-        check("DOWN ok + state 保持 menu", r.get("ok") is True and r.get("state") == "menu")
+        check("DOWN ok + state menu0->menu1",
+              r.get("ok") is True and r.get("state") == "menu1", r.get("state"))
         h2 = wait_until(lambda: (lambda h: h if h != h1 else None)(frame_hash()), 10.0, 0.3)
         check("DOWN 后画面变化", bool(h2), (h1 or "?")[:8] + "->" + (h2 or "?")[:8])
 
         r = http_post("/op", "OK")
-        check("OK ok + state 保持 menu", r.get("ok") is True and r.get("state") == "menu")
+        check("OK ok + state 保持 menu1", r.get("ok") is True and r.get("state") == "menu1")
         h3 = wait_until(lambda: (lambda h: h if h != h2 else None)(frame_hash()), 10.0, 0.3)
         check("OK 后画面变化（打开子菜单）", bool(h3), (h2 or "?")[:8] + "->" + (h3 or "?")[:8])
 
         r = http_post("/op", "MENU")
-        check("MENU(2) ok + state 保持 menu", r.get("ok") is True and r.get("state") == "menu")
+        check("MENU(2) ok + state 保持 menu1", r.get("ok") is True and r.get("state") == "menu1")
         h4 = wait_until(lambda: (lambda h: h if h != h3 else None)(frame_hash()), 10.0, 0.3)
         check("MENU(2) 后画面变化（关闭子菜单）", bool(h4), (h3 or "?")[:8] + "->" + (h4 or "?")[:8])
 

@@ -4,7 +4,7 @@
   "display": 7,
   "vnc_port": 5907,
   "http_port": 8771,
-  "elapsed_s": 35.0,
+  "elapsed_s": 34.1,
   "passed": 19,
   "total": 19,
   "all_ok": true,
@@ -12,7 +12,7 @@
     {
       "name": "Web 控制台就绪（/status）",
       "ok": true,
-      "detail": "4.50s"
+      "detail": "3.62s"
     },
     {
       "name": "status.op=true",
@@ -40,17 +40,17 @@
       "detail": "921600"
     },
     {
-      "name": "MENU ok + state playlist->menu",
+      "name": "MENU ok + state playlist->menu0",
       "ok": true,
-      "detail": "menu"
+      "detail": "menu0"
     },
     {
       "name": "MENU 后画面变化",
       "ok": true,
-      "detail": "1d1a8b9e->4bc7aad4"
+      "detail": "1d1a8b9e->b027b9e2"
     },
     {
-      "name": "menu 可用键 [DOWN,MENU,OK,UP]",
+      "name": "menu0 可用键 [DOWN,MENU,OK,UP]",
       "ok": true,
       "detail": "['DOWN', 'MENU', 'OK', 'UP']"
     },
@@ -60,34 +60,34 @@
       "detail": "unmapped"
     },
     {
-      "name": "DOWN ok + state 保持 menu",
+      "name": "DOWN ok + state menu0->menu1",
       "ok": true,
-      "detail": ""
+      "detail": "menu1"
     },
     {
       "name": "DOWN 后画面变化",
       "ok": true,
-      "detail": "4bc7aad4->f5295de9"
+      "detail": "b027b9e2->9ed5fc3c"
     },
     {
-      "name": "OK ok + state 保持 menu",
+      "name": "OK ok + state 保持 menu1",
       "ok": true,
       "detail": ""
     },
     {
       "name": "OK 后画面变化（打开子菜单）",
       "ok": true,
-      "detail": "f5295de9->58e8016c"
+      "detail": "9ed5fc3c->e8ce5607"
     },
     {
-      "name": "MENU(2) ok + state 保持 menu",
+      "name": "MENU(2) ok + state 保持 menu1",
       "ok": true,
       "detail": ""
     },
     {
       "name": "MENU(2) 后画面变化（关闭子菜单）",
       "ok": true,
-      "detail": "58e8016c->f5295de9"
+      "detail": "e8ce5607->9ed5fc3c"
     },
     {
       "name": "launcher 退出码 0",
