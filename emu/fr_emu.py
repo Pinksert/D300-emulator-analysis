@@ -314,10 +314,12 @@ class Fr:
         """
         return (self.dr[0] + (255 - (vec & 0xFF)) * 4) & M32
 
-    def eit(self, vec, level=None):
+    def eit(self, vec, level=None, keep_i=False):
         """进入 EIT：把旧 PS、PC 压到系统栈（SSP），切 S=1，跳向量表。
 
         FR 的入栈顺序是 PS 先、PC 后，所以栈顶是 PC，reti 先弹 PC 再弹 PS。
+        keep_i=True 仅用于 INTE：手册 §7.92 明确 INTE 不改 I 位
+        （普通 int / 硬件中断 / 异常进 EIT 一律清 I=0）。
         """
         old_ps = self.ps
         sp = self._get_sp(0)
@@ -332,7 +334,8 @@ class Fr:
             self.r[15] = self.dr[2]              # 切到 SSP
         if level is not None:
             self.ilm = min(level & 0x1F, 0x1F)
-        self.i = 0                               # 进中断先关中断（与 REALOS 入口一致）
+        if not keep_i:
+            self.i = 0                           # 进中断先关中断（与 REALOS 入口一致）
         slot = self.vector_addr(vec)
         tgt = self.m.rd(slot, 4)
         self.irq_log.append((vec, level, self.pc, tgt))
@@ -925,10 +928,12 @@ class Fr:
             self.eit(num)                            # 否则真走向量表（PS 先入栈、I=0、S=0）
             return
         if mn == "inte":
-            # CGEN 注释：inte = "interrupt for emulator"，即调试器断点指令
-            self.unimpl_seen["inte"] = self.unimpl_seen.get("inte", 0) + 1
-            self.halted = True
-            self.halt_reason = f"inte 断点 @0x{pc:08X}"
+            # 手册 CM71-00101-5E §7.92 (p190) / §4.5.2 (p46)：
+            # INTE 无操作数（0x9F30），调试用软件陷阱。操作：
+            #   SSP-4 -> SSP; PS -> (SSP); SSP-4 -> SSP; PC+2 -> (SSP);
+            #   ILM <- 4; S <- 0; I 不变; PC <- (TBR + 3D8H)（向量 #9）
+            # 无延迟槽。此时 self.pc 已在 _exec_one 里推进到 PC+2。
+            self.eit(9, 4, keep_i=True)
             return
         # V97 / CGEN fr30.cpu:1563 「Leave these insns as stubs for now,
         # except for the increment of $Ri」——ldres/stres 只补 Ri+=4，其余协处理指令仍是 stub。

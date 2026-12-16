@@ -571,6 +571,17 @@ void HELPER(fr_op_int)(CPUArchState *env, uint32_t vec, uint32_t ret_pc)
 }
 
 /*
+ * INTE（手册 CM71-00101-5E §7.92 p190 / §4.5.2 p46）：无操作数 0x9F30，
+ * 调试用软件陷阱。压 PS、PC+2 到系统栈（SSP-=8），ILM=4、S=0、**I 不变**，
+ * 跳向量 #9（TBR + (255-9)*4 = TBR + 0x3D8）；无延迟槽。
+ * 与普通 int/EIT 唯一的差别就是 I 位不清零（clear_i=false）。
+ */
+void HELPER(fr_op_inte)(CPUArchState *env, uint32_t ret_pc)
+{
+    fr_eit_ex(env, 9, 4, ret_pc, false);
+}
+
+/*
  * ILM 变化记录（D300_PSDBG=1，默认关，最多 40 条）。
  *
  * 为什么要一个"任何来源"的钩子：reti 只覆盖"从帧里恢复 PS"这一条路，

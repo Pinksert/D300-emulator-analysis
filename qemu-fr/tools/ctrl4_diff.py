@@ -17,14 +17,19 @@
   - Oracle：`mn == "call:d"`；`tgt = r[Ri]`，`_set_dr(1, pc + 4)`（延迟槽之后才回来），
     `self.delay = tgt`；延迟槽 `pc+2` 执行完后 `pc = tgt`。
   - QEMU：`trans_callrd` 写 `cpu_rp = pc_next + 4`，`fr_jump_to(..., delay=true)`。
-* `inte`：
-  - Oracle：`_do` 的 `if mn == "inte":` **不是**跳陷阱向量，而是
-    `unimpl_seen["inte"] += 1; self.halted = True; halt_reason = "inte 断点 @0x..."`。
-    不压 PS/PC、不读 TBR、不写 SSP。
-  - QEMU：`trans_inte` 调 `gen_helper_fr_illegal`（helper.c `HELPER(fr_illegal)`：
-    置 `halted/EXCP_HLT` + `cpu_loop_exit`），同样停机、不走向量表、不压栈。
-  - 因此 `inte` 执行完**没有下一条可取指的 PC**，`dump-at` 永远不会命中；
-    本工装把它列为**未做成**（见报告 §5），不硬套 34 字段判据。
+* `inte`（2026-12-16 起两侧按手册 §7.92 真实现，不再停机）：
+  - 手册 CM71-00101-5E §7.92 (p190) / §4.5.2 (p46)：无操作数 0x9F30；
+    `SSP-=8`，栈上依次存 **PS**（+4）与 **PC+2**（栈顶 +0）；`ILM=4`、`S=0`、
+    **I 不变**；`PC = (TBR+3D8H)`（倒序向量 #9）；无延迟槽。
+  - Oracle：`fr_emu.py` 的 `inte` 调 `self.eit(9, 4, keep_i=True)`。
+  - QEMU：`trans_inte` → `HELPER(fr_op_inte)` → `fr_eit_ex(..., 9, 4, ret_pc+2, false)`。
+  - 本工装额外做两件事：(a) setup 用 `mov r0,DR0` 把 TBR 设到 stub 内，
+    使向量 #9 槽（`TBR+0x3D8`）指向 handler `T`；固定布局：
+        B: inte | B+2: 护栏 `bra .`（= 压栈的 PC+2）| B+4: handler
+        B+4 `ld @(0,R15),r0`（栈顶 ret_pc）| B+6 `ld @(4,R15),r1`（栈上 PS）
+        B+8: `bra .`（dump-at）| B+10: pad | B+12: 4 字节大端目标 T
+    (b) 用例覆盖 S=0/1、I=0/1、ILM=0/0x1F/4/0x0A，语义自检断言
+    PS（S=0/ILM=4/I 不变）、r15/SSP/USP、栈顶 ret_pc 与栈上 PS 全对。
 
 ## stub 机制（每条指令一份 stub，真实指令字节取自 data/B3000111.bin）
 
@@ -51,15 +56,14 @@
 ## 用法（WSL 里跑）
 
 ```bash
-python3 tools/ctrl4_diff.py                    # jmpd/callr/callrd 各 16 组 + inte 记缺口
+python3 tools/ctrl4_diff.py                    # jmpd/callr/callrd/inte 各 16 组
 python3 tools/ctrl4_diff.py --demo jmpd        # 最小闭环（打印命令、布局、34 字段）
 python3 tools/ctrl4_diff.py --cases 32
 python3 tools/ctrl4_diff.py --negctl jmpd      # 区分力自测：预期 PC 故意写成护栏地址 → 必 FAIL
 python3 tools/ctrl4_diff.py --negctl-guard jmpd # 护栏位置写错 → 布局自检必 FAIL
-python3 tools/ctrl4_diff.py --probe-inte       # 仅取证：inte 两侧都停机，无 34 字段可比
 ```
 
-退出码：0 = 全部通过（或 negctl 按预期 FAIL / probe-inte 完成）；1 = 有失配/自测失败；2 = 环境错误。
+退出码：0 = 全部通过（或 negctl 按预期 FAIL）；1 = 有失配/自测失败；2 = 环境错误。
 """
 
 import argparse
@@ -91,7 +95,7 @@ WORK = os.environ.get("CTRL4_DIFF_WORK",
                       os.path.expanduser("~/d300work/ctrl4_diff"))
 
 DEFAULT_NAMES = ["jmpd", "callr", "callrd", "inte"]
-RUN_NAMES = ["jmpd", "callr", "callrd"]
+RUN_NAMES = ["jmpd", "callr", "callrd", "inte"]
 M32 = 0xFFFFFFFF
 
 
@@ -179,7 +183,14 @@ class CtrlStubBuilder:
                    "addn", 0xA200,
                    "DELAY(addn r%d,r%d)" % (self.delay["rj"], self.delay["ri"]))
 
-    def _emit_setup(self, b, checks, state):
+    def _emit_setup(self, b, checks, state, tbr=None):
+        if tbr is not None:
+            self._emit(b, checks,
+                       base.encode("ldi32", {"ri": 0, "i32": tbr & M32}),
+                       "ldi:32", 0x9F80, "ldi32->tbr")
+            self._emit(b, checks,
+                       base.encode("mov2dr", {"rs1": 0, "ri": 0}),
+                       "mov", 0xB300, "mov r0,DR0(TBR)")
         for val, dr in ((state["ps"], "ps"), (state["mdh"], "mdh"),
                         (state["mdl"], "mdl")):
             self._emit(b, checks, base.encode("ldi32", {"ri": 0, "i32": val}),
@@ -216,16 +227,26 @@ class CtrlStubBuilder:
             return {"branch_pc": B, "target_pc": T, "expected_pc": T + 2,
                     "guard_pc": B + 4, "fallthrough_pc": B + 4,
                     "rp_expected": (B + 4) & M32}
+        if name == "inte":
+            # B: inte(2) | B+2: guard bra .(2)=ret_pc | T=B+4: handler
+            #   T: ld @(0,R15),r0 ; T+2: ld @(4,R15),r1 ; T+4=B+8: bra .
+            # 向量 #9 槽（TBR+0x3D8）放在 stub 内 B+12（先 pad 2 字节对齐）。
+            T = B + 4
+            vec_abs = B + 12
+            return {"branch_pc": B, "target_pc": T, "expected_pc": B + 8,
+                    "guard_pc": B + 2, "fallthrough_pc": B + 2,
+                    "rp_expected": None, "ret_pc": (B + 2) & M32,
+                    "vec_addr": vec_abs, "tbr": (vec_abs - 0x3D8) & M32}
         raise ValueError(name)
 
     def build(self, name, info, inst, state, target_value=None):
         if name not in RUN_NAMES:
             raise ValueError(name)
-        # setup 长度固定：3*(6+2) + 16*6 = 120 字节
+        # setup 长度固定：3*(6+2) + 16*6 = 120 字节（inte 另加 TBR 写 8 字节）
         probe_b = bytearray()
         ck = []
         self._emit_setup(probe_b, ck, state)
-        setup_len = len(probe_b)
+        setup_len = len(probe_b) + (8 if name == "inte" else 0)
         B = BASE + setup_len
         lay = self.layout_for(name, B)
         # 把目标寄存器的初值改成目标地址 T（用新 state 重新生成 setup）；
@@ -233,10 +254,14 @@ class CtrlStubBuilder:
         st = {"r": list(state["r"]), "ps": state["ps"],
               "mdh": state["mdh"], "mdl": state["mdl"]}
         tv = lay["target_pc"] if target_value is None else target_value
-        st["r"][inst["ri"]] = tv & M32
+        if inst["ri"] is not None:
+            st["r"][inst["ri"]] = tv & M32
         b = bytearray()
         checks = []
-        self._emit_setup(b, checks, st)
+        if name == "inte":
+            self._emit_setup(b, checks, st, tbr=lay["tbr"])
+        else:
+            self._emit_setup(b, checks, st)
         assert BASE + len(b) == B, (hex(BASE + len(b)), hex(B))
 
         self._emit(b, checks,
@@ -275,6 +300,23 @@ class CtrlStubBuilder:
             self._emit_nop(b, checks, "TARGET-FIRST(nop)")
             assert BASE + len(b) == T + 2
             self._emit_loop(b, checks, "LOOP(expected)")
+        elif name == "inte":
+            assert BASE + len(b) == B + 2
+            self._emit_loop(b, checks, "GUARD(fallthrough)=ret_pc")
+            assert BASE + len(b) == B + 4
+            assert BASE + len(b) == T
+            self._emit(b, checks, base.encode("ldr15", {"udisp6": 0, "ri": 0}),
+                       "ld", 0x0300, "HANDLER ld @(0,R15),r0(ret_pc)")
+            assert BASE + len(b) == T + 2
+            self._emit(b, checks, base.encode("ldr15", {"udisp6": 1, "ri": 1}),
+                       "ld", 0x0300, "HANDLER ld @(4,R15),r1(PS)")
+            assert BASE + len(b) == T + 4
+            self._emit_loop(b, checks, "LOOP(expected)")
+            assert BASE + len(b) == B + 10
+            self._emit_nop(b, checks, "PAD")
+            assert BASE + len(b) == B + 12
+            assert B + 12 == lay["vec_addr"]
+            b.extend(lay["target_pc"].to_bytes(4, "big"))
 
         stub = bytes(b)
         err = base.verify_stub(stub, checks)
@@ -313,6 +355,23 @@ class CtrlStubBuilder:
         return None
 
 
+def make_inte_state(rnd, k):
+    """INTE 专用初态：轮转 S/I/ILM，S=0 时给 RAM 内合法 SSP（R15）。"""
+    state_k = 1 if k == 0 else (0 if k == 1 else k)
+    st = base.rand_state(rnd, state_k, mem_like=False)
+    s_bit = k & 1
+    i_bit = (k >> 1) & 1
+    ilms = (0x00, 0x1F, 0x04, 0x0A)
+    ps = (st["ps"] & ~0x30) | (s_bit << 5) | (i_bit << 4)
+    ps = (ps & ~0x001F0000) | (ilms[k % len(ilms)] << 16)
+    r = list(st["r"])
+    if s_bit == 0:
+        r[15] = 0x00002000 + 4 * rnd.randrange(0, 0xD000)
+    st["r"] = r
+    st["ps"] = ps & base.PS_MASK
+    return st
+
+
 def build_cases(args, fw, infos, nop, delay):
     rnd = random.Random(args.seed)
     builder = CtrlStubBuilder(fw, nop, delay)
@@ -328,8 +387,29 @@ def build_cases(args, fw, infos, nop, delay):
     for name in args.names:
         info = infos[name]
         if name == "inte":
-            skipped.append((name, "Oracle/QEMU 都把 inte 当调试断点停机（无向量、无压栈、"
-                                  "无下一条可取指 PC）；三层判据不适用，见 --probe-inte"))
+            # 编码固定无字段（0x9F30）：直接用 META 编码，回读校验由 build() 的
+            # verify_stub 做（固件里 49 个 0x9F30 实例均为同一字，无可变操作数）。
+            inst = {"word": int(META["inte"]["base"], 16) & 0xFFFF,
+                    "size": 2, "ri": None, "vals": {}}
+            for k in range(args.cases):
+                state = make_inte_state(rnd, k)
+                stub, lay, st, err = builder.build(name, info, inst, state)
+                if err:
+                    build_errs.append((name, k, err))
+                    continue
+                sp = os.path.join(stubdir, "%s_%02d.bin" % (name, k))
+                with open(sp, "wb") as f:
+                    f.write(stub)
+                cases.append({
+                    "name": name, "k": k, "stub": sp,
+                    "inst": inst, "state": st, "layout": lay,
+                    "inst_pc": lay["branch_pc"],
+                    "expected_pc": lay["expected_pc"],
+                    "guard_pc": lay["guard_pc"],
+                    "fallthrough_pc": lay["fallthrough_pc"],
+                    "target_pc": lay["target_pc"],
+                    "ri": None,
+                })
             continue
         if not info["insts"]:
             skipped.append((name, "固件里搜不到该指令的真实实例"))
@@ -362,6 +442,14 @@ def build_cases(args, fw, infos, nop, delay):
 
 
 def describe_case(c):
+    if c["ri"] is None:
+        st = c["state"]
+        return ("%s #%d 指令=0x%04X(%s，无操作数) @0x%08X T=0x%08X 预期PC=0x%08X "
+                "护栏/ret_pc=0x%08X 初态 r15=0x%08X ps=0x%08X mdh=0x%08X mdl=0x%08X"
+                % (c["name"], c["k"], c["inst"]["word"],
+                   base.META[c["name"]]["mnemonic"], c["inst_pc"],
+                   c["target_pc"], c["expected_pc"], c["guard_pc"],
+                   st["r"][15], st["ps"], st["mdh"], st["mdl"]))
     return ("%s #%d 指令=0x%04X(%s ri=r%d) @0x%08X T=0x%08X 预期PC=0x%08X "
             "护栏=0x%08X 初态 r[%d]=0x%08X ps=0x%08X mdh=0x%08X mdl=0x%08X"
             % (c["name"], c["k"], c["inst"]["word"],
@@ -399,78 +487,51 @@ def semantic_checks(c, snap, ost):
     if name in ("jmpd", "callrd"):
         # 延迟槽 addn 的可识别副作用：r[delay.ri] += r[delay.rj]
         pass
+    if name == "inte":
+        old_ps = c["state"]["ps"] & base.PS_MASK
+        old_s = (old_ps >> 5) & 1
+        old_i = (old_ps >> 4) & 1
+        old_r15 = c["state"]["r"][15] & M32
+        exp_ps = (old_ps & ~((0x1F << 16) | 0x20)) | (4 << 16)
+        if old_s == 0:
+            exp_sp = (old_r15 - 8) & M32
+            exp_ssp = SSP_INIT
+            exp_usp = 0
+        else:
+            exp_sp = (SSP_INIT - 8) & M32
+            exp_ssp = exp_sp
+            exp_usp = old_r15
+        ret_pc = lay["ret_pc"]
+        items = [
+            ("ps.word(q)", snap["ps"]["word"], exp_ps),
+            ("ps.word(o)", ost["ps"]["word"], exp_ps),
+            ("ps.i(q)", snap["ps"]["i"], old_i),
+            ("ps.i(o)", ost["ps"]["i"], old_i),
+            ("ps.s(q)", snap["ps"]["s"], 0),
+            ("ps.s(o)", ost["ps"]["s"], 0),
+            ("ps.ilm(q)", snap["ps"]["ilm"], 4),
+            ("ps.ilm(o)", ost["ps"]["ilm"], 4),
+            ("r15(q)", snap["r"][15], exp_sp),
+            ("r15(o)", ost["r"][15], exp_sp),
+            ("dr.ssp(q)", snap["dr"]["ssp"], exp_ssp),
+            ("dr.ssp(o)", ost["dr"]["ssp"], exp_ssp),
+            ("dr.usp(q)", snap["dr"]["usp"], exp_usp),
+            ("dr.usp(o)", ost["dr"]["usp"], exp_usp),
+            ("r0=栈顶ret_pc(q)", snap["r"][0], ret_pc),
+            ("r0=栈顶ret_pc(o)", ost["r"][0], ret_pc),
+            ("r1=栈上PS(q)", snap["r"][1], old_ps),
+            ("r1=栈上PS(o)", ost["r"][1], old_ps),
+            ("dr.tbr(q)", snap["dr"]["tbr"], lay["tbr"]),
+            ("dr.tbr(o)", ost["dr"]["tbr"], lay["tbr"]),
+        ]
+        for what, got, want in items:
+            if got != want:
+                errs.append("%s=0x%08X != 0x%08X" % (what, got, want))
     return errs
 
 
 def run_qemu_case(c, expected_pc, dump, timeout):
     return br.run_qemu(c["stub"], expected_pc, dump, timeout)
-
-
-def probe_inte(fw, nop):
-    """inte 取证：Oracle 停机 vs QEMU 停机（无 34 字段可比，不计入验收）。"""
-    info = ctrl_info(fw, "inte")
-    if not info["insts"]:
-        print("固件里没有 inte 实例")
-        return 1
-    inst = info["insts"][0]
-    state = base.rand_state(random.Random(20261215), 1, mem_like=False)
-    # 复用 insn_diff.build_stub（它专门处理 setup + 目标 + bra .）
-    stub, tpc, lpc, checks = base.build_stub(
-        fw, "inte", inst["word"], inst["size"], state)
-    err = base.verify_stub(stub, checks)
-    print("inte 指令：%s（固件真实字节 0x%04X）；stub 回读校验：%s"
-          % (base.disasm(fw, inst["word"], inst["size"]), inst["word"],
-             err or "OK"))
-    print("stub 布局：setup(120B) + inte@0x%08X + bra .@0x%08X"
-          % (tpc, lpc))
-
-    sp = _write_tmp(stub)
-    from frbox.machine import create
-    m = create("d300-b")
-    m.reset()
-    m.load(sp)
-    c = m.cpu
-    c.pc = base.ENTRY
-    c.dr[0] = TBR
-    c.run(max_steps=400, stop_addrs=[lpc])
-    print("\nOracle（frbox d300-b，同 stub，stop_addrs=[0x%08X]）：" % lpc)
-    print("  pc=0x%08X steps=%d halted=%s halt_reason=%r unimpl=%r"
-          % (c.pc, c.steps, c.halted, c.halt_reason, c.unimpl_seen))
-
-    dump = os.path.join(WORK, "probe_inte.json")
-    logp = os.path.join(WORK, "probe_inte.log")
-    for p in (dump, logp):
-        if os.path.exists(p):
-            os.unlink(p)
-    env = dict(os.environ)
-    env["D300_BOOT_STUB"] = "1"
-    cmd = [QEMU, "-M", "d300-b", "-bios", sp,
-           "-display", "none", "-serial", "none", "-monitor", "none",
-           "-global", "fr-cpu.dump-at=0x%X" % lpc,
-           "-global", "fr-cpu.dump-file=%s" % dump,
-           "-d", "guest_errors", "-D", logp]
-    timed_out = False
-    try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True,
-                           timeout=3.0)
-        rc = p.returncode
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        rc = None
-    print("\nQEMU 命令：")
-    print("  D300_BOOT_STUB=1 " + " ".join(cmd))
-    print("  （3s 上限；QEMU 停机后不会退出，故预期超时）")
-    print("  rc=%s timed_out=%s dump文件=%s"
-          % (rc, timed_out,
-             "存在" if os.path.exists(dump) else "不存在"))
-    if os.path.exists(logp):
-        txt = open(logp, encoding="utf-8", errors="replace").read().strip()
-        print("  guest_errors 日志：%s" % (txt.splitlines()[-1] if txt else "（空）"))
-    print("\n结论：两侧都停在 inte 上（不跳向量、不压栈），没有“下一条可取指 PC”，"
-          "dump-at 无法生成快照 ⇒ 34 字段三层判据无法成立，记为未做成。")
-    print("      （Oracle pc=0x%08X 是 _exec_one 先自增 pc+2 后置 halted；"
-          "QEMU helper 不改 env->pc，日志里的地址还是 TB 起点。）" % c.pc)
-    return 0
 
 
 def _write_tmp(stub_bytes):
@@ -498,8 +559,6 @@ def main():
     ap.add_argument("--guard-test", default=None,
                     help="护栏运行期自测：故意让 Rn 落到 fall-through（护栏处），必须超时 FAIL；"
                          "再把护栏换成 nop 演示会假通过")
-    ap.add_argument("--probe-inte", action="store_true",
-                    help="inte 取证（Oracle/QEMU 都停机；不计入 34 字段验收）")
     ap.add_argument("--timeout", type=float, default=30.0)
     ap.add_argument("--max-fail-print", type=int, default=20)
     args = ap.parse_args()
@@ -511,9 +570,6 @@ def main():
 
     fw = base.Firmware(FW_PATH)
     nop, delay = setup_pools(fw)
-
-    if args.probe_inte:
-        return probe_inte(fw, nop)
 
     if args.demo:
         names = [args.demo]
@@ -534,9 +590,6 @@ def main():
     # ---- negctl-guard：故意把护栏位置挪错，布局自检必须报错 ----
     if args.negctl_guard:
         name = args.negctl_guard
-        if name == "inte":
-            print("inte 未做差分用例，--negctl-guard 不适用")
-            return 2
         info = infos[name]
         state = base.rand_state(random.Random(args.seed), 1, mem_like=False)
         inst = info["insts"][0]
@@ -567,7 +620,7 @@ def main():
     if args.guard_test:
         name = args.guard_test
         if name == "inte":
-            print("inte 未做差分用例，--guard-test 不适用")
+            print("inte 无目标寄存器 R（不适用 --guard-test；区分力用 --negctl inte）")
             return 2
         info = infos[name]
         inst = info["insts"][0]
@@ -747,6 +800,18 @@ def main():
                 print("延迟槽副作用：r%d 初态 0x%08X → qemu=0x%08X oracle=0x%08X"
                       % (di, c["state"]["r"][di],
                          snap["r"][di], ost["r"][di]))
+            if c["name"] == "inte":
+                print("INTE：初态 ps=0x%08X(S=%d I=%d) → 终态 qemu ps=0x%08X s=%d i=%d ilm=%d "
+                      "r15=0x%08X ; oracle ps=0x%08X r15=0x%08X"
+                      % (c["state"]["ps"], (c["state"]["ps"] >> 5) & 1,
+                         (c["state"]["ps"] >> 4) & 1,
+                         snap["ps"]["word"], snap["ps"]["s"], snap["ps"]["i"],
+                         snap["ps"]["ilm"], snap["r"][15], ost["ps"]["word"],
+                         ost["r"][15]))
+                print("压栈读出（handler ld）：栈顶 r0=0x%08X（应=PC+2=0x%08X）；"
+                      "栈上 r1=0x%08X（应=旧 PS=0x%08X）"
+                      % (snap["r"][0], c["layout"]["ret_pc"],
+                         snap["r"][1], c["state"]["ps"] & base.PS_MASK))
             if serr:
                 print("语义自检：FAIL %s" % serr)
             else:
@@ -806,6 +871,11 @@ def main():
         ok, bad = per[name]
         total_ok += ok
         total += ok + bad
+        if name == "inte":
+            print("  %-6s %2d/%-2d  %s  （合成编码 0x9F30 无操作数；"
+                  "覆盖 S/I/ILM 组合、压栈 PS/PC+2 与向量 #9）"
+                  % (name, ok, ok + bad, "PASS" if bad == 0 else "FAIL"))
+            continue
         insts = infos[name]["insts"]
         ris = sorted({x["ri"] for x in insts})
         print("  %-6s %2d/%-2d  %s  （固件索引样本 %d（cap=256）/%d 种 word，ri=%s）"

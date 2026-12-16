@@ -1477,9 +1477,10 @@ static bool trans_reti(DisasContext *ctx, arg_reti *a)
 
 static bool trans_inte(DisasContext *ctx, arg_inte *a)
 {
-    /* 调试断点：fr_emu 直接停机 */
-    gen_helper_fr_illegal(tcg_env);
-    ctx->base.is_jmp = DISAS_NORETURN;
+    /* 手册 §7.92：压 PS、PC+2（本条之后），ILM=4、S=0、I 不变，
+     * 跳向量 #9。此时 ctx->base.pc_next 仍是本条地址（见 trans_int 同口径）。 */
+    gen_helper_fr_op_inte(tcg_env, tcg_constant_i32(ctx->base.pc_next + 2));
+    ctx->base.is_jmp = DISAS_JUMP;
     return true;
 }
 

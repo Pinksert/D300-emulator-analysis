@@ -25,6 +25,10 @@
   A7  enter #u10（§7.133）：
         R14→(R15-4)；R15-4→R14；R15 - extu(u8*4)→R15（u8=编码 raw，
         汇编 #u10=raw*4）。旧实现多减了 4。LEAVE（§7.134）核实正确。
+  A8  inte（§7.92 p190 / §4.5.2 p46）：
+        无操作数 0x9F30；SSP-4→SSP/PS→(SSP)；SSP-4→SSP/PC+2→(SSP)；
+        ILM=4、S=0、**I 不变**（与其它 EIT 不同）、N/Z/V/C 不变；
+        PC=(TBR+3D8H)（倒序向量 #9）；无延迟槽。
 
 期望值全部由本文件按 CGEN 语义独立计算，不读取 Oracle 内部标志/结果当判据。
 
@@ -420,6 +424,45 @@ def test_a7():
     check("leave 不动 Z/N/V/C", int((cpu.z, cpu.n, cpu.v, cpu.c) == (1, 1, 1, 1)), 1)
 
 
+# ---------------------------------------------------------------- A8 inte
+def test_a8():
+    print("[A8] inte：手册 §7.92 压 PS/PC+2、ILM=4、S=0、I 不变、向量 #9")
+    word = encode("inte")
+    check("inte 编码=0x9F30（无操作数）", word, 0x9F30)
+    tbr = 0x000EFC00
+    handler = 0x00123456
+    ssp_in = 0x0003F000
+    usp_in = 0x00090000
+    for s_in, i_in, ilm_in, flags in (
+            (0, 0, 0x1F, 0b0000),
+            (1, 1, 0x00, 0b1010),
+            (0, 1, 0x0A, 0b0101),
+            (1, 0, 0x04, 0b1111)):
+        mach = Machine(word)
+        cpu, mem = mach.cpu, mach.m
+        cpu.dr[0] = tbr
+        mem.wr(tbr + 0x3D8, 4, handler)          # 倒序向量 #9
+        cpu.r[15] = ssp_in
+        cpu.dr[2] = ssp_in
+        cpu.dr[3] = usp_in
+        cpu.ps = (ilm_in << 16) | (s_in << 5) | (i_in << 4) | flags
+        if s_in:
+            assert cpu.r[15] == usp_in
+        old_ps = cpu.ps
+        ret_pc = (cpu.pc + 2) & M32
+        mach.run(1)
+        exp_ps = (old_ps & ~((0x1F << 16) | 0x20)) | (4 << 16)
+        tag = "S=%d I=%d ILM=%02X" % (s_in, i_in, ilm_in)
+        check("inte %s PC" % tag, cpu.pc, handler)
+        check("inte %s PS(S=0/ILM=4/I 保持)" % tag, cpu.ps, exp_ps)
+        check("inte %s SSP" % tag, cpu._get_sp(0), ssp_in - 8)
+        check("inte %s r15=SSP" % tag, cpu.r[15], ssp_in - 8)
+        check("inte %s [SSP]=PC+2" % tag, mem.rd(ssp_in - 8, 4), ret_pc)
+        check("inte %s [SSP+4]=旧 PS" % tag, mem.rd(ssp_in - 4, 4), old_ps)
+        check("inte %s USP 保持" % tag, cpu.dr[3], usp_in)
+        check("inte %s 无延迟槽" % tag, int(cpu.delay is None), 1)
+
+
 def main():
     test_a1()
     test_a4()
@@ -428,6 +471,7 @@ def main():
     test_a5()
     test_a6()
     test_a7()
+    test_a8()
     print()
     if FAIL:
         print("FAIL：%d/%d 项不通过：%s" % (len(FAIL), TOTAL, ", ".join(FAIL[:8])))

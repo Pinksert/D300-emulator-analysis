@@ -9,7 +9,7 @@
 |---|---|---|---|
 | **MULU N**（§7.34） | `N` = **MDL bit31**；`Z=(MDL==0)`、`V=(MDH!=0)`、`C` 不变（MUL §7.33 核实一致） | Oracle `fr_emu.py` 与 QEMU `helper.c` 都取 `MDH bit31` | 两侧改 `MDL bit31`；`oracle_sem_test.py` 加 A6（9 组×6 字段） |
 | **ENTER**（§7.133 p254-255） | `R14→(R15-4)；R15-4→R14；R15-extu(u8*4)→R15`；示例 `ENTER #0CH`(0x0F03, raw u8=3)：R15 `7FFFFFF8→7FFFFFEC`、R14=`7FFFFFF4` | 旧 Oracle/QEMU 先 `R15-=4` 再减 `raw*4`，**多减 4**（`§9.2 B1 的旧判断被推翻`；CGEN `f-u10` 带 `sll 2` 语义本正确） | 两侧按公式修；`oracle_sem_test.py` 加 A7（手册示例 + enter #0/#4 + LEAVE §7.134 p257） |
-| **INTE**（§7.92 p190 / §4.5.2 p46） | 无操作数(0x9F30)：压 PS、PC+2、SSP-=8、ILM=4、S=0，跳 `TBR+0x3D8`（向量 #9） | 两侧均停机（调试断点约定） | 固件 0 执行；**保留简化并记录偏离**（覆盖总账仅剩它 1 条） |
+| **INTE**（§7.92 p190 / §4.5.2 p46） | 无操作数(0x9F30)：压 PS、PC+2、SSP-=8、ILM=4、S=0、**I 不变**，跳 `TBR+0x3D8`（向量 #9） | 两侧均停机（调试断点约定） | **2026-12-16 下午已按手册两侧改为真陷阱并纳入 16 组差分**，见 `inte_manual_trap.md` / handover §9.12；覆盖总账 168/168 |
 | **COPOP/COPLD/COPST/COPSV**（§7.116-7.119 / §4.5.4） | 无对应协处理器时 coprocessor-not-found trap → `TBR+0x3E0`（向量 #7）；COPST/COPSV 陷阱前写未定义值到 Ri | 两侧 NOP stub | 固件 0 实例；**保留 NOP 并记录偏离**；由 `cop_diff.py` 做两侧 NOP 差分 |
 | **DIV1 Z** | "Set according to remainder of division results, not according to quotient" | §9.9 已改为条件提交后 MDH==0 | 维持（p133 打印示例疑手册笔误） |
 

@@ -8801,3 +8801,15 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * Oracle F15：mailbox/callback/isr2b 加 reset 并接入 `Machine.reset()`；`oracle_infra_test.py` 108/108；
   `frbox_selftest.py` 5838/5838（SKIP 3，0 FAIL）。
 * `cop_diff.py`（手工编码 32 组，两侧 NOP 且一致）32/32；coverage 167/168（仅剩 inte）；gate 32 行全绿。
+
+
+## 131. INTE 真陷阱实现 + 覆盖总账 168/168（2026-12-16 下午）
+
+* 手册 §7.92/§4.5.2：INTE（无操作数 0x9F30）压 PS、PC+2 到系统栈，ILM=4、S=0、I 不变，
+  跳向量 #9（TBR+0x3D8）；无延迟槽。旧两侧"调试断点停机"是简化，非硬件行为。
+* Oracle `fr_emu.eit(keep_i=True)` + `inte → eit(9, 4, keep_i=True)`；QEMU
+  `fr_ops.h fr_eit_ex(clear_i)` + `HELPER(fr_op_inte)` + `trans_inte` 改 `DISAS_JUMP`。
+  `oracle_sem_test.py` A8（33 项）→ **300/300**；`ctrl4_diff.py` `inte` 16/16 真差分，
+  全量 **64/64**（负向 `--negctl inte` / `--negctl-guard inte` 均必 FAIL）。
+* 覆盖总账 **168/168（100.0%）**：黄金窗口 57 + 差分 111（insn 82 + branch 21 +
+  ctrl4 4 + cop 4）；`gate_all.sh` 32 行全绿。详见 `code-review-handover.md` §9.12。

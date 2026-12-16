@@ -155,8 +155,8 @@ static inline void fr_set_dr(CPUArchState *env, unsigned i, uint32_t v)
  *
  * 一律切到系统栈：若原本在 USP 支上，先把 R15 存回 dr3 再切 dr2。
  */
-static inline uint32_t fr_eit(CPUArchState *env, unsigned vec, int level,
-                              uint32_t ret_pc)
+static inline uint32_t fr_eit_ex(CPUArchState *env, unsigned vec, int level,
+                                 uint32_t ret_pc, bool clear_i)
 {
     uint32_t old_ps = fr_get_ps(env);
     uint32_t sp = fr_get_sp(env, 0);
@@ -178,10 +178,18 @@ static inline uint32_t fr_eit(CPUArchState *env, unsigned vec, int level,
                 | ((uint32_t)(level & 0x1F) << 16);
     }
 
-    env->ps &= ~(1u << 4);          /* 进 EIT 先关中断 */
+    if (clear_i) {
+        env->ps &= ~(1u << 4);      /* 进 EIT 先关中断（INTE 例外，I 不变） */
+    }
 
     env->pc = fr_ops_ldl_be(env->tbr + (255 - (vec & 0xFFu)) * 4u);
     return env->pc;
+}
+
+static inline uint32_t fr_eit(CPUArchState *env, unsigned vec, int level,
+                              uint32_t ret_pc)
+{
+    return fr_eit_ex(env, vec, level, ret_pc, true);
 }
 
 /* reti：从系统栈弹 PC、PS（fr_emu._do 的 reti 分支） */

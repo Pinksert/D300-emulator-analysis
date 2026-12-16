@@ -437,3 +437,19 @@ python3 tools/ctrl4_diff.py --probe-inte
 1 = 有失配或自测失败；2 = 用法/环境错误。依赖
 `~/qemu/build-fr/qemu-system-fr`（可用 `QEMU=` 覆盖）、`data/B3000111.bin`、
 `emu/`（Oracle）。本工装只读现有源码与固件，未改任何既有文件。
+
+
+---
+
+## 6. 2026-12-16 更新：`inte` 已按手册实现真陷阱并纳入差分
+
+- 手册 §7.92 p190 / §4.5.2 p46：`INTE` 无操作数（0x9F30）；`SSP-=8`（先压 PS，再压
+  PC+2，栈顶=PC+2）；`ILM=4`；`S=0`；`I 不变`；`PC=(TBR+0x3D8)`（倒序向量 #9）；无延迟槽。
+- 两侧已改：Oracle `eit(..., keep_i=True)` + `inte → eit(9, 4, keep_i=True)`；
+  QEMU `fr_eit_ex(clear_i)` + `HELPER(fr_op_inte)` + `trans_inte`（`pc+2`、`DISAS_JUMP`）。
+- `ctrl4_diff.py`：`inte` 改为 16 组真用例（setup 用 `mov r0,DR0` 设 TBR 指向 stub 内
+  向量槽；handler 用 `ld @(0,R15),r0` / `ld @(4,R15),r1` 读回栈顶 ret_pc 与栈上旧 PS）；
+  全量 **64/64 PASS**（jmpd/callr/callrd/inte 各 16/16）。
+- 区分力：`--negctl inte` 超时 FAIL；`--negctl-guard inte` 布局自检 FAIL。
+- `oracle_sem_test.py` 新增 A8（33 项手册判据），**300/300 PASS**；
+  `coverage_ledger.py` → **168/168（100.0%）**。
