@@ -1498,20 +1498,37 @@ static bool trans_stres(DisasContext *ctx, arg_stres *a)
 
 static bool trans_copop(DisasContext *ctx, arg_copop *a)
 {
-    return true;                    /* 协处理器：fr_emu 里就是 stub */
+    /* 手册 §4.5.4：无对应协处理器 → coprocessor-not-found trap（向量 #7） */
+    gen_helper_fr_cop_trap(tcg_env, tcg_constant_i32(ctx->base.pc_next + 4));
+    ctx->base.is_jmp = DISAS_JUMP;
+    return true;
 }
 
 static bool trans_copld(DisasContext *ctx, arg_copld *a)
 {
+    gen_helper_fr_cop_trap(tcg_env, tcg_constant_i32(ctx->base.pc_next + 4));
+    ctx->base.is_jmp = DISAS_JUMP;
     return true;
 }
 
 static bool trans_copst(DisasContext *ctx, arg_copst *a)
 {
+    /* 手册：COPST 在陷阱前把未定义值写入 Ri（只列 R0-R14）；约定写 0 */
+    if (a->ric < 15) {
+        tcg_gen_movi_i32(cpu_r[a->ric], 0);
+    }
+    gen_helper_fr_cop_trap(tcg_env, tcg_constant_i32(ctx->base.pc_next + 4));
+    ctx->base.is_jmp = DISAS_JUMP;
     return true;
 }
 
 static bool trans_copsv(DisasContext *ctx, arg_copsv *a)
 {
+    /* 同 COPST：未定义值写 Ri 后陷阱（无协处理器 → 总是 not-found） */
+    if (a->ric < 15) {
+        tcg_gen_movi_i32(cpu_r[a->ric], 0);
+    }
+    gen_helper_fr_cop_trap(tcg_env, tcg_constant_i32(ctx->base.pc_next + 4));
+    ctx->base.is_jmp = DISAS_JUMP;
     return true;
 }

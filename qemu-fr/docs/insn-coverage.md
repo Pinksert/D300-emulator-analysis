@@ -351,7 +351,7 @@ tgt = pc + 2 + sx(rel9, 8) * 2
 | 类别 | 条数 | 清单 | 补齐方式 |
 |---|---|---|---|
 | 控制流 | 1 | `inte` | **两侧按手册 §7.92 改为真陷阱**；`ctrl4_diff.py` 16/16 PASS（压 PS/PC+2、ILM=4、S=0、I 不变、向量 #9；详见 §7.1.2） |
-| 协处理器 | 4 | `copld` `copop` `copst` `copsv` | 无**真**指令可造 stub；由 `tools/cop_diff.py` 手工编码 32 组补齐（32/32 PASS，两侧 NOP 一致） |
+| 协处理器 | 4 | `copld` `copop` `copst` `copsv` | 无**真**指令可造 stub；由 `tools/cop_diff.py` 手工编码 32 组补齐（**2026-12-16 下午两侧按手册 §4.5.4 改为 coprocessor-not-found 陷阱 #7**，压 PS/PC+4、S=0、I/ILM 保持，COPST/COPSV 陷阱前 Ri=0；32/32 PASS） |
 
 > **关于 `cop*` 的"0 实例"：结论对，但原来的理由要改写。**
 > 按 2 字节步进扫 B 段镜像**确实**能解出 0x9FC/9FD/9FE/9FF 开头的 4 字节模式

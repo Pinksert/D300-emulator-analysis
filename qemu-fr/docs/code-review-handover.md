@@ -1612,3 +1612,50 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   实测 `poke-on-pc=0x407DC + poke-set=9F59EE68:0001 + D300_WATCH=0x9F59EE68`：rc=0，
   `FR: poke-set ... steps=191521` 且 watch 日志 `addr=0x9f59ee69 ... new=01`（修复前 rc=134）。
 - 回归：`probe_lcd/disp/dev5c/dual60/expeed` 全 PASS；`gate_all.sh` **31 行全绿**（新增 `hw 设备边界定向`）。
+
+
+
+
+### 9.12 第四轮：INTE 真陷阱（两侧）+ 覆盖总账 168/168（2026-12-16 下午）
+
+- **手册 §7.92 p190 / §4.5.2 p46**：INTE 无操作数（0x9F30），调试用软件陷阱：
+  `SSP-4→SSP; PS→(SSP); SSP-4→SSP; PC+2→(SSP); ILM←4; S←0; I 不变; PC←(TBR+3D8H)`
+  （倒序向量 #9），N/Z/V/C 不变、无延迟槽。**旧实现两侧都当调试断点停机，不是硬件行为。**
+- **Oracle**：`emu/fr_emu.py` 的 `eit(..., keep_i=False)` 新增 `keep_i` 参数，
+  `inte` 改调 `self.eit(9, 4, keep_i=True)`；删除 `unimpl_seen["inte"]`/停机分支。
+  `oracle_sem_test.py` 新增 **A8**（手册判据 33 项：编码 0x9F30 + S/I/ILM/flags 4 组合
+  × 8 字段），现 **300/300 PASS**。
+- **QEMU**：`fr_ops.h` 拆出 `fr_eit_ex(..., bool clear_i)`（`fr_eit` 保持清 I 包装）；
+  `helper.c` 新增 `HELPER(fr_op_inte)` → `fr_eit_ex(env, 9, 4, ret_pc, false)`；
+  `trans_inte` 从 `fr_illegal/NORETURN` 改为传 `pc_next+2` + `DISAS_JUMP`。
+- **差分**：`ctrl4_diff.py` 的 `inte` 从跳过改为真用例（16 组）：setup 写 `DR0(TBR)`
+  令 `TBR+0x3D8` 指向 stub 内 handler；布局 `B:inte | B+2:bra .(ret_pc/护栏) |
+  B+4: ld @(0,R15),r0 | B+6: ld @(4,R15),r1 | B+8:bra .(dump-at) | B+12:向量槽`；
+  语义自检断言 PS(S=0/ILM=4/I 保持)、r15/SSP/USP、栈顶 `PC+2` 与栈上旧 PS。
+  **64/64 PASS**（jmpd/callr/callrd/inte 各 16）；`--negctl inte` 必 FAIL、
+  `--negctl-guard inte` 必被拦；删除旧 `--probe-inte`。
+- **覆盖总账**：**168/168（100.0%）**：黄金窗口 57 + 差分 111（insn 82 + branch 21 +
+  ctrl4 4 + cop 4）。`gate_all.sh` 32 行全绿。
+
+### 9.13 第五轮：cop* 未找到协处理器陷阱（两侧）+ Oracle A9（2026-12-16 下午）
+
+- **手册 §7.116-7.119 / §4.5.4 p48**：D300 无协处理器，执行 `copop/copld/copst/copsv`
+  触发 coprocessor-not-found trap：旧 PS、**PC+4**（4 字节指令的 next PC）入系统栈
+  （SSP-=8）、`S=0`（手册未提 I/ILM → 保持）、N/Z/V/C 不变，
+  `PC <- TBR + (255-7)*4 = TBR + 0x3E0`（倒序向量 #7）。
+  **COPST/COPSV** 在陷阱前把未定义值写入 Ri（手册只列 R0–R14；本实现约定写 0，
+  Ri=15 不动栈指针）；COPOP/COPLD 不写通用寄存器。旧两侧 NOP stub 属简化。
+- **Oracle** `fr_emu.py`：`copst/copsv` 先写 `r[ric]=0`（ric<=14），再
+  `eit(7, None, keep_i=True)`（ILM 不改、S 清 0）；删 `unimpl_seen` 计数。
+  `oracle_sem_test.py` 新增 **A9**（编码回读 + 4 条 × 11 项 + COPST Ri=15 四项），
+  现 **341/341 PASS**。
+- **QEMU**：`trans_copop/copld` 与 `trans_copst/copsv` 不再 `return true`，
+  改 `gen_helper_fr_cop_trap(pc_next+4)` + `DISAS_JUMP`；`copst/copsv` 先
+  `movi cpu_r[ric]=0`（ric<15）。`helper.c` 新增 `HELPER(fr_cop_trap)` →
+  `fr_eit_ex(env, 7, -1, ret_pc, false)`。
+- **差分** `cop_diff.py` 重写：从"断言 NOP"改为"断言陷阱 #7"——setup 写 TBR 让
+  `TBR+0x3E0` 指向 stub 内 handler；布局 `B:cop*(4) | B+4:bra .(ret_pc=PC+4/护栏) |
+  B+8:ld @(0,R15),rA | B+10:ld @(4,R15),rB | B+12:bra .(dump-at) | B+16:向量槽`；
+  rA/rB 自动避开 Ric 以观测陷阱前的 Ri=0；32/32 PASS，34 字段一致 + 语义自检。
+- **覆盖**：仍 **168/168（100.0%）**；`gate_all.sh` 32 行全绿（`oracle_sem 341/341`、
+  `cop_diff 32/32`）。至此手册已知指令偏离全部关闭（INTE + cop* 均为真陷阱）。

@@ -183,10 +183,10 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `branch_diff.py` | **条件分支差分**：把"方向"变成坐标（`dump-at` 指预期下一条 PC，护栏自环防假通过）。实测 **20/20** 条条件分支、我复跑 304/304、`--negctl` 两方向必 FAIL |
 | `insn_diff_negctl.sh` | 上者的**正对照**：把 `fr_div0s_ps` 掩码改回旧写法重编译 → 必须 FAIL（实测 2/8 失配、精确报 `ps.d1`）→ 自动还原重编译 |
 | `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
-| `oracle_sem_test.py` | **指令语义定向（手册判据）**（入 `gate_all.sh`）：A1 逻辑 h/b Z/N 按宽度、V/C 不动；A4 `st r15,@-r15` 存减前值；A2 `div1` Z=条件提交后 MDH==0；A3 `mulh/muluh` Z=(MDL==0)；A5 `xchb` Ri 零扩展整字替换；A6 `mulu` N=MDL bit31、`mul/mulu` Z/V；A7 `enter #u10` R15=old-extu(u8*4) 与 LEAVE；A8 `inte` 0x9F30 压 PS/PC+2、ILM=4、S=0、I 不变、跳 TBR+0x3D8（4 组 S/I/ILM/flags）——**300/300 PASS** |
+| `oracle_sem_test.py` | **指令语义定向（手册判据）**（入 `gate_all.sh`）：A1 逻辑 h/b Z/N 按宽度、V/C 不动；A4 `st r15,@-r15` 存减前值；A2 `div1` Z=条件提交后 MDH==0；A3 `mulh/muluh` Z=(MDL==0)；A5 `xchb` Ri 零扩展整字替换；A6 `mulu` N=MDL bit31、`mul/mulu` Z/V；A7 `enter #u10` R15=old-extu(u8*4) 与 LEAVE；A8 `inte` 0x9F30 压 PS/PC+2、ILM=4、S=0、I 不变、跳 TBR+0x3D8；A9 `cop*` 未找到协处理器陷阱 #7（TBR+0x3E0，压 PS/PC+4、S=0、I/ILM 保持，COPST/COPSV 陷阱前 Ri=0）——**341/341 PASS** |
 | `oracle_infra_test.py` | **Oracle 机器/设备层定向**（入 `gate_all.sh`）：F1 串口 IRQ 接线、F2 `ram-vram` 映射与邻接、F3 dual60 双通道快照不互盖、F4/F6/F14 reset/重叠/审计与 RAM 清零、F7 字节序、F8-F13 自检与注释、F15 mailbox/callback/isr2b reset 与快照隔离，**108/108 PASS** |
 | `hw_edge_test.py` | **hw 设备边界 + 探针安全定向**（入 `gate_all.sh`，23 项）：iolog+lcd 同开互斥报错、expeed 16 位端口按字节拆/B 通道 RMW+EN 解出 0x1234（含反对照）、dev5c 2 字节门铃、expeed/iolog/lcd reset 回调、ui 浮层不再错用 sel 索引描述符、ser50 静态核实、logw/dumpmem/splog/inject-set/inject-set2/EIT-reti 在 `D300_WATCH` 同址下不 fatal、无残留 QEMU |
-| `cop_diff.py` | **协处理器 4 条指令差分**（入 `gate_all.sh`）：按 CGEN cop-stub 字段布局手工编码`copop/copld/copst/copsv` 各 8 组共 32 组 stub；QEMU 与 Oracle 34 字段一致且独立断言两侧均为 NOP；32/32 PASS（`--cases 1` 供 `coverage_ledger.py` 解析） |
+| `cop_diff.py` | **协处理器 4 条指令差分**（入 `gate_all.sh`）：按字段布局手工编码 `copop/copld/copst/copsv` 各 8 组共 32 组（固件无真实例）；按手册 §4.5.4 验证无协处理器时 coprocessor-not-found trap（压 PS/PC+4、S=0、I/ILM 保持、PC←TBR+0x3E0 向量 #7；COPST/COPSV 陷阱前 Ri=0 约定）→ 34 字段一致 + 语义自检 **32/32 PASS** |
 | `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |
 | `probe_ser50_hw2.sh` / `probe_ser50_hw2b.sh` | hw2 的运行验证：前者比两种 `D300_SER50_REPLY` 下的时钟沿/完整轮次；后者在 `0x1254EE` 用 reglog 直接取应答字 `r5` |
 | `probe_read_pcs.sh` | 批量数一组 PC 的执行次数，**末尾强制带阳性对照**（`0x1200AC`），防"探针没工作" |

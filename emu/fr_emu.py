@@ -941,7 +941,17 @@ class Fr:
             r[g("ri")] = (r[g("ri")] + 4) & M32
             return
         if mn in ("copop", "copld", "copst", "copsv"):
-            self.unimpl_seen[mn] = self.unimpl_seen.get(mn, 0) + 1
+            # 手册 §7.116-7.119 / §4.5.4 (p48)：D300 无协处理器，执行 cop* 触发
+            # coprocessor-not-found trap：旧 PS 入系统栈、next PC(PC+4) 入栈、
+            # SSP-=8、S=0（手册未提 I/ILM 改写，按不变处理）、
+            # PC <- TBR + (255-7)*4 = TBR + 0x3E0（倒序向量 #7）；N/Z/V/C 不变。
+            # 手册：COPST/COPSV 在陷阱前把未定义值写入 Ri（只列 R0-R14）；
+            # 未定义值约定写 0（Ri=15 不动栈指针，见 cop_diff 报告）。
+            if mn in ("copst", "copsv"):
+                ri = g("ric")
+                if ri <= 14:
+                    r[ri] = 0
+            self.eit(7, None, keep_i=True)
             return
 
         raise Unimpl(mn)

@@ -29,6 +29,11 @@
         无操作数 0x9F30；SSP-4→SSP/PS→(SSP)；SSP-4→SSP/PC+2→(SSP)；
         ILM=4、S=0、**I 不变**（与其它 EIT 不同）、N/Z/V/C 不变；
         PC=(TBR+3D8H)（倒序向量 #9）；无延迟槽。
+  A9  copop/copld/copst/copsv（§7.116-7.119 / §4.5.4 p48）：
+        D300 无协处理器 → coprocessor-not-found trap：压 PS、PC+4（next PC），
+        SSP-=8、S=0（I/ILM 手册未提，保持）、N/Z/V/C 不变，
+        PC=(TBR+3E0H)（倒序向量 #7）；COPST/COPSV 陷阱前把未定义值写入 Ri
+        （只列 R0-R14；约定写 0，Ri=15 不动栈指针）；COPOP/COPLD 不写 GPR。
 
 期望值全部由本文件按 CGEN 语义独立计算，不读取 Oracle 内部标志/结果当判据。
 
@@ -463,6 +468,77 @@ def test_a8():
         check("inte %s 无延迟槽" % tag, int(cpu.delay is None), 1)
 
 
+# ---------------------------------------------------------------- A9 cop*
+COP_HALF = {"copop": 0x9FC0, "copld": 0x9FD0,
+            "copst": 0x9FE0, "copsv": 0x9FF0}
+
+
+def enc_cop(mnem, u4c, ccc, regj, regi):
+    return (((COP_HALF[mnem] | (u4c & 0xF)) << 16)
+            | ((ccc & 0xFF) << 8) | ((regj & 0xF) << 4) | (regi & 0xF))
+
+
+def test_a9():
+    print("[A9] cop*：无协处理器 → coprocessor-not-found trap #7（TBR+0x3E0）")
+    w = enc_cop("copst", 0x3, 0x5A, 0xC, 0x7)
+    r = TABLE.decode(w.to_bytes(4, "big"), 0)
+    check("copst 编码回读（4 字节）",
+          int(r is not None and r[0] == "copst" and r[1] == 0x9FE0
+              and r[3] == 4), 1)
+    tbr = 0x000EFC00
+    handler = 0x00222222
+    ssp_in = 0x0003F000
+    usp_in = 0x00090000
+    for mnem in ("copop", "copld", "copst", "copsv"):
+        regi = 0x7
+        word = enc_cop(mnem, 0x3, 0x5A, 0xC, regi)
+        mach = Machine(0x9FC0)
+        cpu, mem = mach.cpu, mach.m
+        mem.load_rom(ROM_BASE, word.to_bytes(4, "big") + b"\x00" * 12)
+        cpu.dr[0] = tbr
+        mem.wr(tbr + 0x3E0, 4, handler)          # 倒序向量 #7
+        cpu.r[15] = ssp_in
+        cpu.dr[2] = ssp_in
+        cpu.dr[3] = usp_in
+        cpu.ps = (0x0A << 16) | (1 << 5) | (1 << 4) | 0b1010
+        cpu.r[regi] = 0xDEADBEEF
+        old_ps = cpu.ps
+        ret_pc = (cpu.pc + 4) & M32
+        mach.run(1)
+        exp_ps = old_ps & ~0x20                  # 仅 S 清 0
+        check("%s 陷阱后 PC=TBR+3E0 槽" % mnem, cpu.pc, handler)
+        check("%s PS(S=0/I/ILM/标志保持)" % mnem, cpu.ps, exp_ps)
+        check("%s SSP-=8" % mnem, cpu._get_sp(0), ssp_in - 8)
+        check("%s r15=SSP" % mnem, cpu.r[15], ssp_in - 8)
+        check("%s [SSP]=PC+4" % mnem, mem.rd(ssp_in - 8, 4), ret_pc)
+        check("%s [SSP+4]=旧 PS" % mnem, mem.rd(ssp_in - 4, 4), old_ps)
+        check("%s USP 保持" % mnem, cpu.dr[3], usp_in)
+        if mnem in ("copst", "copsv"):
+            check("%s 陷阱前 Ri=0（未定义写约定）" % mnem, cpu.r[regi], 0)
+        else:
+            check("%s 不动 GPR" % mnem, cpu.r[regi], 0xDEADBEEF)
+        check("%s 无延迟槽" % mnem, int(cpu.delay is None), 1)
+
+    # COPST Ri=15：手册只列 R0-R14，不动栈指针
+    word = enc_cop("copst", 0x0, 0x00, 0x0, 0xF)
+    mach = Machine(0x9FC0)
+    cpu, mem = mach.cpu, mach.m
+    mem.load_rom(ROM_BASE, word.to_bytes(4, "big") + b"\x00" * 12)
+    cpu.dr[0] = tbr
+    mem.wr(tbr + 0x3E0, 4, handler)
+    cpu.r[15] = 0x0003E000                   # S=0 时 r15 即 SSP
+    cpu.dr[2] = ssp_in
+    cpu.dr[3] = usp_in
+    cpu.ps = 0x001F0000
+    old_ps = cpu.ps
+    ret_pc = (cpu.pc + 4) & M32
+    mach.run(1)
+    check("copst Ri=15 不清 r15（陷阱后=旧SSP-8）", cpu.r[15], 0x0003DFF8)
+    check("copst Ri=15 PS 不变", cpu.ps, old_ps)
+    check("copst Ri=15 [SSP]=PC+4", mem.rd(0x0003DFF8, 4), ret_pc)
+    check("copst Ri=15 [SSP+4]=旧 PS", mem.rd(0x0003DFFC, 4), old_ps)
+
+
 def main():
     test_a1()
     test_a4()
@@ -472,6 +548,7 @@ def main():
     test_a6()
     test_a7()
     test_a8()
+    test_a9()
     print()
     if FAIL:
         print("FAIL：%d/%d 项不通过：%s" % (len(FAIL), TOTAL, ", ".join(FAIL[:8])))

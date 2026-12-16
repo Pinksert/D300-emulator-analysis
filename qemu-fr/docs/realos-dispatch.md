@@ -8813,3 +8813,13 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   全量 **64/64**（负向 `--negctl inte` / `--negctl-guard inte` 均必 FAIL）。
 * 覆盖总账 **168/168（100.0%）**：黄金窗口 57 + 差分 111（insn 82 + branch 21 +
   ctrl4 4 + cop 4）；`gate_all.sh` 32 行全绿。详见 `code-review-handover.md` §9.12。
+
+
+## 132. cop* 未找到协处理器陷阱实现（2026-12-16 下午）
+
+* 手册 §7.116-7.119 / §4.5.4：D300 无协处理器 → coprocessor-not-found trap：
+  压 PS、PC+4（SSP-=8）、S=0、I/ILM 保持、PC←TBR+0x3E0（向量 #7）；
+  COPST/COPSV 陷阱前写未定义值到 Ri（R0–R14，约定 0；Ri=15 不动 SP）。
+* Oracle `fr_emu.py` + QEMU `trans_cop*` / `HELPER(fr_cop_trap)` 两侧改为真陷阱；
+  `oracle_sem_test.py` A9 → **341/341**；`cop_diff.py` 重写为陷阱差分 **32/32**；
+  覆盖仍 168/168；`gate_all.sh` 32 行全绿。详见 `code-review-handover.md` §9.13。

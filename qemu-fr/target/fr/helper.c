@@ -582,6 +582,17 @@ void HELPER(fr_op_inte)(CPUArchState *env, uint32_t ret_pc)
 }
 
 /*
+ * COPOP/COPLD/COPST/COPSV（手册 §7.116-7.119 / §4.5.4 p48）：D300 没有协处理器，
+ * 触发 coprocessor-not-found trap：PS、PC+4 入系统栈（SSP-=8）、S=0，
+ * PC <- TBR + (255-7)*4 = TBR + 0x3E0（倒序向量 #7）。
+ * 手册未提 I / ILM 改写 → 保持（clear_i=false, level=-1）；N/Z/V/C 不动。
+ */
+void HELPER(fr_cop_trap)(CPUArchState *env, uint32_t ret_pc)
+{
+    fr_eit_ex(env, 7, -1, ret_pc, false);
+}
+
+/*
  * ILM 变化记录（D300_PSDBG=1，默认关，最多 40 条）。
  *
  * 为什么要一个"任何来源"的钩子：reti 只覆盖"从帧里恢复 PS"这一条路，
