@@ -160,6 +160,13 @@ class Irq2B:
         self.answers = 0          # 一共替外设答过几次话
         self.history = []         # [(次数, 覆盖增量, 回调摘要)]
 
+    def reset(self):
+        """清运行态计数/答话数/历史；machine 与向量配置保留。"""
+        self.count = 0
+        self.answers = 0
+        self.history = []
+        return self
+
     # ------------------------------------------------------------ 观测
     def installed(self):
         return self.machine.vector(VEC) == ENTRY

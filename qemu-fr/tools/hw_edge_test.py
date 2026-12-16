@@ -20,6 +20,8 @@
   5. d300_ui 浮层：不得再用 s->sel 去索引描述符表（desc_type/desc_fn）；
      浮层照样能渲染出 PPM
   6. ser50_new_txn 的静态结论（不改代码）：不碰 cs[] 与 Oracle 口径一致
+  7. 探针 + D300_WATCH 同址不再 fatal：logw / dumpmem / splog，
+     inject-set / inject-set2，以及 EIT/reti 栈读写
 
 结束前核对 `pgrep -c -x qemu-system-fr` == 0。
 """
@@ -374,6 +376,94 @@ def t_ser50_static():
     check("6. ser50_new_txn 不碰 cs[] 与 Oracle 一致（静态核实）", ok)
 
 
+def _watch_run(tag, env_kw, qargs, step=192000, timeout=20):
+    log = os.path.join(WORK, "watch_%s.log" % tag)
+    js = os.path.join(WORK, "watch_%s.json" % tag)
+    wlog = os.path.join(WORK, "watch_%s.wlog" % tag)
+    for f in (log, js, wlog):
+        if os.path.exists(f):
+            os.unlink(f)
+    env = base_env(D300_WATCH_LOG=wlog, **env_kw)
+    p = run_qemu([
+        "-global", "fr-cpu.dump-at-step=%d" % step,
+        "-global", "fr-cpu.dump-file=" + js,
+        "-display", "none", "-serial", "none", "-monitor", "none",
+        "-d", "unimp", "-D", log,
+    ] + qargs, env=env, timeout=timeout)
+    txt = open(log, encoding="utf-8", errors="replace").read() \
+        if os.path.exists(log) else ""
+    wtxt = open(wlog, encoding="utf-8", errors="replace").read() \
+        if os.path.exists(wlog) else ""
+    bad = any(s in (p.stderr + p.stdout)
+              for s in ("cpu_io_recompile", "fatal"))
+    return p, txt, wtxt, bad
+
+
+def t_watch_probes():
+    p, txt, wtxt, bad = _watch_run(
+        "logw", dict(D300_WATCH="0x9F59EE68"),
+        ["-global", "fr-cpu.logw-on-pc=0x407DC",
+         "-global", "fr-cpu.logw-addr=0x9F59EE68"])
+    check("8a. logw + D300_WATCH 同址不 fatal（FR: 观察）",
+          p.returncode == 0 and not bad and
+          "FR: 观察 0x9f59ee68 = 0x00000000" in txt,
+          "rc=%s" % p.returncode)
+
+    p, txt, wtxt, bad = _watch_run(
+        "dumpmem", dict(D300_WATCH="0x9F59EE68", D300_WATCH_LEN="16"),
+        ["-global", "fr-cpu.dumpmem-on-pc=0x407DC",
+         "-global", "fr-cpu.dumpmem-addr=0x9F59EE68",
+         "-global", "fr-cpu.dumpmem-len=16",
+         "-global", "fr-cpu.dumpmem-after=0"])
+    check("8b. dumpmem + D300_WATCH 同址不 fatal（FR: 转储）",
+          p.returncode == 0 and not bad and
+          "FR: 转储 0x9f59ee68 +16" in txt,
+          "rc=%s" % p.returncode)
+
+    p, txt, wtxt, bad = _watch_run(
+        "splog", dict(D300_WATCH="0x3F000", D300_WATCH_LEN="8"),
+        ["-global", "fr-cpu.splog-on-pc=0x40000",
+         "-global", "fr-cpu.splog-max=1"], step=1000)
+    check("8c. splog 入口读 SSP 栈 + D300_WATCH 不 fatal（FR: SP 采样）",
+          p.returncode == 0 and not bad and
+          "FR: SP 采样 pc=0x00040000 sp=0x0003f000" in txt,
+          "rc=%s" % p.returncode)
+
+    p, txt, wtxt, bad = _watch_run(
+        "injset", dict(D300_WATCH="0x9F59EE68"),
+        ["-global", "fr-cpu.inject-on-pc=0x407DC",
+         "-global", "fr-cpu.inject-force=1",
+         "-global", "fr-cpu.inject-set-addr=0x9F59EE68",
+         "-global", "fr-cpu.inject-set-mask=0x0001"])
+    check("8d. inject-set + D300_WATCH 同址不 fatal（FR: 事件位）",
+          p.returncode == 0 and not bad and
+          "FR: 事件位 0x9f59ee68: 0x0000 -> 0x0001" in txt and
+          "addr=0x9f59ee69 size=1 old=00 new=01" in wtxt,
+          "rc=%s" % p.returncode)
+
+    p, txt, wtxt, bad = _watch_run(
+        "injset2", dict(D300_WATCH="0x9F59EE68"),
+        ["-global", "fr-cpu.inject-on-pc=0x407DC",
+         "-global", "fr-cpu.inject-force=1",
+         "-global", "fr-cpu.inject-set2-addr=0x9F59EE68",
+         "-global", "fr-cpu.inject-set2-mask=0x0002"])
+    check("8e. inject-set2 + D300_WATCH 同址不 fatal（FR: 事件位2）",
+          p.returncode == 0 and not bad and
+          "FR: 事件位2 0x9f59ee68: 0x0000 -> 0x0002" in txt and
+          "addr=0x9f59ee69 size=1 old=00 new=02" in wtxt,
+          "rc=%s" % p.returncode)
+
+    p, txt, wtxt, bad = _watch_run(
+        "eit_reti", dict(D300_WATCH="0x3EFF8", D300_WATCH_LEN="8"),
+        ["-global", "fr-cpu.inject-on-pc=0x40000",
+         "-global", "fr-cpu.inject-force=1"])
+    check("8f. EIT 压栈/reti 读栈 + D300_WATCH 不 fatal",
+          p.returncode == 0 and not bad and
+          "FR: 快照已写出（pc=0x000407dc, steps=192000）" in txt and
+          "addr=0x3eff9 size=1 old=00 new=04" in wtxt,
+          "rc=%s" % p.returncode)
+
+
 def t_no_leftover_qemu():
     p = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -390,7 +480,7 @@ def main():
         print("找不到固件: %s" % FW)
         return 2
     tests = [t_iolog_lcd_mutex, t_expeed, t_dev5c, t_reset, t_ui,
-             t_ser50_static, t_no_leftover_qemu]
+             t_ser50_static, t_watch_probes, t_no_leftover_qemu]
     try:
         for t in tests:
             t()

@@ -443,8 +443,9 @@ void HELPER(fr_op_mul)(CPUArchState *env, uint32_t a, uint32_t b, uint32_t kind)
 
         env->mdh = (uint32_t)(t >> 32);
         env->mdl = (uint32_t)t;
+        /* 手册 §7.34 MULU：N 取 MDL bit31（不是 MDH）；Z=(MDL==0)，V=MDH!=0 */
         env->ps = (env->ps & ~0x0Cu)
-                | ((env->mdh & 0x80000000u) ? 0x08u : 0u)
+                | ((env->mdl & 0x80000000u) ? 0x08u : 0u)
                 | (env->mdl == 0 ? 0x04u : 0u);
         env->ps = (env->ps & ~2u) | (env->mdh != 0 ? 2u : 0u);
         return;
@@ -847,11 +848,13 @@ uint32_t HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
 }
 
 /*
- * 采样一个 32 位内核变量（只读 RAM，不碰地址空间）。
+ * 采样一个 32 位内核变量（只读，直接读 address_space_memory）。
  *
  * 逐字节拼是因为不能用 cpu_ldl_data 直接读 32 位：那条路在 MMIO 上会要求
- * 回编 TB（本 target 在那条路上会 fatal），而四次单字节读对任何 MemoryRegion
- * 都成立。只在值变化时打一行。
+ * 回编 TB（本 target 在那条路上会 fatal）。cpu_ldub_data 同样是无 _ra 包装
+ * （retaddr=0），目标被 D300_WATCH 盖成 MMIO 时也会 fatal；这里逐字节走
+ * address_space_ldub，对任何 MemoryRegion 都成立且不需要回编 TB。
+ * 只在值变化时打一行。
  */
 void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
 {
@@ -862,7 +865,8 @@ void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
     int i;
 
     for (i = 0; i < 4; i++) {
-        v = (v << 8) | cpu_ldub_data(env, addr + i);
+        v = (v << 8) | address_space_ldub(&address_space_memory, addr + i,
+                                          MEMTXATTRS_UNSPECIFIED, NULL);
     }
     if (!inited || addr != last_addr || v != last_val) {
         qemu_log_mask(LOG_UNIMP,
@@ -876,11 +880,13 @@ void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
 }
 
 /*
- * 一次性转储一段 RAM（只读，逐字节读，不碰地址空间）。
+ * 一次性转储一段内存（只读，逐字节读 address_space_memory）。
  *
  * 用途：看"派发把哪个 PS 存进了任务上下文"这类问题 —— TCB 一块 44 字节，
  * logw 一次只能看 4 个字节。用 static 的 done 保证只打一次：
  * dumpmem-on-pc 一般挂在派发段里，那条 PC 每切换一次就过一遍。
+ * 逐字节走 address_space_ldub（而非 cpu_ldub_data），理由同 fr_logw：
+ * 被 D300_WATCH 盖成 MMIO 时也能读且不触发回编。
  */
 void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 {
@@ -908,7 +914,8 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 
         for (j = 0; j < n; j++) {
             snprintf(line + j * 3, 4, " %02x",
-                     cpu_ldub_data(env, addr + i + j));
+                     address_space_ldub(&address_space_memory, addr + i + j,
+                                        MEMTXATTRS_UNSPECIFIED, NULL));
         }
         line[n * 3] = '\0';
         qemu_log_mask(LOG_UNIMP, "  +%03" PRIx32 "%s\n", i, line);
@@ -1608,8 +1615,9 @@ void HELPER(fr_regset)(CPUArchState *env, uint32_t pc)
  * 为什么需要它：`-d cpu` 在 TB 边界打寄存器组时 `PC=` 那一行常常还写着上一条
  * 块的首址（"滞后一块"），所以"reti 之前 SP 是多少、栈上是哪两个词"抓不准。
  * reti 弹的正好是 [SP]=PC、[SP+4]=PS，这三样一起打出来才能判断"弹的是不是
- * 真帧"。逐字节读（cpu_ldub_data）而不是 cpu_ldl_data，理由同 fr_logw：
- * 32 位读在 MMIO 上要求回编 TB，本 target 那条路会 fatal。
+ * 真帧"。逐字节读 address_space_ldub（而非 cpu_ldub_data/cpu_ldl_data），
+ * 理由同 fr_logw：无 _ra 的 CPU 读写遇到 MMIO(watch) 会要求回编 TB，本
+ * target 那条路会 fatal；直接访问地址空间不触发回编。
  */
 void HELPER(fr_splog)(CPUArchState *env, uint32_t pc)
 {
@@ -1622,10 +1630,13 @@ void HELPER(fr_splog)(CPUArchState *env, uint32_t pc)
         return;
     }
     for (i = 0; i < 4; i++) {
-        w0 = (w0 << 8) | cpu_ldub_data(env, sp + i);
+        w0 = (w0 << 8) | address_space_ldub(&address_space_memory, sp + i,
+                                            MEMTXATTRS_UNSPECIFIED, NULL);
     }
     for (i = 0; i < 4; i++) {
-        w1 = (w1 << 8) | cpu_ldub_data(env, sp + 4 + i);
+        w1 = (w1 << 8) | address_space_ldub(&address_space_memory,
+                                            sp + 4 + i,
+                                            MEMTXATTRS_UNSPECIFIED, NULL);
     }
     n++;
     qemu_log_mask(LOG_UNIMP,
@@ -1894,9 +1905,9 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
      * 位先到才能被读到。见 cpu.h 里 inject_set_addr 的注释。
      */
     if (env->inject_set_addr != 0 && env->inject_set_mask != 0) {
-        uint16_t old = cpu_lduw_data(env, env->inject_set_addr);
+        uint16_t old = fr_poke_ld16(env->inject_set_addr);
 
-        cpu_stw_data(env, env->inject_set_addr,
+        fr_poke_st16(env->inject_set_addr,
                      old | (uint16_t)env->inject_set_mask);
         qemu_log_mask(LOG_UNIMP,
                       "FR: 事件位 0x%08x: 0x%04x -> 0x%04x（steps=%" PRIu64
@@ -1910,9 +1921,9 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
      * 才会走 0x40CFC"这条链（§46）。
      */
     if (env->inject_set2_addr != 0 && env->inject_set2_mask != 0) {
-        uint16_t old = cpu_lduw_data(env, env->inject_set2_addr);
+        uint16_t old = fr_poke_ld16(env->inject_set2_addr);
 
-        cpu_stw_data(env, env->inject_set2_addr,
+        fr_poke_st16(env->inject_set2_addr,
                      old | (uint16_t)env->inject_set2_mask);
         qemu_log_mask(LOG_UNIMP,
                       "FR: 事件位2 0x%08x: 0x%04x -> 0x%04x（steps=%" PRIu64

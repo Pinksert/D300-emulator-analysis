@@ -24,6 +24,7 @@ run "单指令差分"       bash tools/insn_diff.sh
 run "hw 设备边界定向"   python3 tools/hw_edge_test.py
 run "条件分支差分"     python3 tools/branch_diff.py
 run "控制流四条差分"   python3 tools/ctrl4_diff.py
+run "协处理器差分"     python3 tools/cop_diff.py
 run "显示控制器断言"   bash tools/probe_lcd.sh
 run "完成通道断言"     bash tools/probe_done.sh
 run "双通道器件断言"   bash tools/probe_dual60.sh

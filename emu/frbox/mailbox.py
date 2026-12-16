@@ -73,6 +73,17 @@ class Mailbox:
         if machine is not None:
             self.load_sample()
 
+    def reset(self):
+        """清运行态（计数/历史/样本标记）；mbx/buf/sample/size 配置保留。
+
+        Machine.reset 会清空 RAM（发送缓冲随之归零），所以 loaded 也归 False；
+        下一次 send() 会按 sample 自动重抄消息体。
+        """
+        self.sent = 0
+        self.history = []
+        self.loaded = False
+        return self
+
     # ---------------------------------------------------------- 消息体
     def load_sample(self):
         """把固件自己那条消息抄到发送缓冲 —— 用它就不用猜格式。"""

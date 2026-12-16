@@ -292,6 +292,14 @@ class Machine:
         self._spin_base = None
         self._spin_count = 0
         self.spin_breaker.reset()
+        # F15：手动挂接的 mailbox/callback/isr2b 不在 devices 里，复位时单独清
+        # 它们的运行态（配置字段保留）；未挂接时无影响。
+        if self.msg is not None:
+            self.msg.reset()
+        if self.cb is not None:
+            self.cb.reset()
+        if self.isr2b is not None:
+            self.isr2b.reset()
         # F14：复位清总线审计计数与全部 RAM 内容（与新建机器口径一致），
         # 随后重放 poke，再指向新 CPU。
         self.bus.reset_audit()

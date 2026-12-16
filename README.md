@@ -157,8 +157,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_baseline.py` | **Oracle 侧**：`frbox` 跑固定断点，产出 `tests/golden/*.json` |
 | `parity_diff.py` | 35 个字段逐字段比对，缺字段直接判失败 |
 | `ctrl4_diff.py` | **控制流四条差分**：`jmpd`/`callr`/`callrd` 各 16/16（返回地址写 RP、延迟槽副作用可观测）；`--guard-test` 实证"去掉护栏会假通过"；`inte` 两侧都停机故记为不可测 |
-| `coverage_ledger.py` | **覆盖总账**：把"黄金窗口真的执行过"与"两个差分工具验过"并起来，回答 168 条里还剩多少条从未验过（当前 **160/168**，剩 4 条控制流 + 4 条固件无实例的 `cop*`）。它抓到过 `branch_diff` 漏 `bge` |
-| `gate_all.sh` | **一次跑完全部验收维度**（31 行：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / hw 设备边界定向 / … / 实时操作 / 操作模拟），每维一行结论 |
+| `coverage_ledger.py` | **覆盖总账**：把"黄金窗口真的执行过"与差分工具验过并起来，回答 168 条里还剩多少条从未验过（当前 **167/168（99.4%）**，仅剩 `inte`；`copld/copop/copst/copsv` 已由 `cop_diff.py` 手工编码补齐） |
+| `gate_all.sh` | **一次跑完全部验收维度**（32 行：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / hw 设备边界定向 / 条件/控制流差分 / 协处理器差分 / 器件断言 / 画面 / 实时操作 / 操作模拟 / 覆盖总账），每维一行结论 |
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_mnem.sh` + `mnem_parity.py` | **指令分布验收（第二维）**：`trace-insn` 抓 PC → 用 Oracle 解码表反解 → 与黄金 `mnemonics` 直方图逐项比。实测 A **45/45**、B **55/55**，次数一笔不差；`--negctl` 两项反向对照都能 FAIL；`--cov` 顺带报执行覆盖度（57/168） |
 | `mnem_hist.py` | 从 `-d in_asm,exec,nochain` 日志统计助记符直方图（不依赖 QEMU dump 的 `mnemonics`，那条是硬编码空 `{}`） |
@@ -183,9 +183,10 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `branch_diff.py` | **条件分支差分**：把"方向"变成坐标（`dump-at` 指预期下一条 PC，护栏自环防假通过）。实测 **20/20** 条条件分支、我复跑 304/304、`--negctl` 两方向必 FAIL |
 | `insn_diff_negctl.sh` | 上者的**正对照**：把 `fr_div0s_ps` 掩码改回旧写法重编译 → 必须 FAIL（实测 2/8 失配、精确报 `ps.d1`）→ 自动还原重编译 |
 | `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
-| `oracle_sem_test.py` | **指令语义定向（手册判据）**（入 `gate_all.sh`）：A1 `andh/orh/eorh/andb/orb/eorb` 的 Z/N 按 h/b 宽度、V/C 不动；A4 `st r15,@-r15` 存减 4 前值；A2 `div1` Z=条件提交后 MDH==0；A3 `mulh/muluh` Z=(MDL==0)；A5 `xchb` Ri 零扩展整字替换、旗标不动——**200/200 PASS** |
-| `oracle_infra_test.py` | **Oracle 机器/设备层定向**（入 `gate_all.sh`）：F1 串口 IRQ 接线、F2 `ram-vram` 映射与邻接、F3 dual60 双通道快照不互盖、F4/F6/F14 reset/重叠/审计与 RAM 清零、F7 字节序、F8-F13 自检与注释，68/68 PASS（修复前 28/68） |
-| `hw_edge_test.py` | **hw 设备边界定向**（入 `gate_all.sh`，5.1s/17 项）：iolog+lcd 同开互斥报错、expeed 16 位端口按字节拆/B 通道 RMW+EN 解出 0x1234（含反对照）、dev5c 2 字节门铃、expeed/iolog/lcd reset 回调、ui 浮层不再错用 sel 索引描述符、ser50 静态核实、无残留 QEMU |
+| `oracle_sem_test.py` | **指令语义定向（手册判据）**（入 `gate_all.sh`）：A1 逻辑 h/b Z/N 按宽度、V/C 不动；A4 `st r15,@-r15` 存减前值；A2 `div1` Z=条件提交后 MDH==0；A3 `mulh/muluh` Z=(MDL==0)；A5 `xchb` Ri 零扩展整字替换；A6 `mulu` N=MDL bit31、`mul/mulu` Z/V；A7 `enter #u10` R15=old-extu(u8*4) 与 LEAVE ——**267/267 PASS** |
+| `oracle_infra_test.py` | **Oracle 机器/设备层定向**（入 `gate_all.sh`）：F1 串口 IRQ 接线、F2 `ram-vram` 映射与邻接、F3 dual60 双通道快照不互盖、F4/F6/F14 reset/重叠/审计与 RAM 清零、F7 字节序、F8-F13 自检与注释、F15 mailbox/callback/isr2b reset 与快照隔离，**108/108 PASS** |
+| `hw_edge_test.py` | **hw 设备边界 + 探针安全定向**（入 `gate_all.sh`，23 项）：iolog+lcd 同开互斥报错、expeed 16 位端口按字节拆/B 通道 RMW+EN 解出 0x1234（含反对照）、dev5c 2 字节门铃、expeed/iolog/lcd reset 回调、ui 浮层不再错用 sel 索引描述符、ser50 静态核实、logw/dumpmem/splog/inject-set/inject-set2/EIT-reti 在 `D300_WATCH` 同址下不 fatal、无残留 QEMU |
+| `cop_diff.py` | **协处理器 4 条指令差分**（入 `gate_all.sh`）：按 CGEN cop-stub 字段布局手工编码`copop/copld/copst/copsv` 各 8 组共 32 组 stub；QEMU 与 Oracle 34 字段一致且独立断言两侧均为 NOP；32/32 PASS（`--cases 1` 供 `coverage_ledger.py` 解析） |
 | `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |
 | `probe_ser50_hw2.sh` / `probe_ser50_hw2b.sh` | hw2 的运行验证：前者比两种 `D300_SER50_REPLY` 下的时钟沿/完整轮次；后者在 `0x1254EE` 用 reglog 直接取应答字 `r5` |
 | `probe_read_pcs.sh` | 批量数一组 PC 的执行次数，**末尾强制带阳性对照**（`0x1200AC`），防"探针没工作" |

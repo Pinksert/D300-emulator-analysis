@@ -616,9 +616,11 @@ class Fr:
         if mn == "mulu":
             t = (r[g("ri")] & M32) * (r[g("rj")] & M32)    # DI 无符号 64 位乘积
             self.mdh, self.mdl = (t >> 32) & M32, t & M32
-            self.n = (self.mdh >> 31) & 1                  # (lt MDH 0) signed WI
-            self.z = 1 if self.mdl == 0 else 0              # (eq MDL 0)
-            self.v = 1 if self.mdh != 0 else 0              # (ne MDH 0)
+            # 手册 CM71-00101-5E §7.34 MULU：N = MDL bit31（不是 MDH），
+            # Z = (MDL==0)，V/C 同当前实现（V=乘积溢出 32 位，C 不变）。
+            self.n = (self.mdl >> 31) & 1
+            self.z = 1 if self.mdl == 0 else 0
+            self.v = 1 if self.mdh != 0 else 0
             return
         if mn == "mulh":
             t = sx(r[g("ri")] & 0xFFFF, 16) * sx(r[g("rj")] & 0xFFFF, 16)
@@ -813,10 +815,14 @@ class Fr:
 
         # ---------- 栈帧 ----------
         if mn == "enter":
-            r[15] = (r[15] - 4) & M32
-            m.wr(r[15], 4, r[14], pc)
-            r[14] = r[15]
-            r[15] = (r[15] - g("u10") * 4) & M32
+            # 手册 CM71-00101-5E §7.133：R14→(R15-4)；R15-4→R14；
+            # R15 - extu(u8*4) → R15（u8 为编码字段 raw，汇编 #u10 = raw*4）。
+            # 旧实现多减了 4（先 R15-=4 再减 raw*4）。
+            _old_sp = r[15]
+            _new_r14 = (_old_sp - 4) & M32
+            m.wr(_new_r14, 4, r[14], pc)
+            r[14] = _new_r14
+            r[15] = (_old_sp - g("u10") * 4) & M32
             return
         if mn == "leave":
             r[15] = (r[14] + 4) & M32

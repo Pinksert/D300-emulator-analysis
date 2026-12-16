@@ -22,8 +22,50 @@
 
 #include "cpu.h"
 #include "exec/cpu_ldst.h"
+#include "exec/address-spaces.h"
+#include "exec/memory.h"
 
 #define FR_M32 0xFFFFFFFFu
+
+/*
+ * EIT/reti 的栈与向量表 32 位大端读写：直接访问 address_space_memory，
+ * 不走 CPU TLB。cpu_stl_data/cpu_ldl_data 是无 _ra 包装（retaddr=0），
+ * 栈地址一旦被 D300_WATCH 盖成 MMIO，在 helper 里会走 cpu_io_recompile
+ * 那条路并 abort（与 §4.7 poke 的 fatal 同源）；address_space_* 照常回调
+ * MemoryRegion 且不需要回编 TB。未 4 字节对齐时按大端拆字节，避免未置
+ * valid.unaligned 的 MMIO 丢弃访问。
+ */
+static inline uint32_t fr_ops_ldl_be(uint32_t addr)
+{
+    uint32_t v = 0;
+    int i;
+
+    if ((addr & 3u) == 0) {
+        return address_space_ldl_be(&address_space_memory, addr,
+                                    MEMTXATTRS_UNSPECIFIED, NULL);
+    }
+    for (i = 0; i < 4; i++) {
+        v = (v << 8) | address_space_ldub(&address_space_memory, addr + i,
+                                          MEMTXATTRS_UNSPECIFIED, NULL);
+    }
+    return v;
+}
+
+static inline void fr_ops_stl_be(uint32_t addr, uint32_t val)
+{
+    int i;
+
+    if ((addr & 3u) == 0) {
+        address_space_stl_be(&address_space_memory, addr, val,
+                             MEMTXATTRS_UNSPECIFIED, NULL);
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        address_space_stb(&address_space_memory, addr + i,
+                          (uint8_t)(val >> (24 - 8 * i)),
+                          MEMTXATTRS_UNSPECIFIED, NULL);
+    }
+}
 
 /* ---- CCR ---- */
 static inline uint32_t fr_set_zn(CPUArchState *env, uint32_t v)
@@ -120,9 +162,9 @@ static inline uint32_t fr_eit(CPUArchState *env, unsigned vec, int level,
     uint32_t sp = fr_get_sp(env, 0);
 
     sp -= 4;
-    cpu_stl_data(env, sp, old_ps);
+    fr_ops_stl_be(sp, old_ps);
     sp -= 4;
-    cpu_stl_data(env, sp, ret_pc);
+    fr_ops_stl_be(sp, ret_pc);
     fr_set_sp(env, 0, sp);
 
     if (FR_PS_S(env->ps)) {
@@ -138,8 +180,7 @@ static inline uint32_t fr_eit(CPUArchState *env, unsigned vec, int level,
 
     env->ps &= ~(1u << 4);          /* 进 EIT 先关中断 */
 
-    env->pc = cpu_ldl_data(env,
-                           env->tbr + (255 - (vec & 0xFFu)) * 4u);
+    env->pc = fr_ops_ldl_be(env->tbr + (255 - (vec & 0xFFu)) * 4u);
     return env->pc;
 }
 
@@ -147,10 +188,10 @@ static inline uint32_t fr_eit(CPUArchState *env, unsigned vec, int level,
 static inline void fr_reti(CPUArchState *env)
 {
     uint32_t sp = fr_get_sp(env, 0);
-    uint32_t tgt = cpu_ldl_data(env, sp);
+    uint32_t tgt = fr_ops_ldl_be(sp);
 
     sp += 4;
-    uint32_t new_ps = cpu_ldl_data(env, sp);
+    uint32_t new_ps = fr_ops_ldl_be(sp);
     sp += 4;
     fr_set_sp(env, 0, sp);
     fr_set_ps(env, new_ps);         /* 可能切回 USP 支 */

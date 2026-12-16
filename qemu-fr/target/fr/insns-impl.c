@@ -1432,14 +1432,17 @@ static bool trans_srchc(DisasContext *ctx, arg_srchc *a)
 
 static bool trans_enter(DisasContext *ctx, arg_enter *a)
 {
-    TCGv_i32 t = tcg_temp_new_i32();
+    TCGv_i32 old_sp = tcg_temp_new_i32();
+    TCGv_i32 r14_slot = tcg_temp_new_i32();
 
-    /* push R14；R14 = 新 R15；再给局部变量留 u10*4（fr_emu.py:788-792） */
-    tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
-    tcg_gen_qemu_st_i32(cpu_r[14], cpu_r[15], 0, MO_TEUL);
-    tcg_gen_mov_i32(t, cpu_r[15]);
-    tcg_gen_mov_i32(cpu_r[14], t);
-    tcg_gen_subi_i32(cpu_r[15], cpu_r[15], (int32_t)a->u10 * 4);
+    /* 手册 CM71-00101-5E §7.133 ENTER：R14→(R15-4)；R15-4→R14；
+     * R15 - extu(u8*4) → R15（u8=raw a->u10，汇编 #u10=raw*4）。
+     * 旧实现多减了 4（先 R15-=4 再减 u10*4）。 */
+    tcg_gen_mov_i32(old_sp, cpu_r[15]);
+    tcg_gen_subi_i32(r14_slot, old_sp, 4);
+    tcg_gen_qemu_st_i32(cpu_r[14], r14_slot, 0, MO_TEUL);
+    tcg_gen_mov_i32(cpu_r[14], r14_slot);
+    tcg_gen_subi_i32(cpu_r[15], old_sp, (int32_t)a->u10 * 4);
     return true;
 }
 

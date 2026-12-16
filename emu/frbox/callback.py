@@ -81,6 +81,11 @@ class Slot:
         self.caller = caller
         self.fired = []          # [(tick, 回调地址, 步数, 覆盖增量, 未返回)]
 
+    def reset(self):
+        """只清运行态记录；ptr/cnt/flag/dispatch/caller 等配置保留。"""
+        self.fired = []
+        return self
+
     # ------------------------------------------------------------ 观测
     def state(self):
         m = self.machine
@@ -143,6 +148,13 @@ class Callbacks:
         self.machine = machine
         self.slots = [Slot(machine, *s) for s in SLOTS]
         self.ticks = 0
+
+    def reset(self):
+        """清 tick 计数与各槽运行记录；槽的地址/派发器等配置保留。"""
+        self.ticks = 0
+        for s in self.slots:
+            s.reset()
+        return self
 
     # ------------------------------------------------------------ 观测
     def state(self):

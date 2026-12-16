@@ -1355,6 +1355,12 @@ Oracle `:512-518` 只换低字节、高 24 位保留。
 
 **⇒ 别因为"和 fr30.cpu 不一致"把它当 bug 修掉。** 同一类 CGEN 转写错还有 A3。
 
+> **【2026-12-16 中午修订】此判断被 Fujitsu 手册推翻，见 §9.11**：
+> 手册 §7.133 原文 `R14→(R15-4); R15-4→R14; R15-extu(u8*4)→R15`，示例
+> `ENTER #0CH`(0x0F03, u8=3) → R15 7FFFFFF8→7FFFFFEC、R14=7FFFFFF4；
+> CGEN `f-u10` 字段带 `(sll value 2)`，语义恰是 `old - raw*4`。
+> Oracle/QEMU 旧实现多减 4，已修（`fr_emu.py` / `insns-impl.c`）。
+
 ### 9.3 ⚠️ 向量槽公式是实测反推，没有 CGEN 背书
 
 Oracle 用 `TBR + (255 - vec) * 4`（**倒序**），注释写"实测自 D300 两段固件"

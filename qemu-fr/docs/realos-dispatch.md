@@ -8786,3 +8786,18 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * §4.7 `fr_poke` 改 `address_space_lduw_be/stw_be`：poke+watch 同址不再 `cpu_io_recompile`
   pc=(nil) abort（实测 rc=0 且 watch 记录 new=01）。
 * `gate_all.sh` 31 行全绿。
+
+
+## 130. 手册续查（MULU N / ENTER）+ helper 安全 + F15 + 协处理器差分（2026-12-16 午后）
+
+详见 `code-review-handover.md` §9.11、`results/analysis/helper_safety_and_manual2.md`。
+
+* 手册 §7.34 MULU：N=MDL bit31（旧取 MDH），两侧修；oracle_sem_test 267/267。
+* 手册 §7.133 ENTER：`R15=old-extu(u8*4)`、R14=old-4（旧实现多减 4），两侧修；A/B 终点与 13 检查点
+  不变，IRQ 黄金仅 `d300-b.v3f.l1e.d100.json` r[15] +4 已重生成；parity_irq 12/12。
+  手册 §7.92 INTE 应跳向量 #9、§4.5.4 cop* 无协处理器应陷阱 #7：当前仍为停机/NOP 约定，文档记录偏离。
+* `helper.c` 剩余 `cpu_*_data`（logw/dumpmem/splog/inject_set/inject_set2）与 `fr_ops.h` EIT/reti
+  栈/向量表读写全改 `address_space_*`：D300_WATCH 同址不再 fatal；`hw_edge_test.py` 23 项 PASS。
+* Oracle F15：mailbox/callback/isr2b 加 reset 并接入 `Machine.reset()`；`oracle_infra_test.py` 108/108；
+  `frbox_selftest.py` 5838/5838（SKIP 3，0 FAIL）。
+* `cop_diff.py`（手工编码 32 组，两侧 NOP 且一致）32/32；coverage 167/168（仅剩 inte）；gate 32 行全绿。

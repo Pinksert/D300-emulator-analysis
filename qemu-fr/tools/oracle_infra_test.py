@@ -11,6 +11,7 @@
   F6  总线重叠检测双向生效（后插区域也不能盖住已有区域）。
   F7  timer 16 位寄存器按大端字节偏移读写；serial 多字节访问按大端逐字节拼接。
   F14 reset() 清总线审计计数与 RAM，并重放 poke。
+  F15 mailbox/callback/isr2b 手动挂接模块的 reset()：清运行态、保留配置、不进 devices。
 
 判据来源：总线大端约定（bus.rd/wr 逐字节拼装）、区域首尾相接、快照隔离语义。
 本文件不读取修复后的“期望输出”，全部独立计算。
@@ -307,6 +308,154 @@ def test_f8_f9_f10_f11_f13_quality():
           "硬编码 8 会被 ILM=0x10 掩掉" not in icu_doc, True)
 
 
+def test_f15_attachments_reset():
+    print("\n[F15 mailbox/callback/isr2b reset]")
+    from frbox.mailbox import Mailbox
+    from frbox.callback import Callbacks
+    from frbox.isr2b import Irq2B
+
+    # 未启用时 reset 无异常、不改设备数
+    m0 = create("d300-a")
+    m0.load()
+    n0 = len(m0.devices)
+    m0.reset()
+    check("F15 未启用三模块时 reset 不报错",
+          (m0.msg, m0.cb, m0.isr2b), (None, None, None))
+    check("F15 未启用时 reset 不改设备数", len(m0.devices), n0)
+
+    # ---- mailbox：发送一次 → reset → 再发送正常工作
+    m = create("d300-a")
+    m.load()
+    m.reset()
+    m.enable_cov()
+    m.boot_realos(1)
+    m.enable_events(period=4096)
+    m.attach_flow()
+    mb = m.enable_msgs()
+    dev0 = len(m.devices)
+    check("F15 挂上 Mailbox", isinstance(mb, Mailbox) and m.msg is mb, True)
+    check("F15 Mailbox 不进 devices", mb in m.devices, False)
+    for _ in range(24):
+        m.run(max_steps=5000, spin_guard=False)
+        m.bus.wr(0x90, 1, m.bus.rd(0x90, 1) | 0x02)
+        for v in (0x13, 0x19):
+            m.raise_irq(v)
+    r = mb.send()
+    check("F15 mailbox 发送一次成功", r.get("err"), 0)
+    check("F15 发送后 sent/history/loaded",
+          (mb.sent, len(mb.history), mb.loaded), (1, 1, True))
+    cfg = (mb.mbx, mb.buf, mb.sample, mb.size)
+    m.reset()
+    check("F15 reset 清 mailbox sent", mb.sent, 0)
+    check("F15 reset 清 mailbox history", mb.history, [])
+    check("F15 reset 清 mailbox loaded", mb.loaded, False)
+    check("F15 reset 保留 mailbox 配置",
+          (mb.mbx, mb.buf, mb.sample, mb.size), cfg)
+    check("F15 reset 不改 devices 数（msg）", len(m.devices), dev0)
+    r2 = mb.send()
+    check("F15 reset 后再发送成功", r2.get("err"), 0)
+    check("F15 reset 后再发送记账",
+          (mb.sent, len(mb.history), mb.loaded), (1, 1, True))
+
+    # ---- callbacks：触发两次 → reset 清 fired/ticks，槽配置保留
+    m = create("d300-a")
+    m.load()
+    m.reset()
+    m.enable_cov()
+    m.boot_realos(1)
+    m.enable_events(period=4096)
+    m.attach_flow()
+    cb = m.enable_callbacks()
+    dev0 = len(m.devices)
+    check("F15 挂上 Callbacks", isinstance(cb, Callbacks) and m.cb is cb, True)
+    check("F15 Callbacks 不进 devices", cb in m.devices, False)
+    cfg = [(s.name, s.ptr, s.cnt, s.flag, s.bit, s.dispatch, s.caller)
+           for s in cb.slots]
+    for _ in range(24):
+        m.run(max_steps=5000, spin_guard=False)
+        m.bus.wr(0x90, 1, m.bus.rd(0x90, 1) | 0x02)
+        for v in (0x13, 0x19):
+            m.raise_irq(v)
+    got = cb.tick(12)
+    check("F15 回调 12 圈触发两个槽", len(got), 2)
+    check("F15 触发后 ticks=12 且每槽 1 条 fired",
+          (cb.ticks, [len(s.fired) for s in cb.slots]), (12, [1, 1]))
+    m.reset()
+    check("F15 reset 清 cb.ticks", cb.ticks, 0)
+    check("F15 reset 清槽 fired", [len(s.fired) for s in cb.slots], [0, 0])
+    check("F15 reset 保留槽配置",
+          [(s.name, s.ptr, s.cnt, s.flag, s.bit, s.dispatch, s.caller)
+           for s in cb.slots], cfg)
+    check("F15 reset 后槽 RAM 指针/计数归零",
+          [(s.state()["cb"], s.state()["count"]) for s in cb.slots],
+          [(0, 0), (0, 0)])
+    check("F15 reset 不改 devices 数（cb）", len(m.devices), dev0)
+
+    # ---- isr2b：注入一次 → reset → 计数清零、仍接线、可再注入
+    m = create("d300-a")
+    m.load()
+    m.reset()
+    m.enable_cov()
+    m.boot_realos(1)
+    m.attach_flow()
+    m.enable_callbacks()
+    h = m.enable_isr2b()
+    dev0 = len(m.devices)
+    check("F15 挂上 Irq2B", isinstance(h, Irq2B) and m.isr2b is h, True)
+    check("F15 Irq2B 不进 devices", h in m.devices, False)
+    for _ in range(12):
+        m.run(max_steps=5000, spin_guard=False)
+    check("F15 预热后 0x2B 已接线", h.installed(), True)
+    r = h.raise_once()
+    check("F15 isr2b 注入一次进 ISR", (r["entered"], r["cut"]), (True, False))
+    check("F15 isr2b 计数/答话/历史",
+          (h.count, len(h.history), h.answers), (1, 1, 0))
+    m.reset()
+    check("F15 reset 清 isr2b count", h.count, 0)
+    check("F15 reset 清 isr2b answers", h.answers, 0)
+    check("F15 reset 清 isr2b history", h.history, [])
+    check("F15 reset 后 isr2b 仍接线/保留配置",
+          (h.installed(), h.machine is m), (True, True))
+    check("F15 reset 不改 devices 数（isr2b）", len(m.devices), dev0)
+    for _ in range(12):
+        m.run(max_steps=5000, spin_guard=False)
+    r2 = h.raise_once()
+    check("F15 reset 后再注入正常", (r2["entered"], r2["cut"]), (True, False))
+    check("F15 reset 后再注入计数从 1 起", (h.count, len(h.history)), (1, 1))
+
+    # ---- 复用对象 reset 后与全新 create 状态一致（同 F14 口径）
+    a = create("d300-a")
+    a.load()
+    a.enable_msgs()
+    a.enable_callbacks()
+    a.enable_isr2b()
+    a.run(max_steps=50, spin_guard=False, fault_guard=False)
+    a.bus.wr(0x00002000, 4, 0x11223344)
+    a.raise_irq(0x13)
+    a.reset()
+    b = create("d300-a")
+    b.load()
+    b.enable_msgs()
+    b.enable_callbacks()
+    b.enable_isr2b()
+    check("F15 reset 后与全新机器同 CPU 复位态",
+          (a.cpu.pc, a.cpu.ilm, list(a.cpu.dr[:3]), a.step_count,
+           len(a.cpu.irq_pending)),
+          (b.cpu.pc, b.cpu.ilm, list(b.cpu.dr[:3]), b.step_count,
+           len(b.cpu.irq_pending)))
+    check("F15 reset 后与全新机器同 RAM/审计计数器",
+          (a.bus.rd(0x00002000, 4), len(a.bus.unmapped_reads),
+           len(a.bus.unmapped_writes), len(a.bus.io_reads)),
+          (b.bus.rd(0x00002000, 4), len(b.bus.unmapped_reads),
+           len(b.bus.unmapped_writes), len(b.bus.io_reads)))
+    check("F15 reset 后与全新机器同运行态字段",
+          (a.spin, a.fault, a.blocked, a.exited, a.task_boot),
+          (b.spin, b.fault, b.blocked, b.exited, b.task_boot))
+    check("F15 reset 后 mailbox 状态同新机器", a.msg.state(), b.msg.state())
+    check("F15 reset 后 callbacks 状态同新机器", a.cb.state(), b.cb.state())
+    check("F15 reset 后 isr2b 状态同新机器", a.isr2b.state(), b.isr2b.state())
+
+
 def main():
     test_f1_serial_irq()
     test_f2_vram()
@@ -317,6 +466,7 @@ def main():
     test_f7_byte_order()
     test_f14_reset_audit_ram()
     test_f8_f9_f10_f11_f13_quality()
+    test_f15_attachments_reset()
     print("\n%s %d/%d 通过" % ("PASS" if not FAIL else "FAIL",
                               TOTAL - len(FAIL), TOTAL))
     if FAIL:

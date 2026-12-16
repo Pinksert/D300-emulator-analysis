@@ -123,6 +123,7 @@ def main():
             ("insn_diff", [sys.executable, "tools/insn_diff.py", "--cases", "1"]),
             ("branch_diff", [sys.executable, "tools/branch_diff.py", "--cases", "1"]),
             ("ctrl4_diff", [sys.executable, "tools/ctrl4_diff.py", "--cases", "1"]),
+            ("cop_diff", [sys.executable, "tools/cop_diff.py", "--cases", "1"]),
         ):
             path = os.path.join(SRC, cmd[1])   # cmd[1] 是相对 qemu-fr/ 的路径
             if not os.path.exists(path):

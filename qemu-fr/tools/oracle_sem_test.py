@@ -19,6 +19,12 @@
   A5  xchb @Rj,Ri（§7.135）：
         Ri 低 8 位 → 内存；内存字节 "extended with zeros" 后整字写回 Ri
         （高 24 位清零）；N/Z/V/C 不动。CGEN :1853-1863 的整字赋值正确。
+  A6  mulu（§7.34）：
+        N = MDL bit31（旧实现错取 MDH bit31）、Z=(MDL==0)、V=(MDH!=0)、C 不动；
+        mul（§7.33）N=MDL bit31、Z=(完整有符号 64 位积==0)、V=超出 32 位有符号范围。
+  A7  enter #u10（§7.133）：
+        R14→(R15-4)；R15-4→R14；R15 - extu(u8*4)→R15（u8=编码 raw，
+        汇编 #u10=raw*4）。旧实现多减了 4。LEAVE（§7.134）核实正确。
 
 期望值全部由本文件按 CGEN 语义独立计算，不读取 Oracle 内部标志/结果当判据。
 
@@ -311,12 +317,117 @@ def test_a5():
         check("xchb %s C 保持" % tag, cpu.c, 1)
 
 
+# ---------------------------------------------------------------- A6 mul/mulu
+MUL_FULL_CASES = [
+    # (mnem, ri_val, rj_val, tag)
+    ("mulu", 0xFFFFFFFF, 0xFFFFFFFF, "0xFFFFFFFF^2：MDH=0xFFFFFFFE 但 N 应取 MDL=1 → 0"),
+    ("mulu", 2, 0x80000001, "2*0x80000001：MDH=1/MDL=2 N=0 V=1"),
+    ("mulu", 0x80000000, 1, "0x80000000*1：MDH=0/MDL=0x80000000 N=1 V=0"),
+    ("mulu", 0, 5, "0*5：MDL=0 Z=1"),
+    ("mulu", 0x80000000, 2, "0x80000000*2：MDH=1/MDL=0 N=0 Z=1 V=1"),
+    ("mul", 2, 3, "mul 2*3=6"),
+    ("mul", 0xFFFFFFFF, 1, "mul -1*1=-1（N=1,V=0）"),
+    ("mul", 0x80000000, 1, "mul -2147483648*1（V=0 边界）"),
+    ("mul", 0x80000000, 2, "mul -2147483648*2 溢出（V=1）"),
+]
+
+
+def manual_mul_full_expect(mn, a, b):
+    """手册 §7.33 MUL / §7.34 MULU 独立预期：返回 mdh, mdl, n, z, v。"""
+    if mn == "mul":
+        sa = a - (1 << 32) if a & 0x80000000 else a
+        sb = b - (1 << 32) if b & 0x80000000 else b
+        t = sa * sb
+        u = t & 0xFFFFFFFFFFFFFFFF
+        mdh, mdl = (u >> 32) & M32, u & M32
+        v = 1 if (t < -(1 << 31) or t > (1 << 31) - 1) else 0
+    else:
+        t = (a & M32) * (b & M32)
+        mdh, mdl = (t >> 32) & M32, t & M32
+        v = 1 if mdh != 0 else 0
+    n = (mdl >> 31) & 1
+    # 手册 §7.33/§7.34：MUL 的 Z 按完整 64 位乘积为 0；MULU 的 Z 按 MDL 为 0
+    z = 1 if ((mdl == 0 and mdh == 0) if mn == "mul" else (mdl == 0)) else 0
+    return mdh, mdl, n, z, v
+
+
+def test_a6():
+    print("[A6] mul/mulu：MULU 的 N 取 MDL bit31（不是 MDH）；Z/V/C 按手册")
+    for mn, a, b, tag in MUL_FULL_CASES:
+        word = encode(mn, ri=1, rj=2)
+        mach = Machine(word)
+        cpu = mach.cpu
+        cpu.r[1], cpu.r[2] = a, b
+        exp_mdh, exp_mdl, exp_n, exp_z, exp_v = manual_mul_full_expect(mn, a, b)
+        cpu.n, cpu.z, cpu.v, cpu.c = 1 - exp_n, 1 - exp_z, 1 - exp_v, 1
+        mach.run(1)
+        check("%s %s MDH" % (mn, tag), cpu.mdh, exp_mdh)
+        check("%s %s MDL" % (mn, tag), cpu.mdl, exp_mdl)
+        check("%s %s N" % (mn, tag), cpu.n, exp_n)
+        check("%s %s Z" % (mn, tag), cpu.z, exp_z)
+        check("%s %s V" % (mn, tag), cpu.v, exp_v)
+        check("%s %s C 保持" % (mn, tag), cpu.c, 1)
+
+
+# ---------------------------------------------------------------- A7 enter/leave
+def test_a7():
+    print("[A7] enter/leave：ENTER #u10 的 R15=old-extu(u8*4)（手册 §7.133 示例）")
+    # 手册示例：ENTER #0CH（0x0F03，raw u8=3），R15 7FFFFFF8→7FFFFFEC，R14→7FFFFFF4
+    word = encode("enter", u10=3)
+    mach = Machine(word)
+    cpu, mem = mach.cpu, mach.m
+    cpu.r[15] = 0x7FFFFFF8
+    cpu.r[14] = 0x80000000
+    cpu.z, cpu.n, cpu.v, cpu.c = 1, 1, 1, 1
+    mach.run(1)
+    check("enter #0C 后 R15（手册示例）", cpu.r[15], 0x7FFFFFEC)
+    check("enter #0C 后 R14（保存槽）", cpu.r[14], 0x7FFFFFF4)
+    check("enter #0C 存旧 R14 到 [R15-4]", mem.rd(0x7FFFFFF4, 4), 0x80000000)
+    check("enter 不动 Z/N/V/C", int((cpu.z, cpu.n, cpu.v, cpu.c) == (1, 1, 1, 1)), 1)
+
+    # enter #0：R15 不变（只把 R14 保存到 old-4 并指向它）
+    word = encode("enter", u10=0)
+    mach = Machine(word)
+    cpu, mem = mach.cpu, mach.m
+    cpu.r[15] = 0x0007F000
+    cpu.r[14] = 0x12345678
+    mach.run(1)
+    check("enter #0 后 R15 不变", cpu.r[15], 0x0007F000)
+    check("enter #0 后 R14=old-4", cpu.r[14], 0x0007EFFC)
+    check("enter #0 存旧 R14", mem.rd(0x0007EFFC, 4), 0x12345678)
+
+    # enter #4（raw u8=1）：R15=old-4，R14=old-4
+    word = encode("enter", u10=1)
+    mach = Machine(word)
+    cpu, mem = mach.cpu, mach.m
+    cpu.r[15], cpu.r[14] = 0x0007F000, 0xAAAA5555
+    mach.run(1)
+    check("enter #4 后 R15=old-4", cpu.r[15], 0x0007EFFC)
+    check("enter #4 后 R14=old-4", cpu.r[14], 0x0007EFFC)
+    check("enter #4 保存旧 R14", mem.rd(0x0007EFFC, 4), 0xAAAA5555)
+
+    # leave：手册 p257 示例（R14=7FFFFFF4 → R15=7FFFFFF8、R14=80000000）
+    word = encode("leave")
+    mach = Machine(word)
+    cpu, mem = mach.cpu, mach.m
+    cpu.r[14] = 0x7FFFFFF4
+    cpu.r[15] = 0x7FFFFFEC
+    mem.wr(0x7FFFFFF4, 4, 0x80000000)
+    cpu.z, cpu.n, cpu.v, cpu.c = 1, 1, 1, 1
+    mach.run(1)
+    check("leave 后 R15=R14+4", cpu.r[15], 0x7FFFFFF8)
+    check("leave 后 R14=mem[R15-4]", cpu.r[14], 0x80000000)
+    check("leave 不动 Z/N/V/C", int((cpu.z, cpu.n, cpu.v, cpu.c) == (1, 1, 1, 1)), 1)
+
+
 def main():
     test_a1()
     test_a4()
     test_a2()
     test_a3()
     test_a5()
+    test_a6()
+    test_a7()
     print()
     if FAIL:
         print("FAIL：%d/%d 项不通过：%s" % (len(FAIL), TOTAL, ", ".join(FAIL[:8])))
