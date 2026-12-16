@@ -1235,3 +1235,270 @@ bash tools/insn_diff_negctl.sh
 
 * **live-cmd 竞态修复**：命中点改 `0x139082`（事件等待循环内、call 0x138CA0 前）+ `live-cmd-every=0`；
   旧 `0x407DC`+4096 步会落在 `0x138CE0`（出队延迟槽）吞事件；改后 6 步自检 8/8 PASS。
+
+---
+
+## 9. Oracle 侧审查（2026-12-16）：量具本身有 bug
+
+> 审查范围：`emu/fr_emu.py`（942 行指令语义）+ `emu/frbox/`（4 万行机器/设备层）
+> + `emu/frbox_selftest.py`（11270 行自检）。方法：逐条对照 `emu/fr30.cpu` 的 CGEN 定义
+> + 实际运行验证。
+
+### 9.0 最重要的一条：35/35 只能证明"两边一致"，不能证明"两边都对"
+
+**Oracle 的 5 处语义错误全部是 Oracle 与 QEMU 同错** —— 因为 QEMU 是照 Oracle 实现的。
+所以下面这些验收**全都测不出来**：
+
+- `parity_run.sh` 35/35 字段逐位一致
+- `parity_seq.py` 逐条 PC 序列（43,445 / 191,519 条**一条不差**）
+- `insn_diff.py` 单指令差分（2624/2624 组）
+- `branch_diff.py` 条件分支差分（320/320 组）
+
+它们只能证明"两边一致"。**正确性需要独立来源**（FR 手册 / CGEN 定义 / 真机行为），
+而目前 Oracle 的部分判据是**自证的**——`emu/fr_selftest.py:156` 把
+"XCHB 后 R0（高 24 位保留）"硬编码成判据，这是在拿 Oracle 验 Oracle。
+
+**另一个量化事实**：这些错误涉及的指令在黄金窗口里**全部 0 次执行**
+（实测 B 段到 191519 步、A 段到 43445 步，`div*`/`mul*`/`xchb`/`andh`/`andb`/
+`eorh`/`eorb`/`srch*`/`cop*`/`ldres`/`stres`/`inte` 计数全是 0）。
+所以它们是**潜伏**的——当前黄金快照碰巧不受影响，但一旦扩充覆盖，
+**QEMU 就会照着错的目标对齐**。
+
+### 9.1 `fr_emu.py` 的 5 处语义错误
+
+**A1 — `andh/orh/eorh/andb/orb/eorb` 六变体不设标志位** ✅已实跑复现
+
+CGEN `emu/fr30.cpu:659-671` 的 `binary-logical-op-m` 宏对**全部 9 个变体**统一
+`(set-z-and-n tmp)`（实例在 `:673-681`）。Oracle `fr_emu.py:503-514` 只给 WI 形式
+（andm/orm/eorm，`:493-501`）补了 `_set_zn`，**h/b 六个变体漏了**。
+
+- **不是有意简化**：`emu/frbox/fix97.py:43-45` 的 P1-2 记录显示 V97 审计按 CGEN
+  给 reg/reg 和 reg/mem(WI) 补过 set-z-and-n，h/b 是**同一次修改的遗漏**。
+- **实测**：`orh r1,@r0`（r1=0xF0、mem=0）→ Oracle `z=0 n=0`，CGEN 应为 `z=1`。
+- **当前黄金快照碰巧不变**：改成 CGEN 语义后重跑 B 段，191519 步及 6 个检查点的
+  pc/ps/r 逐字段相同——因为 `0x40D4A orb` 后紧跟 `0x40D4C lsl2` 会重设 N/Z。
+- **修法**：`m.wr(...)` 后按宽度设，V/C 不动 ——
+  h 形式 `z=(t==0); n=(t>>15)&1`，b 形式 `z=(t==0); n=(t>>7)&1`
+  （CGEN 的 `tmp` 是 HI/QI **有符号**，所以 N 取最高位）。
+- **QEMU 侧同错**：`qemu-fr/target/fr/insns-impl.c:1141-1203`。
+
+**A4 — `st Ri,@-R15` 在 Ri==R15 时存的是减 4 之后的值** ✅已实跑复现
+
+CGEN `emu/fr30.cpu:1182-1192`（str15gr）明确
+`(set tmp Ri) ; save in case it's r15` → `R15 -= 4` → `mem[R15] = tmp`。
+Oracle `fr_emu.py:721-723` **先减 4** 再 `a = r[15]`，随后 `m.wr` 读 `r[g("ri")]`
+时若 Ri==R15 就拿到减后的值。
+
+- **实测**：`st r15,@-r15`（r15=0x40000）→ Oracle 存 `0x0003FFFC`，应存 `0x00040000`。
+- **是漏改不是简化**：Oracle 在 `stm1`（`:778-786`）**已修过完全同类的问题**，
+  注释写着"原实现先减后取 r[reg]，reg=15 时存错"。
+- **触发**：编码 `0x170F`，启动过程 0 次执行。
+- **修法**：`elif base == 0x1700:` 里先 `_tmp = r[g("ri")]` 再减 4，
+  并把后面的 `m.wr` 改成用 `_tmp`。
+- **QEMU 侧同错**：`qemu-fr/target/fr/insns-impl.c:430-439`
+  （`fr_do_st` 在 `subi` 之后读 `cpu_r[a->ri]`）。
+
+**A2 — `div1` 的 Z 标志取自 `tmp` 而不是更新后的 MDH**
+
+`fr_emu.py:638` 的 `self.z = 1 if res == 0 else 0` 在条件更新**之前**算；
+CGEN `:870-874` 是**更新之后**才 `(set zbit (eq (reg h-dr 4) (const 0)))`——
+Z 反映的是**更新后的 MDH**。
+
+- **触发面极宽**：无符号除法第一步（`div0u` 后 MDH=0、被除数 bit31=0、除数≠0）
+  → 条件不成立、MDH 保持 0 → CGEN 给 `z=1`，Oracle 给 `z=0`。**几乎每条除法都命中**。
+- **实测**：`div0u` + `div1`（MDL=0x10、R2=7）→ Oracle `z=0`，CGEN 应为 `z=1`。
+- **除法数值路径本身确认无误**：div0s/div0u/div2/div3/div4s 逐条一致，
+  div1 的移位顺序、试算加减、借位判定、商位置位条件都对；九组自检全过。
+  **只有 Z 标志有问题。**
+- **需手册确认**：CGEN 的写法像照抄手册 "Z ← (MDH = 0)"，也可能是 CGEN 转写错。
+- **QEMU 侧同错**：`helper.c:486-502`（`res == 0`）、`fr_div.h:48-61`。
+
+**A3 — `mulh` / `muluh` 的 Z 按 CGEN 字面 `(ge MDL 0)` 实现**
+
+CGEN `:810` 与 `:823` 字面是 `(set zbit (ge (reg h-dr 5) (const 0)))`。
+**零标志写成"结果 ≥ 0"语义上不成立**——意味着只要乘积非负就置 Z。
+`fr30.cpu` 这里几乎确定是转写错误（应为 `(eq MDL 0)`）。
+
+Oracle 的注释（`:608-609`）已把它列为 KI 开放项，但**实现仍然照抄**，
+QEMU 侧 `helper.c:452-467` 也照抄并加了同样注释。
+**这条如果一直不动，会被 parity 固化成"正确行为"。**
+
+- **建议**：不要按 CGEN 字面实现，改 `z = (mdl == 0)`；至少在覆盖率账本里单列为
+  "已知偏离 CGEN 字面"，**别让 35/35 把它洗白**。
+
+**A5 — `xchb @Rj,Ri` 保留 Ri 高 24 位**（需运行验证）
+
+CGEN `:1853-1863` 是 `(set Ri (mem UQI Rj))`——Ri 被**整个**替换成零扩展的字节。
+Oracle `:512-518` 只换低字节、高 24 位保留。
+
+- **静态证据不足**：固件 `0x40D40 xchb r12,r13` 的前一条是 `ldi:8 #0,r13`，
+  高 24 位本来就是 0，两种语义不可分辨。
+- **自证问题**：`emu/fr_selftest.py:156` 把这条硬编码成判据，不构成独立核对。
+- **验证方法**：动态定位执行前 Ri 高 24 位非零、之后整字被使用的 `xchb`；
+  或查 FR 手册 XCHB 的操作定义。
+- **QEMU 侧同实现**：`insns-impl.c:1205-1220`。
+
+### 9.2 ⚠️ 不要向 CGEN 对齐的两条（Oracle 更可能对）
+
+**B1 — `enter #u10` 的帧大小**
+
+- Oracle（`:788-793`）：`R15 = orig - 4 - u10*4`
+- CGEN 字面（`:1829-1840`）：`R15 = orig - u10*4`
+
+**判定 Oracle 对**：CGEN 字面下 `enter #0` 会让 SP 落在保存的 R14 **之上**
+（R14=orig-4，SP=orig），此后任何 `@-R15` 压栈都会踩掉保存的 R14 ——
+**不可能是硬件行为**。Oracle 的读法（u10 = 局部字数，R14-R15 = u10*4）自洽，
+且与 `leave`（`R15 = R14+4`）配对。
+
+**当前不影响黄金快照**（改成 CGEN 字面后重跑 B 段，191519 步的 pc/ps/r 不变，
+那次 enter 的 u10 恰好不触及差异）。
+
+**⇒ 别因为"和 fr30.cpu 不一致"把它当 bug 修掉。** 同一类 CGEN 转写错还有 A3。
+
+### 9.3 ⚠️ 向量槽公式是实测反推，没有 CGEN 背书
+
+Oracle 用 `TBR + (255 - vec) * 4`（**倒序**），注释写"实测自 D300 两段固件"
+（`fr_emu.py:306-308`）。CGEN 的 `int` 语义把跳转委托给 C 函数 `fr30_int`（`:1368`），
+**`.cpu` 文件里没有向量公式**。
+
+三处口径一致（`fr_emu.py:308`、`emu/fr_irq.py:54`、QEMU 侧），且 `fr_irq.py` 的
+向量表测绘自洽（"非兜底向量 = 真接线的中断"分布合理）。
+
+**⇒ 建议查 FR 手册确认**是 `TBR + vec*4` 还是 `TBR + (255-vec)*4`。
+**若手册是前者，整张向量表映射全反，QEMU 侧会一起错。**
+
+### 9.4 Oracle 机器/设备层（`emu/frbox/`）的三条 P0
+
+**F1 — 串口/定时器的中断线从未接线，`vec 0x1B` 永远拉不起来** ✅已核实
+
+`emu/frbox/machine.py:260-261` 只设了 `self.serial.irq_line = 0x1B`，
+**没设 `self.serial.irq`**。`Device.__init__` 把 `self.irq` 置 None，
+`Device.raise_irq()` 是 `if self.irq is not None: self.irq(line)` —— **静默 no-op**。
+
+- **实测**：`push_rx(0x41)` 后 `icu.total_raised=0 icu.pending={}`。
+- **自检为何没抓到**：`frbox_selftest.py:134` **手工**接了
+  `ser.irq = lambda line: irq_log.append(line)`，测的是真实机器里不存在的路径。
+  所以"串口能拉中断"这条判据在真实机器上恒为假而自检全绿。
+- `dev_serial.py:45` 那张「四方对照表」第 4 行"本模型 push_rx 后 → 有事件支 1"也不成立。
+- **修法**：`_build()` 里补 `self.serial.irq = self.icu.raise_line`（timer 同理，
+  或显式留 None 并在文档写明不接）。
+
+**F2 — Oracle 缺 framebuffer RAM，与 QEMU 侧分歧** ✅已核实
+
+`emu/frbox/machine.py:1029-1053` 的 `extra_ram` 里，1030-1033 行的注释**明写**
+framebuffer `0x9F370000–0x9F54FFFF`"此前没建，100k+ 笔读写被未映射吞掉
+（**与 QEMU 侧 nikon_d300.c 同步补**）"——但**没有对应的元组**，注释直接接上了
+ram-nodes。QEMU 侧有 `D300B_VRAM_BASE 0x9F370000 / SIZE 0x001E0000`。
+
+- **影响**：B 段 boot 30 万步**不碰**这块（现有 golden 不受影响），
+  但任何跑绘制路径的对拍（`bpix` / `disp_preview` / `d300_ui`）两边必然对不上。
+- **修法**：`extra_ram` 补 `(0x9F370000, 0x001E0000, "ram-vram")`
+  （注意与 ram-nodes 的 `0x9F550000` 起点相接，勿越界 —— 见 F6）。
+
+**F3 — dual60 双通道快照名字冲突，ch0 状态被 ch1 覆盖** ✅已核实
+
+`dev_dual60.py:64` 的 `name = "dual60"` 是**类属性**；`attach()`（`:155`）只给
+**总线区域**起了唯一名（`"%s%d" % (dev.name, i)` → `dual600`/`dual601`），
+**没改实例 name**。`snapshot.py:110` 用 `{d.name: _dev_snap(d) for d in machine.devices}`
+→ 两实例同键，ch0 被 ch1 覆盖；`:141` 的 `meta["devices"].get(d.name)` 让两个实例
+都拿到 ch1 的快照。
+
+- **实测**：ch0 写 0x80 / ch1 写 0x11 → save → load → **ch0 变成 0x11**。
+- **后果**：`monitor savevm/loadvm`、以及所有"跑到位存快照 → 从同一点试不同假设"
+  的探针，在 B 段上会**静默**把通道 0 的寄存器面换成通道 1 的。
+  **这是 frbox 探针体系的核心机制，坏在这里等于所有基于快照的 B 段结论都不可信。**
+- **修法**：键改用 `(d.name, index)`，或给每个实例唯一 `name`（照抄 `attach()` 里
+  给总线区域起名的写法）。
+
+### 9.5 frbox 另 12 条
+
+- **F4** `reset()` 不清 `blocked`/`exited`/`task_boot`（`machine.py:264-294`）
+  → 复位后 `run()`（`:512` 的 `if self.blocked is not None: break`）**静默返回 0 步**，
+  无任何报错。修法：`reset()` 补 `self.blocked = None; self.exited = None; self.task_boot = None`。
+- **F5** ctrl50/ctrl40 被 append 两次（`machine.py:232`、`:238`，而
+  `dev_ctrl50.py:238` / `dev_ctrl40.py:176` 的 `attach()` 已 append 过）。
+  目前无害（`tick()` 是空实现），**一旦给它们加 `tick()` 就会双倍触发**。
+- **F6** 总线重叠检测**只查前一个区域**（`bus.py:95-108` 的 `_insert` 只检查
+  `self.regions[i-1].end > r.base`，没检查 `r.end > self.regions[i].base`）。
+  实测 `map_ram(0x40000,0x100)` 后 `map_ram(0x1000,0x80000)` **不报错**。
+  **这是 KNOWN_ISSUES #394（dev5c 盖住 ctr5c）的同族缺陷** —— 守卫只防住了
+  "后插的盖住先插的"这一半。**补 F2 的 vram 元组时若 size 多写一字节就会静默重叠。**
+- **F7** 定时器/串口的 16 位寄存器**字节序与总线大端拼装相反**。
+  `bus.py:185-186` 逐字节调用 `self.rd(a+i, 1)` 再大端拼装，而
+  `dev_timer.py:93-105` / `dev_serial.py:185-208` 把 `off` 当**寄存器号**
+  直接返回 16 位值。实测 `TMRLR=0x1234 → dp.read(0x10,2) = 0x3400`（应 `0x1234`）。
+  当前固件只做单字节访问，**latent**；一旦有 16 位访问，黄金基准直接错。
+  对照：`dev_ctrl40.py:138` / `dev_ctrl50.py:155` / `dev_dual60.py:109`
+  **自己**做了逐字节拼装 —— 说明这几个设备意识到了，`dev_timer`/`dev_serial` 没有。
+- **F8** `frbox_selftest.py:780-781` 断言恒真：
+  `check("这些陷阱进的是固件内核那几段", all(...) or True, True)` ——
+  `hit` 在 `:756` 初始化为 `[]` 且全函数再无 append，`all([])` 本就 True，
+  再 `or True` 双重保险。
+- **F9** `frbox_selftest.py:5567`：`check("TCB 状态字节偏移", 0x0B, 0x0B)` ——
+  字面量自比较，零信息量。
+- **F10** `test_disp_infra`（`:11150-11156`）缺 Pillow 保护，
+  缺 Pillow 时整条自检在最后一步抛异常中止，**永远打印不出 `合计 N/M 通过`**
+  —— V95 修过的同类事故的残留（`test_bdisp` 已用 `skip()` 保护）。
+  附带：这条判据 `os.path.getsize(out_png) > 0` 只验"没崩"，全黑 PNG 也能过；
+  `bdisp.render()` **根本不读 framebuffer**，对 F2 的 vram 空洞毫无检出能力。
+- **F11** `dev_ctrl50.py:52` docstring 与实现相反（代码对、文档错）：
+  docstring 说"+05 **不回读**写入的时钟/数据位"，代码（`:166-169`）是回读，
+  QEMU 侧 `d300_ser50.c:396-397` 也是回读 → **两边一致，代码对**。
+  但 docstring 的证据 #3（写序列 `20 00 00 20 … 08 20`）只有在"不回读"下才成立。
+  **后来者照 docstring 改回去就会把载荷解成全 0。**
+- **F13** `icu.py:48-49` 注释与 `fr_emu.py:353` 的受理规则相反：
+  注释说"硬编码 8 会被 ILM=0x10 掩掉"，实际是 `if lvl >= self.ilm: return False`，
+  即 `8 < 0x10` → **会被受理**。后果：`monitor.py:292` 的 `irq raise 0x1B`
+  与 `irq fire 0x1B` **同一条向量两个级别口径**。
+- **F14** `reset()` 不清总线审计计数与 RAM（`machine.py:264-294`、`bus.py:68-77`）。
+  复用同一个 Machine 对象重新 `load()` 得到的起始 RAM 与全新 `create()` 不同
+  —— **黄金快照若用复用对象生成就不可复现**。
+- **F15** `mailbox.py:151` / `callback.py:196` / `isr2b.py:268` 不进 `devices`
+  且**没有 `reset()` 方法**（对比 `dev_bits.py:97` 等都 append 了），
+  持有状态跨 reset 泄漏。与 QEMU 侧"三个 SysBusDevice 都缺 reset 回调"
+  是同一类问题、方向相反。
+
+**已核实不是问题**：Oracle 侧内存映射无重叠（两台机器 14/3 个区域全核过，
+唯一空洞就是 F2 的 vram）；固件装载基址与大小完全匹配
+（524,290 = `0x80002`、7,340,032 = `0x700000`），CRC16 两段都通过；
+"器件驱动的输入位被 CPU 写覆盖"在 Oracle 侧不存在（读时覆盖、写不覆盖）。
+
+### 9.6 selftest 判据质量（量化）
+
+| 指标 | 数值 |
+|---|---|
+| `check()` 调用总数 | 5037 |
+| `test_*` 函数定义 / 未被 `main()` 调用 | 103 / **0** |
+| **结构性恒真（永不 FAIL）** | **2 条**（F8 `or True`+死变量、F9 字面量自比较） |
+| got 是 frbox 分析模块常量 vs 硬编码字面量 | 1146 条（23%） |
+| got 是运行时对象（机器/CPU/设备/总线） | 263 条 |
+
+**结论**：
+1. **判据不是空壳**。5037 条里只有 2 条结构性恒真，103 个测试函数全部被调用，
+   `main()` 返回 `0 if OK == TOTAL else 1`。
+2. 但**判据的性质是「黄金值回归」而非「正确性验证」**：5037 条几乎全是
+   "跑一遍 → 断言某个数等于硬编码值"。它能检出**任何行为改变**
+   （这正是它抓到 QEMU `32 - clz32` 那类 bug 的机制），但**检不出「两边都错」**。
+3. **23%（1146 条）是纯常量钉死**：`check("…", bstatic.SET_FLG, -48)` 这类，
+   比较的是分析模块里的常量与字面量，**不含任何仿真运行**。
+   它们防的是"有人改了这个常量"，不是"模型算错了"。
+4. **没有系统性的阳性对照（mutation test）**：全篇只有 3 处 try/except 式阳性对照，
+   没有"故意改坏模型 → 确认自检 FAIL"的机制。
+   **任何一条判据的实际检出能力都没有被反向验证过** ——
+   **F1 就是活证据**：`test_devices` 手工接了 `ser.irq`，于是"串口能拉中断"
+   这条判据在真实机器上恒为假而自检全绿。
+
+### 9.7 修复优先级
+
+1. **A1 / A4** —— 两个都是"同族已修、这一条漏改"（V97 已给 WI 形式补过
+   `set-z-and-n`；`stm1` 已修过 `str15gr` 的同类），改法明确、已实跑复现。
+2. **F1 / F2 / F3** —— Oracle 侧基础设施，会让快照机制与设备断言失真。
+3. **A2 / A3 先查 FR 手册再动手** —— 两条都是"Oracle 照抄 CGEN，但 CGEN 本身可疑"，
+   需区分"CGEN 转写错"与"Oracle 抄错"。**B1 不要动**（Oracle 更对）。
+4. **向量槽公式查手册** —— 若反了，整张向量表和 QEMU 侧一起错。
+5. **补定向单测** —— 在 `tools/div_semantics_test.py` 之外加一组针对
+   `andh/orb/str15gr/mulh/div1-Z` 的定向用例，判据**要来自 CGEN 或手册，
+   不能来自 Oracle 自身**（否则是自证）。
+
+**每修一条都要**：改 Oracle 与 QEMU 两侧（它们同错）→ 跑 `gate_all.sh` 确认
+零回归 → **补一条判据来源独立于 Oracle 的定向用例** → 提交。
