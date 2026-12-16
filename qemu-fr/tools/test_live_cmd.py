@@ -347,6 +347,71 @@ def test_stateful_op_channel():
     return True
 
 
+def test_ui_channel_methods():
+    """Web 控制台后端：press_token/snapshot/available/reload 行为。"""
+    with tempfile.TemporaryDirectory() as td:
+        keymap = os.path.join(td, "km.json")
+        live = os.path.join(td, "live.txt")
+        with open(keymap, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({
+                "initial_state": "playlist",
+                "states": {
+                    "playlist": {"MENU": {"cmds": ["W32 0x9F58DEA0 0x00000000"],
+                                          "goto": "menu"}},
+                    "menu": {"UP": {"cmds": ["DEC16 0x9F5B6C3C 0x0000"]},
+                             "DOWN": {"cmds": ["INC16 0x9F5B6C3C 0x0010"]}},
+                },
+            }, f)
+        ch = d300_view.OpChannel(live, keymap, min_interval=0.0)
+        assert ch.available_tokens() == ["MENU"]
+        snap = ch.snapshot()
+        assert snap["mode"] == "stateful" and snap["state"] == "playlist"
+        assert snap["initial_state"] == "playlist"
+        assert snap["states"] == ["menu", "playlist"]
+        assert snap["available"] == ["MENU"]
+        assert snap["mapped_by_state"]["menu"] == ["DOWN", "UP"]
+
+        r = ch.press_token("menu")          # 小写也接受
+        assert r["ok"] and r["mapped"] and r["token"] == "MENU", r
+        assert r["state"] == "menu" and r["prev_state"] == "playlist"
+        assert r["goto"] == "menu" and r["cmds"] == ["W32 0x9F58DEA0 0x00000000"]
+        txt = open(live, encoding="utf-8").read()
+        assert "key=MENU" in txt and "W32 0x9F58DEA0 0x00000000" in txt
+        assert ch.available_tokens() == ["DOWN", "UP"]
+
+        r2 = ch.press_token("LEFT")
+        assert r2["ok"] is False and r2["mapped"] is False
+        assert r2["reason"] == "unmapped" and r2["state"] == "menu"
+        assert open(live, encoding="utf-8").read() == txt   # 未映射不写文件
+
+        r3 = ch.press_token("DOWN")
+        assert r3["ok"] and r3["state"] == "menu" and r3["prev_state"] == "menu"
+        assert "key=DOWN" in open(live, encoding="utf-8").read()
+        assert ch.on_key(0xFF52, True) is True     # UP 映射
+        assert ch.on_key(0xFF54, True) is True     # DOWN 映射
+        assert ch.on_key(0xFF51, True) is False    # LEFT 未映射 → 回退 VNC
+        assert ch.on_key(0xFF52, False) is True    # keyup 消耗
+
+        # 改 keymap 后 reload：状态保留，新增映射生效
+        with open(keymap, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({
+                "initial_state": "playlist",
+                "states": {
+                    "playlist": {"MENU": {"cmds": ["W32 0x9F58DEA0 0x00000000"],
+                                          "goto": "menu"}},
+                    "menu": {"UP": {"cmds": ["DEC16 0x9F5B6C3C 0x0000"]},
+                             "OK": {"cmds": ["W32 0x9F58DEA4 0x04000000"]}},
+                },
+            }, f)
+        snap2 = ch.reload_keymap()
+        assert snap2["state"] == "menu"
+        assert snap2["available"] == ["OK", "UP"]
+        r4 = ch.press_token("OK")
+        assert r4["ok"] and r4["state"] == "menu"
+        assert "0x04000000" in open(live, encoding="utf-8").read()
+    return True
+
+
 def test_sources_wired():
     sh = open(os.path.join(HERE, "run-ui.sh"), "r", encoding="utf-8").read()
     for token in ("--op)", "--live-cmd", "--keymap|--keys-file",
@@ -354,8 +419,15 @@ def test_sources_wired():
                   "fr-cpu.live-cmd-every=", "fr-cpu.live-cmd-poll-ms="):
         assert token in sh, "run-ui.sh 缺少 %s" % token
     view = open(os.path.join(HERE, "d300_view.py"), "r", encoding="utf-8").read()
-    for token in ("class OpChannel", "KEYSYM_TO_TOKEN", "--live-cmd", "--keymap"):
+    for token in ("class OpChannel", "KEYSYM_TO_TOKEN", "--live-cmd", "--keymap",
+                  "def press_token", "def snapshot", "def reload_keymap",
+                  "blit_rgb", '"/status"', '"/op"', '"/reload"'):
         assert token in view, "d300_view.py 缺少 %s" % token
+    console = open(os.path.join(HERE, "d300_console.html"), "r", encoding="utf-8").read()
+    for token in ('id="cv"', 'data-token="MENU"', 'data-token="OK"',
+                  "pressToken", "fetch('/status'", "fetch('/op'",
+                  "fetch('/reload'"):
+        assert token in console, "d300_console.html 缺少 %s" % token
     base = os.path.join(ROOT, "qemu-fr", "target", "fr")
     helper_c = open(os.path.join(base, "helper.c"), "r", encoding="utf-8").read()
     for token in ("HELPER(fr_live_cmd)", "FR_LIVE_CMD_MAX",
@@ -382,6 +454,7 @@ def main():
         ("默认 op_keymap.json 状态化白名单与格式合法", test_default_keymap_is_empty_skeleton),
         ("OpChannel 按键→文件写入/seq/节流", test_op_channel),
         ("状态化 OpChannel（状态隔离/goto/回退）", test_stateful_op_channel),
+        ("Web 控制台后端（press_token/snapshot/reload）", test_ui_channel_methods),
         ("源码接线静态检查", test_sources_wired),
     ]
     failed = 0

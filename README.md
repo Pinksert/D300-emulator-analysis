@@ -90,6 +90,30 @@ bash tools/wsl_build.sh --clone
 bash tools/wsl_smoke.sh
 ```
 
+### 3.1 可操作界面（两分钟上手）
+
+```bash
+# 终端 1（WSL）：起真实固件 + VNC + live-cmd 运行时操作通道
+bash qemu-fr/tools/run-ui.sh --op --n 1
+
+# 终端 2（Windows 或 WSL 均可；浏览器模式不需要 Pillow）
+python qemu-fr/tools/d300_view.py --op --port 5901
+# 浏览器打开 http://127.0.0.1:8765/
+```
+
+界面内容：实时 640×480 固件画面 + 虚拟相机按键（MENU / PLAY / DEL / INFO /
+THUMB / BACK + 方向盘与 OK）。当前 keymap 状态下可用的按键会高亮为琥珀色，
+未映射按键变暗并提示"不伪造事件"。右上角显示 VNC 尺寸/操作状态；右侧是
+操作通道状态、可用键和操作日志（每条命令与状态切换）；工具栏支持刷新状态、
+重载 keymap、保存截图、全屏。键盘同样可用（`M`=MENU、`P`=PLAY、`D`=DELETE、
+`I`=INFO、`T`=THUMB、方向键、`Enter`=OK、`Esc`=BACK、`PgUp/PgDn` 等）。
+
+默认实测链路：`playlist`（播放列表对话框）按 **MENU** → 播放菜单（17 项）；
+**↑/↓** 移动高亮（`0x9F5B6C3C` 0..16）；**OK** 打开「再生フォルダー設定」子菜单；
+**MENU** 关闭子菜单返回菜单（光标保留）。keymap 可在 `qemu-fr/tools/op_keymap.json`
+扩展；每次点击/按键都会原子写入 `fr-cpu.live-cmd-file`，QEMU 在 `0x138CA0`
+（仅 UI 等待包装器 RP 范围）注入事件并重绘真实固件画面。
+
 **阶段 1 的预期输出**（`PASS` 判据）：
 
 ```
@@ -158,7 +182,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_diff.py` | 35 个字段逐字段比对，缺字段直接判失败 |
 | `ctrl4_diff.py` | **控制流四条差分**（入 `gate_all.sh`）：`jmpd`/`callr`/`callrd`/`inte` 各 16/16（共 64/64）；返回地址写 RP、延迟槽副作用可观测；`inte` 按手册 §7.92 压 PS/PC+2、ILM=4、S=0、I 不变、跳向量 #9（TBR+0x3D8），handler 读回栈内容逐项断言；`--guard-test`/`--negctl`/`--negctl-guard` 实证区分力 |
 | `coverage_ledger.py` | **覆盖总账**：把"黄金窗口真的执行过"与差分工具验过并起来，回答 168 条里还剩多少条从未验过（当前 **168/168（100.0%）**，无剩余；`copld/copop/copst/copsv` 由 `cop_diff.py`、`inte` 由 `ctrl4_diff.py` 补齐） |
-| `gate_all.sh` | **一次跑完全部验收维度**（32 行：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / hw 设备边界定向 / 条件/控制流差分 / 协处理器差分 / 器件断言 / 画面 / 实时操作 / 操作模拟 / 覆盖总账），每维一行结论 |
+| `gate_all.sh` | **一次跑完全部验收维度**（33 行：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / hw 设备边界定向 / 条件/控制流差分 / 协处理器差分 / 器件断言 / 画面 / 实时操作 / **可操作界面** / 操作模拟 / 覆盖总账），每维一行结论 |
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_mnem.sh` + `mnem_parity.py` | **指令分布验收（第二维）**：`trace-insn` 抓 PC → 用 Oracle 解码表反解 → 与黄金 `mnemonics` 直方图逐项比。实测 A **45/45**、B **55/55**，次数一笔不差；`--negctl` 两项反向对照都能 FAIL；`--cov` 顺带报执行覆盖度（57/168） |
 | `mnem_hist.py` | 从 `-d in_asm,exec,nochain` 日志统计助记符直方图（不依赖 QEMU dump 的 `mnemonics`，那条是硬编码空 `{}`） |
@@ -169,8 +193,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_ui.sh` / `parity_ui.py` | 屏显文本验收：**六个菜单**（17/23/24/15/24/24 条）与 Oracle 逐条比 |
 | `ui_shots.sh` | **画面闸门**：五个界面状态（含帮助浮层）各导 640x480 PPM，断言尺寸、颜色数、非主色占比 |
 | `gen_help.py` | 从固件三张指针表（`0x3A6478`/`0x3A6564`/`0x3A6894`）抽标签与帮助正文，生成 `hw/fr/d300_help.h` |
-| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；`--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲**；`--vram --ctx 0x9F5B6ED0` 可指定任意屏幕上下文；**`--op`** 实时操作模式：带 `fr-cpu.live-cmd-file` 通道并让屏幕 step 返回后重入自身（`call-ret=0x1FB206`），配合 `d300_view.py --op` 用 `op_keymap.json` 把按键写成 RAM 命令/事件，实测 MENU 事件切屏 |
-| `d300_view.py` | **自带 VNC 客户端**（RFB 3.8 + Raw）：Windows 侧看画面、转发方向键 |
+| `run-ui.sh` | 起模拟器并开画面：有 gtk/sdl 直接开窗，否则退回 `-vnc :1`；`--vram` 进 d300-ui 镜像模式并用 call-on-pc 调屏幕 11，窗口里看**固件自己画的帧缓冲**；`--vram --ctx 0x9F5B6ED0` 可指定任意屏幕上下文；**`--op`** 实时操作模式：带 `fr-cpu.live-cmd-file` 通道并让屏幕 step 返回后重入自身（`call-ret=0x1FB206`），配合 `d300_view.py --op` 的**可操作 Web 控制台**用 `op_keymap.json` 把按键写成 RAM 命令/事件，实测 MENU/方向/OK 切屏 |
+| `d300_view.py` | **可操作 Web 控制台 + VNC 客户端**（RFB 3.8 + Raw）：浏览器打开即见实时固件画面与虚拟相机按键（点击或键盘）；右侧显示 keymap 当前状态/可用按键/操作日志，支持截图、全屏、重载 keymap；后端 `/status`、`/frame`、`/op`、`/reload`、`/key`；浏览器模式**不需要 Pillow**（`blit_rgb` 直接拼 RGB），`--grab/--tk` 才需要 Pillow |
+| `d300_console.html` | **可操作控制台前端**：Nikon D300 风格深色面板 —— 640×480 实时 LCD、相机按键（MENU/PLAY/DEL/INFO/THUMB/BACK + 方向盘/OK）、状态徽标、可用键高亮、未映射键提示（不伪造事件）、操作日志、截图/全屏；键盘快捷键 `M/P/D/I/T`、方向键、`Enter=OK`、`Esc=BACK`；有 `--op` 走 `/op` live-cmd，否则回落 `/key` VNC 转发 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |
 | `trace_stats.py` | 按 64KB 区聚合 trace、列热点 PC、统计指定 PC 命中数 |
@@ -205,6 +230,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `op_selftest.sh` | **固件操作模拟一键自检**：retouch/quick_adjust 固定场景断言非零像素、md5、变化像素数与包围盒，外加无残留 QEMU 检查；已入 `gate_all.sh` |
 | `probe_key_evt.sh` | **事件注入探针**：在 `probe_key_evt.sh` 配置上支持自定义 poke-on-pc/evtat/REGLOG/TRACE；实证 `0x9F58DEA4` 事件回退槽注入 `0x00400000` 让 `0x1FB206` 切到播放菜单（见 `key_event_injection.md`） |
 | `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧，自动选空闲端口/killpg；6 步断言：播放列表 `136,361/88b08e86f9d4` → MENU → 播放菜单 `222,976/2569c1470806` → DOWN → 「再生フォルダー設定」高亮 `3cbf21b1d7b4` → OK(事件 0x04000000) → 播放文件夹子菜单 `214,079/ed9bc2753d66` → MENU 返回菜单（光标保留）`3cbf21b1d7b4` → UP → 首项 `2569c1470806` |
+| `live_ui_selftest.py` | **可操作界面端到端自检**（入 `gate_all.sh`）：起真实 QEMU（live-cmd+VNC 空闲端口）与 `d300_view.py` Web 控制台；HTTP 校验 `/` 页面含虚拟按键、`/status`（op/state/available）、`/frame` 画面指纹；`POST /op` 依次 MENU→DOWN→OK→MENU→UP 全屏切换断言、未映射 LEFT 不写 live-cmd、`/reload` 状态保留；自动清理无残留 QEMU |
 | `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`playlist`—MENU→goto `menu`；`menu`—UP/DOWN `DEC16/INC16 0x9F5B6C3C`（0..16）重发事件 `0x00400000` 重绘、OK 写事件 `0x04000000`、MENU 重发 `0x00400000` 关闭子菜单/重绘；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭；可选 `live-cmd-rp-lo/hi` 按 RP=dr1 过滤调用者（0/0 关）；`--op` 用 `pc=0x138CA0`+RP∈[0x138D4C,0x139130)（共享出队入口仅限 UI 等待包装器，避免被其它任务抢走事件） |
 | `probe_lang.sh` | **语言切换探针**：在 `probe_call_ui_fb.sh` 配置上支持 call 链 `TARGET/ARG4/RET`、追加 poke-set（≤8 组）、任意 RAM 区 dump；Python killpg 清理；用它实证 `0x19C3A4` 装载语言表、设置字段→语言槽映射（见 `language_blocks.md`/`language_switch.md`） |
 | `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 180 张画面拼成总览 PNG（纯 Python 手写 PNG，无 PIL；>32 张自动 1/4 缩放 8 列）：`results/analysis/ui_gallery_contact_sheet.png`（1334×2904）；逐项清单元数据见 `results/analysis/ui_gallery_manifest.json` |

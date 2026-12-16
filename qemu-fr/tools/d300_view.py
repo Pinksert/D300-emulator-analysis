@@ -30,7 +30,8 @@ Windows 上没有内置 VNC 客户端。这个脚本就是最小替代：RFB 3.8
 按键转发成 X keysym，QEMU 再转 PS/2 扫描码 —— 和 d300_ui.c 的键盘处理是
 同一套。方向键、Enter、Esc、PgUp/PgDn 都能用。
 
-依赖：Pillow（`pip install pillow`）。
+依赖：浏览器模式（默认 `--web` 控制台）**不需要 Pillow**；`--grab` / `--tk` 才需要
+Pillow（`pip install pillow`）。
 """
 
 import argparse
@@ -46,8 +47,8 @@ import webbrowser
 
 try:
     from PIL import Image
-except ImportError:
-    raise SystemExit("缺 Pillow：pip install pillow")
+except ImportError:                     # 浏览器模式不需要 Pillow（blit_rgb 直接拼 RGB）
+    Image = None
 
 
 # ------------------------------------------------------------ 运行时操作通道
@@ -95,7 +96,10 @@ class OpChannel:
         self.seq = 0
         self.last_write = 0.0
         self._down_handled = set()
+        self.keymap_path = keymap_path
+        self.live_path = live_path
         self.map, self.states, self.state = self._load_keymaps(keymap_path)
+        self.initial_state = self.state
         total = len(self.map) + sum(len(v) for v in self.states.values())
         print("操作通道：live-cmd=%s  keymap=%s（已映射 %d 个按键）"
               % (live_path, keymap_path, total))
@@ -209,26 +213,90 @@ class OpChannel:
             return self.map[token], None
         return None
 
-    def on_key(self, keysym, down):
-        token = KEYSYM_TO_TOKEN.get(keysym)
-        if token is None:
-            return False
+    def available_tokens(self):
+        """当前状态下可用的按键 token（当前状态表 + 全局兜底表）。"""
+        if self.states:
+            cur = set(self.states.get(self.state, {}).keys())
+            cur |= set(self.map.keys())
+        else:
+            cur = set(self.map.keys())
+        return sorted(cur)
+
+    def snapshot(self):
+        """给 Web 控制台的 /status：当前状态、可用键、keymap 概览。"""
+        mapped_by_state = {}
+        if self.states:
+            for sname, tab in self.states.items():
+                mapped_by_state[sname] = sorted(set(tab) | set(self.map))
+        else:
+            mapped_by_state[""] = sorted(self.map)
+        return {
+            "mode": "stateful" if self.states else "flat",
+            "state": self.state,
+            "initial_state": self.initial_state,
+            "states": sorted(self.states) if self.states else [],
+            "available": self.available_tokens(),
+            "mapped_by_state": mapped_by_state,
+            "keymap": self.keymap_path,
+            "live_cmd": self.live_path,
+        }
+
+    def press_token(self, token, source="api"):
+        """按 token 触发一次按键（Web 按钮/快捷键共用）。
+
+        返回 JSON 友好 dict：ok/mapped/state/cmds/goto/reason。
+        未映射不写文件（不伪造事件）；写失败（节流/IO）ok=False。
+        """
+        token = str(token or "").strip().upper()
+        before = self.state
+        if not token:
+            return {"ok": False, "mapped": False, "token": token,
+                    "state": before, "reason": "empty"}
         found = self._lookup(token)
         if found is None:
-            return False
+            return {"ok": False, "mapped": False, "token": token,
+                    "state": before, "reason": "unmapped"}
         cmds, goto = found
-        if not down:
-            if keysym in self._down_handled:
-                self._down_handled.discard(keysym)
-                return True
-            return False
-        self._down_handled.add(keysym)
         ok = self._write(token, cmds)
         if ok and goto:
             with self.lock:
                 self.state = goto
             print("操作通道：状态切换 %s -> %s" % (token, goto))
-        return True
+        res = {"ok": bool(ok), "mapped": True, "token": token,
+               "state": self.state, "prev_state": before,
+               "goto": goto, "cmds": list(cmds),
+               "source": source}
+        if not ok:
+            res["reason"] = "throttled_or_io"
+        return res
+
+    def reload_keymap(self):
+        """从磁盘重新读取 keymap（开发/调试用）；状态尽量保留，否则回初始态。"""
+        with self.lock:
+            old_state = self.state
+            m, states, initial = self._load_keymaps(self.keymap_path)
+            self.map, self.states = m, states
+            if states:
+                self.state = old_state if old_state in states else initial
+            else:
+                self.state = None
+            self.initial_state = initial if states else None
+        return self.snapshot()
+
+    def on_key(self, keysym, down):
+        token = KEYSYM_TO_TOKEN.get(keysym)
+        if token is None:
+            return False
+        if not down:
+            if keysym in self._down_handled:
+                self._down_handled.discard(keysym)
+                return True
+            return False
+        if self._lookup(token) is None:
+            return False
+        self._down_handled.add(keysym)
+        res = self.press_token(token, source="vnc-key")
+        return bool(res.get("mapped"))
 
 
 # ---------------------------------------------------------------- RFB 客户端
@@ -372,76 +440,27 @@ def grab(host, port, path, settle=1.0):
     return 0
 
 
+def blit_rgb(frame, w, rects):
+    """把 VNC Raw rect（32bpp RGBX 小端）直接拼进 RGB 字节数组（无 Pillow 依赖）。
+
+    Vnc 请求的 pixel format：32bpp/depth24/little-endian，内存字节序为 R,G,B,X；
+    这里逐行取每像素前 3 字节，按大端/小端无关的 RGB 顺序写入 frame（w*h*3）。
+    """
+    for x, y, rw, rh, data in rects:
+        for ry in range(rh):
+            src = ry * rw * 4
+            dst = ((y + ry) * w + x) * 3
+            row = data[src:src + rw * 4]
+            out = bytearray(rw * 3)
+            out[0::3] = row[0::4]
+            out[1::3] = row[1::4]
+            out[2::3] = row[2::4]
+            frame[dst:dst + rw * 3] = out
+
+
 # ------------------------------------------------------------------ 浏览器端
-PAGE = """<!doctype html>
-<meta charset="utf-8">
-<title>Nikon D300 — QEMU</title>
-<style>
-  html,body{margin:0;height:100%;background:#0b0c10;color:#9aa4b2;
-            font:13px/1.5 ui-monospace,Consolas,monospace}
-  #wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
-  canvas{background:#000;border:1px solid #2a2f3a;border-radius:4px;
-         image-rendering:pixelated;cursor:crosshair}
-  #hint{opacity:.75}
-  kbd{background:#1a1e26;border:1px solid #333a46;border-radius:3px;padding:0 4px}
-</style>
-<div id="wrap">
-  <canvas id="cv" width="640" height="480" tabindex="0"></canvas>
-  <div id="hint">
-    <kbd>&#8593;&#8595;</kbd> 选择 &nbsp; <kbd>&#8592;&#8594;</kbd> 切页签 &nbsp;
-    <kbd>PgUp/PgDn</kbd> 翻页 &nbsp; <kbd>Enter</kbd> 开浮层 &nbsp;
-    <kbd>Esc</kbd> 返回 &nbsp;&middot;&nbsp; 先点一下画面取得焦点 __OPHINT__
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-const KEYS = {
-  ArrowUp:0xFF52, ArrowDown:0xFF54, ArrowLeft:0xFF51, ArrowRight:0xFF53,
-  Enter:0xFF0D, Escape:0xFF1B, PageUp:0xFF55, PageDown:0xFF56,
-  Home:0xFF50, End:0xFF57, Backspace:0xFF08, Tab:0xFF09, ' ':0x20
-};
-let ver = -1, busy = false;
-
-async function tick(){
-  if (busy) { setTimeout(tick, 30); return; }
-  busy = true;
-  try {
-    const r = await fetch('/version');
-    const v = parseInt(await r.text(), 10);
-    if (v !== ver) {
-      const f = await fetch('/frame');
-      const buf = new Uint8Array(await f.arrayBuffer());
-      const img = ctx.createImageData(cv.width, cv.height);
-      for (let i = 0, j = 0; i < buf.length; i += 3, j += 4) {
-        img.data[j] = buf[i]; img.data[j+1] = buf[i+1];
-        img.data[j+2] = buf[i+2]; img.data[j+3] = 255;
-      }
-      ctx.putImageData(img, 0, 0);
-      ver = v;
-    }
-  } catch (e) { /* 模拟器还没起来，下一轮再试 */ }
-  busy = false;
-  setTimeout(tick, 30);
-}
-
-function send(key, down){
-  const ks = (key in KEYS) ? KEYS[key] : (key.length === 1 ? key.codePointAt(0) : null);
-  if (ks === null) return;
-  fetch('/key', {method:'POST', body: ks + ',' + (down ? 1 : 0)}).catch(()=>{});
-}
-
-addEventListener('keydown', e => {
-  if ((e.key in KEYS) || e.key.length === 1) { e.preventDefault(); send(e.key, true); }
-});
-addEventListener('keyup', e => {
-  if ((e.key in KEYS) || e.key.length === 1) { e.preventDefault(); send(e.key, false); }
-});
-cv.addEventListener('click', () => cv.focus());
-cv.focus();
-tick();
-</script>
-"""
+HTML_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "d300_console.html")
 
 
 def web(host, port, http_port, seconds=0, open_browser=True, op=None):
@@ -449,15 +468,15 @@ def web(host, port, http_port, seconds=0, open_browser=True, op=None):
     vnc = Vnc(host, port)
     print("已连上 %s:%d  屏幕 %dx%d" % (host, port, vnc.w, vnc.h))
 
-    op_hint = ""
-    if op is not None:
-        op_hint = (" &nbsp;·&nbsp; 操作通道：<kbd>M</kbd> 菜单 "
-                   "<kbd>P</kbd> 播放 <kbd>D</kbd> 删除 <kbd>I</kbd> 信息")
-    page = PAGE.replace("__OPHINT__", op_hint).encode("utf-8")
+    try:
+        with open(HTML_PATH, "rb") as f:
+            page = f.read()
+    except OSError as e:
+        raise SystemExit("找不到界面模板 %s：%s" % (HTML_PATH, e))
 
     lock = threading.Lock()
-    img = new_image(vnc)
-    st = {"ver": 0, "rgb": img.tobytes()}
+    frame = bytearray(vnc.w * vnc.h * 3)
+    st = {"ver": 0, "rgb": bytes(frame)}
     stop = threading.Event()
 
     def reader():
@@ -467,8 +486,8 @@ def web(host, port, http_port, seconds=0, open_browser=True, op=None):
                 rects = vnc.update()
                 if rects:
                     with lock:
-                        blit(img, rects)
-                        st["rgb"] = img.tobytes()
+                        blit_rgb(frame, vnc.w, rects)
+                        st["rgb"] = bytes(frame)
                         st["ver"] += 1
                 vnc.request(1)
         except Exception as e:                # noqa: BLE001
@@ -489,42 +508,82 @@ def web(host, port, http_port, seconds=0, open_browser=True, op=None):
             self.end_headers()
             self.wfile.write(body)
 
+        def _json(self, obj, code=200):
+            self._send(code, "application/json; charset=utf-8",
+                       json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+
+        def _status_obj(self):
+            with lock:
+                v = st["ver"]
+            out = {
+                "ok": True,
+                "op": op is not None,
+                "vnc": {"w": vnc.w, "h": vnc.h, "name": vnc.name},
+                "version": v,
+            }
+            if op is not None:
+                out.update(op.snapshot())
+            return out
+
         def do_GET(self):
-            if self.path == "/" or self.path.startswith("/index"):
+            path = self.path.split("?", 1)[0]
+            if path == "/" or path.startswith("/index"):
                 self._send(200, "text/html; charset=utf-8", page)
-            elif self.path == "/version":
+            elif path == "/version":
                 with lock:
                     v = st["ver"]
                 self._send(200, "text/plain", str(v).encode())
-            elif self.path == "/frame":
+            elif path == "/frame":
                 with lock:
                     data = st["rgb"]
                 self._send(200, "application/octet-stream", data)
+            elif path == "/status":
+                self._json(self._status_obj())
             else:
                 self._send(404, "text/plain", b"not found")
 
         def do_POST(self):
-            if self.path != "/key":
-                self._send(404, "text/plain", b"not found")
+            path = self.path.split("?", 1)[0]
+            n = int(self.headers.get("Content-Length", "0") or 0)
+            if n > 1024:
+                self._send(413, "text/plain", b"too large")
                 return
-            n = int(self.headers.get("Content-Length", "0"))
-            body = self.rfile.read(n).decode()
-            try:
-                ks_s, down_s = body.split(",")
-                ks = int(ks_s)
-                down = (down_s == "1")
-                if op is None or not op.on_key(ks, down):
-                    vnc.key(ks, down)
-            except Exception:                 # noqa: BLE001
-                pass
-            self._send(200, "text/plain", b"ok")
+            body = self.rfile.read(n).decode("utf-8", "replace") if n else ""
+            if path == "/key":
+                try:
+                    ks_s, down_s = body.split(",")
+                    ks = int(ks_s)
+                    down = (down_s == "1")
+                    if op is None or not op.on_key(ks, down):
+                        vnc.key(ks, down)
+                except Exception:             # noqa: BLE001
+                    pass
+                self._send(200, "text/plain", b"ok")
+            elif path == "/op":
+                if op is None:
+                    self._json({"ok": False, "mapped": False, "op": False,
+                                "reason": "op-disabled"})
+                    return
+                res = op.press_token(body.strip(), source="web")
+                res["op"] = True
+                res["status"] = self._status_obj()
+                self._json(res)
+            elif path == "/reload":
+                if op is None:
+                    self._json({"ok": False, "reason": "op-disabled"})
+                else:
+                    op.reload_keymap()
+                    self._json(self._status_obj())
+            else:
+                self._send(404, "text/plain", b"not found")
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", http_port), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
     url = "http://127.0.0.1:%d/" % http_port
     print("浏览器打开：%s" % url)
-    print("方向键选择 / 左右切页签 / Enter 开浮层 / Esc 返回 / PgUp,PgDn 翻页")
+    print("可操作界面：画面 + 虚拟相机按键（点击或键盘），右侧状态/操作日志")
+    print("快捷：M=MENU P=PLAY D=DELETE I=INFO T=THUMB Enter=OK Esc=BACK 方向键/翻页键")
     if open_browser:
         webbrowser.open(url)
 
@@ -669,6 +728,10 @@ def main():
 
     if a.wait > 0:
         time.sleep(a.wait)
+
+    if (a.grab or a.tk) and Image is None:
+        print("抓图 / Tk 窗口需要 Pillow：pip install pillow（浏览器模式不需要）")
+        return 2
 
     for attempt in range(20):
         try:

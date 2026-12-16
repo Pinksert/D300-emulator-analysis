@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nikon D300 · QEMU 可操作控制台</title>
+<style>
+  :root{
+    --bg:#0b0e12; --bg2:#11161d; --panel:#151c25; --panel2:#1b2430;
+    --line:#283343; --line2:#344255;
+    --ink:#e8eef6; --dim:#8d9bae; --faint:#627083;
+    --accent:#e9b44c; --accent2:#66c7ff; --ok:#52cf85; --warn:#f29b4b;
+    --bad:#ef7070; --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 800px at 75% -10%,#182433 0%,var(--bg) 55%);
+    color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  button{font:inherit;color:inherit}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:16px 26px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(20,27,37,.96),rgba(13,17,23,.88));
+    backdrop-filter:blur(10px);position:sticky;top:0;z-index:10;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;letter-spacing:.4px}
+  .brand .logo{font-weight:700;font-size:18px}
+  .brand .model{color:var(--accent);font-weight:800}
+  .brand .sub{color:var(--dim);font-size:12px;margin-left:4px}
+  .pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line2);background:var(--panel);color:var(--dim);font-size:12px;white-space:nowrap;
+  }
+  .pill strong{color:var(--ink);font-weight:600}
+  .pill.accent{border-color:rgba(233,180,76,.5);color:var(--accent)} .pill.accent strong{color:var(--accent)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+  .dot.online{background:var(--ok);box-shadow:0 0 8px rgba(82,207,133,.8)}
+  .dot.offline{background:var(--bad);box-shadow:0 0 8px rgba(239,112,112,.8)}
+
+  .layout{
+    display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;
+    max-width:1260px;margin:0 auto;padding:24px 24px 34px;
+  }
+  @media (max-width:980px){ .layout{grid-template-columns:1fr} .side{max-width:720px;margin:0 auto;width:100%} }
+
+  .stage-card{
+    background:linear-gradient(180deg,var(--panel),#121820);
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .screen-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .screen-head h2{margin:0;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.8px;text-transform:uppercase}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .tool{
+    border:1px solid var(--line2);background:var(--panel2);border-radius:8px;
+    padding:6px 12px;font-size:12px;color:var(--ink);cursor:pointer;transition:.15s;
+  }
+  .tool:hover{border-color:var(--accent);color:var(--accent);background:#202b39}
+  .tool:active{transform:translateY(1px)}
+
+  .screen-bezel{
+    position:relative;background:#050709;border:1px solid #2d3745;border-radius:12px;
+    padding:12px;box-shadow:inset 0 0 0 2px #0d1218,inset 0 0 30px rgba(0,0,0,.8);
+  }
+  .screen-bezel::before{
+    content:"D300  LCD · 3.0 inch";position:absolute;right:16px;bottom:3px;
+    font-size:9px;color:#5b6675;letter-spacing:1px;
+  }
+  #cv{
+    display:block;width:100%;height:auto;aspect-ratio:4/3;background:#000;
+    border-radius:5px;image-rendering:pixelated;cursor:default;
+    box-shadow:0 0 0 1px #1d2530;
+  }
+  .screen-foot{
+    display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--faint);font-size:11px;
+  }
+  .screen-foot code{
+    color:var(--dim);background:#0e141c;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+  }
+  .stage-card:fullscreen{
+    border-radius:0;overflow:auto;background:#070a0e;display:flex;flex-direction:column;justify-content:center;
+  }
+  .stage-card:fullscreen .screen-bezel{max-width:min(100%,1200px);margin:0 auto;width:100%}
+  .stage-card:fullscreen #cv{max-height:calc(100vh - 150px);object-fit:contain;margin:0 auto;width:auto;max-width:100%}
+
+  .side{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .card{
+    background:linear-gradient(180deg,var(--panel),#121820);border:1px solid var(--line);
+    border-radius:14px;box-shadow:var(--shadow);padding:16px;
+  }
+  .card h3{margin:0 0 12px;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.8px;text-transform:uppercase}
+  .kv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:12px}
+  .kv .k{color:var(--faint)} .kv .v{color:var(--ink);word-break:break-word}
+  .kv .v.state{color:var(--accent);font-weight:700;font-family:ui-monospace,Consolas,monospace}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .chip{
+    display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;
+    border:1px solid var(--line2);background:#111821;color:var(--dim);font-family:ui-monospace,Consolas,monospace;
+  }
+  .chip.active{border-color:rgba(233,180,76,.65);color:var(--accent);background:rgba(233,180,76,.08)}
+  .chip.dim{opacity:.45;text-decoration:line-through}
+
+  /* camera body controls */
+  .camera-body{
+    background:linear-gradient(160deg,#1b1f25,#111419);border:1px solid #30363f;border-radius:16px;
+    padding:18px 14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35);
+  }
+  .btn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+  .cam-btn{
+    background:linear-gradient(180deg,#2a3038,#1b2026);border:1px solid #3b434e;border-radius:10px;
+    padding:8px 6px;cursor:pointer;transition:.12s;display:flex;flex-direction:column;align-items:center;
+    gap:1px;min-height:48px;justify-content:center;user-select:none;
+  }
+  .cam-btn .main{font-size:12px;font-weight:700;letter-spacing:.3px}
+  .cam-btn .sub{font-size:10px;color:var(--faint)}
+  .cam-btn:hover{transform:translateY(-1px);border-color:#66707e}
+  .cam-btn:active{transform:translateY(1px);background:#151a20}
+  .cam-btn.mapped{border-color:rgba(233,180,76,.75);box-shadow:0 0 0 1px rgba(233,180,76,.18),0 4px 14px rgba(0,0,0,.35)}
+  .cam-btn.mapped .main{color:var(--accent)}
+  .cam-btn.mapped .sub{color:#c9b78d}
+  .cam-btn:not(.mapped){opacity:.48;filter:saturate(.4)}
+  .cam-btn.flash{animation:flash .22s ease-out}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(233,180,76,.75)}100%{box-shadow:0 0 0 10px rgba(233,180,76,0)}}
+
+  .dpad-wrap{display:flex;justify-content:center;margin:4px 0 6px}
+  .dpad{
+    display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:7px;
+    padding:13px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#262d35,#14181d);
+    border:1px solid #343c47;box-shadow:inset 0 3px 12px rgba(0,0,0,.55);
+  }
+  .dbtn{
+    border-radius:14px;border:1px solid #424b57;background:linear-gradient(180deg,#303842,#20262e);
+    cursor:pointer;font-size:16px;color:#aab4c1;display:flex;align-items:center;justify-content:center;
+    transition:.12s;user-select:none;
+  }
+  .dbtn:hover{border-color:#7b8696;color:#fff}
+  .dbtn:active{transform:scale(.95);background:#161b21}
+  .dbtn.mapped{border-color:rgba(233,180,76,.8);color:var(--accent);box-shadow:0 0 12px rgba(233,180,76,.12)}
+  .dbtn:not(.mapped){opacity:.4}
+  .dbtn.ok{
+    border-radius:50%;font-size:12px;font-weight:800;letter-spacing:.5px;
+    background:radial-gradient(circle at 50% 35%,#3a4450,#222932);
+  }
+  .dbtn[data-token="UP"]{grid-column:2;grid-row:1}
+  .dbtn[data-token="LEFT"]{grid-column:1;grid-row:2}
+  .dbtn[data-token="OK"]{grid-column:2;grid-row:2}
+  .dbtn[data-token="RIGHT"]{grid-column:3;grid-row:2}
+  .dbtn[data-token="DOWN"]{grid-column:2;grid-row:3}
+
+  .extra{padding-top:12px;border-top:1px dashed var(--line);font-size:11px;color:var(--faint)}
+  .extra summary{cursor:pointer;color:var(--dim)}
+  .extra-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .mini-btn{
+    border:1px solid var(--line2);background:#171e27;border-radius:6px;padding:3px 8px;
+    font-size:10px;color:var(--dim);cursor:pointer;font-family:ui-monospace,Consolas,monospace;
+  }
+  .mini-btn.mapped{color:var(--accent);border-color:rgba(233,180,76,.55)}
+  .mini-btn:not(.mapped){opacity:.4}
+
+  .log-card{display:flex;flex-direction:column;min-height:160px}
+  .log{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;padding-right:6px;font-size:11px}
+  .log::-webkit-scrollbar{width:6px}.log::-webkit-scrollbar-thumb{background:#2e3948;border-radius:3px}
+  .log-row{display:grid;grid-template-columns:58px 66px minmax(0,1fr);gap:6px;align-items:start;line-height:1.45}
+  .log-row .t{color:var(--faint);font-family:ui-monospace,Consolas,monospace}
+  .log-row .k{font-weight:700;color:var(--dim);font-family:ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis}
+  .log-row .m{color:#b9c4d3;word-break:break-word}
+  .log-row.ok .k{color:var(--ok)} .log-row.warn .k{color:var(--warn)} .log-row.bad .k{color:var(--bad)}
+  .log-row.info .k{color:var(--accent2)}
+  .empty-log{color:var(--faint);font-size:11px;padding:4px 0}
+
+  .hintbar{
+    max-width:1260px;margin:0 auto;padding:0 24px 30px;color:var(--faint);font-size:11px;
+    display:flex;gap:16px;flex-wrap:wrap;
+  }
+  .hintbar kbd{
+    background:#131a22;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;
+    padding:0 5px;color:var(--dim);font-family:ui-monospace,Consolas,monospace;
+  }
+
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#1c2632;border:1px solid var(--line2);color:var(--ink);padding:8px 16px;border-radius:999px;
+    font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:.18s;z-index:50;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.ok{border-color:rgba(82,207,133,.65);color:#c9f5dc}
+  #toast.warn{border-color:rgba(242,155,75,.7);color:#ffe0c1}
+  #toast.bad{border-color:rgba(239,112,112,.7);color:#ffd1d1}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">Nikon <span class="model">D300</span></span>
+    <span class="sub">QEMU 模拟器 · 可操作控制台</span>
+  </div>
+  <div class="pills">
+    <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">连接中…</span></span>
+    <span class="pill accent" id="modePill">模式 <strong id="modeText">—</strong></span>
+    <span class="pill">状态 <strong id="stateText">—</strong></span>
+    <span class="pill">VNC <strong id="vncText">—</strong></span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage-card" id="stage">
+    <div class="screen-head">
+      <h2>实时画面（固件绘制帧缓冲 · VNC）</h2>
+      <div class="toolbar">
+        <button class="tool" id="btnRefresh" type="button">刷新状态</button>
+        <button class="tool" id="btnReload" type="button">重载 keymap</button>
+        <button class="tool" id="btnSnap" type="button">保存截图</button>
+        <button class="tool" id="btnFull" type="button">全屏显示</button>
+      </div>
+    </div>
+    <div class="screen-bezel">
+      <canvas id="cv" width="640" height="480"></canvas>
+    </div>
+    <div class="screen-foot">
+      <span>画面来自真实固件帧缓冲（640×480 8bpp 灰度镜像）；操作经 <code>live-cmd</code> 写入客户机 RAM。</span>
+      <span id="vncName"></span>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h3>控制台状态</h3>
+      <div class="kv">
+        <span class="k">操作通道</span><span class="v" id="opInfo">—</span>
+        <span class="k">当前状态</span><span class="v state" id="stateInfo">—</span>
+        <span class="k">可用按键</span><span class="v"><span class="chips" id="availChips"></span></span>
+        <span class="k">keymap</span><span class="v" id="keymapInfo">—</span>
+        <span class="k">live-cmd</span><span class="v" id="liveInfo">—</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>相机按键 · 点击操作</h3>
+      <div class="camera-body">
+        <div class="btn-grid">
+          <button class="cam-btn" type="button" data-token="MENU"><span class="main">MENU</span><span class="sub">菜单</span></button>
+          <button class="cam-btn" type="button" data-token="PLAY"><span class="main">PLAY</span><span class="sub">播放</span></button>
+          <button class="cam-btn" type="button" data-token="DELETE"><span class="main">DEL</span><span class="sub">删除</span></button>
+          <button class="cam-btn" type="button" data-token="INFO"><span class="main">INFO</span><span class="sub">信息</span></button>
+          <button class="cam-btn" type="button" data-token="THUMB"><span class="main">THUMB</span><span class="sub">缩略图</span></button>
+          <button class="cam-btn" type="button" data-token="BACK"><span class="main">BACK</span><span class="sub">返回</span></button>
+        </div>
+        <div class="dpad-wrap">
+          <div class="dpad" role="group" aria-label="方向键与 OK">
+            <button class="dbtn" type="button" data-token="UP" aria-label="UP">▲</button>
+            <button class="dbtn" type="button" data-token="LEFT" aria-label="LEFT">◀</button>
+            <button class="dbtn ok" type="button" data-token="OK" aria-label="OK">OK</button>
+            <button class="dbtn" type="button" data-token="RIGHT" aria-label="RIGHT">▶</button>
+            <button class="dbtn" type="button" data-token="DOWN" aria-label="DOWN">▼</button>
+          </div>
+        </div>
+        <details class="extra">
+          <summary>更多已识别按键（当前固件未映射，仅按键转发/调试）</summary>
+          <div class="extra-row">
+            <button class="mini-btn" type="button" data-token="PAGEUP">PAGEUP</button>
+            <button class="mini-btn" type="button" data-token="PAGEDOWN">PAGEDOWN</button>
+            <button class="mini-btn" type="button" data-token="HOME">HOME</button>
+            <button class="mini-btn" type="button" data-token="END">END</button>
+            <button class="mini-btn" type="button" data-token="BS">BS</button>
+            <button class="mini-btn" type="button" data-token="TAB">TAB</button>
+            <button class="mini-btn" type="button" data-token="SPACE">SPACE</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <h3>操作日志</h3>
+      <div class="log" id="log"><div class="empty-log">等待连接控制台…</div></div>
+    </section>
+  </aside>
+</main>
+
+<div class="hintbar">
+  <span><kbd>M</kbd> MENU</span><span><kbd>P</kbd> PLAY</span><span><kbd>D</kbd> DELETE</span>
+  <span><kbd>I</kbd> INFO</span><span><kbd>T</kbd> THUMB</span>
+  <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 方向键</span>
+  <span><kbd>Enter</kbd> OK</span><span><kbd>Esc</kbd> BACK</span>
+  <span><kbd>PgUp</kbd>/<kbd>PgDn</kbd> 翻页</span>
+</div>
+<div id="toast"></div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const logEl = document.getElementById('log');
+const $ = id => document.getElementById(id);
+
+const TOKEN_TO_KEYSYM = {
+  UP:0xFF52, DOWN:0xFF54, LEFT:0xFF51, RIGHT:0xFF53,
+  OK:0xFF0D, BACK:0xFF1B, BS:0xFF08, MENU:0x6D,
+  PLAY:0x70, DELETE:0x64, INFO:0x69, THUMB:0x74,
+  PAGEUP:0xFF55, PAGEDOWN:0xFF56, HOME:0xFF50, END:0xFF57,
+  TAB:0xFF09, SPACE:0x20
+};
+const KEY_TOKEN = {
+  ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT',
+  Enter:'OK', Escape:'BACK', Backspace:'BS', PageUp:'PAGEUP', PageDown:'PAGEDOWN',
+  Home:'HOME', End:'END', Tab:'TAB', ' ':'SPACE'
+};
+const LETTER_TOKEN = { m:'MENU', p:'PLAY', d:'DELETE', i:'INFO', t:'THUMB' };
+
+let status = null;
+let lastVersion = null;
+let online = false;
+let frameBusy = false;
+let logCount = 0;
+
+function addLog(token, msg, level){
+  if (logCount === 0) logEl.textContent = '';
+  logCount++;
+  const row = document.createElement('div');
+  row.className = 'log-row ' + (level || 'info');
+  const t = document.createElement('span'); t.className = 't';
+  t.textContent = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  const k = document.createElement('span'); k.className = 'k'; k.textContent = token || '—';
+  const m = document.createElement('span'); m.className = 'm'; m.textContent = msg;
+  row.append(t, k, m);
+  logEl.appendChild(row);
+  while (logEl.children.length > 80) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+let toastTimer = null;
+function toast(msg, level){
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (level || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2200);
+}
+
+function setOnline(v){
+  if (online === v) return;
+  online = v;
+  const dot = $('connDot');
+  dot.classList.toggle('online', v);
+  dot.classList.toggle('offline', !v);
+  $('connText').textContent = v ? '已连接' : '连接断开';
+}
+
+function updateStatus(j){
+  if (!j) return;
+  status = j;
+  const opOn = !!j.op;
+  $('modeText').textContent = opOn
+      ? (j.mode === 'stateful' ? '实时操作 · 状态化 keymap' : '实时操作 · 平铺 keymap')
+      : '只读画面';
+  $('stateText').textContent = opOn ? (j.state || '—') : '—';
+  $('stateInfo').textContent = opOn ? (j.state || '—') : '—（未启用 --op）';
+  $('vncText').textContent = j.vnc ? `${j.vnc.w}×${j.vnc.h}` : '—';
+  $('vncName').textContent = (j.vnc && j.vnc.name) ? 'VNC: ' + j.vnc.name : '';
+  let avail = new Set(opOn ? (j.available || []) : Object.keys(TOKEN_TO_KEYSYM));
+  $('opInfo').textContent = opOn
+      ? (j.mode === 'stateful' ? 'live-cmd 状态机（' + j.states.length + ' 个状态）' : 'live-cmd 平铺 keymap')
+      : '未启用（仅 VNC 键转发）';
+  $('keymapInfo').textContent = j.keymap ? j.keymap.split(/[\\/]/).pop() : '—';
+  $('liveInfo').textContent = opOn ? (j.live_cmd ? j.live_cmd.split(/[\\/]/).pop() : '—') : '—';
+  if (j.keymap) $('keymapInfo').title = j.keymap;
+  if (j.live_cmd) $('liveInfo').title = j.live_cmd;
+
+  const chips = $('availChips'); chips.textContent = '';
+  const allTokens = ['UP','DOWN','LEFT','RIGHT','OK','MENU','PLAY','DELETE','INFO','THUMB','BACK','PAGEUP','PAGEDOWN','HOME','END','BS','TAB','SPACE'];
+  for (const tok of allTokens){
+    const span = document.createElement('span');
+    span.className = 'chip' + (avail.has(tok) ? ' active' : ' dim');
+    span.textContent = tok;
+    chips.appendChild(span);
+  }
+
+  document.querySelectorAll('[data-token]').forEach(btn => {
+    const tok = btn.dataset.token;
+    const on = avail.has(tok);
+    btn.classList.toggle('mapped', on);
+    btn.classList.toggle('unmapped', !on);
+    btn.setAttribute('aria-disabled', on ? 'false' : 'true');
+    if (opOn){
+      btn.title = on ? `发送 ${tok}（live-cmd）`
+                     : `当前状态 ${j.state || '?'} 未映射 ${tok}：不会伪造事件`;
+    } else {
+      btn.title = on ? `发送 ${tok}（VNC 键转发）` : `该按键无 VNC keysym 映射`;
+    }
+  });
+}
+
+async function refreshStatus(){
+  try{
+    const r = await fetch('/status', {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    setOnline(true);
+    const first = status === null;
+    updateStatus(j);
+    if (first){
+      addLog('INIT', j.op
+        ? `控制台已连接；状态机初始状态=${j.state || '—'}，可用按键=${(j.available || []).join(', ') || '无'}`
+        : '控制台已连接（未启用操作通道 --op；按键走 VNC 转发）', 'info');
+    }
+  } catch (e){
+    setOnline(false);
+  }
+}
+
+function flashButton(token){
+  const btn = document.querySelector(`[data-token="${token}"]`);
+  if (!btn) return;
+  btn.classList.remove('flash');
+  void btn.offsetWidth;
+  btn.classList.add('flash');
+  setTimeout(() => btn.classList.remove('flash'), 240);
+}
+
+async function postKey(keysym, down){
+  try{
+    await fetch('/key', {method:'POST', body: keysym + ',' + (down ? 1 : 0)});
+  } catch (e){ /* ignore */ }
+}
+
+async function pressToken(token, source){
+  if (!status) await refreshStatus();
+  if (!status) { toast('尚未连接模拟器', 'bad'); return; }
+  flashButton(token);
+  if (!status.op){
+    const ks = TOKEN_TO_KEYSYM[token];
+    if (!ks){ toast('该按键无 VNC 映射', 'warn'); return; }
+    await postKey(ks, true);
+    setTimeout(() => postKey(ks, false), 45);
+    addLog(token, `VNC 键转发（${source === 'key' ? '键盘' : '点击'}，重建界面模式）`, 'info');
+    return;
+  }
+  const available = new Set(status.available || []);
+  if (!available.has(token)){
+    const why = `当前状态 ${status.state || '?'} 未映射 ${token}，未写入 live-cmd（不伪造事件）`;
+    addLog(token, why, 'warn');
+    toast(`${token}：当前状态未映射`, 'warn');
+    return;
+  }
+  try{
+    const r = await fetch('/op', {method:'POST', body: token});
+    const j = await r.json();
+    if (j.status) updateStatus(j.status);
+    if (j.ok){
+      const transition = (j.prev_state && j.state && j.prev_state !== j.state)
+          ? `状态 ${j.prev_state} → ${j.state}` : `状态 ${j.state || '—'}（未切换）`;
+      const cmds = (j.cmds && j.cmds.length)
+          ? ` · ${j.cmds.length} 条命令：${j.cmds.join(' ; ')}` : '';
+      addLog(token, `已发送 · ${transition}${cmds}`, 'ok');
+      toast(`${token} 已发送（${source === 'key' ? '键盘' : '点击'}）`, 'ok');
+    } else {
+      const why = j.reason || '写入失败';
+      addLog(token, `写入失败：${why}`, 'bad');
+      toast(`${token} 写入失败：${why}`, 'bad');
+    }
+  } catch (e){
+    setOnline(false);
+    addLog(token, '请求控制台失败：' + e, 'bad');
+    toast('控制台请求失败', 'bad');
+  }
+}
+
+function drawFrame(buf){
+  const w = (status && status.vnc && status.vnc.w) || 640;
+  const h = (status && status.vnc && status.vnc.h) || 480;
+  if (buf.length !== w * h * 3) return;
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+  for (let i = 0, j = 0; i < buf.length; i += 3, j += 4){
+    d[j] = buf[i]; d[j+1] = buf[i+1]; d[j+2] = buf[i+2]; d[j+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+async function frameTick(){
+  if (!frameBusy){
+    frameBusy = true;
+    try{
+      const r = await fetch('/version', {cache:'no-store'});
+      if (!r.ok) throw new Error('bad');
+      const v = await r.text();
+      setOnline(true);
+      if (v !== lastVersion){
+        const fr = await fetch('/frame', {cache:'no-store'});
+        const ab = await fr.arrayBuffer();
+        drawFrame(new Uint8Array(ab));
+        lastVersion = v;
+      }
+    } catch (e){
+      setOnline(false);
+    }
+    frameBusy = false;
+  }
+  setTimeout(frameTick, 80);
+}
+
+// ---- 虚拟按键点击 ----
+document.querySelectorAll('[data-token]').forEach(btn => {
+  btn.addEventListener('click', ev => {
+    ev.currentTarget.blur();
+    pressToken(btn.dataset.token, 'click');
+  });
+});
+
+// ---- 键盘快捷键（有操作通道时走 live-cmd；否则转发 VNC 键） ----
+function keyToken(e){
+  if (KEY_TOKEN[e.key]) return KEY_TOKEN[e.key];
+  if (e.key.length === 1){
+    const t = LETTER_TOKEN[e.key.toLowerCase()];
+    if (t) return t;
+  }
+  return null;
+}
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tok = keyToken(e);
+  if (!tok) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (status && !status.op){
+    const ks = TOKEN_TO_KEYSYM[tok];
+    if (ks){ flashButton(tok); postKey(ks, true); }
+  } else {
+    pressToken(tok, 'key');
+  }
+});
+window.addEventListener('keyup', e => {
+  if (status && !status.op){
+    const tok = keyToken(e);
+    if (tok && TOKEN_TO_KEYSYM[tok]) postKey(TOKEN_TO_KEYSYM[tok], false);
+  }
+});
+
+// ---- 工具栏 ----
+$('btnRefresh').addEventListener('click', () => { refreshStatus(); addLog('STATUS', '已刷新状态', 'info'); });
+$('btnReload').addEventListener('click', async () => {
+  try{
+    const r = await fetch('/reload', {method:'POST'});
+    const j = await r.json();
+    if (j.ok){ updateStatus(j); addLog('KEYMAP', `已重载 keymap：状态=${j.state || '—'}，可用=${(j.available || []).join(', ') || '无'}`, 'ok'); toast('keymap 已重载', 'ok'); }
+    else { addLog('KEYMAP', '未启用操作通道，无法重载', 'warn'); toast('未启用操作通道', 'warn'); }
+  } catch (e){ addLog('KEYMAP', '重载失败：' + e, 'bad'); }
+});
+$('btnSnap').addEventListener('click', () => {
+  cv.toBlob(blob => {
+    if (!blob){ toast('截图失败', 'bad'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'd300_' + (status && status.state ? status.state : 'screen') + '_' + Date.now() + '.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    addLog('SNAP', '已保存当前画面 PNG', 'info');
+  }, 'image/png');
+});
+$('btnFull').addEventListener('click', () => {
+  const stage = $('stage');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (stage.requestFullscreen) stage.requestFullscreen();
+});
+
+refreshStatus();
+frameTick();
+setInterval(refreshStatus, 1800);
+</script>
+</body>
+</html>

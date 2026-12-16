@@ -8832,3 +8832,13 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 修 Oracle `frbox/dev_prio.py`：复位空位图读 0x3FC 应 32（旧 last_out=0），且 read 改按
   当前位图实时编码（逐字节写中途读不再返回旧值），与 QEMU `d300_prio_of` 一致。
 * gate_all.sh 32 行全绿；详见 handover §9.14。
+
+
+## 134. 可操作 Web 控制台（2026-12-16 深夜）
+
+* `d300_view.py` 扩展 `/status` `/op` `/reload`、`OpChannel.press_token/snapshot`、
+  浏览器模式去 Pillow（`blit_rgb`）；新增 `d300_console.html` 深色相机面板
+  （实时 LCD + 虚拟按键 + 状态/日志/截图/全屏）。
+* 新增 `tools/live_ui_selftest.py` 端到端自检并入 `gate_all.sh` 第 33 行
+  "可操作界面"；`test_live_cmd.py` 6 项全过。详见 handover §9.15 与
+  `results/analysis/web_console_ui.md`。

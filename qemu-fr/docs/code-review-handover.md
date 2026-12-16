@@ -1678,3 +1678,29 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **接入 gate**：`probe_disp.sh` 在原有固件 A/B/C 断言（保留"优先级查询=0"观察输出）后
   调用 `disp_regs_diff.py`，两者都 0 才 PASS；`gate_all.sh` 仍 32 行。`frbox_selftest.test_sched`
   通过；全量 32 行闸门全绿（`gate_35.log`）。
+
+
+### 9.15 第七轮：可操作 Web 控制台（实时画面 + 虚拟相机按键 + /op API）+ 端到端自检（2026-12-16 深夜）
+
+- **需求**：用户要"可操作的界面"。原先 `d300_view.py` 的 web 页面只是键盘转发 +
+  静态画面；本轮改为完整的 Nikon D300 风格 Web 控制台（`d300_console.html`）。
+- **后端** `qemu-fr/tools/d300_view.py`：
+  - `OpChannel` 新增 `press_token(token)`（返回 ok/mapped/state/prev_state/goto/cmds/reason）、
+    `available_tokens()`、`snapshot()`、`reload_keymap()`；`on_key()` 改走 `press_token`。
+  - Web 服务新增：`GET /status`（op/state/available/mapped_by_state/keymap/live_cmd/vnc）、
+    `POST /op`（token -> live-cmd；未映射不写文件）、`POST /reload`（重载 keymap 保留状态）、
+    保留 `/key`、`/version`、`/frame`。
+  - **浏览器模式去掉 Pillow 依赖**：新增 `blit_rgb()` 直接把 VNC Raw rect（32bpp RGBX
+    小端）拼进 RGB bytearray；`Image` 改为可选，仅 `--grab`/`--tk` 需要 Pillow。
+- **前端** `qemu-fr/tools/d300_console.html`：深色相机面板布局 —— 640×480 实时 LCD、
+  状态徽标（连接/模式/状态/VNC）、相机按键（MENU/PLAY/DEL/INFO/THUMB/BACK + 方向盘/OK）、
+  可用键高亮 + 未映射键变暗提示、操作日志（token/命令/状态切换）、截图/全屏/重载 keymap；
+  支持鼠标点击与键盘快捷键（`M/P/D/I/T`、方向键、Enter/Esc、PgUp/PgDn）。
+  `--op` 时按钮走 `/op`；无 `--op` 时回落 `/key` VNC 转发（重建界面模式）。
+- **自检**：新增 `qemu-fr/tools/live_ui_selftest.py`（入 `gate_all.sh`，第 33 行
+  "可操作界面"）：起真实 QEMU + `d300_view.py --op`，HTTP 校验 `/` 页面、`/status`、
+  `/frame` 指纹；`POST /op` 依次 MENU→DOWN→OK→MENU→UP 验证 6 个画面指纹；未映射 LEFT
+  不写 live-cmd；`/reload` 状态保留；自动 killpg + 无残留 QEMU。实测全 PASS。
+  `test_live_cmd.py` 扩到 6 项（新增 press_token/snapshot/reload 单测 + console 静态检查）。
+- 预览截图 `results/analysis/ui_console_preview.png`（无头 Edge 实拍，playlist 初始态）。
+- `gate_all.sh` 32 → **33 行全绿**（`gate_36.log`）；README §3.1 增加两分钟上手。

@@ -176,10 +176,12 @@ else
     echo "这版 QEMU 没有 gtk/sdl，改用 VNC（$MACH）"
     echo "  VNC 地址：localhost:$((5900 + VNCN))（WSL2 会转发到 Windows）"
     if [ "$OP" -eq 1 ]; then
-        echo "  看画面+操作：python qemu-fr/tools/d300_view.py --op --port $((5900 + VNCN))"
+        echo "  可操作控制台：python qemu-fr/tools/d300_view.py --op --port $((5900 + VNCN))"
+        echo "    浏览器打开 http://127.0.0.1:8765/（点击虚拟相机按键；键盘 M=MENU / 方向键 / Enter=OK / Esc=返回）"
         echo "    （keymap 默认 qemu-fr/tools/op_keymap.json；如自定义了 --live-cmd/--keymap，viewer 传同样参数）"
     else
         echo "  看画面：  python qemu-fr/tools/d300_view.py --port $((5900 + VNCN))"
+        echo "    （浏览器控制台；点击虚拟按键走 VNC 键盘转发）"
     fi
     echo "  只抓一张：python qemu-fr/tools/d300_view.py --port $((5900 + VNCN)) --grab shot.png"
     echo

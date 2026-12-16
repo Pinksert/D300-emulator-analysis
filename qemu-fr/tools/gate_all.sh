@@ -40,5 +40,6 @@ run "VNC 真实画面"     bash tools/probe_vram_vnc.sh
 run "多上下文真实屏幕" bash tools/probe_ui_ctx.sh
 run "FB1/FB2 放大显示" bash tools/probe_ui_fb_src.sh
 run "实时操作事件"     python3 tools/live_op_selftest.py --port 0
+run "可操作界面"       python3 tools/live_ui_selftest.py
 run "固件操作模拟"     bash tools/op_selftest.sh
 run "覆盖总账"         python3 tools/coverage_ledger.py
