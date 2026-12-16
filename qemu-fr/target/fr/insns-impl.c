@@ -1216,14 +1216,13 @@ static bool trans_xchb(DisasContext *ctx, arg_xchb *a)
     TCGv_i32 addr = tcg_temp_new_i32();
     TCGv_i32 old = tcg_temp_new_i32();
     TCGv_i32 low = tcg_temp_new_i32();
-    TCGv_i32 hi = tcg_temp_new_i32();
 
-    /* 只换低字节：Ri 高 24 位保留（fr_emu.py:512-518） */
+    /* 手册 CM71-00101-5E §7.135 XCHB @Rj,Ri：Ri 低 8 位 → 内存；
+     * 内存字节零扩展后整字写回 Ri（高 24 位清零），N/Z/V/C 不变。 */
     tcg_gen_mov_i32(addr, cpu_r[a->rj]);
     tcg_gen_qemu_ld_i32(old, addr, 0, MO_UB);
     tcg_gen_andi_i32(low, cpu_r[a->ri], 0xFF);
-    tcg_gen_andi_i32(hi, cpu_r[a->ri], ~0xFF);
-    tcg_gen_or_i32(cpu_r[a->ri], hi, old);
+    tcg_gen_mov_i32(cpu_r[a->ri], old);
     tcg_gen_qemu_st_i32(low, addr, 0, MO_UB);
     return true;
 }

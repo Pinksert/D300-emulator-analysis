@@ -8770,3 +8770,19 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 实时操作：`live-cmd` 增 `live-cmd-rp-lo/hi`（RP 调用者过滤，默认关），`--op` 命中点
   `0x138CA0` + RP∈[0x138D4C,0x139130)；6/6 连续实时自检 PASS，非默认屏事件 3/3 生效。
 * `gate_all.sh` 扩到 **30 行**（新增两条 Oracle 定向），全绿 3m31s。
+
+
+## 129. 手册裁定 A2/A3/A5 + §2.9 设备层核实 + poke/watch 修复（2026-12-16 中午）
+
+详见 `code-review-handover.md` §9.9/§9.10、`results/analysis/manual_and_hw_fixes.md`。
+
+* 手册（CM71-00101-5E / MB91F109）：A2 div1 Z 按条件提交后的 MDH==0；A3 mulh/muluh
+  Z=(MDL==0)、N=MDL bit31；A5 xchb 内存字节零扩展整字替换 Ri（高 24 位清零）、旗标不动；
+  向量公式 TBR+(255-vec)*4 经 §2.1.2 确认（倒序）。Oracle+QEMU 同步修，`oracle_sem_test.py`
+  200/200 PASS，`insn_diff` 2624/2624，黄金不变。
+* hw 设备层：iolog/lcd 同开互斥；expeed 端口按大端字节拆 + B 端口 dout 回读 + EN 低有效采样
+  （0x126124 解出 0x1234 可复核）；dev5c 门铃 size≥1；expeed/iolog/lcd 加 reset 回调；
+  ui 浮层不再用 sel 索引描述符；ser50 cs[] 经对照确认不修。新 `hw_edge_test.py` 17 项 5.1s。
+* §4.7 `fr_poke` 改 `address_space_lduw_be/stw_be`：poke+watch 同址不再 `cpu_io_recompile`
+  pc=(nil) abort（实测 rc=0 且 watch 记录 new=01）。
+* `gate_all.sh` 31 行全绿。

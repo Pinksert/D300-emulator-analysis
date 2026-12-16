@@ -304,7 +304,14 @@ class Fr:
 
     # ---- EIT（异常/中断/陷阱）----
     def vector_addr(self, vec):
-        """向量槽地址：TBR + (255 - vec) * 4（倒序，实测自 D300 两段固件）"""
+        """向量槽地址：TBR + (0xFF - vec) * 4 = TBR + 0x3FC - 4*vec（倒序）。
+
+        手册：Fujitsu FR Family 32-bit MCU Instruction Manual CM71-00101-5E
+        §2.1.2 Vector Table Area（Figure 2.1-3：FFh→+000h … 00h→+3FCh）；
+        MB91F109 Hardware Manual §2.8.6 `vctadr = TBR + (3FC_H - 4 x vct)`。
+        （D300 两段固件实测也一致；另注意手册脚注：TBR 改写时复位向量
+        固定在 000FFFFCh —— 当前固件不改 TBR，先按通式实现。）
+        """
         return (self.dr[0] + (255 - (vec & 0xFF)) * 4) & M32
 
     def eit(self, vec, level=None):
@@ -518,11 +525,14 @@ class Fr:
             self.z = 1 if _t == 0 else 0
             self.n = (_t >> 7) & 1
             return
-        if mn == "xchb":                               # 只换低字节，Ri 高 24 位保留
+        if mn == "xchb":
+            # 手册 §7.135 XCHB @Rj,Ri：Ri 低 8 位 → 内存；内存字节零扩展后
+            # 整字写入 Ri（高 24 位清零）："the data ... is extended with zeros
+            # and transferred to 'Ri'"。N/Z/V/C 不变。
             a = r[g("rj")]
             ri = g("ri")
             tmp = r[ri] & 0xFF
-            r[ri] = (r[ri] & 0xFFFFFF00) | (m.rd(a, 1, pc) & 0xFF)
+            r[ri] = m.rd(a, 1, pc) & 0xFF
             m.wr(a, 1, tmp, pc)
             return
         if mn in ("andccr", "orccr"):
@@ -613,15 +623,17 @@ class Fr:
         if mn == "mulh":
             t = sx(r[g("ri")] & 0xFFFF, 16) * sx(r[g("rj")] & 0xFFFF, 16)
             self.mdl = t & M32
-            self.n = (self.mdl >> 31) & 1                  # (lt MDL 0)
-            # CGEN :810 字面是 (ge MDL 0) 而非 (eq MDL 0) —— 按字面实现，
-            # 这个「非直觉的 zbit」列为 KI 开放项待真机手册核对，不凭常识改写成 eq。
-            self.z = 1 if self.mdl < 0x80000000 else 0
+            # 手册 CM71-00101-5E §7.36 MULH：N=MDL bit31，Z=(MDL==0)，V/C 不动。
+            # （CGEN :810 的 (ge MDL 0) 是转写错；手册原文 "Set when the 'MDL'
+            # of the operation result is '0'"。）
+            self.n = (self.mdl >> 31) & 1
+            self.z = 1 if self.mdl == 0 else 0
             return
         if mn == "muluh":
             self.mdl = ((r[g("ri")] & 0xFFFF) * (r[g("rj")] & 0xFFFF)) & M32
-            self.n = (self.mdl >> 31) & 1                  # (lt MDL 0)
-            self.z = 1 if self.mdl < 0x80000000 else 0     # CGEN :823 (ge MDL 0)
+            # 手册 §7.37 MULUH：同上 N=MDL bit31，Z=(MDL==0)。
+            self.n = (self.mdl >> 31) & 1
+            self.z = 1 if self.mdl == 0 else 0
             return
         if mn == "div0s":                              # D0=被除数符号, D1=D0^除数符号, MDH=符号扩展
             self.d0 = (self.mdl >> 31) & 1
@@ -644,10 +656,12 @@ class Fr:
                 s = self.mdh - d
                 res = s & M32
                 self.c = 1 if s < 0 else 0
-            self.z = 1 if res == 0 else 0
             if (self.d0 ^ self.d1 ^ self.c) == 0:
                 self.mdh = res
                 self.mdl |= 1
+            # 手册 §7.40 DIV1：Z 按"步骤除法余数是否为 0"（不是商），即
+            # 条件提交之后的 MDH；CGEN :870-874 同样在条件块之后判 MDH。
+            self.z = 1 if self.mdh == 0 else 0
             return
         if mn == "div2":                               # 最后一步试减，只置标志
             d = r[g("ri")]

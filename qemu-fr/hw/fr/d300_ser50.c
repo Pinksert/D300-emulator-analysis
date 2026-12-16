@@ -149,6 +149,12 @@ static int ser50_channel(hwaddr off)
 
 static void ser50_new_txn(D300Ser50State *s, int ch)
 {
+    /*
+     * 只复位位引擎状态；**不动 s->cs[ch]**：它是 +06 的引脚锁存（与
+     * regs[0x106] 同步），不是事务状态。事务起点若来自 CS 上升沿，调用者
+     * 随后会写 cs[ch]=1；若来自 TXN_START/TXNBYVAL，清掉 cs 反而会让紧随
+     * 其后的 CS=1 再触发一次 new_txn。Oracle dev_ctrl50 也没有独立 cs 字段。
+     */
     s->clk[ch] = 0;
     s->shift[ch] = 0;
     s->nbits[ch] = 0;

@@ -129,11 +129,8 @@ struct D300Expeed {
     bool b_reply_valid;
     unsigned b_reply_pos;
 
-    /* 端口锁存 */
-    uint16_t lat08;
-    uint8_t lat0b;
-    uint8_t lat0c;
-    uint8_t lat0f;
+    /* 端口锁存：0x7000_0000..0x7000_000F 的字节影子（大端：偶地址是高字节） */
+    uint8_t lat[16];
 
     /* 统计 */
     uint32_t cmd_count;
@@ -145,6 +142,7 @@ struct D300Expeed {
     uint32_t b_bits;
     uint32_t b_rx_samples;
     bool log_all;
+    bool port_log;              /* D300_EXPEED_PORTLOG=1：逐字节端口读写日志 */
     /*
      * 端口锁存/B 总线的读回是否生效。默认 **关**：A/B（expeed_ab.sh）实测，
      * 读回 +0x08/+0x0C/+0x0D 的锁存值会让固件走到另一条路（PC 9404→5282、
@@ -168,42 +166,50 @@ struct D300Expeed {
 static uint64_t expeed_read(void *opaque, hwaddr off, unsigned size)
 {
     D300Expeed *s = opaque;
+    uint64_t v;
 
-    switch (off) {
-    case EXP_BUS_OFF:
-        return (uint64_t)((s->clk ? EXP_CLK_BIT : 0) |
-                          (s->din ? EXP_DAT_BIT : 0));
-    case EXP_CS_OFF:
-        return s->cs ? EXP_CS_BIT : 0;
-    case EXP_PORT08:
-        /* 16 位端口：0x178CD6 用 lduh 读它（拆 bit7/bit8 当状态） */
-        return s->ports_on ? s->lat08 : 0;
-    case EXP_PORT0B:
-        return s->ports_on ? s->lat0b : 0;
-    case EXP_PORT0C:
-        /*
-         * bit7 是固件的**输入**位：`0x1391A4 ldub; lsr #7` 读它，再和 bit6 拼成
-         * 2 位索引去查表 0x1C0244。器件侧没有真值，保持 0（并计数，便于确认
-         * "确实在被轮询"）。
-         */
-        return s->ports_on ? s->lat0c : 0;
-    case EXP_B_OFF:
-        /*
-         * 读侧 = 主机能看到的总线状态：使能 + 时钟 + 器件驱动的数据位。
-         * 这样 `bandl/borl` 的读-改-写不会把 bit3/bit4 抹掉。
-         */
-        if (!s->ports_on) {
-            return 0;
-        }
-        return (uint64_t)((s->b_en ? EXP_B_EN : 0) |
-                          (s->b_clk ? EXP_B_CLK : 0) |
-                          (s->b_din ? EXP_B_DAT : 0) |
-                          s->b_other);
-    case EXP_PORT0F:
-        return s->ports_on ? s->lat0f : 0;
-    default:
+    if (off >= 0x10) {
         return 0;
     }
+    switch (off) {
+    case EXP_BUS_OFF:
+        v = (uint64_t)((s->clk ? EXP_CLK_BIT : 0) |
+                       (s->din ? EXP_DAT_BIT : 0));
+        break;
+    case EXP_CS_OFF:
+        v = s->cs ? EXP_CS_BIT : 0;
+        break;
+    case EXP_B_OFF:
+        /*
+         * 读侧 = 主机能看到的总线状态：使能 + 时钟 + 数据位。
+         * DATA(bit5) 是双向引脚：主机自己写的 b_dout 也必须回读，否则
+         * 固件的字节 RMW（0x12613E bandl / 0x12614E borh / 0x12615A borh）
+         * 会在下一笔读-改-写里把 DATA 冲掉（bit5 变成 b_din=0）。
+         */
+        if (!s->ports_on) {
+            v = 0;
+        } else {
+            v = (uint64_t)((s->b_en ? EXP_B_EN : 0) |
+                           (s->b_clk ? EXP_B_CLK : 0) |
+                           ((s->b_din || s->b_dout) ? EXP_B_DAT : 0) |
+                           s->b_other);
+        }
+        break;
+    default:
+        /*
+         * 其余端口字节：bit7（+0x0C）是固件的输入位（0x1391A4 等读它），
+         * 写入时已屏蔽为 0。+0x08/+0x09 是一个 16 位端口的两个字节
+         * （0x178CD6 用 lduh 读 +0x08）；QEMU 已把 2/4 字节访问按大端
+         * 拆成字节回调，这里只要按地址返回对应字节即可。
+         */
+        v = s->ports_on ? s->lat[off] : 0;
+        break;
+    }
+    if (s->port_log) {
+        qemu_log_mask(LOG_UNIMP, "FR-EXPEED-PORT: R +%02x = 0x%02x size=%u\n",
+                      (unsigned)off, (unsigned)(v & 0xFF), size);
+    }
+    return v;
 }
 
 /* ------------------------------------------------------------------ 通道 A */
@@ -314,9 +320,7 @@ static void expeed_b_clk_rise(D300Expeed *s)
 {
     unsigned bit;
 
-    if (!s->b_en) {
-        return;                 /* 不在事务窗口内的散时钟不算帧 */
-    }
+    /* 调用方已保证当前 EN=0（事务窗口内）；这里只做移位/应答。 */
     /*
      * 主机视角先按"它在驱动"解码（这是本项目最关心的方向：
      * 0x14CBDE 把 38 个半字推给显示控制器）。器件侧应答只在
@@ -351,10 +355,18 @@ static void expeed_b_clk_rise(D300Expeed *s)
 static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
 {
     D300Expeed *s = opaque;
+    uint8_t b = (uint8_t)(val & 0xFF);
 
+    if (off >= 0x10) {
+        return;
+    }
+    if (s->port_log) {
+        qemu_log_mask(LOG_UNIMP, "FR-EXPEED-PORT: W +%02x = 0x%02x size=%u\n",
+                      (unsigned)off, b, size);
+    }
     switch (off) {
     case EXP_CS_OFF: {
-        bool cs = (val & EXP_CS_BIT) != 0;
+        bool cs = (b & EXP_CS_BIT) != 0;
 
         if (cs && !s->cs) {
             expeed_begin_frame(s);
@@ -363,15 +375,15 @@ static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
         return;
     }
     case EXP_BUS_OFF: {
-        bool clk = (val & EXP_CLK_BIT) != 0;
+        bool clk = (b & EXP_CLK_BIT) != 0;
 
         /*
          * DATA 粘滞（dev_expeed.py 的 V27 结论）：置 1 看 bit2，(CLK|DATA) 全 0
          * 才清 0；只写 CLK 位时 DATA 保持不变。
          */
-        if (val & EXP_DAT_BIT) {
+        if (b & EXP_DAT_BIT) {
             s->dout = true;
-        } else if ((val & (EXP_CLK_BIT | EXP_DAT_BIT)) == 0) {
+        } else if ((b & (EXP_CLK_BIT | EXP_DAT_BIT)) == 0) {
             s->dout = false;
         }
         if (clk && !s->clk) {
@@ -380,43 +392,38 @@ static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
         s->clk = clk;
         return;
     }
-    case EXP_PORT08:
-        s->lat08 = (uint16_t)val;
-        return;
-    case EXP_PORT0B:
-        s->lat0b = (uint8_t)val;
-        return;
     case EXP_PORT0C:
         /*
-         * 0x402F0 的 boot 初始化用一条 `sth` 同时写 0x0C/0x0D（值 0x31FA）。
-         * 低字节进锁存，高字节按通道 B 的引脚处理（0 位帧会被 frame_end 跳过，
-         * 不会打出假帧）。
+         * bit7 是固件的**输入**位（0x1391A4 ldub; lsr #7 读它再查表 0x1C0244），
+         * 写入的 bit7 不保留，读回恒 0。
          */
-        s->lat0c = (uint8_t)(val & 0x7F);
-        if (size == 2) {
-            expeed_write(opaque, EXP_B_OFF, (val >> 8) & 0xFF, 1);
-        }
-        return;
-    case EXP_PORT0F:
-        s->lat0f = (uint8_t)val;
+        s->lat[off] = (uint8_t)(b & 0x7F);
         return;
     case EXP_B_OFF: {
-        bool en = (val & EXP_B_EN) != 0;
-        bool clk = (val & EXP_B_CLK) != 0;
+        bool en = (b & EXP_B_EN) != 0;
+        bool clk = (b & EXP_B_CLK) != 0;
+        bool old_en = s->b_en;
+        bool old_clk = s->b_clk;
 
-        s->b_dout = (val & EXP_B_DAT) != 0;
-        s->b_other = (uint8_t)(val & ~(EXP_B_EN | EXP_B_CLK | EXP_B_DAT));
+        s->b_dout = (b & EXP_B_DAT) != 0;
+        s->b_other = (uint8_t)(b & ~(EXP_B_EN | EXP_B_CLK | EXP_B_DAT));
 
-        if (!en && s->b_en) {
-            /* 使能下降沿：新一帧开始 */
+        if (!en && old_en) {
+            /* 使能下降沿：新一帧开始（EN 低=事务进行中） */
             s->b_shift = 0;
             s->b_nbits = 0;
             s->b_reply_pos = 0;
         }
-        if (clk && !s->b_clk) {
+        /*
+         * 时钟只在**新 EN=0（事务窗口内）**采样。旧判定放在 clk_rise 里写
+         * `if (!s->b_en) return`，与「EN 低=进行中」正好相反 —— 整个位循环里
+         * b_en=false，结果一位都采不到；而且 boot 的 16 位写（0x31FA）同时把
+         * CLK/EN 拉高时也不该算第一拍。
+         */
+        if (clk && !old_clk && !en) {
             expeed_b_clk_rise(s);
         }
-        if (en && !s->b_en) {
+        if (en && !old_en) {
             /* 上升沿：一帧结束（0 位则忽略） */
             expeed_b_frame_end(s);
         }
@@ -425,7 +432,8 @@ static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
         return;
     }
     default:
-        return;                 /* 其余偏移：写忽略（与 oracle 一致） */
+        s->lat[off] = b;
+        return;
     }
 }
 
@@ -434,17 +442,25 @@ static const MemoryRegionOps expeed_ops = {
     .write = expeed_write,
     .endianness = DEVICE_BIG_ENDIAN,
     .valid = { .min_access_size = 1, .max_access_size = 4 },
-    .impl = { .min_access_size = 1, .max_access_size = 4 },
+    /*
+     * impl 限 1 字节：QEMU 把固件的所有 2/4 字节访问（boot 的 8 条 sth、
+     * 0x178CD6 的 lduh）按大端拆成逐字节回调。否则 off=0x0C 的 sth 0x31FA
+     * 会拿整字 val 去取低位位，0x0D 的通道 B 拿到的是 0x31 而不是 0xFA；
+     * off=0x08 的字节 RMW 也会把 16 位端口的另一半冲掉。
+     */
+    .impl = { .min_access_size = 1, .max_access_size = 1 },
 };
 
 static void expeed_realize(DeviceState *dev, Error **errp)
 {
     D300Expeed *s = D300_EXPEED(dev);
     const char *lg = getenv("D300_EXPEED_LOG");
+    const char *pl = getenv("D300_EXPEED_PORTLOG");
     const char *br = getenv("D300_EXPEED_B_REPLY");
     const char *po = getenv("D300_EXPEED_PORTS");
 
     s->log_all = lg != NULL && *lg != '\0' && *lg != '0';
+    s->port_log = pl != NULL && *pl != '\0' && *pl != '0';
     s->ports_on = po != NULL && *po != '\0' && *po != '0';
 
     if (br != NULL && *br != '\0') {
@@ -512,12 +528,73 @@ static Property expeed_props[] = {
     DEFINE_PROP_END_OF_LIST(),
 };
 
+/* 复位：清运行态/影子/统计，保留 realize 从环境变量解析的开关与 replay 表 */
+static void expeed_reset(DeviceState *dev)
+{
+    D300Expeed *s = D300_EXPEED(dev);
+    bool dirty = s->cs || s->clk || s->dout || s->din || s->b_en ||
+                 s->b_clk || s->b_dout || s->b_din || s->b_other ||
+                 s->collect || s->have_payload || s->nbits || s->b_nbits ||
+                 s->cmd_count || s->read_cmds || s->write_cmds ||
+                 s->bits_in || s->bits_out || s->b_frames || s->b_bits ||
+                 s->b_frame || s->frame_pc || s->cmd_reg || s->tx_len ||
+                 s->tx_pos;
+    unsigned i;
+
+    for (i = 0; i < 16; i++) {
+        if (s->lat[i]) {
+            dirty = true;
+        }
+    }
+
+    s->cs = false;
+    s->clk = false;
+    s->dout = false;
+    s->din = false;
+    s->collect = false;
+    s->shift = 0;
+    s->nbits = 0;
+    s->have_payload = false;
+    s->cmd_reg = 0;
+    s->frame_pc = 0;
+    memset(s->tx, 0, sizeof(s->tx));
+    s->tx_len = 0;
+    s->tx_pos = 0;
+
+    s->b_en = false;
+    s->b_clk = false;
+    s->b_dout = false;
+    s->b_din = false;
+    s->b_other = 0;
+    s->b_shift = 0;
+    s->b_nbits = 0;
+    s->b_frame = 0;
+    s->b_reply_pos = 0;
+
+    memset(s->lat, 0, sizeof(s->lat));
+    s->cmd_count = 0;
+    s->read_cmds = 0;
+    s->write_cmds = 0;
+    s->bits_in = 0;
+    s->bits_out = 0;
+    s->b_frames = 0;
+    s->b_bits = 0;
+    s->b_rx_samples = 0;
+
+    if (dirty) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXPEED: reset（运行态/端口影子/统计归零，ports_on=%s）\n",
+                      s->ports_on ? "on" : "off");
+    }
+}
+
 static void expeed_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
 
     device_class_set_props(dc, expeed_props);
     dc->realize = expeed_realize;
+    dc->reset = expeed_reset;
     set_bit(DEVICE_CATEGORY_MISC, dc->categories);
 }
 

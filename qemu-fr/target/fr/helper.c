@@ -453,17 +453,18 @@ void HELPER(fr_op_mul)(CPUArchState *env, uint32_t a, uint32_t b, uint32_t kind)
         int64_t t = (int64_t)(int16_t)(a & 0xFFFF) * (int64_t)(int16_t)(b & 0xFFFF);
 
         env->mdl = (uint32_t)t;
+        /* 手册 CM71-00101-5E §7.36：N=MDL bit31，Z=(MDL==0)，V/C 不动 */
         env->ps = (env->ps & ~0x0Cu)
                 | ((env->mdl & 0x80000000u) ? 0x08u : 0u)
-                /* CGEN 字面是 (ge MDL 0)，非直觉，照抄 */
-                | (env->mdl < 0x80000000u ? 0x04u : 0u);
+                | (env->mdl == 0 ? 0x04u : 0u);
         return;
     }
     default:                                    /* muluh：低 16 位无符号积 */
         env->mdl = (uint32_t)((a & 0xFFFFu) * (b & 0xFFFFu));
+        /* 手册 §7.37：同上，Z=(MDL==0) */
         env->ps = (env->ps & ~0x0Cu)
                 | ((env->mdl & 0x80000000u) ? 0x08u : 0u)
-                | (env->mdl < 0x80000000u ? 0x04u : 0u);
+                | (env->mdl == 0 ? 0x04u : 0u);
         return;
     }
 }
@@ -494,11 +495,12 @@ void HELPER(fr_op_div1)(CPUArchState *env, uint32_t d)
     /* 加减两支都必须按**无符号**算：借位 = MDH < d，见 fr_div.h */
     res = fr_div_step(env->mdh, d, d1, &c);
     fr_set_c(env, c);
-    env->ps = (env->ps & ~0x04u) | (res == 0 ? 0x04u : 0u);
     if ((d0 ^ d1 ^ c) == 0) {
         env->mdh = res;
         env->mdl |= 1;
     }
+    /* 手册 §7.40 DIV1：Z 按 step division 的余数（条件提交后的 MDH）判 0 */
+    env->ps = (env->ps & ~0x04u) | (env->mdh == 0 ? 0x04u : 0u);
 }
 
 void HELPER(fr_op_div2)(CPUArchState *env, uint32_t d)
@@ -914,6 +916,48 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 }
 
 /*
+ * fr_poke 专用的 16 位大端读写：直接访问 address_space_memory，不走 CPU TLB
+ * helper。
+ *
+ * cpu_lduw_data / cpu_stw_data 是无 _ra 包装，内部把 retaddr 写死成 0
+ * （QEMU 8.2 accel/tcg/ldst_common.c.inc:461/506）；目标地址一旦被
+ * D300_WATCH 盖成 MMIO，cputlb 慢路径在 can_do_io=0 的 TB 中间调用
+ * cpu_io_recompile(cpu, 0)，tcg_tb_lookup(0) 找不到 TB → abort。
+ * 这里按大端直接访问地址空间：
+ *   - RAM：与 CPU 读写字节序/语义一致（脏页与 TB 失效由 address_space 层处理）；
+ *   - MMIO（含 d300_watch）：照常走 MemoryRegion 回调，watch 的 shadow 与日志
+ *     生效，且不需要退出/回编当前 TB；
+ *   - d300_watch 未置 valid.unaligned，奇数地址的 2 字节访问会被判非法丢弃；
+ *     原 cpu_lduw_data/cpu_stw_data 用 MO_UNALN，在 MMIO 慢路径会把奇数地址
+ *     拆成两个 1 字节，这里同样显式拆字节保持原行为（见 record_writer 的奇地址
+ *     poke 记录）。
+ */
+static uint16_t fr_poke_ld16(uint32_t addr)
+{
+    if ((addr & 1u) == 0) {
+        return address_space_lduw_be(&address_space_memory, addr,
+                                     MEMTXATTRS_UNSPECIFIED, NULL);
+    }
+    return (uint16_t)((address_space_ldub(&address_space_memory, addr,
+                                          MEMTXATTRS_UNSPECIFIED, NULL) << 8)
+                      | address_space_ldub(&address_space_memory, addr + 1,
+                                           MEMTXATTRS_UNSPECIFIED, NULL));
+}
+
+static void fr_poke_st16(uint32_t addr, uint16_t val)
+{
+    if ((addr & 1u) == 0) {
+        address_space_stw_be(&address_space_memory, addr, val,
+                             MEMTXATTRS_UNSPECIFIED, NULL);
+    } else {
+        address_space_stb(&address_space_memory, addr, (uint8_t)(val >> 8),
+                          MEMTXATTRS_UNSPECIFIED, NULL);
+        address_space_stb(&address_space_memory, addr + 1, (uint8_t)val,
+                          MEMTXATTRS_UNSPECIFIED, NULL);
+    }
+}
+
+/*
  * 内存按位 OR（poke-on-pc 门控，默认关）。
  *
  * 用途：从外部"替设备/替别的任务"置一个 RAM 里的标志位，**不经过内核**。
@@ -994,10 +1038,10 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
     if (n_set == 0) {
         addr = env->poke_addr;
         mask = env->poke_mask;
-        old = cpu_lduw_data(env, addr);
+        old = fr_poke_ld16(addr);
         nv = old | (uint16_t)mask;
         if (nv != old) {
-            cpu_stw_data(env, addr, nv);
+            fr_poke_st16(addr, nv);
         }
         qemu_log_mask(LOG_UNIMP,
                       "FR: poke [0x%08x] 0x%04x -> 0x%04x（pc=0x%08x 第 %u 次 steps=%"
@@ -1009,11 +1053,11 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
     for (i = 0; i < n_set; i++) {
         addr = set_addr[i];
         mask = set_mask[i];
-        old = cpu_lduw_data(env, addr);
+        old = fr_poke_ld16(addr);
         nv = set_clr[i] ? (uint16_t)(old & ~(uint16_t)mask)
                         : (uint16_t)(old | (uint16_t)mask);
         if (nv != old) {
-            cpu_stw_data(env, addr, nv);
+            fr_poke_st16(addr, nv);
             hit++;
         }
     }

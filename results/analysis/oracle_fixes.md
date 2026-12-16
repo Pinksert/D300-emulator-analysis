@@ -42,3 +42,9 @@
 
 文档：`qemu-fr/docs/code-review-handover.md` §9.8、`qemu-fr/docs/realos-dispatch.md` §128、
 `results/analysis/live_operation.md` §7、`results/analysis/interactive_ops_design.md` §8、根 `README.md`。
+
+
+---
+
+**后续（2026-12-16 中午）**：A2/A3/A5 已由 Fujitsu 手册裁定并修复（见 `manual_and_hw_fixes.md`），
+`oracle_sem_test.py` 现 200/200；§4.7 poke+watch 与 §2.9 设备层亦已处理，`gate_all.sh` 31 行全绿。

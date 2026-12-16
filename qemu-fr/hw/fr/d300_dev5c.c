@@ -134,8 +134,12 @@ static void dev5c_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
         s->ram[off + size - 1 - i] = (val >> (8 * i)) & 0xFF;
     }
 
-    if (off == DEV5C_CMD && size == 1) {
-        uint8_t b = val & 0xFF;
+    /*
+     * 门铃字节按大端口径取：off==0 的 1/2/4 字节写里，偏移 0 的字节是
+     * val 的最高字节（固件实测是 stb，但总线宽度不该成为语义门限）。
+     */
+    if (off == DEV5C_CMD && size >= 1) {
+        uint8_t b = (uint8_t)((val >> (8 * (size - 1))) & 0xFF);
 
         if (b == s->cmd && s->armed) {
             /* 默认"器件总是能用"：响完继续武装，下一次门铃还会完成。

@@ -153,7 +153,8 @@ def test_misc():
     c.cpu.r[0], c.cpu.r[1] = 0x11223344, 0x00040000
     c.m.wr(0x00040000, 1, 0xAA)
     c.run(1)
-    check("XCHB 后 R0（高 24 位保留）", c.cpu.r[0], 0x112233AA)
+    # 手册 §7.135：内存字节零扩展后整字写回 Ri（高 24 位清零）
+    check("XCHB 后 R0（零扩展整字替换）", c.cpu.r[0], 0x000000AA)
     check("XCHB 后内存字节", c.m.rd(0x00040000, 1), 0x44)
 
     c = Machine([encode("ldi:8", ri=0, i8=0xFF)])

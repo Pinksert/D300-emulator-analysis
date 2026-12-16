@@ -2,14 +2,23 @@
 # -*- coding: utf-8 -*-
 """oracle_sem_test.py —— A1 / A4 定向语义验收（判据来自 CGEN，不取自 Oracle 输出）。
 
-覆盖：
-  A1  andh/orh/eorh/andb/orb/eorb：
-        CGEN emu/fr30.cpu:659-671 的 binary-logical-op-m 对全部 9 个变体统一
-        `(set-z-and-n tmp)`；h 形式 tmp 为 HI（N = bit15，Z = 低 16 位为 0），
-        b 形式 tmp 为 QI（N = bit7，Z = 低 8 位为 0），V/C 一律不动。
-  A4  st Ri,@-R15（编码 base=0x1700）：
-        CGEN emu/fr30.cpu:1182-1192：先保存源寄存器（tmp = Ri），再 R15 -= 4，
-        再存 tmp；所以 Ri == R15 时压栈的是减 4 之前的 R15。
+覆盖（判据来自 Fujitsu 手册 CM71-00101-5E，与 CGEN 定义交叉核对）：
+  A1  andh/orh/eorh/andb/orb/eorb（§7.16/17/20/21/25/26）：
+        h 形式 N=bit15、Z=(16 位结果==0)；b 形式 N=bit7、Z=(8 位结果==0)；V/C 不动。
+        与 CGEN emu/fr30.cpu:659-671 的 binary-logical-op-m 一致。
+  A4  st Ri,@-R15（§7.73）：
+        先保存源寄存器（tmp = Ri），再 R15 -= 4，再存 tmp；
+        原文：R15 作为 Ri 时用 subtraction 之前的 R15。
+  A2  div1 的 Z（§7.40）：
+        Z 按 step division 的余数判 0（不是商），即条件提交 `(D0 eor D1 eor C)==0 → MDH=tmp`
+        之后的 MDH；CGEN emu/fr30.cpu:870-874 在条件块之后判 MDH，与手册一致。
+        （DIV2 是 z=temp==0 且 z 时 MDH=0，未变；DIV0S/DIV0U 不动 N/Z/V/C。）
+  A3  mulh / muluh 的 Z/N（§7.36/§7.37）：
+        N = MDL bit31；Z = (MDL == 0)；V/C 不动。CGEN :810/:823 的 `(ge MDL 0)`
+        是转写错，不得照抄。
+  A5  xchb @Rj,Ri（§7.135）：
+        Ri 低 8 位 → 内存；内存字节 "extended with zeros" 后整字写回 Ri
+        （高 24 位清零）；N/Z/V/C 不动。CGEN :1853-1863 的整字赋值正确。
 
 期望值全部由本文件按 CGEN 语义独立计算，不读取 Oracle 内部标志/结果当判据。
 
@@ -185,27 +194,129 @@ def test_a4():
     check("st r1,@-r15 不动 r1", cpu.r[1], val)
 
 
-# ---------------------------------------------------------------- A5 信息探针
-def probe_a5():
-    print("[A5 信息探针] xchb @Rj,Ri（本轮不改语义，仅记录现状）")
-    word = encode("xchb", ri=0, rj=1)
-    mach = Machine(word)
-    cpu, mem = mach.cpu, mach.m
-    cpu.r[0] = 0x11223344
-    cpu.r[1] = DATA_ADDR
-    mem.wr(DATA_ADDR, 1, 0xAA)
-    mach.run(1)
-    print("  当前行为: Ri=0x%08X mem[1]=0x%02X"
-          % (cpu.r[0], mem.rd(DATA_ADDR, 1)))
-    print("  CGEN 字面 (set Ri (mem UQI Rj)): Ri=0x000000AA（整字替换）")
-    print("  Oracle/QEMU 现状: 高 24 位保留（0x112233AA），待手册/运行验证")
+# ---------------------------------------------------------------- A2 div1 Z
+def manual_div1_expect(mdh, mdl, d, d0, d1):
+    """手册 §7.40 DIV1 的独立预期（返回 mdh, mdl, c, z）。"""
+    mdh1 = ((mdh << 1) | ((mdl >> 31) & 1)) & M32
+    mdl1 = (mdl << 1) & M32
+    if d1:
+        ss = mdh1 + d
+        temp = ss & M32
+        c = 1 if ss > M32 else 0
+    else:
+        ss = mdh1 - d
+        temp = ss & M32
+        c = 1 if ss < 0 else 0
+    if (d0 ^ d1 ^ c) == 0:
+        mdh2, mdl2 = temp, mdl1 | 1
+    else:
+        mdh2, mdl2 = mdh1, mdl1
+    return mdh2, mdl2, c, (1 if mdh2 == 0 else 0)
+
+
+DIV1_CASES = [
+    # (mdh, mdl, d, d0, d1, tag) —— 覆盖提交/不提交 × 余数/试算为 0 的差异
+    (0x00000000, 0x00000000, 1, 0, 0, "不提交(借位)：MDH 保留 0 应 Z=1（旧实现看试算为0）"),
+    (0x00000001, 0x00000000, 1, 0, 0, "提交：余数 1 应 Z=0"),
+    (0x00000000, 0x00000000, 0, 0, 0, "提交：余数 0 应 Z=1"),
+    (0x00000001, 0x00000000, 0, 1, 0, "不提交：MDH 移后非 0 应 Z=0"),
+    (0x00000000, 0x80000000, 0, 1, 1, "D1=1 加法不溢出且提交：余数 0 应 Z=1"),
+    (0x80000000, 0x00000001, 0xFFFFFFFF, 1, 1, "D1=1 加法溢出 c=1 → 不提交，余数非 0 应 Z=0"),
+    (0x00000000, 0x00000001, 0, 0, 0, "低位移入 bit31 影响后不提交/提交"),
+    (0x00007FFF, 0xFFFFFFFE, 7, 0, 0, "一般有符号除法步骤"),
+]
+
+
+def test_a2():
+    print("[A2] div1 的 Z：条件提交后的 MDH==0（手册 §7.40；不是试算 temp==0）")
+    for i, (mdh, mdl, d, d0, d1, tag) in enumerate(DIV1_CASES):
+        word = encode("div1", ri=2)
+        mach = Machine(word)
+        cpu = mach.cpu
+        cpu.mdh, cpu.mdl, cpu.r[2] = mdh, mdl, d
+        cpu.d0, cpu.d1 = d0, d1
+        cpu.z = 1 - (1 if mdh == 0 else 0)      # 先放反值，确保被重写
+        cpu.c = 0x5A
+        mach.run(1)
+        e_mdh, e_mdl, e_c, e_z = manual_div1_expect(mdh, mdl, d, d0, d1)
+        check("div1#%d MDH" % i, cpu.mdh, e_mdh)
+        check("div1#%d MDL" % i, cpu.mdl, e_mdl)
+        check("div1#%d C" % i, cpu.c, e_c)
+        check("div1#%d Z" % i, cpu.z, e_z)
+        print("        %s" % tag)
+
+
+# ---------------------------------------------------------------- A3 mul Z
+MUL_CASES = [
+    # (mnem, ri_val, rj_val, tag)
+    ("mulh", 2, 3, "mulh 2*3=6（旧实现按 ge 0 误置 Z=1）"),
+    ("mulh", 0xFFFF, 2, "mulh -1*2=-2（MDL 高位置位，Z=0）"),
+    ("mulh", 0, 5, "mulh 0*5=0（Z=1）"),
+    ("mulh", 0x8000, 0x7FFF, "mulh -32768*32767 负结果"),
+    ("muluh", 2, 3, "muluh 2*3=6（旧实现按 ge 0 误置 Z=1）"),
+    ("muluh", 0xFFFF, 0xFFFF, "muluh 0xFFFF^2=0xFFFE0001（非 0，Z=0）"),
+    ("muluh", 0, 7, "muluh 0*7=0（Z=1）"),
+    ("muluh", 0x100, 0, "muluh 0x100*0=0（Z=1）"),
+]
+
+
+def manual_mul_expect(mnem, a, b):
+    if mnem == "mulh":
+        sa = a - 0x10000 if a & 0x8000 else a
+        sb = b - 0x10000 if b & 0x8000 else b
+        mdl = (sa * sb) & M32
+    else:
+        mdl = ((a & 0xFFFF) * (b & 0xFFFF)) & M32
+    return mdl, (mdl >> 31) & 1, (1 if mdl == 0 else 0)
+
+
+def test_a3():
+    print("[A3] mulh/muluh：N=MDL bit31，Z=(MDL==0)，V/C 不动（手册 §7.36/§7.37）")
+    for mn, a, b, tag in MUL_CASES:
+        word = encode(mn, ri=1, rj=2)
+        mach = Machine(word)
+        cpu = mach.cpu
+        cpu.r[1], cpu.r[2] = a, b
+        exp_mdl, exp_n, exp_z = manual_mul_expect(mn, a, b)
+        cpu.z = 1 - exp_z
+        cpu.n = 1 - exp_n
+        cpu.v, cpu.c = 1, 0
+        mach.run(1)
+        check("%s %s MDL" % (mn, tag), cpu.mdl, exp_mdl)
+        check("%s %s N" % (mn, tag), cpu.n, exp_n)
+        check("%s %s Z" % (mn, tag), cpu.z, exp_z)
+        check("%s %s V 保持" % (mn, tag), cpu.v, 1)
+        check("%s %s C 保持" % (mn, tag), cpu.c, 0)
+
+
+# ---------------------------------------------------------------- A5 xchb
+def test_a5():
+    print("[A5] xchb @Rj,Ri：Ri 整字替换为内存字节（零扩展，高 24 位清零），旗标不动")
+    for ri0, memv, tag in [(0x11223344, 0xAA, "高 24 位清零"),
+                           (0xFFFFFFFF, 0x00, "内存 0 → Ri=0"),
+                           (0x8000007F, 0x80, "结果 0x80 零扩展")]:
+        word = encode("xchb", ri=0, rj=1)
+        mach = Machine(word)
+        cpu, mem = mach.cpu, mach.m
+        cpu.r[0] = ri0
+        cpu.r[1] = DATA_ADDR
+        mem.wr(DATA_ADDR, 1, memv)
+        cpu.z, cpu.n, cpu.v, cpu.c = 1, 1, 1, 1
+        mach.run(1)
+        check("xchb %s Ri" % tag, cpu.r[0], memv & 0xFF)
+        check("xchb %s 内存=原低字节" % tag, mem.rd(DATA_ADDR, 1), ri0 & 0xFF)
+        check("xchb %s Z 保持" % tag, cpu.z, 1)
+        check("xchb %s N 保持" % tag, cpu.n, 1)
+        check("xchb %s V 保持" % tag, cpu.v, 1)
+        check("xchb %s C 保持" % tag, cpu.c, 1)
 
 
 def main():
     test_a1()
     test_a4()
-    print()
-    probe_a5()
+    test_a2()
+    test_a3()
+    test_a5()
     print()
     if FAIL:
         print("FAIL：%d/%d 项不通过：%s" % (len(FAIL), TOTAL, ", ".join(FAIL[:8])))

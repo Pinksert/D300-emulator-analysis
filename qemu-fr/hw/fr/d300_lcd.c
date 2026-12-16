@@ -236,11 +236,30 @@ static void lcd_realize(DeviceState *dev, Error **errp)
                   s->log_all ? "on" : "off");
 }
 
+/* 复位：清寄存器影子/几何缓存/写计数，保留 log_all 与 g_lcd 单实例指针 */
+static void lcd_reset(DeviceState *dev)
+{
+    D300LCDState *s = D300_LCD(dev);
+    bool dirty = s->n_write != 0;
+
+    memset(s->regs_disp, 0, sizeof(s->regs_disp));
+    memset(s->regs_dma, 0, sizeof(s->regs_dma));
+    s->n_write = 0;
+    s->last_w = 0;
+    s->last_h = 0;
+    if (dirty) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-LCD: reset（寄存器影子与几何缓存归零，log_all=%s）\n",
+                      s->log_all ? "on" : "off");
+    }
+}
+
 static void lcd_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
 
     dc->realize = lcd_realize;
+    dc->reset = lcd_reset;
     set_bit(DEVICE_CATEGORY_MISC, dc->categories);
 }
 

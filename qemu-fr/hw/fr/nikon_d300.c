@@ -622,7 +622,18 @@ static void d300_b_init(MachineState *machine)
          * 在真实固件里就是写这两块；本机原先没映射，所以那段等于写进空气。
          * 建了之后能把序列抓出来，但**不代表像素已经被模拟**。
          *   D300_EXPEED_TRACE=1 …（再加 D300_EXPEED_TRACE_R=1 连读也记）
+         *
+         * iolog（D300_EXPEED_TRACE）与 d300_lcd（D300_LCD）占的是同一对地址
+         * （0x40020000/0x40040000）且都是 overlap 优先级 1；QEMU 同优先级后建者
+         * 插在前面（后者胜），所以同时开会变成 LCD 静默遮住 iolog。两者语义
+         * 不同（读回上次写入值 vs 有状态寄存器模型），互斥并明确报错。
          */
+        if (d300_env_on("D300_EXPEED_TRACE") && d300_env_on("D300_LCD")) {
+            error_report("D300: D300_EXPEED_TRACE 与 D300_LCD 互斥：两者都占用 "
+                         "0x40020000/0x40040000 且同为 overlap 优先级 1，"
+                         "后建的 LCD 会遮住 iolog；请只开一个");
+            exit(1);
+        }
         d300_add_iolog(machine);
         /*
          * 显示控制器 / DMA 的**寄存器模型**（不是取证窗口）：有状态、可按字节读回，

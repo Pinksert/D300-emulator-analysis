@@ -21,6 +21,7 @@ run "Oracle 机器层定向" python3 tools/oracle_infra_test.py
 run "A3 定向"          python3 tools/probe_a3_branch.py
 run "指令分布+序列"    bash tools/parity_mnem.sh
 run "单指令差分"       bash tools/insn_diff.sh
+run "hw 设备边界定向"   python3 tools/hw_edge_test.py
 run "条件分支差分"     python3 tools/branch_diff.py
 run "控制流四条差分"   python3 tools/ctrl4_diff.py
 run "显示控制器断言"   bash tools/probe_lcd.sh

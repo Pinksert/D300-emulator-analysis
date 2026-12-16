@@ -1554,3 +1554,55 @@ ram-nodes。QEMU 侧有 `D300B_VRAM_BASE 0x9F370000 / SIZE 0x001E0000`。
 6 次连续实时自检 6/6 PASS；非默认屏 `folder_select` 连发事件 3/3 生效。
 
 **验收**：`bash tools/gate_all.sh` → **30 行全绿**（3m31s；新增两条 Oracle 定向行）。
+
+
+### 9.9 手册裁定与落地（2026-12-16 中午）：A2/A3/A5 + 向量公式
+
+来源（独立于本仓库 Oracle）：**Fujitsu FR Family 32-bit Microcontroller Instruction
+Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
+`Fujitsu-Fr-Family`）与 **MB91F109 FR30 Hardware Manual §2.8.6**。
+
+| 项 | 手册原文/语义 | 结论 | 改动 |
+|---|---|---|---|
+| **A2** DIV1 的 Z | §7.40：`Z: Set when the result of step division is "0" ... Set according to remainder of division results, not according to quotient.` 条件 `(D0 eor D1 eor C)==0` 才 `temp→MDH` | Oracle/QEMU 旧实现按被丢弃的试算 `res==0`；按手册应为**条件提交后的 MDH==0**（CGEN :870-874 正确） | `emu/fr_emu.py` div1、`target/fr/helper.c` `fr_op_div1` 移到条件块后判 `env->mdh==0`；DIV2 不变（`z=temp==0`，一致） |
+| **A3** MULH/MULUH 的 Z | §7.36/§7.37：`N: MDL MSB`，`Z: Set when the "MDL" of the operation result is "0"`，V/C Unchanged | 旧实现照抄 CGEN `:810/:823` 的 `(ge MDL 0)`（MDL<0x80000000 即置 Z）错误 | Oracle 与 QEMU 改为 `z = (mdl == 0)`；N 不变 |
+| **A5** XCHB @Rj,Ri | §7.135：`Ri 低 8 位→(Rj)；extu((Rj))→Ri`："extended with zeros and transferred to Ri" | 高 24 位保留错误；应为**零扩展整字替换**、N/Z/V/C Unchanged（CGEN :1853-1863 正确） | Oracle `fr_emu.py` xchb、QEMU `insns-impl.c` `trans_xchb`（`tcg_gen_mov_i32(cpu_r[ri], old)`）；同步反转 `emu/fr_selftest.py:156` 旧判据 |
+| 向量公式 | §2.1.2 Figure 2.1-3（FFh→+000h … 00h→+3FCh）；MB91F109 §2.8.6 `vctadr = TBR + (3FC_H - 4 x vct)` | 现状倒序 `TBR+(255-vec)*4` **正确**（非实测反推，手册确认）；脚注：TBR 改写时复位向量固定在 000FFFFCh（当前固件不改 TBR） | 仅更新 `fr_emu.py` 注释引用；逻辑不动 |
+| A1 / A4 复核 | §7.16/17/20/21/25/26 与 §7.73 原文 | 与刚改的一致（h/b N/Z 按宽度、V/C 不动；`ST Ri,@-R15` Ri=R15 用减前值） | 无需改 |
+
+- 注意**未改**的 DIV0S/DIV0U（N/Z/V/C 全 Unchanged）与 DIV2，与手册一致。
+- `qemu-fr/tools/oracle_sem_test.py` 扩到 **200/200 PASS**（新增 A2 8 组×4 字段、A3 8 组×5、
+  A5 3 组×6；全部判据按手册独立计算）；`div_semantics_test.py` 12006/0；`insn_diff.sh`
+  2624/2624（含 div1/mulh/muluh/xchb）；`emu/fr_selftest.py` 全过；黄金快照未改。
+- 证据与引用清单亦见 `results/analysis/manual_and_hw_fixes.md`。
+
+### 9.10 §2.9 设备层核实 + §4.7 poke/watch 修复（2026-12-16 中午）
+
+新增 `qemu-fr/tools/hw_edge_test.py`（**5.1s，ALL PASS 17 项**，已入 `gate_all.sh`）：
+
+- **iolog/lcd 同优先级重叠（是 bug，已修）**：两窗口常量完全重合且都 priority 1，后 add 的
+  LCD 静默遮住 iolog。`nikon_d300.c:626-637` 检测两 env 同时开时 `error_report` + `exit(1)`（单开正常）。
+- **d300_expeed 奇数偏移/size 分流（是 bug，已修）**：旧 `impl` 1..4 让 `sth` 整字进
+  `switch(off)`，boot `sth 0x31FA` 把 `0x31` 错当 +0x0D；+0x08 字节写覆盖整个 16 位锁存。
+  改为 `impl.max_access_size=1`（QEMU 按大端拆字节）+ 端口影子 `uint8_t lat[16]`；实测 boot：
+  `+0c=31 +0d=fa +08=57 +09=ff +0a=3e +0b=0a`（均 size=1）。
+- **expeed B 端口读丢 `dout`（是 bug，已修）**：`EXP_B_OFF` 读回 bit5 加 `b_dout`（RMW 不再冲掉 DATA）；
+  A 端口与 Oracle 一致不动；默认 `ports_on=0` 读 0 保持 35/35 中立；新增调试 env `D300_EXPEED_PORTLOG=1`。
+- **同族 expeed 通道 B EN/CLK 极性（已修）**：旧 `if (!s->b_en) return` 与"EN 低=事务进行中"相反；
+  改 `clk && !old_clk && !en` 采样。可复核：`call 0x126124(0x1234)` 解出 `16 位 = 0x1234`；
+  不开 `D300_EXPEED_PORTS` 反向对照不出 0x1234。
+- **dev5c 门铃只认 size==1（固件只 stb，已健壮性修）**：改 `off==DEV5C_CMD && size>=1`，取大端最高字节；
+  gdbstub 写 2 字节 0x5200 实测触发门铃。
+- **ser50_new_txn 不碰 `cs[]`（不是 bug，不修）**：Oracle `dev_ctrl50` 无独立 cs 字段；清 cs 会
+  让紧随 CS=1 重复 new_txn；仅补注释。
+- **三个 SysBusDevice 缺 reset（是 bug，已修）**：`d300_expeed`/`d300_iolog`/`d300_lcd` 注册
+  `dc->reset`（清寄存器影子/运行态/统计/几何，保留 env 开关）；monitor `system_reset` 实测触发。
+- **d300_ui 浮层用 sel 索引描述符（是 bug，已修，仅重建层）**：描述符表 70 条按固件游标槽位号索引，
+  与文案池切出的 items 无对应；删除 `desc_type/desc_fn`，浮层改显示 `row/总行 + desc table 规模`；
+  `--vram` 路径未动。
+- **§4.7 poke + D300_WATCH 同址 fatal（已修）**：根因 `fr_poke` 用无 `_ra` 的 `cpu_lduw_data/cpu_stw_data`
+  （retaddr 固定 0），落在 watch MMIO 时 `cpu_io_recompile(cpu, 0)` → `tcg_tb_lookup(0)` none →
+  `pc=(nil)` abort。改为 `address_space_lduw_be/stw_be`（奇地址保持原字节拆分语义）。
+  实测 `poke-on-pc=0x407DC + poke-set=9F59EE68:0001 + D300_WATCH=0x9F59EE68`：rc=0，
+  `FR: poke-set ... steps=191521` 且 watch 日志 `addr=0x9f59ee69 ... new=01`（修复前 rc=134）。
+- 回归：`probe_lcd/disp/dev5c/dual60/expeed` 全 PASS；`gate_all.sh` **31 行全绿**（新增 `hw 设备边界定向`）。

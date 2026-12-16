@@ -77,10 +77,6 @@ struct D300UIState {
     bool popup;         /* Enter 打开的子选项浮层（浅底黑字） */
     bool help;          /* ? 键打开的帮助浮层（正文来自固件帮助表） */
 
-    /* 每个槽位的描述符字段（真实固件数据，用于浮层里显示） */
-    uint32_t desc_type[MAX_ITEMS];
-    uint32_t desc_fn[MAX_ITEMS];
-
     /* 解析结果 */
     char items[MAX_ITEMS][ITEM_MAX];
     int n_items;
@@ -108,9 +104,14 @@ static bool guest_read(uint32_t addr, void *buf, size_t len)
 }
 
 /*
- * 描述符表统计：70 条 × 16 字节 = { 文本指针, 长度, 样式, 绘制函数 }。
- * 文本指针实测指向未映射区（0x9F58Dxxx），所以文字只能从文案池按菜单名定位；
- * 这里只用长度与样式，正好是固件真正写过的东西。
+ * 描述符表统计：70 条 × 16 字节 = { 状态字节指针, 数值/文本长度, 方式, 处理函数 }
+ * （字段语义见 docs/03-frbox.md V36）。文本指针实测指向 SDRAM 0x9F58Dxxx，
+ * 所以菜单文字从文案池按菜单名定位。
+ *
+ * 注意：70 条描述符的**索引是固件游标槽位号**（0x12E1EC 用
+ * 0x9F58DA82 的槽位号 × 0x10 取条目；0 = 无效），与这里按文案池切出的
+ * 菜单行（items[]，顺序由文案池排列决定）没有一一对应关系；不能拿
+ * s->sel 去索引描述符表。这里只做整表统计（nonempty / text_bytes）。
  */
 static void d300_ui_read_desc(D300UIState *s)
 {
@@ -121,7 +122,6 @@ static void d300_ui_read_desc(D300UIState *s)
     for (i = 0; i < s->desc_count; i++) {
         uint8_t raw[16];
         uint32_t len;
-        int k;
 
         if (!guest_read(s->desc_base + i * 16, raw, sizeof(raw))) {
             return;
@@ -130,12 +130,7 @@ static void d300_ui_read_desc(D300UIState *s)
          * 目标是大端序：address_space_read 给的是客户机字节序，必须显式转换。
          * 直接读进 uint32_t 数组会得到字节颠倒的值（实测 108 变成 0x6C000000）。
          */
-        (void)k;
-        len = ldl_be_p(raw + 4);        /* 第 2 个字 = 文本长度 */
-        if (i < MAX_ITEMS) {
-            s->desc_type[i] = ldl_be_p(raw + 8);    /* 样式 */
-            s->desc_fn[i] = ldl_be_p(raw + 12);     /* 绘制函数 */
-        }
+        len = ldl_be_p(raw + 4);        /* 第 2 个字 = 数值/文本长度 */
         if (len) {
             s->nonempty++;
             s->text_bytes += len;
@@ -692,8 +687,9 @@ static void d300_ui_render(D300UIState *s)
 
     /*
      * 子选项浮层（Enter 打开）：实机是浅底黑字的弹出框。
-     * 框里的"槽位 type/fn"是描述符表里的真实字段；子选项内容不在固件数据里，
-     * 所以只写一行说明，不伪造选项列表。
+     * 只显示能从固件数据确认的东西：当前菜单行号 + 描述符表的整表规模。
+     * 描述符表的 70 个槽位由固件游标/槽位号索引，与菜单行（items 顺序来自
+     * 文案池）不对应，不能写 "slot sel / type=desc_type[sel]"。
      */
     if (s->popup && s->n_items) {
         /*
@@ -713,9 +709,9 @@ static void d300_ui_render(D300UIState *s)
         fill_rect(sf, px, py + ph - 2, pw, 2, COL_EDGE);
 
         draw_text_clip(sf, px + 14, py + 14, s->items[idx], 2, COL_BG, px + pw - 14);
-        snprintf(line, sizeof(line), "slot %u   type=%u   fn=0x%06X",
-                 (unsigned)idx, (unsigned)s->desc_type[idx],
-                 (unsigned)s->desc_fn[idx]);
+        snprintf(line, sizeof(line), "row %u/%d   desc table: %u slots, %u non-empty",
+                 (unsigned)idx + 1, s->n_items,
+                 (unsigned)s->desc_count, (unsigned)s->nonempty);
         draw_text(sf, px + 14, py + 56, line, 1, COL_BG);
         draw_text(sf, px + 14, py + 76,
                   "submenu contents live on the EXPEED side", 1, COL_DIM);

@@ -146,11 +146,29 @@ static void iolog_realize(DeviceState *dev, Error **errp)
                   s->log_reads ? "on" : "off");
 }
 
+/* 复位：清影子与计数，保留 realize 配的 log_reads（环境变量开关） */
+static void iolog_reset(DeviceState *dev)
+{
+    D300IoLogState *s = D300_IOLOG(dev);
+    bool dirty = s->n_write != 0 || s->n_read != 0;
+
+    memset(s->shadow_dma, 0, sizeof(s->shadow_dma));
+    memset(s->shadow_disp, 0, sizeof(s->shadow_disp));
+    s->n_write = 0;
+    s->n_read = 0;
+    if (dirty) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-IOLOG: reset（影子与读写计数归零，log_reads=%s）\n",
+                      s->log_reads ? "on" : "off");
+    }
+}
+
 static void iolog_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
 
     dc->realize = iolog_realize;
+    dc->reset = iolog_reset;
     set_bit(DEVICE_CATEGORY_MISC, dc->categories);
 }
 
