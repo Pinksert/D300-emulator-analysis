@@ -1659,3 +1659,22 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   rA/rB 自动避开 Ric 以观测陷阱前的 Ri=0；32/32 PASS，34 字段一致 + 语义自检。
 - **覆盖**：仍 **168/168（100.0%）**；`gate_all.sh` 32 行全绿（`oracle_sem 341/341`、
   `cop_diff 32/32`）。至此手册已知指令偏离全部关闭（INTE + cop* 均为真陷阱）。
+
+
+### 9.14 第六轮：d300_disp 编码器微差分 + Oracle 复位值修复（2026-12-16 晚）
+
+- **补齐已知未覆盖点**：`device-acceptance.md` §6 记的"`0x3F4/0x3FC` 优先级编码器在固件路径
+  无观测点"——新增 `qemu-fr/tools/disp_regs_diff.py`：自制 FR 程序（`ldi32/st/stb/ld/ldub/bra .`）
+  直接访问 `0x3F4`、`0x3FC`、`0x44`，QEMU（`D300_DISPATCH=1`）与 Oracle（`dispatch=True`）
+  各跑同一 stub，34 字段全等 + 期望值断言 **13/13 PASS**：
+  8 组字写位图→clz32（含 0→32、1→31、0x50800000→1）、逐字节写 `50 00 80 00`→`0x50008000`、
+  中途读（只写字节 2=0x80 → 读回 16）、0x3F8 空洞写被忽略/读回 0 且不污染位图、复位空位图读 32、
+  0x44 锁存写 1 读 1 / 写 0 读 0。
+- **发现并修 Oracle bug**：`emu/frbox/dev_prio.py` 的 `PrioEncoder.reset()/__init__` 把
+  `last_out` 设为 **0**，空位图（全 0）读 `0x3FC` 应回 **32**；且 `read` 只返回最后一次
+  `off==3` 写入算出的缓存值（逐字节写中途读会读到旧值）。改为 `last_out=32` + `read` 按
+  当前 `buf` 实时 `clz`（与 QEMU `d300_prio_of` 一致）；`lookups` 计数仍在写完第 4 字节时 +1，
+  `frbox_selftest.test_sched` 全过。
+- **接入 gate**：`probe_disp.sh` 在原有固件 A/B/C 断言（保留"优先级查询=0"观察输出）后
+  调用 `disp_regs_diff.py`，两者都 0 才 PASS；`gate_all.sh` 仍 32 行。`frbox_selftest.test_sched`
+  通过；全量 32 行闸门全绿（`gate_35.log`）。

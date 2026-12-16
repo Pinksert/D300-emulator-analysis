@@ -14,10 +14,11 @@
 #   C. **反向对照**：不开 D300_DISPATCH（同配置同步数）：两边都跑满 300k 步，
 #      而 FR-DISP 行数为 0 —— 命中依赖模型存在。
 #
-# ⚠️ 如实记一处**没被走到**的半边：`FR-DISP: 优先级查询` 在**所有**已跑配置里
-#    （300k–2.4M 步、ul_base / uln_devnat / d60_on …）都是 **0**。
-#    也就是说 0x3F4/0x3FC 那个优先级编码器在当前固件路径里**没有观测点**，
-#    本 gate 只能覆盖 0x44 那半边。脚本会把该计数打印出来，不隐藏。
+# ⚠️ 如实记：`FR-DISP: 优先级查询` 在固件的**所有**已跑配置里都是 0（300k–2.4M 步、
+#    ul_base / uln_devnat / d60_on … 当前固件路径没有观测点）。因此本 gate 后半段
+#    调用 `tools/disp_regs_diff.py`：自制 FR 小程序直接访问 0x3F4/0x3FC 与 0x44，
+#    做 QEMU vs Oracle 微差分（字写/逐字节/中途读/空洞越界/复位值/锁存）；固件路径
+#    的查询计数仍打印出来，不隐藏。
 set -u
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -86,3 +87,18 @@ if ok_a and ok_b and ok_c:
 print("FAIL：d300_disp 断言不成立（见上面三行）")
 raise SystemExit(1)
 EOF
+fw_rc=$?
+
+# 固件路径走不到 0x3F4/0x3FC 编码器半边（查询恒 0）；用自制 FR 小程序直接访问设备寄存器
+# 做 QEMU vs Oracle 微差分（字写/逐字节写/中途读/空洞越界/复位值/0x44 锁存）。
+echo
+echo "== 优先级编码器 / 0x44 锁存微差分（QEMU vs Oracle，D300_DISPATCH=1 / dispatch=True）=="
+python3 "$SRC/qemu-fr/tools/disp_regs_diff.py"
+reg_rc=$?
+
+if [ "$fw_rc" -eq 0 ] && [ "$reg_rc" -eq 0 ]; then
+    echo "PASS：d300_disp 固件 0x44 链路 + 0x3F4/0x3FC 编码器微差分全部通过"
+    exit 0
+fi
+echo "FAIL：d300_disp gate 失败（固件检查 rc=$fw_rc，寄存器微差分 rc=$reg_rc）"
+exit 1

@@ -8823,3 +8823,12 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * Oracle `fr_emu.py` + QEMU `trans_cop*` / `HELPER(fr_cop_trap)` 两侧改为真陷阱；
   `oracle_sem_test.py` A9 → **341/341**；`cop_diff.py` 重写为陷阱差分 **32/32**；
   覆盖仍 168/168；`gate_all.sh` 32 行全绿。详见 `code-review-handover.md` §9.13。
+
+
+## 133. d300_disp 寄存器微差分 + Oracle PrioEncoder 修复（2026-12-16 晚）
+
+* 新增 `tools/disp_regs_diff.py`：QEMU（`D300_DISPATCH=1`）vs Oracle（`dispatch=True`）
+  自制 FR 程序直访 0x3F4/0x3FC/0x44，13/13 PASS；接入 `probe_disp.sh` 后半段。
+* 修 Oracle `frbox/dev_prio.py`：复位空位图读 0x3FC 应 32（旧 last_out=0），且 read 改按
+  当前位图实时编码（逐字节写中途读不再返回旧值），与 QEMU `d300_prio_of` 一致。
+* gate_all.sh 32 行全绿；详见 handover §9.14。
