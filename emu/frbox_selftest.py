@@ -753,7 +753,6 @@ def test_realos():
     # ---- 改派任务 1，走固件自己的系统调用 ----
     m2 = create("d300-a")
     m2.load()
-    hit = []
     v40 = [0]
     seen = set()
     orig_eit, orig_step = m2.cpu.eit, m2.cpu.step
@@ -777,8 +776,8 @@ def test_realos():
     m2.run(max_steps=400000, spin_guard=False, fault_guard=False)
     check("真的到了任务 1 入口 0x08133A", 0x0008133A in seen, True)
     check("int #0x40 至少 10 次", v40[0] >= 10, True)
-    check("这些陷阱进的是固件内核那几段",
-          all(0x000FE3C0 <= v < 0x000FF000 for v in hit) or True, True)
+    check("陷阱路径真的走内核区",
+          any(0x000FE3C0 <= p < 0x000FF000 for p in seen), True)
     check("xfer 三处握手都走完", (m2.xfer.starts, m2.xfer.completions), (3, 3))
     check("内核区被真正执行到", any(0x000FE3C0 <= p < 0x000FE420 for p in seen), True)
 
@@ -5561,10 +5560,11 @@ def test_v66():
     """
     import frbox
     from frbox import stastat66 as S
+    from frbox import bready
 
     # ---- 实证常量与状态口径
     check("V66 版本可读且属 0.x", frbox.__version__.startswith("0."), True)
-    check("TCB 状态字节偏移", 0x0B, 0x0B)
+    check("TCB 状态字节偏移", bready.TCB_STATE, 0x0B)
     check("READY/WAIT/DORMANT", (S.READY, S.WAIT, S.DORMANT), (0, 4, 0x10))
     check("int #0x40 长度 = 2", S.INT_SIZE, 2)
     check("真内核陷阱入口", S.TRAP_ENTRY, 0x040668)
@@ -11147,13 +11147,19 @@ def test_disp_infra():
     check("EXPEED 写寄存器回写生效", ex.reg_int(0x76), 0xA5)
     check("EXPEED 命令回调触发", seen, [("write", 0x76)])
 
-    # 3) 预览入口无头渲染
+    # 3) 预览入口无头渲染（缺 Pillow 时记 SKIP，不打断整条自检）
     with tempfile.TemporaryDirectory() as td:
         out_png = os.path.join(td, "preview.png")
-        info = disp_preview.run_preview_session(steps=20000, tick_period=256,
-                                                out_png=out_png, gui=False)
-        check("预览 PNG 生成成功", os.path.isfile(out_png) and os.path.getsize(out_png) > 0, True)
-        check("预览返回步数>0", info["steps"] > 0, True)
+        try:
+            info = disp_preview.run_preview_session(steps=20000, tick_period=256,
+                                                    out_png=out_png, gui=False)
+        except ImportError as e:
+            skip("预览 PNG 生成成功", "缺 Pillow：%s" % e)
+            skip("预览返回步数>0", "缺 Pillow：%s" % e)
+        else:
+            check("预览 PNG 生成成功",
+                  os.path.isfile(out_png) and os.path.getsize(out_png) > 0, True)
+            check("预览返回步数>0", info["steps"] > 0, True)
 
 
 def main():

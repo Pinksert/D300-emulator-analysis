@@ -189,8 +189,12 @@ def qemu_args(live_cmd, ctx, vnc_disp):
         "-global", "fr-cpu.call-sp=0x9F7F0000",
         "-global", "fr-cpu.call-noint=1",
         "-global", "fr-cpu.live-cmd-file=%s" % live_cmd,
-        # 安全命中点：屏幕事件等待循环 0x139076 内、call 0x138CA0 之前（见 run-ui.sh 注释）
-        "-global", "fr-cpu.live-cmd-pc=0x139082",
+        # 命中共享出队入口 0x138CA0（写完 DEA0/DEA4 后本次出队立即读取），并用
+        # RP(dr1) 过滤只在 UI 等待包装器 0x138D4C..0x139130 的调用点应用，
+        # 避免其它任务在 0x138CA0 抢先读取吞掉事件（见 run-ui.sh 注释）。
+        "-global", "fr-cpu.live-cmd-pc=0x138CA0",
+        "-global", "fr-cpu.live-cmd-rp-lo=0x138D4C",
+        "-global", "fr-cpu.live-cmd-rp-hi=0x139130",
         "-global", "fr-cpu.live-cmd-every=0",
         "-global", "fr-cpu.live-cmd-poll-ms=20",
         "-display", "none", "-vnc", ":%d" % vnc_disp,

@@ -158,7 +158,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_diff.py` | 35 个字段逐字段比对，缺字段直接判失败 |
 | `ctrl4_diff.py` | **控制流四条差分**：`jmpd`/`callr`/`callrd` 各 16/16（返回地址写 RP、延迟槽副作用可观测）；`--guard-test` 实证"去掉护栏会假通过"；`inte` 两侧都停机故记为不可测 |
 | `coverage_ledger.py` | **覆盖总账**：把"黄金窗口真的执行过"与"两个差分工具验过"并起来，回答 168 条里还剩多少条从未验过（当前 **160/168**，剩 4 条控制流 + 4 条固件无实例的 `cop*`）。它抓到过 `branch_diff` 漏 `bge` |
-| `gate_all.sh` | **一次跑完全部验收维度**（35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / A3 定向 / 指令分布+序列 / 单指令差分），每维一行结论 |
+| `gate_all.sh` | **一次跑完全部验收维度**（30 行：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / … / 实时操作 / 操作模拟），每维一行结论 |
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_mnem.sh` + `mnem_parity.py` | **指令分布验收（第二维）**：`trace-insn` 抓 PC → 用 Oracle 解码表反解 → 与黄金 `mnemonics` 直方图逐项比。实测 A **45/45**、B **55/55**，次数一笔不差；`--negctl` 两项反向对照都能 FAIL；`--cov` 顺带报执行覆盖度（57/168） |
 | `mnem_hist.py` | 从 `-d in_asm,exec,nochain` 日志统计助记符直方图（不依赖 QEMU dump 的 `mnemonics`，那条是硬编码空 `{}`） |
@@ -183,6 +183,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `branch_diff.py` | **条件分支差分**：把"方向"变成坐标（`dump-at` 指预期下一条 PC，护栏自环防假通过）。实测 **20/20** 条条件分支、我复跑 304/304、`--negctl` 两方向必 FAIL |
 | `insn_diff_negctl.sh` | 上者的**正对照**：把 `fr_div0s_ps` 掩码改回旧写法重编译 → 必须 FAIL（实测 2/8 失配、精确报 `ps.d1`）→ 自动还原重编译 |
 | `div_semantics_test.py` | **除法定向验收**：把 `target/fr/fr_div.h` 编成宿主程序，与 Oracle 语义逐组比对（12006 组；阳性对照旧代码失配 1927 组）——35/35 对除法零覆盖，只能这样测 |
+| `oracle_sem_test.py` | **逻辑 h/b 标志与 `st Ri,@-R15` 定向**（入 `gate_all.sh`）：判据独立按 CGEN（`andh/orh/eorh/andb/orb/eorb` 的 Z/N 按 h/b 宽度、V/C 不动；`st r15,@-r15` 存减 4 前值），110/110 PASS（修复前 31 项 FAIL）；附 A5 xchb 信息探针 |
+| `oracle_infra_test.py` | **Oracle 机器/设备层定向**（入 `gate_all.sh`）：F1 串口 IRQ 接线、F2 `ram-vram` 映射与邻接、F3 dual60 双通道快照不互盖、F4/F6/F14 reset/重叠/审计与 RAM 清零、F7 字节序、F8-F13 自检与注释，68/68 PASS（修复前 28/68） |
 | `probe_ser50_reply.sh` | ser50 应答位的可见性对照：全 1 vs 全 0 两种 `D300_SER50_REPLY`，看固件路径是否真的不同 |
 | `probe_ser50_hw2.sh` / `probe_ser50_hw2b.sh` | hw2 的运行验证：前者比两种 `D300_SER50_REPLY` 下的时钟沿/完整轮次；后者在 `0x1254EE` 用 reglog 直接取应答字 `r5` |
 | `probe_read_pcs.sh` | 批量数一组 PC 的执行次数，**末尾强制带阳性对照**（`0x1200AC`），防"探针没工作" |
@@ -201,7 +203,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `op_selftest.sh` | **固件操作模拟一键自检**：retouch/quick_adjust 固定场景断言非零像素、md5、变化像素数与包围盒，外加无残留 QEMU 检查；已入 `gate_all.sh` |
 | `probe_key_evt.sh` | **事件注入探针**：在 `probe_key_evt.sh` 配置上支持自定义 poke-on-pc/evtat/REGLOG/TRACE；实证 `0x9F58DEA4` 事件回退槽注入 `0x00400000` 让 `0x1FB206` 切到播放菜单（见 `key_event_injection.md`） |
 | `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧，自动选空闲端口/killpg；6 步断言：播放列表 `136,361/88b08e86f9d4` → MENU → 播放菜单 `222,976/2569c1470806` → DOWN → 「再生フォルダー設定」高亮 `3cbf21b1d7b4` → OK(事件 0x04000000) → 播放文件夹子菜单 `214,079/ed9bc2753d66` → MENU 返回菜单（光标保留）`3cbf21b1d7b4` → UP → 首项 `2569c1470806` |
-| `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`playlist`—MENU→goto `menu`；`menu`—UP/DOWN `DEC16/INC16 0x9F5B6C3C`（0..16）重发事件 `0x00400000` 重绘、OK 写事件 `0x04000000`、MENU 重发 `0x00400000` 关闭子菜单/重绘；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭；`--op` 命中点 `0x139082`（事件等待循环内，避免出队延迟槽竞态） |
+| `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`playlist`—MENU→goto `menu`；`menu`—UP/DOWN `DEC16/INC16 0x9F5B6C3C`（0..16）重发事件 `0x00400000` 重绘、OK 写事件 `0x04000000`、MENU 重发 `0x00400000` 关闭子菜单/重绘；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭；可选 `live-cmd-rp-lo/hi` 按 RP=dr1 过滤调用者（0/0 关）；`--op` 用 `pc=0x138CA0`+RP∈[0x138D4C,0x139130)（共享出队入口仅限 UI 等待包装器，避免被其它任务抢走事件） |
 | `probe_lang.sh` | **语言切换探针**：在 `probe_call_ui_fb.sh` 配置上支持 call 链 `TARGET/ARG4/RET`、追加 poke-set（≤8 组）、任意 RAM 区 dump；Python killpg 清理；用它实证 `0x19C3A4` 装载语言表、设置字段→语言槽映射（见 `language_blocks.md`/`language_switch.md`） |
 | `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 180 张画面拼成总览 PNG（纯 Python 手写 PNG，无 PIL；>32 张自动 1/4 缩放 8 列）：`results/analysis/ui_gallery_contact_sheet.png`（1334×2904）；逐项清单元数据见 `results/analysis/ui_gallery_manifest.json` |
 | `probe_ui_fb_src.sh` | **FB1/FB2 放大显示断言**（gate_all #26）：`d300-ui` vram 模式配 `fb-w=320 fb-h=240 fb-addr=0x9F42DB20/0x9F440720`，导出显示表面 640×480 全灰度且逐像素 == 源 FB 2x2 最近邻放大（0 差异），非零 76,800 |
@@ -218,7 +220,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `probe_unlock_natural3.sh` | **vec 0x2C 自然唤醒三组对照**：gate1 打开后在空闲自旋处注入 vec 0x2C，事件字节 bit0=1 → `set_flg(7,bit31)` → 任务 21 循环头 1→2；阴性对照（事件=0）不唤醒 |
 | `probe_unlock_long.sh` / `probe_unlock_repeat.sh` | 单次注入长跑（3M 步，第二圈 ≈393k 步）与周期注入（4 次唤醒，后续圈无新 PC） |
 | `probe_ps_at_pc.sh` / `probe_idle_ps.sh` | 取某 PC / 空闲自旋处的 PS（归因注入被丢：0x40B6A 是 I=0，0x407DC 是 I=1/ILM=0x1F） |
-| `probe_vec1b.sh` | **`0x60` 语义四方裁定断言**（gate_all 第 22 行）：QEMU 无EVT=无事件支 / EVT=1=有事件支 / **Oracle 空闲=无事件**（SSR 复位已修 0x00，与 QEMU 一致）/ Oracle 塞 1 字节=有事件支；四次 ISR 入口=1、轨迹 229,999 条（防没跑到） |
+| `probe_vec1b.sh` | **`0x60` 语义四方裁定断言**（入 `gate_all.sh`）：QEMU 无EVT=无事件支 / EVT=1=有事件支 / **Oracle 空闲=无事件**（SSR 复位已修 0x00，与 QEMU 一致）/ Oracle 塞 1 字节=有事件支（F1 后由串口中断线自身请求 vec 0x1B，不再手工二次注入）；四次 ISR 入口=1、轨迹 229,999 条（防没跑到） |
 | `probe_expeed.sh` | **`d300_expeed` 位串行 GPIO 断言**（gate_all 第 23 行）：关设备同 2M 步 FR-EXPEED 读/写命令=0；开设备建模行=1 且真收到 11 读/1 写命令；两次 steps=2,000,000、轨迹非空（反向对照+防没跑到） |
 | `probe_a3_branch.py` | **A3 定向用例**：把中断注入到一个**被取的条件分支**（`0x1A4DF8`）上，断言 `reti` 回到分支目标而非延迟槽 |
 | `a3_negctl.sh` | 上者的**反向对照**：临时改回旧写法必须 FAIL，跑完自动还原并重编译 — 证明用例有区分力 |

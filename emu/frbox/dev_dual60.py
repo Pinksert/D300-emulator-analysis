@@ -77,6 +77,8 @@ class DualCtrl60(Device):
 
     def __init__(self, machine=None, index=0, status=0x00):
         self.index = index
+        # 每通道唯一实例名（F3）：snapshot 用 d.name 做键，同名会互相覆盖。
+        self.name = "dual60%d" % index
         self.status = status & 0xFF
         self.base = self.BASE + index * self.CH_STRIDE
         super().__init__(machine)
@@ -152,7 +154,7 @@ def attach(machine, bases=(0x60000000, 0x61000000), status=0x00):
     for i, base in enumerate(bases):
         dev = DualCtrl60(machine, index=i, status=status)
         dev.base = base                       # 允许调用方给非默认基址
-        machine.bus.map_io(base, dev.SIZE, dev, "%s%d" % (dev.name, i))
+        machine.bus.map_io(base, dev.SIZE, dev, dev.name)
         machine.devices.append(dev)
         devs.append(dev)
     return devs

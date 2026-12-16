@@ -502,12 +502,21 @@ class Fr:
         if mn in ("andh", "orh", "eorh"):
             op = {"andh": lambda a, b: a & b, "orh": lambda a, b: a | b, "eorh": lambda a, b: a ^ b}[mn]
             a = r[g("ri")]
-            m.wr(a, 2, op(m.rd(a, 2), r[g("rj")] & 0xFFFF), pc)
+            # CGEN fr30.cpu:659-671 对全部 9 个变体统一 set-z-and-n（V/C 不动）；
+            # HI 有符号：Z = 低 16 位为 0，N = bit15。
+            _t = op(m.rd(a, 2), r[g("rj")] & 0xFFFF) & 0xFFFF
+            m.wr(a, 2, _t, pc)
+            self.z = 1 if _t == 0 else 0
+            self.n = (_t >> 15) & 1
             return
         if mn in ("andb", "orb", "eorb"):
             op = {"andb": lambda a, b: a & b, "orb": lambda a, b: a | b, "eorb": lambda a, b: a ^ b}[mn]
             a = r[g("ri")]
-            m.wr(a, 1, op(m.rd(a, 1), r[g("rj")] & 0xFF), pc)
+            # QI 有符号：Z = 低 8 位为 0，N = bit7。
+            _t = op(m.rd(a, 1), r[g("rj")] & 0xFF) & 0xFF
+            m.wr(a, 1, _t, pc)
+            self.z = 1 if _t == 0 else 0
+            self.n = (_t >> 7) & 1
             return
         if mn == "xchb":                               # 只换低字节，Ri 高 24 位保留
             a = r[g("rj")]
@@ -719,8 +728,12 @@ class Fr:
             elif base == 0x1300:
                 a = (r[15] + g("udisp6") * 4) & M32
             elif base == 0x1700:                       # st Ri,@-R15
+                # CGEN fr30.cpu:1182-1192：先保存 Ri（Ri==R15 时存减 4 前的值），
+                # 再 R15 -= 4，再写入内存。
+                _val = r[g("ri")]
                 r[15] = (r[15] - 4) & M32
-                a = r[15]
+                m.wr(r[15], size_, _val, pc)
+                return
             elif base == 0x1780:                       # st Rs2,@-R15
                 r[15] = (r[15] - 4) & M32
                 m.wr(r[15], 4, self._dr(g("rs2")), pc)

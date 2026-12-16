@@ -465,6 +465,10 @@ typedef struct CPUArchState {
      *   live_cmd_file     ：命令文件路径（NULL/空 = 关；翻译期就不插 helper，零开销）
      *   live_cmd_pc       ：命中该 PC 时检查命令（默认 0x407DC = 空闲任务 `bra -1` 自旋点；
      *                       传 0 关掉按 PC 触发）
+     *   live_cmd_rp_lo/hi ：可选的调用者过滤（按 RP=dr1 即 call 压入的返回地址）：仅当
+     *                       lo <= RP < hi 时才应用命令；两者都为 0 时不过滤（默认）。
+     *                       用于把共享出队函数 0x138CA0 上的注入限定在 UI 等待包装器
+     *                       (0x138D4C..0x139130) 的调用点，避免其它任务抢先消费事件。
      *   live_cmd_every    ：>0 时每 N 条指令也检查一次（预算递减，0 = 只按 PC）
      *   live_cmd_poll_ms  ：两次读命令文件的最小间隔（毫秒；0 = 每次命中都读；默认 20）
      *   live_cmd_budget   ：live_cmd_every 的剩余预算（运行态，复位时重置）
@@ -476,6 +480,8 @@ typedef struct CPUArchState {
      */
     char *live_cmd_file;
     uint32_t live_cmd_pc;
+    uint32_t live_cmd_rp_lo;  /* 仅当命中 PC 时 RP(dr1) 落在 [lo,hi) 才应用（0/0 = 不过滤） */
+    uint32_t live_cmd_rp_hi;
     uint64_t live_cmd_every;
     uint32_t live_cmd_poll_ms;
     uint64_t live_cmd_budget;

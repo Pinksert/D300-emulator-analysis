@@ -183,6 +183,11 @@ class SerialIf(Device):
 
     # ---- 总线接口 ----
     def read(self, off, size):
+        if size > 1:                       # 多字节访问按大端逐字节拼（与总线口径一致）
+            v = 0
+            for i in range(size):
+                v = (v << 8) | (self.read(off + i, 1) & 0xFF)
+            return v
         if off == self.SSR:
             self.dbg(f"读 SSR = 0x{self.ssr:02X}")
             return self.ssr
@@ -208,6 +213,11 @@ class SerialIf(Device):
         return 0x00
 
     def write(self, off, size, val):
+        if size > 1:                       # 多字节访问按大端逐字节拆（与总线口径一致）
+            for i in range(size):
+                self.write(off + i, 1,
+                           (val >> (8 * (size - 1 - i))) & 0xFF)
+            return
         val &= 0xFF
         if off == self.TDR:
             self.tx.append(val)

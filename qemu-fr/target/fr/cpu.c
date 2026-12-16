@@ -273,6 +273,8 @@ static Property fr_cpu_props[] = {
     /* 运行时操作通道（默认关；见 cpu.h 与 interactive_ops_design.md） */
     DEFINE_PROP_STRING("live-cmd-file", FRCPU, env.live_cmd_file),
     DEFINE_PROP_UINT32("live-cmd-pc", FRCPU, env.live_cmd_pc, 0x407DC),
+    DEFINE_PROP_UINT32("live-cmd-rp-lo", FRCPU, env.live_cmd_rp_lo, 0),
+    DEFINE_PROP_UINT32("live-cmd-rp-hi", FRCPU, env.live_cmd_rp_hi, 0),
     DEFINE_PROP_UINT64("live-cmd-every", FRCPU, env.live_cmd_every, 0),
     DEFINE_PROP_UINT32("live-cmd-poll-ms", FRCPU, env.live_cmd_poll_ms, 20),
     DEFINE_PROP_END_OF_LIST(),

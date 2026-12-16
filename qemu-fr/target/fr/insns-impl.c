@@ -430,11 +430,14 @@ static bool trans_str15(DisasContext *ctx, arg_str15 *a)
 static bool trans_str15gr(DisasContext *ctx, arg_str15gr *a)
 {
     TCGv_i32 addr = tcg_temp_new_i32();
+    TCGv_i32 val = tcg_temp_new_i32();
 
-    /* st Ri,@-R15：先减后存 */
+    /* CGEN fr30.cpu:1182-1192：先保存 Ri（Ri==R15 时存减 4 之前的值），
+     * 再 R15 -= 4，再按目标端序写入 */
+    tcg_gen_mov_i32(val, cpu_r[a->ri]);
     tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
     tcg_gen_mov_i32(addr, cpu_r[15]);
-    fr_do_st(4, addr, a->ri);
+    tcg_gen_qemu_st_i32(val, addr, 0, MO_TEUL);
     return true;
 }
 
@@ -1138,11 +1141,13 @@ static bool trans_eorm(DisasContext *ctx, arg_eorm *a)
     return true;
 }
 
-/* andh/orh/eorh、andb/orb/eorb：RMW，不动标志（fr_emu.py:502-511） */
+/* andh/orh/eorh、andb/orb/eorb：RMW，按 h/b 宽度 set-z-and-n（V/C 不动）
+ * CGEN fr30.cpu:659-671：tmp 为 HI/QI 有符号，N=bit15/bit7，Z=结果为 0 */
 static void fr_logic_rmw(DisasContext *ctx, int ri, int rj, int op, int size)
 {
     TCGv_i32 addr = tcg_temp_new_i32();
     TCGv_i32 t = tcg_temp_new_i32();
+    TCGv_i32 f = tcg_temp_new_i32();
 
     tcg_gen_mov_i32(addr, cpu_r[ri]);
     tcg_gen_qemu_ld_i32(t, addr, 0, size == 2 ? MO_TEUW : MO_UB);
@@ -1164,6 +1169,10 @@ static void fr_logic_rmw(DisasContext *ctx, int ri, int rj, int op, int size)
         tcg_gen_andi_i32(t, t, 0xFF);
     }
     tcg_gen_qemu_st_i32(t, addr, 0, size == 2 ? MO_TEUW : MO_UB);
+    /* fr_set_zn 按 32 位判 N(bit31)/Z(全 0)：把 HI/QI 结果左移到位后复用
+     * 同一 helper（h: bit15→bit31，b: bit7→bit31），只动 Z/N、V/C 保留 */
+    tcg_gen_shli_i32(f, t, size == 2 ? 16 : 24);
+    gen_helper_fr_op_zn(t, tcg_env, f);
 }
 
 static bool trans_andh(DisasContext *ctx, arg_andh *a)

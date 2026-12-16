@@ -1502,3 +1502,55 @@ ram-nodes。QEMU 侧有 `D300B_VRAM_BASE 0x9F370000 / SIZE 0x001E0000`。
 
 **每修一条都要**：改 Oracle 与 QEMU 两侧（它们同错）→ 跑 `gate_all.sh` 确认
 零回归 → **补一条判据来源独立于 Oracle 的定向用例** → 提交。
+
+
+### 9.8 修复落地（2026-12-16 上午）
+
+**指令语义（§9.1）**
+- **A1**：`fr_emu.py:502-520` 与 `insns-impl.c:1144-1176` 对 `andh/orh/eorh/andb/orb/eorb`
+  按 CGEN `fr30.cpu:659-671` 统一 `set-z-and-n`（h: Z=低16位为0、N=bit15；b: Z=低8位为0、
+  N=bit7；V/C 不动）。QEMU 复用 `fr_op_zn`（h/b 结果左移到 bit31 后按 32 位判 N/Z）。
+- **A4**：`fr_emu.py:721-737` 与 `insns-impl.c:430-442` 对 `st Ri,@-R15` 先保存 Ri
+  （Ri==R15 时即减 4 前的原值），再 R15-=4，再写目标端序 store。
+- 新增 `qemu-fr/tools/oracle_sem_test.py`（判据独立按 CGEN 写，不抄 Oracle 输出）：
+  A1 6 变体 × 结果/邻字节保留/Z/N/V/C + A4 两例，**110/110 PASS**（修复前 31 项 FAIL）；
+  末尾附 A5 信息探针记录现状。已加入 `gate_all.sh`。
+- **A2 / A3 / A5 未改语义**（按 §9.7"先查手册再动手"）：
+  A2 div1 的 Z 取自更新前 MDH（`fr_emu.py:638` vs CGEN :870-874）；
+  A3 mulh/muluh 的 Z 按 CGEN 字面 `(ge MDL 0)`（疑似 CGEN 转写错，Oracle :608-609 已列开放项）；
+  A5 xchb 保留 Ri 高 24 位 vs CGEN :1853-1863 整字替换（需真机/手册裁定）。
+  对应 QEMU 位置：`helper.c:452-467,486-502`、`insns-impl.c:1205+`。`div_semantics_test.py` 仍 12006/0。
+- 回归：`insn_diff.sh` 2624/2624、`branch_diff.py` 320/320、`ctrl4_diff.py` 48/48、
+  `parity_run.sh` 35/35；`emu/fr_selftest.py` 全部通过。
+
+**Oracle 机器/设备层（§9.4/§9.5）** — 新增 `qemu-fr/tools/oracle_infra_test.py`
+（**修复前 28/68 → 修复后 68/68 PASS**，已加入 `gate_all.sh`）：
+- **F1**：`machine.py` 补 `serial.irq = icu.raise_line`（line 0x1B → vec 0x1B）；timer 无实证
+  保持不接线（`irq_line=None`、`irq` 为 None，欠载静默 no-op）。
+- **F2**：`D300B.extra_ram` 补 `(0x9F370000, 0x001E0000, "ram-vram")`，与
+  `ram-nodes@0x9F550000`、`ram-sdram@0x9F580000` 首尾相接不重叠。
+- **F3**：`DualCtrl60` 每通道唯一实例名 `dual600`/`dual601`，快照键不再互相覆盖。
+- **F4**：`reset()` 清 `blocked`/`exited`/`task_boot`。
+- **F5**：去掉 `machine.py` 对 ctrl40/ctrl50 的重复 `devices.append`（attach 内已 append）。
+- **F6**：`bus._insert` 补后向重叠检查（双向）。
+- **F7**：timer/serial 多字节读写按大端逐字节（与 `bus.py` 逐字节拼装口径一致；
+  timer 偶偏移=高字节/奇偏移=低字节，ST 读后自清用低字节 latch）。
+- **F8/F9/F10**：`frbox_selftest.py` 去恒真断言（改用 `seen` 的真实内核区命中）、
+  `0x0B==0x0B` 改 `bready.TCB_STATE`、`test_disp_infra` 缺 Pillow 记 SKIP 不打断整条自检。
+- **F11/F13**：`dev_ctrl50.py`/`icu.py`/`monitor.py` 注释改成与实现一致（`+05` 回读；
+  `level < ILM` 才受理，硬编码 8 在 ILM=0x10 下会被受理）。
+- **F14**：`reset()` 调 `bus.reset_audit()` 并清零 RAM（随后重放 `pokes`）。
+- **F15**（mailbox/callback/isr2b 不是 `Device` 子类、`tick` 语义冲突）不改，留待后续。
+- 自检：`emu/frbox_selftest.py` → **合计 5838/5838 通过，跳过 3 条（可选依赖缺失），退出码 0**
+  （修复前在 `test_disp_infra` 缺 Pillow 抛 `ModuleNotFoundError` 中止、无汇总行）。
+  注：自检 v83+ 多段直接读取 `results/frbox/*.txt` 历史断言输入；`343a870` 清理后这些文件
+  缺失会导致 `FileNotFoundError`。本次按 `343a870^` 恢复 137 个文件并入库作为自检 fixture。
+- `probe_vec1b.sh` 适配 F1：Oracle D 只 `push_rx`（串口自己经 `icu.raise_line` 请求 vec 0x1B），
+  不再手工二次 `raise_irq`；四方裁定 4/4 PASS。
+
+**操作通道稳定性（同轮）**：`live-cmd` 新增 `live-cmd-rp-lo/hi`（按 RP=dr1 过滤调用者，
+0/0 关闭）；`--op` 改用 `pc=0x138CA0` + RP∈[0x138D4C,0x139130)（UI 等待包装器调用点），
+避免共享出队入口被其它任务抢先消费事件（无过滤时约 1/8 偶发吞 OK 事件）；
+6 次连续实时自检 6/6 PASS；非默认屏 `folder_select` 连发事件 3/3 生效。
+
+**验收**：`bash tools/gate_all.sh` → **30 行全绿**（3m31s；新增两条 Oracle 定向行）。

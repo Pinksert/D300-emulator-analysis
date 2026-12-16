@@ -8755,3 +8755,18 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * **稳定性**：live-cmd 命中点由 `0x407DC`+每 4096 步改为 `0x139082`（`0x139076` 事件等待循环内、
   call `0x138CA0` 之前，`live-cmd-every=0`）；旧配置偶发命中 `0x138CE0`（dequeue 返回延迟槽）
   会吞事件（MENU/OK 约 1/3 失败）。改后 `live_op_selftest.py` 连续 8/8 PASS。
+
+
+## 128. Oracle 侧量具修复 + 实时操作命中点定稿（2026-12-16 上午）
+
+详见 `code-review-handover.md` §9.8 / `results/analysis/live_operation.md` §7。
+
+* 指令语义 A1/A4 在 Oracle `emu/fr_emu.py` 与 QEMU `insns-impl.c` 同步修：
+  `andh/orh/eorh/andb/orb/eorb` 按 CGEN 设 Z/N；`st Ri,@-R15` 在 Ri==R15 时存减 4 前值。
+  新增 `tools/oracle_sem_test.py`（110/110 PASS，修复前 31 FAIL）。A2/A3/A5 待手册裁决未改。
+* Oracle 机器层 F1-F14：串口 IRQ 接 ICU、补 `ram-vram`、dual60 快照唯一名、reset 清状态/审计/RAM、
+  总线双向重叠检查、timer/serial 大端字节、自检恒真断言/缺 Pillow 修复等；
+  新增 `tools/oracle_infra_test.py`（68/68 PASS，修复前 28/68）；`frbox_selftest.py` 5838/5838（SKIP 3）。
+* 实时操作：`live-cmd` 增 `live-cmd-rp-lo/hi`（RP 调用者过滤，默认关），`--op` 命中点
+  `0x138CA0` + RP∈[0x138D4C,0x139130)；6/6 连续实时自检 PASS，非默认屏事件 3/3 生效。
+* `gate_all.sh` 扩到 **30 行**（新增两条 Oracle 定向），全绿 3m31s。

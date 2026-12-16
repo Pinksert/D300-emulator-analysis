@@ -91,6 +91,17 @@ class AddressSpace:
                 return
         self.rom, self.rom_base, self.rom_end = b"", 0, 0
 
+    def reset_audit(self):
+        """复位时清空总线统计/审计（不动已建模区域与测试打桩表）。"""
+        self.unmapped_reads.clear()
+        self.unmapped_writes.clear()
+        self.io_reads.clear()
+        self.io_writes.clear()
+        self.writes_to_rom.clear()
+        self.all_writes.clear()
+        self.access_log.clear()
+        self._cache = None
+
     # ------------------------------------------------------------------ 映射
     def _insert(self, r):
         i = bisect.bisect_left(self._starts, r.base)
@@ -98,6 +109,8 @@ class AddressSpace:
             raise BusError(f"地址 0x{r.base:08X} 已被 {self.regions[i].name} 占用")
         if i > 0 and self.regions[i - 1].end > r.base:
             raise BusError(f"与 {self.regions[i - 1].name} 重叠")
+        if i < len(self.regions) and r.end > self.regions[i].base:
+            raise BusError(f"与 {self.regions[i].name} 重叠")
         if r.end > 0x100000000:
             raise BusError("区域越出 32 位地址空间")
         self.regions.insert(i, r)

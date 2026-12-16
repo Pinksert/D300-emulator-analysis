@@ -385,7 +385,20 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
                  *ctx->env->live_cmd_file != '\0' &&
                  ctx->env->live_cmd_pc != 0 &&
                  pc == ctx->env->live_cmd_pc)) {
-        gen_helper_fr_live_cmd(tcg_env, tcg_constant_i32(pc));
+        if (ctx->env->live_cmd_rp_lo != 0 || ctx->env->live_cmd_rp_hi != 0) {
+            /* 调用者过滤：只在 RP（call 设置的返回地址）落入 [lo,hi) 时应用。
+             * 运行期判 cpu_rp，避免把其它任务对共享出队函数的调用也算进来。 */
+            TCGLabel *skip = gen_new_label();
+
+            tcg_gen_brcondi_i32(TCG_COND_LTU, cpu_rp,
+                                (int32_t)ctx->env->live_cmd_rp_lo, skip);
+            tcg_gen_brcondi_i32(TCG_COND_GEU, cpu_rp,
+                                (int32_t)ctx->env->live_cmd_rp_hi, skip);
+            gen_helper_fr_live_cmd(tcg_env, tcg_constant_i32(pc));
+            gen_set_label(skip);
+        } else {
+            gen_helper_fr_live_cmd(tcg_env, tcg_constant_i32(pc));
+        }
     }
     /*
      * 有序事件源（§79）：只在火焰点 PC 上挂一次；evtat-set 为空时条件不成立。

@@ -62,8 +62,12 @@ cpu = m.cpu
 cpu.trace_on = True
 m.run(max_steps=step, stop_pcs=[], spin_guard=False)
 if tag == "D":
-    m.serial.push_rx(0x41)          # 真塞一个接收字节 → 应置 RDRF(bit6) → 有事件
-m.raise_irq(0x1B)
+    # 真塞一个接收字节 → 置 RDRF(bit6)。2026-12-16 F1 起串口中断线已接进
+    # ICU（serial.irq = icu.raise_line），push_rx 自身就请求一次 vec 0x1B；
+    # 不能再手工 raise_irq（否则重复注入两次 ISR，第二次 SSR 已被清）。
+    m.serial.push_rx(0x41)
+else:
+    m.raise_irq(0x1B)
 m.run(max_steps=steps - cpu.steps, stop_pcs=[], spin_guard=False)
 pcs = [t[0] for t in cpu.trace]
 open(os.path.expanduser("~/d300work/v1b_%s.tr" % tag), "w").write(

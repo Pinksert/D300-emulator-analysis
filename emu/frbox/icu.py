@@ -46,7 +46,8 @@ class Icu(Device):
         """直接按向量请求（不经过线绑定表）。
 
         级别应当来自固件写进 ICR 的值——A 段实测 48 个 ICR 全被写过，级别
-        0x12–0x1F；硬编码 8 会被 ILM=0x10 掩掉，等于什么都没发生。
+        0x12–0x1F。受理条件是 level < ILM：硬编码 8 在 ILM=0x10 下反而会被
+        受理（8 < 0x10），口径与固件 ICR 不符，必须用固件自己的级别。
         """
         lv = level & 0x1F
         self.pending[vec] = lv

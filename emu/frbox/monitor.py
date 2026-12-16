@@ -285,6 +285,8 @@ class Monitor:
             return True
         if parts[0] == "raise" and len(parts) >= 2:
             vec = self._num(parts[1])
+            # 默认 8 只用于直接拉线/反事实实验；按 level < ILM 的受理规则，
+            # 8 在 ILM=0x10 下会被受理，与 `irq fire` 取 ICR 级别不是同一口径。
             lvl = self._num(parts[2]) if len(parts) > 2 else 8
             if vec is None:
                 self.out("用法：irq raise 0x1B [level]")

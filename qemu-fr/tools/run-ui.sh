@@ -148,12 +148,15 @@ if [ "$OP" -eq 1 ]; then
     : > "$LIVE_CMD" || {
         echo "无法初始化 live-cmd 文件：$LIVE_CMD" >&2; exit 2
     }
-    # live-cmd 只在屏幕事件等待循环的 0x139082（0x139076 内、call 0x138CA0 之前）
-    # 命中：此处写 DEA4/DEA0 后紧接 dequeue 读取，避免 0x407DC/每 4096 步采样落到
-    # 0x138CE0（dequeue 返回延迟槽）等竞态点导致事件注入偶发被吞。
+    # live-cmd 命中共享出队函数 0x138CA0 入口（所有事件等待包装器都经此调用，写完
+    # DEA0/DEA4 后本次出队立即读到，避免采样落到 0x138CE0 出队返回延迟槽等竞态点）；
+    # 并用 live-cmd-rp-lo/hi 按 RP(dr1) 限定只在 UI 等待包装器 0x138D4C..0x139130
+    # 的调用点应用，避免其它任务抢先命中 0x138CA0 把事件拿走（实测约 1/8 偶发吞事件）。
     extra+=(
       -global "fr-cpu.live-cmd-file=$LIVE_CMD"
-      -global "fr-cpu.live-cmd-pc=0x139082"
+      -global "fr-cpu.live-cmd-pc=0x138CA0"
+      -global "fr-cpu.live-cmd-rp-lo=0x138D4C"
+      -global "fr-cpu.live-cmd-rp-hi=0x139130"
       -global "fr-cpu.live-cmd-every=0"
       -global "fr-cpu.live-cmd-poll-ms=20"
     )

@@ -16,6 +16,8 @@ run "中断注入 12"      bash tools/parity_irq.sh
 run "boot stub"        bash tools/parity_boot.sh
 run "未映射审计"       bash tools/parity_audit.sh
 run "除法定向"         python3 tools/div_semantics_test.py
+run "逻辑/ZN 语义定向"  python3 tools/oracle_sem_test.py
+run "Oracle 机器层定向" python3 tools/oracle_infra_test.py
 run "A3 定向"          python3 tools/probe_a3_branch.py
 run "指令分布+序列"    bash tools/parity_mnem.sh
 run "单指令差分"       bash tools/insn_diff.sh

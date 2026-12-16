@@ -60,6 +60,7 @@ class ReloadTimer(Device):
         self.status = 0
         self.underflows = 0
         self.armed = False
+        self._st_low = None
 
     # ---- 时钟 ----
     def tick(self, cycles):
@@ -90,38 +91,94 @@ class ReloadTimer(Device):
             self.raise_irq(self.irq_line)
 
     # ---- 总线接口 ----
-    def read(self, off, size):
-        if off == self.TMRLR:
+    def _read_reg16(self, base):
+        if base == self.TMRLR:
             return self.reload & 0xFFFF
-        if off == self.TMR:
+        if base == self.TMR:
             return self.counter & 0xFFFF
-        if off == self.TMCSR:
+        if base == self.TMCSR:
             return self.csr & 0xFFFF
-        if off == self.ST:
-            v = self.status
+        if base == self.ST:
+            v = self.status & 0xFFFF
             self.status = 0                     # 读后自清
+            self._st_low = None
             return v
+        return 0
+
+    def read(self, off, size):
+        # 16 位寄存器按大端字节布局：偶偏移 = 高字节，奇偏移 = 低字节。
+        # DirectPage 会把一次 16 位读拆成两次 read(off, 1)，所以字节偏移
+        # 必须各自成立；直接以 size=2 调用时（F7 定向测试）一次读出整字，
+        # ST 的读后自清只触发一次。
+        if size > 1:
+            if size == 2 and off in (self.TMRLR, self.TMR, self.TMCSR, self.ST):
+                return self._read_reg16(off)
+            v = 0
+            for i in range(size):
+                v = (v << 8) | (self.read(off + i, 1) & 0xFF)
+            return v
+        if 0 <= off < 8:
+            base = off & ~1
+            if base == self.ST and off != base and self._st_low is not None:
+                lo = self._st_low
+                self._st_low = None
+                return lo
+            v = self._read_reg16(base)
+            if off == base:
+                if base == self.ST:
+                    self._st_low = v & 0xFF
+                return (v >> 8) & 0xFF
+            return v & 0xFF
         self.dbg(f"读未映射寄存器 0x{0x10 + off:02X}")
         return 0
 
-    def write(self, off, size, val):
-        if off == self.TMRLR:
-            self.reload = val & 0xFFFF
+    def _apply_csr(self):
+        self.armed = False
+        if self.csr & self.TRG:
+            self.armed = True
+            self.counter = self.reload
+
+    def _write_reg16(self, base, val):
+        v = val & 0xFFFF
+        if base == self.TMRLR:
+            self.reload = v
             self.dbg(f"TMRLR ← {self.reload}")
-            return
-        if off == self.TMR:
-            self.counter = val & 0xFFFF
-            return
-        if off == self.TMCSR:
-            self.csr = val & 0xFFFF
-            self.armed = False
-            if self.csr & self.TRG:
-                self.armed = True
-                self.counter = self.reload
+        elif base == self.TMR:
+            self.counter = v
+        elif base == self.TMCSR:
+            self.csr = v
+            self._apply_csr()
             self.dbg(f"TMCSR ← 0x{self.csr:04X}")
+        elif base == self.ST:
+            self.status &= ~v
+
+    def write(self, off, size, val):
+        if size > 1:
+            if size == 2 and off in (self.TMRLR, self.TMR, self.TMCSR, self.ST):
+                self._write_reg16(off, val)
+                return
+            for i in range(size):
+                self.write(off + i, 1,
+                           (val >> (8 * (size - 1 - i))) & 0xFF)
             return
-        if off == self.ST:
-            self.status &= ~(val & 0xFFFF)
+        if 0 <= off < 8:
+            base = off & ~1
+            b = val & 0xFF
+            hi = (off == base)
+            if base == self.TMRLR:
+                self.reload = ((self.reload & 0x00FF) | (b << 8)) if hi \
+                    else ((self.reload & 0xFF00) | b)
+                self.dbg(f"TMRLR ← {self.reload}")
+            elif base == self.TMR:
+                self.counter = ((self.counter & 0x00FF) | (b << 8)) if hi \
+                    else ((self.counter & 0xFF00) | b)
+            elif base == self.TMCSR:
+                self.csr = ((self.csr & 0x00FF) | (b << 8)) if hi \
+                    else ((self.csr & 0xFF00) | b)
+                self._apply_csr()
+                self.dbg(f"TMCSR ← 0x{self.csr:04X}")
+            elif base == self.ST:
+                self.status &= ~((b << 8) if hi else b)
             return
         self.dbg(f"写未映射寄存器 0x{0x10 + off:02X} ← 0x{val:X}")
 

@@ -370,3 +370,19 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
   `live-cmd-pc=0x139082`、`live-cmd-every=0`（屏幕事件等待循环内、call 0x138CA0 之前），
   替代旧的 `0x407DC`+每 4096 步；避免采样落到 `0x138CE0`（出队返回延迟槽）导致事件偶发被吞。
   连跑 8 次 6 步实时自检全 PASS。
+
+
+---
+
+## 8. 实测补记（03:00）：live-cmd 调用者过滤 `live-cmd-rp-lo/hi`
+
+* 背景：`0x138CA0`（共享出队函数）是各屏幕等待包装器都会调用的点，但也被其它任务调用；
+  无过滤时约 1/8 概率事件被非 UI 等待者抢先消费。`0x138D4C` 入口只执行一次（内部循环），
+  不能作命中点；`0x139082` 只覆盖 `0x139076` 一条包装器，换屏/其它屏会漏。
+* 机制：`translate.c` 在 `pc == live-cmd-pc` 时，若 `live_cmd_rp_lo|hi != 0`，用运行期
+  `cpu_rp`（call 建立的返回地址 dr1）判断 `lo <= RP < hi` 才调用 `fr_live_cmd`。
+  属性默认 0/0 = 行为与旧版完全一致；命中点变更仍只写 RAM、不改 PC/寄存器。
+* `--op` 配置：`live-cmd-pc=0x138CA0`、`live-cmd-rp-lo=0x138D4C`、
+  `live-cmd-rp-hi=0x139130`、`live-cmd-every=0`、`live-cmd-poll-ms=20`。
+* 验证：`live_op_selftest.py` 6/6 PASS；`folder_select (0x9F5B7030)` 连续事件 3/3 应用；
+  30 行 `gate_all.sh` 全绿。

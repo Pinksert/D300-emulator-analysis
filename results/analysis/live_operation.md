@@ -134,3 +134,30 @@ bash qemu-fr/tools/op_selftest.sh
 - 改为 `live-cmd-pc=0x139082`（屏幕事件等待 `0x139076` 循环内、`call 0x138CA0` 之前）
   且 `live-cmd-every=0`：写 `DEA0/DEA4` 后紧接 dequeue 读取，无竞态。
 - 连跑 `live_op_selftest.py` **8/8 PASS**（含 MENU/DOWN/OK/BACK/UP 六步，总耗时约 2-4s）。
+
+
+---
+
+## 7. 实时操作命中点最终修正（03:00）：0x138CA0 + RP 调用者过滤
+
+上一轮把 `live-cmd-pc` 从 `0x139082` 改成共享出队入口 `0x138CA0` 后，虽然覆盖了
+切换屏幕后的等待包装器，但 8 次实时自检里有 1 次偶发失败（OK 步骤 `FR-LIVE`
+已应用 `0x04000000` 但固件没进子菜单）：`0x138CA0` 也被其它任务/其它调用点共用，
+事件可能被非 UI 等待者抢先读走。试过把命中点放在 UI 等待函数 `0x138D4C` 入口，
+但该函数只在首次等待时进入一次（之后在内部循环），`FR-LIVE` 0 次、全部失败。
+
+最终方案：
+1. QEMU `fr-cpu.live-cmd-rp-lo` / `live-cmd-rp-hi`（默认 0/0 = 不过滤）：在 `live-cmd-pc`
+   命中点用运行期 `cpu_rp`（call 设置的返回地址，dr1）做 `[lo,hi)` 过滤，再决定是否调用
+   `fr_live_cmd`。`translate.c` 用两条 `tcg_gen_brcondi_i32` 包住 helper；默认关闭零开销。
+2. `run-ui.sh --op` 与 `live_op_selftest.py`：`live-cmd-pc=0x138CA0` +
+   `live-cmd-rp-lo=0x138D4C` + `live-cmd-rp-hi=0x139130`（UI 等待包装器调用点
+   `0x138DAC/0x138E9C/0x138F0E/0x13908C/0x1390CC/0x139104` 均落在区间内）。
+3. 实测：
+   - `live_op_selftest.py` 连续 **6/6 PASS**（每步 md5 与 `qemu_left=0` 一致）；
+   - 非默认屏 `ctx=0x9F5B7030`（folder_select）连发 3 个 `0x00100000` 事件：
+     `FR-LIVE` 3/3 应用、画面三次变化（修复前该屏后续命令在 `0x139082` 下不生效，
+     这正是原先进 `0x138CA0` 的原因）。
+
+**属性汇总**（`cpu.h/cpu.c`）：`live-cmd-file`（默认关）、`live-cmd-pc`（默认 0x407DC）、
+`live-cmd-rp-lo/hi`（默认 0/0）、`live-cmd-every`（默认 0）、`live-cmd-poll-ms`（默认 20）。

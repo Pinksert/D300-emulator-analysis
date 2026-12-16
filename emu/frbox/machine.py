@@ -229,13 +229,12 @@ class Machine:
                 status_cfg=self.ctrl50_status_cfg,
                 status_cmd=self.ctrl50_status_cmd,
                 status_rdy=self.ctrl50_status_rdy)
-            self.devices.append(self.ctrl50)
         self.ctrl40 = None
         if self.ctrl40_base:
             from .dev_ctrl40 import attach as attach_ctrl40
             self.ctrl40 = attach_ctrl40(self, base=self.ctrl40_base,
                                         size=self.ctrl40_size)
-            self.devices.append(self.ctrl40)
+            # attach 内部已 append 到 self.devices（V/F5：不再重复 append）
         self.dual60 = []
         if self.dual60_bases:
             from .dev_dual60 import attach as attach_dual60
@@ -258,6 +257,9 @@ class Machine:
         self.icu.bind(0x1B, 0x1B, 8, "串口，实测（B 段 ISR 0x0012FDB4）")
         self.icu.bind(0x20, 0x20, 8, "EXT9，实测（B 段 ISR 0x0012FE54）")
         self.serial.irq_line = 0x1B
+        # F1：串口中断线接进 ICU 的线绑定表（0x1B → vec 0x1B 已 bind）。
+        # timer 无实证绑定：irq_line=None、irq 保持 None，欠载时静默 no-op。
+        self.serial.irq = self.icu.raise_line
         self.timer.irq_line = None
 
     # ------------------------------------------------------------------ 复位
@@ -284,9 +286,18 @@ class Machine:
         self.step_count = 0
         self.spin = None
         self.fault = None
+        self.blocked = None
+        self.exited = None
+        self.task_boot = None
         self._spin_base = None
         self._spin_count = 0
         self.spin_breaker.reset()
+        # F14：复位清总线审计计数与全部 RAM 内容（与新建机器口径一致），
+        # 随后重放 poke，再指向新 CPU。
+        self.bus.reset_audit()
+        for r in self.bus.regions:
+            if r.kind == "ram":
+                r.buf[:] = bytes(len(r.buf))
         self.entry = self.vector(0x00)
         c.pc = self.entry
         for a, s, v in self.pokes:
@@ -1029,8 +1040,9 @@ class D300B(Machine):
     extra_ram = [(0x9F580000, 0x00280000, "ram-sdram"),
                  # 显示/OSD 缓冲区（framebuffer）：0x9F370000–0x9F54FFFF。
                  # 绘制例程 0x1629E4 写 0x9F3E2B20(0x4B000)/0x9F42DB20(0x12C00)/
-                 # 0x9F440720；0x1F 区另引用 0x9F372320/0x9F3BD320。此前没建，
-                 # 100k+ 笔读写被未映射吞掉（与 QEMU 侧 nikon_d300.c 同步补）。
+                 # 0x9F440720；0x1F 区另引用 0x9F372320/0x9F3BD320。F2 已补
+                 # 成 ram-vram（与 QEMU 侧 nikon_d300.c 同步，长度 0x1E0000）。
+                 (0x9F370000, 0x001E0000, "ram-vram"),
                  # 链表节点区（V44 实测定性）：0x9F550000–0x9F57FFFF。
                  # 固件在 0x19ACF2 循环建 1000 个 20 字节节点、三条链各一条，
                  # 节点区首尾相接正好 3003 × 0x14 = 0x9EBC 字节，
