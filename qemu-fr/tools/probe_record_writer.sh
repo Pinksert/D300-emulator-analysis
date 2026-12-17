@@ -24,7 +24,7 @@ set -u
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEPS="${1:-2800000}"
 

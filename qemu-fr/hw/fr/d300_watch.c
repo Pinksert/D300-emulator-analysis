@@ -6,6 +6,7 @@
 #include "qemu/log.h"
 #include "qemu/error-report.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 
 #include "d300_watch.h"
 
@@ -47,7 +48,7 @@ static uint64_t d300_watch_read(void *opaque, hwaddr offset, unsigned size)
     uint64_t v = 0;
     unsigned i;
 
-    if (offset + size > s->len) {
+    if (size > s->len || offset > s->len - size) {
         qemu_log_mask(LOG_GUEST_ERROR,
                       "d300-watch: 越界读 off=0x%" HWADDR_PRIx " size=%u\n",
                       offset, size);
@@ -71,7 +72,7 @@ static void d300_watch_write(void *opaque, hwaddr offset, uint64_t value,
     D300WatchState *s = opaque;
     unsigned i;
 
-    if (offset + size > s->len) {
+    if (size > s->len || offset > s->len - size) {
         qemu_log_mask(LOG_GUEST_ERROR,
                       "d300-watch: 越界写 off=0x%" HWADDR_PRIx " size=%u\n",
                       offset, size);
@@ -139,6 +140,16 @@ static const MemoryRegionOps d300_watch_ops = {
     },
 };
 
+static void d300_watch_reset(void *opaque)
+{
+    D300WatchState *s = opaque;
+
+    memset(s->shadow, 0, s->len);
+    s->n_write = 0;
+    s->n_read = 0;
+    s->n_write_same = 0;
+}
+
 bool d300_add_watch(hwaddr base, hwaddr len,
                     const char *log_path, bool log_reads)
 {
@@ -152,6 +163,7 @@ bool d300_add_watch(hwaddr base, hwaddr len,
     s->len = len;
     s->shadow = g_new0(uint8_t, len);
     s->log_reads = log_reads;
+    qemu_register_reset(d300_watch_reset, s);
 
     if (log_path && *log_path) {
         s->fp = fopen(log_path, "w");

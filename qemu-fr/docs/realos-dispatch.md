@@ -8864,3 +8864,17 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 新指纹：page1 `222,976/03df06ecba40`；page2 项1 `2149dfcf13a4`；子菜单 `214,079/6d99da34d467`；
   DPOF `0f140df808ce`。`live_ui_selftest`/`live_op_selftest`/`launcher_selftest 19/19`/`test_live_cmd 6/6` 全过；
   详见 `results/analysis/menu_cleanup.md` 与 handover §9.17。
+
+
+## 137. Gemini 分析补丁合入 + 相机 HUD 接入 Web 控制台（2026-12-17）
+
+* 合入 4 个 Gemini patch（81 文件）：target 调试缓存/`fr_cancel_irq`/call_frame 口径/
+  条件分支 goto_tb/TB 出口批量计数/高地址取指保护；hw 越界防回绕 + 9 个设备 reset 回调；
+  `d300_cam.h` 相机与镜头模拟 + d300-ui HUD/赃帧跳过/system_reset；tools 去硬编码路径、
+  gate 35 行（新增 QMP 相机测试与自然启动 18 任务）。
+* 本轮补集成：HUD 绘制抽函数并在 vram 镜像上叠加（`--op` 下可用）；`d300_ui_kbd`
+  vram 模式只放行相机键；`d300_view.py` 新增 `/ui` 原始 UI 键通道；控制台增
+  「相机 HUD」按钮 / 30 键面板 / `?hud=1`；`live_ui_selftest.py` 增 HUD 开关与操作
+  画面变化/恢复断言。
+* 验收：编译、check_phase1、cam_qmp、test_live_cmd 6/6、live_ui、launcher 19/19、
+  gate_all 35 行全绿。详见 handover §9.18 与 `results/analysis/gemini_integration.md`。

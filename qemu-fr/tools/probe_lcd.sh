@@ -14,10 +14,11 @@
 #   C. **反向对照**：不开 D300_LCD 时，同一日志**不得**出现该行（设备不在，写落进未映射）。
 #      C 不成立就说明这个断言可能只是"日志里有句话"，不依赖模型。
 set -u
+mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEPS=700000
 

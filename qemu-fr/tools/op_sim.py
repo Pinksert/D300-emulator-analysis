@@ -27,7 +27,7 @@ import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-WORK = Path(os.environ.get("D300_WORK", "/home/poohfch/d300work"))
+WORK = Path(os.environ.get("D300_WORK", str(Path.home() / "d300work")))
 if not WORK.exists():
     WORK = Path.home() / "d300work"
 QEMU = Path(os.environ.get("D300_QEMU",

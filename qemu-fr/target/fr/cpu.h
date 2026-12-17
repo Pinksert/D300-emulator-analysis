@@ -515,6 +515,7 @@ static inline void fr_set_ps(CPUArchState *env, uint32_t v)
 }
 
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level);
+void fr_cancel_irq(CPUArchState *env, unsigned vec);
 /*
  * 从 ISR 返回（reti）之后重新拉一次中断线（docs §51）。
  *

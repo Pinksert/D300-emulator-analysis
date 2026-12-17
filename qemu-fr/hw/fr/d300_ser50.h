@@ -103,7 +103,7 @@ typedef struct D300Ser50State {
      */
     bool evt_writable;
     uint8_t irq_vec;            /* D300_SER50_VEC，默认 0x2C */
-    uint8_t irq_level;          /* D300_SER50_LEVEL，默认 0x12 */
+    uint8_t irq_level;          /* D300_SER50_LEVEL，默认 0x08 */
     uint8_t evt_latch;          /* bit ch = 该通道有未取走的事件 */
     /*
      * 测试开关 D300_SER50_EVT_PIN="HEXSTEP:HEXBYTE"，默认关。

@@ -160,6 +160,11 @@
   .mini-btn.mapped{color:var(--accent);border-color:rgba(233,180,76,.55)}
   .mini-btn:not(.mapped){opacity:.4}
 
+  .hud-grid{display:flex;flex-wrap:wrap;gap:7px}
+  .hud-grid .mini-btn{padding:5px 9px;font-size:11px;color:var(--ink);border-color:var(--line2)}
+  .hud-grid .mini-btn:hover{border-color:var(--accent);color:var(--accent);background:#1c2632}
+  .hud-note{margin-top:10px;font-size:11px;color:var(--faint);line-height:1.5}
+  .tool.active{border-color:var(--accent);color:var(--accent);background:rgba(233,180,76,.1)}
   .log-card{display:flex;flex-direction:column;min-height:160px}
   .log{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;padding-right:6px;font-size:11px}
   .log::-webkit-scrollbar{width:6px}.log::-webkit-scrollbar-thumb{background:#2e3948;border-radius:3px}
@@ -212,6 +217,7 @@
       <div class="toolbar">
         <button class="tool" id="btnRefresh" type="button">刷新状态</button>
         <button class="tool" id="btnReload" type="button">重载 keymap</button>
+        <button class="tool" id="btnHud" type="button" title="叠加相机与镜头模拟 HUD（Tab）">相机 HUD</button>
         <button class="tool" id="btnSnap" type="button">保存截图</button>
         <button class="tool" id="btnFull" type="button">全屏显示</button>
       </div>
@@ -272,6 +278,43 @@
       </div>
     </section>
 
+    <section class="card" id="camPanel" hidden>
+      <h3>相机与镜头模拟 · HUD 按键（Tab 开关）</h3>
+      <div class="hud-grid">
+        <button class="mini-btn" type="button" data-ui-key="0x6D">M 模式</button>
+        <button class="mini-btn" type="button" data-ui-key="0x67">G 换镜头</button>
+        <button class="mini-btn" type="button" data-ui-key="0x20">Space 快门</button>
+        <button class="mini-btn" type="button" data-ui-key="0x5B">[ 快门快</button>
+        <button class="mini-btn" type="button" data-ui-key="0x5D">] 快门慢</button>
+        <button class="mini-btn" type="button" data-ui-key="0x2C">, 光圈小</button>
+        <button class="mini-btn" type="button" data-ui-key="0x2E">. 光圈大</button>
+        <button class="mini-btn" type="button" data-ui-key="0x2D">- EV-</button>
+        <button class="mini-btn" type="button" data-ui-key="0x3D">= EV+</button>
+        <button class="mini-btn" type="button" data-ui-key="0x69">I ISO</button>
+        <button class="mini-btn" type="button" data-ui-key="0x77">W 白平衡</button>
+        <button class="mini-btn" type="button" data-ui-key="0x71">Q 画质</button>
+        <button class="mini-btn" type="button" data-ui-key="0x72">R 释放模式</button>
+        <button class="mini-btn" type="button" data-ui-key="0x65">E 测光</button>
+        <button class="mini-btn" type="button" data-ui-key="0x61">A AF 模式</button>
+        <button class="mini-btn" type="button" data-ui-key="0x66">F AF 区域</button>
+        <button class="mini-btn" type="button" data-ui-key="0x6C">L AE/AF-L</button>
+        <button class="mini-btn" type="button" data-ui-key="0x62">B 闪光灯</button>
+        <button class="mini-btn" type="button" data-ui-key="0x6E">N 包围</button>
+        <button class="mini-btn" type="button" data-ui-key="0x70">P LiveView</button>
+        <button class="mini-btn" type="button" data-ui-key="0x6B">K 保护</button>
+        <button class="mini-btn" type="button" data-ui-key="0x08">BS 删除</button>
+        <button class="mini-btn" type="button" data-ui-key="0x7A">Z 回放放大</button>
+        <button class="mini-btn" type="button" data-ui-key="0x73">S 半按对焦</button>
+        <button class="mini-btn" type="button" data-ui-key="0x76">V 防抖</button>
+        <button class="mini-btn" type="button" data-ui-key="0x3B">; 变焦环-</button>
+        <button class="mini-btn" type="button" data-ui-key="0x27">' 变焦环+</button>
+        <button class="mini-btn" type="button" data-ui-key="0x2F">/ 对焦环近</button>
+        <button class="mini-btn" type="button" data-ui-key="0x5C">\ 对焦环远</button>
+        <button class="mini-btn" type="button" data-ui-key="0xFF1B">Esc 关 HUD</button>
+      </div>
+      <div class="hud-note">HUD 直接叠加在当前画面（含 --op / 固件帧缓冲镜像）上；按键走 QEMU UI 通道，不写 live-cmd。</div>
+    </section>
+
     <section class="card log-card">
       <h3>操作日志</h3>
       <div class="log" id="log"><div class="empty-log">等待连接控制台…</div></div>
@@ -284,7 +327,7 @@
   <span><kbd>I</kbd> INFO</span><span><kbd>T</kbd> THUMB</span>
   <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 方向键</span>
   <span><kbd>Enter</kbd> OK</span><span><kbd>Esc</kbd> BACK</span>
-  <span><kbd>PgUp</kbd>/<kbd>PgDn</kbd> 翻页</span>
+  <span><kbd>PgUp</kbd>/<kbd>PgDn</kbd> 翻页</span><span><kbd>Tab</kbd> 相机 HUD</span>
 </div>
 <div id="toast"></div>
 
@@ -424,6 +467,37 @@ async function postKey(keysym, down){
   } catch (e){ /* ignore */ }
 }
 
+// 原始 QEMU UI 按键（相机模拟 HUD 用，绕过 keymap）
+async function postUiKey(keysym, down){
+  try{
+    await fetch('/ui', {method:'POST', body: keysym + ',' + (down ? 1 : 0)});
+  } catch (e){ /* ignore */ }
+}
+let uiKeysDown = new Set();
+function tapUiKey(keysym){
+  postUiKey(keysym, true);
+  setTimeout(() => postUiKey(keysym, false), 45);
+}
+const HUD_PHYS_KEYS = {
+  'g':0x67, ' ':0x20, '[':0x5B, ']':0x5D, ',':0x2C, '.':0x2E, '-':0x2D, '=':0x3D,
+  'm':0x6D, 'i':0x69, 'w':0x77, 'q':0x71, 'r':0x72, 'e':0x65, 'a':0x61, 'f':0x66,
+  'l':0x6C, 'b':0x62, 'n':0x6E, 'p':0x70, 'k':0x6B, 'z':0x7A, 's':0x73, ';':0x3B,
+  "'":0x27, '/':0x2F, '\\':0x5C, 'v':0x76, 'Backspace':0xFF08
+};
+let hudOn = false;
+function setHud(on){
+  hudOn = !!on;
+  const btn = $('btnHud'), panel = $('camPanel');
+  if (btn) btn.classList.toggle('active', hudOn);
+  if (panel) panel.hidden = !hudOn;
+  if (hudOn) addLog('HUD', '相机模拟 HUD 已开启：点面板按键或键盘操作（Tab/Esc 关闭）', 'info');
+  else addLog('HUD', '相机模拟 HUD 已关闭', 'info');
+}
+function toggleHud(){
+  tapUiKey(0xFF09);              // QEMU d300-ui 的 Tab 开关
+  setHud(!hudOn);
+}
+
 async function pressToken(token, source){
   if (!status) await refreshStatus();
   if (!status) { toast('尚未连接模拟器', 'bad'); return; }
@@ -521,6 +595,20 @@ function keyToken(e){
 }
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    if (!e.repeat) toggleHud();
+    return;
+  }
+  if (hudOn){
+    if (e.key === 'Escape'){ e.preventDefault(); if (!e.repeat){ tapUiKey(0xFF1B); setHud(false); } return; }
+    const hk = HUD_PHYS_KEYS[e.key.toLowerCase()] ?? HUD_PHYS_KEYS[e.key];
+    if (hk !== undefined){
+      e.preventDefault();
+      if (!e.repeat){ uiKeysDown.add(hk); postUiKey(hk, true); }
+      return;
+    }
+  }
   const tok = keyToken(e);
   if (!tok) return;
   e.preventDefault();
@@ -533,9 +621,17 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('keyup', e => {
+  if (hudOn){
+    const hk = HUD_PHYS_KEYS[e.key.toLowerCase()] ?? HUD_PHYS_KEYS[e.key];
+    if (hk !== undefined && uiKeysDown.has(hk)){
+      uiKeysDown.delete(hk);
+      postUiKey(hk, false);
+      return;
+    }
+  }
   if (status && !status.op){
     const tok = keyToken(e);
-    if (tok && TOKEN_TO_KEYSYM[tok]) postKey(TOKEN_TO_KEYSYM[tok], false);
+    if (tok && TOKEN_TO_KEYSYM[tok] && !hudOn) postKey(TOKEN_TO_KEYSYM[tok], false);
   }
 });
 
@@ -565,10 +661,23 @@ $('btnFull').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else if (stage.requestFullscreen) stage.requestFullscreen();
 });
+$('btnHud').addEventListener('click', () => { toggleHud(); });
+document.querySelectorAll('[data-ui-key]').forEach(btn => {
+  btn.addEventListener('click', ev => {
+    ev.currentTarget.blur();
+    const ks = parseInt(btn.dataset.uiKey, 16);
+    if (ks === 0xFF1B){ tapUiKey(0xFF1B); setHud(false); return; }
+    tapUiKey(ks);
+  });
+});
 
 refreshStatus();
 frameTick();
 setInterval(refreshStatus, 1800);
+// 可选：?hud=1 打开页面即展开相机模拟 HUD（截图/演示用）
+if (new URLSearchParams(location.search).get('hud') === '1'){
+  setTimeout(() => { if (!hudOn) toggleHud(); }, 600);
+}
 </script>
 </body>
 </html>

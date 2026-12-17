@@ -48,6 +48,10 @@ enum {
 typedef struct DisasContext {
     DisasContextBase base;
     CPUArchState *env;
+    bool has_cond_branch;
+    uint32_t branch_target;
+    uint32_t branch_fallthrough;
+    TCGv_i32 branch_cond; /* NULL 表示无条件 bra */
 
 } DisasContext;
 
@@ -162,6 +166,10 @@ static void fr_tr_init_disas_context(DisasContextBase *dcbase, CPUState *cs)
     DisasContext *ctx = container_of(dcbase, DisasContext, base);
 
     ctx->env = cpu_env(cs);
+    ctx->has_cond_branch = false;
+    ctx->branch_target = 0;
+    ctx->branch_fallthrough = 0;
+    ctx->branch_cond = NULL;
 }
 
 static void fr_tr_tb_start(DisasContextBase *dcbase, CPUState *cs)
@@ -175,11 +183,81 @@ static void fr_tr_insn_start(DisasContextBase *dcbase, CPUState *cs)
     tcg_gen_insn_start(dcbase->pc_next);
 }
 
+/* 翻译期解析 regset-set（格式 PC:REG:VAL,...），仅在命中 PC 时插 helper */
+/* 当未开启任何按步精确探针/周期中断时，可在 TB 出口批量累加 cpu_insn */
+static inline bool fr_needs_exact_insn(const CPUArchState *env)
+{
+    return env->dump_at != 0 ||
+           env->dump_step != 0 ||
+           env->trace_limit != 0 ||
+           env->inject_at != 0 ||
+           env->inject_every != 0 ||
+           env->tick_every != 0 ||
+           env->evt_every != 0 ||
+           env->evt2_every != 0 ||
+           (env->live_cmd_every != 0 && env->live_cmd_file != NULL &&
+            *env->live_cmd_file != '\0');
+}
+
+static bool fr_regset_pc_match(const char *s, uint32_t pc)
+{
+    static const char *cached_s;
+    static uint32_t pcs[8];
+    static unsigned n_pcs;
+    unsigned i;
+
+    if (unlikely(cached_s != s)) {
+        const char *p = s;
+
+        cached_s = s;
+        n_pcs = 0;
+        while (p != NULL && *p != '\0' && n_pcs < 8) {
+            char *end = NULL;
+            unsigned long a = strtoul(p, &end, 16);
+
+            if (end == p) {
+                break;
+            }
+            pcs[n_pcs++] = (uint32_t)a;
+            /* 跳到下一组逗号之后 */
+            p = strchr(end, ',');
+            if (p == NULL) {
+                break;
+            }
+            p++;
+        }
+    }
+    for (i = 0; i < n_pcs; i++) {
+        if (pcs[i] == pc) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
 {
     DisasContext *ctx = container_of(dcbase, DisasContext, base);
     uint32_t pc = ctx->base.pc_next;
-    uint16_t half = translator_lduw(ctx->env, &ctx->base, pc);
+    uint16_t half;
+
+    /*
+     * 防止跑飞到未映射高地址（如 0xFFFFFF90..0xFFFFFFFE）时，每次取指都
+     * 穿透 unassigned_mem 并引发单条 TB 反复重译（实测退化 ~640x）。
+     * Nikon D300 在 0xFFFF0000..0xFFFFFFFF 无可执行镜像。
+     */
+    if (unlikely(pc >= 0xFFFF0000u)) {
+        qemu_log_mask(LOG_GUEST_ERROR,
+                      "FR: 取指越界到未映射高地址 @0x%08x（已停机防止 TB 抖动）\n",
+                      pc);
+        tcg_gen_movi_i32(cpu_pc, pc);
+        gen_helper_fr_illegal(tcg_env);
+        ctx->base.pc_next = pc + 2;
+        ctx->base.is_jmp = DISAS_NORETURN;
+        return;
+    }
+
+    half = translator_lduw(ctx->env, &ctx->base, pc);
     unsigned len = fr_insn_width[half >> 4];
     bool ok = false;
 
@@ -292,7 +370,9 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
      * 放在这里之后，只有真正执行完的那一次才 +1；副作用是"执行第 k 条时
      * insn_count == k-1"，与 frbox 的 step_count（step 之后才自增）完全同口径。
      */
-    tcg_gen_addi_i64(cpu_insn, cpu_insn, 1);
+    if (fr_needs_exact_insn(ctx->env)) {
+        tcg_gen_addi_i64(cpu_insn, cpu_insn, 1);
+    }
 
     if (unlikely(ctx->env->trace_limit != 0)) {
         gen_helper_fr_trace(tcg_env, tcg_constant_i32(pc));
@@ -454,7 +534,8 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
                  pc == ctx->env->regset_on_pc)) {
         gen_helper_fr_regset(tcg_env, tcg_constant_i32(pc));
     } else if (unlikely(ctx->env->regset_set != NULL &&
-                        *ctx->env->regset_set != '\0')) {
+                        *ctx->env->regset_set != '\0' &&
+                        fr_regset_pc_match(ctx->env->regset_set, pc))) {
         gen_helper_fr_regset(tcg_env, tcg_constant_i32(pc));
     }
 
@@ -623,20 +704,75 @@ static void fr_tr_tb_stop(DisasContextBase *dcbase, CPUState *cs)
 {
     DisasContext *ctx = container_of(dcbase, DisasContext, base);
 
-    if (getenv("FR_TB_DEBUG")) {
+    static int tb_dbg = -1;
+
+    if (unlikely(tb_dbg < 0)) {
+        const char *v = getenv("FR_TB_DEBUG");
+        tb_dbg = v != NULL && *v != '\0' && *v != '0';
+    }
+    if (unlikely(tb_dbg)) {
         fprintf(stderr, "TBSTOP tb=%06x is_jmp=%d pc_next=%06x\n",
                 (unsigned)dcbase->tb->pc, (int)dcbase->is_jmp,
                 (unsigned)dcbase->pc_next);
     }
 
+    /* 纯交互模式：在 TB 出口一次性提交本 TB 指令数（零逐指令 RMW 开销） */
+    if (!fr_needs_exact_insn(ctx->env) && ctx->base.num_insns > 0) {
+        tcg_gen_addi_i64(cpu_insn, cpu_insn, ctx->base.num_insns);
+    }
+
     switch (ctx->base.is_jmp) {
     case DISAS_NEXT:
     case DISAS_TOO_MANY:
+        if (translator_use_goto_tb(&ctx->base, dcbase->pc_next)) {
+            tcg_gen_goto_tb(0);
+            tcg_gen_movi_i32(cpu_pc, dcbase->pc_next);
+            tcg_gen_exit_tb(dcbase->tb, 0);
+            break;
+        }
+        /* fall through */
     case DISAS_TB_EXIT:
         tcg_gen_movi_i32(cpu_pc, dcbase->pc_next);
         tcg_gen_exit_tb(NULL, 0);
         break;
     case DISAS_JUMP:
+        if (ctx->has_cond_branch &&
+            (translator_use_goto_tb(&ctx->base, ctx->branch_target) ||
+             (ctx->branch_cond != NULL &&
+              translator_use_goto_tb(&ctx->base, ctx->branch_fallthrough)))) {
+            if (ctx->branch_cond == NULL) {
+                if (translator_use_goto_tb(&ctx->base, ctx->branch_target)) {
+                    tcg_gen_goto_tb(0);
+                    tcg_gen_movi_i32(cpu_pc, ctx->branch_target);
+                    tcg_gen_exit_tb(dcbase->tb, 0);
+                    break;
+                }
+            } else {
+                TCGLabel *taken = gen_new_label();
+
+                tcg_gen_brcondi_i32(TCG_COND_NE, ctx->branch_cond, 0, taken);
+                /* 未跳转 -> 槽位 1 */
+                if (translator_use_goto_tb(&ctx->base, ctx->branch_fallthrough)) {
+                    tcg_gen_goto_tb(1);
+                    tcg_gen_movi_i32(cpu_pc, ctx->branch_fallthrough);
+                    tcg_gen_exit_tb(dcbase->tb, 1);
+                } else {
+                    tcg_gen_movi_i32(cpu_pc, ctx->branch_fallthrough);
+                    tcg_gen_lookup_and_goto_ptr();
+                }
+                gen_set_label(taken);
+                /* 跳转 -> 槽位 0 */
+                if (translator_use_goto_tb(&ctx->base, ctx->branch_target)) {
+                    tcg_gen_goto_tb(0);
+                    tcg_gen_movi_i32(cpu_pc, ctx->branch_target);
+                    tcg_gen_exit_tb(dcbase->tb, 0);
+                } else {
+                    tcg_gen_movi_i32(cpu_pc, ctx->branch_target);
+                    tcg_gen_lookup_and_goto_ptr();
+                }
+                break;
+            }
+        }
         tcg_gen_lookup_and_goto_ptr();
         break;
     case DISAS_UPDATE:

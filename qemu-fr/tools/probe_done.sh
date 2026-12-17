@@ -22,10 +22,11 @@
 #
 # C 里" A 仍成立"是关键：它排除"没跑到"这种假阴性（本仓库踩过三次）。
 set -u
+mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEP=191621          # 注入点（应用区 I=1）
 STEPS=230000

@@ -21,7 +21,7 @@ set -u
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEPS="${1:-1400000}"
 
@@ -55,7 +55,8 @@ run base ""
 # 从 A 的轨迹里挑一个落在空闲自旋 0x407DC、且离 1,030,000 之后的 insn_count 作注入点
 IC=$(python3 - <<'EOF'
 ic = []
-for line in open("/home/poohfch/d300work/uln3_base.tr", errors="ignore"):
+import os
+for line in open(os.path.join(os.path.expanduser("~"), "d300work", "uln3_base.tr"), errors="ignore"):
     x = line.split()
     if len(x) >= 4:
         try:

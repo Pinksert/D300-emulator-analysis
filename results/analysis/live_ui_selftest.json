@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 35793,
+ "http_port": 35135,
  "steps": [
   {
    "name": "server_ready",
@@ -97,7 +97,7 @@
   },
   {
    "name": "page_html_ok",
-   "bytes": 25454
+   "bytes": 31319
   },
   {
    "name": "initial_frame",
@@ -220,6 +220,12 @@
     "nz": 222976,
     "md5": "03df06ecba40"
    }
+  },
+  {
+   "name": "cam_hud",
+   "open_md5": "530d600585e0",
+   "op_md5": "e0ce95ccbf91",
+   "back_md5": "03df06ecba40"
   },
   {
    "name": "op_LEFT",

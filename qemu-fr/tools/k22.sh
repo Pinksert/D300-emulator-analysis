@@ -1,7 +1,7 @@
 #!/bin/bash
 # k22.sh — 在 sys_wai_flg handler 入口 0x41B0A 采样 r4..r7，判定 r7 语义
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
     D300_SER50_STS100=0x0C D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

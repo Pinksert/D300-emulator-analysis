@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k38.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 D300_DUAL60_RAM=1 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

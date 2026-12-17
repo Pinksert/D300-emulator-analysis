@@ -3,7 +3,7 @@
 set -u
 cd "$HOME/d300work" || exit 2
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 BITS="${1:-80000}"; PC="${2:-0x15D148}"; STEPS="${3:-1200000}"
 LOG="$HOME/d300work/bitreg.log"; rm -f "$LOG" "$HOME/d300work/bitreg.json"

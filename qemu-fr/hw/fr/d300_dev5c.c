@@ -44,6 +44,7 @@
 #include "qemu/log.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 #include "cpu.h"
 
 #include "d300_dev5c.h"
@@ -176,6 +177,19 @@ static const MemoryRegionOps dev5c_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
+static void d300_dev5c_reset(void *opaque)
+{
+    D300Dev5C *s = opaque;
+
+    memset(s->ram, 0, sizeof(s->ram));
+    s->armed = true;
+    s->doorbell_count = 0;
+    s->stat_reads = 0;
+    if (s->env) {
+        fr_cancel_irq(s->env, s->vec);
+    }
+}
+
 void d300_add_dev5c(MachineState *machine, hwaddr base, CPUArchState *env)
 {
     D300Dev5C *s = g_new0(D300Dev5C, 1);
@@ -188,6 +202,7 @@ void d300_add_dev5c(MachineState *machine, hwaddr base, CPUArchState *env)
     s->level = env_u8("D300_DEV5C_LEVEL", 0x12);
     s->oneshot = d300_env_on("D300_DEV5C_ONESHOT");
     s->armed = true;
+    qemu_register_reset(d300_dev5c_reset, s);
 
     memory_region_init_io(&s->iomem, NULL, &dev5c_ops, s, "d300.dev5c",
                           DEV5C_SIZE);

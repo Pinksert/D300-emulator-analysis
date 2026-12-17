@@ -34,6 +34,7 @@ QEMU 侧带 `D300_DISPATCH=1`（设备 opt-in）；Oracle 侧 `create('d300-b', 
 
 import json
 import os
+import tempfile
 import subprocess
 import sys
 
@@ -53,7 +54,7 @@ TBR = base.TBR
 M32 = base.M32
 WORK = os.environ.get("DISP_DIFF_WORK",
                       os.path.expanduser("~/d300work/disp_regs_diff"))
-QEMU_LOCK = os.environ.get("QEMU_LOCK", "/home/poohfch/d300work/qemu.lock")
+QEMU_LOCK = os.environ.get("QEMU_LOCK", os.path.join(tempfile.gettempdir(), "qemu-fr.lock"))
 
 
 def clz32(v):

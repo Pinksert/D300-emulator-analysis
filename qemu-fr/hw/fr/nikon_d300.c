@@ -25,6 +25,7 @@
 #include "hw/loader.h"
 #include "hw/qdev-properties.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 
 #include "d300_ui.h"
 #include "d300_ser50.h"
@@ -287,6 +288,17 @@ static const MemoryRegionOps d300_clk_ops = {
     .endianness = DEVICE_BIG_ENDIAN,
 };
 
+static void d300_clk_reset(void *opaque)
+{
+    D300Clk *s = opaque;
+
+    memset(s->reg, 0, sizeof(s->reg));
+    s->last_tick = 0;
+    s->count = 0;
+    s->armed = false;
+    s->locks = 0;
+}
+
 static void d300_add_clk(MachineState *machine)
 {
     D300Clk *s = g_new0(D300Clk, 1);
@@ -296,6 +308,7 @@ static void d300_add_clk(MachineState *machine)
     memory_region_init_io(mr, NULL, &d300_clk_ops, s, "d300.clk",
                           D300_CLK_SIZE);
     memory_region_add_subregion(get_system_memory(), D300_CLK_BASE, mr);
+    qemu_register_reset(d300_clk_reset, s);
 }
 
 /*

@@ -1779,3 +1779,48 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - 证据/报告：`results/analysis/menu_cleanup.md`，图 `menu_before_garbled.png` /
   `menu_after_clean_page1.png` / `menu_after_clean_page2.png` / `menu_after_clean_page2_dpof.png` /
   `menu_after_submenu_folder.png`。历史指纹仅保留在 2026-12-16 旧记录中。
+
+
+### 9.18 第十轮：Gemini 分析补丁合入（81 文件）+ 相机 HUD 接入 Web 控制台（2026-12-17）
+
+- **来源**：用户用 Gemini 分析了项目，给出 4 个分组 patch（`01-target-fr-fixes`、
+  `02-hw-fr-fixes`、`03-d300-ui-cam`、`04-tools-portability`）与合并版
+  `qemu-fr-fixes.patch`（81 文件，+1573/-154，git apply --check 全部干净）。
+- **target/fr**：TLB/IRQ/EVT 调试环境变量改一次性缓存（`fr_env_on`）；新增
+  `fr_cancel_irq()` 并在 `d300_disp` 撤销请求与各设备 reset 时调用；
+  `fr_callprobe` 的 `call_frame` 改与 `trans_enter` 同口径（`R14→[R15-4]` 大端压栈、
+  `R14=R15-4`）并警告 `u32[0x9F5A3118]==0`；`fr_raise_irq` 日志改用 `irq_vec/irq_level`；
+  `fr_branch` 记录条件分支目标、TB 出口直接 `goto_tb`（无条件/条件两向）；新增
+  `fr_needs_exact_insn()`：无逐指令探针时在 TB 出口一次累加 `num_insns`；`regset-set`
+  仅在 PC 命中时插 helper；取指 ≥0xFFFF0000 直接 illegal 防 TB 抖动；
+  `FR_TB_DEBUG` 缓存。
+- **hw/fr**：`off + size > SIZE` 越界判断改为防无符号回绕写法（iolog/lcd/watch）；
+  `d300_disp/dev5c/evt/done/dual60/ser50/watch/clk` 注册 `qemu_register_reset`
+  复位回调；`d300_expeed` 读命令日志区分 replay；`d300_dual60` 增加 `ctrl_writes`
+  统计；`ser50` 注释修正（默认级别 0x08，行为不变）。
+- **相机模拟**（`hw/fr/d300_cam.h` + `d300_ui.c`）：新增机身按键与 F 卡口镜头模型
+  （4 支镜头、曝光三要素/曝光补偿、EV100、景深/超焦距、快门计数、VR、AF/LV 等），
+  Tab 开关 HUD，`-global d300-ui.cam/lens/mode/focal/iso/shutter/aperture/vr` 预设；
+  帧缓冲渲染加 `fb_prev` 脏帧跳过与 1:1/2x 快速路径；文本裁剪；`dc->reset` +
+  `qemu_register_reset` 使 `system_reset` 恢复干净画面。
+- **tools 可移植性**：`/home/poohfch/...` 硬编码改 `$HOME` / 脚本相对路径 / 临时锁；
+  `gate_all.sh` 用 `bash --norc --noprofile` 调子脚本；“多上下文真实屏幕”需
+  `$HOME/d300work/ctx_*.raw`（缺则 SKIP，`GATE_REQUIRE_CTX=1` 强制）；新增
+  `test_d300_cam_qmp.py` 与 `probe_natural_boot_18.sh`，`gate_all.sh` 变 **35 行**。
+- **本轮额外集成（让相机 HUD 在 Web 控制台可用）**：
+  - 原 Gemini 版在 `s->vram`（`--op` 默认）下 `d300_ui_kbd` 直接 return 且
+    gfx_update 只画帧缓冲 → Web 控制台无法看到/操作 HUD。本轮把 HUD 绘制抽成
+    `d300_ui_draw_cam_hud(sf, s)`，新增 `d300_ui_cam_key()` / `d300_ui_repaint()`：
+    vram 模式下只放行相机键（Tab/Esc/机身镜头键），重绘时先重画固件帧缓冲再叠加
+    HUD；其它键仍不碰固件画面。`gfx_update` 在固件帧变化时同步重叠 HUD。
+  - `d300_view.py` 新增 `POST /ui`（原始 VNC keysym，绕过 keymap、不写 live-cmd）。
+  - `d300_console.html` 增「相机 HUD」工具栏按钮、`?hud=1` 自动展开、30 键 HUD 面板；
+    HUD 开时物理键盘字母/标点直达 `/ui`，Esc 关 HUD，Tab 开关。
+  - `live_ui_selftest.py` 新增步骤：`/ui` Tab 开 HUD → `g`+`Space` 画面再变 →
+    Tab 关恢复 `menu0` 原指纹（`03df06ecba40`），且 live-cmd 文件未被改写。
+- **验收**：`rebuild.sh` 编译通过；`check_phase1.py` 通过；`test_d300_cam_qmp.py` PASS；
+  `test_live_cmd.py` 6/6；`live_ui_selftest.py` PASS（含 HUD 三步）；
+  `launcher_selftest.py` 19/19；`gate_all.sh` **35 行全绿**（`gate_gemini*.log`，
+  live_op/live_ui 指纹与旧基线一致，新增 相机 HUD 与复位 / 自然启动 18 任务两行）。
+  证据图：`results/analysis/cam_hud_web_open.png`、`cam_hud_web_op.png`、
+  `ui_console_cam_preview.png`；报告 `results/analysis/gemini_integration.md`。

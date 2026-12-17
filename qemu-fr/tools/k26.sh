@@ -1,7 +1,7 @@
 #!/bin/bash
 # k26.sh — 验证 SER50 中断三件套（poke-set 严格 ≤8 组）
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k26.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
     D300_DUAL60_RAM=1 D300_SER50_IRQ=1 D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \

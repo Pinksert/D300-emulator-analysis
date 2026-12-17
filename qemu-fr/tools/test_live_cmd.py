@@ -447,12 +447,13 @@ def test_sources_wired():
     view = open(os.path.join(HERE, "d300_view.py"), "r", encoding="utf-8").read()
     for token in ("class OpChannel", "KEYSYM_TO_TOKEN", "--live-cmd", "--keymap",
                   "def press_token", "def snapshot", "def reload_keymap",
-                  "blit_rgb", '"/status"', '"/op"', '"/reload"'):
+                  "blit_rgb", '"/status"', '"/op"', '"/reload"', '"/ui"'):
         assert token in view, "d300_view.py 缺少 %s" % token
     console = open(os.path.join(HERE, "d300_console.html"), "r", encoding="utf-8").read()
     for token in ('id="cv"', 'data-token="MENU"', 'data-token="OK"',
                   "pressToken", "fetch('/status'", "fetch('/op'",
-                  "fetch('/reload'"):
+                  "fetch('/reload'", 'id="btnHud"', "data-ui-key", "postUiKey",
+                  "fetch('/ui'"):
         assert token in console, "d300_console.html 缺少 %s" % token
     base = os.path.join(ROOT, "qemu-fr", "target", "fr")
     helper_c = open(os.path.join(base, "helper.c"), "r", encoding="utf-8").read()

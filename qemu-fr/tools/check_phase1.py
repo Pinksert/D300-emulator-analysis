@@ -219,10 +219,27 @@ def check_headers():
         bad += fail("fr_cpu_exec_interrupt 没有检查 PS 的 I 位")
     if "FR_PS_ILM(env->ps)" not in hc:
         bad += fail("fr_cpu_exec_interrupt 没有按 ILM 阈值仲裁")
-    if "env->insn_count += 1;" not in hc.split("fr_cpu_exec_interrupt")[1][:1200]:
+    exec_irq_body = hc.split("fr_cpu_exec_interrupt", 1)[1].split(
+        "void fr_cpu_do_interrupt", 1
+    )[0]
+    if "env->insn_count += 1;" not in exec_irq_body:
         bad += fail("受理中断必须补 insn_count += 1（frbox 的 steps 同口径）")
-    if "uint32_t ret_pc = env->pc;" not in hc:
+    if "uint32_t ret_pc = " not in exec_irq_body or "env->pc" not in exec_irq_body:
         bad += fail("EIT 的返回地址必须先存下来再调 fr_eit，否则日志与压栈不一致")
+    if "fr_cancel_irq(" not in read(os.path.join(TFR, "cpu.h")):
+        bad += fail("target/fr/cpu.h 缺 fr_cancel_irq() 声明")
+    if "void fr_cancel_irq(" not in hc:
+        bad += fail("target/fr/helper.c 缺 fr_cancel_irq() 实现")
+    disp = read(os.path.join(HWFR, "d300_disp.c")) if \
+        os.path.exists(os.path.join(HWFR, "d300_disp.c")) else ""
+    if "fr_cancel_irq(s->env, DISP_VEC)" not in disp:
+        bad += fail("hw/fr/d300_disp.c 写 0 撤销调度请求时必须调用 fr_cancel_irq()")
+    for dev_file in ("d300_disp.c", "d300_dev5c.c", "d300_evt.c",
+                     "d300_done.c", "d300_dual60.c", "d300_ser50.c",
+                     "d300_watch.c"):
+        dev_src = read(os.path.join(HWFR, dev_file))
+        if "qemu_register_reset(" not in dev_src:
+            bad += fail(f"hw/fr/{dev_file} 缺 qemu_register_reset() 复位回调")
     if "inject-at-step" not in read(os.path.join(TFR, "cpu.c")):
         bad += fail("cpu.c 缺 inject-at-step 属性")
     tr_src = read(os.path.join(TFR, "translate.c"))
@@ -232,7 +249,8 @@ def check_headers():
         bad += fail("translate.c 出现了不该有的 only_if")
     # 注入点必须放在函数末尾（延迟槽还账之后），才能尊重指令自己的跳转
     tail = tr_src[tr_src.rindex("inject_at"):]
-    if "is_jmp == DISAS_NEXT" not in tail[:900]:
+    inject_block = tail.split("tick_every", 1)[0]
+    if "is_jmp == DISAS_NEXT" not in inject_block:
         bad += fail("注入点必须只在顺序执行时改写 pc（reti/jmp 已有目标，"
                     "覆盖会导致返回地址差半个指令）")
 

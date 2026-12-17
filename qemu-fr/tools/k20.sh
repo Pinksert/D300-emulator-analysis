@@ -1,7 +1,7 @@
 #!/bin/bash
 # k20.sh — 反事实：把 sta_tsk(23) 的闸门字节 u8[0x9F595AB3] 低 3 位置成 1
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k20.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

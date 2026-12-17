@@ -58,6 +58,7 @@ COPOP/COPLD 不写 GPR、dr.tbr）。
 import argparse
 import json
 import os
+import tempfile
 import random
 import subprocess
 import sys
@@ -106,7 +107,7 @@ FIELD_POOL = [
 
 WORK = os.environ.get("COP_DIFF_WORK",
                       os.path.expanduser("~/d300work/cop_diff"))
-QEMU_LOCK = os.environ.get("QEMU_LOCK", "/home/poohfch/d300work/qemu.lock")
+QEMU_LOCK = os.environ.get("QEMU_LOCK", os.path.join(tempfile.gettempdir(), "qemu-fr.lock"))
 DEFAULT_TIMEOUT = 30.0
 
 

@@ -20,10 +20,11 @@
 #    做 QEMU vs Oracle 微差分（字写/逐字节/中途读/空洞越界/复位值/锁存）；固件路径
 #    的查询计数仍打印出来，不隐藏。
 set -u
+mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEPS="${1:-300000}"
 

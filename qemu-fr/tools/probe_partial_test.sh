@@ -14,7 +14,7 @@
 set -u
 cd "$HOME/d300work" || exit 2
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 TAG="${1:-fixB_test}"
 CTX="${2:-0x9F5B7BC0}"

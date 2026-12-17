@@ -571,6 +571,15 @@ def web(host, port, http_port, seconds=0, open_browser=True, op=None):
                 except Exception:             # noqa: BLE001
                     pass
                 self._send(200, "text/plain", b"ok")
+            elif path == "/ui":
+                # 原始 QEMU UI 按键（绕过 live-cmd keymap）：相机模拟 HUD 用
+                # Tab/Esc 与机身/镜头键；VNC 键事件直达 d300_ui_kbd。
+                try:
+                    ks_s, down_s = body.split(",")
+                    vnc.key(int(ks_s), down_s == "1")
+                except Exception:             # noqa: BLE001
+                    pass
+                self._send(200, "text/plain", b"ok")
             elif path == "/op":
                 if op is None:
                     self._json({"ok": False, "mapped": False, "op": False,

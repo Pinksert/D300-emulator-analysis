@@ -1,7 +1,7 @@
 #!/bin/bash
 # k19f.sh — 修法验证：火焰点换成 idle 0x407DC（原来是 int 处理函数内部的 0x4068A）
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k19f.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

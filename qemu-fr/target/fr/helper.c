@@ -19,6 +19,13 @@
 #include "exec/memory.h"
 #include "exec/helper-proto.h"
 
+static bool fr_env_on(const char *name)
+{
+    const char *v = getenv(name);
+
+    return v != NULL && *v != '\0' && *v != '0';
+}
+
 void HELPER(fr_illegal)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);
@@ -233,7 +240,7 @@ bool fr_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
     bool from_inject = false;
 
     if (dbg < 0) {
-        dbg = getenv("D300_IRQ_DEBUG") != NULL;
+        dbg = fr_env_on("D300_IRQ_DEBUG");
     }
     for (v = 0; v < 256; v++) {
         if (env->irq_pend[v]) {
@@ -1510,9 +1517,44 @@ uint32_t HELPER(fr_callprobe)(CPUArchState *env, uint32_t pc, uint32_t next_pc)
         env->r[15] = env->call_sp;
     }
     if (env->call_frame != 0) {
-        /* 模拟 enter #frame：给被调块一个 r14 帧（与 0x1FB206 的 enter #28 同形） */
-        env->r[14] = env->r[15];
-        env->r[15] = (env->r[15] - env->call_frame * 4) & 0xFFFFFFFFu;
+        /* 与 trans_enter() 同口径：R14→[R15-4]（大端），R14=R15-4，R15-=frame*4 */
+        uint32_t old_sp = env->r[15];
+        uint32_t r14_slot = (old_sp - 4u) & 0xFFFFFFFFu;
+        uint8_t r14_be[4] = {
+            (uint8_t)(env->r[14] >> 24),
+            (uint8_t)(env->r[14] >> 16),
+            (uint8_t)(env->r[14] >> 8),
+            (uint8_t)(env->r[14] & 0xFFu),
+        };
+        MemTxResult wr = address_space_write(&address_space_memory, r14_slot,
+                                             MEMTXATTRS_UNSPECIFIED,
+                                             r14_be, sizeof(r14_be));
+
+        if (wr != MEMTX_OK) {
+            qemu_log_mask(LOG_GUEST_ERROR,
+                          "FR-CALL: 警告 call-frame 压栈失败 addr=0x%08x (res=%d)\n",
+                          r14_slot, (int)wr);
+        }
+        env->r[14] = r14_slot;
+        env->r[15] = (old_sp - env->call_frame * 4u) & 0xFFFFFFFFu;
+    }
+    if (env->call_target == 0x1FB206u) {
+        uint8_t ctx_buf[4] = { 0 };
+        MemTxResult mr = address_space_read(&address_space_memory, 0x9F5A3118u,
+                                            MEMTXATTRS_UNSPECIFIED,
+                                            ctx_buf, sizeof(ctx_buf));
+        uint32_t ctx_ptr = ((uint32_t)ctx_buf[0] << 24) |
+                           ((uint32_t)ctx_buf[1] << 16) |
+                           ((uint32_t)ctx_buf[2] << 8) |
+                           (uint32_t)ctx_buf[3];
+
+        if (mr == MEMTX_OK && ctx_ptr == 0) {
+            qemu_log_mask(LOG_GUEST_ERROR,
+                          "FR-CALL: 警告 call-target=0x1FB206 时 "
+                          "u32[0x9F5A3118]==0（未设置屏幕上下文指针）；"
+                          "可能解引用空指针并跑飞到 0x00000000 / 0xFFFFFF90，"
+                          "建议配合 poke-set=9F5A3118:9F5B,9F5A311A:DD30 使用\n");
+        }
     }
     env->rp = env->call_ret ? env->call_ret : next_pc;
     env->pc = env->call_target;
@@ -1717,7 +1759,7 @@ void HELPER(fr_evt)(CPUArchState *env, uint32_t pc)
     static int all_log = -1;
 
     if (all_log < 0) {
-        all_log = getenv("D300_TICKLOG") != NULL;   /* 每次请求都打（诊断） */
+        all_log = fr_env_on("D300_TICKLOG");        /* 每次请求都打（诊断） */
     }
     env->evt_budget = env->evt_every;
     if (env->insn_count < env->evt_after) {
@@ -1747,7 +1789,7 @@ void HELPER(fr_evt2)(CPUArchState *env, uint32_t pc)
     static int all_log = -1;
 
     if (all_log < 0) {
-        all_log = getenv("D300_TICKLOG") != NULL;
+        all_log = fr_env_on("D300_TICKLOG");
     }
     env->evt2_budget = env->evt2_every;
     if (env->insn_count < env->evt2_after) {
@@ -1860,6 +1902,21 @@ void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
 
 }
 
+void fr_cancel_irq(CPUArchState *env, unsigned vec)
+{
+    CPUState *cs = env_cpu(env);
+    unsigned v = vec & 0xFF;
+    bool more = env->irq_pending != 0;
+
+    env->irq_pend[v] = 0;
+    for (v = 0; v < 256 && !more; v++) {
+        more = env->irq_pend[v] != 0;
+    }
+    if (!more) {
+        cs->interrupt_request &= ~CPU_INTERRUPT_HARD;
+    }
+}
+
 void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
 {
     CPUState *cs = env_cpu(env);
@@ -1932,7 +1989,7 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
         fr_poke_st16(env->inject_set_addr,
                      old | (uint16_t)env->inject_set_mask);
         qemu_log_mask(LOG_UNIMP,
-                      "FR: 事件位 0x%08x: 0x%04x -> 0x%04x（steps=%" PRIu64
+                      "FR: 事件位 0x%08x: 0x%04x -> 0x%04x（16位大端写，steps=%" PRIu64
                       "）\n", env->inject_set_addr, old,
                       old | (uint16_t)env->inject_set_mask, env->insn_count);
     }
@@ -1948,7 +2005,7 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
         fr_poke_st16(env->inject_set2_addr,
                      old | (uint16_t)env->inject_set2_mask);
         qemu_log_mask(LOG_UNIMP,
-                      "FR: 事件位2 0x%08x: 0x%04x -> 0x%04x（steps=%" PRIu64
+                      "FR: 事件位2 0x%08x: 0x%04x -> 0x%04x（16位大端写，steps=%" PRIu64
                       "）\n", env->inject_set2_addr, old,
                       old | (uint16_t)env->inject_set2_mask, env->insn_count);
     }
@@ -1967,8 +2024,8 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
      */
     qemu_log_mask(LOG_UNIMP, "FR: 注入请求 vec=0x%02X lvl=0x%02X steps=%"
                   PRIu64 "（req=0x%x pending=%d cflags_next_tb=0x%x）\n",
-                  env->inject_vec & 0xFF,
-                  env->inject_level & 0x1F, env->insn_count,
+                  env->irq_vec & 0xFF,
+                  env->irq_level & 0x1F, env->insn_count,
                   cs->interrupt_request, env->irq_pending, cs->cflags_next_tb);
 
     /*

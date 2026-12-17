@@ -18,10 +18,11 @@
 #      `0x1A4B88`（任务 17 的等待点）两边都 >= 1（**防"没跑到"**：两边都确实走到了等待），
 #      而 `0x1A4C3E == 0` 且 `0x1A4CAC == 0` —— 命中依赖器件存在。
 set -u
+mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEPS="${1:-1500000}"
 

@@ -126,6 +126,17 @@ THUMB / BACK + 方向盘与 OK）。当前 keymap 状态下可用的按键会高
 重载 keymap、保存截图、全屏。键盘同样可用（`M`=MENU、`P`=PLAY、`D`=DELETE、
 `I`=INFO、`T`=THUMB、方向键、`Enter`=OK、`Esc`=BACK、`PgUp/PgDn` 等）。
 
+**相机与镜头模拟 HUD**：点工具栏 **「相机 HUD」**（或按 `Tab`，或打开
+`http://127.0.0.1:8765/?hud=1`）即在当前画面（含 `--op` 的固件帧缓冲镜像）上叠加
+相机/镜头模拟面板：曝光模式、快门/光圈/ISO/EV、白平衡/画质/释放模式/测光/AF/闪光/
+包围/Live View/VR、镜头型号与焦距、景深（超焦距/近远限）、快门计数与最近事件。
+打开后右侧出现 **「相机与镜头模拟 · HUD 按键」** 面板（30 个按键：`M` 模式、`G` 换镜头、
+`Space` 快门、`[`/`]` 快门速度、`,`/`.` 光圈、`-`/`=` EV、`I` ISO、`W` WB、`Q` 画质、
+`R` 释放、`E` 测光、`A` AF、`F` AF 区、`L` AE/AF-L、`B` 闪光、`N` 包围、`P` LiveView、
+`K` 保护、`BS` 删除、`Z` 放大、`S` 半按、`V` 防抖、`;`/`'` 变焦环、`/`/`\` 对焦环、
+`Esc` 关 HUD）；键盘同样可用。HUD 按键走后端 `/ui` 原始 QEMU UI 通道（绕过 keymap、
+不写 live-cmd），开关/关闭后固件画面逐像素不变。
+
 默认实测链路：`playlist`（播放列表对话框）按 **MENU** → 播放菜单（9 项，干净三列布局：
 左列图标/当前值、右列文字）；**↑/↓** 在 9 项间移动高亮（`menu0..menu8`，自动在
 第 1 页项 0..7 / 第 2 页项 1..8 之间翻页）；**OK** 打开「再生フォルダー設定」子菜单；
@@ -206,7 +217,7 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `parity_diff.py` | 35 个字段逐字段比对，缺字段直接判失败 |
 | `ctrl4_diff.py` | **控制流四条差分**（入 `gate_all.sh`）：`jmpd`/`callr`/`callrd`/`inte` 各 16/16（共 64/64）；返回地址写 RP、延迟槽副作用可观测；`inte` 按手册 §7.92 压 PS/PC+2、ILM=4、S=0、I 不变、跳向量 #9（TBR+0x3D8），handler 读回栈内容逐项断言；`--guard-test`/`--negctl`/`--negctl-guard` 实证区分力 |
 | `coverage_ledger.py` | **覆盖总账**：把"黄金窗口真的执行过"与差分工具验过并起来，回答 168 条里还剩多少条从未验过（当前 **168/168（100.0%）**，无剩余；`copld/copop/copst/copsv` 由 `cop_diff.py`、`inte` 由 `ctrl4_diff.py` 补齐） |
-| `gate_all.sh` | **一次跑完全部验收维度**（33 行：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / hw 设备边界定向 / 条件/控制流差分 / 协处理器差分 / 器件断言 / 画面 / 实时操作 / **可操作界面** / 操作模拟 / 覆盖总账），每维一行结论 |
+| `gate_all.sh` | **一次跑完全部验收维度**（**35 行**：35 字段 / 13 检查点 / 中断注入 / boot stub / 未映射审计 / 除法定向 / 逻辑·ZN 语义定向 / Oracle 机器层定向 / A3 定向 / 指令分布+序列 / 单指令差分 / hw 设备边界定向 / 条件/控制流差分 / 协处理器差分 / 器件断言 / 画面 / 实时操作 / **可操作界面** / **相机 HUD 与复位** / **自然启动 18 任务** / 操作模拟 / 覆盖总账；多上下文真实屏幕需 `ctx_*.raw` 夹具，缺失时 SKIP、`GATE_REQUIRE_CTX=1` 强制），每维一行结论；脚本用 `bash --norc --noprofile` 并支持从任意工作区路径调用 |
 | `parity_run.sh` | QEMU 侧验收台：读黄金 `stop_pc` → `dump-at` 导出快照 → diff |
 | `parity_mnem.sh` + `mnem_parity.py` | **指令分布验收（第二维）**：`trace-insn` 抓 PC → 用 Oracle 解码表反解 → 与黄金 `mnemonics` 直方图逐项比。实测 A **45/45**、B **55/55**，次数一笔不差；`--negctl` 两项反向对照都能 FAIL；`--cov` 顺带报执行覆盖度（57/168） |
 | `mnem_hist.py` | 从 `-d in_asm,exec,nochain` 日志统计助记符直方图（不依赖 QEMU dump 的 `mnemonics`，那条是硬编码空 `{}`） |
@@ -221,8 +232,8 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `start-d300.bat` | **Windows 一键启动**：双击即可起 WSL QEMU（`run-ui.sh --op`）+ 等 VNC 就绪 + 起 Windows 侧 Web 控制台并开浏览器；`start-d300.bat [N]` 换显示号，`start-d300.bat stop` 清理由它启动的会话；退出/Ctrl+C 自动清理本次 QEMU；失败保留窗口并打印日志尾 |
 | `ui_session.sh` | `start-d300.bat` 的 WSL 会话管理（简单参数，避开 cmd→wsl.exe 的引号转义坑）：`start N [timeout]`（端口已监听→退出码 3 REUSED；否则 `setsid` 后台起 `run-ui.sh --op --n N`，PID 写 `/tmp/d300_ui_N.pid`、日志 `/tmp/d300_ui_N.log`，轮询 VNC 端口就绪）、`stop N`、`stop-all`、`logtail N`、`status N`；只 kill comm==`qemu-system-fr` 的 PID 防误杀 |
 | `launcher_selftest.py` | **一键启动 bat 端到端自检**（Windows Python 运行）：用显示号 7（VNC 5907/HTTP 8771）隔离，起 `start-d300.bat 7` → 校验 `/status`、`/frame`（640×480×3）→ `POST /op` MENU/DOWN/OK/MENU 画面指纹变化、未映射 LEFT → 等 viewer 到点退出 → 校验 rc=0、日志 cleanup、WSL 无残留 QEMU；**19/19 PASS** |
-| `d300_view.py` | **可操作 Web 控制台 + VNC 客户端**（RFB 3.8 + Raw）：浏览器打开即见实时固件画面与虚拟相机按键（点击或键盘）；右侧显示 keymap 当前状态/可用按键/操作日志，支持截图、全屏、重载 keymap；后端 `/status`、`/frame`、`/op`、`/reload`、`/key`；浏览器模式**不需要 Pillow**（`blit_rgb` 直接拼 RGB），`--grab/--tk` 才需要 Pillow；写 live-cmd 的 `os.replace` 遇 Windows→WSL 文件占用（WinError 5）会短暂重试（50×5ms） |
-| `d300_console.html` | **可操作控制台前端**：Nikon D300 风格深色面板 —— 640×480 实时 LCD、相机按键（MENU/PLAY/DEL/INFO/THUMB/BACK + 方向盘/OK）、状态徽标、可用键高亮、未映射键提示（不伪造事件）、操作日志、截图/全屏；键盘快捷键 `M/P/D/I/T`、方向键、`Enter=OK`、`Esc=BACK`；有 `--op` 走 `/op` live-cmd，否则回落 `/key` VNC 转发 |
+| `d300_view.py` | **可操作 Web 控制台 + VNC 客户端**（RFB 3.8 + Raw）：浏览器打开即见实时固件画面与虚拟相机按键（点击或键盘）；右侧显示 keymap 当前状态/可用按键/操作日志，支持截图、全屏、重载 keymap、**相机 HUD**；后端 `/status`、`/frame`、`/op`、`/reload`、`/key`、**`/ui`（原始 QEMU UI 键，绕过 keymap，供相机 HUD 用）**；浏览器模式**不需要 Pillow**（`blit_rgb` 直接拼 RGB），`--grab/--tk` 才需要 Pillow；写 live-cmd 的 `os.replace` 遇 Windows→WSL 文件占用（WinError 5）会短暂重试（50×5ms） |
+| `d300_console.html` | **可操作控制台前端**：Nikon D300 风格深色面板 —— 640×480 实时 LCD、相机按键（MENU/PLAY/DEL/INFO/THUMB/BACK + 方向盘/OK）、状态徽标、可用键高亮、未映射键提示（不伪造事件）、操作日志、截图/全屏、**相机 HUD 开关（工具栏/`Tab`/`?hud=1`）+ 30 键 HUD 面板**；键盘快捷键 `M/P/D/I/T`、方向键、`Enter=OK`、`Esc=BACK`（HUD 开时字母/标点直达 `/ui`）；有 `--op` 走 `/op` live-cmd，否则回落 `/key` VNC 转发 |
 | `parity_boot.sh` | **boot stub 验收**：复位 → 桩 → 固件 链完整、除 steps 外 34/34 字段一致、步数 +4 可解释 |
 | `parity_audit.sh` | **建模缺口审计**：未映射读必须为 0（读会静默返回 0）、未实现指令必须为 0；未映射写只统计 |
 | `trace_stats.py` | 按 64KB 区聚合 trace、列热点 PC、统计指定 PC 命中数 |
@@ -257,7 +268,9 @@ bash tools/parity_run.sh          # A + B 两段，自动跑 QEMU 并逐字段 d
 | `op_selftest.sh` | **固件操作模拟一键自检**：retouch/quick_adjust 固定场景断言非零像素、md5、变化像素数与包围盒，外加无残留 QEMU 检查；已入 `gate_all.sh` |
 | `probe_key_evt.sh` | **事件注入探针**：在 `probe_key_evt.sh` 配置上支持自定义 poke-on-pc/evtat/REGLOG/TRACE；实证 `0x9F58DEA4` 事件回退槽注入 `0x00400000` 让 `0x1FB206` 切到播放菜单（见 `key_event_injection.md`） |
 | `live_op_selftest.py` | **实时操作端到端自检**（入 `gate_all.sh`）：起带 `live-cmd` 的 VNC QEMU，纯 Python RFB 抓帧，自动选空闲端口/killpg；每步先写 6C30 上下文修正（布局 `0x9F5BFDF0`/可见行 8/记录表分页/行号），6 步断言：播放列表 `136,361/88b08e86f9d4` → MENU → 播放菜单 page1 `222,976/03df06ecba40` → DOWN → page2 项1「再生フォルダー設定」高亮 `222,976/2149dfcf13a4` → OK(事件 0x04000000) → 文件夹子菜单 `214,079/6d99da34d467` → MENU 返回 page2 `2149dfcf13a4` → UP → page1 `03df06ecba40` |
-| `live_ui_selftest.py` | **可操作界面端到端自检**（入 `gate_all.sh`）：起真实 QEMU（live-cmd+VNC 空闲端口）与 `d300_view.py` Web 控制台；HTTP 校验 `/` 页面含虚拟按键、`/status`（op/state/available）、`/frame` 画面指纹；`POST /op`：MENU→`menu0`(page1 `03df06ecba40`) → DOWN→`menu1`(page2 `2149dfcf13a4`) → OK→子菜单(`6d99da34d467`) → MENU→page2 → UP→page1；未映射 LEFT 不写 live-cmd、`/reload` 状态保留 `menu0`；只统计本次 VNC 端口上的残留 QEMU |
+| `live_ui_selftest.py` | **可操作界面端到端自检**（入 `gate_all.sh`）：起真实 QEMU（live-cmd+VNC 空闲端口）与 `d300_view.py` Web 控制台；HTTP 校验 `/` 页面含虚拟按键、`/status`（op/state/available）、`/frame` 画面指纹；`POST /op`：MENU→`menu0`(page1 `03df06ecba40`) → DOWN→`menu1`(page2 `2149dfcf13a4`) → OK→子菜单(`6d99da34d467`) → MENU→page2 → UP→page1；**`POST /ui` Tab 开相机 HUD（画面变）→ `g`+`Space` 操作再变 → Tab 关恢复 menu0 原指纹，且不改写 live-cmd**；未映射 LEFT 不写 live-cmd、`/reload` 状态保留 `menu0`；只统计本次 VNC 端口上的残留 QEMU |
+| `test_d300_cam_qmp.py` | **相机 HUD 与 system_reset 自动化回归**（入 `gate_all.sh` 第 32 行“相机 HUD 与复位”）：QMP 起 `-global d300-ui.cam=on`，`screendump` 比 md5 —— `g`+`Space` 改 HUD 画面、Tab 关/开 HUD 画面可逆、`system_reset` 恢复关 HUD 的干净画面；**PASS**（`h0=3b36f0b9 h1=a6389a89 h2=57f39b98`） |
+| `probe_natural_boot_18.sh` | **自然启动 18 任务断言**（入 `gate_all.sh` 第 33 行）：`D300_DISPATCH/EXPEED_PORTS/SER50_IRQ/DUAL60_DEV/STATUS=0x8C` + `tick-every=10000` 跑 10M 步；断言 SER50 收 `0x2000` 与事件字节 `0x6B000034→0x01`、dual60 双通道初始化与 `+0x100→0x8C`、`FR-DISP` ≥1100 次、`0x68000000` 内核 RAM 中非 DORMANT 任务 **18**（17 等待态 + 空闲 29）；实测 alive=18/29 waiting=17 disp=1133 |
 | `op_keymap.json` / `live-cmd` | **状态化**按键映射与 QEMU 运行时 RAM 命令文件：`playlist`、`menu0..menu8` 共 10 状态；每次切页/重绘先写 6C30 修正（`W32 0x9F5B6C48=0x9F5BFDF0`、`W16 0x9F5B6C3A=8`、记录表 `0x9F5B6C4C` page1 `0x9F5B6C50`/page2 `0x9F5B6C60`、光标行 `0x9F5B6C3C` 0..7、`0x9F5B6C3E=0`）→ 清 DEA0/写 DEA4=`0x00400000` 重绘；`playlist.MENU`→`goto menu0`；`menu_i` 的 UP/DOWN 在项 0..8 间移动并自动翻页（项0 在 page1 行0；项1..8 在 page2 行 item-1；首尾饱和）、OK 写 `0x04000000`、MENU 关闭子菜单/重绘并保留页/光标；其余键未映射。live-cmd 命令 `W8/16/32、OR/AND/ADD/SUB/INC(MAX)/DEC(MIN) 8/16/32、ADDR:VAL16`，只写可写 RAM、默认关闭；`--op` 用 `pc=0x138CA0`+RP∈[0x138D4C,0x139130)（共享出队入口仅限 UI 等待包装器，避免被其它任务抢走事件） |
 | `probe_lang.sh` | **语言切换探针**：在 `probe_call_ui_fb.sh` 配置上支持 call 链 `TARGET/ARG4/RET`、追加 poke-set（≤8 组）、任意 RAM 区 dump；Python killpg 清理；用它实证 `0x19C3A4` 装载语言表、设置字段→语言槽映射（见 `language_blocks.md`/`language_switch.md`） |
 | `ui_contact_sheet.py` | 把 `probe_ui_ctx.sh` 的 180 张画面拼成总览 PNG（纯 Python 手写 PNG，无 PIL；>32 张自动 1/4 缩放 8 列）：`results/analysis/ui_gallery_contact_sheet.png`（1334×2904）；逐项清单元数据见 `results/analysis/ui_gallery_manifest.json` |

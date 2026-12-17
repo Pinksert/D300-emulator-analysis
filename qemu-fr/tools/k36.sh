@@ -1,7 +1,7 @@
 #!/bin/bash
 # k36.sh — 门保持=3（让 0x15CBB2 跑），但持续清忙字节 0x844F，看 tick 能否被救出
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k36.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 D300_DUAL60_RAM=1 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

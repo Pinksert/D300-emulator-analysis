@@ -1,7 +1,7 @@
 #!/bin/bash
 # k19g.sh — 让门3的输入在求值那一刻非0（poke 0x9F58DEE2 的字节 = 0x01）
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k19g.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

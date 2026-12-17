@@ -8,7 +8,7 @@
 # 产物只写临时目录 $WSK/op_selftest_<pid> 并在结束时清理；不改共享文件。
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WSK="${D300_WORK:-/home/poohfch/d300work}"
+WSK="${D300_WORK:-$HOME/d300work}"
 OUT="$WSK/op_selftest_$$"
 mkdir -p "$OUT" || exit 2
 trap 'rm -rf "$OUT"' EXIT

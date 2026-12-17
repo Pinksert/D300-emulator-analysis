@@ -1,7 +1,7 @@
 #!/bin/bash
 # k24.sh — 结构验证：poke 5 个"无写者"字节，看记录链能否走到 0x19894E/0x198B88
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k24.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
     D300_DUAL60_RAM=1 D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \

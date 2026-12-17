@@ -156,6 +156,10 @@ static void fr_branch(DisasContext *ctx, int cc, uint32_t target, bool delay)
         tcg_gen_movcond_i32(TCG_COND_NE, cpu_pc, c, tcg_constant_i32(0),
                             tcg_constant_i32(target),
                             tcg_constant_i32(ctx->base.pc_next + 2));
+        ctx->has_cond_branch = true;
+        ctx->branch_target = target;
+        ctx->branch_fallthrough = ctx->base.pc_next + 2;
+        ctx->branch_cond = (cc == FR_CC_RA) ? NULL : c;
         ctx->base.is_jmp = DISAS_JUMP;
     }
 }

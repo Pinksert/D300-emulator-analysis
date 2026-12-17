@@ -162,7 +162,13 @@ static bool fr_cpu_tlb_fill(CPUState *cs, vaddr address, int size,
      * 决定"这一页归谁管"的地方。建在未映射高地址上的设备如果读不进来，就在
      * 这里看 section->mr 到底是谁（§52 的 0x401C0000 就是这么查的）。
      */
-    if (unlikely(getenv("D300_TLBLOG") != NULL) && address >= 0x40000000u) {
+    static int tlblog = -1;
+
+    if (unlikely(tlblog < 0)) {
+        const char *v = getenv("D300_TLBLOG");
+        tlblog = v != NULL && *v != '\0' && *v != '0';
+    }
+    if (unlikely(tlblog) && address >= 0x40000000u) {
         static int n;
         hwaddr xlat = 0, plen = 0;
         MemoryRegion *mr = address_space_translate(

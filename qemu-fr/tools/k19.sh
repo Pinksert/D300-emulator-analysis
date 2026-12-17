@@ -1,7 +1,7 @@
 #!/bin/bash
 # k19.sh — 采样 set_flg 插入就绪队列那一刻的寄存器（任务 7 唤醒实验）
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \
   -global fr-cpu.tick-every=20000 -global fr-cpu.tick-after=200000 \

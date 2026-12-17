@@ -54,6 +54,8 @@ static uint32_t d300_ctr5c_now(void)
 static uint64_t d300_ctr5c_read(void *opaque, hwaddr off, unsigned size)
 {
     uint64_t v = 0;
+    uint32_t now = 0;
+    bool have_now = false;
     unsigned i;
 
     for (i = 0; i < size; i++) {
@@ -61,8 +63,12 @@ static uint64_t d300_ctr5c_read(void *opaque, hwaddr off, unsigned size)
         uint8_t b = 0;
 
         if (o >= R_COUNTER && o < R_COUNTER + 4) {
+            if (!have_now) {
+                now = d300_ctr5c_now();
+                have_now = true;
+            }
             /* 大端：0x34 是最高字节 */
-            b = (uint8_t)(d300_ctr5c_now() >> (8 * (3 - (o - R_COUNTER))));
+            b = (uint8_t)(now >> (8 * (3 - (o - R_COUNTER))));
         }
         v = (v << 8) | b;
     }

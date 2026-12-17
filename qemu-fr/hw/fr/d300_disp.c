@@ -27,6 +27,7 @@
 #include "qemu/log.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 #include "cpu.h"
 
 #include "d300_disp.h"
@@ -70,6 +71,9 @@ static void d300_disp_req_write(void *opaque, hwaddr off, uint64_t val,
                       s->req_count, (unsigned)(val & 0xFF));
     } else {
         s->latch = 0;           /* 撤销，别再让旧请求活到下一次开中断 */
+        if (s->env) {
+            fr_cancel_irq(s->env, DISP_VEC);
+        }
         qemu_log_mask(LOG_UNIMP, "FR-DISP: 撤销调度请求\n");
     }
 }
@@ -166,11 +170,25 @@ static const MemoryRegionOps d300_disp_prio_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
+static void d300_disp_reset(void *opaque)
+{
+    D300Disp *s = opaque;
+
+    s->latch = 0;
+    memset(s->bmp, 0, sizeof(s->bmp));
+    s->req_count = 0;
+    s->prio_lookups = 0;
+    if (s->env) {
+        fr_cancel_irq(s->env, DISP_VEC);
+    }
+}
+
 void d300_add_disp(MachineState *machine, CPUArchState *env)
 {
     D300Disp *s = g_new0(D300Disp, 1);
 
     s->env = env;
+    qemu_register_reset(d300_disp_reset, s);
 
     memory_region_init_io(&s->req_iomem, NULL, &d300_disp_req_ops, s,
                           "d300.disp.req", 1);

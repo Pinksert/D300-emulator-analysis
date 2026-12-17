@@ -60,7 +60,7 @@ static uint64_t NAME##_read(void *opaque, hwaddr off, unsigned size)        \
     uint64_t v = 0;                                                         \
     unsigned i;                                                             \
                                                                             \
-    if (off + size > (SIZE)) {                                              \
+    if (size > (SIZE) || off > (SIZE) - size) {                                              \
         return 0;                                                           \
     }                                                                       \
     for (i = 0; i < size; i++) {                                            \
@@ -83,7 +83,7 @@ static void NAME##_write(void *opaque, hwaddr off, uint64_t val,            \
     D300IoLogState *s = opaque;                                             \
     unsigned i;                                                             \
                                                                             \
-    if (off + size > (SIZE)) {                                              \
+    if (size > (SIZE) || off > (SIZE) - size) {                                              \
         return;                                                             \
     }                                                                       \
     s->n_write++;                                                           \

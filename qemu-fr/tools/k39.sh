@@ -1,7 +1,7 @@
 #!/bin/bash
 # k39.sh — 1.8M 步，reglog 单点（无 trace），验证 poke 60000100=0x8C 后的分支
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 PC="${1:-0x1A3706}"
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 D300_DUAL60_RAM=1 D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \
   ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \

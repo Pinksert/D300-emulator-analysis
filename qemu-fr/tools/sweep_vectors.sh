@@ -14,7 +14,7 @@
 
 set -u
 
-QEMU="${1:-/home/poohfch/qemu/build-fr/qemu-system-fr}"
+QEMU="${1:-$HOME/qemu/build-fr/qemu-system-fr}"
 BIOS="${2:-data/B3000111.bin}"
 STEP="${3:-2000}"
 JOBS="${4:-16}"

@@ -14,6 +14,8 @@
      - POST /op OK -> 打开子菜单 OK_EXPECT（背景为干净的 menu1 页）；
      - POST /op MENU -> 返回菜单 DOWN_EXPECT（menu1 页、光标保留）；
      - POST /op UP -> 回首项 MENU_EXPECT（回第 1 页 menu0）；
+     - POST /ui Tab -> 相机模拟 HUD 叠加（画面变化），/ui g+Space 操作再变，Tab 关恢复 menu0 原画面；
+       且 /ui 不改写 live-cmd 文件；
      - POST /op LEFT（未映射）-> ok=false mapped=false，不写 live-cmd 文件；
      - POST /reload -> ok=true，状态保留 menu0；
   4. 收尾杀 QEMU/viewer，断言无残留 qemu-system-fr。
@@ -41,7 +43,7 @@ QEMU = Path(os.environ.get("D300_QEMU",
                            str(Path.home() / "qemu/build-fr/qemu-system-fr")))
 VIEW = HERE / "d300_view.py"
 KEYMAP = HERE / "op_keymap.json"
-WORK = Path(os.environ.get("D300_WORK", "/home/poohfch/d300work"))
+WORK = Path(os.environ.get("D300_WORK", str(Path.home() / "d300work")))
 WORK.mkdir(parents=True, exist_ok=True)
 
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
@@ -223,7 +225,7 @@ def main():
         pg = page.decode("utf-8", "replace")
         for needle in ('id="cv"', 'data-token="MENU"', 'data-token="OK"',
                        'data-token="DOWN"', "pressToken", "d300_console",
-                       "未映射"):
+                       "未映射", 'id="btnHud"', "data-ui-key", "postUiKey"):
             assert needle in pg or needle in (pg + "d300_console"), needle
         result["steps"].append({"name": "page_html_ok", "bytes": len(page)})
 
@@ -277,6 +279,44 @@ def main():
         # 8) UP 回首项（回第 1 页 menu0）
         j = op("UP", MENU_EXPECT, "UP 回项0")
         assert j["ok"] and j["state"] == "menu0", j
+        # 8b) 相机模拟 HUD（/ui 原始 QEMU UI 键，绕过 keymap；叠在固件帧缓冲镜头上）
+        def ui_tap(keysym):
+            c1, _, _ = http_req(hport, "POST", "/ui", body="%d,1" % keysym)
+            time.sleep(0.08)
+            c2, _, _ = http_req(hport, "POST", "/ui", body="%d,0" % keysym)
+            assert c1 == 200 and c2 == 200, (keysym, c1, c2)
+
+        def wait_changed(old_md5, timeout, label):
+            t = time.time()
+            last = None
+            while time.time() - t < timeout:
+                code, _, data = http_req(hport, "GET", "/frame", timeout=3.0)
+                if code == 200:
+                    fp = fingerprint_rgb(data)
+                    last = fp
+                    if fp["md5"] != old_md5:
+                        return fp, time.time() - t
+                time.sleep(0.12)
+            raise RuntimeError("等待画面变化 %s 超时（last=%r old=%s）"
+                               % (label, last, old_md5))
+
+        live_before_hud = live.read_text(encoding="utf-8", errors="replace")
+        ui_tap(0xFF09)                      # Tab 开 HUD
+        fp_hud, d_hud = wait_changed(MENU_EXPECT["md5"], a.timeout, "Tab 开相机 HUD")
+        log("相机 HUD 开：画面变化 md5=%s nz=%d (%.2fs)" % (fp_hud["md5"], fp_hud["nz"], d_hud))
+        ui_tap(0x67)                        # g 换镜头
+        time.sleep(0.25)
+        ui_tap(0x20)                        # Space 快门
+        fp_hud2, d_hud2 = wait_changed(fp_hud["md5"], a.timeout, "g+Space 操作 HUD")
+        log("相机 HUD 操作：画面变化 md5=%s (%.2fs)" % (fp_hud2["md5"], d_hud2))
+        ui_tap(0xFF09)                      # Tab 关 HUD
+        fp_back, d_back = wait_fp(MENU_EXPECT, a.timeout, "Tab 关 HUD 恢复固件画面")
+        log("相机 HUD 关：恢复 menu0 画面 md5=%s (%.2fs)" % (fp_back["md5"], d_back))
+        assert live.read_text(encoding="utf-8", errors="replace") == live_before_hud, \
+            "/ui 不应改写 live-cmd"
+        result["steps"].append({"name": "cam_hud", "open_md5": fp_hud["md5"],
+                                "op_md5": fp_hud2["md5"], "back_md5": fp_back["md5"]})
+
         # 9) 未映射 LEFT：不得写文件 / 不得改状态
         before_txt = live.read_text(encoding="utf-8", errors="replace")
         j = op("LEFT")

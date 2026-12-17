@@ -4,7 +4,7 @@
 #   D300_SER50_STS107=0x08  → 记录链 0x198670 的第一道门
 #   D300_SER50_STS104=0x04  → 记录链 0x198670 的第二道门（bit2）
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k21.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
     D300_SER50_STS100=0x0C D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \

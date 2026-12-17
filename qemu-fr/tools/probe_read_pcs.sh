@@ -10,7 +10,7 @@
 set -u
 cd "$HOME/d300work" || exit 2
 STEPS="${1:-3000000}"
-FW=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin
+FW="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/data/B3000111.bin"
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
 # 最后一个必须有：阳性对照
 PCS="0x12545C 0x12548E 0x1254C0 0x1254A4 0x1254EE 0x1200AC"

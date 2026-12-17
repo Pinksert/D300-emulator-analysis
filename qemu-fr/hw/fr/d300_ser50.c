@@ -36,6 +36,7 @@
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
 #include "exec/memattrs.h"
+#include "sysemu/reset.h"
 
 #include "d300_ser50.h"
 #include "d300_env.h"
@@ -558,6 +559,42 @@ static const MemoryRegionOps d300_ser50_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
+static void d300_ser50_reset(void *opaque)
+{
+    D300Ser50State *s = opaque;
+    int i;
+
+    memset(s->regs, 0, sizeof(s->regs));
+    memset(s->clk, 0, sizeof(s->clk));
+    memset(s->cs, 0, sizeof(s->cs));
+    memset(s->start_pending, 0, sizeof(s->start_pending));
+    memset(s->armed, 0, sizeof(s->armed));
+    memset(s->shift, 0, sizeof(s->shift));
+    memset(s->nbits, 0, sizeof(s->nbits));
+    memset(s->clocks, 0, sizeof(s->clocks));
+    memset(s->start_bits, 0, sizeof(s->start_bits));
+    memset(s->cs_edges, 0, sizeof(s->cs_edges));
+    memset(s->frames, 0, sizeof(s->frames));
+    memset(s->last_frame, 0, sizeof(s->last_frame));
+    memset(s->rxne, 0, sizeof(s->rxne));
+    for (i = 0; i < SER50_CH_COUNT; i++) {
+        s->txe[i] = 1;
+    }
+    s->status_cfg = 0;
+    s->status_cmd = 0;
+    s->status_rdy = 0;
+    s->reply_pos = 0;
+    s->rx_shift = 0;
+    s->rx_bit = 0;
+    s->replies = 0;
+    s->evt_latch = 0;
+    s->irq_count = 0;
+    s->evt_reads = 0;
+    if (s->irq_on && s->env) {
+        fr_cancel_irq(s->env, s->irq_vec);
+    }
+}
+
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
 {
     D300Ser50State *s = g_new0(D300Ser50State, 1);
@@ -593,7 +630,7 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
      *
      *   D300_SER50_IRQ=1     收满一帧 → 请求 vec 0x2C
      *   D300_SER50_VEC=0xNN  向量号，默认 0x2C
-     *   D300_SER50_LEVEL=0xNN 中断级别，默认 0x12（与 tick/evt 同级）
+     *   D300_SER50_LEVEL=0xNN 中断级别，默认 0x08（见 SER50_EVT_LVL）
      */
     {
         const char *v = getenv("D300_SER50_IRQ");
@@ -642,6 +679,7 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
     for (i = 0; i < SER50_CH_COUNT; i++) {
         s->txe[i] = 1;
     }
+    qemu_register_reset(d300_ser50_reset, s);
 
     /*
      * 应答队列：D300_SER50_REPLY="0x1A20,0x40" 之类，按帧依次回。

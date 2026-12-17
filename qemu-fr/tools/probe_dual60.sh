@@ -23,10 +23,11 @@
 #      —— 证明 B 的命中依赖状态字节，不是"注入本身就走到那"；
 #   D. 日志里 `FR-DUAL60` 的建模行只在开器件时出现（再一道独立的模型存在性证据）。
 set -u
+mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
-SRC=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FW="$SRC/data/B3000111.bin"
 STEPS="${1:-1700000}"
 

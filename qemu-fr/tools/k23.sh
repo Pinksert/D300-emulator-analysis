@@ -7,7 +7,7 @@
 #
 # 用法：bash tools/k23.sh [可选: 覆盖 poke60000100 的值, 如 8C00]
 set -u
-cd /home/poohfch/d300work
+mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 
 VAL="${1:-0C00}"
 RL="${2:-0x1A3706}"        # 60000100 的 poke 值：0C00=k23 原值；8C00=§102 猜的"给 bit7"变体

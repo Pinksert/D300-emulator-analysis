@@ -17,6 +17,7 @@
 #include "qemu/log.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 
 #include "d300_dual60.h"
 #include "d300_env.h"
@@ -31,6 +32,7 @@ typedef struct D300Dual60State {
     uint8_t regs[DUAL60_SIZE];
     uint32_t reads;
     uint32_t writes;
+    uint32_t ctrl_writes;
     uint32_t status_reads;
 } D300Dual60State;
 
@@ -84,7 +86,12 @@ static void d300_dual60_write(void *opaque, hwaddr off, uint64_t val,
         }
         s->regs[a] = b;
     }
-    if (s->writes <= 12) {
+    bool is_ctrl = (off + size > 0x100 && off <= 0x106);
+
+    if (is_ctrl) {
+        s->ctrl_writes++;
+    }
+    if (s->writes <= 12 || (is_ctrl && s->ctrl_writes <= 64)) {
         qemu_log_mask(LOG_UNIMP,
                       "FR-DUAL60: ch%d 写 off=0x%03X val=0x%0*" PRIX64
                       " size=%u\n", s->ch, (unsigned)off,
@@ -100,6 +107,17 @@ static const MemoryRegionOps d300_dual60_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
+static void d300_dual60_reset(void *opaque)
+{
+    D300Dual60State *s = opaque;
+
+    memset(s->regs, 0, sizeof(s->regs));
+    s->reads = 0;
+    s->writes = 0;
+    s->ctrl_writes = 0;
+    s->status_reads = 0;
+}
+
 static void d300_dual60_one(MachineState *machine, hwaddr base, int ch,
                             uint8_t status)
 {
@@ -108,6 +126,7 @@ static void d300_dual60_one(MachineState *machine, hwaddr base, int ch,
 
     s->ch = ch;
     s->status = status;
+    qemu_register_reset(d300_dual60_reset, s);
     snprintf(name, sizeof(name), "d300-b.dual60.%d", ch);
     memory_region_init_io(&s->iomem, NULL, &d300_dual60_ops, s, name,
                           DUAL60_SIZE);

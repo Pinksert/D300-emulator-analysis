@@ -13,7 +13,7 @@
 set -u
 cd "$HOME/d300work" || exit 2
 STEPS="${1:-3000000}"
-FW=/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin
+FW="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/data/B3000111.bin"
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
 
 for R in 0xFFFF 0x0000; do

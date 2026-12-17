@@ -267,8 +267,10 @@ static void expeed_finish_byte(D300Expeed *s, uint8_t b)
         if (s->log_all || s->cmd_count <= EXP_CMD_LOG ||
             (s->cmd_count % 64) == 0) {
             qemu_log_mask(LOG_UNIMP,
-                          "FR-EXPEED: 读命令 reg=%u（第 %u 条，应答 %u 字节全 0） pc=%08x\n",
-                          reg, s->cmd_count, EXP_READ_LEN, s->frame_pc);
+                          "FR-EXPEED: 读命令 reg=%u（第 %u 条，应答 %u 字节%s） pc=%08x\n",
+                          reg, s->cmd_count, EXP_READ_LEN,
+                          (reg < 128 && s->replay_has[reg]) ? "，来自 replay" : "全 0",
+                          s->frame_pc);
         }
     } else {
         s->cmd_reg = b;

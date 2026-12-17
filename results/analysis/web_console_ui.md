@@ -17,6 +17,11 @@
   python qemu-fr/tools/d300_view.py --op --port 5901
   # 浏览器打开 http://127.0.0.1:8765/
   ```
+- **2026-12-17 相机 HUD 集成**：工具栏新增「相机 HUD」按钮（快捷键 `Tab`，
+  `?hud=1` 自动展开）；打开后侧栏出现 30 键「相机与镜头模拟 · HUD 按键」面板，
+  按键走新后端 `/ui`（原始 QEMU UI 键，绕过 keymap、不写 live-cmd），在 `--op`
+  的固件帧缓冲镜像上叠加显示；HUD 开关/关闭后固件画面逐像素恢复。详见
+  `results/analysis/gemini_integration.md`。
 - **控制台界面**（`qemu-fr/tools/d300_console.html`）：
   - 左侧：640×480 实时固件 LCD（VNC Raw 帧，无插值像素化显示）；
   - 右上状态：连接状态、模式（状态化 keymap / 只读画面）、当前 keymap 状态（如

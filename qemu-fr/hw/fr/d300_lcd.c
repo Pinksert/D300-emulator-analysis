@@ -112,7 +112,7 @@ static uint64_t disp_read(void *opaque, hwaddr off, unsigned size)
     uint64_t v = 0;
     unsigned i;
 
-    if (off + size > D300_LCD_DISP_SIZE) {
+    if (size > D300_LCD_DISP_SIZE || off > D300_LCD_DISP_SIZE - size) {
         return 0;
     }
     for (i = 0; i < size; i++) {
@@ -126,7 +126,7 @@ static void disp_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
     D300LCDState *s = opaque;
     unsigned i;
 
-    if (off + size > D300_LCD_DISP_SIZE) {
+    if (size > D300_LCD_DISP_SIZE || off > D300_LCD_DISP_SIZE - size) {
         return;
     }
     s->n_write++;
@@ -160,7 +160,7 @@ static uint64_t dma_read(void *opaque, hwaddr off, unsigned size)
     uint64_t v = 0;
     unsigned i;
 
-    if (off + size > D300_LCD_DMA_SIZE) {
+    if (size > D300_LCD_DMA_SIZE || off > D300_LCD_DMA_SIZE - size) {
         return 0;
     }
     for (i = 0; i < size; i++) {
@@ -174,7 +174,7 @@ static void dma_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
     D300LCDState *s = opaque;
     unsigned i;
 
-    if (off + size > D300_LCD_DMA_SIZE) {
+    if (size > D300_LCD_DMA_SIZE || off > D300_LCD_DMA_SIZE - size) {
         return;
     }
     s->n_write++;

@@ -4,7 +4,7 @@
   "display": 7,
   "vnc_port": 5907,
   "http_port": 8771,
-  "elapsed_s": 34.1,
+  "elapsed_s": 34.05,
   "passed": 19,
   "total": 19,
   "all_ok": true,
@@ -12,7 +12,7 @@
     {
       "name": "Web 控制台就绪（/status）",
       "ok": true,
-      "detail": "3.62s"
+      "detail": "3.11s"
     },
     {
       "name": "status.op=true",
@@ -47,7 +47,7 @@
     {
       "name": "MENU 后画面变化",
       "ok": true,
-      "detail": "1d1a8b9e->b027b9e2"
+      "detail": "0b150fd3->1d1a8b9e"
     },
     {
       "name": "menu0 可用键 [DOWN,MENU,OK,UP]",
@@ -67,7 +67,7 @@
     {
       "name": "DOWN 后画面变化",
       "ok": true,
-      "detail": "b027b9e2->9ed5fc3c"
+      "detail": "1d1a8b9e->5d0d9384"
     },
     {
       "name": "OK ok + state 保持 menu1",
@@ -77,7 +77,7 @@
     {
       "name": "OK 后画面变化（打开子菜单）",
       "ok": true,
-      "detail": "9ed5fc3c->e8ce5607"
+      "detail": "5d0d9384->96e2fa30"
     },
     {
       "name": "MENU(2) ok + state 保持 menu1",
@@ -87,7 +87,7 @@
     {
       "name": "MENU(2) 后画面变化（关闭子菜单）",
       "ok": true,
-      "detail": "e8ce5607->9ed5fc3c"
+      "detail": "96e2fa30->7acd20fe"
     },
     {
       "name": "launcher 退出码 0",

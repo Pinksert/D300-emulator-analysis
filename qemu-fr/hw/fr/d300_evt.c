@@ -36,6 +36,7 @@
 #include "qemu/log.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 
 #include "d300_evt.h"
 #include "d300_env.h"
@@ -127,6 +128,16 @@ static const MemoryRegionOps d300_evt_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
+static void d300_evt_reset(void *opaque)
+{
+    D300Evt *s = opaque;
+
+    memset(s->reg, 0, sizeof(s->reg));
+    s->pending = true;
+    s->ack_count = 0;
+    s->seen_count = 0;
+}
+
 void d300_add_evt(MachineState *machine, hwaddr base)
 {
     D300Evt *s = g_new0(D300Evt, 1);
@@ -136,6 +147,7 @@ void d300_add_evt(MachineState *machine, hwaddr base)
     s->reg[2] = 0x00;               /* 应答寄存器 */
     s->pending = true;              /* 上电就"有一笔事件等着" */
     s->oneshot = d300_env_on("D300_EVT_ONESHOT");
+    qemu_register_reset(d300_evt_reset, s);
 
     memory_region_init_io(&s->iomem, NULL, &d300_evt_ops, s, "d300.evt",
                           EVT_SIZE);

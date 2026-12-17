@@ -32,6 +32,7 @@
 #include "qemu/log.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 
 #include "d300_done.h"
 #include "d300_env.h"
@@ -110,12 +111,22 @@ static const MemoryRegionOps d300_done_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
+static void d300_done_reset(void *opaque)
+{
+    D300Done *s = opaque;
+
+    s->pending = true;
+    s->ack_count = 0;
+    s->read_count = 0;
+}
+
 void d300_add_done(MachineState *machine, hwaddr base)
 {
     D300Done *s = g_new0(D300Done, 1);
 
     s->pending = true;              /* 上电就"有一笔完成等着" */
     s->oneshot = d300_env_on("D300_DONE_ONESHOT");
+    qemu_register_reset(d300_done_reset, s);
 
     memory_region_init_io(&s->iomem, NULL, &d300_done_ops, s, "d300.done",
                           DONE_SIZE);
