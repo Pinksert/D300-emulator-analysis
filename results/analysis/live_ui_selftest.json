@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 35135,
+ "http_port": 36421,
  "steps": [
   {
    "name": "server_ready",
@@ -18,6 +18,18 @@
     "state": "playlist",
     "initial_state": "playlist",
     "states": [
+     "bwtone",
+     "clearhidden",
+     "clearprint",
+     "delall",
+     "disp0",
+     "disp1",
+     "disp2",
+     "disp3",
+     "disp4",
+     "folders",
+     "foldersel",
+     "frame_adv",
      "menu0",
      "menu1",
      "menu2",
@@ -27,68 +39,553 @@
      "menu6",
      "menu7",
      "menu8",
-     "playlist"
+     "playback0",
+     "playback1",
+     "playback2",
+     "playlist",
+     "retouch0",
+     "retouch1",
+     "retouch2",
+     "retouch3",
+     "retouch4",
+     "retouch5",
+     "retouch6",
+     "skytone",
+     "slots",
+     "start0",
+     "start1",
+     "timer",
+     "yn4_shinai",
+     "yn4_suru",
+     "yn6_shinai",
+     "yn6_suru"
     ],
     "available": [
-     "MENU"
+     "BACK",
+     "DELETE",
+     "DOWN",
+     "INFO",
+     "LEFT",
+     "MENU",
+     "OK",
+     "PLAY",
+     "RIGHT",
+     "THUMB",
+     "UP"
     ],
     "mapped_by_state": {
      "playlist": [
-      "MENU"
-     ],
-     "menu0": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "menu0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu1": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu2": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu3": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu4": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu5": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu6": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu7": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
      ],
      "menu8": [
+      "BACK",
+      "DELETE",
       "DOWN",
+      "INFO",
+      "LEFT",
       "MENU",
       "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
       "UP"
+     ],
+     "playback0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "playback1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "playback2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "start0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "start1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "timer": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "disp0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "disp1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "disp2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "disp3": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "disp4": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "delall": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "foldersel": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "clearhidden": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "clearprint": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "frame_adv": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "yn4_suru": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "yn4_shinai": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "yn6_suru": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "yn6_shinai": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "slots": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "folders": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "retouch0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "retouch1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "retouch2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "retouch3": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "retouch4": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "retouch5": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "retouch6": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "skytone": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
+     ],
+     "bwtone": [
+      "BACK",
+      "DELETE",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB"
      ]
     },
     "keymap": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/op_keymap.json",
@@ -121,8 +618,7 @@
      "W32 0x9F5B6C4C 0x9F5B6C50",
      "W16 0x9F5B6C3C 0x0000",
      "W16 0x9F5B6C3E 0x0000",
-     "W16 0x9F58DEA0 0x0000",
-     "W32 0x9F58DEA4 0x00400000"
+     "SCREEN 0x9F5B6C30"
     ]
    },
    "frame": {
@@ -145,8 +641,7 @@
      "W32 0x9F5B6C4C 0x9F5B6C60",
      "W16 0x9F5B6C3C 0x0000",
      "W16 0x9F5B6C3E 0x0000",
-     "W16 0x9F58DEA0 0x0000",
-     "W32 0x9F58DEA4 0x00400000"
+     "SCREEN 0x9F5B6C30"
     ]
    },
    "frame": {
@@ -159,80 +654,493 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu1",
+    "state": "foldersel",
     "prev_state": "menu1",
-    "goto": null,
+    "goto": "foldersel",
     "reason": null,
     "cmds": [
-     "W16 0x9F58DEA0 0x0000",
-     "W32 0x9F58DEA4 0x04000000"
+     "SCREEN 0x9F5B7030"
     ]
    },
    "frame": {
-    "nz": 214079,
-    "md5": "6d99da34d467"
+    "nz": 79007,
+    "md5": "8e0544fdf821"
    }
   },
   {
-   "name": "op_MENU",
+   "name": "op_BACK",
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu1",
-    "prev_state": "menu1",
-    "goto": null,
+    "state": "playlist",
+    "prev_state": "foldersel",
+    "goto": "playlist",
     "reason": null,
     "cmds": [
-     "W32 0x9F5B6C48 0x9F5BFDF0",
-     "W16 0x9F5B6C3A 0x0008",
-     "W32 0x9F5B6C4C 0x9F5B6C60",
-     "W16 0x9F5B6C3C 0x0000",
-     "W16 0x9F5B6C3E 0x0000",
-     "W16 0x9F58DEA0 0x0000",
-     "W32 0x9F58DEA4 0x00400000"
+     "SCREEN 0x9F5BDD30"
     ]
    },
    "frame": {
-    "nz": 222976,
-    "md5": "2149dfcf13a4"
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
    }
   },
   {
-   "name": "op_UP",
+   "name": "op_PLAY",
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu0",
-    "prev_state": "menu1",
-    "goto": "menu0",
+    "state": "playback0",
+    "prev_state": "playlist",
+    "goto": "playback0",
     "reason": null,
     "cmds": [
-     "W32 0x9F5B6C48 0x9F5BFDF0",
-     "W16 0x9F5B6C3A 0x0008",
-     "W32 0x9F5B6C4C 0x9F5B6C50",
-     "W16 0x9F5B6C3C 0x0000",
-     "W16 0x9F5B6C3E 0x0000",
-     "W16 0x9F58DEA0 0x0000",
-     "W32 0x9F58DEA4 0x00400000"
+     "SCREEN 0x9F5B6DB0 0x00"
     ]
    },
    "frame": {
-    "nz": 222976,
-    "md5": "03df06ecba40"
+    "nz": 81003,
+    "md5": "3637d43c9352"
    }
   },
   {
-   "name": "cam_hud",
-   "open_md5": "530d600585e0",
-   "op_md5": "e0ce95ccbf91",
-   "back_md5": "03df06ecba40"
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playback1",
+    "prev_state": "playback0",
+    "goto": "playback1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6DB0 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 79658,
+    "md5": "30d23ef8beb3"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playback2",
+    "prev_state": "playback1",
+    "goto": "playback2",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6DB0 0x02"
+    ]
+   },
+   "frame": {
+    "nz": 80959,
+    "md5": "1673e11d83f8"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "playback2",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
+  },
+  {
+   "name": "op_PLAY",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playback0",
+    "prev_state": "playlist",
+    "goto": "playback0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6DB0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 81003,
+    "md5": "3637d43c9352"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "start0",
+    "prev_state": "playback0",
+    "goto": "start0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6CE0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 53374,
+    "md5": "2fd49c4083f2"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "start1",
+    "prev_state": "start0",
+    "goto": "start1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6CE0 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 51906,
+    "md5": "ed32a8b57458"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "timer",
+    "prev_state": "start1",
+    "goto": "timer",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6D20"
+    ]
+   },
+   "frame": {
+    "nz": 109736,
+    "md5": "bce886edde87"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "start0",
+    "prev_state": "timer",
+    "goto": "start0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6CE0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 53374,
+    "md5": "2fd49c4083f2"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playback0",
+    "prev_state": "start0",
+    "goto": "playback0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6DB0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 81003,
+    "md5": "3637d43c9352"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "playback0",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
+  },
+  {
+   "name": "op_INFO",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "disp0",
+    "prev_state": "playlist",
+    "goto": "disp0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6ED0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 191972,
+    "md5": "28950f673a77"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "disp1",
+    "prev_state": "disp0",
+    "goto": "disp1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6ED0 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 190832,
+    "md5": "4438bc01eaee"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "disp2",
+    "prev_state": "disp1",
+    "goto": "disp2",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6ED0 0x02"
+    ]
+   },
+   "frame": {
+    "nz": 192010,
+    "md5": "7dfe6746f084"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "disp2",
+    "prev_state": "disp2",
+    "goto": "disp2",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B6ED0 0x02"
+    ]
+   },
+   "frame": {
+    "nz": 192010,
+    "md5": "7dfe6746f084"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "disp2",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
+  },
+  {
+   "name": "op_THUMB",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "slots",
+    "prev_state": "playlist",
+    "goto": "slots",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B74F0"
+    ]
+   },
+   "frame": {
+    "nz": 215578,
+    "md5": "bd630b58e48e"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "folders",
+    "prev_state": "slots",
+    "goto": "folders",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B79B0"
+    ]
+   },
+   "frame": {
+    "nz": 191631,
+    "md5": "83fa9169f938"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "slots",
+    "prev_state": "folders",
+    "goto": "slots",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B74F0"
+    ]
+   },
+   "frame": {
+    "nz": 215578,
+    "md5": "bd630b58e48e"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "slots",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
+  },
+  {
+   "name": "op_DELETE",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "delall",
+    "prev_state": "playlist",
+    "goto": "delall",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B70C0"
+    ]
+   },
+   "frame": {
+    "nz": 63720,
+    "md5": "dcebbf64e358"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "delall",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
   },
   {
    "name": "op_LEFT",
    "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "retouch0",
+    "prev_state": "playlist",
+    "goto": "retouch0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B66D0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 204124,
+    "md5": "a88482311f8d"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "retouch1",
+    "prev_state": "retouch0",
+    "goto": "retouch1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5B66D0 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 203697,
+    "md5": "21a91011a386"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "retouch1",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
+  },
+  {
+   "name": "op_PAGEUP",
+   "resp": {
     "ok": false,
     "mapped": false,
-    "state": "menu0",
+    "state": "playlist",
     "prev_state": null,
     "goto": null,
     "reason": "unmapped",
@@ -240,8 +1148,14 @@
    }
   },
   {
+   "name": "cam_hud",
+   "open_md5": "d05529b26463",
+   "op_md5": "e734850b3dc7",
+   "back_md5": "88b08e86f9d4"
+  },
+  {
    "name": "reload_ok",
-   "state": "menu0"
+   "state": "playlist"
   }
  ],
  "qemu_alive_at_end": true,

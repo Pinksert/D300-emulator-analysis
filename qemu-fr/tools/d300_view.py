@@ -78,7 +78,9 @@ class OpChannel:
     只负责：读 keymap、把该键的命令列表原子写入 live-cmd 文件、写 seq/ts 头注释
     让同一键连按也产生新内容、节流；on_key() 返回 True 表示该键已由操作通道处理。
 
-    支持两种 keymap：
+    命令里的 `SCREEN <ctx> [row]` 伪命令由 expand_cmds() 展开（见该方法注释）。
+
+支持两种 keymap：
       * 平铺：{"MENU": {"cmds":[...]}, ...} 或 {"keys": {...}}
       * 状态化：{"initial_state":"playlist",
                  "states":{"playlist":{"MENU":{"cmds":[...],"goto":"menu"}},
@@ -171,7 +173,39 @@ class OpChannel:
         norm = cls._norm_table(table, path)
         return {k: v["cmds"] for k, v in norm.items()}, {}, None
 
+    @staticmethod
+    def expand_cmds(cmds):
+        """把 SCREEN <ctx> [row] 伪命令展开为 live-cmd 行。
+
+        屏幕切换（2026-12-17）：清 640x480 固件帧缓冲 -> 设上下文 C ->
+        可选写光标行（C+0x0C）-> 置 6C30 外壳局部重绘标志 0x9F7EFFE0=1 ->
+        清 DEA0/DEA2 并投重绘事件 0x08000000。只改显示上下文与内存，不改固件业务。
+        """
+        out = []
+        for c in cmds:
+            parts = c.split()
+            if parts and parts[0].upper() == "SCREEN":
+                if len(parts) not in (2, 3):
+                    continue
+                try:
+                    ctx = int(parts[1], 16) & 0xFFFFFFFF
+                    row = int(parts[2], 16) if len(parts) == 3 else None
+                except ValueError:
+                    continue
+                out.append("ZERO 0x9F3E2B20 0x4B000")
+                out.append("W32 0x9F5A3118 0x%08X" % ctx)
+                if row is not None:
+                    out.append("W16 0x%08X 0x%04X" % ((ctx + 0x0C) & 0xFFFFFFFF, row))
+                out.append("W32 0x9F7EFFE0 0x00000001")
+                out.append("W16 0x9F58DEA0 0x0000")
+                out.append("W16 0x9F58DEA2 0x0000")
+                out.append("W32 0x9F58DEA4 0x08000000")
+            else:
+                out.append(c)
+        return out
+
     def _write(self, token, cmds):
+        cmds = self.expand_cmds(cmds)
         now = time.monotonic()
         with self.lock:
             if (self.min_interval > 0 and self.last_write > 0 and

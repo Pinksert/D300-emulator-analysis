@@ -393,12 +393,25 @@ def main():
         result["error"] = str(e)
         log("FAIL：%s" % e)
     finally:
+        # 先 TERM 让 QEMU 正常退出并 flush stderr（FR-LIVE 日志行在重定向到文件时
+        # 可能留在缓冲里；直接 SIGKILL 会偶发缺最后几行，导致下面的日志断言误报）
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
+            os.killpg(proc.pid, signal.SIGTERM)
         except ProcessLookupError:
             pass
         try:
             proc.wait(timeout=3)
+        except Exception:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.wait(timeout=3)
+            except Exception:
+                pass
+        try:
+            logf_f.close()
         except Exception:
             pass
 
@@ -408,7 +421,10 @@ def main():
         logtxt = logf.read_text(encoding="utf-8", errors="replace")
     except OSError:
         pass
-    live_lines = [ln for ln in logtxt.splitlines() if "FR-LIVE:" in ln]
+    # 只看“应用命令”行；os.replace 在 drvfs 上可能让 QEMU 偶发一次
+    # “读命令文件失败：No such file”，那是瞬时重试提示，不是应用失败。
+    live_lines = [ln for ln in logtxt.splitlines()
+                  if "FR-LIVE: 应用命令" in ln]
     # 2026-12-17：菜单命令改为 7 行（页参数 5 + DEA0 + DEA4）；OK 仍 2 行。
     # 要求每条应用记录都 失败 0，且同时出现 成功 7 与 成功 2。
     result["fr_live_applied"] = (

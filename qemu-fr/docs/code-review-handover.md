@@ -1824,3 +1824,35 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   live_op/live_ui 指纹与旧基线一致，新增 相机 HUD 与复位 / 自然启动 18 任务两行）。
   证据图：`results/analysis/cam_hud_web_open.png`、`cam_hud_web_op.png`、
   `ui_console_cam_preview.png`；报告 `results/analysis/gemini_integration.md`。
+
+
+### 9.19 第十一轮：控制台"很多功能不能用"→ 全按键可用（41 状态 / 431 绑定，2026-12-17）
+
+- **现象/根因**：旧 keymap 只有 `playlist` + `menu0..8`；`playlist` 只映射 MENU，
+  PLAY/DELETE/INFO/THUMB/BACK/←/→/↑/↓/OK 全部未映射（前端变暗、点击无反应）；
+  `menu*` OK 部分项进入暗屏卡死；BACK 未映射；HUD 正常但与固件控制台无关。
+- **QEMU 改动**：`helper.c fr_live_apply_line()` 新增 `ZERO <addr> <len>`
+  （4 字节对齐、只写可写 RAM、256B 分块；用于切屏前清 FB0 `0x9F3E2B20` `0x4B000`）。
+- **切屏配方**：`ZERO FB0` + `W32 0x9F5A3118 ctx` + 可选 `W16 ctx+0x0C row` +
+  `W32 0x9F7EFFE0 1`（1FB206 帧内局部“需重绘”标志 FP-8）+ 清 DEA0/DEA2 +
+  `DEA4=0x08000000`（1FB3C8 直接重入 1FB24E）→ 状态机用新 C 重绘。实测：
+  任意上下文切屏干净无旧屏残留；切回 playlist 精确 `88b08e86f9d4`。
+  已逐行验证 `playback`(0..2)、`start`(0..1)、`display_opts`(0..4)、`retouch`(0..6)
+  的 `C+0x0C` 光标行；`timer/slot_list/yesno` 等光标字段非 `+0x0C` 的屏不做假光标，
+  `する/しない` 用 `yesno_opt_yes`(0x9F5B8440) / `yesno_opt_no`(0x9F5B8060) 两上下文切换高亮。
+- **viewer**：`d300_view.py` `OpChannel.expand_cmds()` 展开伪命令
+  `SCREEN <ctx> [row]` 为上述 live-cmd；`/op` 返回仍保留宏命令。
+- **keymap**：新增生成器 `op_keymap_build.py` → `op_keymap.json` **41 状态 / 431 绑定**：
+  playlist、menu0..8、playback0..2、start0..1、timer、disp0..4、delall、foldersel、
+  clearhidden、clearprint、frame_adv、yn4_/yn6_（suru/shinai）、slots、folders、
+  retouch0..6、skytone、bwtone。每个状态 9 核心键（LEFT/RIGHT/OK/BACK/MENU/PLAY/
+  DELETE/INFO/THUMB），列表屏另有 UP/DOWN；顶层 11 键全亮。
+  `menu_i.OK` 不再走会暗屏的原生事件，改为切到对应干净屏（delall/foldersel/
+  clearhidden/disp0/yn4/frame_adv/yn6/start0/clearprint）。
+- **测试更新**：`test_live_cmd.py` 6/6（keymap 与生成器逐字节一致 + SCREEN 展开 +
+  ZERO/SCREEN 解析）；`live_ui_selftest.py` 重写为全键走查（每步 state/fp 断言 +
+  /ui HUD + 未映射 PAGEUP）**PASS**；`launcher_selftest.py` 19/19 PASS（更新 flow）；
+  `gate_all.sh` 35 行全绿（`gate_buttons.log`）。
+- 报告 `results/analysis/all_buttons_working.md`；截图
+  `ui_console_allbuttons_preview.png` / `ui_console_playback_preview.png`；
+  README §3.1/工具表、`web_console_ui.md` 同步。

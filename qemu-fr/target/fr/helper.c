@@ -1128,6 +1128,7 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
  *   SUB8/SUB16/SUB32 ADDR VAL   读-改-写 -= VAL（模 2^width）
  *   INC8/INC16/INC32 ADDR MAX   饱和 +1：旧值 < MAX 才加 1，否则不变
  *   DEC8/DEC16/DEC32 ADDR MIN   饱和 -1：旧值 > MIN 才减 1，否则不变
+ *   ZERO ADDR LEN               把可写 RAM 区间 [ADDR,ADDR+LEN) 清零（均 4 字节对齐）
  *   ADDR:VAL16                  简写，等价 OR16 ADDR VAL16
  * 数字均为十六进制，可带 0x 前缀；空行忽略。
  */
@@ -1254,6 +1255,37 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
         }
     }
 
+    if (kind < 0 && wlen == 4 &&
+        g_ascii_strncasecmp(p, "ZERO", 4) == 0) {
+        /* ZERO ADDR LEN：把可写 RAM 区间清零（4 字节对齐；用于切屏前清帧缓冲） */
+        uint32_t len2 = 0;
+        uint8_t zbuf[256];
+
+        q = args;
+        if (!fr_live_parse_hex(&q, &addr) || !fr_live_parse_hex(&q, &len2) ||
+            *fr_live_skip_ws(q) != '\0' || len2 == 0 ||
+            (addr & 3u) != 0 || (len2 & 3u) != 0) {
+            (*fail)++;
+            error_report("FR-LIVE: %s:%u: ZERO 参数无效（格式：ZERO 地址 长度，"
+                         "均十六进制且 4 字节对齐）", path, lineno);
+            return;
+        }
+        memset(zbuf, 0, sizeof(zbuf));
+        for (i = 0; i < len2; ) {
+            unsigned chunk = (unsigned)MIN((uint32_t)sizeof(zbuf), len2 - i);
+
+            if (!fr_live_ram_io(addr + (uint32_t)i, zbuf, chunk, true)) {
+                (*fail)++;
+                error_report("FR-LIVE: %s:%u: ZERO 清零 [0x%08x] 失败"
+                             "（不是可写 RAM 或跨区）", path, lineno,
+                             addr + (uint32_t)i);
+                return;
+            }
+            i += chunk;
+        }
+        (*ok)++;
+        return;
+    }
     if (kind < 0) {
         /* ADDR:VAL16 简写（= OR16） */
         q = p;
@@ -1271,7 +1303,7 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
         if (kind < 0) {
             (*fail)++;
             error_report("FR-LIVE: %s:%u: 无法解析命令 \"%s\""
-                         "（支持 W8/16/32、OR/AND/ADD/SUB 8/16/32、ADDR:VAL16）",
+                         "（支持 W8/16/32、OR/AND/ADD/SUB 8/16/32、ZERO、ADDR:VAL16）",
                          path, lineno, p);
             return;
         }

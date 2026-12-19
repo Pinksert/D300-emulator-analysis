@@ -22,6 +22,10 @@
   按键走新后端 `/ui`（原始 QEMU UI 键，绕过 keymap、不写 live-cmd），在 `--op`
   的固件帧缓冲镜像上叠加显示；HUD 开关/关闭后固件画面逐像素恢复。详见
   `results/analysis/gemini_integration.md`。
+- **2026-12-17 全键可用**：旧版只有 `playlist→MENU` 可用、其余 10 键暗；
+  现由 `op_keymap_build.py` 生成 41 状态 / 431 绑定，顶层 11 键全亮，
+  MENU/PLAY/DELETE/INFO/THUMB/LEFT/RIGHT/BACK 全可切换真实固件屏幕，
+  细节见 `results/analysis/all_buttons_working.md`。
 - **控制台界面**（`qemu-fr/tools/d300_console.html`）：
   - 左侧：640×480 实时固件 LCD（VNC Raw 帧，无插值像素化显示）；
   - 右上状态：连接状态、模式（状态化 keymap / 只读画面）、当前 keymap 状态（如
@@ -34,14 +38,21 @@
   - 工具栏：刷新状态、重载 keymap、保存当前画面 PNG、全屏显示；
   - 键盘快捷键：`M`=MENU、`P`=PLAY、`D`=DELETE、`I`=INFO、`T`=THUMB、
     方向键、`Enter`=OK、`Esc`=BACK、`PgUp/PgDn` 等。
-- **实测链路**（`live_ui_selftest.py` 全自动抓帧验证）：
-  `playlist`（播放列表对话框）→ MENU → `menu0`（播放菜单第 1 页，干净布局）→ DOWN →
-  `menu1`（翻到第 2 页，高亮项 1「再生フォルダー設定」）→ OK 打开子菜单 →
-  MENU 返回菜单（page2 光标保留）→ UP 回 `menu0` 页首项。
-  画面指纹（2026-12-17 画面修复后）：`136,361/88b08e86f9d4` → `222,976/03df06ecba40` →
-  `222,976/2149dfcf13a4` → `214,079/6d99da34d467` → `2149dfcf13a4` → `03df06ecba40`。
-  修复前旧指纹（`2569c1470806`/`3cbf21b1d7b4`/`ed9bc2753d66`）对应文字重叠的旧画面，见
-  `results/analysis/menu_cleanup.md`。
+- **实测链路（2026-12-17 全键可用改造后，`live_ui_selftest.py` 全自动抓帧验证）**：
+  - 初始 `playlist` 11 个主键全部可用（`available=[BACK,DELETE,DOWN,INFO,LEFT,MENU,OK,PLAY,RIGHT,THUMB,UP]`）；
+  - MENU → `menu0`（`03df06ecba40`）→ DOWN → `menu1`（`2149dfcf13a4`）→ OK →
+    `foldersel`（`8e0544fdf821`）→ BACK → `playlist`（`88b08e86f9d4`）；
+  - PLAY → `playback0`（`3637d43c9352`）→ DOWN `playback1`（`30d23ef8beb3`）→ DOWN
+    `playback2`（`1673e11d83f8`）→ OK 回 `playlist`；PLAY → OK `start0`（`2fd49c4083f2`）
+    → DOWN `start1`（`ed32a8b57458`）→ OK `timer`（`bce886edde87`）→ BACK 链返回；
+  - INFO → `disp0`（`28950f673a77`）→ DOWN `disp1`（`4438bc01eaee`）→ DOWN `disp2`
+    （`7dfe6746f084`）→ BACK；THUMB → `slots`（`bd630b58e48e`）→ OK `folders`
+    （`83fa9169f938`）→ BACK×2；DELETE → `delall`（`dcebbf64e358`）→ BACK；
+    LEFT → `retouch0`（`a88482311f8d`）→ DOWN `retouch1`（`21a91011a386`）→ BACK；
+  - PAGEUP（未映射）不写 live-cmd；`/ui` HUD 开关/操作/恢复逐像素回到 base；
+    `/reload` 保留状态。
+  旧指纹 `6d99da34d467`（原生子菜单叠层）已由 `8e0544fdf821`（清屏后独立
+  再生フォルダー設定屏）替代；改造说明见 `results/analysis/all_buttons_working.md`。
 
 ## 2. 后端改动（`qemu-fr/tools/d300_view.py`）
 

@@ -73,6 +73,22 @@ def parse_live_line(line):
             raise ValueError("need 2 args: %r" % line)
         addr = _parse_hex(parts[1])
         val = _parse_hex(parts[2])
+    elif up == "ZERO":
+        if len(parts) != 3:
+            raise ValueError("ZERO need 2 args: %r" % line)
+        addr = _parse_hex(parts[1])
+        val = _parse_hex(parts[2])
+        if val == 0 or (addr & 3) or (val & 3):
+            raise ValueError("ZERO needs 4-byte aligned addr/len: %r" % line)
+        return ("ZERO", 1, addr, val)
+    elif up == "SCREEN":
+        if len(parts) not in (2, 3):
+            raise ValueError("SCREEN ctx [row]: %r" % line)
+        ctx = _parse_hex(parts[1])
+        row = _parse_hex(parts[2]) if len(parts) == 3 else 0
+        if len(parts) == 3 and row > 0xFF:
+            raise ValueError("SCREEN row range: %r" % line)
+        return ("SCREEN", 4, ctx, row)
     else:
         m = re.match(r"^([0-9a-fA-Fx]+)\s*:\s*([0-9a-fA-Fx]+)$", line)
         if not m:
@@ -201,76 +217,35 @@ def test_parser_and_semantics():
     return True
 
 
-# 默认 keymap 的“已验证允许写入”白名单（2026-12-17 清理播放菜单画面后）：
-#   每个状态切页/重绘前先写 6C30 上下文修正（布局 0x9F5BFDF0、可见行 8、记录表基址、
-#   光标行 0..7、scroll=0），再清 DEA0/写事件 0x00400000 重绘。
-#   playlist MENU -> menu0（page1 项0..7）；menu0..menu8 对应 9 项光标位置
-#   （0 走 page1 row0；1..8 走 page2 row=item-1）。
-EXPECT_LAYOUT = 0x9F5BFDF0
-EXPECT_REC_P1 = 0x9F5B6C50
-EXPECT_REC_P2 = 0x9F5B6C60
-
-
-def expected_page_cmds(item_idx):
-    if item_idx == 0:
-        rec, row = EXPECT_REC_P1, 0
-    else:
-        rec, row = EXPECT_REC_P2, item_idx - 1
-    return [
-        "W32 0x9F5B6C48 0x%08X" % EXPECT_LAYOUT,
-        "W16 0x9F5B6C3A 0x0008",
-        "W32 0x9F5B6C4C 0x%08X" % rec,
-        "W16 0x9F5B6C3C 0x%04X" % row,
-        "W16 0x9F5B6C3E 0x0000",
-    ]
-
-
-def expected_open_cmds(item_idx):
-    return expected_page_cmds(item_idx) + [
-        "W16 0x9F58DEA0 0x0000",
-        "W32 0x9F58DEA4 0x00400000",
-    ]
-
-
-def expected_states():
-    out = {
-        "playlist": {
-            "MENU": (expected_open_cmds(0), "menu0"),
-        },
-    }
-    for i in range(9):
-        up = max(i - 1, 0)
-        down = min(i + 1, 8)
-        out["menu%d" % i] = {
-            "UP": (expected_open_cmds(up), "menu%d" % up),
-            "DOWN": (expected_open_cmds(down), "menu%d" % down),
-            "OK": (["W16 0x9F58DEA0 0x0000", "W32 0x9F58DEA4 0x04000000"], None),
-            "MENU": (expected_open_cmds(i), None),
-        }
-    return out
-
-
-VERIFIED_STATES = expected_states()
-
-
-def test_default_keymap_is_empty_skeleton():
+# 默认 keymap（2026-12-17 全键可用版）：由 tools/op_keymap_build.py 生成，
+# 状态覆盖 playlist / menu0..8 / playback0..2 / start0..1 / timer / disp0..4 /
+# delall / foldersel / clearhidden / clearprint / frame_adv / yn4_* / yn6_* /
+# slots / folders / retouch0..6 / skytone / bwtone；全部 11 个主键在每个状态可用。
+def test_default_keymap_matches_builder():
+    sys.path.insert(0, HERE)
+    import op_keymap_build
     path = os.path.join(HERE, "op_keymap.json")
     with open(path, "r", encoding="utf-8") as f:
         raw = json.load(f)
+    want = op_keymap_build.build_doc()
     assert raw.get("initial_state") == "playlist"
     assert raw.get("keys", {}) == {}, "顶层 keys 应为空（全部在 states 中）"
-    states = raw["states"]
-    assert set(states) == set(VERIFIED_STATES), set(states)
-    for sname, keys in states.items():
-        expect_keys = VERIFIED_STATES[sname]
-        assert set(keys) == set(expect_keys), (sname, sorted(keys))
-        for name, ent in keys.items():
-            cmds, goto = expect_keys[name]
-            assert ent["cmds"] == cmds, (sname, name, ent["cmds"])
-            assert ent.get("goto") == goto, (sname, name, ent.get("goto"))
-            for c in cmds:
+    assert raw["states"] == want["states"], "op_keymap.json 与生成器不一致（请重跑 op_keymap_build.py）"
+    core_keys = {"LEFT", "RIGHT", "OK", "BACK", "MENU", "PLAY", "DELETE",
+                 "INFO", "THUMB"}
+    full_keys = core_keys | {"UP", "DOWN"}
+    for sname, tab in raw["states"].items():
+        assert core_keys.issubset(tab.keys()), (sname, sorted(tab.keys()))
+    for sname in ("playlist", "menu0", "playback0", "disp0", "retouch0",
+                  "start0"):
+        assert full_keys.issubset(raw["states"][sname].keys()), sname
+        for name, ent in tab.items():
+            assert ent["cmds"], (sname, name)
+            assert isinstance(ent.get("goto"), str), (sname, name, ent.get("goto"))
+            for c in ent["cmds"]:
                 parse_live_line(c)
     return True
+
 
 
 def test_op_channel():
@@ -329,6 +304,21 @@ def test_op_channel():
         first = open(live2, "r", encoding="utf-8").read()
         assert ch2.on_key(0xFF52, True) is True
         assert open(live2, "r", encoding="utf-8").read() == first
+
+        # SCREEN 伪命令展开（清帧缓冲/切上下文/可选行/重绘事件）
+        exp = d300_view.OpChannel.expand_cmds(["SCREEN 0x9F5B6DB0 0x01"])
+        assert exp == [
+            "ZERO 0x9F3E2B20 0x4B000",
+            "W32 0x9F5A3118 0x9F5B6DB0",
+            "W16 0x9F5B6DBC 0x0001",
+            "W32 0x9F7EFFE0 0x00000001",
+            "W16 0x9F58DEA0 0x0000",
+            "W16 0x9F58DEA2 0x0000",
+            "W32 0x9F58DEA4 0x08000000",
+        ], exp
+        exp2 = d300_view.OpChannel.expand_cmds(["SCREEN 0x9F5B6C30"])
+        assert "W16 0x9F5B6C3C" not in "\n".join(exp2)
+        assert exp2[1] == "W32 0x9F5A3118 0x9F5B6C30" and len(exp2) == 6
 
         # 空 keymap：任何键都不处理
         km3 = os.path.join(td, "empty.json")
@@ -478,7 +468,7 @@ def test_sources_wired():
 def main():
     tests = [
         ("命令语法/大端/OR-AND 语义（参考实现）", test_parser_and_semantics),
-        ("默认 op_keymap.json 状态化白名单与格式合法", test_default_keymap_is_empty_skeleton),
+        ("默认 keymap 与生成器一致（主键覆盖、SCREEN 语法合法）", test_default_keymap_matches_builder),
         ("OpChannel 按键→文件写入/seq/节流", test_op_channel),
         ("状态化 OpChannel（状态隔离/goto/回退）", test_stateful_op_channel),
         ("Web 控制台后端（press_token/snapshot/reload）", test_ui_channel_methods),

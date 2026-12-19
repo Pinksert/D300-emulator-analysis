@@ -7,17 +7,22 @@
   2. 起 d300_view.py Web 服务（--op --live-cmd --keymap --no-browser）；
   3. 用 HTTP 访问页面 /status /frame /op /reload：
      - GET / 含虚拟按键与画布（data-token="MENU"/"OK"、id="cv"）；
-     - GET /status：op=true、初始 state=playlist、available=[MENU]、640x480；
-     - 初始画面指纹 == BASE_EXPECT；
-     - POST /op MENU -> 状态 playlist→menu0（第 1 页：9 项中的前 8 项，修复后的干净布局），画面 MENU_EXPECT；
-     - POST /op DOWN -> 状态 menu0→menu1（翻到第 2 页：项 1..8），高亮「再生フォルダー設定」DOWN_EXPECT；
-     - POST /op OK -> 打开子菜单 OK_EXPECT（背景为干净的 menu1 页）；
-     - POST /op MENU -> 返回菜单 DOWN_EXPECT（menu1 页、光标保留）；
-     - POST /op UP -> 回首项 MENU_EXPECT（回第 1 页 menu0）；
-     - POST /ui Tab -> 相机模拟 HUD 叠加（画面变化），/ui g+Space 操作再变，Tab 关恢复 menu0 原画面；
+     - GET /status：op=true、初始 state=playlist、11 个主键全部 available、640x480；
+     - 初始画面指纹 == BASE_EXPECT（88b08e86f9d4）；
+     - POST /op 走全键可用状态机：
+         MENU → menu0（03df06ecba40）→ DOWN → menu1（2149dfcf13a4）→ OK → foldersel
+         → BACK → playlist；
+         PLAY → playback0 → DOWN→playback1 → DOWN→playback2 → OK→playlist；
+         PLAY→playback0→OK→start0→DOWN→start1→OK→timer→BACK→start0→BACK→
+         playback0→BACK→playlist；
+         INFO→disp0→DOWN→disp1→DOWN→disp2→OK(停留)→BACK→playlist；
+         THUMB→slots→OK→folders→BACK→slots→BACK→playlist；
+         DELETE→delall→BACK→playlist；LEFT→retouch0→DOWN→retouch1→BACK→playlist；
+         每步校验 state/ok 与画面指纹；
+     - POST /op PAGEUP（未映射）-> ok=false mapped=false，不写 live-cmd 文件；
+     - POST /ui Tab -> 相机模拟 HUD 叠加（画面变化），/ui g+Space 操作再变，Tab 关恢复 playlist 原画面；
        且 /ui 不改写 live-cmd 文件；
-     - POST /op LEFT（未映射）-> ok=false mapped=false，不写 live-cmd 文件；
-     - POST /reload -> ok=true，状态保留 menu0；
+     - POST /reload -> ok=true，状态保留 playlist；
   4. 收尾杀 QEMU/viewer，断言无残留 qemu-system-fr。
 
 用法（WSL）：
@@ -47,9 +52,25 @@ WORK = Path(os.environ.get("D300_WORK", str(Path.home() / "d300work")))
 WORK.mkdir(parents=True, exist_ok=True)
 
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
-MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # page1（项 0..7；布局/可见行数已修）
-DOWN_EXPECT = {"nz": 222976, "md5": "2149dfcf13a4"}   # page2（项 1..8；项1 高亮）
-OK_EXPECT = {"nz": 214079, "md5": "6d99da34d467"}     # 再生フォルダー設定子菜单（干净背景）
+MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # 播放菜单 page1（项 0..7）
+DOWN_EXPECT = {"nz": 222976, "md5": "2149dfcf13a4"}   # 播放菜单 page2（项 1..8，项1 高亮）
+FOLDERSEL_EXPECT = {"nz": 79007, "md5": "8e0544fdf821"}
+PLAY0_EXPECT = {"nz": 81003, "md5": "3637d43c9352"}   # 再生（highlight 再生）
+PLAY1_EXPECT = {"nz": 79658, "md5": "30d23ef8beb3"}   # 再生（highlight インターバル設定）
+PLAY2_EXPECT = {"nz": 80959, "md5": "1673e11d83f8"}   # 再生（highlight 終了）
+START0_EXPECT = {"nz": 53374, "md5": "2fd49c4083f2"}  # 開始
+START1_EXPECT = {"nz": 51906, "md5": "ed32a8b57458"}  # 2s インターバル設定
+TIMER_EXPECT = {"nz": 109736, "md5": "bce886edde87"}  # 2/3/5/10 秒
+DISP0_EXPECT = {"nz": 191972, "md5": "28950f673a77"}  # 再生画面設定（設定終了 行）
+DISP1_EXPECT = {"nz": 190832, "md5": "4438bc01eaee"}
+DISP2_EXPECT = {"nz": 192010, "md5": "7dfe6746f084"}  # ハイライト 行
+SLOTS_EXPECT = {"nz": 215578, "md5": "bd630b58e48e"}  # 槽列表 C8..C1
+FOLDERS_EXPECT = {"nz": 191631, "md5": "83fa9169f938"}
+DELALL_EXPECT = {"nz": 63720, "md5": "dcebbf64e358"}  # 削除确认
+RETOUCH0_EXPECT = {"nz": 204124, "md5": "a88482311f8d"}
+RETOUCH1_EXPECT = {"nz": 203697, "md5": "21a91011a386"}
+AVAIL_MAIN = ["BACK", "DELETE", "DOWN", "INFO", "LEFT", "MENU", "OK",
+              "PLAY", "RIGHT", "THUMB", "UP"]
 
 
 def log(m):
@@ -213,10 +234,10 @@ def main():
             raise RuntimeError("等待 Web /status 超时")
         assert st.get("ok") is True and st.get("op") is True, st
         assert st.get("state") == "playlist", st
-        assert st.get("available") == ["MENU"], st
+        assert st.get("available") == AVAIL_MAIN, st
         assert st["vnc"]["w"] == 640 and st["vnc"]["h"] == 480, st
-        log("Web 控制台就绪（http://127.0.0.1:%d，VNC :%d）state=playlist available=MENU"
-            % (hport, vdisp))
+        log("Web 控制台就绪（http://127.0.0.1:%d，VNC :%d）state=playlist "
+            "available=%s" % (hport, vdisp, ",".join(st["available"])))
         result["steps"].append({"name": "server_ready", "status": st})
 
         # 2) 页面静态内容检查
@@ -224,7 +245,9 @@ def main():
         assert code == 200 and "text/html" in ctype
         pg = page.decode("utf-8", "replace")
         for needle in ('id="cv"', 'data-token="MENU"', 'data-token="OK"',
-                       'data-token="DOWN"', "pressToken", "d300_console",
+                       'data-token="DOWN"', 'data-token="PLAY"',
+                       'data-token="DELETE"', 'data-token="LEFT"',
+                       'data-token="BACK"', "pressToken", "d300_console",
                        "未映射", 'id="btnHud"', "data-ui-key", "postUiKey"):
             assert needle in pg or needle in (pg + "d300_console"), needle
         result["steps"].append({"name": "page_html_ok", "bytes": len(page)})
@@ -248,7 +271,10 @@ def main():
         log("初始画面 OK：nz=%d md5=%s (%.2fs)" % (fp["nz"], fp["md5"], dt))
         result["steps"].append({"name": "initial_frame", "fp": fp})
 
-        def op(token, expect_fp=None, label=None):
+        def op(token, expect_fp=None, label=None, change_from=None):
+            # OpChannel 默认 20ms 节流：连续两次相隔太近会返回 throttled_or_io
+            # （OK 停留在同帧时尤其容易），真实点击不会这么快，自检稍等即可。
+            time.sleep(0.05)
             code, _, data = http_req(hport, "POST", "/op", body=token)
             assert code == 200, (token, code)
             j = json.loads(data.decode("utf-8"))
@@ -260,26 +286,105 @@ def main():
                 log("%s -> 画面 OK nz=%d md5=%s (%.2fs)"
                     % (token, fp2["nz"], fp2["md5"], d2))
                 result["steps"][-1]["frame"] = fp2
+            elif change_from is not None:
+                t = time.time()
+                fp2 = None
+                while time.time() - t < a.timeout:
+                    code, _, data = http_req(hport, "GET", "/frame", timeout=3.0)
+                    if code == 200:
+                        fp2 = fingerprint_rgb(data)
+                        if fp2["md5"] != change_from["md5"]:
+                            break
+                    time.sleep(0.12)
+                else:
+                    raise RuntimeError("等待画面变化 %s 超时（仍是 %s）"
+                                       % (label or token, change_from["md5"]))
+                log("%s -> 画面变化 OK md5=%s (%.2fs)"
+                    % (token, fp2["md5"], time.time() - t))
+                result["steps"][-1]["frame"] = fp2
             return j
 
-        # 4) MENU playlist -> menu0（第 1 页）
-        j = op("MENU", MENU_EXPECT, "MENU 播放菜单")
+        # 4) 播放菜单：MENU -> menu0 -> DOWN -> menu1 -> OK -> foldersel -> BACK
+        j = op("MENU", MENU_EXPECT, "MENU 播放菜单 page1")
         assert j["ok"] and j["mapped"] and j["state"] == "menu0", j
         assert j["prev_state"] == "playlist", j
-        assert set(j["status"]["available"]) == {"MENU", "UP", "DOWN", "OK"}, j
-        # 5) DOWN -> menu1（翻到第 2 页，高亮项 1 再生フォルダー設定）
-        j = op("DOWN", DOWN_EXPECT, "DOWN 翻页高亮项1")
+        assert set(j["status"]["available"]) == set(AVAIL_MAIN), j
+        j = op("DOWN", DOWN_EXPECT, "DOWN 翻到 page2 项1")
         assert j["ok"] and j["state"] == "menu1", j
-        # 6) OK 打开子菜单（状态仍 menu1）
-        j = op("OK", OK_EXPECT, "OK 子菜单")
-        assert j["ok"] and j["state"] == "menu1", j
-        # 7) MENU 返回菜单（menu1 页、光标保留）
-        j = op("MENU", DOWN_EXPECT, "MENU 返回菜单")
-        assert j["ok"] and j["state"] == "menu1", j
-        # 8) UP 回首项（回第 1 页 menu0）
-        j = op("UP", MENU_EXPECT, "UP 回项0")
-        assert j["ok"] and j["state"] == "menu0", j
-        # 8b) 相机模拟 HUD（/ui 原始 QEMU UI 键，绕过 keymap；叠在固件帧缓冲镜头上）
+        j = op("OK", FOLDERSEL_EXPECT, "OK 再生フォルダー設定")
+        assert j["ok"] and j["state"] == "foldersel", j
+        j = op("BACK", BASE_EXPECT, "BACK 回 playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 5) PLAY：再生 -> 选中行移动 -> 終了回 playlist
+        j = op("PLAY", PLAY0_EXPECT, "PLAY 再生")
+        assert j["ok"] and j["state"] == "playback0", j
+        j = op("DOWN", PLAY1_EXPECT, "DOWN インターバル設定")
+        assert j["ok"] and j["state"] == "playback1", j
+        j = op("DOWN", PLAY2_EXPECT, "DOWN 終了")
+        assert j["ok"] and j["state"] == "playback2", j
+        j = op("OK", BASE_EXPECT, "OK 終了->playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 6) PLAY -> OK(再生) -> start0 -> DOWN -> start1 -> OK -> timer -> 返回
+        j = op("PLAY", PLAY0_EXPECT, "PLAY 再生(2)")
+        assert j["ok"] and j["state"] == "playback0", j
+        j = op("OK", START0_EXPECT, "OK 再生->開始")
+        assert j["ok"] and j["state"] == "start0", j
+        j = op("DOWN", START1_EXPECT, "DOWN インターバル設定")
+        assert j["ok"] and j["state"] == "start1", j
+        j = op("OK", TIMER_EXPECT, "OK インターバル->timer")
+        assert j["ok"] and j["state"] == "timer", j
+        j = op("BACK", START0_EXPECT, "BACK timer->start0")
+        assert j["ok"] and j["state"] == "start0", j
+        j = op("BACK", PLAY0_EXPECT, "BACK start0->playback0")
+        assert j["ok"] and j["state"] == "playback0", j
+        j = op("BACK", BASE_EXPECT, "BACK playback0->playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 7) INFO：再生画面設定（disp0..disp2）
+        j = op("INFO", DISP0_EXPECT, "INFO 再生画面設定")
+        assert j["ok"] and j["state"] == "disp0", j
+        j = op("DOWN", DISP1_EXPECT, "DOWN フォーカスポイント")
+        assert j["ok"] and j["state"] == "disp1", j
+        j = op("DOWN", DISP2_EXPECT, "DOWN ハイライト")
+        assert j["ok"] and j["state"] == "disp2", j
+        j = op("OK", DISP2_EXPECT, "OK 停留(ハイライト)")
+        assert j["ok"] and j["state"] == "disp2", j
+        j = op("BACK", BASE_EXPECT, "BACK 回 playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 8) THUMB -> slots -> OK -> folders -> BACK -> slots -> BACK
+        j = op("THUMB", SLOTS_EXPECT, "THUMB 槽列表")
+        assert j["ok"] and j["state"] == "slots", j
+        j = op("OK", FOLDERS_EXPECT, "OK 文件夹列表")
+        assert j["ok"] and j["state"] == "folders", j
+        j = op("BACK", SLOTS_EXPECT, "BACK 回 slots")
+        assert j["ok"] and j["state"] == "slots", j
+        j = op("BACK", BASE_EXPECT, "BACK 回 playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 9) DELETE -> 削除确认 -> BACK；LEFT -> 修图菜单
+        j = op("DELETE", DELALL_EXPECT, "DELETE 削除确认")
+        assert j["ok"] and j["state"] == "delall", j
+        j = op("BACK", BASE_EXPECT, "BACK 取消删除")
+        assert j["ok"] and j["state"] == "playlist", j
+        j = op("LEFT", RETOUCH0_EXPECT, "LEFT 修图菜单")
+        assert j["ok"] and j["state"] == "retouch0", j
+        j = op("DOWN", RETOUCH1_EXPECT, "DOWN 赤目補正")
+        assert j["ok"] and j["state"] == "retouch1", j
+        j = op("BACK", BASE_EXPECT, "BACK 回 playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 10) 未映射 PAGEUP：不得写文件 / 不得改状态
+        before_txt = live.read_text(encoding="utf-8", errors="replace")
+        j = op("PAGEUP")
+        assert j["ok"] is False and j["mapped"] is False
+        assert j.get("reason") == "unmapped", j
+        assert live.read_text(encoding="utf-8", errors="replace") == before_txt
+        log("未映射按键 PAGEUP：ok=false reason=unmapped，live-cmd 未被改写")
+
+        # 11) 相机模拟 HUD（/ui 原始 QEMU UI 键，绕过 keymap；叠在固件帧缓冲镜像上）
         def ui_tap(keysym):
             c1, _, _ = http_req(hport, "POST", "/ui", body="%d,1" % keysym)
             time.sleep(0.08)
@@ -302,7 +407,7 @@ def main():
 
         live_before_hud = live.read_text(encoding="utf-8", errors="replace")
         ui_tap(0xFF09)                      # Tab 开 HUD
-        fp_hud, d_hud = wait_changed(MENU_EXPECT["md5"], a.timeout, "Tab 开相机 HUD")
+        fp_hud, d_hud = wait_changed(BASE_EXPECT["md5"], a.timeout, "Tab 开相机 HUD")
         log("相机 HUD 开：画面变化 md5=%s nz=%d (%.2fs)" % (fp_hud["md5"], fp_hud["nz"], d_hud))
         ui_tap(0x67)                        # g 换镜头
         time.sleep(0.25)
@@ -310,28 +415,21 @@ def main():
         fp_hud2, d_hud2 = wait_changed(fp_hud["md5"], a.timeout, "g+Space 操作 HUD")
         log("相机 HUD 操作：画面变化 md5=%s (%.2fs)" % (fp_hud2["md5"], d_hud2))
         ui_tap(0xFF09)                      # Tab 关 HUD
-        fp_back, d_back = wait_fp(MENU_EXPECT, a.timeout, "Tab 关 HUD 恢复固件画面")
-        log("相机 HUD 关：恢复 menu0 画面 md5=%s (%.2fs)" % (fp_back["md5"], d_back))
+        fp_back, d_back = wait_fp(BASE_EXPECT, a.timeout, "Tab 关 HUD 恢复固件画面")
+        log("相机 HUD 关：恢复 playlist 画面 md5=%s (%.2fs)" % (fp_back["md5"], d_back))
         assert live.read_text(encoding="utf-8", errors="replace") == live_before_hud, \
             "/ui 不应改写 live-cmd"
         result["steps"].append({"name": "cam_hud", "open_md5": fp_hud["md5"],
                                 "op_md5": fp_hud2["md5"], "back_md5": fp_back["md5"]})
 
-        # 9) 未映射 LEFT：不得写文件 / 不得改状态
-        before_txt = live.read_text(encoding="utf-8", errors="replace")
-        j = op("LEFT")
-        assert j["ok"] is False and j["mapped"] is False
-        assert j.get("reason") == "unmapped", j
-        assert live.read_text(encoding="utf-8", errors="replace") == before_txt
-        log("未映射按键 LEFT：ok=false reason=unmapped，live-cmd 未被改写")
-        # 10) /reload 状态保留
+        # 12) /reload 状态保留
         code, _, data = http_req(hport, "POST", "/reload")
         assert code == 200
         rj = json.loads(data.decode("utf-8"))
         assert rj.get("ok") is True and rj.get("op") is True
-        assert rj.get("state") == "menu0", rj
+        assert rj.get("state") == "playlist", rj
         result["steps"].append({"name": "reload_ok", "state": rj.get("state")})
-        log("/reload OK：keymap 重载后状态仍为 menu0")
+        log("/reload OK：keymap 重载后状态仍为 playlist")
 
         result["qemu_alive_at_end"] = qproc.poll() is None
         result["viewer_alive_at_end"] = vproc.poll() is None

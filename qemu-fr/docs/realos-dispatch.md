@@ -8878,3 +8878,16 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   画面变化/恢复断言。
 * 验收：编译、check_phase1、cam_qmp、test_live_cmd 6/6、live_ui、launcher 19/19、
   gate_all 35 行全绿。详见 handover §9.18 与 `results/analysis/gemini_integration.md`。
+
+
+## 138. 控制台全按键可用（2026-12-17）
+
+* 根因：旧 keymap 只有 playlist→MENU；PLAY/DELETE/INFO/THUMB/BACK/方向键/OK 全未映射；
+  菜单 OK 部分项暗屏卡死。
+* 新增 live-cmd `ZERO addr len`（helper.c）+ `SCREEN <ctx> [row]` 展开（d300_view.py）：
+  清 FB0 + 切 C + 可选光标行 + FP-8 置 1 + 事件 0x08000000 重绘；任意屏干净切换、
+  切回 playlist 精确 88b08e86f9d4。
+* `op_keymap_build.py` 生成 41 状态 / 431 绑定（playlist/menu0..8/playback/start/
+  timer/disp/delall/foldersel/slots/folders/retouch 等），顶层 11 主键全亮。
+* 验收：test_live_cmd 6/6；live_ui_selftest PASS；launcher 19/19；gate_all 35 行全绿。
+  详见 handover §9.19 与 `results/analysis/all_buttons_working.md`。
