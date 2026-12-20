@@ -7,12 +7,12 @@
 用 gdbstub 在停机态直接读写 MMIO（不依赖固件是否走到该地址），逐项验证
 ``hw/fr/d300_cf.c`` 的建模口径：
 
-  1. 槽位状态 +0x100：slot0=0x8C、slot1=0x80（空槽）
+  1. 槽位状态 +0x100：CF 卡槽=0x8C、第二通道=0x80（D300 单卡槽，无卡）
   2. ATA IDENTIFY DEVICE (0xEC)：状态字 0x58、512B 数据、签名/型号、读完后 0x50
   3. PIO READ SECTORS (0x20)：扇区内容逐字节等于镜像（单扇区 + 多扇区）
   4. PIO WRITE SECTORS (0x30)：D300_CF_RW=0 时镜像不变（只读保护）
   5. 未知命令 0x99 -> ERR|ABRT；AltStatus 软复位后恢复
-  6. 空槽 slot1 命令 -> ERR|ABRT
+  6. 无卡的第二通道命令 -> ERR|ABRT
   7. D300_CF_RW=1：PIO 写落盘
   8. 片上 DMAC 0x0DC0 读：+0x04 bit15 自动清零，SDRAM 目标与两个扇区一致
   9. 片上 DMAC 0x0DC0 写：镜像扇区被改写、bit15 自动清零
@@ -218,7 +218,7 @@ def test_readonly(img):
         st0 = g.read(CF_BASE + 0x100, 1)[0]
         st1 = g.read(CF1_BASE + 0x100, 1)[0]
         check("1a. slot0 状态 +0x100 = 0x8C", st0 == 0x8C, "0x%02X" % st0)
-        check("1b. slot1 空槽状态 +0x100 = 0x80", st1 == 0x80, "0x%02X" % st1)
+        check("1b. 第二通道无卡状态 +0x100 = 0x80", st1 == 0x80, "0x%02X" % st1)
 
         # 2. IDENTIFY
         ata_cmd(g, CF_BASE, 0xEC)
@@ -273,11 +273,11 @@ def test_readonly(img):
         check("5c. AltStatus 读回与 Status 一致",
               g.read(CF_BASE + 0x2E, 1)[0] == g.read(CF_BASE + 0x27, 1)[0])
 
-        # 6. 空槽
+        # 6. 第二通道无卡（D300 只有一个物理 CF 卡槽）
         ata_cmd(g, CF1_BASE, 0xEC)
         st = g.read(CF1_BASE + 0x27, 1)[0]
         err = g.read(CF1_BASE + 0x21, 1)[0]
-        check("6. 空槽 slot1 命令 -> ERR(0x01)+ABRT(0x04)",
+        check("6. 第二通道无卡命令 -> ERR(0x01)+ABRT(0x04)",
               st == 0x01 and (err & 0x04) != 0,
               "st=0x%02X err=0x%02X" % (st, err))
 
@@ -393,7 +393,7 @@ def main():
     except AssertionError as e:
         print("FAIL:", e)
         return 1
-    print("\nPASS：d300_cf 的 PIO/IDENTIFY/读写保护/片上 DMAC 与空槽/默认关闭对照全部成立（%d 项）"
+    print("\nPASS：d300_cf 的 PIO/IDENTIFY/读写保护/片上 DMAC 与单卡槽无卡通道/默认关闭对照全部成立（%d 项）"
           % len(PASSED))
     return 0
 

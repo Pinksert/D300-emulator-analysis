@@ -4,6 +4,9 @@
  * Combines:
  *   1) Slot control/status window (+0x00..+0x0F, +0x100..+0x167) compatible
  *      with d300_dual60.c (RMW readback, +0x100 ready status 0x8C).
+ *      D300 has a single physical CF card slot; the second MMIO window
+ *      (0x61000000) exists in the controller map but is unpopulated/unwired
+ *      and always reports empty (present=false, +0x100 = 0x80).
  *   2) ATA/CF PIO taskfile (+0x20..+0x27, AltStatus/DevCtl +0x2E) backed by
  *      an optional raw disk image (D300_CF_IMG), supporting:
  *        0xEC  IDENTIFY DEVICE (synthesized CF geometry matching image size)
@@ -72,7 +75,7 @@ typedef struct D300CFState {
     int fd;
     uint64_t total_sectors;
 
-    /* On-chip DMAC channel (0x0DC0 for slot 0, 0x0DE0 for slot 1) */
+    /* On-chip DMAC channel (0x0DC0 for the CF slot, 0x0DE0 for the unused channel 1) */
     MemoryRegion dmac_iomem;
     uint8_t dmac_regs[CF_DMAC_SIZE];
 
@@ -436,7 +439,7 @@ static void cf_run_dma_if_armed(D300CFState *s)
 {
     /*
      * Verified from B3000112.bin @ 0x001A4632..0x001A46A2 & 0x001A4260..0x001A4298:
-     *   Real DMA engine is FR30 on-chip DMAC @ 0x0DC0 (slot 0) / 0x0DE0 (slot 1):
+     *   Real DMA engine is FR30 on-chip DMAC @ 0x0DC0 (CF slot) / 0x0DE0 (unused channel 1):
      *     +0x00 (u16): 0x0123 (CF->SDRAM read) / 0x0213 (SDRAM->CF write)
      *     +0x04 (u16): 0x01A5 / 0x50AD | 0x8000 (enable/start bit 15)
      *     +0x08 (u32): peripheral FIFO port (0x60000400)
@@ -696,7 +699,7 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
         s->slot_status = status;
         s->total_sectors = 0;
     } else {
-        /* Slot 1 empty by default on D300 */
+        /* D300 只有一个物理 CF 卡槽：0x61000000 第二通道不挂卡，恒空槽 */
         s->present = false;
         s->slot_status = 0x80;
     }

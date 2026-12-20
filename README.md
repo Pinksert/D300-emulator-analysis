@@ -147,7 +147,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_EVT=1` / `D300_DONE=1` | 事件应答 / 完成应答 |
 | `D300_SER50_IRQ=1` | `vec 0x2C` 通道完成中断（默认级别 `0x08`，需小于 ILM） |
 | `D300_DUAL60_DEV=1` / `D300_DUAL60_STATUS` | `0x60000000` 双通道器件模型与状态字节（推荐 `0x8C`）；或用 `D300_DUAL60_RAM=1` 仅映射 4KB RAM |
-| `D300_CF=1` | CF/IDE 控制器模型：`0x60000000`/`0x61000000` 双槽窗口 + FR30 片上 DMAC `0x0DC0`/`0x0DE0`（优先于 `D300_DUAL60_*`） |
+| `D300_CF=1` | CF/IDE 控制器模型：单一 CF 卡槽窗口 `0x60000000`（`0x61000000` 为控制器第二通道，D300 无卡恒 `0x80`）+ FR30 片上 DMAC `0x0DC0`/`0x0DE0`（优先于 `D300_DUAL60_*`） |
 | `D300_CF_IMG=<path>` / `D300_CF_RW=1` | 挂载原始 CF 卡镜像；`RW=1` 允许 `WRITE SECTORS`/DMAC 写落盘（默认只读保护） |
 | `D300_CF_STATUS=<hex>` / `D300_CF_LOG=1` | 覆盖 `+0x100` 卡状态字节（默认 `0x8C`）；打印 ATA 命令与关键寄存器访问 |
 | `D300_WATCH=0xADDR`（配 `_LEN`/`_LOG`/`_READ`） | 字节级读写监视器（记录新旧值） |
@@ -191,7 +191,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_ui_fb.sh` / `probe_vram_window.sh` / `probe_vram_vnc.sh` | 帧缓冲 `0x9F3E2B20` 绘制、窗口镜像与 VNC 端到端断言 |
 | `probe_ui_ctx.sh` / `probe_ui_fb_src.sh` / `ui_gallery_pages.py` / `ui_contact_sheet.py` | 180 上下文真实屏幕回归、FB1/FB2 放大显示、三语 HTML 画廊与总览图 |
 | `live_op_selftest.py` / `live_ui_selftest.py` / `test_d300_cam_qmp.py` | 实时菜单操作、Web 控制台 + 相机 HUD、QMP 复位回归 |
-| `probe_cf.py` | `d300_cf` CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 31 项：IDENTIFY/PIO 读写/只读保护/软复位/DMAC 读写/默认关闭对照） |
+| `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 31 项：IDENTIFY/PIO 读写/只读保护/软复位/DMAC 读写/默认关闭对照） |
 | `op_sim.py` / `op_selftest.sh` / `lang_blocks.py` / `probe_lang.sh` | 离线操作模拟、15 套界面语言表盘点与切换探针 |
 
 <details>
@@ -228,7 +228,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 ### CF/IDE 控制器与 FR30 片上 DMAC（`0x60000000` / `0x61000000` + `0x0DC0` / `0x0DE0`）
 
-- **双槽窗口**：`0x60000000`（CF 卡槽 0，`0x4000` B）与 `0x61000000`（空槽 1，`+0x100` 读回 `0x80`）。槽位控制/状态兼容 `dual60`：`+0x100` 状态字节默认 `0x8C`，`+0x103` 清中断、`+0x104` DMA 触发、`+0x109` 槽复位。
+- **单一 CF 卡槽**：D300 实际只有 **一个** CompactFlash 卡槽（Type I/II），对应 `0x60000000`（`0x4000` B，可挂 `D300_CF_IMG`）；`0x61000000` 是同一控制器的第二 MMIO 窗口，D300 未接线、无第二卡槽，模型恒报空槽（`+0x100` 读回 `0x80`，不接受镜像）。槽位控制/状态兼容 `dual60`：`+0x100` 卡状态默认 `0x8C`，`+0x103` 清中断、`+0x104` DMA 触发、`+0x109` 槽复位。
 - **ATA taskfile**：`+0x20..+0x27` 与 `+0x2E` 备用状态/设备控制，支持 `0xEC` IDENTIFY、`0x20/0x21` READ SECTORS、`0x30/0x31` WRITE SECTORS、`0xEF/0x91/0xE7/0xE0/0xE1` 等命令；未知命令返回 `ERR|ABRT`，`AltStatus` bit2 上升沿软复位。
 - **FR30 片上 DMAC**：`0x0DC0`（槽 0）/ `0x0DE0`（槽 1），每通道 `0x20` B：`+0x00` 方向/模式（`0x0123` 读 / `0x0213` 写）、`+0x04` 控制兼启动（bit15 使能，完成后自动清零：`0x81A5→0x01A5` / `0xD0AD→0x50AD`）、`+0x08` 外设端口、`+0x0C` SDRAM 地址、`+0x18` 字节数。
 - **安全默认**：`D300_CF` 默认关闭（不影响 35/35 黄金路径）；`D300_CF_IMG` 默认只读，需 `D300_CF_RW=1` 才允许写盘。

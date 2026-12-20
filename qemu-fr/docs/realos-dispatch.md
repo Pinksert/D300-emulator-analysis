@@ -8897,7 +8897,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 * 合入补丁包 `D300_qemu_cf_model(1).zip`：新增 `hw/fr/d300_cf.c/.h`，`meson.build`
   与 `nikon_d300.c` 注册 `D300_CF=1` 分支（优先于 `D300_DUAL60_DEV/RAM`）。
-* 建模：`0x60000000/0x61000000` 双槽窗口 + ATA taskfile（IDENTIFY/READ/WRITE/软复位）
+* 建模：D300 单一 CF 卡槽 `0x60000000`（`0x61000000` 为无卡第二通道）+ ATA taskfile（IDENTIFY/READ/WRITE/软复位）
   + FR30 片上 DMAC `0x0DC0/0x0DE0`（bit15 完成后自动清零）；`D300_CF_IMG` 默认只读，
   `D300_CF_RW=1` 才写盘。
 * 新增 `tools/probe_cf.py`（gdbstub `Qqemu.PhyMemMode:1`）31 项断言；`gate_all.sh`

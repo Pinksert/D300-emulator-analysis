@@ -17,8 +17,9 @@
 ## 合入内容
 
 - `qemu-fr/hw/fr/d300_cf.c` / `d300_cf.h`：CF/IDE 控制器模型
-  - 双槽窗口 `0x60000000` / `0x61000000`（`0x4000` B）：`+0x100` 状态字节
-    （slot0 默认 `0x8C`、slot1 空槽 `0x80`）、`+0x103` 清中断、`+0x104` DMA 触发、
+  - **单一 CF 卡槽**（D300 实际只有一个 CompactFlash 槽）：`0x60000000` 为物理卡槽
+    窗口（`0x4000` B，可挂镜像），`0x61000000` 为控制器第二通道窗口（无卡，恒 `0x80`）；
+    `+0x100` 状态字节（卡槽默认 `0x8C`）、`+0x103` 清中断、`+0x104` DMA 触发、
     `+0x109` 槽复位；`+0x1000` 起 Attribute Memory 放最小 CF CIS。
   - ATA taskfile `+0x20..+0x27` / `+0x2E`：IDENTIFY `0xEC`、READ SECTORS `0x20/0x21`、
     WRITE SECTORS `0x30/0x31`、`0xEF/0x91/0xE7/0xE0/0xE1`，未知命令 `ERR|ABRT`，
@@ -41,18 +42,21 @@ QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（M
 跳过。探针先发 `Qqemu.PhyMemMode:1` 打开 gdbstub 物理内存模式，再用 `M`/`m` 直接
 读写器件端口。共 31 项断言：
 
-1. slot0 `+0x100 = 0x8C`、slot1 `+0x100 = 0x80`
+1. CF 卡槽 `+0x100 = 0x8C`、无卡第二通道 `+0x100 = 0x80`
 2. IDENTIFY：状态 `0x58`、签名 `0x848A`、型号 `NIKON D300 QEMU CF`、读完状态 `0x50`
 3. PIO READ：单扇区 / 多扇区逐字节等于镜像
 4. 只读保护：`D300_CF_RW=0` 时 WRITE SECTORS 不修改镜像
 5. 未知命令 `0x99 → ERR(0x41)+ABRT(0x04)`，`AltStatus` 软复位恢复 `0x50`
-6. 空槽 slot1 命令 → `ERR(0x01)+ABRT(0x04)`
+6. 无卡第二通道命令 → `ERR(0x01)+ABRT(0x04)`
 7. `D300_CF_RW=1`：PIO 写落盘
 8. DMAC `0x0DC0` 读：`+0x04` 由 `0x81A5` 自动清零为 `0x01A5`，SDRAM 内容与两扇区一致
 9. DMAC `0x0DC0` 写：镜像扇区被改写，`+0x04` 由 `0xD0AD` 清为 `0x50AD`
 10. 默认环境不设 `D300_CF` 时 `0x60000100` 读回 0，日志无 `FR-CF` 行（反向对照）
 
 结果：**31/31 PASS**。
+
+> 修正：D300 真机只有单一 CF 卡槽，0x61000000 仅为控制器第二通道窗口且无卡；
+> 模型仅对 0x60000000 加载 `D300_CF_IMG`，第二通道恒为空槽。
 
 ## 验收
 

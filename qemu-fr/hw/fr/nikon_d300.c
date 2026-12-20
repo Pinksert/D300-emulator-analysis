@@ -525,7 +525,8 @@ static void d300_b_init(MachineState *machine)
     if (d300_env_on("D300_CF")) {
         /*
          * CF/IDE 控制器模型（d300_cf.c）：
-         *   D300_CF=1                 建 0x60000000 / 0x61000000 两窗口 +
+         *   D300_CF=1                 建单一 CF 卡槽窗口 0x60000000 +
+         *                             控制器第二通道 0x61000000（D300 无卡，恒 0x80）+
          *                             0x0DC0/0x0DE0 两个 FR30 片上 DMAC 通道
          *   D300_CF_IMG=<path>        原始 CF 卡镜像（可选）
          *   D300_CF_RW=1              允许 WRITE SECTORS 落盘
