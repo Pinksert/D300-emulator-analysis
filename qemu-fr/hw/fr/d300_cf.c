@@ -1,0 +1,733 @@
+/*
+ * d300_cf.c -- Nikon D300 CF/IDE (CompactFlash/ATA) controller model
+ *
+ * Combines:
+ *   1) Slot control/status window (+0x00..+0x0F, +0x100..+0x167) compatible
+ *      with d300_dual60.c (RMW readback, +0x100 ready status 0x8C).
+ *   2) ATA/CF PIO taskfile (+0x20..+0x27, AltStatus/DevCtl +0x2E) backed by
+ *      an optional raw disk image (D300_CF_IMG), supporting:
+ *        0xEC  IDENTIFY DEVICE (synthesized CF geometry matching image size)
+ *        0x20  READ SECTORS (0x21 no-retry alias)
+ *        0x30  WRITE SECTORS (0x31 no-retry alias; requires D300_CF_RW=1)
+ *        0xEF  SET FEATURES
+ *        0x91  INITIALIZE DEVICE PARAMETERS
+ *        0xE7  FLUSH CACHE
+ *        0xE0/0xE1  STANDBY / IDLE
+ */
+#include "qemu/osdep.h"
+#include "qemu/log.h"
+#include "exec/address-spaces.h"
+#include "exec/cpu-common.h"
+#include "sysemu/reset.h"
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include "d300_cf.h"
+#include "d300_env.h"
+
+#define CF_MMIO_SIZE      0x4000
+#define CF_SECTOR_SIZE    512
+
+/* Slot control/status offsets (verified from B3000111.bin @ 0x1A359C..0x1A425C) */
+#define CF_R_SLOT_STATUS  0x100
+#define CF_R_IRQ_CLR      0x103
+#define CF_R_DMA_TRIG     0x104
+#define CF_R_SLOT_RST     0x109
+#define CF_DMA_BASE       0x400
+/* Real FR30 on-chip DMAC channels (verified from B3000112.bin @ 0x1A4632..0x1A4716) */
+#define CF_DMAC_BASE_A    0x00000DC0u
+#define CF_DMAC_BASE_B    0x00000DE0u
+#define CF_DMAC_SIZE      0x20
+
+/* ATA taskfile register offsets (0x1A422A passes r5=0x27, r6=0x50) */
+#define CF_ATA_DATA       0x20
+#define CF_ATA_ERR_FEAT   0x21
+#define CF_ATA_SECCNT     0x22
+#define CF_ATA_LBA0       0x23
+#define CF_ATA_LBA1       0x24
+#define CF_ATA_LBA2       0x25
+#define CF_ATA_DEVHEAD    0x26
+#define CF_ATA_CMD_STAT   0x27
+#define CF_ATA_ALT_CTL    0x2E
+
+/* ATA Status bits */
+#define ATA_SR_ERR        0x01
+#define ATA_SR_DRQ        0x08
+#define ATA_SR_DSC        0x10
+#define ATA_SR_DRDY       0x40
+#define ATA_SR_BSY        0x80
+
+/* ATA Error bits */
+#define ATA_ER_ABRT       0x04
+
+typedef struct D300CFState {
+    MemoryRegion iomem;
+    int ch;
+    bool present;
+    bool rw;
+    bool verbose;
+    uint8_t slot_status;
+    int fd;
+    uint64_t total_sectors;
+
+    /* On-chip DMAC channel (0x0DC0 for slot 0, 0x0DE0 for slot 1) */
+    MemoryRegion dmac_iomem;
+    uint8_t dmac_regs[CF_DMAC_SIZE];
+
+    /* Raw register backing store (for RMW compatibility across 0x0000..0x3FFF) */
+    uint8_t regs[CF_MMIO_SIZE];
+
+    /* ATA taskfile state */
+    uint8_t ata_err;
+    uint8_t ata_feat;
+    uint8_t ata_seccnt;
+    uint8_t ata_lba0;
+    uint8_t ata_lba1;
+    uint8_t ata_lba2;
+    uint8_t ata_devhead;
+    uint8_t ata_status;
+    uint8_t ata_devctl;
+
+    /* Active PIO transfer state */
+    uint8_t active_cmd;
+    uint64_t xfer_lba;
+    uint32_t xfer_secs_left;
+    uint32_t buf_pos;
+    uint8_t buf[CF_SECTOR_SIZE];
+
+    /* Stats */
+    uint32_t reads;
+    uint32_t writes;
+    uint32_t cmd_count;
+    uint32_t read_sectors;
+    uint32_t write_sectors;
+} D300CFState;
+
+static void ata_put_str(uint8_t *dst, int word_off, int words, const char *s)
+{
+    size_t len = strlen(s);
+    int i;
+
+    for (i = 0; i < words; i++) {
+        uint8_t c0 = (i * 2 < (int)len) ? (uint8_t)s[i * 2] : ' ';
+        uint8_t c1 = (i * 2 + 1 < (int)len) ? (uint8_t)s[i * 2 + 1] : ' ';
+        int o = (word_off + i) * 2;
+        /* ATA IDENTIFY strings are byte-swapped per 16-bit word */
+        dst[o]     = c1;
+        dst[o + 1] = c0;
+    }
+}
+
+static void ata_put_u16(uint8_t *dst, int word_off, uint16_t v)
+{
+    int o = word_off * 2;
+    dst[o]     = (uint8_t)(v & 0xFF);
+    dst[o + 1] = (uint8_t)((v >> 8) & 0xFF);
+}
+
+static void ata_build_identify(D300CFState *s)
+{
+    uint64_t secs = s->total_sectors ? s->total_sectors : (64ull * 1024 * 2);
+    uint32_t lba28 = (secs > 0x0FFFFFFFull) ? 0x0FFFFFFFu : (uint32_t)secs;
+
+    memset(s->buf, 0, sizeof(s->buf));
+    /* Word 0: CompactFlash signature */
+    ata_put_u16(s->buf, 0, 0x848A);
+    /* Default CHS geometry (nominal) */
+    ata_put_u16(s->buf, 1, (uint16_t)(secs > 16383 * 16 * 63 ? 16383 : (secs / (16 * 63) + 1)));
+    ata_put_u16(s->buf, 3, 16);
+    ata_put_u16(s->buf, 6, 63);
+    /* Serial (10-19), Firmware (23-26), Model (27-46) */
+    ata_put_str(s->buf, 10, 10, "QEMU-D300-CF00001");
+    ata_put_str(s->buf, 23, 4, "1.12");
+    ata_put_str(s->buf, 27, 20, "NIKON D300 QEMU CF");
+    /* Capabilities: LBA supported (bit 9) */
+    ata_put_u16(s->buf, 49, 0x0200);
+    /* LBA28 total sectors (words 60-61) */
+    ata_put_u16(s->buf, 60, (uint16_t)(lba28 & 0xFFFF));
+    ata_put_u16(s->buf, 61, (uint16_t)((lba28 >> 16) & 0xFFFF));
+    /* LBA48 supported (word 83 bit 10) + total sectors (words 100-103) */
+    ata_put_u16(s->buf, 83, 0x4400);
+    ata_put_u16(s->buf, 100, (uint16_t)(secs & 0xFFFF));
+    ata_put_u16(s->buf, 101, (uint16_t)((secs >> 16) & 0xFFFF));
+    ata_put_u16(s->buf, 102, (uint16_t)((secs >> 32) & 0xFFFF));
+    ata_put_u16(s->buf, 103, (uint16_t)((secs >> 48) & 0xFFFF));
+}
+
+static uint64_t cf_current_lba(const D300CFState *s)
+{
+    uint64_t lba = ((uint64_t)(s->ata_devhead & 0x0F) << 24) |
+                   ((uint64_t)s->ata_lba2 << 16) |
+                   ((uint64_t)s->ata_lba1 << 8) |
+                   (uint64_t)s->ata_lba0;
+    return lba;
+}
+
+static void cf_load_sector(D300CFState *s, uint64_t lba)
+{
+    memset(s->buf, 0, sizeof(s->buf));
+    if (s->fd >= 0 && lba < s->total_sectors) {
+        off_t off = (off_t)lba * CF_SECTOR_SIZE;
+        ssize_t n = pread(s->fd, s->buf, CF_SECTOR_SIZE, off);
+        (void)n;
+    }
+    s->buf_pos = 0;
+}
+
+static void cf_store_sector(D300CFState *s, uint64_t lba)
+{
+    if (s->fd >= 0 && s->rw && lba < s->total_sectors) {
+        off_t off = (off_t)lba * CF_SECTOR_SIZE;
+        ssize_t n = pwrite(s->fd, s->buf, CF_SECTOR_SIZE, off);
+        (void)n;
+    }
+    s->buf_pos = 0;
+}
+
+static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
+{
+    uint32_t cnt = s->ata_seccnt ? s->ata_seccnt : 256;
+    uint64_t lba = cf_current_lba(s);
+
+    s->cmd_count++;
+    s->active_cmd = cmd;
+    s->ata_err = 0;
+
+    if (!s->present) {
+        s->ata_err = ATA_ER_ABRT;
+        s->ata_status = ATA_SR_ERR;
+        return;
+    }
+
+    if (s->verbose) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-CF: ch%d CMD=0x%02X LBA=%" PRIu64 " CNT=%u\n",
+                      s->ch, cmd, lba, cnt);
+    }
+
+    switch (cmd) {
+    case 0xEC: /* IDENTIFY DEVICE */
+        ata_build_identify(s);
+        s->xfer_secs_left = 1;
+        s->buf_pos = 0;
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
+        break;
+    case 0xC8: /* READ DMA */
+    case 0x20: /* READ SECTORS */
+    case 0x21: /* READ SECTORS (no retry) */
+        s->xfer_lba = lba;
+        s->xfer_secs_left = cnt;
+        cf_load_sector(s, lba);
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
+        break;
+    case 0xCA: /* WRITE DMA */
+    case 0x30: /* WRITE SECTORS */
+    case 0x31: /* WRITE SECTORS (no retry) */
+        s->xfer_lba = lba;
+        s->xfer_secs_left = cnt;
+        s->buf_pos = 0;
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
+        break;
+    case 0xEF: /* SET FEATURES */
+    case 0x91: /* INITIALIZE DEVICE PARAMETERS */
+    case 0xE7: /* FLUSH CACHE */
+    case 0xE0: /* STANDBY IMMEDIATE */
+    case 0xE1: /* IDLE IMMEDIATE */
+        s->xfer_secs_left = 0;
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+        break;
+    default:
+        s->xfer_secs_left = 0;
+        s->ata_err = ATA_ER_ABRT;
+        s->ata_status = ATA_SR_DRDY | ATA_SR_ERR;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-CF: ch%d unsupported ATA CMD=0x%02X -> ABRT\n",
+                      s->ch, cmd);
+        break;
+    }
+}
+
+static uint8_t cf_data_read_byte(D300CFState *s)
+{
+    uint8_t b = 0;
+
+    if (!(s->ata_status & ATA_SR_DRQ)) {
+        return 0;
+    }
+    b = s->buf[s->buf_pos++];
+    if (s->buf_pos >= CF_SECTOR_SIZE) {
+        if (s->active_cmd == 0x20 || s->active_cmd == 0x21) {
+            s->read_sectors++;
+        }
+        if (s->xfer_secs_left > 0) {
+            s->xfer_secs_left--;
+        }
+        if (s->xfer_secs_left > 0 &&
+            (s->active_cmd == 0x20 || s->active_cmd == 0x21)) {
+            s->xfer_lba++;
+            cf_load_sector(s, s->xfer_lba);
+        } else {
+            s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+            s->active_cmd = 0;
+        }
+    }
+    return b;
+}
+
+static void cf_data_write_byte(D300CFState *s, uint8_t b)
+{
+    if (!(s->ata_status & ATA_SR_DRQ)) {
+        return;
+    }
+    s->buf[s->buf_pos++] = b;
+    if (s->buf_pos >= CF_SECTOR_SIZE) {
+        if (s->active_cmd == 0x30 || s->active_cmd == 0x31) {
+            cf_store_sector(s, s->xfer_lba);
+            s->write_sectors++;
+            s->xfer_lba++;
+        }
+        if (s->xfer_secs_left > 0) {
+            s->xfer_secs_left--;
+        }
+        if (s->xfer_secs_left == 0) {
+            s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+            s->active_cmd = 0;
+        }
+    }
+}
+
+static uint64_t d300_cf_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300CFState *s = opaque;
+    uint64_t v = 0;
+    unsigned i;
+
+    if (off + size > CF_MMIO_SIZE) {
+        return 0;
+    }
+    s->reads++;
+
+    /* Special-case PIO data port reads (16-bit or 32-bit burst) */
+    if (off == CF_ATA_DATA && (s->ata_status & ATA_SR_DRQ)) {
+        for (i = 0; i < size; i++) {
+            v = (v << 8) | cf_data_read_byte(s);
+        }
+        return v;
+    }
+
+    for (i = 0; i < size; i++) {
+        hwaddr a = off + i;
+        uint8_t b;
+
+        switch (a) {
+        case CF_R_SLOT_STATUS:
+            b = s->slot_status;
+            break;
+        case CF_ATA_ERR_FEAT:
+            b = s->ata_err;
+            break;
+        case CF_ATA_SECCNT:
+            b = s->ata_seccnt;
+            break;
+        case CF_ATA_LBA0:
+            b = s->ata_lba0;
+            break;
+        case CF_ATA_LBA1:
+            b = s->ata_lba1;
+            break;
+        case CF_ATA_LBA2:
+            b = s->ata_lba2;
+            break;
+        case CF_ATA_DEVHEAD:
+            b = s->ata_devhead;
+            break;
+        case CF_ATA_CMD_STAT:
+        case CF_ATA_ALT_CTL:
+            b = s->ata_status;
+            break;
+        default:
+            b = s->regs[a];
+            break;
+        }
+        v = (v << 8) | b;
+    }
+    if (s->verbose && (off == 0x100 || off == 0x103 || off == 0x104 ||
+                       off == 0x109 || off == 0x70 || (off >= 0x20 && off <= 0x2E)) &&
+        s->reads <= 1000) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-CF: ch%d R +0x%04" HWADDR_PRIx " sz=%u -> 0x%" PRIx64 "\n",
+                      s->ch, off, size, v);
+    }
+    return v;
+}
+
+static uint32_t cf_read_be32(const D300CFState *s, hwaddr off)
+{
+    if (off + 4 > CF_MMIO_SIZE) {
+        return 0;
+    }
+    return ((uint32_t)s->regs[off] << 24) |
+           ((uint32_t)s->regs[off + 1] << 16) |
+           ((uint32_t)s->regs[off + 2] << 8) |
+           (uint32_t)s->regs[off + 3];
+}
+
+static uint32_t dmac_read_be32(const D300CFState *s, hwaddr off)
+{
+    if (off + 4 > CF_DMAC_SIZE) {
+        return 0;
+    }
+    return ((uint32_t)s->dmac_regs[off] << 24) |
+           ((uint32_t)s->dmac_regs[off + 1] << 16) |
+           ((uint32_t)s->dmac_regs[off + 2] << 8) |
+           (uint32_t)s->dmac_regs[off + 3];
+}
+
+static uint16_t dmac_read_be16(const D300CFState *s, hwaddr off)
+{
+    if (off + 2 > CF_DMAC_SIZE) {
+        return 0;
+    }
+    return ((uint16_t)s->dmac_regs[off] << 8) |
+           (uint16_t)s->dmac_regs[off + 1];
+}
+
+static uint64_t d300_dmac_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300CFState *s = opaque;
+    uint64_t v = 0;
+    unsigned i;
+
+    if (off + size > CF_DMAC_SIZE) {
+        return 0;
+    }
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | s->dmac_regs[off + i];
+    }
+    return v;
+}
+
+static void d300_dmac_write(void *opaque, hwaddr off, uint64_t val,
+                            unsigned size)
+{
+    D300CFState *s = opaque;
+    unsigned i;
+
+    if (off + size > CF_DMAC_SIZE) {
+        return;
+    }
+    for (i = 0; i < size; i++) {
+        s->dmac_regs[off + i] =
+            (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+    }
+}
+
+static const MemoryRegionOps d300_dmac_ops = {
+    .read = d300_dmac_read,
+    .write = d300_dmac_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
+};
+
+static void cf_run_dma_if_armed(D300CFState *s)
+{
+    /*
+     * Verified from B3000112.bin @ 0x001A4632..0x001A46A2 & 0x001A4260..0x001A4298:
+     *   Real DMA engine is FR30 on-chip DMAC @ 0x0DC0 (slot 0) / 0x0DE0 (slot 1):
+     *     +0x00 (u16): 0x0123 (CF->SDRAM read) / 0x0213 (SDRAM->CF write)
+     *     +0x04 (u16): 0x01A5 / 0x50AD | 0x8000 (enable/start bit 15)
+     *     +0x08 (u32): peripheral FIFO port (0x60000400)
+     *     +0x0C (u32): SDRAM buffer address
+     *     +0x14 (u32): end address (write only)
+     *     +0x18 (u32): byte count
+     * Falls back to legacy base+0x404/+0x408 only when DMAC bit 15 is clear.
+     */
+    uint16_t dmac_cfg = dmac_read_be16(s, 0x04);
+    bool use_dmac = (dmac_cfg & 0x8000u) != 0;
+    uint32_t dst_addr = use_dmac ? dmac_read_be32(s, 0x0C)
+                                 : cf_read_be32(s, CF_DMA_BASE + 0x04);
+    uint32_t byte_cnt = use_dmac ? dmac_read_be32(s, 0x18)
+                                 : cf_read_be32(s, CF_DMA_BASE + 0x08);
+    uint64_t lba = cf_current_lba(s);
+
+    if (!s->present || s->fd < 0 || byte_cnt == 0 || dst_addr == 0) {
+        return;
+    }
+    if (byte_cnt > 128 * 1024) {
+        byte_cnt = 128 * 1024;
+    }
+    if (s->active_cmd == 0x20 || s->active_cmd == 0x21 ||
+        s->active_cmd == 0xC8) {
+        uint8_t *tmp = g_malloc0(byte_cnt);
+        off_t off = (off_t)lba * CF_SECTOR_SIZE;
+        ssize_t n = pread(s->fd, tmp, byte_cnt, off);
+        if (n > 0) {
+            cpu_physical_memory_write(dst_addr, tmp, (hwaddr)n);
+            s->read_sectors += (uint32_t)((n + CF_SECTOR_SIZE - 1) / CF_SECTOR_SIZE);
+        }
+        g_free(tmp);
+        if (use_dmac) {
+            s->dmac_regs[0x04] &= ~0x80;
+        }
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+        s->active_cmd = 0;
+        if (s->verbose) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-CF: ch%d DMA READ lba=%" PRIu64 " -> 0x%08X (%u B)\n",
+                          s->ch, lba, dst_addr, byte_cnt);
+        }
+    } else if ((s->active_cmd == 0x30 || s->active_cmd == 0x31 ||
+                s->active_cmd == 0xCA) && s->rw) {
+        uint8_t *tmp = g_malloc0(byte_cnt);
+        off_t off = (off_t)lba * CF_SECTOR_SIZE;
+        cpu_physical_memory_read(dst_addr, tmp, byte_cnt);
+        ssize_t n = pwrite(s->fd, tmp, byte_cnt, off);
+        (void)n;
+        g_free(tmp);
+        s->write_sectors += (uint32_t)((byte_cnt + CF_SECTOR_SIZE - 1) / CF_SECTOR_SIZE);
+        if (use_dmac) {
+            s->dmac_regs[0x04] &= ~0x80;
+        }
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+        s->active_cmd = 0;
+        if (s->verbose) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-CF: ch%d DMA WRITE 0x%08X -> lba=%" PRIu64 " (%u B)\n",
+                          s->ch, dst_addr, lba, byte_cnt);
+        }
+    }
+}
+
+static void d300_cf_write(void *opaque, hwaddr off, uint64_t val,
+                          unsigned size)
+{
+    D300CFState *s = opaque;
+    unsigned i;
+
+    if (off + size > CF_MMIO_SIZE) {
+        return;
+    }
+    s->writes++;
+
+    if (s->verbose && s->writes <= 200) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-CF: ch%d W +0x%04" HWADDR_PRIx " sz=%u <- 0x%" PRIx64 "\n",
+                      s->ch, off, size, val);
+    }
+
+    if (off == CF_ATA_DATA && (s->ata_status & ATA_SR_DRQ)) {
+        for (i = 0; i < size; i++) {
+            uint8_t b = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+            cf_data_write_byte(s, b);
+        }
+        return;
+    }
+
+    for (i = 0; i < size; i++) {
+        hwaddr a = off + i;
+        uint8_t b = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+
+        switch (a) {
+        case CF_R_SLOT_STATUS:
+            /* Read-only slot status */
+            break;
+        case CF_R_IRQ_CLR:
+            /* 0x1A3706 writes 0xFF and 0x1A4924 checks bit 3 (&8) for gate1 */
+            s->regs[a] = b;
+            break;
+        case CF_R_DMA_TRIG: {
+            uint8_t prev = s->regs[a];
+            s->regs[a] = b;
+            /* Only trigger DMA on a rising edge of bit 2 while a command is active */
+            if ((b & 0x04) && !(prev & 0x04) && s->active_cmd != 0) {
+                cf_run_dma_if_armed(s);
+                s->regs[a] &= ~0x04;
+            }
+            break;
+        }
+        case CF_R_SLOT_RST:
+            s->regs[a] = b;
+            if (b & 0x80) {
+                s->ata_status = s->present ? (ATA_SR_DRDY | ATA_SR_DSC) : 0;
+                s->ata_err = 0;
+                s->active_cmd = 0;
+            }
+            break;
+        case CF_ATA_ERR_FEAT:
+            s->ata_feat = b;
+            break;
+        case CF_ATA_SECCNT:
+            s->ata_seccnt = b;
+            break;
+        case CF_ATA_LBA0:
+            s->ata_lba0 = b;
+            break;
+        case CF_ATA_LBA1:
+            s->ata_lba1 = b;
+            break;
+        case CF_ATA_LBA2:
+            s->ata_lba2 = b;
+            break;
+        case CF_ATA_DEVHEAD:
+            s->ata_devhead = b;
+            break;
+        case CF_ATA_CMD_STAT:
+            cf_exec_cmd(s, b);
+            break;
+        case CF_ATA_ALT_CTL:
+            if ((b & 0x04) && !(s->ata_devctl & 0x04)) {
+                /* Software reset rising edge */
+                s->ata_status = s->present ? (ATA_SR_DRDY | ATA_SR_DSC) : 0;
+                s->ata_err = 0;
+                s->xfer_secs_left = 0;
+                s->active_cmd = 0;
+            }
+            s->ata_devctl = b;
+            break;
+        default:
+            s->regs[a] = b;
+            break;
+        }
+    }
+}
+
+static const MemoryRegionOps d300_cf_ops = {
+    .read = d300_cf_read,
+    .write = d300_cf_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
+};
+
+/*
+ * Populate a minimal valid CompactFlash CIS (Card Information Structure)
+ * in Attribute Memory (base + 0x1000, even-byte stride: +0x1000, +0x1002, ...).
+ * B3000112.bin reads +0x1000..+0x1076 during card detection after gate1 opens.
+ */
+static void cf_build_cis(D300CFState *s)
+{
+    static const uint8_t cis[] = {
+        /* CISTPL_DEVICE (0x01): DTYPE_FUNCSPEC, 2KB */
+        0x01, 0x04, 0xDF, 0x4A, 0x01, 0xFF,
+        /* CISTPL_VERS_1 (0x15): level 4.1, "Nikon", "D300 CF 64GB" */
+        0x15, 0x15, 0x04, 0x01,
+        'N','i','k','o','n', 0x00,
+        'D','3','0','0',' ','C','F',' ','6','4','G','B', 0x00,
+        0xFF,
+        /* CISTPL_MANFID (0x20): vendor 0x0000, card 0x0000 */
+        0x20, 0x04, 0x00, 0x00, 0x00, 0x00,
+        /* CISTPL_FUNCID (0x21): Fixed Disk (0x04), POST/ROM init */
+        0x21, 0x02, 0x04, 0x01,
+        /* CISTPL_CONFIG (0x1A): config reg base = 0x0200, last idx = 0x03 */
+        0x1A, 0x05, 0x01, 0x03, 0x00, 0x02, 0x0F,
+        /* CISTPL_CFTABLE_ENTRY (0x1B): idx 0xC0 (memory mode) */
+        0x1B, 0x08, 0xC0, 0xC0, 0xA1, 0x01, 0x55, 0x08, 0x00, 0x20,
+        /* CISTPL_END (0xFF) */
+        0xFF,
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof(cis) && (0x1000 + i * 2) < CF_MMIO_SIZE; i++) {
+        s->regs[0x1000 + i * 2] = cis[i];
+    }
+}
+
+static void d300_cf_reset(void *opaque)
+{
+    D300CFState *s = opaque;
+
+    memset(s->regs, 0, sizeof(s->regs));
+    memset(s->dmac_regs, 0, sizeof(s->dmac_regs));
+    if (s->present) {
+        cf_build_cis(s);
+    }
+    s->ata_err = 0;
+    s->ata_feat = 0;
+    s->ata_seccnt = 1;
+    s->ata_lba0 = 1;
+    s->ata_lba1 = 0;
+    s->ata_lba2 = 0;
+    s->ata_devhead = 0xE0;
+    s->ata_devctl = 0;
+    s->ata_status = s->present ? (ATA_SR_DRDY | ATA_SR_DSC) : 0;
+    s->active_cmd = 0;
+    s->xfer_secs_left = 0;
+    s->buf_pos = 0;
+    s->reads = 0;
+    s->writes = 0;
+    s->cmd_count = 0;
+    s->read_sectors = 0;
+    s->write_sectors = 0;
+}
+
+static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
+                        const char *img_path, bool rw, uint8_t status)
+{
+    D300CFState *s = g_new0(D300CFState, 1);
+    char name[32];
+
+    s->ch = ch;
+    s->fd = -1;
+    s->rw = rw;
+    s->verbose = d300_env_on("D300_CF_LOG");
+
+    if (ch == 0 && img_path && img_path[0]) {
+        int flags = rw ? O_RDWR : O_RDONLY;
+        s->fd = open(img_path, flags);
+        if (s->fd >= 0) {
+            struct stat st;
+            if (fstat(s->fd, &st) == 0) {
+                s->total_sectors = (uint64_t)st.st_size / CF_SECTOR_SIZE;
+            }
+            s->present = true;
+            s->slot_status = status;
+        } else {
+            qemu_log_mask(LOG_GUEST_ERROR,
+                          "FR-CF: ch%d failed to open image '%s': %s\n",
+                          ch, img_path, strerror(errno));
+            s->present = false;
+            s->slot_status = 0x80;
+        }
+    } else if (ch == 0) {
+        s->present = true;
+        s->slot_status = status;
+        s->total_sectors = 0;
+    } else {
+        /* Slot 1 empty by default on D300 */
+        s->present = false;
+        s->slot_status = 0x80;
+    }
+
+    qemu_register_reset(d300_cf_reset, s);
+    snprintf(name, sizeof(name), "d300-b.cf.%d", ch);
+    memory_region_init_io(&s->iomem, NULL, &d300_cf_ops, s, name, CF_MMIO_SIZE);
+    memory_region_add_subregion(get_system_memory(), base, &s->iomem);
+
+    {
+        char dmac_name[32];
+        hwaddr dmac_base = (ch == 0) ? CF_DMAC_BASE_A : CF_DMAC_BASE_B;
+        snprintf(dmac_name, sizeof(dmac_name), "d300-cf-dmac%d", ch);
+        memory_region_init_io(&s->dmac_iomem, NULL, &d300_dmac_ops, s,
+                              dmac_name, CF_DMAC_SIZE);
+        memory_region_add_subregion_overlap(get_system_memory(), dmac_base,
+                                            &s->dmac_iomem, 1);
+    }
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-CF: ch%d @0x%08" HWADDR_PRIx
+                  " present=%d status=0x%02X sectors=%" PRIu64 " rw=%d\n",
+                  ch, base, s->present ? 1 : 0, s->slot_status,
+                  s->total_sectors, s->rw ? 1 : 0);
+}
+
+void d300_add_cf(MachineState *machine, hwaddr base_a, hwaddr base_b,
+                 const char *img_path, bool rw, uint8_t status)
+{
+    d300_cf_one(machine, base_a, 0, img_path, rw, status);
+    if (base_b) {
+        d300_cf_one(machine, base_b, 1, NULL, false, 0x80);
+    }
+}

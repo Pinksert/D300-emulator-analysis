@@ -39,6 +39,7 @@
 #include "d300_iolog.h"
 #include "d300_env.h"
 #include "d300_dual60.h"
+#include "d300_cf.h"
 #include "d300_lcd.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
@@ -521,7 +522,23 @@ static void d300_b_init(MachineState *machine)
      * 再配 `-global fr-cpu.poke-set=60000100:0C00` 把就绪位（u8[0x60000100] = 0x0C）置上。
      * 注意：**只 poke 不映射是无效的** —— poke 走 cpu_stw_data，未映射写会被丢弃。
      */
-    if (d300_env_on("D300_DUAL60_DEV")) {
+    if (d300_env_on("D300_CF")) {
+        /*
+         * CF/IDE 控制器模型（d300_cf.c）：
+         *   D300_CF=1                 建 0x60000000 / 0x61000000 两窗口 +
+         *                             0x0DC0/0x0DE0 两个 FR30 片上 DMAC 通道
+         *   D300_CF_IMG=<path>        原始 CF 卡镜像（可选）
+         *   D300_CF_RW=1              允许 WRITE SECTORS 落盘
+         *   D300_CF_STATUS=0x8C       +0x100 卡状态字节（默认 0x8C）
+         *   D300_CF_LOG=1             打印 ATA 命令与寄存器访问
+         * 优先于 D300_DUAL60_DEV / D300_DUAL60_RAM。
+         */
+        const char *cf_img = getenv("D300_CF_IMG");
+        const char *cf_st_env = getenv("D300_CF_STATUS");
+        uint8_t cf_st = cf_st_env ? (uint8_t)strtoul(cf_st_env, NULL, 16) : 0x8C;
+        bool cf_rw = d300_env_on("D300_CF_RW");
+        d300_add_cf(machine, D300_CF_BASE_A, D300_CF_BASE_B, cf_img, cf_rw, cf_st);
+    } else if (d300_env_on("D300_DUAL60_DEV")) {
         /*
          * 正式器件模型（与 oracle dev_dual60 同口径，docs §107）：
          *   D300_DUAL60_DEV=1        建 0x60000000 / 0x61000000 两个通道

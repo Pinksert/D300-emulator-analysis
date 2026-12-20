@@ -1856,3 +1856,28 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - 报告 `results/analysis/all_buttons_working.md`；截图
   `ui_console_allbuttons_preview.png` / `ui_console_playback_preview.png`；
   README §3.1/工具表、`web_console_ui.md` 同步。
+
+
+### 9.20 第十二轮：CF/IDE 控制器 + FR30 片上 DMAC 模型合入（2026-12-20）
+
+- **来源**：用户补丁包 `D300_qemu_cf_model(1).zip`（`d300_cf.c/.h`、`meson.build`、
+  `nikon_d300.c`、`README_d300_cf.md`）。按原包合入，模型逻辑不改；`-Wall -Werror`
+  编译零警告。
+- **模型**：
+  - 双槽窗口 `0x60000000` / `0x61000000`（`0x4000` B），兼容 `dual60` 槽状态：
+    `+0x100` 状态（slot0 默认 `0x8C`、slot1 `0x80`）、`+0x103/+0x104/+0x109`，
+    `+0x1000` 起最小 CF CIS。
+  - ATA taskfile `+0x20..+0x27` / `+0x2E`：`0xEC` IDENTIFY、`0x20/0x21` 读、
+    `0x30/0x31` 写（默认只读保护，`D300_CF_RW=1` 才落盘）、`0xEF/0x91/0xE7/0xE0/0xE1`；
+    未知命令 `ERR|ABRT`；`AltStatus` bit2 软复位。
+  - FR30 片上 DMAC `0x0DC0` / `0x0DE0`（`0x20` B/通道）：`+0x00` 模式、`+0x04` 控制
+    （bit15 使能，完成后自动清零）、`+0x08` 外设端口、`+0x0C` SDRAM 地址、`+0x18` 字节数。
+  - 环境变量：`D300_CF=1`（优先于 `D300_DUAL60_DEV/RAM`）、`D300_CF_IMG`、
+    `D300_CF_RW`、`D300_CF_STATUS`（默认 `0x8C`）、`D300_CF_LOG`。
+- **新增断言**：`tools/probe_cf.py`（gdbstub 物理内存模式 `Qqemu.PhyMemMode:1`，
+  31 项：槽状态、IDENTIFY、PIO 单/多扇区读、只读保护、未知命令+软复位、空槽、
+  RW 落盘、DMAC 读写与 bit15 清零、默认关闭反向对照）。
+- **验收**：`ninja` 过；`check_phase1.py` 过；`parity_run.sh` A/B 35/35；
+  `probe_cf.py` 31/31；`gate_all.sh` 增行至 **36 维**（结果见 `results/analysis/gate_cf.log`）。
+- 报告 `results/analysis/cf_model_integration.md`；README 已同步（环境变量、工具表、
+  阶段表、关键逆向结论、36 维总入口）。

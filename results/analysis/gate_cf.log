@@ -1,0 +1,37 @@
+35 字段中段         全部用例 35/35 一致。 
+13 检查点            多点检查通过：13/13 个检查点 35/35 一致。 
+中断注入 12         中断注入验收通过：12/12 个用例 35/35 字段一致。 
+boot stub                   golden=191519  stub=191523  delta=4   boot stub 验收通过：链完整、34/34 字段一致、步数 +4 可解释。 
+未映射审计        审计通过：无未映射读、无未实现指令。 （未映射写只统计不拦截：写进去即丢弃，且报告已证明读=0。） 
+除法定向           用例 12006 组，失配 0 组 PASS：div0s 的 D1:D0 掩码与 div1/div2 的无符号借位都与 Oracle 一致 
+逻辑/ZN 语义定向  PASS：341/341 项全部通过 
+Oracle 机器层定向  PASS 108/108 通过 
+A3 定向              reti 之后第一条 = 0x001A4E00；延迟槽执行 1 次 PASS：中断返回到**分支目标**，延迟槽没有重跑（A3 生效） 
+指令分布+序列     指令分布 + PC 序列验收通过。 
+单指令差分        合计：2624/2624 组一致 PASS：所有可比对的指令都与 Oracle 逐字段一致 
+hw 设备边界定向   ALL PASS (23 项) 
+条件分支差分     合计：320/320 组一致 PASS：所有方向用例都与 Oracle 逐字段一致 
+控制流四条差分  合计：64/64 组一致 PASS：所有已做控制流用例都与 Oracle 逐字段一致 
+协处理器差分     合计：32/32 组一致 PASS：copop/copld/copst/copsv 与 Oracle 34 字段一致且符合手册陷阱语义 
+显示控制器断言   PASS：d300_lcd 的几何解码可断言，且该断言依赖设备真的在（反向对照成立） 
+完成通道断言      PASS：d300_done 的 bit15 确实放行 ISR，且该放行依赖设备存在（对照成立） 
+双通道器件断言   PASS：d300_dual60 的 +0x100 状态字节确实驱动链路，且该驱动依赖模型存在（对照成立） 
+CF/IDE 控制器断言  PASS：d300_cf 的 PIO/IDENTIFY/读写保护/片上 DMAC 与空槽/默认关闭对照全部成立（31 项） 
+门铃器件断言      PASS：d300_dev5c 的门铃确实触发 vec 0x33 并走到 set_flg(17,2)（反向对照成立） 
+调度器器件断言  disp 寄存器微差分：13/13 PASS（0x3F4/0x3FC 编码器 + 0x44 锁存，34 字段一致） PASS：d300_disp 固件 0x44 链路 + 0x3F4/0x3FC 编码器微差分全部通过 
+记录链门控         PASS：记录链第一道门由 SER50 STS107 bit3 自然控制（反向对照成立） 
+记录链写者         PASS：flag14 bit25 是 0x199272→0x19930A 写 310B=1 的必要前置（反向对照成立） 
+帧缓冲绘制断言  C 三次都真的跑到 dump 步数（防没跑到）             : PASS 帧缓冲绘制断言通过。 
+帧缓冲镜像显示  C 两次 dump steps == 12000000                              : PASS 帧缓冲镜像进显示表面断言通过。 
+0x60 事件裁定      PASS Oracle 有数据  应走有事件支: PASS 0x60 事件字节四方裁定通过（Oracle 空闲=无事件，与 QEMU 无EVT 一致）。 
+位串行 GPIO 断言  C 两次都跑到 2000000 步且轨迹非空（防没跑到）              : PASS d300_expeed 断言通过。 
+VNC 真实画面       VNC 真实画面端到端断言通过（display_opts ctx=0x9F5B6ED0）。 VNC 真实画面端到端断言通过。 
+多上下文真实屏幕 PASS 画面内容 md5 互不相同（180 个不同） 多上下文真实屏幕画廊断言通过。 
+FB1/FB2 放大显示   FB2-4 steps == 12000000                               : PASS 可配置帧缓冲源几何断言通过。 
+实时操作事件     [live-op] UP 返回首项后 OK：640x480 nz=222976 md5=03df06ecba40 (0.44s) [live-op] PASS -> /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/live_op_selftest.json 
+可操作界面        [live-ui] /reload OK：keymap 重载后状态仍为 playlist [live-ui] PASS -> /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/live_ui_selftest.json 
+相机 HUD 与复位   PASS: QMP cam/HUD/reset (h0=3b36f0b9 h1=a6389a89 h2=57f39b98) 
+自然启动 18 任务 PASS: natural boot 10M (alive=18/29 waiting=17 disp=1133 ser_word=True ser_evt=True d60_init=True d60_sts=True) 
+固件操作模拟     SELFTEST PASS PASS 无残留 qemu-system-fr 进程 
+覆盖总账           （executed 来自：d300-a、d300-b） 覆盖 168/168（100.0%），仍无验收 0 条 
+GATE_RC=0

@@ -235,8 +235,8 @@ def check_headers():
     if "fr_cancel_irq(s->env, DISP_VEC)" not in disp:
         bad += fail("hw/fr/d300_disp.c 写 0 撤销调度请求时必须调用 fr_cancel_irq()")
     for dev_file in ("d300_disp.c", "d300_dev5c.c", "d300_evt.c",
-                     "d300_done.c", "d300_dual60.c", "d300_ser50.c",
-                     "d300_watch.c"):
+                     "d300_done.c", "d300_dual60.c", "d300_cf.c",
+                     "d300_ser50.c", "d300_watch.c"):
         dev_src = read(os.path.join(HWFR, dev_file))
         if "qemu_register_reset(" not in dev_src:
             bad += fail(f"hw/fr/{dev_file} 缺 qemu_register_reset() 复位回调")

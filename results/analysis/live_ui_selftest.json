@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 36421,
+ "http_port": 34819,
  "steps": [
   {
    "name": "server_ready",
