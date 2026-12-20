@@ -10,8 +10,10 @@
      - GET /status：op=true、初始 state=playlist、11 个主键全部 available、640x480；
      - 初始画面指纹 == BASE_EXPECT（88b08e86f9d4）；
      - POST /op 走全键可用状态机：
-         MENU → menu0（03df06ecba40）→ DOWN → menu1（2149dfcf13a4）→ OK → foldersel
-         → BACK → playlist；
+         MENU → menuroot1（相机菜单根屏，撮影メニュー高亮）→ DOWN → menuroot2
+         → OK → custom0 → BACK → menuroot2 → UP → menuroot1 → OK → shoot0
+         → LEFT → menuroot1 → UP → menuroot0 → OK → menu0（03df06ecba40）
+         → DOWN → menu1（2149dfcf13a4）→ OK → foldersel → BACK → playlist；
          PLAY → playback0 → DOWN→playback1 → DOWN→playback2 → OK→playlist；
          PLAY→playback0→OK→start0→DOWN→start1→OK→timer→BACK→start0→BACK→
          playback0→BACK→playlist；
@@ -52,7 +54,12 @@ WORK = Path(os.environ.get("D300_WORK", str(Path.home() / "d300work")))
 WORK.mkdir(parents=True, exist_ok=True)
 
 BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
-MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # 播放菜单 page1（项 0..7）
+MENUROOT0_EXPECT = {"nz": 136536, "md5": "0a61dc5e0630"}  # 相机菜单根屏（再生メニュー高亮）
+MENUROOT1_EXPECT = {"nz": 136129, "md5": "df714d85b669"}  # 相机菜单根屏（撮影メニュー高亮）
+MENUROOT2_EXPECT = {"nz": 136543, "md5": "7c42a6f41c7f"}  # 相机菜单根屏（カスタムメニュー高亮）
+SHOOT0_EXPECT = {"nz": 217367, "md5": "f6cadca3af2a"}     # 撮影メニュー列表（row0）
+CUSTOM0_EXPECT = {"nz": 217708, "md5": "b9a5d393c030"}    # カスタムメニュー列表（row0）
+MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # 再生メニュー page1（项 0..7）
 DOWN_EXPECT = {"nz": 222976, "md5": "2149dfcf13a4"}   # 播放菜单 page2（项 1..8，项1 高亮）
 FOLDERSEL_EXPECT = {"nz": 79007, "md5": "8e0544fdf821"}
 PLAY0_EXPECT = {"nz": 81003, "md5": "3637d43c9352"}   # 再生（highlight 再生）
@@ -304,11 +311,27 @@ def main():
                 result["steps"][-1]["frame"] = fp2
             return j
 
-        # 4) 播放菜单：MENU -> menu0 -> DOWN -> menu1 -> OK -> foldersel -> BACK
-        j = op("MENU", MENU_EXPECT, "MENU 播放菜单 page1")
-        assert j["ok"] and j["mapped"] and j["state"] == "menu0", j
+        # 4) 相机菜单根屏（PDF p.24-28）：MENU -> menuroot1（撮影メニュー高亮）
+        j = op("MENU", MENUROOT1_EXPECT, "MENU 相机菜单根屏（撮影メニュー高亮）")
+        assert j["ok"] and j["mapped"] and j["state"] == "menuroot1", j
         assert j["prev_state"] == "playlist", j
         assert set(j["status"]["available"]) == set(AVAIL_MAIN), j
+        j = op("DOWN", MENUROOT2_EXPECT, "DOWN カスタムメニュー高亮")
+        assert j["ok"] and j["state"] == "menuroot2", j
+        j = op("OK", CUSTOM0_EXPECT, "OK 进入カスタムメニュー列表")
+        assert j["ok"] and j["state"] == "custom0", j
+        j = op("BACK", MENUROOT2_EXPECT, "BACK 回相机菜单根屏")
+        assert j["ok"] and j["state"] == "menuroot2", j
+        j = op("UP", MENUROOT1_EXPECT, "UP 撮影メニュー高亮")
+        assert j["ok"] and j["state"] == "menuroot1", j
+        j = op("OK", SHOOT0_EXPECT, "OK 进入撮影メニュー列表")
+        assert j["ok"] and j["state"] == "shoot0", j
+        j = op("LEFT", MENUROOT1_EXPECT, "LEFT 回相机菜单根屏")
+        assert j["ok"] and j["state"] == "menuroot1", j
+        j = op("UP", MENUROOT0_EXPECT, "UP 再生メニュー高亮")
+        assert j["ok"] and j["state"] == "menuroot0", j
+        j = op("OK", MENU_EXPECT, "OK 进入再生メニュー列表")
+        assert j["ok"] and j["state"] == "menu0", j
         j = op("DOWN", DOWN_EXPECT, "DOWN 翻到 page2 项1")
         assert j["ok"] and j["state"] == "menu1", j
         j = op("OK", FOLDERSEL_EXPECT, "OK 再生フォルダー設定")

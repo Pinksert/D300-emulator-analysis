@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 35227,
+ "http_port": 36023,
  "steps": [
   {
    "name": "server_ready",
@@ -21,6 +21,14 @@
      "bwtone",
      "clearhidden",
      "clearprint",
+     "custom0",
+     "custom1",
+     "custom2",
+     "custom3",
+     "custom4",
+     "custom5",
+     "custom6",
+     "custom7",
      "delall",
      "disp0",
      "disp1",
@@ -39,6 +47,11 @@
      "menu6",
      "menu7",
      "menu8",
+     "menuroot0",
+     "menuroot1",
+     "menuroot2",
+     "menuroot3",
+     "menuroot4",
      "playback0",
      "playback1",
      "playback2",
@@ -50,6 +63,21 @@
      "retouch4",
      "retouch5",
      "retouch6",
+     "setup0",
+     "setup1",
+     "setup2",
+     "setup3",
+     "setup4",
+     "setup5",
+     "setup6",
+     "shoot0",
+     "shoot1",
+     "shoot2",
+     "shoot3",
+     "shoot4",
+     "shoot5",
+     "shoot6",
+     "shoot7",
      "skytone",
      "slots",
      "start0",
@@ -74,6 +102,370 @@
      "UP"
     ],
     "mapped_by_state": {
+     "menuroot0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "menuroot1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "menuroot2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "menuroot3": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "menuroot4": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot3": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot4": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot5": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot6": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "shoot7": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom3": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom4": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom5": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom6": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "custom7": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup0": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup1": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup2": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup3": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup4": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup5": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setup6": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
      "playlist": [
       "BACK",
       "DELETE",
@@ -608,8 +1000,153 @@
    "resp": {
     "ok": true,
     "mapped": true,
-    "state": "menu0",
+    "state": "menuroot1",
     "prev_state": "playlist",
+    "goto": "menuroot1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 136129,
+    "md5": "df714d85b669"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot2",
+    "prev_state": "menuroot1",
+    "goto": "menuroot2",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x02"
+    ]
+   },
+   "frame": {
+    "nz": 136543,
+    "md5": "7c42a6f41c7f"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "custom0",
+    "prev_state": "menuroot2",
+    "goto": "custom0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF530 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 217708,
+    "md5": "b9a5d393c030"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot2",
+    "prev_state": "custom0",
+    "goto": "menuroot2",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x02"
+    ]
+   },
+   "frame": {
+    "nz": 136543,
+    "md5": "7c42a6f41c7f"
+   }
+  },
+  {
+   "name": "op_UP",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot1",
+    "prev_state": "menuroot2",
+    "goto": "menuroot1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 136129,
+    "md5": "df714d85b669"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "shoot0",
+    "prev_state": "menuroot1",
+    "goto": "shoot0",
+    "reason": null,
+    "cmds": [
+     "W16 0x9F5BFA5A 0x0008",
+     "SCREEN 0x9F5BFA50 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 217367,
+    "md5": "f6cadca3af2a"
+   }
+  },
+  {
+   "name": "op_LEFT",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot1",
+    "prev_state": "shoot0",
+    "goto": "menuroot1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 136129,
+    "md5": "df714d85b669"
+   }
+  },
+  {
+   "name": "op_UP",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot0",
+    "prev_state": "menuroot1",
+    "goto": "menuroot0",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 136536,
+    "md5": "0a61dc5e0630"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menu0",
+    "prev_state": "menuroot0",
     "goto": "menu0",
     "reason": null,
     "cmds": [

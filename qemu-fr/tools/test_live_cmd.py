@@ -218,9 +218,10 @@ def test_parser_and_semantics():
 
 
 # 默认 keymap（2026-12-17 全键可用版）：由 tools/op_keymap_build.py 生成，
-# 状态覆盖 playlist / menu0..8 / playback0..2 / start0..1 / timer / disp0..4 /
-# delall / foldersel / clearhidden / clearprint / frame_adv / yn4_* / yn6_* /
-# slots / folders / retouch0..6 / skytone / bwtone；全部 11 个主键在每个状态可用。
+# 状态覆盖 playlist / menuroot0..4 / shoot0..7 / custom0..7 / setup0..6 /
+# menu0..8 / playback0..2 / start0..1 / timer / disp0..4 / delall / foldersel /
+# clearhidden / clearprint / frame_adv / yn4_* / yn6_* / slots / folders /
+# retouch0..6 / skytone / bwtone；全部 11 个主键在每个状态可用。
 def test_default_keymap_matches_builder():
     sys.path.insert(0, HERE)
     import op_keymap_build
@@ -236,8 +237,8 @@ def test_default_keymap_matches_builder():
     full_keys = core_keys | {"UP", "DOWN"}
     for sname, tab in raw["states"].items():
         assert core_keys.issubset(tab.keys()), (sname, sorted(tab.keys()))
-    for sname in ("playlist", "menu0", "playback0", "disp0", "retouch0",
-                  "start0"):
+    for sname in ("playlist", "menuroot1", "shoot0", "custom0", "setup0",
+                  "menu0", "playback0", "disp0", "retouch0", "start0"):
         assert full_keys.issubset(raw["states"][sname].keys()), sname
         for name, ent in tab.items():
             assert ent["cmds"], (sname, name)

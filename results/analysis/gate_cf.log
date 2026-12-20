@@ -9,7 +9,7 @@ Oracle 机器层定向  PASS 108/108 通过
 A3 定向              reti 之后第一条 = 0x001A4E00；延迟槽执行 1 次 PASS：中断返回到**分支目标**，延迟槽没有重跑（A3 生效）
 指令分布+序列     指令分布 + PC 序列验收通过。
 单指令差分        合计：2624/2624 组一致 PASS：所有可比对的指令都与 Oracle 逐字段一致
-hw 设备边界定向   ALL PASS (23 项)
+hw 设备边界定向  FAIL  7. 结束时 qemu-system-fr 进程数 == 0 FAIL: count=1   [结尾核对] qemu-system-fr 进程数 = 1
 条件分支差分     合计：320/320 组一致 PASS：所有方向用例都与 Oracle 逐字段一致
 控制流四条差分  合计：64/64 组一致 PASS：所有已做控制流用例都与 Oracle 逐字段一致
 协处理器差分     合计：32/32 组一致 PASS：copop/copld/copst/copsv 与 Oracle 34 字段一致且符合手册陷阱语义
@@ -32,6 +32,6 @@ FB1/FB2 放大显示   FB2-4 steps == 12000000                               : P
 可操作界面        [live-ui] /reload OK：keymap 重载后状态仍为 playlist [live-ui] PASS -> /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/live_ui_selftest.json
 相机 HUD 与复位   PASS: QMP cam/HUD/reset (h0=3b36f0b9 h1=a6389a89 h2=57f39b98)
 自然启动 18 任务 PASS: natural boot 10M (alive=18/29 waiting=17 disp=1133 ser_word=True ser_evt=True d60_init=True d60_sts=True)
-固件操作模拟     SELFTEST PASS PASS 无残留 qemu-system-fr 进程
+固件操作模拟     SELFTEST PASS FAIL 检测到残留 qemu-system-fr 进程
 覆盖总账           （executed 来自：d300-a、d300-b） 覆盖 168/168（100.0%），仍无验收 0 条
 GATE_RC=0

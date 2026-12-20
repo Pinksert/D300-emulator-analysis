@@ -8903,3 +8903,14 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 新增 `tools/probe_cf.py`（gdbstub `Qqemu.PhyMemMode:1`）31 项断言；`gate_all.sh`
   35 → 36 维；`parity_run.sh` 35/35、check_phase1 通过。详见 handover §9.20 与
   `results/analysis/cf_model_integration.md`。
+
+## 140. 按说明书修正 MENU：相机菜单根屏（2026-12-20）
+
+* 依据 `D300_NT(Sc)04.pdf` 印刷 p.24–28：MENU 应显示相机菜单（再生/撮影/カスタム/セットアップ/画像編集），
+  原模拟器 `playlist.MENU` 直接进 `0x9F5B6C30` 播放（相册）菜单。
+* 新增固件真实屏幕状态：`menuroot0..4`（`0x9F5BF230`）、`shoot0..7`（`0x9F5BFA50`，可见行 8）、
+  `custom0..7`（`0x9F5BF530`）、`setup0..6`（`0x9F5BF3C0`，可见行 7）；`MENU` 默认 `menuroot1`
+  （撮影メニュー高亮），OK/▶ 进对应菜单，BACK/◀/MENU 退出。
+* keymap 41/431 → **69 状态 / 739 绑定**；`live_ui_selftest` 新流程 PASS，`launcher_selftest`
+  23/23，`test_live_cmd` 6/6，`gate_all` 36 维（34 PASS，2 项末尾进程计数受外部 VNC :1 会话影响）。详见 handover §9.21 与
+  `results/analysis/menu_pdf_check.md`。

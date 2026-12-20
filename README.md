@@ -57,9 +57,9 @@ python qemu-fr/tools/d300_view.py --op --port 5901
 # 浏览器打开 http://127.0.0.1:8765/
 ```
 
-- **真实菜单操作**：`playlist`（播放列表对话框）按 `MENU` → 播放菜单（9 项，自动两页翻页）→ `↑/↓` 移动高亮（`menu0..menu8`）→ `OK` 进入「再生フォルダー設定」子菜单 → `MENU` 返回。映射规则位于 `qemu-fr/tools/op_keymap.json`，通过 `fr-cpu.live-cmd-file` 在 `0x138CA0`（仅 UI 等待包装器 RP 范围）原子注入。
+- **真实菜单操作（对照说明书 PDF p.24–28）**：`playlist` 按 `MENU` → **相机菜单根屏** `0x9F5BF230`（5 行：再生メニュー / 撮影メニュー / カスタムメニュー / セットアップメニュー / 画像編集メニュー，默认高亮「撮影メニュー」）→ `↑/↓` 选菜单、`OK`/`▶` 进入：再生メニュー（9 项，`menu0..menu8`，自动两页翻页）、撮影メニュー（`shoot0..7`）、カスタムメニュー（`custom0..7`）、セットアップメニュー（`setup0..6`）、画像編集メニュー（`retouch0..6`）；`BACK`/`◀`/`MENU` 退出回 `playlist`。映射规则位于 `qemu-fr/tools/op_keymap.json`（69 状态 / 739 绑定），通过 `fr-cpu.live-cmd-file` 在 `0x138CA0`（仅 UI 等待包装器 RP 范围）原子注入；检查记录见 `results/analysis/menu_pdf_check.md`。
 - **相机与镜头模拟 HUD**：点工具栏 **「相机 HUD」**、按 `Tab` 或访问 `?hud=1`，即可在实时画面（含 `--op` 帧缓冲镜像模式）上叠加 30 键相机/镜头模拟面板（曝光三要素、EV100、白平衡、AF、闪光、Live View、4 款镜头预设、焦距/景深与快门计数）。HUD 走 `/ui` 原始 QEMU 按键通道，不写入 `live-cmd`，关闭后固件画面逐像素不变。
-- **播放菜单布局修正**：固件上下文 `C=0x9F5B6C30` 自带布局 `0x9F5BFDD8`（x=35 紧凑 8 行）+ 可见行 9 项会导致重叠；`op_keymap.json` 每次重绘前将其修正为富菜单布局 `0x9F5BFDF0`（可见行 8，分页记录表 `0x9F5B6C50` / `0x9F5B6C60`）。
+- **菜单布局修正**：播放菜单 `C=0x9F5B6C30` 自带布局 `0x9F5BFDD8`（x=35 紧凑 8 行）+ 可见行 9 项会导致重叠，`op_keymap.json` 每次重绘前改为富菜单布局 `0x9F5BFDF0`（可见行 8，分页记录表 `0x9F5B6C50` / `0x9F5B6C60`）；撮影メニュー `0x9F5BFA50` / セットアップメニュー `0x9F5BF3C0` 固件原始可见行 19/21 也会叠字，重绘前分别置可见行 8/7。
 
 ### 3. 运行验收
 
@@ -184,8 +184,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 | 工具 | 作用 |
 | --- | --- |
-| `run-ui.sh` / `ui_session.sh` / `launcher_selftest.py` | 窗口/VNC 启动、`--vram` 与 `--op` 模式、WSL 会话管理与启动器自检（19/19） |
-| `d300_view.py` / `d300_console.html` / `op_keymap.json` | Web 控制台（RFB 3.8 + live-cmd + 30 键相机 HUD + 状态化菜单映射） |
+| `run-ui.sh` / `ui_session.sh` / `launcher_selftest.py` | 窗口/VNC 启动、`--vram` 与 `--op` 模式、WSL 会话管理与启动器自检（23/23） |
+| `d300_view.py` / `d300_console.html` / `op_keymap.json` | Web 控制台（RFB 3.8 + live-cmd + 30 键相机 HUD + 状态化菜单映射：69 状态 / 739 绑定，MENU→相机菜单根屏） |
 | `parity_ui.sh` / `parity_ui.py` / `ui_shots.sh` | 6/6 菜单文本与 Oracle 对齐、5 状态像素闸门 |
 | `gen_help.py` / `gen_font.py` | 生成 `d300_help.h`（79 条帮助链接）与 `font7x12.h` |
 | `probe_ui_fb.sh` / `probe_vram_window.sh` / `probe_vram_vnc.sh` | 帧缓冲 `0x9F3E2B20` 绘制、窗口镜像与 VNC 端到端断言 |

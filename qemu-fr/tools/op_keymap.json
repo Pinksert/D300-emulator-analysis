@@ -1,11 +1,11 @@
 {
-  "_comment": "D300 按键 -> live-cmd 命令表（start-d300.bat / run-ui.sh --op + d300_view.py --op，由 tools/op_keymap_build.py 生成）。状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）、menu0..menu8（播放菜单 9 项：0削除 1再生フォルダー設定 2非表示設定 3再生画面設定 4撮影直後の画像確認 5削除後の次再生画像 6縦位置自動回転 7スライドショー 8プリント指定(DPOF)）、playback0..2（再生/インターバル設定/終了）、start0..1（開始/インターバル設定）、timer（2/3/5/10 秒）、disp0..4（設定終了/フォーカスポイント/ハイライト/RGBヒストグラム/撮影情報）、delall（削除确认）、foldersel（再生フォルダー：ND300/全て/記録中）、clearhidden、clearprint、frame_adv、yn4_* / yn6_*（する/しない）、slots（C8..C1）、folders、retouch0..6（D-ライティング/赤目補正/トリミング/モノトーン/フィルター効果/カラーカスタマイズ/編集前後の画像表示）、skytone、bwtone。每个状态都带全局键：MENU(播放菜单 page1)、PLAY(再生)、DELETE(削除确认)、INFO(再生画面設定)、THUMB(槽列表)、LEFT(修图菜单)、RIGHT(播放菜单 page1)；并在本状态定义 UP/DOWN/OK/BACK。",
+  "_comment": "D300 按键 -> live-cmd 命令表（start-d300.bat / run-ui.sh --op + d300_view.py --op，由 tools/op_keymap_build.py 生成）。状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）；menuroot0..4（相机菜单根屏，按 PDF：再生/撮影/カスタム/セットアップ/画像編集）、shoot0..7（撮影メニュー列表）、custom0..7（カスタムメニュー）、setup0..6（セットアップメニュー）、menu0..menu8（再生メニュー 9 项：0削除 1再生フォルダー設定 2非表示設定 3再生画面設定 4撮影直後の画像確認 5削除後の次再生画像 6縦位置自動回転 7スライドショー 8プリント指定(DPOF)）、playback0..2（再生/インターバル設定/終了）、start0..1（開始/インターバル設定）、timer（2/3/5/10 秒）、disp0..4（設定終了/フォーカスポイント/ハイライト/RGBヒストグラム/撮影情報）、delall（削除确认）、foldersel（再生フォルダー：ND300/全て/記録中）、clearhidden、clearprint、frame_adv、yn4_* / yn6_*（する/しない）、slots（C8..C1）、folders、retouch0..6（D-ライティング/赤目補正/トリミング/モノトーン/フィルター効果/カラーカスタマイズ/編集前後の画像表示）、skytone、bwtone。每个状态都带全局键：MENU(播放菜单 page1)、PLAY(再生)、DELETE(削除确认)、INFO(再生画面設定)、THUMB(槽列表)、LEFT(修图菜单)、RIGHT(播放菜单 page1)；并在本状态定义 UP/DOWN/OK/BACK。",
   "_state_schema": "{\"initial_state\":\"<name>\", \"states\": {\"<name>\": {\"<KEY>\": {\"cmds\":[\"...\"], \"goto\":\"<next state>\"} }}}；每个状态只列自己的键，没有顶层 keys。",
   "_command_format": "每行一条：# 起为注释。W8/16/32 赋值；OR/AND/ADD/SUB 8/16/32；INC8/16/32 ADDR MAX（旧值<MAX 则 +1）；DEC8/16/32 ADDR MIN（旧值>MIN 则 -1）；ZERO ADDR LEN 清零可写 RAM；ADDR:VAL16 = OR16；SCREEN <ctx> [row] 伪命令：d300_view 展开为清帧缓冲+切上下文 C+可选行号+置重绘标志+事件 0x08000000（重绘该固件屏幕）。只写可写 RAM（拒 ROM/MMIO/跨区），大端；W16/... 2 字节对齐、W32/... 4 字节对齐。",
   "_tokens": "d300_view.py 识别的按键名：UP DOWN LEFT RIGHT OK(Enter) BACK(Esc) BS(Backspace) MENU(M) PLAY(P) DELETE(D) INFO(I) THUMB(T) PAGEUP PAGEDOWN HOME END TAB SPACE",
   "initial_state": "playlist",
   "states": {
-    "playlist": {
+    "menuroot0": {
       "BACK": {
         "cmds": [
           "SCREEN 0x9F5BDD30"
@@ -20,14 +20,9 @@
       },
       "DOWN": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "INFO": {
         "cmds": [
@@ -37,11 +32,17 @@
       },
       "LEFT": {
         "cmds": [
-          "SCREEN 0x9F5B66D0 0x00"
+          "SCREEN 0x9F5BDD30"
         ],
-        "goto": "retouch0"
+        "goto": "playlist"
       },
       "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
         "cmds": [
           "W32 0x9F5B6C48 0x9F5BFDF0",
           "W16 0x9F5B6C3A 0x0008",
@@ -51,12 +52,6 @@
           "SCREEN 0x9F5B6C30"
         ],
         "goto": "menu0"
-      },
-      "OK": {
-        "cmds": [
-          "SCREEN 0x9F5B7030"
-        ],
-        "goto": "foldersel"
       },
       "PLAY": {
         "cmds": [
@@ -83,14 +78,1977 @@
       },
       "UP": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C60",
-          "W16 0x9F5B6C3C 0x0007",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x00"
         ],
-        "goto": "menu8"
+        "goto": "menuroot0"
+      }
+    },
+    "menuroot1": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x00"
+        ],
+        "goto": "shoot0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x00"
+        ],
+        "goto": "shoot0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x00"
+        ],
+        "goto": "menuroot0"
+      }
+    },
+    "menuroot2": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x00"
+        ],
+        "goto": "custom0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x00"
+        ],
+        "goto": "custom0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      }
+    },
+    "menuroot3": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x04"
+        ],
+        "goto": "menuroot4"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x00"
+        ],
+        "goto": "setup0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x00"
+        ],
+        "goto": "setup0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      }
+    },
+    "menuroot4": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x04"
+        ],
+        "goto": "menuroot4"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5B66D0 0x00"
+        ],
+        "goto": "retouch0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5B66D0 0x00"
+        ],
+        "goto": "retouch0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      }
+    },
+    "shoot0": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x01"
+        ],
+        "goto": "shoot1"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x00"
+        ],
+        "goto": "shoot0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x00"
+        ],
+        "goto": "shoot0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x00"
+        ],
+        "goto": "shoot0"
+      }
+    },
+    "shoot1": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x02"
+        ],
+        "goto": "shoot2"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x01"
+        ],
+        "goto": "shoot1"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x01"
+        ],
+        "goto": "shoot1"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x00"
+        ],
+        "goto": "shoot0"
+      }
+    },
+    "shoot2": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x03"
+        ],
+        "goto": "shoot3"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x02"
+        ],
+        "goto": "shoot2"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x02"
+        ],
+        "goto": "shoot2"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x01"
+        ],
+        "goto": "shoot1"
+      }
+    },
+    "shoot3": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x04"
+        ],
+        "goto": "shoot4"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x03"
+        ],
+        "goto": "shoot3"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x03"
+        ],
+        "goto": "shoot3"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x02"
+        ],
+        "goto": "shoot2"
+      }
+    },
+    "shoot4": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x05"
+        ],
+        "goto": "shoot5"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x04"
+        ],
+        "goto": "shoot4"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x04"
+        ],
+        "goto": "shoot4"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x03"
+        ],
+        "goto": "shoot3"
+      }
+    },
+    "shoot5": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x06"
+        ],
+        "goto": "shoot6"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x05"
+        ],
+        "goto": "shoot5"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x05"
+        ],
+        "goto": "shoot5"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x04"
+        ],
+        "goto": "shoot4"
+      }
+    },
+    "shoot6": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x07"
+        ],
+        "goto": "shoot7"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x06"
+        ],
+        "goto": "shoot6"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x06"
+        ],
+        "goto": "shoot6"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x05"
+        ],
+        "goto": "shoot5"
+      }
+    },
+    "shoot7": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x07"
+        ],
+        "goto": "shoot7"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x07"
+        ],
+        "goto": "shoot7"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x07"
+        ],
+        "goto": "shoot7"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BFA5A 0x0008",
+          "SCREEN 0x9F5BFA50 0x06"
+        ],
+        "goto": "shoot6"
+      }
+    },
+    "custom0": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x01"
+        ],
+        "goto": "custom1"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x00"
+        ],
+        "goto": "custom0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x00"
+        ],
+        "goto": "custom0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x00"
+        ],
+        "goto": "custom0"
+      }
+    },
+    "custom1": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x02"
+        ],
+        "goto": "custom2"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x01"
+        ],
+        "goto": "custom1"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x01"
+        ],
+        "goto": "custom1"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x00"
+        ],
+        "goto": "custom0"
+      }
+    },
+    "custom2": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x03"
+        ],
+        "goto": "custom3"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x02"
+        ],
+        "goto": "custom2"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x02"
+        ],
+        "goto": "custom2"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x01"
+        ],
+        "goto": "custom1"
+      }
+    },
+    "custom3": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x04"
+        ],
+        "goto": "custom4"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x03"
+        ],
+        "goto": "custom3"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x03"
+        ],
+        "goto": "custom3"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x02"
+        ],
+        "goto": "custom2"
+      }
+    },
+    "custom4": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x05"
+        ],
+        "goto": "custom5"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x04"
+        ],
+        "goto": "custom4"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x04"
+        ],
+        "goto": "custom4"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x03"
+        ],
+        "goto": "custom3"
+      }
+    },
+    "custom5": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x06"
+        ],
+        "goto": "custom6"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x05"
+        ],
+        "goto": "custom5"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x05"
+        ],
+        "goto": "custom5"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x04"
+        ],
+        "goto": "custom4"
+      }
+    },
+    "custom6": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x07"
+        ],
+        "goto": "custom7"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x06"
+        ],
+        "goto": "custom6"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x06"
+        ],
+        "goto": "custom6"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x05"
+        ],
+        "goto": "custom5"
+      }
+    },
+    "custom7": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x07"
+        ],
+        "goto": "custom7"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x02"
+        ],
+        "goto": "menuroot2"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x07"
+        ],
+        "goto": "custom7"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x07"
+        ],
+        "goto": "custom7"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF530 0x06"
+        ],
+        "goto": "custom6"
+      }
+    },
+    "setup0": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x01"
+        ],
+        "goto": "setup1"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x00"
+        ],
+        "goto": "setup0"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x00"
+        ],
+        "goto": "setup0"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x00"
+        ],
+        "goto": "setup0"
+      }
+    },
+    "setup1": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x02"
+        ],
+        "goto": "setup2"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x01"
+        ],
+        "goto": "setup1"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x01"
+        ],
+        "goto": "setup1"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x00"
+        ],
+        "goto": "setup0"
+      }
+    },
+    "setup2": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x03"
+        ],
+        "goto": "setup3"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x02"
+        ],
+        "goto": "setup2"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x02"
+        ],
+        "goto": "setup2"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x01"
+        ],
+        "goto": "setup1"
+      }
+    },
+    "setup3": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x04"
+        ],
+        "goto": "setup4"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x03"
+        ],
+        "goto": "setup3"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x03"
+        ],
+        "goto": "setup3"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x02"
+        ],
+        "goto": "setup2"
+      }
+    },
+    "setup4": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x05"
+        ],
+        "goto": "setup5"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x04"
+        ],
+        "goto": "setup4"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x04"
+        ],
+        "goto": "setup4"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x03"
+        ],
+        "goto": "setup3"
+      }
+    },
+    "setup5": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x06"
+        ],
+        "goto": "setup6"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x05"
+        ],
+        "goto": "setup5"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x05"
+        ],
+        "goto": "setup5"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x04"
+        ],
+        "goto": "setup4"
+      }
+    },
+    "setup6": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x06"
+        ],
+        "goto": "setup6"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x06"
+        ],
+        "goto": "setup6"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x06"
+        ],
+        "goto": "setup6"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x05"
+        ],
+        "goto": "setup5"
+      }
+    },
+    "playlist": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5B66D0 0x00"
+        ],
+        "goto": "retouch0"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5B7030"
+        ],
+        "goto": "foldersel"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x01"
+        ],
+        "goto": "menuroot1"
       }
     },
     "menu0": {
@@ -918,14 +2876,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -941,14 +2894,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -996,14 +2944,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1019,14 +2962,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1074,14 +3012,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1097,14 +3030,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1152,14 +3080,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1175,14 +3098,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1230,14 +3148,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1253,14 +3166,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1302,14 +3210,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1325,14 +3228,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1374,14 +3272,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1397,14 +3290,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1452,14 +3340,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1475,14 +3358,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1530,14 +3408,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1553,14 +3426,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1608,14 +3476,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1631,14 +3494,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1686,14 +3544,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -1709,14 +3562,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1781,14 +3629,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1847,14 +3690,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1923,14 +3761,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -1999,14 +3832,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2075,14 +3903,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2157,14 +3980,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2245,14 +4063,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2333,14 +4146,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2421,14 +4229,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2470,14 +4273,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -2493,14 +4291,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2559,14 +4352,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -2608,14 +4396,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -2686,14 +4469,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -2764,14 +4542,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -2842,14 +4615,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -2920,14 +4688,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -2998,14 +4761,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -3076,14 +4834,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -3148,14 +4901,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -3171,14 +4919,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [
@@ -3214,14 +4957,9 @@
       },
       "MENU": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "OK": {
         "cmds": [
@@ -3237,14 +4975,9 @@
       },
       "RIGHT": {
         "cmds": [
-          "W32 0x9F5B6C48 0x9F5BFDF0",
-          "W16 0x9F5B6C3A 0x0008",
-          "W32 0x9F5B6C4C 0x9F5B6C50",
-          "W16 0x9F5B6C3C 0x0000",
-          "W16 0x9F5B6C3E 0x0000",
-          "SCREEN 0x9F5B6C30"
+          "SCREEN 0x9F5BF230 0x01"
         ],
-        "goto": "menu0"
+        "goto": "menuroot1"
       },
       "THUMB": {
         "cmds": [

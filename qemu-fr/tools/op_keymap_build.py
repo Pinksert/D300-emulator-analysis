@@ -35,6 +35,15 @@ DEFAULT_OUT = os.path.join(HERE, "op_keymap.json")
 # ------------------------------------------------------------------ 上下文
 CTX_PLAYLIST = 0x9F5BDD30
 CTX_MENU = 0x9F5B6C30
+# 相机菜单选择根屏（PDF p.24-28：再生/撮影/カスタム/セットアップ/画像編集 五个菜单）
+CTX_MENU_ROOT = 0x9F5BF230      # 5 行菜单选择屏（C+0x0C 光标有效，默认 5/5）
+CTX_MENU_SHOOT = 0x9F5BFA50     # 撮影メニュー（固件原始可见行 19，需改 8 防叠字）
+CTX_MENU_CUSTOM = 0x9F5BF530    # カスタムメニュー（8 项）
+CTX_MENU_SETUP = 0x9F5BF3C0     # セットアップメニュー（固件原始可见行 21，需改 7 防叠字）
+MENU_ROOT_MAX = 4
+SHOOT_ROWS = 8
+CUSTOM_ROWS = 8
+SETUP_ROWS = 7
 CTX_PLAYBACK = 0x9F5B6DB0
 CTX_START = 0x9F5B6CE0
 CTX_TIMER = 0x9F5B6D20
@@ -95,6 +104,15 @@ def menu_cmds(item):
     ]
 
 
+def row_cmds(ctx, visible=None, row=None):
+    """菜单列表屏：必要时先改 C+0x0A 可见行数，再切屏并写光标行。"""
+    cmds = []
+    if visible is not None:
+        cmds.append("W16 0x%08X 0x%04X" % (ctx + 0x0A, visible))
+    cmds.append(screen(ctx, row))
+    return cmds
+
+
 def ent(cmds, goto=None):
     d = collections.OrderedDict([("cmds", list(cmds))])
     if goto:
@@ -105,13 +123,14 @@ def ent(cmds, goto=None):
 def globals_for():
     """所有状态共享的全局跳转（状态里可用同名键覆盖）。"""
     return {
-        "MENU": (menu_cmds(0), "menu0"),
+        # PDF p.24-28：MENU 打开相机菜单，默认落在「撮影メニュー」而不是相册菜单
+        "MENU": ([screen(CTX_MENU_ROOT, 1)], "menuroot1"),
         "PLAY": ([screen(CTX_PLAYBACK, 0)], "playback0"),
         "DELETE": ([screen(CTX_DELETE_ALL)], "delall"),
         "INFO": ([screen(CTX_DISPLAY, 0)], "disp0"),
         "THUMB": ([screen(CTX_SLOT_LIST)], "slots"),
         "LEFT": ([screen(CTX_RETOUCH, 0)], "retouch0"),
-        "RIGHT": (menu_cmds(0), "menu0"),
+        "RIGHT": ([screen(CTX_MENU_ROOT, 1)], "menuroot1"),
     }
 
 
@@ -129,15 +148,63 @@ def make_state(extra):
 def build_states():
     states = collections.OrderedDict()
 
+    # ---------------------------------------------------------- 相机菜单根屏（5 个菜单）
+    # PDF p.24-28：按 MENU 进入相机菜单，默认高亮「撮影メニュー」；↑/↓ 换菜单，
+    # ▶/OK 进入所选菜单列表，MENU/BACK/◀ 退出菜单。
+    root_enter = {
+        0: (menu_cmds(0), "menu0"),                       # 再生メニュー
+        1: (row_cmds(CTX_MENU_SHOOT, SHOOT_ROWS, 0), "shoot0"),
+        2: (row_cmds(CTX_MENU_CUSTOM, None, 0), "custom0"),
+        3: (row_cmds(CTX_MENU_SETUP, SETUP_ROWS, 0), "setup0"),
+        4: ([screen(CTX_RETOUCH, 0)], "retouch0"),        # 画像編集メニュー
+    }
+    for row in range(MENU_ROOT_MAX + 1):
+        enter_cmds, enter_goto = root_enter[row]
+        extra = {
+            "UP": ([screen(CTX_MENU_ROOT, max(row - 1, 0))],
+                   "menuroot%d" % max(row - 1, 0)),
+            "DOWN": ([screen(CTX_MENU_ROOT, min(row + 1, MENU_ROOT_MAX))],
+                     "menuroot%d" % min(row + 1, MENU_ROOT_MAX)),
+            "OK": (enter_cmds, enter_goto),
+            "RIGHT": (enter_cmds, enter_goto),
+            "LEFT": ([screen(CTX_PLAYLIST)], "playlist"),
+            "BACK": ([screen(CTX_PLAYLIST)], "playlist"),
+            "MENU": ([screen(CTX_PLAYLIST)], "playlist"),
+        }
+        states["menuroot%d" % row] = make_state(extra)
+
+    # ---------------------------------------------------------- 撮影 / カスタム / セットアップ菜单列表
+    for name, ctx, visible, rows, back_row in (
+            ("shoot", CTX_MENU_SHOOT, SHOOT_ROWS, SHOOT_ROWS, 1),
+            ("custom", CTX_MENU_CUSTOM, None, CUSTOM_ROWS, 2),
+            ("setup", CTX_MENU_SETUP, SETUP_ROWS, SETUP_ROWS, 3)):
+        for row in range(rows):
+            cmds = row_cmds(ctx, visible, row)
+            extra = {
+                "UP": (row_cmds(ctx, visible, max(row - 1, 0)),
+                       "%s%d" % (name, max(row - 1, 0))),
+                "DOWN": (row_cmds(ctx, visible, min(row + 1, rows - 1)),
+                         "%s%d" % (name, min(row + 1, rows - 1))),
+                "OK": (cmds, "%s%d" % (name, row)),
+                "RIGHT": (cmds, "%s%d" % (name, row)),
+                "LEFT": ([screen(CTX_MENU_ROOT, back_row)],
+                         "menuroot%d" % back_row),
+                "BACK": ([screen(CTX_MENU_ROOT, back_row)],
+                         "menuroot%d" % back_row),
+                "MENU": ([screen(CTX_PLAYLIST)], "playlist"),
+            }
+            states["%s%d" % (name, row)] = make_state(extra)
+
     # ---------------------------------------------------------- 顶层 playlist
     states["playlist"] = make_state({
-        # 顶层：↑/↓ 进菜单（末尾/开头项），OK 选文件夹，BACK 顶层重绘
-        "UP": (menu_cmds(8), "menu8"),
-        "DOWN": (menu_cmds(0), "menu0"),
+        # 顶层：MENU 进相机菜单根屏（撮影メニュー高亮）；OK 选文件夹，BACK 顶层重绘
+        "UP": ([screen(CTX_MENU_ROOT, 1)], "menuroot1"),
+        "DOWN": ([screen(CTX_MENU_ROOT, 1)], "menuroot1"),
         "OK": ([screen(CTX_FOLDER_SELECT)], "foldersel"),
         "BACK": ([screen(CTX_PLAYLIST)], "playlist"),
         "LEFT": ([screen(CTX_RETOUCH, 0)], "retouch0"),
-        "RIGHT": (menu_cmds(0), "menu0"),
+        "RIGHT": ([screen(CTX_MENU_ROOT, 1)], "menuroot1"),
+        "MENU": ([screen(CTX_MENU_ROOT, 1)], "menuroot1"),
     })
 
     # ---------------------------------------------------------- 播放菜单 9 项
@@ -295,8 +362,11 @@ def build_doc():
     doc["_comment"] = (
         "D300 按键 -> live-cmd 命令表（start-d300.bat / run-ui.sh --op + "
         "d300_view.py --op，由 tools/op_keymap_build.py 生成）。"
-        "状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）、"
-        "menu0..menu8（播放菜单 9 项：0削除 1再生フォルダー設定 2非表示設定 "
+        "状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）；"
+        "menuroot0..4（相机菜单根屏，按 PDF：再生/撮影/カスタム/セットアップ/画像編集）、"
+        "shoot0..7（撮影メニュー列表）、custom0..7（カスタムメニュー）、"
+        "setup0..6（セットアップメニュー）、"
+        "menu0..menu8（再生メニュー 9 项：0削除 1再生フォルダー設定 2非表示設定 "
         "3再生画面設定 4撮影直後の画像確認 5削除後の次再生画像 6縦位置自動回転 "
         "7スライドショー 8プリント指定(DPOF)）、playback0..2（再生/インターバル設定/終了）、"
         "start0..1（開始/インターバル設定）、timer（2/3/5/10 秒）、"
@@ -346,7 +416,7 @@ def main():
     print("op_keymap: %d states, %d key bindings, %d bytes -> %s"
           % (len(doc["states"]), total, os.path.getsize(a.out), a.out))
     if a.print_stats:
-        for s in ("playlist", "menu0", "playback0", "disp0", "retouch0"):
+        for s in ("playlist", "menuroot1", "shoot0", "menu0", "playback0", "disp0", "retouch0"):
             print("%-10s %s" % (s, sorted(doc["states"][s])))
     return 0
 

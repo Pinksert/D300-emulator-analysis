@@ -4,15 +4,15 @@
   "display": 7,
   "vnc_port": 5907,
   "http_port": 8771,
-  "elapsed_s": 34.95,
-  "passed": 19,
-  "total": 19,
+  "elapsed_s": 35.33,
+  "passed": 23,
+  "total": 23,
   "all_ok": true,
   "checks": [
     {
       "name": "Web 控制台就绪（/status）",
       "ok": true,
-      "detail": "4.22s"
+      "detail": "4.28s"
     },
     {
       "name": "status.op=true",
@@ -40,17 +40,17 @@
       "detail": "921600"
     },
     {
-      "name": "MENU ok + state playlist->menu0",
+      "name": "MENU ok + state playlist->menuroot1（相机菜单）",
       "ok": true,
-      "detail": "menu0"
+      "detail": "menuroot1"
     },
     {
-      "name": "MENU 后画面变化",
+      "name": "MENU 后画面变化（相机菜单根屏）",
       "ok": true,
       "detail": "0b150fd3->1d1a8b9e"
     },
     {
-      "name": "menu0 11 主键全部可用",
+      "name": "menuroot1 11 主键全部可用",
       "ok": true,
       "detail": "['BACK', 'DELETE', 'DOWN', 'INFO', 'LEFT', 'MENU', 'OK', 'PLAY', 'RIGHT', 'THUMB', 'UP']"
     },
@@ -60,6 +60,26 @@
       "detail": "unmapped"
     },
     {
+      "name": "UP ok + state menuroot1->menuroot0",
+      "ok": true,
+      "detail": "menuroot0"
+    },
+    {
+      "name": "UP 后画面变化（再生メニュー高亮）",
+      "ok": true,
+      "detail": "1d1a8b9e->50e3d800"
+    },
+    {
+      "name": "OK ok + state menuroot0->menu0",
+      "ok": true,
+      "detail": "menu0"
+    },
+    {
+      "name": "OK 后画面变化（再生メニュー列表）",
+      "ok": true,
+      "detail": "50e3d800->b027b9e2"
+    },
+    {
       "name": "DOWN ok + state menu0->menu1",
       "ok": true,
       "detail": "menu1"
@@ -67,7 +87,7 @@
     {
       "name": "DOWN 后画面变化",
       "ok": true,
-      "detail": "1d1a8b9e->3a54b8ce"
+      "detail": "b027b9e2->9ed5fc3c"
     },
     {
       "name": "OK ok + state menu1->foldersel",
@@ -77,7 +97,7 @@
     {
       "name": "OK 后画面变化（再生フォルダー設定）",
       "ok": true,
-      "detail": "3a54b8ce->56338a4b"
+      "detail": "9ed5fc3c->601edb60"
     },
     {
       "name": "BACK ok + state foldersel->playlist",
@@ -87,7 +107,7 @@
     {
       "name": "BACK 后画面变化（回播放列表）",
       "ok": true,
-      "detail": "56338a4b->a027c5ac"
+      "detail": "601edb60->1d1a8b9e"
     },
     {
       "name": "launcher 退出码 0",

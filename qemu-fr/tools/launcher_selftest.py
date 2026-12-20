@@ -8,7 +8,8 @@
   1. 以 D300_NO_BROWSER=1 D300_UI_SECONDS=30 运行 `start-d300.bat 7`；
   2. 轮询 http://127.0.0.1:8771/status 等到 Web 控制台就绪；
   3. 校验 /status（op=true, 640x480, state=playlist, 11 个主键全部 available）、/frame 640*480*3；
-  4. POST /op：MENU→menu0 → DOWN→menu1 → OK→foldersel → BACK→playlist，
+  4. POST /op：MENU→menuroot1（相机菜单根屏）→ UP→menuroot0 → OK→menu0
+     → DOWN→menu1 → OK→foldersel → BACK→playlist，
      每步校验 state/available 与画面指纹变化；未映射键 PAGEUP 必须 ok=False/mapped=False 且 state 不变；
   5. 等 bat 自行退出（viewer --seconds 到点 → cleanup 杀 QEMU），校验 rc=0、
      日志含 cleanup / STOPPED、WSL 内显示号 7 的 VNC 端口与 pid 文件均已消失；
@@ -135,37 +136,49 @@ def main():
         h0 = hashlib.sha256(frame).hexdigest()
 
         r = http_post("/op", "MENU")
-        check("MENU ok + state playlist->menu0",
-              r.get("ok") is True and r.get("state") == "menu0"
+        check("MENU ok + state playlist->menuroot1（相机菜单）",
+              r.get("ok") is True and r.get("state") == "menuroot1"
               and r.get("prev_state") == "playlist", r.get("state"))
         h1 = wait_until(lambda: (lambda h: h if h != h0 else None)(frame_hash()), 10.0, 0.3)
-        check("MENU 后画面变化", bool(h1), h0[:8] + "->" + (h1 or "?")[:8])
+        check("MENU 后画面变化（相机菜单根屏）", bool(h1), h0[:8] + "->" + (h1 or "?")[:8])
         st = status()
-        check("menu0 11 主键全部可用",
+        check("menuroot1 11 主键全部可用",
               st.get("available") == avail_main, st.get("available"))
 
         r = http_post("/op", "PAGEUP")
         check("未映射 PAGEUP 不伪造事件",
               r.get("ok") is False and r.get("mapped") is False
-              and r.get("reason") == "unmapped" and r.get("state") == "menu0", r.get("reason"))
+              and r.get("reason") == "unmapped" and r.get("state") == "menuroot1", r.get("reason"))
+
+        r = http_post("/op", "UP")
+        check("UP ok + state menuroot1->menuroot0",
+              r.get("ok") is True and r.get("state") == "menuroot0", r.get("state"))
+        h2 = wait_until(lambda: (lambda h: h if h != h1 else None)(frame_hash()), 10.0, 0.3)
+        check("UP 后画面变化（再生メニュー高亮）", bool(h2), (h1 or "?")[:8] + "->" + (h2 or "?")[:8])
+
+        r = http_post("/op", "OK")
+        check("OK ok + state menuroot0->menu0",
+              r.get("ok") is True and r.get("state") == "menu0", r.get("state"))
+        h3 = wait_until(lambda: (lambda h: h if h != h2 else None)(frame_hash()), 10.0, 0.3)
+        check("OK 后画面变化（再生メニュー列表）", bool(h3), (h2 or "?")[:8] + "->" + (h3 or "?")[:8])
 
         r = http_post("/op", "DOWN")
         check("DOWN ok + state menu0->menu1",
               r.get("ok") is True and r.get("state") == "menu1", r.get("state"))
-        h2 = wait_until(lambda: (lambda h: h if h != h1 else None)(frame_hash()), 10.0, 0.3)
-        check("DOWN 后画面变化", bool(h2), (h1 or "?")[:8] + "->" + (h2 or "?")[:8])
+        h4 = wait_until(lambda: (lambda h: h if h != h3 else None)(frame_hash()), 10.0, 0.3)
+        check("DOWN 后画面变化", bool(h4), (h3 or "?")[:8] + "->" + (h4 or "?")[:8])
 
         r = http_post("/op", "OK")
         check("OK ok + state menu1->foldersel",
               r.get("ok") is True and r.get("state") == "foldersel", r.get("state"))
-        h3 = wait_until(lambda: (lambda h: h if h != h2 else None)(frame_hash()), 10.0, 0.3)
-        check("OK 后画面变化（再生フォルダー設定）", bool(h3), (h2 or "?")[:8] + "->" + (h3 or "?")[:8])
+        h5 = wait_until(lambda: (lambda h: h if h != h4 else None)(frame_hash()), 10.0, 0.3)
+        check("OK 后画面变化（再生フォルダー設定）", bool(h5), (h4 or "?")[:8] + "->" + (h5 or "?")[:8])
 
         r = http_post("/op", "BACK")
         check("BACK ok + state foldersel->playlist",
               r.get("ok") is True and r.get("state") == "playlist", r.get("state"))
-        h4 = wait_until(lambda: (lambda h: h if h != h3 else None)(frame_hash()), 10.0, 0.3)
-        check("BACK 后画面变化（回播放列表）", bool(h4), (h3 or "?")[:8] + "->" + (h4 or "?")[:8])
+        h6 = wait_until(lambda: (lambda h: h if h != h5 else None)(frame_hash()), 10.0, 0.3)
+        check("BACK 后画面变化（回播放列表）", bool(h6), (h5 or "?")[:8] + "->" + (h6 or "?")[:8])
 
         rc = proc.wait(timeout=45)
         check("launcher 退出码 0", rc == 0, rc)

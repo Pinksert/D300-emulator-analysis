@@ -1882,3 +1882,25 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `probe_cf.py` 31/31；`gate_all.sh` 增行至 **36 维**（结果见 `results/analysis/gate_cf.log`）。
 - 报告 `results/analysis/cf_model_integration.md`；README 已同步（环境变量、工具表、
   阶段表、关键逆向结论、36 维总入口）。
+
+### 9.21 对照说明书修正 MENU 按钮：打开相机菜单根屏而非相册菜单（2026-12-20）
+
+- **依据**：`D300_NT(Sc)04.pdf`（中文 D300 说明书）PDF p.50–54 / 印刷 p.24–28：
+  MENU（G）显示相机菜单（6 选项卡：播放/拍摄/个人设定/设定/润饰/我的菜单），
+  操作顺序为「MENU 显示菜单 → ▲/▼ 选菜单 → ▶ 定位 → ▲/▼ 选菜单项 → ▶ 显示选项 → OK」。
+- **原问题**：`playlist`（未登录播放列表对话框）按 MENU 直接 `SCREEN 0x9F5B6C30`（播放/相册菜单），
+  缺相机菜单选择一级且默认落到相册菜单。
+- **修正**（`op_keymap_build.py` 生成 69 状态 / 739 绑定）：
+  - 全局 MENU/RIGHT（含 playlist）→ `menuroot1`：固件真实相机菜单根屏 `0x9F5BF230`
+    （再生メニュー / 撮影メニュー / カスタムメニュー / セットアップメニュー / 画像編集メニュー），
+    默认高亮「撮影メニュー」；C+0x0C 光标 0..4 有效。
+  - 根屏 OK/▶：0→menu0（再生 9 项）、1→shoot0..7（`0x9F5BFA50`，可见行置 8）、
+    2→custom0..7（`0x9F5BF530`）、3→setup0..6（`0x9F5BF3C0`，可见行置 7）、
+    4→retouch0；BACK/◀/MENU 回 playlist。
+  - 列表 UP/DOWN 移动行高亮，BACK/◀ 回根屏，MENU 退出到 playlist。
+- **实测指纹**（Web 控制台真实 VNC 画面）：menuroot1 `136,129/df714d85b669`；menuroot0
+  `136,536/0a61dc5e0630`；menuroot2 `136,543/7c42a6f41c7f`；shoot0 `217,367/f6cadca3af2a`；
+  custom0 `217,708/b9a5d393c030`；原 playlist/menu0/menu1/foldersel 指纹不变。
+- **验收**：`test_live_cmd.py` 6/6；`live_ui_selftest.py` PASS（新流程）；`launcher_selftest.py`
+  23/23；`gate_all.sh` 36 维（34 直接 PASS，2 项末尾进程计数受外部已有 VNC :1 会话影响）。报告 `results/analysis/menu_pdf_check.md`，截图
+  `menu_pdf_root_shoot.png` / `menu_pdf_shoot_menu.png` / `menu_pdf_custom_menu.png`。
