@@ -1538,8 +1538,77 @@ uint32_t HELPER(fr_callprobe)(CPUArchState *env, uint32_t pc, uint32_t next_pc)
     if (env->call_after_step != 0 && env->insn_count < env->call_after_step) {
         return 0;
     }
-    if (env->call_max != 0 && env->call_count >= env->call_max) {
+    if (env->call_seq && env->call_seq[0] != '\0') {
+        const char *p = env->call_seq;
+        uint32_t idx = 0;
+        while (*p && idx < env->call_seq_idx) {
+            const char *semi = strchr(p, ';');
+            if (!semi) { return 0; }
+            p = semi + 1;
+            idx++;
+        }
+        if (!*p) { return 0; }
+        const char *semi = strchr(p, ';');
+        size_t len = semi ? (size_t)(semi - p) : strlen(p);
+        char buf[128];
+        if (len >= sizeof(buf)) { len = sizeof(buf) - 1; }
+        memcpy(buf, p, len);
+        buf[len] = '\0';
+        uint32_t prev_r0 = env->r[0];
+        uint32_t prev_r4 = env->r[4];
+        uint32_t args[5] = { 0, 0, 0, 0, 0 };
+        int n = 0;
+        char *tok = strtok(buf, ":");
+        while (tok && n < 5) {
+            if (strcmp(tok, "r0") == 0 || strcmp(tok, "R0") == 0) {
+                args[n] = prev_r0;
+            } else if (strcmp(tok, "r4") == 0 || strcmp(tok, "R4") == 0) {
+                args[n] = prev_r4;
+            } else {
+                args[n] = (uint32_t)strtoul(tok, NULL, 0);
+            }
+            n++;
+            tok = strtok(NULL, ":");
+        }
+        if (n >= 1 && args[0] != 0) {
+            bool has_more = (semi && semi[1] != '\0');
+            if (env->call_seq_idx == 0 && env->call_sp != 0) {
+                env->r[15] = env->call_sp;
+            }
+            if (env->call_seq_idx > 0 && env->call2_after_step != 0 &&
+                env->insn_count < env->call2_after_step) {
+                return 0;
+            }
+            if (n >= 2) { env->r[4] = args[1]; }
+            if (n >= 3) { env->r[5] = args[2]; }
+            if (n >= 4) { env->r[6] = args[3]; }
+            if (n >= 5) { env->r[7] = args[4]; }
+            env->rp = has_more ? pc : next_pc;
+            env->pc = args[0];
+            env->call_seq_idx++;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-CALL-SEQ[%u]: prev_r0=0x%08x prev_r4=0x%08x -> call 0x%08x "
+                          "r4=0x%08x r5=0x%08x r6=0x%08x r7=0x%08x ret=0x%08x "
+                          "(steps=%" PRIu64 ")\n",
+                          env->call_seq_idx - 1, prev_r0, prev_r4, args[0],
+                          env->r[4], env->r[5], env->r[6], env->r[7],
+                          env->rp, env->insn_count);
+            return 1;
+        }
         return 0;
+    }
+    uint32_t effective_max = env->call_max ? (env->call_max + (env->call2_target ? 1u : 0u)) : 0u;
+    uint32_t target = env->call_target;
+    if (effective_max != 0 && env->call_count >= effective_max) {
+        return 0;
+    }
+    bool is_call2 = false;
+    if (env->call_count == 1 && env->call2_target != 0) {
+        if (env->call2_after_step != 0 && env->insn_count < env->call2_after_step) {
+            return 0;
+        }
+        target = env->call2_target;
+        is_call2 = true;
     }
     env->call_count++;
     if (env->call_noint != 0) {
@@ -1591,12 +1660,12 @@ uint32_t HELPER(fr_callprobe)(CPUArchState *env, uint32_t pc, uint32_t next_pc)
                           "建议配合 poke-set=9F5A3118:9F5B,9F5A311A:DD30 使用\n");
         }
     }
-    env->rp = env->call_ret ? env->call_ret : next_pc;
-    env->pc = env->call_target;
+    env->rp = (!is_call2 && env->call_ret) ? env->call_ret : next_pc;
+    env->pc = target;
     qemu_log_mask(LOG_UNIMP,
                   "FR-CALL: 在 pc=0x%08x 劫持 → call 0x%08x r4=0x%08x ret=0x%08x"
                   "（第 %u 次 steps=%" PRIu64 "）\n",
-                  pc, env->call_target, env->call_arg4, env->rp,
+                  pc, target, env->call_arg4, env->rp,
                   env->call_count, env->insn_count);
     return 1;
 }

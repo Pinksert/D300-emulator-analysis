@@ -423,6 +423,10 @@ typedef struct CPUArchState {
     uint32_t call_sp;      /* 非 0：劫持前把 r15 换成该值（用安全栈） */
     uint32_t call_noint;   /* 非 0：劫持时清 PS.I（屏蔽外部节拍中断，让被调块一口气跑完） */
     uint64_t call_after_step; /* 非 0：insn_count >= call_after_step 才触发 call-on-pc */
+    uint32_t call2_target;    /* 可选第二次调用目标（复用 call-on-pc） */
+    uint64_t call2_after_step; /* 非 0：insn_count >= call2_after_step 才触发 call2 */
+    char *call_seq;           /* 多步串行调用: target:r4:r5:r6:r7;... (值 r0 表示复用上次返回值) */
+    uint32_t call_seq_idx;
     /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *

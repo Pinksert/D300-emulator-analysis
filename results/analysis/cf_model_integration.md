@@ -14,6 +14,26 @@
 补丁声称的寄存器地址来自 `B3000112.bin @ 0x001A4632..0x001A4716` 与
 `0x1A359C..0x1A425C`；该固件不在本仓库中，本仓库用 `B3000111.bin` 做了模型级断言。
 
+## v4 更新（2026-12-20 23:32，`D300_github_sync_v2_bundle.zip`）
+
+- **`d300_cf.c`**（保留本仓库单卡槽注释与 include 顺序）：
+  - 新增 `D300_CF_ASYNC=1`（`D300_CF_DELAY_US` 默认 50us）虚拟定时器延迟投递 CF/DMA IRQ。
+  - 只读模式（`RW=0`）写命令改为立即 `ERR|ABRT`（状态 `0x51`）、`+0x103 |= 0x04|0x01`、
+    清 DMAC 启动位；成功写 `last_dma_err=false` 并置 `+0x103 |= 0x04`。
+  - 新增 `D300_CF_ERR_ON_WRITE=n`：第 n 次写命令注入 `ERR|ABRT` 且不落盘。
+  - DMAC 完成：`+0x02` u16 置 `0x2000`（bit13 TC OK，`0x1A4790` 轮询）；最大传输 16 MiB；
+    `0x0213` 写方向 `DMAC +0x08` = SDRAM 源、`+0x0C` = FIFO；写后保持 DRQ 直到 `+0x117`；
+    `+0x117` 触发 DMA 完成回调（成功 bit5 `0x20`/状态 `0x50`，失败 bit0 `0x01`/`ERR` +
+    SER50 事件 + `fr_request_irq(0x3C+ch, 0x08)`）。
+  - **本仓库修正**：每条新 ATA 命令入口清 `last_dma_err`——否则写保护/写注入失败后紧跟的
+    DMA 读在 `+0x117` 会被误判为错误（`+0x103` 得 `0x05` 而非 `0x20` 完成位）。
+- **`target/fr`**（`cpu.h`/`cpu.c`/`helper.c`）：新增 `call2-target`、`call2-after-step`、
+  `call-seq`（多步串行调用 `target:r4:r5:r6:r7;...`，`r0` 复用上次返回值）；保留
+  `call-after-step` 与 live-cmd `ZERO`（包内 `helper.c` 仍为旧分支，未整体覆盖）；
+  `check_phase1.py` 增 `call-seq` 静态检查。
+- `probe_cf.py` 扩到 **52 项全 PASS**（只读写拒绝/错误位、DMAC `+0x02=0x2000`、
+  `ERR_ON_WRITE` 注入与恢复、`+0x117` 完成位、DMAC 写 `+0x08/+0x0C` 布局）。
+
 ## v3 更新（2026-12-20 11:29，补丁包再次更新）
 
 - **`d300_cf.c`**：
@@ -71,7 +91,7 @@
 
 QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（MMIO）会静默
 跳过。探针先发 `Qqemu.PhyMemMode:1` 打开 gdbstub 物理内存模式，再用 `M`/`m` 直接
-读写器件端口。共 37 项断言：
+读写器件端口。共 52 项断言（v4 起）：
 
 1. CF 卡槽 `+0x100 = 0x2C`、无卡第二通道 `+0x100 = 0x80`
 2. IDENTIFY：状态 `0x58`、签名 `0x848A`、型号 `NIKON D300 QEMU CF`、读完状态 `0x50`
@@ -84,7 +104,7 @@ QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（M
 9. DMAC `0x0DC0` 写：镜像扇区被改写，`+0x04` 由 `0xD0AD` 清为 `0x50AD`
 10. 默认环境不设 `D300_CF` 时 `0x60000100` 读回 0，日志无 `FR-CF` 行（反向对照）
 
-结果：**43/43 PASS**（v3 起；含 I/O 别名、W1C、+0x10A→SER50 事件、+0x117 DMA 完成）。
+结果：**52/52 PASS**（v4 起；含 I/O 别名、W1C、+0x10A→SER50 事件、写错误注入、DMAC TC OK 与 +0x117 DMA 完成）。
 
 > 修正：D300 真机只有单一 CF 卡槽，0x61000000 仅为控制器第二通道窗口且无卡；
 > 模型仅对 0x60000000 加载 `D300_CF_IMG`，第二通道恒为空槽。
@@ -94,5 +114,5 @@ QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（M
 - `ninja` 增量编译通过（`d300_cf.c.o`，`-Werror`）
 - `python3 tools/check_phase1.py`：通过（51 个文件齐全）
 - `bash tools/parity_run.sh`：35/35 逐位一致（`D300_CF` 默认关闭不影响黄金路径）
-- `python3 tools/probe_cf.py`：43 项 PASS
+- `python3 tools/probe_cf.py`：52 项 PASS
 - `bash tools/gate_all.sh`：36 行结果见 `results/analysis/gate_cf.log`

@@ -1937,3 +1937,20 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   - 保留单卡槽口径注释与 `d300_cf.c` include 顺序。
 - **验收**：`ninja -Werror` 通过；`check_phase1.py` 通过；`parity_run.sh` 35/35；
   `probe_cf.py` **43/43 PASS**（新增 `+0x117` bit5/状态 0x50/SER50 事件字节断言）。
+
+
+### 9.24 CF 模型 v4 同步 + call2/call-seq（2026-12-20 23:32，`D300_github_sync_v2_bundle.zip`）
+
+- **来源**：`D300_github_sync_v2_bundle.zip` 的 `D300-emulator-analysis/qemu-fr` 部分。
+- **`d300_cf.c`**：新增异步 IRQ（`D300_CF_ASYNC` / `D300_CF_DELAY_US` 默认 50us）、
+  写错误注入（`D300_CF_ERR_ON_WRITE=n`）；只读写命令直接 `ERR|ABRT`（`0x51`，`+0x103` bit0）；
+  DMAC 完成置 `+0x02=0x2000`（bit13 TC OK，`0x1A4790`）；`0x0213` 写方向 `+0x08`=SDRAM 源、
+  `+0x0C`=FIFO；写完成保持 DRQ 至 `+0x117`；`+0x117` 走统一 DMA 完成回调（成功 bit5 `0x20`，
+  失败 bit0/`ERR`，SER50 事件 + `fr_request_irq(0x3C+ch, 8)`）。保留单卡槽注释与 include 顺序。
+- **本仓库修正**：新 ATA 命令入口清 `last_dma_err`（否则写保护/注入失败后的 DMA 读在 `+0x117`
+  被误判错误）。`probe_cf.py` 相应更新并扩到 **52 项全 PASS**。
+- **`target/fr`**：`cpu.h/cpu.c/helper.c` 新增 `call2-target`、`call2-after-step`、`call-seq`
+  （多步串行调用，`r0` 复用上次返回值）；仍**未整体覆盖**包内旧版 `helper.c`（缺 `ZERO`），
+  保留 live-cmd `ZERO` 与 `call-after-step`；`check_phase1.py` 增 `call-seq` 检查。
+- **验收**：`ninja -Werror` 通过；`check_phase1.py` 通过；`parity_run.sh` 35/35；
+  `test_live_cmd.py` 6/6；`probe_cf.py` 52/52。

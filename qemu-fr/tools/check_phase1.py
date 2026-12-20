@@ -244,6 +244,8 @@ def check_headers():
         bad += fail("cpu.c 缺 inject-at-step 属性")
     if "call-after-step" not in read(os.path.join(TFR, "cpu.c")):
         bad += fail("cpu.c 缺 call-after-step 属性")
+    if "call-seq" not in read(os.path.join(TFR, "cpu.c")):
+        bad += fail("cpu.c 缺 call-seq 属性")
     if "ZERO" not in hc:
         bad += fail("helper.c 缺 live-cmd ZERO 命令")
     tr_src = read(os.path.join(TFR, "translate.c"))

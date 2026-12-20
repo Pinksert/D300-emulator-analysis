@@ -8933,3 +8933,14 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   （`cpu.h/cpu.c/helper.c`，默认 0）。
 * 未覆写 zip 内旧版 `helper.c`（其缺 live-cmd `ZERO`）；保留 ZERO 并加 check_phase1 防回退。
 * `probe_cf.py` 43 项全 PASS；parity 35/35；test_live_cmd 6/6；详见 handover §9.23。
+
+
+## 143. CF 模型 v4（异步 IRQ/写错误注入/只读写拒绝）+ call2/call-seq（2026-12-20 23:32）
+
+* 合入 `D300_github_sync_v2_bundle.zip`：`d300_cf.c` 增 `D300_CF_ASYNC`/`D300_CF_DELAY_US`
+  （默认 50us 虚拟定时器延迟 IRQ）、`D300_CF_ERR_ON_WRITE=n` 第 n 次写注入 `ERR|ABRT`；
+  只读写直接 `ERR|ABRT`（0x51、+0x103 bit0）；DMAC 完成 +0x02=0x2000（bit13 TC OK）；
+  0x0213 写 `+0x08`=SDRAM 源/`+0x0C`=FIFO；`+0x117` 统一 DMA 完成回调（bit5 0x20 或 bit0/ERR）。
+* 本仓库修正：新 ATA 命令清 `last_dma_err`，避免写保护/注入失败后 DMA 读被误判错误。
+* `target/fr` 增 `call2-target`、`call2-after-step`、`call-seq`；保留 `call-after-step` 与 `ZERO`。
+* `probe_cf.py` 52 项全 PASS；parity 35/35；test_live_cmd 6/6；详见 handover §9.24。

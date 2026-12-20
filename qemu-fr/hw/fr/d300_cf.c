@@ -20,6 +20,7 @@
  */
 #include "qemu/osdep.h"
 #include "qemu/log.h"
+#include "qemu/timer.h"
 #include "exec/address-spaces.h"
 #include "exec/cpu-common.h"
 #include "sysemu/reset.h"
@@ -109,6 +110,15 @@ typedef struct D300CFState {
     uint32_t buf_pos;
     uint8_t buf[CF_SECTOR_SIZE];
 
+    /* Async IRQ timers & fault injection */
+    bool async_irq;
+    int64_t irq_delay_ns;
+    QEMUTimer *cmd_irq_timer;
+    QEMUTimer *dma_irq_timer;
+    uint32_t err_on_write;
+    uint32_t write_cmd_count;
+    bool last_dma_err;
+
     /* Stats */
     uint32_t reads;
     uint32_t writes;
@@ -116,6 +126,60 @@ typedef struct D300CFState {
     uint32_t read_sectors;
     uint32_t write_sectors;
 } D300CFState;
+
+static void cf_cmd_irq_cb(void *opaque)
+{
+    D300CFState *s = opaque;
+    if (g_cf_ser50) {
+        d300_ser50_post_event(g_cf_ser50, s->ch);
+    }
+}
+
+static void cf_dma_irq_cb(void *opaque)
+{
+    D300CFState *s = opaque;
+    if (!g_cf_ser50) {
+        return;
+    }
+    if (s->last_dma_err) {
+        s->regs[CF_R_IRQ_CLR] |= 0x01; /* error bit for 0x001A48BC */
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_ERR;
+        s->ata_err = ATA_ER_ABRT;
+    } else {
+        s->regs[CF_R_IRQ_CLR] |= 0x20; /* DMA OK bit for 0x001A48BC */
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+    }
+    d300_ser50_post_event(g_cf_ser50, s->ch);
+    if (g_cf_ser50->env) {
+        fr_request_irq(g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u);
+    }
+}
+
+static void cf_schedule_cmd_irq(D300CFState *s)
+{
+    if (!g_cf_ser50) {
+        return;
+    }
+    if (s->async_irq && s->cmd_irq_timer) {
+        int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        timer_mod(s->cmd_irq_timer, now + s->irq_delay_ns);
+    } else {
+        d300_ser50_post_event(g_cf_ser50, s->ch);
+    }
+}
+
+static void cf_schedule_dma_irq(D300CFState *s)
+{
+    if (!g_cf_ser50) {
+        return;
+    }
+    if (s->async_irq && s->dma_irq_timer) {
+        int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        timer_mod(s->dma_irq_timer, now + s->irq_delay_ns);
+    } else {
+        cf_dma_irq_cb(s);
+    }
+}
 
 static void ata_put_str(uint8_t *dst, int word_off, int words, const char *s)
 {
@@ -209,6 +273,8 @@ static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
     s->cmd_count++;
     s->active_cmd = cmd;
     s->ata_err = 0;
+    /* 新命令清掉上一笔 DMA 错误锁存（否则写保护/写注入失败后的 DMA 读会被误判为错误） */
+    s->last_dma_err = false;
 
     if (!s->present) {
         s->ata_err = ATA_ER_ABRT;
@@ -245,10 +311,45 @@ static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
     case 0xCA: /* WRITE DMA */
     case 0x30: /* WRITE SECTORS */
     case 0x31: /* WRITE SECTORS (no retry) */
+        s->write_cmd_count++;
+        if (!s->rw) {
+            s->last_dma_err = true;
+            s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_ERR;
+            s->ata_err = ATA_ER_ABRT;
+            s->active_cmd = 0;
+            s->regs[CF_R_IRQ_CLR] |= 0x04 | 0x01;
+            if (dmac_read_be16(s, 0x04) & 0x8000u) {
+                s->dmac_regs[0x04] &= ~0x80;
+                s->dmac_regs[0x02] = 0x00;
+                s->dmac_regs[0x03] = 0x00;
+            }
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-CF: ch%d WRITE PROTECTED (rw=0) lba=%" PRIu64 " cnt=%u -> ERR/ABRT\n",
+                          s->ch, lba, cnt);
+            break;
+        }
+        if (s->err_on_write != 0 && s->write_cmd_count == s->err_on_write) {
+            s->last_dma_err = true;
+            s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_ERR;
+            s->ata_err = ATA_ER_ABRT;
+            s->active_cmd = 0;
+            s->regs[CF_R_IRQ_CLR] |= 0x04 | 0x01;
+            if (dmac_read_be16(s, 0x04) & 0x8000u) {
+                s->dmac_regs[0x04] &= ~0x80;
+                s->dmac_regs[0x02] = 0x00;
+                s->dmac_regs[0x03] = 0x00;
+            }
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-CF: ch%d INJECT ERR on write #%u lba=%" PRIu64 " cnt=%u -> ERR/ABRT\n",
+                          s->ch, s->write_cmd_count, lba, cnt);
+            break;
+        }
+        s->last_dma_err = false;
         s->xfer_lba = lba;
         s->xfer_secs_left = cnt;
         s->buf_pos = 0;
         s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
+        s->regs[CF_R_IRQ_CLR] |= 0x04;
         if (dmac_read_be16(s, 0x04) & 0x8000u) {
             cf_run_dma_if_armed(s);
         }
@@ -496,8 +597,8 @@ static void cf_run_dma_if_armed(D300CFState *s)
     if (!s->present || s->fd < 0 || byte_cnt == 0 || dst_addr == 0) {
         return;
     }
-    if (byte_cnt > 128 * 1024) {
-        byte_cnt = 128 * 1024;
+    if (byte_cnt > 16 * 1024 * 1024) {
+        byte_cnt = 16 * 1024 * 1024;
     }
     if (s->active_cmd == 0x20 || s->active_cmd == 0x21 ||
         s->active_cmd == 0xC8) {
@@ -511,6 +612,9 @@ static void cf_run_dma_if_armed(D300CFState *s)
         g_free(tmp);
         if (use_dmac) {
             s->dmac_regs[0x04] &= ~0x80;
+            /* 0x001A4790 requires DMAC +0x02 u16 bit 13 (0x2000) for TC OK (r4=0) */
+            s->dmac_regs[0x02] = 0x20;
+            s->dmac_regs[0x03] = 0x00;
         }
         /* B3000112.bin @ 0x001A4320 polls ATA status == 0x58 (DRDY|DSC|DRQ) after twai_flg(7) */
         s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
@@ -523,22 +627,29 @@ static void cf_run_dma_if_armed(D300CFState *s)
         }
     } else if ((s->active_cmd == 0x30 || s->active_cmd == 0x31 ||
                 s->active_cmd == 0xCA) && s->rw) {
+        /* For SDRAM->CF write (DMAC +0x00 = 0x0213), DMAC +0x08 is SDRAM src and +0x0C is FIFO */
+        uint32_t src_addr = use_dmac ? dmac_read_be32(s, 0x08) : dst_addr;
         uint8_t *tmp = g_malloc0(byte_cnt);
         off_t off = (off_t)lba * CF_SECTOR_SIZE;
-        cpu_physical_memory_read(dst_addr, tmp, byte_cnt);
+        cpu_physical_memory_read(src_addr, tmp, byte_cnt);
         ssize_t n = pwrite(s->fd, tmp, byte_cnt, off);
         (void)n;
         g_free(tmp);
         s->write_sectors += (uint32_t)((byte_cnt + CF_SECTOR_SIZE - 1) / CF_SECTOR_SIZE);
         if (use_dmac) {
             s->dmac_regs[0x04] &= ~0x80;
+            /* 0x001A4790 requires DMAC +0x02 u16 bit 13 (0x2000) for TC OK (r4=0) */
+            s->dmac_regs[0x02] = 0x20;
+            s->dmac_regs[0x03] = 0x00;
         }
-        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+        /* Keep ATA_SR_DRQ until firmware writes +0x0117, matching READ path */
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
         s->active_cmd = 0;
+        s->regs[CF_R_IRQ_CLR] |= 0x04;
         if (s->verbose) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-CF: ch%d DMA WRITE 0x%08X -> lba=%" PRIu64 " (%u B)\n",
-                          s->ch, dst_addr, lba, byte_cnt);
+                          s->ch, src_addr, lba, byte_cnt);
         }
     }
 }
@@ -595,21 +706,14 @@ static void d300_cf_write(void *opaque, hwaddr off, uint64_t val,
             s->regs[a] = b;
             /* Raise vec=0x2C once firmware arms CF IRQ wait right before twai_flg(7) */
             if ((b & 0x01) && (s->regs[CF_R_IRQ_CLR] & 0x04) && g_cf_ser50) {
-                d300_ser50_post_event(g_cf_ser50, s->ch);
+                cf_schedule_cmd_irq(s);
             }
             break;
         case 0x0117:
             s->regs[a] = b;
             /* Firmware writes +0x0117 right before twai_flg(7, 0x20000000) for DMA done (bit 0/0xE3) */
-            if (b != 0 && g_cf_ser50) {
-                /* 0x001A48BC requires +0x0103 bit 5 (0x20) for DMA OK (r4=0); 0x01/0x02/0x40/0x80 are errors */
-                s->regs[CF_R_IRQ_CLR] |= 0x20;
-                s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
-                d300_ser50_post_event(g_cf_ser50, s->ch);
-                /* Also raise real FR30 DMAC TC IRQ: vec=0x3C (slot 0) / 0x3D (slot 1) -> set_flg(7, 0x10000000) */
-                if (g_cf_ser50->env) {
-                    fr_request_irq(g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u);
-                }
+            if ((b != 0 || (s->ata_status & ATA_SR_DRQ) || s->last_dma_err) && g_cf_ser50) {
+                cf_schedule_dma_irq(s);
             }
             break;
         case CF_R_SLOT_RST:
@@ -737,6 +841,19 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
     s->fd = -1;
     s->rw = rw;
     s->verbose = d300_env_on("D300_CF_LOG");
+    s->async_irq = d300_env_on("D300_CF_ASYNC");
+    {
+        const char *d = getenv("D300_CF_DELAY_US");
+        int64_t us = (d && d[0]) ? strtoll(d, NULL, 0) : 50;
+        if (us < 1) {
+            us = 1;
+        }
+        s->irq_delay_ns = us * 1000LL;
+        const char *ew = getenv("D300_CF_ERR_ON_WRITE");
+        s->err_on_write = (ew && ew[0]) ? (uint32_t)strtoul(ew, NULL, 0) : 0;
+    }
+    s->cmd_irq_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_cmd_irq_cb, s);
+    s->dma_irq_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_dma_irq_cb, s);
 
     if (ch == 0 && img_path && img_path[0]) {
         int flags = rw ? O_RDWR : O_RDONLY;

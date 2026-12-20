@@ -10,18 +10,22 @@
   1. 槽位状态 +0x100：CF 卡槽=0x2C、第二通道=0x80（D300 单卡槽，无卡）
   2. ATA IDENTIFY DEVICE (0xEC)：状态字 0x58、512B 数据、签名/型号、读完后 0x50
   3. PIO READ SECTORS (0x20)：扇区内容逐字节等于镜像（单扇区 + 多扇区）
-  4. PIO WRITE SECTORS (0x30)：D300_CF_RW=0 时镜像不变（只读保护）
+  4. PIO WRITE SECTORS (0x30)：D300_CF_RW=0 时命令被拒（状态 0x51 ERR|ABRT、
+     +0x103 bit0 错误位），镜像不变（只读保护）
   5. 未知命令 0x99 -> ERR|ABRT；AltStatus 软复位后恢复
   5+. 任务文件 Memory 模式 +0x2000 与 I/O 模式别名 +0x0200 一致；
       +0x103 CF IRQ 状态 W1C(bit2=命令/DMA 完成)；+0x10A bit0 使能后
       d300_ser50_post_event(ch) 触发 vec 0x2C 事件字节 0x6B000034=0x01（取走即清）
   6. 无卡的第二通道命令 -> ERR|ABRT
   7. D300_CF_RW=1：PIO 写落盘
-  8. 片上 DMAC 0x0DC0 读：+0x04 bit15 自动清零，SDRAM 目标与两个扇区一致；
-     读完后 ATA 状态 0x58（固件 B3000112 @0x1A4320 轮询）；写 +0x117 非 0 →
-     +0x103 bit5(0x20) DMA OK、状态回 0x50、SER50 ch0 事件字节=0x01（并请求 vec 0x3C/0x3D）
-  9. 片上 DMAC 0x0DC0 写：镜像扇区被改写、bit15 自动清零
- 10. 默认不设 D300_CF 时 QEMU 正常退出且不建 0x60000000 窗口（反向对照）
+  8. 片上 DMAC 0x0DC0 读：+0x04 bit15 自动清零，+0x02 u16 = 0x2000（bit13 TC OK，
+     0x001A4790 轮询），SDRAM 目标与两个扇区一致；读完后 ATA 状态 0x58
+     （固件 B3000112 @0x1A4320 轮询）；写 +0x117 非 0 → +0x103 bit5(0x20) DMA OK、
+     状态回 0x50、SER50 ch0 事件字节=0x01（并请求 vec 0x3C/0x3D）
+  9. 片上 DMAC 0x0DC0 写：镜像扇区被改写、bit15 自动清零、+0x02 = 0x2000
+ 10. D300_CF_ERR_ON_WRITE=1（RW 模式）：第 1 次写注入 ERR/ABRT 且镜像不变，
+     第 2 次写恢复正常落盘（+0x103 bit0 错误位）
+ 11. 默认不设 D300_CF 时 QEMU 正常退出且不建 0x60000000 窗口（反向对照）
 """
 import os
 import socket
@@ -270,17 +274,24 @@ def test_readonly(img):
         data = pio_read(g, CF_BASE, 2 * SECTOR)
         check("3d. 多扇区读取 == 镜像 sector 5+6", data == sector_bytes(5, 2))
 
-        # 4. 只读保护
+        # 4. 只读保护：写命令直接 ERR|ABRT，不进入 DRQ
+        g.write(CF_BASE + CF_R_IRQ_STATUS, b"\x01")
         ata_cmd(g, CF_BASE, 0x30, lba=2, count=1)
-        check("4a. WRITE SECTORS 状态 0x58",
-              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x58)
+        st = g.read(CF_BASE + ATA_CMD, 1)[0]
+        err = g.read(CF_BASE + ATA_ERR, 1)[0]
+        check("4a. 只读模式 WRITE SECTORS -> ERR|ABRT (0x51)",
+              st == 0x51 and (err & 0x04) != 0,
+              "st=0x%02X err=0x%02X" % (st, err))
+        irq = g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0]
+        check("4b. 只读写拒绝置 +0x103 bit0 错误位 (0x01)",
+              (irq & 0x01) != 0, "0x%02X" % irq)
         pio_write(g, CF_BASE, b"\xAA" * SECTOR)
-        check("4b. 只读写完后状态 0x50",
-              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
+        check("4c. 只写被拒后状态保持 0x51",
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x51)
         with open(img, "rb") as f:
             f.seek(2 * SECTOR)
             got = f.read(SECTOR)
-        check("4c. D300_CF_RW=0 时镜像 sector 2 不变", got == sector_bytes(2))
+        check("4d. D300_CF_RW=0 时镜像 sector 2 不变", got == sector_bytes(2))
 
         # 5. 未知命令与软复位
         ata_cmd(g, CF_BASE, 0x99)
@@ -297,6 +308,7 @@ def test_readonly(img):
               g.read(CF_BASE + ATA_ALT, 1)[0] == g.read(CF_BASE + ATA_CMD, 1)[0])
 
         # 5d-5g. CF IRQ 状态 W1C / I/O 模式别名 / +0x10A -> SER50 vec 0x2C 事件
+        g.write(CF_BASE + CF_R_IRQ_STATUS, b"\x05")   # 先 W1C 清掉 4b 的错误位
         ata_cmd(g, CF_BASE, 0x20, lba=0, count=1)
         irq = g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0]
         check("5d. 命令完成置位 CF IRQ 状态 +0x103 bit2 (0x04)",
@@ -351,9 +363,12 @@ def dmac_read_check(g, img):
     g.write(DMAC_BASE + 0x18, struct.pack(">I", 2 * SECTOR))
     g.write(CF_BASE + 0x104, b"\x04")
     cfg = struct.unpack(">H", g.read(DMAC_BASE + 0x04, 2))[0]
+    tc = struct.unpack(">H", g.read(DMAC_BASE + 0x02, 2))[0]
     buf = g.read(RAM_DST, 2 * SECTOR)
     check("8a. DMAC 读完成后 +0x04 bit15 自动清零 (0x01A5)",
           cfg == 0x01A5, "0x%04X" % cfg)
+    check("8a2. DMAC 读完成后 +0x02 = 0x2000（bit13 TC OK）",
+          tc == 0x2000, "0x%04X" % tc)
     check("8b. DMAC 读落点内容 == 镜像 sector 10+11",
           buf == sector_bytes(10, 2))
     check("8c. DMAC 读完成后 ATA 状态 0x58（B3000112 @0x1A4320 轮询）",
@@ -397,17 +412,58 @@ def test_rw(img):
         ata_cmd(g, CF_BASE, 0x30, lba=4, count=1)
         g.write(DMAC_BASE + 0x00, struct.pack(">H", 0x0213))
         g.write(DMAC_BASE + 0x04, struct.pack(">H", 0xD0AD))
-        g.write(DMAC_BASE + 0x08, struct.pack(">I", 0x60000400))
-        g.write(DMAC_BASE + 0x0C, struct.pack(">I", RAM_DST2))
+        # 0x0213 (SDRAM->CF)：DMAC +0x08 = SDRAM 源地址，+0x0C = 外设 FIFO 端口
+        g.write(DMAC_BASE + 0x08, struct.pack(">I", RAM_DST2))
+        g.write(DMAC_BASE + 0x0C, struct.pack(">I", 0x60000400))
         g.write(DMAC_BASE + 0x18, struct.pack(">I", SECTOR))
         g.write(CF_BASE + 0x104, b"\x04")
         cfg = struct.unpack(">H", g.read(DMAC_BASE + 0x04, 2))[0]
         with open(img, "rb") as f:
             f.seek(4 * SECTOR)
             got = f.read(SECTOR)
+        tc = struct.unpack(">H", g.read(DMAC_BASE + 0x02, 2))[0]
         check("9a. DMAC 写完成后 +0x04 bit15 清零 (0x50AD)",
               cfg == 0x50AD, "0x%04X" % cfg)
         check("9b. DMAC 写落盘 sector 4 == SDRAM 源", got == pat2)
+        check("9c. DMAC 写完成后 +0x02 = 0x2000（bit13 TC OK）",
+              tc == 0x2000, "0x%04X" % tc)
+    finally:
+        stop_qemu(p, g)
+
+
+def test_err_on_write():
+    """D300_CF_ERR_ON_WRITE=1：第 1 次写失败（ERR/ABRT、镜像不变），第 2 次正常。"""
+    img = os.path.join(WORK, "errw.img")
+    make_image(img)
+    log = os.path.join(WORK, "errw.log")
+    env = base_env(D300_CF="1", D300_CF_IMG=img, D300_CF_RW="1",
+                   D300_CF_ERR_ON_WRITE="1", D300_CF_LOG="1")
+    p, g = start_qemu(env, log)
+    try:
+        orig = sector_bytes(3)
+        g.write(CF_BASE + CF_R_IRQ_STATUS, b"\x01")
+        ata_cmd(g, CF_BASE, 0x30, lba=3, count=1)
+        st = g.read(CF_BASE + ATA_CMD, 1)[0]
+        err = g.read(CF_BASE + ATA_ERR, 1)[0]
+        check("10a. ERR_ON_WRITE 第 1 次写 -> ERR|ABRT (0x51)",
+              st == 0x51 and (err & 0x04) != 0,
+              "st=0x%02X err=0x%02X" % (st, err))
+        irq = g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0]
+        check("10b. ERR_ON_WRITE 注入置 +0x103 错误位 bit0",
+              (irq & 0x01) != 0, "0x%02X" % irq)
+        with open(img, "rb") as f:
+            f.seek(3 * SECTOR)
+            got = f.read(SECTOR)
+        check("10c. ERR_ON_WRITE 第 1 次写后镜像不变", got == orig)
+        pat = bytes(((i * 7 + 5) & 0xFF) for i in range(SECTOR))
+        ata_cmd(g, CF_BASE, 0x30, lba=3, count=1)
+        check("10d. ERR_ON_WRITE 第 2 次写恢复 0x58",
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x58)
+        pio_write(g, CF_BASE, pat)
+        with open(img, "rb") as f:
+            f.seek(3 * SECTOR)
+            got = f.read(SECTOR)
+        check("10e. ERR_ON_WRITE 第 2 次写正常落盘", got == pat)
     finally:
         stop_qemu(p, g)
 
@@ -452,11 +508,12 @@ def main():
     try:
         test_readonly(ro_img)
         test_rw(rw_img)
+        test_err_on_write()
         test_default_off()
     except AssertionError as e:
         print("FAIL:", e)
         return 1
-    print("\nPASS：d300_cf 的 PIO/IDENTIFY/读写保护/片上 DMAC 与单卡槽无卡通道/默认关闭对照全部成立（%d 项）"
+    print("\nPASS：d300_cf 的 PIO/IDENTIFY/读写保护/写错误注入/片上 DMAC 与单卡槽无卡通道/默认关闭对照全部成立（%d 项）"
           % len(PASSED))
     return 0
 
