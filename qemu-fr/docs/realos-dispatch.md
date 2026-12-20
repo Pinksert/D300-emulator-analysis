@@ -8924,3 +8924,12 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * `d300_ser50.c/.h` 新增导出包装，`nikon_d300.c` 接 `d300_cf_set_ser50(ser50)`；
   `probe_cf.py` 37 项断言全 PASS。详见 handover §9.22 与
   `results/analysis/cf_model_integration.md`。
+
+## 142. CF 模型 v3：DMAC 完成状态 0x58 / +0x117 DMA OK→TC IRQ 0x3C + call-after-step（2026-12-20）
+
+* 合入 `D300_qemu_cf_model(1).zip` 选择性改动：`d300_cf.c` DMAC 读完成 ATA 状态改 0x58；
+  `+0x117` 写非 0 → `+0x103` bit5 0x20（DMA OK）、状态 0x50、SER50 事件、
+  `fr_request_irq(env, 0x3C+ch, 0x08)`；`target/fr` 新增 `call-after-step` 属性
+  （`cpu.h/cpu.c/helper.c`，默认 0）。
+* 未覆写 zip 内旧版 `helper.c`（其缺 live-cmd `ZERO`）；保留 ZERO 并加 check_phase1 防回退。
+* `probe_cf.py` 43 项全 PASS；parity 35/35；test_live_cmd 6/6；详见 handover §9.23。

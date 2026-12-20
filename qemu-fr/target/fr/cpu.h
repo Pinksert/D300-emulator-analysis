@@ -422,6 +422,7 @@ typedef struct CPUArchState {
     uint32_t call_frame;   /* 非 0：劫持时先做 enter #call_frame（r14=old SP, r15-=frame*4） */
     uint32_t call_sp;      /* 非 0：劫持前把 r15 换成该值（用安全栈） */
     uint32_t call_noint;   /* 非 0：劫持时清 PS.I（屏蔽外部节拍中断，让被调块一口气跑完） */
+    uint64_t call_after_step; /* 非 0：insn_count >= call_after_step 才触发 call-on-pc */
     /*
      * pc == 0 停机制（property pc0-stop，默认 0 = 只记一条日志）。
      *

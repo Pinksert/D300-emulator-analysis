@@ -16,7 +16,7 @@ hw 设备边界定向  FAIL  7. 结束时 qemu-system-fr 进程数 == 0 FAIL: co
 显示控制器断言   PASS：d300_lcd 的几何解码可断言，且该断言依赖设备真的在（反向对照成立）
 完成通道断言      PASS：d300_done 的 bit15 确实放行 ISR，且该放行依赖设备存在（对照成立）
 双通道器件断言   PASS：d300_dual60 的 +0x100 状态字节确实驱动链路，且该驱动依赖模型存在（对照成立）
-CF/IDE 控制器断言  PASS：d300_cf 的 PIO/IDENTIFY/读写保护/片上 DMAC 与单卡槽无卡通道/默认关闭对照全部成立（37 项）
+CF/IDE 控制器断言  PASS：d300_cf 的 PIO/IDENTIFY/读写保护/片上 DMAC 与单卡槽无卡通道/默认关闭对照全部成立（43 项）
 门铃器件断言      PASS：d300_dev5c 的门铃确实触发 vec 0x33 并走到 set_flg(17,2)（反向对照成立）
 调度器器件断言  disp 寄存器微差分：13/13 PASS（0x3F4/0x3FC 编码器 + 0x44 锁存，34 字段一致） PASS：d300_disp 固件 0x44 链路 + 0x3F4/0x3FC 编码器微差分全部通过
 记录链门控         PASS：记录链第一道门由 SER50 STS107 bit3 自然控制（反向对照成立）

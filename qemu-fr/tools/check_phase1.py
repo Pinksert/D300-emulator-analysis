@@ -242,6 +242,10 @@ def check_headers():
             bad += fail(f"hw/fr/{dev_file} 缺 qemu_register_reset() 复位回调")
     if "inject-at-step" not in read(os.path.join(TFR, "cpu.c")):
         bad += fail("cpu.c 缺 inject-at-step 属性")
+    if "call-after-step" not in read(os.path.join(TFR, "cpu.c")):
+        bad += fail("cpu.c 缺 call-after-step 属性")
+    if "ZERO" not in hc:
+        bad += fail("helper.c 缺 live-cmd ZERO 命令")
     tr_src = read(os.path.join(TFR, "translate.c"))
     if "inject_at" not in tr_src:
         bad += fail("translate.c 缺注入点")

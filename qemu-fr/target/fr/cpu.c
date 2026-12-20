@@ -271,6 +271,7 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("call-frame", FRCPU, env.call_frame, 0),
     DEFINE_PROP_UINT32("call-sp", FRCPU, env.call_sp, 0),
     DEFINE_PROP_UINT32("call-noint", FRCPU, env.call_noint, 0),
+    DEFINE_PROP_UINT64("call-after-step", FRCPU, env.call_after_step, 0),
     DEFINE_PROP_UINT32("pc0-stop", FRCPU, env.pc0_stop, 0),
     DEFINE_PROP_STRING("dump-file", FRCPU, env.dump_file),
     DEFINE_PROP_STRING("memdump-file", FRCPU, env.memdump_file),

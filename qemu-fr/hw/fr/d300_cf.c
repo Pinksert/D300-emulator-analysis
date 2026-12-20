@@ -512,7 +512,8 @@ static void cf_run_dma_if_armed(D300CFState *s)
         if (use_dmac) {
             s->dmac_regs[0x04] &= ~0x80;
         }
-        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+        /* B3000112.bin @ 0x001A4320 polls ATA status == 0x58 (DRDY|DSC|DRQ) after twai_flg(7) */
+        s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
         s->active_cmd = 0;
         s->regs[CF_R_IRQ_CLR] |= 0x04;
         if (s->verbose) {
@@ -595,6 +596,20 @@ static void d300_cf_write(void *opaque, hwaddr off, uint64_t val,
             /* Raise vec=0x2C once firmware arms CF IRQ wait right before twai_flg(7) */
             if ((b & 0x01) && (s->regs[CF_R_IRQ_CLR] & 0x04) && g_cf_ser50) {
                 d300_ser50_post_event(g_cf_ser50, s->ch);
+            }
+            break;
+        case 0x0117:
+            s->regs[a] = b;
+            /* Firmware writes +0x0117 right before twai_flg(7, 0x20000000) for DMA done (bit 0/0xE3) */
+            if (b != 0 && g_cf_ser50) {
+                /* 0x001A48BC requires +0x0103 bit 5 (0x20) for DMA OK (r4=0); 0x01/0x02/0x40/0x80 are errors */
+                s->regs[CF_R_IRQ_CLR] |= 0x20;
+                s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
+                d300_ser50_post_event(g_cf_ser50, s->ch);
+                /* Also raise real FR30 DMAC TC IRQ: vec=0x3C (slot 0) / 0x3D (slot 1) -> set_flg(7, 0x10000000) */
+                if (g_cf_ser50->env) {
+                    fr_request_irq(g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u);
+                }
             }
             break;
         case CF_R_SLOT_RST:

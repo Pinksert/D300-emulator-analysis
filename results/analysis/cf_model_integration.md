@@ -14,6 +14,20 @@
 补丁声称的寄存器地址来自 `B3000112.bin @ 0x001A4632..0x001A4716` 与
 `0x1A359C..0x1A425C`；该固件不在本仓库中，本仓库用 `B3000111.bin` 做了模型级断言。
 
+## v3 更新（2026-12-20 11:29，补丁包再次更新）
+
+- **`d300_cf.c`**：
+  - DMAC 读完成后 ATA 状态改为 `0x58`（DRDY|DSC|DRQ，`B3000112 @0x1A4320` 轮询）。
+  - 新增 `+0x117` 写非 0：`+0x103 |= 0x20`（bit5 DMA OK）、ATA 状态 `0x50`、
+    `d300_ser50_post_event(ch)`、并 `fr_request_irq(env, 0x3C + ch, 0x08)`（槽 0 `vec 0x3C`）。
+- **`target/fr`**：新增 `call-after-step` 属性（`cpu.h`/`cpu.c`/`helper.c`）——
+  `call-on-pc` 仅在 `insn_count >= call_after_step` 后触发（默认 0 = 不限制）。
+- **注意**：zip 里的 `target/fr/helper.c` 基于旧分支，会删掉本轮之前新增的
+  `ZERO addr len` live-cmd 命令；本轮**只选择性合入** `call_after_step`，保留 `ZERO`
+  （`check_phase1.py` 增加 `call-after-step` 与 `ZERO` 静态检查防回退）。
+- 保留单卡槽口径注释与 `d300_cf.c` 原有 include 顺序。
+- `probe_cf.py` 更新到 v3，新增 DMAC 读状态 `0x58` 与 `+0x117` 三项断言：**43 项全 PASS**。
+
 ## v2 更新（2026-12-20 11:20，补丁包再次更新）
 
 - `d300_cf.c/.h` 更新：
@@ -70,7 +84,7 @@ QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（M
 9. DMAC `0x0DC0` 写：镜像扇区被改写，`+0x04` 由 `0xD0AD` 清为 `0x50AD`
 10. 默认环境不设 `D300_CF` 时 `0x60000100` 读回 0，日志无 `FR-CF` 行（反向对照）
 
-结果：**37/37 PASS**（v2 起；含 I/O 别名、W1C、+0x10A→SER50 事件）。
+结果：**43/43 PASS**（v3 起；含 I/O 别名、W1C、+0x10A→SER50 事件、+0x117 DMA 完成）。
 
 > 修正：D300 真机只有单一 CF 卡槽，0x61000000 仅为控制器第二通道窗口且无卡；
 > 模型仅对 0x60000000 加载 `D300_CF_IMG`，第二通道恒为空槽。
@@ -80,5 +94,5 @@ QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（M
 - `ninja` 增量编译通过（`d300_cf.c.o`，`-Werror`）
 - `python3 tools/check_phase1.py`：通过（51 个文件齐全）
 - `bash tools/parity_run.sh`：35/35 逐位一致（`D300_CF` 默认关闭不影响黄金路径）
-- `python3 tools/probe_cf.py`：37 项 PASS
+- `python3 tools/probe_cf.py`：43 项 PASS
 - `bash tools/gate_all.sh`：36 行结果见 `results/analysis/gate_cf.log`

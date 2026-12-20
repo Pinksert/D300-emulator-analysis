@@ -108,7 +108,7 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **37 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **43 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
@@ -133,6 +133,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 -global fr-cpu.dump-at-step=20000        # 按已执行指令数停机
 -global fr-cpu.trace-insn=2000           # 输出逐指令 "step pc" 轨迹
 -global fr-cpu.trace-file=/tmp/trace.txt
+-global fr-cpu.call-after-step=200000   # call-on-pc 仅在已执行步数 ≥ N 后才触发
 ```
 
 ### 外设环境变量（默认全关，保证 35/35 黄金路径不变）
@@ -191,7 +192,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_ui_fb.sh` / `probe_vram_window.sh` / `probe_vram_vnc.sh` | 帧缓冲 `0x9F3E2B20` 绘制、窗口镜像与 VNC 端到端断言 |
 | `probe_ui_ctx.sh` / `probe_ui_fb_src.sh` / `ui_gallery_pages.py` / `ui_contact_sheet.py` | 180 上下文真实屏幕回归、FB1/FB2 放大显示、三语 HTML 画廊与总览图 |
 | `live_op_selftest.py` / `live_ui_selftest.py` / `test_d300_cam_qmp.py` | 实时菜单操作、Web 控制台 + 相机 HUD、QMP 复位回归 |
-| `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 37 项：IDENTIFY/PIO 读写/只读保护/软复位/IRQ W1C 与 SER50 事件/DMAC 读写/默认关闭对照） |
+| `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 43 项：IDENTIFY/PIO 读写/只读保护/软复位/IRQ W1C 与 SER50 事件/DMAC 读写/`+0x117` DMA 完成/默认关闭对照） |
 | `op_sim.py` / `op_selftest.sh` / `lang_blocks.py` / `probe_lang.sh` | 离线操作模拟、15 套界面语言表盘点与切换探针 |
 
 <details>
@@ -230,7 +231,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 - **单一 CF 卡槽**：D300 实际只有 **一个** CompactFlash 卡槽（Type I/II），对应 `0x60000000`（`0x4000` B，可挂 `D300_CF_IMG`）；`0x61000000` 是同一控制器的第二 MMIO 窗口，D300 未接线、无第二卡槽，模型恒报空槽（`+0x100` 读回 `0x80`，不接受镜像）。槽位控制/状态兼容 `dual60`：`+0x100` 卡状态默认 `0x2C`，`+0x103` CF IRQ 状态（**W1C**：bit2 `0x04`=命令/DMA 完成、bit3 `0x08`=CD 变化）、`+0x104` DMA 触发、`+0x109` 槽复位、`+0x10A` bit0 CF IRQ 使能（→ `d300_ser50_post_event(ch)` → `vec 0x2C`，事件字节 `0x6B000034`）。
 - **ATA taskfile**：Memory 模式 `+0x2000..+0x2007`（DATA/ERR/SECCNT/LBA0-2/DEVHEAD/CMD-STAT）与 `+0x200E`（AltStatus/DevCtl），I/O 模式别名 `+0x0200..+0x0207` / `+0x020E`；支持 `0xEC` IDENTIFY、`0x20/0x21` READ SECTORS、`0x30/0x31` WRITE SECTORS、`0xEF/0x91/0xE7/0xE0/0xE1` 等命令；未知命令返回 `ERR|ABRT`，`AltStatus` bit2 上升沿软复位。
-- **FR30 片上 DMAC**：`0x0DC0`（槽 0）/ `0x0DE0`（槽 1），每通道 `0x20` B：`+0x00` 方向/模式（`0x0123` 读 / `0x0213` 写）、`+0x04` 控制兼启动（bit15 使能，完成后自动清零：`0x81A5→0x01A5` / `0xD0AD→0x50AD`）、`+0x08` 外设端口、`+0x0C` SDRAM 地址、`+0x18` 字节数。
+- **FR30 片上 DMAC**：`0x0DC0`（卡槽）/ `0x0DE0`（无卡第二通道），每通道 `0x20` B：`+0x00` 方向/模式（`0x0123` 读 / `0x0213` 写）、`+0x04` 控制兼启动（bit15 使能，完成后自动清零：`0x81A5→0x01A5` / `0xD0AD→0x50AD`）、`+0x08` 外设端口、`+0x0C` SDRAM 地址、`+0x18` 字节数；DMA 读完成后 ATA 状态为 `0x58`（固件 `0x1A4320` 轮询），写 `+0x117` 非 0 → `+0x103` bit5 `0x20`（DMA OK）、状态回 `0x50`、SER50 事件 + FR30 DMAC TC IRQ `vec 0x3C`/`0x3D`（level `0x08`）。
 - **安全默认**：`D300_CF` 默认关闭（不影响 35/35 黄金路径）；`D300_CF_IMG` 默认只读，需 `D300_CF_RW=1` 才允许写盘。
 
 ### 真机 PTP 探测（Bootloader 边界）

@@ -17,7 +17,9 @@
       d300_ser50_post_event(ch) 触发 vec 0x2C 事件字节 0x6B000034=0x01（取走即清）
   6. 无卡的第二通道命令 -> ERR|ABRT
   7. D300_CF_RW=1：PIO 写落盘
-  8. 片上 DMAC 0x0DC0 读：+0x04 bit15 自动清零，SDRAM 目标与两个扇区一致
+  8. 片上 DMAC 0x0DC0 读：+0x04 bit15 自动清零，SDRAM 目标与两个扇区一致；
+     读完后 ATA 状态 0x58（固件 B3000112 @0x1A4320 轮询）；写 +0x117 非 0 →
+     +0x103 bit5(0x20) DMA OK、状态回 0x50、SER50 ch0 事件字节=0x01（并请求 vec 0x3C/0x3D）
   9. 片上 DMAC 0x0DC0 写：镜像扇区被改写、bit15 自动清零
  10. 默认不设 D300_CF 时 QEMU 正常退出且不建 0x60000000 窗口（反向对照）
 """
@@ -354,14 +356,25 @@ def dmac_read_check(g, img):
           cfg == 0x01A5, "0x%04X" % cfg)
     check("8b. DMAC 读落点内容 == 镜像 sector 10+11",
           buf == sector_bytes(10, 2))
-    check("8c. DMAC 读完成后 ATA 状态 0x50",
-          g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
+    check("8c. DMAC 读完成后 ATA 状态 0x58（B3000112 @0x1A4320 轮询）",
+          g.read(CF_BASE + ATA_CMD, 1)[0] == 0x58,
+          "0x%02X" % g.read(CF_BASE + ATA_CMD, 1)[0])
+    # +0x117 写非 0：DMA 完成确认（固件在 twai_flg(7, 0x20000000) 前写）
+    g.read(SER50_EVT_ADDR, 1)          # 清掉可能残留的 SER50 事件字节（取走即清）
+    g.write(CF_BASE + 0x117, b"\x01")
+    irq = g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0]
+    check("8d. +0x117 写 1 -> +0x103 bit5 (0x20) DMA OK",
+          (irq & 0x20) != 0, "0x%02X" % irq)
+    st = g.read(CF_BASE + ATA_CMD, 1)[0]
+    check("8e. +0x117 写 1 -> ATA 状态回 0x50", st == 0x50, "0x%02X" % st)
+    evt = g.read(SER50_EVT_ADDR, 1)[0]
+    check("8f. +0x117 写 1 -> SER50 ch0 事件字节 0x01", evt == 0x01, "0x%02X" % evt)
 
 
 def test_rw(img):
     log = os.path.join(WORK, "rw.log")
     env = base_env(D300_CF="1", D300_CF_IMG=img, D300_CF_RW="1",
-                   D300_CF_LOG="1")
+                   D300_CF_LOG="1", D300_SER50_IRQ="1")
     p, g = start_qemu(env, log)
     try:
         # 7. PIO 写落盘

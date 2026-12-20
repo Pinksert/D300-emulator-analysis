@@ -1535,6 +1535,9 @@ uint32_t HELPER(fr_callprobe)(CPUArchState *env, uint32_t pc, uint32_t next_pc)
     if (env->call_on_pc == 0 || pc != env->call_on_pc) {
         return 0;
     }
+    if (env->call_after_step != 0 && env->insn_count < env->call_after_step) {
+        return 0;
+    }
     if (env->call_max != 0 && env->call_count >= env->call_max) {
         return 0;
     }

@@ -1921,3 +1921,19 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   （新增 I/O 别名、W1CD 清零、`+0x10A`→SER50 事件字节=1/取走即清、日志断言）。
   说明：机器上仍运行用户 VNC `:1` 会话，`gate_all` 收尾全局 `pgrep` 相关两项会报残留，
   逻辑断言通过。
+
+### 9.23 CF 模型 v3 更新 + call-after-step（2026-12-20 11:29）
+
+- **来源**：`D300_qemu_cf_model(1).zip`（含 `d300_cf.c/.h`、`d300_ser50.*`、`nikon_d300.c`、
+  `target/fr/{cpu.h,cpu.c,helper.c}`）。
+- **选择性合入**：
+  - `d300_cf.c`：DMAC 读完成状态改 `0x58`（DRDY|DSC|DRQ，`B3000112 @0x1A4320` 轮询）；
+    新增 `+0x117` 写非 0 → `+0x103 |= 0x20`（bit5 DMA OK）、ATA 状态 `0x50`、
+    SER50 事件 `ch`、并 `fr_request_irq(env, 0x3C + ch, 0x08)`（槽 0 `vec 0x3C`）。
+  - `target/fr`：新增 `call-after-step` 属性，`fr_callprobe` 仅在 `insn_count >= call_after_step`
+    后触发（默认 0）；`cpu.h` 字段 / `cpu.c` 属性 / `helper.c` 判定三处。
+  - **未采用** zip 内旧版 `target/fr/helper.c` 全文（会删掉 live-cmd `ZERO`）；
+    保留原 `ZERO` 并补 `check_phase1.py` 静态检查 `call-after-step` 与 `ZERO`。
+  - 保留单卡槽口径注释与 `d300_cf.c` include 顺序。
+- **验收**：`ninja -Werror` 通过；`check_phase1.py` 通过；`parity_run.sh` 35/35；
+  `probe_cf.py` **43/43 PASS**（新增 `+0x117` bit5/状态 0x50/SER50 事件字节断言）。
