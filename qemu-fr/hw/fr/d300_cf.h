@@ -18,7 +18,7 @@
  *                            D300_DUAL60_DEV / D300_DUAL60_RAM)
  *   D300_CF_IMG=<path>       Optional raw disk image (MBR/FAT32 CF card)
  *   D300_CF_RW=1             Allow WRITE SECTORS to modify D300_CF_IMG
- *   D300_CF_STATUS=<hex>     Override +0x100 card-status byte (default 0x8C)
+ *   D300_CF_STATUS=<hex>     Override +0x100 card-status byte (default 0x2C)
  *   D300_CF_LOG=1            Log every ATA command and key register access
  */
 #define D300_CF_BASE_A 0x60000000u
@@ -26,5 +26,7 @@
 
 void d300_add_cf(MachineState *machine, hwaddr base_a, hwaddr base_b,
                  const char *img_path, bool rw, uint8_t status);
+struct D300Ser50State;
+void d300_cf_set_ser50(struct D300Ser50State *ser50);
 
 #endif

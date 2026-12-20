@@ -724,6 +724,13 @@ void d300_ser50_set_handshake(D300Ser50State *s, bool on)
  * 加入顺序（本板多处依赖"后加入者优先"，见 d300_setup_watch 的注释）。
  * 所以保持建点不动，只补一个 env 注入。
  */
+void d300_ser50_post_event(D300Ser50State *s, int ch)
+{
+    if (s) {
+        ser50_post_event(s, ch);
+    }
+}
+
 void d300_ser50_set_irq_env(D300Ser50State *s, CPUArchState *env)
 {
     if (s) {

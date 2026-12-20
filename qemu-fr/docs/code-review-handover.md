@@ -1904,3 +1904,20 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **验收**：`test_live_cmd.py` 6/6；`live_ui_selftest.py` PASS（新流程）；`launcher_selftest.py`
   23/23；`gate_all.sh` 36 维（34 直接 PASS，2 项末尾进程计数受外部已有 VNC :1 会话影响）。报告 `results/analysis/menu_pdf_check.md`，截图
   `menu_pdf_root_shoot.png` / `menu_pdf_shoot_menu.png` / `menu_pdf_custom_menu.png`。
+
+### 9.22 CF 模型 v2 更新（2026-12-20 11:20）
+
+- **来源**：用户再次更新 `D300_qemu_cf_model.zip`（含 `d300_cf.c/.h`、`d300_ser50.c/.h`、
+  `nikon_d300.c`，无 README）。合入时保留单卡槽口径注释，清理 `d300_cf.c` include 顺序。
+- **变化**：
+  - ATA taskfile：Memory 模式 `+0x2000..+0x2007` / `+0x200E`，I/O 模式别名
+    `+0x0200..+0x0207` / `+0x020E`（`cf_norm_ata_off`）；旧 `+0x20..` 不再响应。
+  - `+0x100` 状态默认 `0x2C`（原 `0x8C`）；CIS 模板长度字节修正 `0x15→0x16`。
+  - `+0x103` 改 W1C：命令完成置 `0x04`，写清除；`+0x10A` bit0 使能 →
+    `d300_ser50_post_event(ch)` 锁存 `0x6B000034` 并请求 `vec 0x2C`。
+  - `d300_ser50.c/.h` 导出 `d300_ser50_post_event`；`nikon_d300.c` 在 `D300_CF=1`
+    分支回调 `d300_cf_set_ser50(ser50)`。
+- **验收**：`ninja -Werror` 编译通过；`probe_cf.py` 扩到 **37 项全 PASS**
+  （新增 I/O 别名、W1CD 清零、`+0x10A`→SER50 事件字节=1/取走即清、日志断言）。
+  说明：机器上仍运行用户 VNC `:1` 会话，`gate_all` 收尾全局 `pgrep` 相关两项会报残留，
+  逻辑断言通过。

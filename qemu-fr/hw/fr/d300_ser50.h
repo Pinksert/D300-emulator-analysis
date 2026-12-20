@@ -123,6 +123,7 @@ typedef struct D300Ser50State {
 
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base);
 void d300_ser50_set_irq_env(D300Ser50State *s, CPUArchState *env);
+void d300_ser50_post_event(D300Ser50State *s, int ch);
 void d300_ser50_set_handshake(D300Ser50State *s, bool on);
 uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch);
 uint64_t d300_ser50_frames(D300Ser50State *s, int ch);

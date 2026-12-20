@@ -7,11 +7,14 @@
 用 gdbstub 在停机态直接读写 MMIO（不依赖固件是否走到该地址），逐项验证
 ``hw/fr/d300_cf.c`` 的建模口径：
 
-  1. 槽位状态 +0x100：CF 卡槽=0x8C、第二通道=0x80（D300 单卡槽，无卡）
+  1. 槽位状态 +0x100：CF 卡槽=0x2C、第二通道=0x80（D300 单卡槽，无卡）
   2. ATA IDENTIFY DEVICE (0xEC)：状态字 0x58、512B 数据、签名/型号、读完后 0x50
   3. PIO READ SECTORS (0x20)：扇区内容逐字节等于镜像（单扇区 + 多扇区）
   4. PIO WRITE SECTORS (0x30)：D300_CF_RW=0 时镜像不变（只读保护）
   5. 未知命令 0x99 -> ERR|ABRT；AltStatus 软复位后恢复
+  5+. 任务文件 Memory 模式 +0x2000 与 I/O 模式别名 +0x0200 一致；
+      +0x103 CF IRQ 状态 W1C(bit2=命令/DMA 完成)；+0x10A bit0 使能后
+      d300_ser50_post_event(ch) 触发 vec 0x2C 事件字节 0x6B000034=0x01（取走即清）
   6. 无卡的第二通道命令 -> ERR|ABRT
   7. D300_CF_RW=1：PIO 写落盘
   8. 片上 DMAC 0x0DC0 读：+0x04 bit15 自动清零，SDRAM 目标与两个扇区一致
@@ -37,6 +40,24 @@ N_SECTORS = 64
 CF_BASE = 0x60000000
 CF1_BASE = 0x61000000
 DMAC_BASE = 0x00000DC0
+
+# 槽控制/状态
+CF_R_SLOT_STATUS = 0x100
+CF_R_IRQ_STATUS = 0x103
+CF_R_IRQ_ENABLE = 0x10A
+
+# ATA taskfile（Memory 模式 +0x2000..+0x2007 / +0x200E；I/O 模式别名 +0x0200..）
+ATA_DATA = 0x2000
+ATA_ERR = 0x2001
+ATA_SECCNT = 0x2002
+ATA_LBA0 = 0x2003
+ATA_LBA1 = 0x2004
+ATA_LBA2 = 0x2005
+ATA_DEVHEAD = 0x2006
+ATA_CMD = 0x2007
+ATA_ALT = 0x200E
+ATA_IO_BASE = 0x0200
+SER50_EVT_ADDR = 0x6B000034
 RAM_DST = 0x00002000
 RAM_DST2 = 0x00003000
 
@@ -184,10 +205,10 @@ def stop_qemu(p, g):
 
 
 def pio_read(g, base, n):
-    """连续读 ATA DATA 端口：每次 4 字节都打在同一地址 +0x20（与 CPU 的 PIO 读一致）。"""
+    """连续读 ATA DATA 端口：每次 4 字节都打在同一地址 +0x2000（与 CPU 的 PIO 读一致）。"""
     out = bytearray()
     while len(out) < n:
-        out += g.read(base + 0x20, min(4, n - len(out)))
+        out += g.read(base + ATA_DATA, min(4, n - len(out)))
     return bytes(out)
 
 
@@ -195,34 +216,34 @@ def pio_write(g, base, data):
     pos = 0
     while pos < len(data):
         chunk = data[pos:pos + 4]
-        g.write(base + 0x20, chunk)
+        g.write(base + ATA_DATA, chunk)
         pos += len(chunk)
 
 
 def ata_cmd(g, base, cmd, lba=None, count=None, devhead=0xE0):
     if lba is not None:
-        g.write(base + 0x23, bytes([lba & 0xFF, (lba >> 8) & 0xFF,
-                                    (lba >> 16) & 0xFF]))
+        g.write(base + ATA_LBA0, bytes([lba & 0xFF, (lba >> 8) & 0xFF,
+                                        (lba >> 16) & 0xFF]))
     if count is not None:
-        g.write(base + 0x22, bytes([count & 0xFF]))
-    g.write(base + 0x26, bytes([devhead]))
-    g.write(base + 0x27, bytes([cmd]))
+        g.write(base + ATA_SECCNT, bytes([count & 0xFF]))
+    g.write(base + ATA_DEVHEAD, bytes([devhead]))
+    g.write(base + ATA_CMD, bytes([cmd]))
 
 
 def test_readonly(img):
     log = os.path.join(WORK, "ro.log")
-    env = base_env(D300_CF="1", D300_CF_IMG=img)
+    env = base_env(D300_CF="1", D300_CF_IMG=img, D300_SER50_IRQ="1")
     p, g = start_qemu(env, log)
     try:
         # 1. 槽位状态
-        st0 = g.read(CF_BASE + 0x100, 1)[0]
-        st1 = g.read(CF1_BASE + 0x100, 1)[0]
-        check("1a. slot0 状态 +0x100 = 0x8C", st0 == 0x8C, "0x%02X" % st0)
+        st0 = g.read(CF_BASE + CF_R_SLOT_STATUS, 1)[0]
+        st1 = g.read(CF1_BASE + CF_R_SLOT_STATUS, 1)[0]
+        check("1a. CF 卡槽状态 +0x100 = 0x2C", st0 == 0x2C, "0x%02X" % st0)
         check("1b. 第二通道无卡状态 +0x100 = 0x80", st1 == 0x80, "0x%02X" % st1)
 
         # 2. IDENTIFY
         ata_cmd(g, CF_BASE, 0xEC)
-        st = g.read(CF_BASE + 0x27, 1)[0]
+        st = g.read(CF_BASE + ATA_CMD, 1)[0]
         check("2a. IDENTIFY 状态 = DRDY|DSC|DRQ (0x58)", st == 0x58, "0x%02X" % st)
         ident = pio_read(g, CF_BASE, SECTOR)
         sig = struct.unpack_from("<H", ident, 0)[0]
@@ -231,17 +252,17 @@ def test_readonly(img):
         model = b"".join(model_raw[i:i + 2][::-1] for i in range(0, len(model_raw), 2))
         check("2c. IDENTIFY 型号串", model.strip() == b"NIKON D300 QEMU CF",
               repr(model.strip()))
-        st = g.read(CF_BASE + 0x27, 1)[0]
+        st = g.read(CF_BASE + ATA_CMD, 1)[0]
         check("2d. IDENTIFY 读完 512B 后状态 0x50", st == 0x50, "0x%02X" % st)
 
         # 3. PIO READ 单扇区 / 多扇区
         ata_cmd(g, CF_BASE, 0x20, lba=0, count=1)
         check("3a. READ SECTORS 状态 0x58",
-              g.read(CF_BASE + 0x27, 1)[0] == 0x58)
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x58)
         data = pio_read(g, CF_BASE, SECTOR)
         check("3b. 单扇区读取 == 镜像 sector 0", data == sector_bytes(0))
         check("3c. 单扇区读完后状态 0x50",
-              g.read(CF_BASE + 0x27, 1)[0] == 0x50)
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
 
         ata_cmd(g, CF_BASE, 0x20, lba=5, count=2)
         data = pio_read(g, CF_BASE, 2 * SECTOR)
@@ -250,10 +271,10 @@ def test_readonly(img):
         # 4. 只读保护
         ata_cmd(g, CF_BASE, 0x30, lba=2, count=1)
         check("4a. WRITE SECTORS 状态 0x58",
-              g.read(CF_BASE + 0x27, 1)[0] == 0x58)
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x58)
         pio_write(g, CF_BASE, b"\xAA" * SECTOR)
         check("4b. 只读写完后状态 0x50",
-              g.read(CF_BASE + 0x27, 1)[0] == 0x50)
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
         with open(img, "rb") as f:
             f.seek(2 * SECTOR)
             got = f.read(SECTOR)
@@ -261,22 +282,49 @@ def test_readonly(img):
 
         # 5. 未知命令与软复位
         ata_cmd(g, CF_BASE, 0x99)
-        st = g.read(CF_BASE + 0x27, 1)[0]
-        err = g.read(CF_BASE + 0x21, 1)[0]
+        st = g.read(CF_BASE + ATA_CMD, 1)[0]
+        err = g.read(CF_BASE + ATA_ERR, 1)[0]
         check("5a. 未知命令 0x99 -> ERR(0x41)+ABRT(0x04)",
               (st & 0x01) != 0 and (err & 0x04) != 0,
               "st=0x%02X err=0x%02X" % (st, err))
-        g.write(CF_BASE + 0x2E, b"\x04")
+        g.write(CF_BASE + ATA_ALT, b"\x04")
         check("5b. AltStatus 软复位后状态 0x50",
-              g.read(CF_BASE + 0x27, 1)[0] == 0x50)
-        g.write(CF_BASE + 0x2E, b"\x00")
+              g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
+        g.write(CF_BASE + ATA_ALT, b"\x00")
         check("5c. AltStatus 读回与 Status 一致",
-              g.read(CF_BASE + 0x2E, 1)[0] == g.read(CF_BASE + 0x27, 1)[0])
+              g.read(CF_BASE + ATA_ALT, 1)[0] == g.read(CF_BASE + ATA_CMD, 1)[0])
+
+        # 5d-5g. CF IRQ 状态 W1C / I/O 模式别名 / +0x10A -> SER50 vec 0x2C 事件
+        ata_cmd(g, CF_BASE, 0x20, lba=0, count=1)
+        irq = g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0]
+        check("5d. 命令完成置位 CF IRQ 状态 +0x103 bit2 (0x04)",
+              (irq & 0x04) != 0, "0x%02X" % irq)
+        pio_read(g, CF_BASE, SECTOR)
+        g.write(CF_BASE + CF_R_IRQ_STATUS, b"\x04")
+        check("5e. +0x103 为 W1C：写 0x04 后清零",
+              g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0] == 0,
+              "0x%02X" % g.read(CF_BASE + CF_R_IRQ_STATUS, 1)[0])
+        st_mem = g.read(CF_BASE + ATA_CMD, 1)[0]
+        st_io = g.read(CF_BASE + ATA_IO_BASE + 7, 1)[0]
+        alt_mem = g.read(CF_BASE + ATA_ALT, 1)[0]
+        alt_io = g.read(CF_BASE + ATA_IO_BASE + 0x0E, 1)[0]
+        check("5e2. I/O 模式别名 +0x0200.. 与 +0x2000.. 读回一致",
+              st_io == st_mem and alt_io == alt_mem,
+              "st 0x%02X/0x%02X alt 0x%02X/0x%02X" %
+              (st_mem, st_io, alt_mem, alt_io))
+        ata_cmd(g, CF_BASE, 0x20, lba=0, count=1)
+        g.write(CF_BASE + CF_R_IRQ_ENABLE, b"\x01")
+        evt = g.read(SER50_EVT_ADDR, 1)[0]
+        check("5f. +0x10A bit0 使能 CF IRQ -> SER50 事件字节=0x01",
+              evt == 0x01, "0x%02X" % evt)
+        check("5g. SER50 事件字节取走即清（再读为 0）",
+              g.read(SER50_EVT_ADDR, 1)[0] == 0)
+        pio_read(g, CF_BASE, SECTOR)
 
         # 6. 第二通道无卡（D300 只有一个物理 CF 卡槽）
         ata_cmd(g, CF1_BASE, 0xEC)
-        st = g.read(CF1_BASE + 0x27, 1)[0]
-        err = g.read(CF1_BASE + 0x21, 1)[0]
+        st = g.read(CF1_BASE + ATA_CMD, 1)[0]
+        err = g.read(CF1_BASE + ATA_ERR, 1)[0]
         check("6. 第二通道无卡命令 -> ERR(0x01)+ABRT(0x04)",
               st == 0x01 and (err & 0x04) != 0,
               "st=0x%02X err=0x%02X" % (st, err))
@@ -288,6 +336,8 @@ def test_readonly(img):
     txt = open(log, encoding="utf-8", errors="replace").read()
     check("10a. 日志含 FR-CF 建模行",
           "FR-CF: ch0 @0x60000000" in txt and "present=1" in txt)
+    check("10b. CF IRQ +0x10A 触发 FR-SER50 ch0 事件日志",
+          "FR-SER50: ch0 事件" in txt)
 
 
 def dmac_read_check(g, img):
@@ -305,7 +355,7 @@ def dmac_read_check(g, img):
     check("8b. DMAC 读落点内容 == 镜像 sector 10+11",
           buf == sector_bytes(10, 2))
     check("8c. DMAC 读完成后 ATA 状态 0x50",
-          g.read(CF_BASE + 0x27, 1)[0] == 0x50)
+          g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
 
 
 def test_rw(img):
@@ -317,9 +367,9 @@ def test_rw(img):
         # 7. PIO 写落盘
         pat = bytes(((i * 13 + 3) & 0xFF) for i in range(SECTOR))
         ata_cmd(g, CF_BASE, 0x30, lba=7, count=1)
-        check("7a. PIO 写状态 0x58", g.read(CF_BASE + 0x27, 1)[0] == 0x58)
+        check("7a. PIO 写状态 0x58", g.read(CF_BASE + ATA_CMD, 1)[0] == 0x58)
         pio_write(g, CF_BASE, pat)
-        check("7b. PIO 写完后状态 0x50", g.read(CF_BASE + 0x27, 1)[0] == 0x50)
+        check("7b. PIO 写完后状态 0x50", g.read(CF_BASE + ATA_CMD, 1)[0] == 0x50)
         with open(img, "rb") as f:
             f.seek(7 * SECTOR)
             got = f.read(SECTOR)

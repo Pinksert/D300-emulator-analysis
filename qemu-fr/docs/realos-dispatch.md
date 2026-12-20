@@ -8914,3 +8914,13 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * keymap 41/431 → **69 状态 / 739 绑定**；`live_ui_selftest` 新流程 PASS，`launcher_selftest`
   23/23，`test_live_cmd` 6/6，`gate_all` 36 维（34 PASS，2 项末尾进程计数受外部 VNC :1 会话影响）。详见 handover §9.21 与
   `results/analysis/menu_pdf_check.md`。
+
+## 141. CF 模型 v2：Memory/I-O taskfile 别名 + CF IRQ→SER50 vec 0x2C（2026-12-20）
+
+* 再次更新 `D300_qemu_cf_model.zip`：ATA taskfile 移至 `+0x2000..+0x2007/+0x200E`，
+  兼容 `+0x0200../+0x020E` I/O 别名；`+0x100` 默认 `0x2C`；`+0x103` W1C IRQ 状态
+  （bit2 完成）；`+0x10A` bit0 使能 → `d300_ser50_post_event(ch)` → `vec 0x2C`
+  （`0x6B000034` bit0）；CIS 长度字节 0x16。
+* `d300_ser50.c/.h` 新增导出包装，`nikon_d300.c` 接 `d300_cf_set_ser50(ser50)`；
+  `probe_cf.py` 37 项断言全 PASS。详见 handover §9.22 与
+  `results/analysis/cf_model_integration.md`。
