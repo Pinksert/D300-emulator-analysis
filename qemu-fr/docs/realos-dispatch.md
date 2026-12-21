@@ -8953,3 +8953,13 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * RW=0 在首条写命令 LBA=4256 被拒（ERR/ABRT）镜像零改动；`D300_CF_STATUS=0x20` 负对照不挂载。
 * 新增 `tools/probe_natural_fat32.py` 36 项断言；`gate_all.sh` 增第 37 维；详见 handover §9.25
   与 `docs/natural-boot-cf-trace.md §7`。
+
+
+## 145. 64 GB FAT32 端到端验证：B3000112 钳位 vs 原版 B3000111 缺陷（2026-12-21）
+
+* 新增 64 GB 零填充稀疏 FAT32 镜像（tot_sec=125056862, FATSz32=15263, 根目录 LBA 32606,
+  DCIM 32734, FAT2 17343）自然启动测试：B3000112 挂载成功（493 条 ATA 命令），
+  `free16(0x9F5905CC)=0x3FFFFFFF`、`9F58D442=0xC0000002`、FSInfo free=1,953,533。
+* 原版 B3000111 对照：64 GB `free16=0xEE77E800`（有符号负数 → FULL 根因）；
+  4 GB padded `free16=0x107ED800`（比补丁版 0x0FFED800 多算 32 个 padding FAT 扇区 = 128 MiB）。
+* `probe_natural_fat32.py` 扩到 52 项全 PASS；详见 handover §9.26 与 trace doc §7.5。

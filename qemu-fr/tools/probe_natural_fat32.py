@@ -14,6 +14,11 @@
      （WRITE PROTECTED -> ERR/ABRT），镜像零改动、9F58D442=0x42000000。
   C. 状态字节负对照（D300_CF_STATUS=0x20）：0x001A36DA 不认为卡在位，
      84A2=0、卷表全 0、无任何 ATA 命令（反证 0x2C 低有效位组合才放行）。
+  D. 64 GB FAT32（LBA28 大容量，BPB_FATSz32=15263 零填充）：B3000112 挂载成功，
+     free16（0x9F5905CC）被 16 GiB 钳位成 0x3FFFFFFF，处理 493 条 ATA 命令。
+  E. 内存布局对照（原版 B3000111.bin）：64 GB 同镜像 free16=0xEE77E800（有符号负数，
+     复现 >32 GiB 卡 "FULL" 根因）；4 GB padded 镜像 free16=0x107ED800（比补丁版
+     0x0FFED800 多算 32 个 padding FAT 扇区 = 0x800000 个 16B 单位）。
   B. 可写模式（D300_CF_RW=1）：除卷表外，固件完成 A: 卷初始化：
      - FSInfo（LBA 2049）、FAT1/FAT2（2080/3136）、根目录（4192）、
        DCIM 簇（4320）、NIKON001.DSC 簇（4256）依次写入；
@@ -34,6 +39,7 @@ QEMU_FR = os.path.dirname(HERE)
 REPO = os.path.dirname(QEMU_FR)
 QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
 FW = os.environ.get("BIOS", os.path.expanduser("~/d300work/B3000112.bin"))
+STOCK_FW = os.environ.get("BIOS111", os.path.join(REPO, "data", "B3000111.bin"))
 WORK = os.path.join(os.path.expanduser("~"), "d300work", "natfat32")
 
 SECTOR = 512
@@ -48,6 +54,13 @@ FAT2_LBA = FAT1_LBA + 1056               # 3136
 ROOT_LBA = PART_LBA + 2144               # 4192 (cluster 2)
 CLUSTER_SECTORS = 64
 
+# 4 GiB（带 32 扇区 FAT 尾部 padding：fat_sz=1056 vs 有效 1024）
+GEOM4 = dict(part_lba=2048, tot_sec=8388608, rsvd=32, nfats=2, spc=64,
+             fatsz=1056, label=b"NO NAME    ")
+# 64 GB（零填充：fat_sz=15263 == ceil(1953537/128)，total_clusters=1953536）
+GEOM64 = dict(part_lba=2048, tot_sec=125056862, rsvd=32, nfats=2, spc=64,
+              fatsz=15263, label=b"NO NAME    ")
+
 PASSED = []
 
 
@@ -59,16 +72,26 @@ def check(name, cond, detail=""):
     PASSED.append(name)
 
 
-def build_fat32_image(path):
-    """新建 4 GiB 稀疏 FAT32 测试镜像（MBR + VBR + FSInfo + 备份 VBR + FAT）。"""
+def build_fat32_image(path, geom=GEOM4):
+    """新建稀疏 FAT32 测试镜像（MBR + VBR + FSInfo + 备份 VBR + FAT）。
+
+    默认 4 GiB（GEOM4）；可传 GEOM64 生成 64 GB 零填充 FAT32 稀疏镜像。
+    """
     try:
         os.remove(path)
     except OSError:
         pass
+    part_lba = geom["part_lba"]
+    tot_sec = geom["tot_sec"]
+    rsvd = geom["rsvd"]
+    nfats = geom["nfats"]
+    fatsz = geom["fatsz"]
+    size = (part_lba + tot_sec) * SECTOR
     with open(path, "wb") as f:
-        f.truncate(IMG_SIZE)
+        f.truncate(size)
         mbr = bytearray(SECTOR)
-        mbr[446:462] = bytes.fromhex("000000000c0000000008000000008000")
+        mbr[446:462] = (bytes.fromhex("000000000c000000") +
+                        struct.pack("<II", part_lba, tot_sec))
         mbr[510:512] = b"\x55\xaa"
         f.seek(0)
         f.write(mbr)
@@ -78,10 +101,17 @@ def build_fat32_image(path):
             "eb58904d53444f53352e3000024020000200000000f800003f00ff000008000000"
             "0080002004000000000000020000000100060000000000000000000000000080"
             "0029785634124e4f204e414d45202020204641543332202020000000000000")
+        struct.pack_into("<I", vbr, 28, part_lba)       # BPB_HiddSec
+        struct.pack_into("<I", vbr, 32, tot_sec)        # BPB_TotSec32
+        struct.pack_into("<I", vbr, 36, fatsz)          # BPB_FATSz32
+        vbr[13] = geom["spc"]
+        struct.pack_into("<H", vbr, 14, rsvd)
+        vbr[16] = nfats
+        vbr[71:82] = geom["label"]
         vbr[510:512] = b"\x55\xaa"
-        f.seek(VBR_LBA * SECTOR)
+        f.seek(part_lba * SECTOR)
         f.write(vbr)
-        f.seek(BKBOOT_LBA * SECTOR)
+        f.seek((part_lba + 6) * SECTOR)
         f.write(vbr)
 
         fsi = bytearray(SECTOR)
@@ -89,14 +119,14 @@ def build_fat32_image(path):
         fsi[484:488] = b"rrAa"
         fsi[488:496] = b"\xff" * 8
         fsi[510:512] = b"\x55\xaa"
-        f.seek(FSINFO_LBA * SECTOR)
+        f.seek((part_lba + 1) * SECTOR)
         f.write(fsi)
 
         fat = bytearray(SECTOR)
         fat[:12] = bytes.fromhex("f8ffff0fffffff0fffffff0f")
-        f.seek(FAT1_LBA * SECTOR)
+        f.seek((part_lba + rsvd) * SECTOR)
         f.write(fat)
-        f.seek(FAT2_LBA * SECTOR)
+        f.seek((part_lba + rsvd + fatsz) * SECTOR)
         f.write(fat)
 
 
@@ -185,7 +215,7 @@ def base_env(**kw):
     return env
 
 
-def run_case(name, img, rw, ticks=800, status="0x2C"):
+def run_case(name, img, rw, ticks=800, status="0x2C", fw=None):
     log = os.path.join(WORK, name + ".log")
     try:
         os.remove(log)
@@ -211,7 +241,7 @@ def run_case(name, img, rw, ticks=800, status="0x2C"):
         D300_CF_RW=("1" if rw else None),
     )
     port = free_port()
-    cmd = [QEMU, "-M", "d300-b", "-bios", FW, "-S",
+    cmd = [QEMU, "-M", "d300-b", "-bios", fw or FW, "-S",
            "-gdb", "tcp:127.0.0.1:%d" % port,
            "-display", "none", "-serial", "none", "-monitor", "none",
            "-d", "unimp,guest_errors", "-D", log]
@@ -251,6 +281,7 @@ def run_case(name, img, rw, ticks=800, status="0x2C"):
             "84bc": g.read(0x84BC, 1)[0],
             "sem22": u32(0x9F5A37E0),
             "d442": u32(0x9F58D442),
+            "free16": u32(0x9F5905CC),   # g_free_16b：剩余空间（16 字节单位）
         }
         vols = []
         for vi in range(2):
@@ -433,6 +464,67 @@ def main():
           fat_entry(rw_img, FAT1_LBA, 4) == 0x0FFFFFFF)
     check("B15. FSInfo 更新（free=0x1FFDB, next=5）",
           fsinfo_fields(rw_img) == (0x1FFDB, 5), repr(fsinfo_fields(rw_img)))
+
+    # ---------- D. 64 GB FAT32（B3000112 补丁版：16 GiB 钳位） ----------
+    img64 = os.path.join(WORK, "rw64.img")
+    build_fat32_image(img64, GEOM64)
+    r64 = run_case("rw64", img64, rw=True, ticks=800)
+    m = r64["mem"]
+    v = r64["vols"][0]
+    check("D1. 64G 84A2=1", m["84a2"] == 1, "0x%02X" % m["84a2"])
+    check("D2. 64G 卷表 fs=3 spc=64 nfats=2 bps=512 eps=128",
+          v["fs"] == 3 and v["spc"] == 64 and v["nfats"] == 2 and
+          v["bps"] == 512 and v["eps"] == 128, repr(v))
+    check("D3. 64G 卷表 fatsec=15263 totsec=125056862",
+          v["fatsec"] == 15263 and v["totsec"] == 125056862, repr(v))
+    check("D4. 64G 卷表 fatstart=32 datastart=30558 fatents=1953537",
+          v["fatstart"] == 32 and v["datastart"] == 30558 and v["fatents"] == 1953537,
+          repr(v))
+    check("D5. 64G free16 被 16 GiB 钳位为 0x3FFFFFFF",
+          m["free16"] == 0x3FFFFFFF, "0x%08X" % m["free16"])
+    check("D6. 64G 9F58D442=0xC0000002（大容量卷标志）",
+          m["d442"] == 0xC0000002, "0x%08X" % m["d442"])
+    cmds64 = re.findall(r"FR-CF: ch0 CMD=0x([0-9A-F]+) LBA=(\d+) CNT=(\d+)", r64["txt"])
+    check("D7. 64G ATA 命令 493 条且末条 0x30 LBA=2049",
+          len(cmds64) == 493 and cmds64[-1] == ("30", "2049", "1"),
+          "n=%d last=%r" % (len(cmds64), cmds64[-1:]))
+    check("D8. 64G 读/写 DCIM 簇 LBA=32734、FAT2 LBA=17343",
+          "FR-CF: ch0 CMD=0x30 LBA=32734 CNT=64" in r64["txt"] and
+          "FR-CF: ch0 CMD=0x30 LBA=17343 CNT=1" in r64["txt"])
+    root64 = dir_entries(img64, PART_LBA + 30558, 64)
+    check("D9. 64G 根目录出现 NIKON001.DSC / DCIM 且簇号 3 / 4",
+          ("NIKON001.DSC", 0x22, 3, 512) in root64 and
+          ("DCIM", 0x10, 4, 0) in root64, repr(root64))
+    check("D10. 64G FAT1/FAT2 簇 3/4 均已分配 (0x0FFFFFFF)",
+          fat_entry(img64, FAT1_LBA, 3) == 0x0FFFFFFF and
+          fat_entry(img64, FAT1_LBA, 4) == 0x0FFFFFFF and
+          fat_entry(img64, FAT1_LBA + 15263, 3) == 0x0FFFFFFF and
+          fat_entry(img64, FAT1_LBA + 15263, 4) == 0x0FFFFFFF)
+    check("D11. 64G FSInfo free=1953533 next=5",
+          fsinfo_fields(img64) == ((1953536 - 3), 5), repr(fsinfo_fields(img64)))
+
+    # ---------- E/F. 原版 B3000111 对照（复现两个已知 D300 v1.11 FAT32 缺陷） ----------
+    if os.path.isfile(STOCK_FW):
+        img64s = os.path.join(WORK, "rw64_111.img")
+        build_fat32_image(img64s, GEOM64)
+        s64 = run_case("rw64_111", img64s, rw=True, ticks=800, fw=STOCK_FW)
+        m = s64["mem"]
+        check("E1. 64G 原版仍可挂载（84A2=1、卷表同）",
+              m["84a2"] == 1 and s64["vols"][0]["fs"] == 3 and
+              s64["vols"][0]["fatsec"] == 15263)
+        check("E2. 64G 原版 free16=0xEE77E800（有符号负数 -> FULL 根因）",
+              m["free16"] == 0xEE77E800, "0x%08X" % m["free16"])
+        check("E3. 64G 原版 9F58D442=0xC0000000（无大容量卷标志）",
+              m["d442"] == 0xC0000000, "0x%08X" % m["d442"])
+
+        img4s = os.path.join(WORK, "rw4_111.img")
+        build_fat32_image(img4s, GEOM4)
+        s4 = run_case("rw4_111", img4s, rw=True, ticks=800, fw=STOCK_FW)
+        m = s4["mem"]
+        check("F1. 4G padded 原版 free16=0x107ED800（多算 32 扇区 padding FAT）",
+              m["free16"] == 0x107ED800, "0x%08X" % m["free16"])
+        check("F2. 4G padded 补丁版 free16=0x0FFED800（已由 B 组卷表验证）",
+              rw["mem"]["free16"] == 0x0FFED800, "0x%08X" % rw["mem"]["free16"])
 
     print("\nPASS：自然启动 FAT32 挂载 A/B 断言全部成立（%d 项）" % len(PASSED))
     return 0

@@ -1974,3 +1974,11 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **新工具**：`qemu-fr/tools/probe_natural_fat32.py`（自建 4 GiB 稀疏 FAT32 镜像，gdbstub
   tick #800 停止取快照）三组 A/B/C 共 **36 项断言全 PASS**。
 - **gate_all**：新增第 37 维「自然启动 FAT32 挂载」；文档 `docs/natural-boot-cf-trace.md §7`。
+
+
+### 9.26 64 GB FAT32 端到端验证（B3000112 vs 原版 B3000111）（2026-12-21）
+
+- `probe_natural_fat32.py` 增加 `GEOM64` 零填充 64 GB 稀疏镜像（tot_sec=125,056,862，FATSz32=15263，根目录 LBA 32606，DCIM 32734，FAT2 17343）及原版 `data/B3000111.bin` 对照：
+  - 4 GB padded：B3000112 `free16=0x0FFED800`；B3000111 `0x107ED800`（多算 0x800000 个 16B 单位 = 32 个 padding FAT 扇区 = 128 MiB）。
+  - 64 GB：B3000112 挂载成功、493 条 ATA 命令、`free16=0x3FFFFFFF`（16 GiB 钳位）、`9F58D442=0xC0000002`、`DCIM`/`NIKON001.DSC` 落地、FSInfo `free=1,953,533`；B3000111 `free16=0xEE77E800`（有符号 -294,131,712，`FULL` 根因）、`9F58D442=0xC0000000`。
+- 断言 36 → **52 项全 PASS**；文档 `docs/natural-boot-cf-trace.md §7.5`。

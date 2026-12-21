@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 34753,
+ "http_port": 37529,
  "steps": [
   {
    "name": "server_ready",
@@ -13,7 +13,7 @@
      "h": 480,
      "name": "QEMU"
     },
-    "version": 0,
+    "version": 1,
     "mode": "stateful",
     "state": "playlist",
     "initial_state": "playlist",
