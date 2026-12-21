@@ -114,6 +114,14 @@ typedef struct D300CFState {
     bool async_irq;
     int64_t irq_delay_ns;
     QEMUTimer *cmd_irq_timer;
+    QEMUTimer *tick_timer;
+    bool tick_on;
+    unsigned tick_vec;
+    unsigned tick_lvl;
+    int64_t tick_ns;
+    int tick_count;
+    int tick_max;
+    int tick_kick;
     QEMUTimer *dma_irq_timer;
     uint32_t err_on_write;
     uint32_t write_cmd_count;
@@ -152,6 +160,36 @@ static void cf_dma_irq_cb(void *opaque)
     d300_ser50_post_event(g_cf_ser50, s->ch);
     if (g_cf_ser50->env) {
         fr_request_irq(g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u);
+    }
+}
+
+static void cf_tick_cb(void *opaque)
+{
+    D300CFState *s = opaque;
+
+    if (!s->tick_on || !g_cf_ser50 || !g_cf_ser50->env) {
+        return;
+    }
+    if (s->tick_max > 0 && s->tick_count >= s->tick_max) {
+        return;
+    }
+    s->tick_count++;
+    {
+        unsigned vec = (s->tick_kick > 0 && s->tick_count <= s->tick_kick)
+                       ? 0x3Fu : s->tick_vec;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-TICK: vec=0x%02X lvl=%u (#%d)\n",
+                      vec, s->tick_lvl, s->tick_count);
+        if (s->tick_count == 10 && d300_env_on("D300_TEST_PWR")) {
+            uint8_t pwr = 0x80;
+            cpu_physical_memory_write(0x9F58D09Bu, &pwr, 1);
+            qemu_log_mask(LOG_UNIMP, "FR-TEST-PWR: set 0x9F58D09B = 0x80 at tick #10\n");
+        }
+        fr_request_irq(g_cf_ser50->env, vec, s->tick_lvl);
+    }
+    if (s->tick_timer && (s->tick_max <= 0 || s->tick_count < s->tick_max)) {
+        int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        timer_mod(s->tick_timer, now + s->tick_ns);
     }
 }
 
@@ -488,8 +526,8 @@ static uint64_t d300_cf_read(void *opaque, hwaddr off, unsigned size)
         }
         v = (v << 8) | b;
     }
-    if (s->verbose && (off == 0x100 || off == 0x103 || off == 0x104 ||
-                       off == 0x109 || off == 0x70 || (off >= 0x0200 && off <= 0x020E) || (off >= 0x2000 && off <= 0x200E)) &&
+    if (s->verbose && (s->reads <= 200 || (off >= 0x0100 && off <= 0x010F) ||
+                       off == 0x70 || (off >= 0x0200 && off <= 0x020E) || (off >= 0x2000 && off <= 0x200E)) &&
         s->reads <= 1000) {
         qemu_log_mask(LOG_UNIMP,
                       "FR-CF: ch%d R +0x%04" HWADDR_PRIx " sz=%u -> 0x%" PRIx64 "\n",
@@ -809,8 +847,26 @@ static void d300_cf_reset(void *opaque)
 
     memset(s->regs, 0, sizeof(s->regs));
     memset(s->dmac_regs, 0, sizeof(s->dmac_regs));
+    s->tick_count = 0;
+    if (s->tick_on && s->tick_timer) {
+        int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        timer_mod(s->tick_timer, now + s->tick_ns);
+    }
     if (s->present) {
         cf_build_cis(s);
+        if (d300_env_on("D300_CF_CD_IRQ")) {
+            /* +0x103 bit3 (0x08): CF card-detect IRQ checked by 0x001A4902 */
+            s->regs[CF_R_IRQ_CLR] |= 0x08;
+            if (s->cmd_irq_timer) {
+                const char *cd_ms = getenv("D300_CF_CD_DELAY_MS");
+                int64_t ms = (cd_ms && cd_ms[0]) ? strtoll(cd_ms, NULL, 0) : 2;
+                if (ms < 1) {
+                    ms = 1;
+                }
+                int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+                timer_mod(s->cmd_irq_timer, now + ms * 1000000LL);
+            }
+        }
     }
     s->ata_err = 0;
     s->ata_feat = 0;
@@ -853,6 +909,26 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
         s->err_on_write = (ew && ew[0]) ? (uint32_t)strtoul(ew, NULL, 0) : 0;
     }
     s->cmd_irq_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_cmd_irq_cb, s);
+    s->tick_on = (ch == 0) && d300_env_on("D300_TIMER_TICK");
+    if (s->tick_on) {
+        const char *ms_s = getenv("D300_TIMER_MS");
+        const char *vec_s = getenv("D300_TIMER_VEC");
+        const char *lvl_s = getenv("D300_TIMER_LVL");
+        const char *max_s = getenv("D300_TIMER_MAX");
+        int64_t ms = (ms_s && ms_s[0]) ? strtoll(ms_s, NULL, 0) : 5;
+        if (ms < 1) {
+            ms = 1;
+        }
+        s->tick_ns = ms * 1000000LL;
+        s->tick_vec = (vec_s && vec_s[0]) ? (unsigned)strtoul(vec_s, NULL, 0) : 0x18u;
+        s->tick_lvl = (lvl_s && lvl_s[0]) ? (unsigned)strtoul(lvl_s, NULL, 0) : 0x08u;
+        s->tick_max = (max_s && max_s[0]) ? (int)strtol(max_s, NULL, 0) : 20;
+        {
+            const char *kick_s = getenv("D300_TIMER_KICK");
+            s->tick_kick = (kick_s && kick_s[0]) ? (int)strtol(kick_s, NULL, 0) : 0;
+        }
+        s->tick_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_tick_cb, s);
+    }
     s->dma_irq_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_dma_irq_cb, s);
 
     if (ch == 0 && img_path && img_path[0]) {
@@ -864,7 +940,10 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
                 s->total_sectors = (uint64_t)st.st_size / CF_SECTOR_SIZE;
             }
             s->present = true;
-            s->slot_status = status;
+            {
+            const char *st_s = (ch == 0) ? getenv("D300_CF_STATUS") : NULL;
+            s->slot_status = (st_s && st_s[0]) ? (uint8_t)strtoul(st_s, NULL, 0) : status;
+        }
         } else {
             qemu_log_mask(LOG_GUEST_ERROR,
                           "FR-CF: ch%d failed to open image '%s': %s\n",
@@ -874,7 +953,10 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
         }
     } else if (ch == 0) {
         s->present = true;
-        s->slot_status = status;
+        {
+            const char *st_s = (ch == 0) ? getenv("D300_CF_STATUS") : NULL;
+            s->slot_status = (st_s && st_s[0]) ? (uint8_t)strtoul(st_s, NULL, 0) : status;
+        }
         s->total_sectors = 0;
     } else {
         /* D300 只有一个物理 CF 卡槽：0x61000000 第二通道不挂卡，恒空槽 */
