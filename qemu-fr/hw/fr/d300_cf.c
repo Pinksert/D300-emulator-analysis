@@ -760,11 +760,21 @@ static void d300_cf_write(void *opaque, hwaddr off, uint64_t val,
         case 0x0102: {
             uint8_t prev = s->regs[a];
             s->regs[a] = b;
-            /* Card-detect IRQ enable rising edge (0x40) with card present: re-assert CD IRQ */
-            if ((b & 0x40) && !(prev & 0x40) && s->present &&
-                d300_env_on("D300_CF_CD_IRQ") && g_cf_ser50) {
+            /* Card-detect IRQ enable (0x40) with card present: delay CD IRQ via D300_CF_CD_DELAY_MS */
+            if ((b & 0x40) && !(prev & 0x40) &&
+                s->present && d300_env_on("D300_CF_CD_IRQ") && g_cf_ser50) {
                 s->regs[CF_R_IRQ_CLR] |= 0x08;
-                cf_schedule_cmd_irq(s);
+                if (s->cmd_irq_timer) {
+                    const char *cd_ms = getenv("D300_CF_CD_DELAY_MS");
+                    int64_t ms = (cd_ms && cd_ms[0]) ? strtoll(cd_ms, NULL, 0) : 15;
+                    if (ms < 1) {
+                        ms = 1;
+                    }
+                    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+                    timer_mod(s->cmd_irq_timer, now + ms * 1000000LL);
+                } else {
+                    cf_schedule_cmd_irq(s);
+                }
             }
             break;
         }
