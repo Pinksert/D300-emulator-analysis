@@ -757,6 +757,17 @@ static void d300_cf_write(void *opaque, hwaddr off, uint64_t val,
         case CF_R_SLOT_STATUS:
             /* Read-only slot status */
             break;
+        case 0x0102: {
+            uint8_t prev = s->regs[a];
+            s->regs[a] = b;
+            /* Card-detect IRQ enable rising edge (0x40) with card present: re-assert CD IRQ */
+            if ((b & 0x40) && !(prev & 0x40) && s->present &&
+                d300_env_on("D300_CF_CD_IRQ") && g_cf_ser50) {
+                s->regs[CF_R_IRQ_CLR] |= 0x08;
+                cf_schedule_cmd_irq(s);
+            }
+            break;
+        }
         case CF_R_IRQ_CLR:
             /* Real W1C IRQ status: bit 3 (0x08)=CD change, bit 2 (0x04)=cmd/DMA done */
             s->regs[a] &= ~b;
