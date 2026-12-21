@@ -100,6 +100,7 @@ def run_inject(label, img_path, dirent_size):
 
         pre_txt = open(log, errors="replace").read()
         pre_cmds = len(re.findall(r"FR-CF: ch0 CMD=", pre_txt))
+        pre_writes = len(re.findall(r"DMA WRITE", pre_txt))
 
         write_mem(g, 0x9F7F0000, TRAMP)
         dirent = bytearray(0x40)
@@ -108,7 +109,7 @@ def run_inject(label, img_path, dirent_size):
         write_mem(g, 0x9F7F0100, bytes(dirent))
         write_u32(g, 0x9F7F0200, 0xAAAAAAAA)
         write_u32(g, 0x9F7F0204, 0x00000000)
-        write_u32(g, 0x9F59F8B8, 0x00000000)
+        write_u32(g, 0x9F59F8B8, 0x5A5A5A5A)  # 哨兵：区分“未改写”与“显式写 0”
         write_mem(g, 0x9F59F8EA, b"\x00" * 0x20)
         write_mem(g, 0x9F59F90A, b"\x00" * 0x20)
 
@@ -143,9 +144,11 @@ def run_inject(label, img_path, dirent_size):
         path_buf = g.read(0x9F59F90A, 0x20).split(b"\x00")[0]
         post_txt = open(log, errors="replace").read()
         new_cmds = re.findall(r"FR-CF: ch0 CMD=0x([0-9A-F]+) LBA=(\d+) CNT=(\d+)", post_txt)[pre_cmds:]
+        new_writes = len(re.findall(r"DMA WRITE", post_txt)) - pre_writes
         return {
             "done": done, "ret": ret, "flag_ok": flag_ok,
             "ver_buf": ver_buf, "path_buf": path_buf, "new_cmds": new_cmds,
+            "new_writes": new_writes,
         }
     finally:
         g.close()
@@ -167,24 +170,27 @@ def main():
     fw_bad[sig_ptr - pfu.BASE] ^= 0x01
     pfu.build_fw_image(bad_img, bytes(fw_bad))
 
+    lba_ptr = str(pfu.cluster_to_lba(5) + (pfu.SIG_OFF // pfu.SECTOR))
+    lba_str = str(pfu.cluster_to_lba(5) + ((sig_ptr - pfu.BASE) // pfu.SECTOR))
+
     g_res = run_inject("good", good_img, 0x00700000)
     pnf.check("I1. good: 客户机跳板执行完毕", g_res["done"])
-    pnf.check("I2. good: 返回 1 且 0x9F59F8B8=1", g_res["ret"] == 1 and g_res["flag_ok"] == 1, str(g_res))
+    pnf.check("I2. good: 返回 1 且 0x9F59F8B8 由哨兵改为 1", g_res["ret"] == 1 and g_res["flag_ok"] == 1, str(g_res))
     pnf.check("I3. good: 路径拼出 A:\\B3000112.BIN", g_res["path_buf"] == b"A:\\B3000112.BIN", repr(g_res["path_buf"]))
     pnf.check("I4. good: 版本缓冲前 9 字节为 Ver.1.12 ", g_res["ver_buf"].startswith(b"Ver.1.12 "), repr(g_res["ver_buf"]))
-    pnf.check("I5. good: 发起 4 条真实 ATA READ (5789/7478 x2)",
-              g_res["new_cmds"] == [("20", "5789", "1"), ("20", "7478", "1"), ("20", "5789", "1"), ("20", "7478", "1")],
-              str(g_res["new_cmds"]))
+    pnf.check(f"I5. good: 发起 4 条 ATA READ ({lba_ptr}/{lba_str} x2) 且零 DMA WRITE",
+              g_res["new_cmds"] == [("20", lba_ptr, "1"), ("20", lba_str, "1"), ("20", lba_ptr, "1"), ("20", lba_str, "1")] and g_res["new_writes"] == 0,
+              str(g_res))
 
     b_res = run_inject("bad_sig", bad_img, 0x00700000)
-    pnf.check("I6. bad_sig: 返回 0 且 0x9F59F8B8=0", b_res["done"] and b_res["ret"] == 0 and b_res["flag_ok"] == 0, str(b_res))
-    pnf.check("I7. bad_sig: 缓冲读到 E300FirmwareSignature（2 条 READ 后拒验）",
-              b_res["ver_buf"] == b"E300FirmwareSignature" and b_res["new_cmds"] == [("20", "5789", "1"), ("20", "7478", "1")],
+    pnf.check("I6. bad_sig: 返回 0 且 0x9F59F8B8 保持哨兵 0x5A5A5A5A", b_res["done"] and b_res["ret"] == 0 and b_res["flag_ok"] == 0x5A5A5A5A, str(b_res))
+    pnf.check(f"I7. bad_sig: 缓冲读到 E300FirmwareSignature（2 条 READ 后拒验，零 DMA WRITE）",
+              b_res["ver_buf"] == b"E300FirmwareSignature" and b_res["new_cmds"] == [("20", lba_ptr, "1"), ("20", lba_str, "1")] and b_res["new_writes"] == 0,
               str(b_res))
 
     s_res = run_inject("bad_size", good_img, 0x006FFFFF)
-    pnf.check("I8. bad_size: 返回 0 且 0 条 ATA READ / 未拼路径",
-              s_res["done"] and s_res["ret"] == 0 and s_res["flag_ok"] == 0 and s_res["new_cmds"] == [] and s_res["path_buf"] == b"",
+    pnf.check("I8. bad_size: 返回 0 且 0x9F59F8B8 保持哨兵 / 0 条 ATA / 未拼路径",
+              s_res["done"] and s_res["ret"] == 0 and s_res["flag_ok"] == 0x5A5A5A5A and s_res["new_cmds"] == [] and s_res["new_writes"] == 0 and s_res["path_buf"] == b"",
               str(s_res))
 
     print("\nPASS：客户机内注入调用 0x0017B52E 全部成立（8 项）")

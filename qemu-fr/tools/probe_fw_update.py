@@ -146,9 +146,10 @@ def main():
     build_fw_image(bad_img, bytes(fw_bad))
 
     # A. 自然启动挂载（带 B3000112.BIN 的 FAT32 卡）
-    h_before = hashlib.sha256(open(good_img, "rb").read(5000 * SECTOR)).hexdigest()[:12]
+    check_secs = cluster_to_lba(5 + 224)  # 覆盖前区 + 整个 B3000112.BIN (0..18719)
+    h_before = hashlib.sha256(open(good_img, "rb").read(check_secs * SECTOR)).hexdigest()[:12]
     res = pnf.run_case("fw_good", good_img, rw=True, ticks=800)
-    h_after = hashlib.sha256(open(good_img, "rb").read(5000 * SECTOR)).hexdigest()[:12]
+    h_after = hashlib.sha256(open(good_img, "rb").read(check_secs * SECTOR)).hexdigest()[:12]
 
     vol = res["vols"][0]
     mem = res["mem"]
@@ -160,12 +161,12 @@ def main():
     pnf.check("A2. 卷表 spc=64 fatents=131039", vol["spc"] == 64 and vol["fatents"] == 131039, str(vol))
     a84 = mem.get("84a2", mem.get("a84a2", -1))
     d442 = mem.get("9f58d442", mem.get("d442", -1))
-    pnf.check("A3. 84A2=1 且 9F58D442=0xC0000000", a84 == 1 and d442 == 0xC0000000,
+    pnf.check("A3. 84A2(早期检测)=1 且 9F58D442=0xC0000000", a84 == 1 and d442 == 0xC0000000,
               f"mem={mem}")
     pnf.check("A4. 挂载扫描根目录 LBA 4192，零 DMA 写",
               any(l == "4192" for _, l, _ in cmds) and dma_writes == 0,
               f"cmds={len(cmds)} dma_writes={dma_writes}")
-    pnf.check("A5. 前 5000 扇区 SHA-256 前后一致（幂等）", h_before == h_after,
+    pnf.check("A5. 前 18720 扇区（含完整 B3000112.BIN）SHA-256 一致（幂等）", h_before == h_after,
               f"{h_before} -> {h_after}")
 
     # B. FAT32 簇链读取与 0x0017B71A 头校验契约
@@ -173,9 +174,9 @@ def main():
     ok_good, msg_good, ver9 = validate_like_0017b71a(good_img, expected_sig)
     ok_bad, msg_bad, _ = validate_like_0017b71a(bad_img, expected_sig)
 
-    pnf.check("B1. 正对照：FAT 链读取 B3000112.BIN 签名匹配", ok_good, msg_good)
-    pnf.check("B2. 正对照：版本串前 9 字节为 Ver.1.12 ", ver9 == b"Ver.1.12 ", repr(ver9))
-    pnf.check("B3. 负对照：篡改 1 字节签名被拒绝", not ok_bad, msg_bad)
+    pnf.check("B1. 镜像自检（非客户机执行）：FAT 链读取签名匹配", ok_good, msg_good)
+    pnf.check("B2. 镜像自检（非客户机执行）：版本串前 9 字节为 Ver.1.12 ", ver9 == b"Ver.1.12 ", repr(ver9))
+    pnf.check("B3. 镜像自检（非客户机执行）：篡改 1 字节签名不匹配", not ok_bad, msg_bad)
 
     print("\nPASS：FAT32 搭载 B3000112.BIN 自然启动与升级头契约全部成立（8 项）")
     return 0
