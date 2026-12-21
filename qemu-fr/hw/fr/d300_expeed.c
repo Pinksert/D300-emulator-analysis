@@ -545,6 +545,7 @@ static void expeed_reset(DeviceState *dev)
     D300Expeed *s = D300_EXPEED(dev);
     bool dirty = s->cs || s->clk || s->dout || s->din || s->b_en ||
                  s->b_clk || s->b_dout || s->b_din || s->b_other ||
+                 s->bus_other ||
                  s->collect || s->have_payload || s->nbits || s->b_nbits ||
                  s->cmd_count || s->read_cmds || s->write_cmds ||
                  s->bits_in || s->bits_out || s->b_frames || s->b_bits ||

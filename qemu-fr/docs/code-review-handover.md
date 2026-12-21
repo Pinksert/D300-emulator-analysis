@@ -2077,10 +2077,11 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `fr_cpu_machine_reset_cb -> cpu_reset()`；此前 QEMU 只复位 sysbus 树，CPU 挂在 machine 下，
   monitor `system_reset` 后 PC/寄存器不归零。新增 `D300_COLD_RESET=1`：复位时清 8 块 RAM
   （flash shadow 保留），同进程 `system_reset` 后从 `Ver.1.13` 新镜像重启到 `0x407dc`。
-- **gate**：新增「固件升级全流程」「复位 CPU/冷复位」维（`probe_reset_cpu.py` 16/16），39 维全绿；
-  原 `probe_fw_update.py` 8/8 与 `probe_fw_update_inject.py` 9/9 回归通过。
-- **设备复位审计落地（2026-12-22）**：`d300_cf_reset` 取消挂起的 cmd/dma 定时器并清 `last_dma_err/write_cmd_count/xfer_lba/buf`；`fr_cpu_reset_hold` 清 `inject_armed/call_count/call_seq_idx/poke_count`；`expeed_reset` 清 `bus_other`；`d300_fwpeer` 增复位回调；`D300_DUAL60_RAM` 改走 `d300_map_ram` 纳入冷复位。独立探针 `probe_reset_cpu.py` 16/16 PASS；详见 `results/analysis/device_reset_audit.md`。
-- **D442 bit5 复核（2026-12-22）**：`0x1266EA`→`0x9F69CF48`、`0x12D52C`→`0x9F58C61C`，均非 D442；菜单回调入口实为 `0x21C1D8`（屏幕方法表 idx266 `+4`，外壳 `0x1FB206` 调用）；D442 bit5 自然置位者仍未定位，详见 `results/analysis/d442_bit5_entry_analysis.md`。
+- **gate**：新增「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」「UI266 菜单入口」维
+  （`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 78/78），
+  41 维全绿；原 `probe_fw_update.py` 8/8 与 `probe_fw_update_inject.py` 9/9 回归通过。
+- **设备复位审计落地（2026-12-22）**：`d300_cf_reset` 取消挂起的 cmd/dma 定时器并清 `last_dma_err/write_cmd_count/xfer_lba/buf`；`fr_cpu_reset_hold` 清 `inject_armed/call_count/call_seq_idx/poke_count` 并调用 `fr_helpers_reset()` 清 evtat/evt2/alt 相位/logw/dumpmem/live_cmd 节流态（保留配置解析缓存）；`expeed_reset` 清 `bus_other` 并纳入 reset dirty 判定；`d300_fwpeer` 增复位回调；`D300_DUAL60_RAM` 改走 `d300_map_ram` 纳入冷复位。独立探针 `probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26 PASS；详见 `results/analysis/device_reset_audit.md`。
+- **D442 bit5 复核（2026-12-22）**：`0x1266EA`→`0x9F69CF48`、`0x12D52C`→`0x9F58C61C`，均非 D442；菜单回调入口实为 `0x21C1D8`（屏幕方法表 idx266 `+4`，外壳 `0x1FB206` 调用）；`probe_ui266_entry.py` 78/78 PASS 验证入口链、`DEBB` bit5 置位、忠实配置 cond1 先阻断与隔离轮 D442 bit5 单独阻断 cond5；D442 bit5 自然置位者仍未定位，详见 `results/analysis/d442_bit5_entry_analysis.md`。
 - **边界**：未走 `0x21C1F6` 菜单 UI / 未在 UI 任务上下文跑 `0x17AC50`（注入 tid1 下调用
   `0x1203CC` 会触发 UI/信号量并造成双升级流交错，实测改调 `0x17AC50` 停在 `0x9F58C2D6` 且
   flash 写点 `0x9F58BC3E/0x9F58C1DE` 交错，故探针按状态 1 成功路径顺序直接调用

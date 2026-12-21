@@ -26,6 +26,69 @@ static bool fr_env_on(const char *name)
     return v != NULL && *v != '\0' && *v != '0';
 }
 
+/* ---- helper 跨调用运行态（CPU 复位时由 fr_helpers_reset() 清零） ----
+ *
+ * 从各 HELPER 函数内的 static 提到文件作用域，便于统一复位。
+ * 只清"运行态"：配置解析结果（fr_evtat_parsed/n_ev/step/id/bits、
+ * fr_evt2_vecs/n_vecs、poke/regset 的 parsed/set_* 等）是命令行配置缓存，
+ * 复位保留不重解析；另有日志计数与诊断开关探测缓存也不清。
+ * 所有相关属性默认关闭，fr_helpers_reset() 对默认基线行为无影响。
+ */
+static bool fr_evtat_parsed;
+static uint32_t fr_evtat_n_ev;
+static uint64_t fr_evtat_ev_step[8];
+static uint32_t fr_evtat_ev_id[8], fr_evtat_ev_bits[8];
+static bool fr_evtat_ev_done[8];
+
+static uint8_t fr_evt2_vecs[16];
+static int fr_evt2_n_vecs, fr_evt2_idx;
+
+static uint32_t fr_irq_alt_seq;
+
+static uint32_t fr_logw_last_addr, fr_logw_last_val;
+static int fr_logw_inited;
+
+static int fr_dumpmem_done;
+
+#define FR_LIVE_CMD_MAX 16384
+static char fr_live_last[FR_LIVE_CMD_MAX + 1];
+static gsize fr_live_last_len;
+static gint64 fr_live_last_poll_us;
+static gint64 fr_live_last_err_us;
+static bool fr_live_poll_inited;
+
+void fr_helpers_reset(void);
+
+void fr_helpers_reset(void)
+{
+    /* evtat：保留排程解析结果，只清"已投递"标记，复位后可重新投递 */
+    memset(fr_evtat_ev_done, 0, sizeof(fr_evtat_ev_done));
+
+    /* evt2：保留 vecs/n_vecs 解析缓存，轮转相位回到 0 */
+    fr_evt2_idx = 0;
+
+    /* raise_irq：inject_vec_alt 交替相位回到偶数次 */
+    fr_irq_alt_seq = 0;
+
+    /* logw：复位后首条观察值重新打印 */
+    fr_logw_last_addr = 0;
+    fr_logw_last_val = 0;
+    fr_logw_inited = 0;
+
+    /* dumpmem：清一次性转储标记，复位后可再次转储 */
+    fr_dumpmem_done = 0;
+
+    /*
+     * live_cmd：只清节流状态（复位后首轮立即轮询、错误可立即上报），
+     * 故意保留 fr_live_last/fr_live_last_len —— 当前命令文件内容若与复位前
+     * 相同仍视为"已执行过"不重复应用（前端每次更新都会写递增 seq/ts 注释头，
+     * 内容变化时照常触发）；确需复位后重放同一文件内容时由前端重写文件即可。
+     */
+    fr_live_poll_inited = false;
+    fr_live_last_poll_us = 0;
+    fr_live_last_err_us = 0;
+}
+
 void HELPER(fr_illegal)(CPUArchState *env)
 {
     CPUState *cs = env_cpu(env);
@@ -806,19 +869,14 @@ uint32_t HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
  */
 uint32_t HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
 {
-    static bool parsed;
-    static uint32_t n_ev;
-    static uint64_t ev_step[8];
-    static uint32_t ev_id[8], ev_bits[8];
-    static bool ev_done[8];
     unsigned i;
 
-    if (!parsed) {
-        parsed = true;
+    if (!fr_evtat_parsed) {
+        fr_evtat_parsed = true;
         if (env->evtat_set != NULL && *env->evtat_set != '\0') {
             const char *p = env->evtat_set;
 
-            while (*p != '\0' && n_ev < 8) {
+            while (*p != '\0' && fr_evtat_n_ev < 8) {
                 char *end = NULL;
                 unsigned long st = strtoul(p, &end, 16);
 
@@ -839,11 +897,11 @@ uint32_t HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
                         if (end == p) {
                             break;
                         }
-                        ev_step[n_ev] = (uint64_t)st;
-                        ev_id[n_ev] = (uint32_t)id;
-                        ev_bits[n_ev] = (uint32_t)bits;
-                        ev_done[n_ev] = false;
-                        n_ev++;
+                        fr_evtat_ev_step[fr_evtat_n_ev] = (uint64_t)st;
+                        fr_evtat_ev_id[fr_evtat_n_ev] = (uint32_t)id;
+                        fr_evtat_ev_bits[fr_evtat_n_ev] = (uint32_t)bits;
+                        fr_evtat_ev_done[fr_evtat_n_ev] = false;
+                        fr_evtat_n_ev++;
                         p = end;
                         while (*p == ' ' || *p == ',') {
                             p++;
@@ -852,25 +910,28 @@ uint32_t HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
                 }
             }
         }
-        if (n_ev != 0) {
-            qemu_log_mask(LOG_UNIMP, "FR-EVTAT: %u 条排程已装载\n", n_ev);
+        if (fr_evtat_n_ev != 0) {
+            qemu_log_mask(LOG_UNIMP, "FR-EVTAT: %u 条排程已装载\n",
+                          fr_evtat_n_ev);
         }
     }
 
-    for (i = 0; i < n_ev; i++) {
-        if (ev_done[i] || env->insn_count < ev_step[i]) {
+    for (i = 0; i < fr_evtat_n_ev; i++) {
+        if (fr_evtat_ev_done[i] ||
+            env->insn_count < fr_evtat_ev_step[i]) {
             continue;
         }
-        ev_done[i] = true;
-        env->r[4] = ev_id[i];
-        env->r[5] = ev_bits[i];
+        fr_evtat_ev_done[i] = true;
+        env->r[4] = fr_evtat_ev_id[i];
+        env->r[5] = fr_evtat_ev_bits[i];
         env->r[12] = 0xFFFFFFD0u;       /* sys_set_flg */
         fr_eit(env, 0x40, -1, pc);
         env->insn_count += 1;
         qemu_log_mask(LOG_UNIMP,
                       "FR-EVTAT: 投 set_flg(%u, 0x%08x) @pc=0x%08x（排程步 %" PRIu64
                       "，实际 %" PRIu64 "）\n",
-                      ev_id[i], ev_bits[i], pc, ev_step[i], env->insn_count);
+                      fr_evtat_ev_id[i], fr_evtat_ev_bits[i], pc,
+                      fr_evtat_ev_step[i], env->insn_count);
         return 1;                       /* 一次只投一条；返回 1 让翻译层 exit_tb */
     }
     return 0;                           /* 没到点/全投完：翻译层不 exit，本条指令正常执行 */
@@ -887,8 +948,6 @@ uint32_t HELPER(fr_evtat)(CPUArchState *env, uint32_t pc)
  */
 void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
 {
-    static uint32_t last_addr, last_val;
-    static int inited;
     uint32_t addr = env->logw_addr;
     uint32_t v = 0;
     int i;
@@ -897,14 +956,15 @@ void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
         v = (v << 8) | address_space_ldub(&address_space_memory, addr + i,
                                           MEMTXATTRS_UNSPECIFIED, NULL);
     }
-    if (!inited || addr != last_addr || v != last_val) {
+    if (!fr_logw_inited || addr != fr_logw_last_addr ||
+        v != fr_logw_last_val) {
         qemu_log_mask(LOG_UNIMP,
                       "FR: 观察 0x%08" PRIx32 " = 0x%08" PRIx32
                       "（pc=0x%08x steps=%" PRIu64 "）\n",
                       addr, v, pc, env->insn_count);
-        inited = 1;
-        last_addr = addr;
-        last_val = v;
+        fr_logw_inited = 1;
+        fr_logw_last_addr = addr;
+        fr_logw_last_val = v;
     }
 }
 
@@ -919,7 +979,6 @@ void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
  */
 void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
 {
-    static int done;
     uint32_t addr = env->dumpmem_addr;
     /*
      * 上限 4KB（原为 128B）：§51 要一次看清"所有标志的等待队列 + 全部 TCB"，
@@ -928,10 +987,10 @@ void HELPER(fr_dumpmem)(CPUArchState *env, uint32_t pc)
     uint32_t len = MIN(env->dumpmem_len, (uint32_t)0x1000);
     uint32_t i;
 
-    if (done || env->insn_count < env->dumpmem_after) {
+    if (fr_dumpmem_done || env->insn_count < env->dumpmem_after) {
         return;
     }
-    done = 1;
+    fr_dumpmem_done = 1;
 
     qemu_log_mask(LOG_UNIMP,
                   "FR: 转储 0x%08" PRIx32 " +%u（pc=0x%08x steps=%" PRIu64 "）\n",
@@ -1132,8 +1191,6 @@ void HELPER(fr_poke)(CPUArchState *env, uint32_t pc)
  *   ADDR:VAL16                  简写，等价 OR16 ADDR VAL16
  * 数字均为十六进制，可带 0x 前缀；空行忽略。
  */
-#define FR_LIVE_CMD_MAX 16384
-
 static const char *fr_live_skip_ws(const char *p)
 {
     while (*p == ' ' || *p == '\t' || *p == '\r') {
@@ -1409,11 +1466,6 @@ void HELPER(fr_flash_store)(CPUArchState *env, uint32_t addr, uint32_t val,
 
 void HELPER(fr_live_cmd)(CPUArchState *env, uint32_t pc)
 {
-    static char last[FR_LIVE_CMD_MAX + 1];
-    static gsize last_len;
-    static gint64 last_poll_us;
-    static gint64 last_err_us;
-    static bool poll_inited;
     const char *path = env->live_cmd_file;
     gchar *contents = NULL;
     gsize len = 0;
@@ -1432,16 +1484,16 @@ void HELPER(fr_live_cmd)(CPUArchState *env, uint32_t pc)
         return;
     }
     now = g_get_monotonic_time();
-    if (env->live_cmd_poll_ms != 0 && poll_inited &&
-        now - last_poll_us < (gint64)env->live_cmd_poll_ms * 1000) {
+    if (env->live_cmd_poll_ms != 0 && fr_live_poll_inited &&
+        now - fr_live_last_poll_us < (gint64)env->live_cmd_poll_ms * 1000) {
         return;
     }
-    poll_inited = true;
-    last_poll_us = now;
+    fr_live_poll_inited = true;
+    fr_live_last_poll_us = now;
 
     if (!g_file_get_contents(path, &contents, &len, &err)) {
-        if (now - last_err_us >= G_USEC_PER_SEC) {
-            last_err_us = now;
+        if (now - fr_live_last_err_us >= G_USEC_PER_SEC) {
+            fr_live_last_err_us = now;
             error_report("FR-LIVE: 读命令文件 %s 失败：%s", path,
                          err != NULL ? err->message : "未知错误");
         }
@@ -1452,21 +1504,21 @@ void HELPER(fr_live_cmd)(CPUArchState *env, uint32_t pc)
         return;
     }
     if (len > FR_LIVE_CMD_MAX) {
-        if (last_len != len) {
-            last_len = len;
+        if (fr_live_last_len != len) {
+            fr_live_last_len = len;
             error_report("FR-LIVE: 命令文件 %s 过大（%zu > %d 字节），整批忽略",
                          path, (size_t)len, FR_LIVE_CMD_MAX);
         }
         g_free(contents);
         return;
     }
-    if (len == last_len && memcmp(contents, last, len) == 0) {
+    if (len == fr_live_last_len && memcmp(contents, fr_live_last, len) == 0) {
         g_free(contents);
         return;
     }
-    memcpy(last, contents, len);
-    last[len] = '\0';
-    last_len = len;
+    memcpy(fr_live_last, contents, len);
+    fr_live_last[len] = '\0';
+    fr_live_last_len = len;
 
     {
         const char *p = contents;
@@ -1917,31 +1969,29 @@ void HELPER(fr_evt2)(CPUArchState *env, uint32_t pc)
      * 轮转是为了把"整条串口流水线"都拉起来（§56.2）：任务 3 等的是 0x970F
      * 的九个位，逐个向量分别跑只能点到其中三位。
      */
-    {
-        static uint8_t vecs[16];
-        static int n_vecs, idx;
+    if (fr_evt2_n_vecs == 0 && env->evt2_vecs && *env->evt2_vecs) {
+        const char *p2 = env->evt2_vecs;
 
-        if (n_vecs == 0 && env->evt2_vecs && *env->evt2_vecs) {
-            const char *p2 = env->evt2_vecs;
+        while (*p2 && fr_evt2_n_vecs < (int)sizeof(fr_evt2_vecs)) {
+            char *end = NULL;
+            unsigned long v = strtoul(p2, &end, 0);
 
-            while (*p2 && n_vecs < (int)sizeof(vecs)) {
-                char *end = NULL;
-                unsigned long v = strtoul(p2, &end, 0);
-
-                if (end == p2) {
-                    break;
-                }
-                vecs[n_vecs++] = (uint8_t)(v & 0xFF);
-                p2 = (*end == ',') ? end + 1 : end;
-                while (*p2 == ' ') {
-                    p2++;
-                }
+            if (end == p2) {
+                break;
+            }
+            fr_evt2_vecs[fr_evt2_n_vecs++] = (uint8_t)(v & 0xFF);
+            p2 = (*end == ',') ? end + 1 : end;
+            while (*p2 == ' ') {
+                p2++;
             }
         }
-        fr_request_irq(env, n_vecs ? vecs[idx % n_vecs] : env->evt2_vec, 0x12);
-        if (n_vecs) {
-            idx = (idx + 1) % n_vecs;
-        }
+    }
+    fr_request_irq(env,
+                   fr_evt2_n_vecs ?
+                   fr_evt2_vecs[fr_evt2_idx % fr_evt2_n_vecs] : env->evt2_vec,
+                   0x12);
+    if (fr_evt2_n_vecs) {
+        fr_evt2_idx = (fr_evt2_idx + 1) % fr_evt2_n_vecs;
     }
 
     if (all_log || env->evt2_count <= 5 || (env->evt2_count % 200) == 0) {
@@ -2082,9 +2132,7 @@ void HELPER(fr_raise_irq)(CPUArchState *env, uint32_t pc, uint32_t vec)
      * 结果交替注入完全没生效（trace 与单向量配置逐位相同）。
      */
     if (env->inject_vec_alt) {
-        static uint32_t seq;
-
-        if (seq++ & 1) {
+        if (fr_irq_alt_seq++ & 1) {
             env->irq_vec = env->inject_vec_alt & 0xFF;
         }
     }

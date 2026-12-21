@@ -32,6 +32,9 @@
 #include "exec/cpu-common.h"
 #include "sysemu/reset.h"
 
+/* 定义在 helper.c：清理 helper 内部跨 CPU 复位的运行态 static（保留配置解析缓存） */
+void fr_helpers_reset(void);
+
 static void fr_cpu_set_pc(CPUState *cs, vaddr value)
 {
     FRCPU *cpu = FR_CPU(cs);
@@ -104,6 +107,10 @@ static void fr_cpu_reset_hold(Object *obj)
     env->evt2_budget = env->evt2_every;
     env->evt2_count = 0;
     env->live_cmd_budget = env->live_cmd_every;
+
+    /* helper 内部 static 运行态（evtat 已投递标记、evt2 轮转相位、alt 交替相位、
+     * logw 去重缓存、dumpmem 一次性标记、live_cmd 节流状态）复位；配置解析缓存保留 */
+    fr_helpers_reset();
 
 #ifndef CONFIG_USER_ONLY
     {

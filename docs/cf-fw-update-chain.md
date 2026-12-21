@@ -141,11 +141,16 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   `Ver.1.13` 固件并离开升级自旋到 `0x407dc`；同时修复 FR CPU 未接入 legacy
   `system_reset` 回调的问题（QEMU 只复位 sysbus 设备树，CPU 挂在 machine 下，此前
   `system_reset` 后 PC/寄存器仍是旧值）。
+- **helper 内部 static 运行态复位**：`target/fr/helper.c` 新增 `fr_helpers_reset()` 由
+  `fr_cpu_reset_hold()` 调用，清 `evtat` 已投递标记、`evt2` 轮转相位、`inject_vec_alt` 交替相位、
+  `logw` 去重缓存、`dumpmem` 一次性标记与 `live_cmd` 节流状态（保留配置解析缓存与已执行内容去重）。
 - flash 模型注册复位处理：清命令状态（state/id_mode）并从 shadow 复原客户机可见 RAM
   （mmap 镜像不变）；默认关闭时不影响既有路径。
 
-`gate_all.sh` 新增「固件升级全流程」与「复位 CPU/冷复位」维（39 维全绿，后者 `probe_reset_cpu.py` 16/16）；
-原 `probe_fw_update.py`（8/8）与 `probe_fw_update_inject.py`（9/9）回归通过。
+`gate_all.sh` 新增「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」「UI266 菜单入口」维
+（41 维全绿；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
+`probe_ui266_entry.py` 78/78）；原 `probe_fw_update.py`（8/8）与 `probe_fw_update_inject.py`
+（9/9）回归通过。
 
 ### 6.5 明确边界（未声称的部分）
 
@@ -170,6 +175,10 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - **`0x17AC50` 整体入口仍会触发 `0x1203CC` 并发流**：把探针序列改为 `0x17A60E → 0x17AC50`
   实测 PC 停在 SDRAM `0x9F58C2D6` 且 flash 命令在 `0x9F58BC3E/0x9F58C1DE` 两处交错
   （`忽略非命令写` 出现后状态失步），因此仍按状态 1 成功路径拆分调用。
+- **UI266 菜单入口回归（2026-12-22）**：`probe_ui266_entry.py` 78/78 PASS 验证
+  `0x1FB206→0x21C1D8→0x17A60E→0x17A71A` 稳定命中、`0x9F58DEBB` bit5 置位、`D442` bit5=0；
+  忠实 E-UI266b 配置下 cond1 先返回 0，隔离轮（cond1..4 通过）到达 `0x17A76E` 证明 D442 bit5=0
+  单独阻断 cond5，且未进入 `0x17B52E`、零升级 ATA。
 - **D442 bit5 自然来源复核（2026-12-22）**：`0x1266EA`/`0x12D52C` 的 `borh #2` 实际目标分别是
   `0x9F69CF48`/`0x9F58C61C`，不是 `0x9F58D442`；菜单回调入口实为 `0x21C1D8`（屏幕方法表 idx266
   `+4` 钩子，由外壳 `0x1FB206` 调用），它置的是 `0x9F58DEBB` bit5 并调 `0x17A60E`。`D442` bit5

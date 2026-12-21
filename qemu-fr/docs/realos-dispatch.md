@@ -9016,12 +9016,14 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 新增默认关闭模型：`d300_flash.c/.h`、`d300_fwpeer.c/.h`、`D300_FW_STAGE`、`D300_FW_DEV`、
   `D300_EXPEED_BUS_OTHER`、`D300_COLD_RESET`；新探针 `probe_fw_update_full.py` 12/12 PASS
   （Ver.1.13 修改版镜像逐字节落盘 + 冷复位清 RAM 重启 + `-bios` 重启 + `D300_FLASH_BOOT=1`
-  无 `-bios` 冷启动），`gate_all.sh` 39 维全绿（新增 `probe_reset_cpu.py` 16/16）。参见
+  无 `-bios` 冷启动），`gate_all.sh` 41 维全绿（新增 `probe_reset_cpu.py` 16/16、
+  `probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 78/78）。参见
   `docs/cf-fw-update-chain.md §6`。
 * 复位补丁（2026-12-22）：`d300_cf_reset` 取消挂起 cmd/dma 定时器并清运行残留；
-  `fr_cpu_reset_hold` 清 `inject_armed/call_count/call_seq_idx/poke_count`；`expeed_reset`
-  清 `bus_other`；`d300_fwpeer` 注册 reset；`D300_DUAL60_RAM` 纳入 `d300_map_ram` 冷清。
-  审计见 `results/analysis/device_reset_audit.md`。
+  `fr_cpu_reset_hold` 清 `inject_armed/call_count/call_seq_idx/poke_count` 并调用
+  `fr_helpers_reset()`（evtat/evt2/alt 相位/logw/dumpmem/live_cmd 节流态，保留配置缓存）；
+  `expeed_reset` 清 `bus_other`；`d300_fwpeer` 注册 reset；`D300_DUAL60_RAM` 纳入
+  `d300_map_ram` 冷清。审计见 `results/analysis/device_reset_audit.md`。
 * `target/fr/cpu.c` 注册 legacy `fr_cpu_machine_reset_cb`（`cpu_reset()`）：QEMU 8.2 只复位
   sysbus 设备树，CPU 挂 machine 下此前 `system_reset` 不归零；`D300_COLD_RESET=1` 复位清
   d300-b 8 块 RAM（flash shadow 保留），同进程 `system_reset` 后从新镜像启动到 `0x407dc`。
