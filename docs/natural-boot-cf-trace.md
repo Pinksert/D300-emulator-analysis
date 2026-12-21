@@ -103,3 +103,20 @@ D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=5 D300_TIM
 - `flg 5` 的两个唤醒位在全固件中各只有 **1 处** 置位点，且均位于上述 9 向量 ISR 簇内：
   - **`set_flg(5, 0x4000)`**：**唯一**命中 `0x0012D918`，位于 **`vec 0x23` ISR（入口 `0x0012D8F6`）**，随后 `0x0012D928: reti` 返回——它负责让 `0x001272DC` 返回 `r4=1` 并退出循环进入 `0x00126916`。
   - **`set_flg(5, 0x2000)`**：**唯一**命中 `0x0012D64C`，位于 **`vec 0x16` ISR（入口 `0x0012D456`）**，仅令 `0x001272DC` 返回 `r4=0` 并跳回 `0x00126462`。
+
+### 6.4 `D300_TICK_INJECT=<vec>@<tick>` 实测（`vec 0x23` / `vec 0x1E`）
+- 在 `qemu-fr/hw/fr/d300_cf.c` 新增通用可选环境变量 `D300_TICK_INJECT=<vec>@<tick>`（不硬编码向量号），于指定 tick 替换一次 `FR-TICK` 向量并打印 `FR-TICK-INJECT: vec=0x.. lvl=.. (#..)`，已重新编译链接 `qemu-system-fr` 并通过 `-d unimp` 实测。
+- 短跑 A/B（`D300_CF=1 D300_CF_LOG=1 D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MAX=40 D300_CF_STATUS=0x20 D300_CF_CD_IRQ=1 D300_EXPEED=1 D300_EXPEED_PORTS=1`）：
+
+| 配置 | `STS107` | `INJECT` | `0x68000900` (`flg 5`) | `cur_tcb` / `rdy` | `tid=4` 栈顶 / `tid=21` 状态 | `FR-CF` |
+|---|---|---|---|---|---|---|
+| `ctrl` | `0x20` | 无 | `0x0000` | `0x68000194` / `0x1d6e0000` | `0x0012751C` / ready (`0x0015C89A`) | 17 |
+| `inj_23_t12` | `0x20` | `0x23@12` | **`0x4000`** | `0x68000194` / `0x1d6e0000` | `0x00127536` / ready (`0x0015C89A`) | 17 |
+| `inj_1e_t12` | `0x20` | `0x1E@12` | `0x0000` | `0x68000194` / `0x1d6e0000` | `0x00127504` / ready (`0x0015C89A`) | 17 |
+| `inj_1e_nosts` | `0x00` | `0x1E@12` | — | `0x680001c0` / `0x5d6e0000` | 仍停在 `tid=4` / ready (`0x0015C89A`) | 17 |
+
+- `vec 0x23`（`0x0012D8F6`）确认无寄存器门控：4 次写入 `*(u32*)(0x1B92E0+r4) + 0x1000`（实测反汇编 `ldi:20 #0x1000, r1` -> `st r0, r1`）后直接调用 `set_flg(5, 0x4000)`，将 `0x68000900` 置为 `0x4000`。
+- 长跑 A/B（`D300_TIMER_MAX=0 D300_TIMER_MS=2`, 约 2.5s，日志重定向至文件避免管道阻塞）：
+  - `long_23_t12`（1,219 ticks）：`flg 5 = 0x4000`，但 `cur_tcb = 0x68000168`（`tid=2`），`rdy = 0x356e0000`，`tid=4` 回到 ready 队列 `0x68000018`（入口 `0x00126454`），`tid=21` 仍在 ready 队列 `0x68000058`（入口 `0x0015C89A`），`FR-CF` 保持 17 条。
+  - `long_ctrl`（1,230 ticks）：`flg 5 = 0x0000`，`cur_tcb`、`rdy`、`tid=4`、`tid=21` 与 `long_23_t12` 完全一致。
+- QMP 连续采样 6 次确认 `tid=2`（`cur_tcb=0x68000168`）持续占用 CPU：PC 交替落在 RealOS 系统调用分派入口 `0x0004069E` / `0x000406D6`（`RP=00120154` / `000406BE`），对应 `0x00120154..0x0012016C` 调用 `int #0x40`（`0xE5` 与 `0xD1` `clr_flg(3, 0xFFDFFFFF)`）；其紧邻的 `0x001201CE` 正是启动 `tid=21` 的 `sta_tsk(0x15, 0)`。下一步需定位 `tid=2` 在 `0x00120154` 附近未阻塞/未让出 CPU 的具体条件。

@@ -122,6 +122,8 @@ typedef struct D300CFState {
     int tick_count;
     int tick_max;
     int tick_kick;
+    unsigned tick_inject_vec;
+    int tick_inject_at;
     QEMUTimer *dma_irq_timer;
     uint32_t err_on_write;
     uint32_t write_cmd_count;
@@ -177,6 +179,13 @@ static void cf_tick_cb(void *opaque)
     {
         unsigned vec = (s->tick_kick > 0 && s->tick_count <= s->tick_kick)
                        ? 0x3Fu : s->tick_vec;
+        if (s->tick_inject_at > 0 && s->tick_count == s->tick_inject_at &&
+            s->tick_inject_vec > 0) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-TICK-INJECT: vec=0x%02X lvl=%u (#%d)\n",
+                          s->tick_inject_vec, s->tick_lvl, s->tick_count);
+            vec = s->tick_inject_vec;
+        }
         qemu_log_mask(LOG_UNIMP,
                       "FR-TICK: vec=0x%02X lvl=%u (#%d)\n",
                       vec, s->tick_lvl, s->tick_count);
@@ -925,7 +934,17 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
         s->tick_max = (max_s && max_s[0]) ? (int)strtol(max_s, NULL, 0) : 20;
         {
             const char *kick_s = getenv("D300_TIMER_KICK");
+            const char *inj_s = getenv("D300_TICK_INJECT");
             s->tick_kick = (kick_s && kick_s[0]) ? (int)strtol(kick_s, NULL, 0) : 0;
+            s->tick_inject_vec = 0;
+            s->tick_inject_at = 0;
+            if (inj_s && inj_s[0]) {
+                char *at = strchr(inj_s, '@');
+                if (at) {
+                    s->tick_inject_vec = (unsigned)strtoul(inj_s, NULL, 0);
+                    s->tick_inject_at = (int)strtol(at + 1, NULL, 0);
+                }
+            }
         }
         s->tick_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_tick_cb, s);
     }
