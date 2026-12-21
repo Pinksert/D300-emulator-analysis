@@ -250,21 +250,23 @@ D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=5 D300_TIM
 ### 7.1 运行配置与根因补正
 
 ```bash
-# 最小必需开关（A/B 依据见 §7.7）
-D300_CF=1 D300_CF_IMG=<4GiB 稀疏 FAT32 镜像> D300_CF_STATUS=0x2C \
-D300_SER50_IRQ=1 D300_DISPATCH=1 \
-D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=2 D300_TIMER_MAX=800 \
+# 最小必需开关（A/B 依据见 §7.7/§7.8）；其余用模型默认值
+# （D300_CF_STATUS 默认 0x2C、D300_TIMER_VEC 默认 0x18、D300_TIMER_KICK 默认 0、D300_TIMER_MS 默认 5）
+D300_CF=1 D300_CF_IMG=<4GiB 稀疏 FAT32 镜像> \
+D300_SER50_IRQ=1 D300_DISPATCH=1 D300_TIMER_TICK=1 D300_TIMER_MAX=800 \
 D300_CF_LOG=1 [D300_CF_RW=1]
+# 可选：D300_TIMER_MS=2 仅加速（默认 5 也可完成）；D300_CF_STATUS=0x20 为负对照
 ```
 
 - **卡在位判定补正**：`0x001A36DA(0)` 在 `bits[3:2]==3`（`(u8[+0x100] & 0x0C)==0x0C`）时返回 `1<<ch`，否则返回 0；`0x0015CB76` 挂载路径以 `bne` 对非 0 放行。实测 `D300_CF_STATUS=0x2C`（bits[3:2]=11）完成挂载，`0x20`（bits[3:2]=00）不挂载；§2.2 的旧“1=无卡”解释已修正（详见 §2.2）。
-- **开关必要性（2026-12-21 A/B，见 §7.7）**：最小必需集为 `D300_CF=1` + 镜像 + `D300_CF_STATUS=0x2C` + `D300_SER50_IRQ=1` + `D300_DISPATCH=1` + 定时器 tick 测试桩。`D300_DEV5C=1`、`D300_EXPEED=1/PORTS=1`、`D300_CF_CD_IRQ=1`、`D300_CF_CD_DELAY_MS` 均**非必需**（全部关闭仍完成 48 条 ATA / 10 次 DMA 写 / 完整挂载）；本文件初版所称“`D300_DEV5C=1` 必须开启”系照搬早期配置记录、未经本环境 A/B，现撤回。
+- **开关必要性（2026-12-21 A/B，见 §7.7/§7.8）**：最小必需集为 `D300_CF=1` + 镜像 + `D300_SER50_IRQ=1` + `D300_DISPATCH=1` + 定时器 tick 测试桩（`D300_TIMER_TICK=1 D300_TIMER_MAX=800`）；卡状态用模型默认 `0x2C`（bits[3:2]=3），`D300_CF_STATUS`/`D300_TIMER_VEC`/`D300_TIMER_KICK`/`D300_TIMER_MS` 均**无需显式设置**（实测省略或 KICK=0、MS=5 默认值仍完成 48 条 ATA / 10 次 DMA 写 / 完整挂载；`D300_TIMER_MS=2` 仅是加速）。`D300_DEV5C=1`、`D300_EXPEED=1/PORTS=1`、`D300_CF_CD_IRQ=1`、`D300_CF_CD_DELAY_MS` 均**非必需**（全部关闭仍完成 48 条 ATA / 10 次 DMA 写 / 完整挂载）；本文件初版所称“`D300_DEV5C=1` 必须开启”系照搬早期配置记录、未经本环境 A/B，现撤回。
 - 800 tick 内 `tid=21` 完成：CD 去抖 → `D300_CF_STATUS` 卡检 → CIS/COR → ATA `0xEC` → 读 MBR/BPB/FAT → 挂载 `A:`。追加跑到 1,500 tick 后 ATA 命令数仍为 48、`FR-CF` 仍为 1,177 行，挂载完成后无额外 CF 动作。
 
 ### 7.2 卷表与状态（800 tick 停止快照）
 
 - `g_volumes[0]`（`0x9F5AF21C`）：`fs=3`（FAT32）、`spc=64`、`nfats=2`、`bps=512`、`eps=128`、`fatsec=1056`、`totsec=8388608`、`fatstart=32`、`datastart=2144`、`fatents=131039`；`g_volumes[1]` 全 0（D300 单卡槽）。
-- 挂载标志：`*(u8*)0x84A2 = 1`；`*(u32*)0x9F58D442`：只读 `0x42000000`、可写 `0xC0000000`；`D300_CF_STATUS=0x20` 负对照为 `0x80000000` 且卷表全 0。
+- 状态字段（**不是挂载完成判据**）：`*(u8*)0x84A2` 在挂载成功时为 1，但在“关 `D300_SER50_IRQ`”（卷表全 0、仅 2 条 ATA、无写盘）与“无定时器 tick”（`cur_tcb=0x6800060c` 空闲任务、0 条 ATA）时同样为 1；其唯一置 1 点 `0x15CBB2` 位于卡识别函数 `0x15CB52` 内、`0x1A36DA(0)!=0` 之后，早于 A: 卷挂载。挂载完成应以 `g_volumes[0].fs=3` + 根目录 `NIKON001.DSC`/`DCIM` 与 FAT/FSInfo 落盘为准（probe H4 固化该反例）。
+- `*(u32*)0x9F58D442`：只读 `0x42000000`、可写 `0xC0000000`（关 SER50 未挂载时亦为 `0x42000000`，同样不能单独作挂载判据）；`D300_CF_STATUS=0x20` 负对照为 `0x80000000` 且卷表全 0。
 
 ### 7.3 ATA 交互与镜像落地（可写模式 `D300_CF_RW=1`）
 
@@ -284,7 +286,7 @@ D300_CF_LOG=1 [D300_CF_RW=1]
 
 ### 7.4 自动化回归
 
-- 新增 `qemu-fr/tools/probe_natural_fat32.py`：自建 4 GiB 稀疏 FAT32 镜像（MBR/VBR/FSInfo/备份 VBR/FAT 与测试镜像逐字节一致），经 gdbstub 在 tick #800 断点取内存快照，覆盖 A 只读 / B 可写 / C `D300_CF_STATUS=0x20` 负对照三组共 **36 项断言全 PASS**。
+- 新增 `qemu-fr/tools/probe_natural_fat32.py`：自建 4 GiB 稀疏 FAT32 镜像（MBR/VBR/FSInfo/备份 VBR/FAT 与测试镜像逐字节一致），经 gdbstub 在 tick #800 断点取内存快照，覆盖 A 只读 / B 可写 / C `D300_CF_STATUS=0x20` 负对照 / D 64 GB / E–F 原版 `B3000111.bin` 对照 / G 已初始化卡幂等 / H 必需开关与 84A2 语义反例，共 **64 项断言全 PASS**（最初 A/B/C 三组为 36 项，后续扩展见 §7.5–§7.8）。
 - 已接入 `qemu-fr/tools/gate_all.sh` 新增第 37 维「自然启动 FAT32 挂载」。复现：`python3 qemu-fr/tools/probe_natural_fat32.py`（需 `~/d300work/B3000112.bin` 与 `~/qemu/build-fr/qemu-system-fr`，可用环境变量 `BIOS`/`QEMU` 覆盖）。
 
 > 说明：以上仍为 `d300-b` 软件仿真结果，不代表真机 `A3000111.bin` + 硬件行为。
@@ -316,8 +318,8 @@ D300_CF_LOG=1 [D300_CF_RW=1]
   - `84A2=1`，卷表 `fs=3 spc=64 nfats=2 fatsec=1056 totsec=8388608 fatstart=32 datastart=2144 fatents=131039`；
   - `free16=0x0FFEC800`（= 131,033 空闲簇 × 2048，恰好扣掉根目录 + 文件 + DCIM + 100NCD30 + JPG 共 5 个簇；空卡为 `0x0FFED800`）；
   - `9F58D442=0xC0000000`；日志只读目录 `LBA 4192 → 4320 → 4384`，**不读**文件数据簇 4448；
-  - **零写命令**（无 DMA WRITE / 无 WRITE PROTECTED），镜像预置目录、FAT、文件数据保持完整——挂载已初始化卡是幂等操作。
-- `probe_natural_fat32.py` 新增 G 组 7 项断言（总计 52 → **59 项全 PASS**）。
+  - **零写命令**（无 DMA WRITE / 无 WRITE PROTECTED），镜像预置目录、FAT、文件数据保持完整——挂载已初始化卡是幂等操作；G8 进一步对运行前后镜像前 5000 扇区做 SHA-256 比对（一致），与日志互证。
+- `probe_natural_fat32.py` 新增 G 组 7 项断言（当时总计 52 → 59 项；§7.8 追加 G8 后为 64 项全 PASS）。
 
 
 ### 7.7 开关必要性 A/B 与证据边界（自查“射箭画靶子”）
@@ -330,7 +332,7 @@ D300_CF_LOG=1 [D300_CF_RW=1]
 | 关 `D300_DEV5C` | 1 | 3 | 48 | 10 | 有 | **非必需**（撤回旧“必须开启”说法） |
 | 关 `D300_EXPEED`/`D300_EXPEED_PORTS` | 1 | 3 | 48 | 10 | 有 | 非必需（不参与挂载链路） |
 | 关 `D300_CF_CD_IRQ`/`D300_CF_CD_DELAY_MS` | 1 | 3 | 48 | 10 | 有 | 非必需（本配置下不影响挂载） |
-| 关 `D300_DISPATCH` | 1 | 0 | 0 | 0 | 无 | **必需**（调度器器件未挂载，tid=21 不运行） |
+| 关 `D300_DISPATCH` | 0 | 0 | 0 | 0 | 无 | **必需**（调度器器件未挂载，tid=21 不运行） |
 | 关 `D300_SER50_IRQ` | 1 | 0 | 2（`EC` + `20 LBA0`） | 0 | 无 | **必需**（卡检/命令中断不投递） |
 | `D300_CF_STATUS=0x20` | 0 | 0 | 0 | 0 | 无 | 状态位不符，挂载路径不执行 |
 
@@ -340,7 +342,32 @@ D300_CF_LOG=1 [D300_CF_RW=1]
   - 64 GB 原版 `0xEE77E800` = (1,953,536 − 3) × 2048 mod 2³²（有符号负数），补丁版 `0x3FFFFFFF` = 16 GiB−16 B 钳位。
   - 断言 H 组专门验证“关掉关键开关必须失败”，防止测试变成对固定输出的自证。
 - **证据边界（仍属仿真的部分）**：
-  - `D300_TIMER_TICK` 是测试桩（周期投递 `vec 0x18`，前 6 拍 `vec 0x3F`），不是完整的硬件定时器/PIT 波形模型；关闭它启动停在 `0x000407DC` 空闲自旋。
+  - `D300_TIMER_TICK` 是测试桩（周期投递 `vec 0x18`，可选 `D300_TIMER_KICK` 前 N 拍改投 `vec 0x3F`），不是完整的硬件定时器/PIT 波形模型；关闭它实测 `cur_tcb=0x6800060c`（空闲任务 tid=29）、`ready_bitmap=0`、`84A2=1`、卷表 0、0 条 ATA/0 次 DMA（此前另观察到 PC 停在 `0x000407DC`）。
   - `D300_CF_IMG`、`D300_CF_STATUS`、`D300_CF_LOG` 为仿真注入/观测开关；结论限定在 `d300-b` 软件仿真 + `B3000112.bin`（或对照的 `B3000111.bin`）范围，不代表真机 `A3000111.bin` + 硬件行为。
   - 800 tick 是固定回归窗口；另跑 1,500 tick 无新增 CF 命令，但“挂载耗时/时序”不作为硬件结论。
-- `probe_natural_fat32.py` 现使用最小必需开关，新增 H 组 3 项（关 DISPATCH / 关 SER50_IRQ 必须失败），断言总数 59 → **62 项全 PASS**。
+- `probe_natural_fat32.py` 现使用最小必需开关，新增 H 组 3 项（关 DISPATCH / 关 SER50_IRQ 必须失败），断言总数 59 → 62 项全 PASS；§7.8 追加 H4 与 G8 后为 **64 项全 PASS**。
+- 表内数值均为**最小配置**（不加 `TIMER_KICK`）重测结果；同一 A/B 若加上旧配置的 `D300_TIMER_KICK=6`，关 `D300_DISPATCH` 时 `84A2` 会变为 1——进一步说明 `84A2` 受早期执行路径影响、不能当挂载完成判据（见 §7.8）。
+
+
+### 7.8 第二轮自查（2026-12-21）：84A2 误称挂载标志、残余冗余开关、幂等仅看日志
+
+对 §7 全部结论与断言再次做反向核对，发现并修正：
+
+1. **`0x84A2` 被称为“CF 挂载标志”是过度解释**
+   - 反汇编确认其唯一置 1 点 `0x15CBB2` 位于卡识别函数 `0x15CB52` 内（`0x1A36DA(0)!=0` 之后的插卡分支），早于 `A:` 卷挂载；`probe_natural_fat32.py` 原先把 A1/B1 写成 “84A2(CF 挂载标志)”。
+   - 反例（最小配置 A/B）：关 `D300_SER50_IRQ` 时 `84A2=1` 但卷表 `fs=0`、仅 2 条 ATA、无写盘；关闭定时器 tick 时 `84A2=1` 但卷表 0、0 条 ATA。挂载完成应以 `g_volumes[0].fs=3` + 根目录/FAT/FSInfo 落盘为准。
+   - 已改标签为“卡检测早期标志”，新增 **H4** 断言（关 SER50 时 `84A2=1` 且卷表 0）固化反例。
+2. **“最小必需集”仍含多余开关**
+   - 实测在最小集之外省略 `D300_CF_STATUS`（模型默认 `0x2C`）、`D300_TIMER_KICK`（默认 `0`）、`D300_TIMER_VEC`（默认 `0x18`）、`D300_TIMER_MS`（默认 `5`），或显式 `KICK=0`，均仍完成 48 条 ATA / 10 次 DMA 写 / 完整挂载（`84A2=1, fs=3, free16=0x0FFED800, d442=0xC0000000`）。
+   - 探针 `run_case()` 已去掉 `KICK`/`VEC`/显式 `STATUS`，`TIMER_MS=2` 仅作加速并在注释说明（默认 5 也可完成）；`D300_CF_STATUS=0x20` 仅负对照显式传入。
+   - 另实测关 `D300_TIMER_TICK`：`cur_tcb=0x6800060c`（空闲任务）、`ready=0`、`84A2=1`、`fs=0`、0 ATA/0 DMA，确认 tick 测试桩是必需的仿真替代。
+3. **F2 注释失实**：原写“已由 B 组卷表验证”，实际 B 组并未断言 `free16`；F2 是自己读取 `rw` 运行的 `0x9F5905CC`，已改为准确表述。
+4. **幂等性原先只有日志证据**：G6 仅查 `DMA WRITE`/`WRITE PROTECTED` 日志字符串。新增 **G8**：运行前后对镜像前 5000 扇区（含 MBR/VBR/FSInfo/FAT/根目录/DCIM/文件数据）做 SHA-256，二者均为 `340cf66a4eb6…`，与日志双证。
+5. **文档/探针陈旧计数与表述**：§7.4 的“三组共 36 项”改为 A–H 共 64 项；探针 docstring “断言分两组 A/B”改为 A–H；G5 改为“不读取文件数据簇 4448（未读取其数据）”。
+6. **G 组镜像提示**：`0x9F5A37E0`（sem 0x22）等调试寄存器不在探针主断言内，只是快照附带字段，不作为挂载判据。
+
+复测：`probe_natural_fat32.py` **64/64 PASS**；A/B 行（最小配置）：
+- `关 DEV5C / EXPEED / CF_CD_IRQ`：84A2=1、fs=3、48 ATA、10 写、有 DSC（非必需）；
+- `关 DISPATCH`：84A2=0、fs=0、0 ATA、0 写、无 DSC（必需）；
+- `关 SER50_IRQ`：84A2=1、fs=0、2 ATA（`EC`+`20 LBA0`）、0 写、无 DSC（必需；也证明 84A2 非挂载判据）；
+- `STATUS=0x20`：84A2=0、fs=0、0 ATA、0 写、无 DSC。

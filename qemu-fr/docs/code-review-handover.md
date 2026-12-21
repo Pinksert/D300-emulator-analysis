@@ -1999,6 +1999,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   实测逐项关闭：`D300_DEV5C=0` 仍完成 48 条 ATA + 10 次 DMA 写 + 完整挂载；`D300_EXPEED=0`、
   `D300_CF_CD_IRQ=0` 同样不影响。已把探针改为**最小必需开关**（CF + 0x2C + SER50_IRQ +
   DISPATCH + TIMER_TICK 测试桩），并新增 H 组验证关 `D300_DISPATCH` / `D300_SER50_IRQ` 必须失败。
+  （⚠ 见 §9.29：`0x2C`/`KICK`/`VEC`/`MS` 实为默认值或加速项，已在探针中移除最小集。）
 - **撤回 2**：trace doc §2.2 曾把 `0x001A36DA` 返回值 1 解释为“无卡”、0x20 才“有卡”。
   反汇编 `0x001A36EC..F6` 确认：bits[3:2]==3 → 返回 `1<<ch`，否则 0；`0x0015CB76` 调用点用
   `bne` 对非 0 放行。自然启动 A/B：0x2C(return 1) 完整挂载、0x20(return 0) 无挂载（84A2=0、
@@ -2007,3 +2008,20 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   32 个 padding FAT 扇区；64 GB 原版负数 vs 补丁 0x3FFFFFFF 已双固件对照。
 - 证据边界：`D300_TIMER_TICK` 是测试桩，仿真结论不代表真机；800 tick 为回归窗口。
 - `probe_natural_fat32.py` 断言 59 → **62 项全 PASS**；`gate_all` 37 维全绿。
+
+
+### 9.29 第二轮“射箭画靶子”自查：84A2 语义、残余冗余开关、幂等逐字节（2026-12-21）
+
+- **修正 `0x84A2` 误称**：它唯一置 1 点 `0x15CBB2` 在卡识别函数 `0x15CB52` 内、早于 `A:` 卷挂载。
+  A/B 反例：关 `D300_SER50_IRQ` 时 `84A2=1` 但 `fs=0`、仅 2 条 ATA、无写盘；无定时器 tick 时
+  `84A2=1` 但 `fs=0`、0 ATA。探针标签改为“卡检测早期标志”，新增 **H4** 固化反例；
+  挂载完成改以 `g_volumes[0].fs=3` + 根目录/FAT/FSInfo 落盘为准。
+- **继续裁剪最小开关集**：最小配置下省略 `D300_CF_STATUS`(默认 0x2C)、`D300_TIMER_KICK`(默认 0)、
+  `D300_TIMER_VEC`(默认 0x18)、`D300_TIMER_MS`(默认 5) 或显式 `KICK=0` 均仍 48 ATA / 10 DMA 写 /
+  完整挂载；探针移除 KICK/VEC/显式 STATUS，`TIMER_MS=2` 仅作加速；`STATUS=0x20` 仅负对照传入。
+- **F2 说明修正**（B 组并未断言 free16）；**G 幂等新增逐字节证据**：运行前后镜像前 5000 扇区
+  SHA-256 一致（`340cf66a4eb6…`，G8），与日志互证。
+- 更新 §7.4 陈旧计数为 A–H 共 **64 项全 PASS**；最小配置 A/B：关 DISPATCH → 84A2=0/fs=0/0 ATA；
+  关 SER50 → 84A2=1/fs=0/2 ATA（`EC`+`20 LBA0`）；关 DEV5C/EXPEED/CD_IRQ → 仍完整挂载。
+- 证据边界补充：关闭 `D300_TIMER_TICK` 实测 `cur_tcb=0x6800060c`（idle tid=29）、`ready=0`、
+  0 ATA/0 DMA，确认 tick 为仿真测试桩。

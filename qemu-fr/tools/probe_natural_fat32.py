@@ -8,7 +8,7 @@
 在 800 tick 内让 RealOS → tid=21 → CF 识别/CIS/ATA 握手 → 挂载 A: 卷。
 自建 4 GiB 稀疏 FAT32 测试镜像（与 cf_fat32_pad.img 格式扇区逐字节一致）。
 
-断言分两组 A/B：
+断言分组 A–H：
   A. 只读模式（D300_CF_RW=0）：固件仍把卷表填成 FAT32（fs=3/spc=64/...），
      但在创建 NIKON001.DSC 的写命令（CMD 0x30 LBA=4256）处被拒
      （WRITE PROTECTED -> ERR/ABRT），镜像零改动、9F58D442=0x42000000。
@@ -21,8 +21,11 @@
      复现 >32 GiB 卡 "FULL" 根因）；4 GB padded 镜像 free16=0x107ED800（比补丁版
      0x0FFED800 多算 32 个 padding FAT 扇区 = 0x800000 个 16B 单位）。
   G. 已初始化卡（预置 NIKON001.DSC + DCIM/100NCD30/DSC_0001.JPG）：挂载只读扫描目录
-     4192→4320→4384，不读文件数据（4448）、零写入（幂等）、free16=0x0FFEC800。
-  H. 必需开关 A/B：关 D300_DISPATCH 或 D300_SER50_IRQ 时卷表为 0、无挂载写盘。
+     4192→4320→4384，不读文件数据（4448）、零写入（幂等，日志与镜像前 5000 扇区
+     逐字节双证）、free16=0x0FFEC800。
+  H. 必需开关 A/B：关 D300_DISPATCH 或 D300_SER50_IRQ 时卷表为 0、无挂载写盘；
+     同时验证 84A2=1 在未挂载（关 SER50_IRQ，卷表 0、仅 2 条 ATA）时也会出现，
+     说明它只是卡检测早期标志、不是挂载完成判据。
   B. 可写模式（D300_CF_RW=1）：除卷表外，固件完成 A: 卷初始化：
      - FSInfo（LBA 2049）、FAT1/FAT2（2080/3136）、根目录（4192）、
        DCIM 簇（4320）、NIKON001.DSC 簇（4256）依次写入；
@@ -30,6 +33,7 @@
      - DCIM 内有 . / ..，FAT[3]=FAT[4]=0x0FFFFFFF，FSInfo free=0x1FFDB,next=5；
      - 9F58D442=0xC0000000，0x84A2=1。
 """
+import hashlib
 import os
 import re
 import socket
@@ -219,14 +223,16 @@ def base_env(**kw):
     return env
 
 
-def run_case(name, img, rw, ticks=800, status="0x2C", fw=None, overrides=None):
+def run_case(name, img, rw, ticks=800, status=None, fw=None, overrides=None):
     log = os.path.join(WORK, name + ".log")
     try:
         os.remove(log)
     except OSError:
         pass
-    # 最小必需开关（A/B 见文档 §7.7）：CF 模型 + 0x2C 卡状态 + SER50 中断 +
-    # 调度器器件 + 虚拟定时器 tick。DEV5C / EXPEED / CF_CD_IRQ 均不开启。
+    # 最小必需开关（A/B 见文档 §7.7/§7.8）：CF 模型 + 镜像 + SER50 中断 +
+    # 调度器器件 + 虚拟定时器 tick。卡状态用模型默认 0x2C、向量用默认 0x18、
+    # KICK 默认 0；DEV5C / EXPEED / CF_CD_IRQ 均不开启。
+    # D300_CF_LOG/CF_RW 是观测与写使能；TIMER_MS=2 仅为加速（默认 5 也可完成）。
     env = base_env(
         D300_CF="1",
         D300_CF_IMG=img,
@@ -234,8 +240,6 @@ def run_case(name, img, rw, ticks=800, status="0x2C", fw=None, overrides=None):
         D300_SER50_IRQ="1",
         D300_DISPATCH="1",
         D300_TIMER_TICK="1",
-        D300_TIMER_KICK="6",
-        D300_TIMER_VEC="0x18",
         D300_TIMER_MS="2",
         D300_TIMER_MAX=str(ticks),
         D300_CF_LOG="1",
@@ -440,7 +444,8 @@ def main():
     ro = run_case("ro", ro_img, rw=False)
     m = ro["mem"]
     txt = ro["txt"]
-    check("A1. 只读：84A2(CF 挂载标志)=1", m["84a2"] == 1, "0x%02X" % m["84a2"])
+    check("A1. 只读：84A2 卡检测早期标志=1（非挂载完成判据，见 H4）",
+          m["84a2"] == 1, "0x%02X" % m["84a2"])
     check_vol("A2. 只读卷表", ro["vols"][0])
     check("A3. 只读：无第二卷（D300 单卡槽）", ro["vols"][1]["fs"] == 0)
     check("A4. 只读：9F58D442=0x42000000", m["d442"] == 0x42000000, "0x%08X" % m["d442"])
@@ -459,7 +464,7 @@ def main():
     # ---------- C. 状态字节负对照 ----------
     pos = run_case("status20", ro_img, rw=False, status="0x20")
     txt20 = pos["txt"]
-    check("C1. 负对照 84A2=0（未进入挂载）", pos["mem"]["84a2"] == 0,
+    check("C1. 负对照 84A2=0（卡未检出）", pos["mem"]["84a2"] == 0,
           "0x%02X" % pos["mem"]["84a2"])
     check("C2. 负对照卷表全 0（未识别文件系统）", pos["vols"][0]["fs"] == 0)
     check("C3. 负对照 9F58D442=0x80000000",
@@ -474,7 +479,8 @@ def main():
     rw = run_case("rw", rw_img, rw=True)
     m = rw["mem"]
     txt = rw["txt"]
-    check("B1. 可写：84A2(CF 挂载标志)=1", m["84a2"] == 1, "0x%02X" % m["84a2"])
+    check("B1. 可写：84A2 卡检测早期标志=1（挂载完成另见卷表/根目录/FAT）",
+          m["84a2"] == 1, "0x%02X" % m["84a2"])
     check_vol("B2. 可写卷表", rw["vols"][0])
     check("B3. 可写：9F58D442=0xC0000000", m["d442"] == 0xC0000000, "0x%08X" % m["d442"])
     check("B4. 读 MBR LBA=0、VBR LBA=2048",
@@ -572,13 +578,17 @@ def main():
         m = s4["mem"]
         check("F1. 4G padded 原版 free16=0x107ED800（多算 32 扇区 padding FAT）",
               m["free16"] == 0x107ED800, "0x%08X" % m["free16"])
-        check("F2. 4G padded 补丁版 free16=0x0FFED800（已由 B 组卷表验证）",
+        check("F2. 4G padded 补丁版 free16=0x0FFED800",
               rw["mem"]["free16"] == 0x0FFED800, "0x%08X" % rw["mem"]["free16"])
 
     # ---------- G. 已初始化卡（预置目录/文件） ----------
     pop_img = os.path.join(WORK, "pop4.img")
     build_populated_image(pop_img)
+    with open(pop_img, "rb") as f:
+        pop_before = hashlib.sha256(f.read(5000 * SECTOR)).hexdigest()
     pop = run_case("pop4", pop_img, rw=True, ticks=800)
+    with open(pop_img, "rb") as f:
+        pop_after = hashlib.sha256(f.read(5000 * SECTOR)).hexdigest()
     m = pop["mem"]
     v = pop["vols"][0]
     check("G1. 已初始化卡挂载：84A2=1、卷表 FAT32 同空卡",
@@ -593,7 +603,7 @@ def main():
           "FR-CF: ch0 CMD=0x20 LBA=4192 CNT=1" in txt and
           "FR-CF: ch0 CMD=0x20 LBA=4320 CNT=64" in txt and
           "FR-CF: ch0 CMD=0x20 LBA=4384 CNT=64" in txt)
-    check("G5. 挂载不读取文件数据簇 4448（DSC_0001.JPG 未在挂载期打开）",
+    check("G5. 挂载不读取文件数据簇 4448（未读取 DSC_0001.JPG 数据）",
           "LBA=4448" not in txt and "lba=4448" not in txt)
     check("G6. 已初始化卡挂载幂等：零 DMA WRITE / 无写拒绝",
           "DMA WRITE" not in txt and "WRITE PROTECTED" not in txt)
@@ -607,6 +617,8 @@ def main():
           ("NIKON001.DSC", 0x22, 3, 512) in root_p and
           ("100NCD30", 0x10, 5, 0) in dcim_p and
           ("DSC_0001.JPG", 0x20, 6, 1024) in sub_p and jpg[:4] == b"\xff\xd8\xff\xe0")
+    check("G8. 镜像前 5000 扇区逐字节未变（独立于日志的幂等证据）",
+          pop_before == pop_after, pop_before[:12] + " -> " + pop_after[:12])
 
     # ---------- H. 必需开关 A/B（关掉关键开关应失败） ----------
     img_h = os.path.join(WORK, "h_noflags.img")
@@ -627,6 +639,9 @@ def main():
           len(cmds_ns) == 2 and ns["vols"][0]["fs"] == 0 and
           "DMA WRITE" not in ns["txt"],
           "cmds=%r fs=%d" % (cmds_ns, ns["vols"][0]["fs"]))
+    check("H4. 关 D300_SER50_IRQ 时 84A2=1 但卷表 0（84A2 非挂载完成判据）",
+          ns["mem"]["84a2"] == 1 and ns["vols"][0]["fs"] == 0,
+          "84a2=0x%02X fs=%d" % (ns["mem"]["84a2"], ns["vols"][0]["fs"]))
 
     print("\nPASS：自然启动 FAT32 挂载断言全部成立（%d 项）" % len(PASSED))
     return 0

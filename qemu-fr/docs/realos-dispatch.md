@@ -8981,3 +8981,14 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   0x2C(return1) 挂载成功、0x20(return0) 不挂载。改写 trace doc §2.2 旧“1=无卡”解释。
 * 探针改用最小必需开关并加 H 组 3 项（关 DISPATCH/SER50 必须失败），共 **62 项全 PASS**；
   详见 handover §9.28 与 trace doc §7.7。
+
+
+## 148. 第二轮自查：0x84A2 非挂载判据 + 继续裁剪最小开关 + G8 逐字节幂等（2026-12-21）
+
+* `0x84A2` 唯一置 1 点 `0x15CBB2` 在卡识别函数 `0x15CB52` 内，早于卷挂载；A/B：关 SER50 时
+  84A2=1 但卷表 0、仅 2 条 ATA；无 tick 时 84A2=1、卷表 0、0 ATA。探针改为“卡检测早期标志”，
+  新增 H4（关 SER50 时 84A2=1 且 fs=0）固化反例。
+* 最小开关集再裁剪：省略 STATUS(默认0x2C)/KICK(默认0)/VEC(默认0x18)/MS(默认5) 或 KICK=0 均仍 48 ATA/10 写/完整挂载；
+  探针移除冗余项，MS=2 仅加速。关 TIMER_TICK 实测 cur_tcb=0x6800060c/idle、ready=0、0 ATA。
+* G 组新增 G8：运行前后镜像前 5000 扇区 SHA-256 一致（340cf66a4eb6…），幂等不再只靠日志。
+* 断言共 **64 项全 PASS**；详见 handover §9.29 与 trace doc §7.8。
