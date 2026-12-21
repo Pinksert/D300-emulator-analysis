@@ -297,6 +297,23 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
     }
 }
 
+/*
+ * 复位（含 monitor system_reset / 固件写 0xCF9 复位）时把 flash 命令状态归零，
+ * 并用 shadow 复原客户机可见 RAM。D300_FLASH_IMG 的 mmap 在写时已同步，
+ * 因此断电/复位后内容仍是最近一次编程/擦除后的镜像。
+ */
+static void flash_reset(void *opaque)
+{
+    D300Flash *s = opaque;
+
+    s->state = FS_IDLE;
+    s->unlock_kind = 0;
+    s->id_mode = false;
+    if (s->shadow != NULL && s->ram != NULL) {
+        memcpy(s->ram, s->shadow, s->size);
+    }
+}
+
 D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
 {
     D300Flash *s = g_new0(D300Flash, 1);
@@ -312,6 +329,7 @@ D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
                                      &error_fatal);
     memory_region_add_subregion(get_system_memory(), base, mr);
     s->ram = memory_region_get_ram_ptr(mr);
+    qemu_register_reset(flash_reset, s);
     g_flash = s;
     return s;
 }

@@ -18,6 +18,7 @@
  */
 
 #include "qemu/osdep.h"
+#include <glib/gstdio.h>
 #include "qemu/log.h"
 #include "qemu/error-report.h"   /* warn_report() / error_report() */
 #include "qapi/error.h"
@@ -497,11 +498,37 @@ static void d300_a_init(MachineState *machine)
 static void d300_b_init(MachineState *machine)
 {
     D300Flash *flash = NULL;
+    bool flash_boot = false;
 
     d300_map_ram(machine, "d300-b.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-b.ram", FR_RAM_BASE, D300B_RAM_SIZE);
     if (d300_env_on("D300_FLASH")) {
         flash = d300_flash_create(machine, D300B_ROM_BASE, D300B_ROM_SIZE);
+        /*
+         * D300_FLASH_BOOT=1：不传 -bios，直接从 D300_FLASH_IMG 现有 7MB 镜像
+         * 装载固件启动（flash 模型在 CPU 复位读向量前把镜像放进 0x40000）。
+         * 用于验证"升级落盘 → 冷启动从 flash 镜像启动"的持久化路径；
+         * 默认关，仍按原 -bios/默认 B3000111.bin 路径装载。
+         */
+        if (d300_env_on("D300_FLASH_BOOT")) {
+            const char *img = getenv("D300_FLASH_IMG");
+            GStatBuf st;
+
+            if (img == NULL || *img == '\0' ||
+                g_stat(img, &st) != 0 ||
+                st.st_size != (gint64)D300B_ROM_SIZE) {
+                error_report("D300_FLASH_BOOT=1 需要已存在且恰好 %u 字节的 "
+                             "D300_FLASH_IMG（当前 %s）",
+                             (unsigned)D300B_ROM_SIZE,
+                             img != NULL && *img != '\0' ? img : "(未设置)");
+                exit(1);
+            }
+            if (machine->firmware != NULL) {
+                warn_report("D300_FLASH_BOOT=1 忽略 -bios %s，改从 flash 镜像 %s 启动",
+                            machine->firmware, img);
+            }
+            flash_boot = true;
+        }
     } else {
         d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
     }
@@ -588,8 +615,10 @@ static void d300_b_init(MachineState *machine)
     d300_map_erased_flash(machine, "d300-b.flash",
                           D300B_FLASH_BASE, D300B_FLASH_SIZE);
     d300_add_clk(machine);
-    d300_load_firmware(machine, "B3000111.bin",
-                       D300B_ROM_BASE, D300B_ROM_SIZE);
+    if (!flash_boot) {
+        d300_load_firmware(machine, "B3000111.bin",
+                           D300B_ROM_BASE, D300B_ROM_SIZE);
+    }
     if (flash != NULL) {
         d300_flash_attach(flash, getenv("D300_FLASH_IMG"));
     }

@@ -61,7 +61,7 @@
 
 ## 6. 2026-12-21 QEMU 全流程实测（扫描→读包→CRC→握手→擦写→收尾→重启）
 
-新增 `qemu-fr/tools/probe_fw_update_full.py`（8 项断言全 PASS），在 d300-b 客户机内真实跑通
+新增 `qemu-fr/tools/probe_fw_update_full.py`（11 项断言全 PASS），在 d300-b 客户机内真实跑通
 B 段固件升级数据通路，并补齐默认关闭的 QEMU 模型：
 
 ### 6.1 前置检查精确条件（`0x0017A71A`，反汇编复核）
@@ -131,7 +131,13 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - `0x17A60E=1`、`0x17AE04=1`、`0x125A42=0`、`0x17AE82=1`；
 - PC 到达 `0x9F58BF88` 终端自旋，`D300_FLASH_IMG` 7MB 新镜像与修改版源**逐字节相同**（含 `Ver.1.13 `）；
 - 日志含 `FR-FLASH: 擦除扇区`、`FR-FLASH: 编程`、`FR-FWPEER: 应答 0x9F58D44B=0x80`、`FR-EXPEED-B: 帧 0`；
-- 用新镜像作为 `-bios` 重启：`0x1C2C50` 读到 `Ver.1.13  D300 ...`，CPU 正常离开复位桩运行。
+- 用新镜像作为 `-bios` 重启：`0x1C2C50` 读到 `Ver.1.13  D300 ...`，CPU 正常离开复位桩运行；
+- **无 `-bios` 冷启动**（`D300_FLASH_BOOT=1` + `D300_FLASH_IMG=<落盘镜像>`）：不传 `-bios`，
+  flash 模型在 CPU 复位读向量前把现有 7MB 镜像装进 `0x40000`，复位 PC 等于镜像
+  `0xEFFFC` 处向量 `0x40000`，`0x1C2C50` 读回 `Ver.1.13`，随后运行到 `0x407dc`；
+  日志无“未指定 -bios”警告且含 `FR-FLASH: 模型启用`。
+- flash 模型注册复位处理：清命令状态（state/id_mode）并从 shadow 复原客户机可见 RAM
+  （mmap 镜像不变）；默认关闭时不影响既有路径。
 
 `gate_all.sh` 新增「固件升级全流程」维（38 维全绿）；原 `probe_fw_update.py`（8/8）与
 `probe_fw_update_inject.py`（9/9）回归通过。
@@ -149,5 +155,12 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   `D300_FW_DEV`、`D300_EXPEED_BUS_OTHER` 只是握手位的可观测替身，不实现 A3000111 固件、
   0x12EE6A 其余副作用（`0x9F58D87B` 等）或真实位串行从机协议。
 - **Flash 模型是同步命令子集**：4KB 扇区、无擦写延迟/忙周期/DQ 翻转/写保护/坏块；
-  仅覆盖升级例程实际发出的 SST 命令序列。重启路径是把新镜像作为 `-bios` 启动，
-  不等同于真机断电复位后由 Boot ROM 从外部 Flash 重新装载。
+  仅覆盖升级例程实际发出的 SST 命令序列。持久化重启有两路验证：把新镜像作为 `-bios` 启动，
+  或 `D300_FLASH_BOOT=1` 不传 `-bios` 由 flash 模型在 CPU 复位前装入镜像；两者都仍由
+  `fr_cpu_reset_hold` 读向量表直接进入固件，不等同于真机断电后由 Boot ROM 从外部 Flash 重新装载。
+- **同进程 `system_reset` 未作为冷启动证据**：升级后 SDRAM/任务区已脏且升级例程改写了 TBR
+  向量表覆盖区，实测 monitor `system_reset` 后 PC 仍回到/停在 `0x9F58BF88`；flash_reset
+  只做模型命令状态复原，不能替代清 RAM 的真机断电复位，故探针改用新进程无 `-bios` 冷启动验证。
+- **`0x17AC50` 整体入口仍会触发 `0x1203CC` 并发流**：把探针序列改为 `0x17A60E → 0x17AC50`
+  实测 PC 停在 SDRAM `0x9F58C2D6` 且 flash 命令在 `0x9F58BC3E/0x9F58C1DE` 两处交错
+  （`忽略非命令写` 出现后状态失步），因此仍按状态 1 成功路径拆分调用。

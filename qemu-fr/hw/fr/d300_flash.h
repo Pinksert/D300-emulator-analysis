@@ -16,6 +16,9 @@
  *   D300_FLASH_IMG=<path>  持久化镜像：存在则作为初始内容加载，之后
  *                          每次编程/擦除同步写回（mmap MAP_SHARED）
  *   D300_FLASH_LOG=1       打命令/编程/擦除摘要日志
+ *   D300_FLASH_BOOT=1      （配合 D300_FLASH=1）不传 -bios，直接从现有
+ *                          D300_FLASH_IMG 7MB 镜像装载固件启动；复位时模型
+ *                          清命令状态并从 shadow 复原 RAM（镜像持久化不变）
  */
 typedef struct D300Flash D300Flash;
 

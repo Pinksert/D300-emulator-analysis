@@ -145,14 +145,17 @@ def start_qemu(env, log, mon_sock, bios, port):
         os.remove(mon_sock)
     except OSError:
         pass
-    cmd = [pnf.QEMU, "-M", "d300-b", "-bios", bios, "-S",
-           "-gdb", "tcp:127.0.0.1:%d" % port,
-           "-display", "none", "-serial", "none",
-           "-monitor", "unix:%s,server=on,wait=off" % mon_sock,
-           "-d", "unimp,guest_errors", "-D", log,
-           "-global", "fr-cpu.setflg-on-pc=0x17AEC4",
-           "-global", "fr-cpu.setflg-id=3",
-           "-global", "fr-cpu.setflg-bits=0x4000"]
+    cmd = [pnf.QEMU, "-M", "d300-b"]
+    if bios is not None:
+        cmd += ["-bios", bios]
+    cmd += ["-S",
+            "-gdb", "tcp:127.0.0.1:%d" % port,
+            "-display", "none", "-serial", "none",
+            "-monitor", "unix:%s,server=on,wait=off" % mon_sock,
+            "-d", "unimp,guest_errors", "-D", log,
+            "-global", "fr-cpu.setflg-on-pc=0x17AEC4",
+            "-global", "fr-cpu.setflg-id=3",
+            "-global", "fr-cpu.setflg-bits=0x4000"]
     return subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -284,6 +287,7 @@ def main():
               ("FR-FLASH: 擦除扇区" in logtxt and "FR-FLASH: 编程" in logtxt
                and "FR-FWPEER: 应答 0x9F58D44B=0x80" in logtxt
                and "FR-EXPEED-B: 帧 0" in logtxt))
+
     finally:
         if g is not None:
             g.close()
@@ -321,7 +325,45 @@ def main():
         except Exception:
             p2.kill()
 
-    print("\nPASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启）全部成立（8 项）")
+    # 持久化断电冷启动：不传 -bios，D300_FLASH_BOOT=1 直接从 D300_FLASH_IMG 7MB 镜像启动
+    port3 = pnf.free_port()
+    log3 = os.path.join(pnf.WORK, "fw_full_flashboot.log")
+    mon3 = "/tmp/d300_fw_full_mon3.sock"
+    env3 = pnf.base_env(D300_FLASH="1", D300_FLASH_IMG=flash_out,
+                        D300_FLASH_BOOT="1", D300_FLASH_LOG="1",
+                        D300_TIMER_TICK="1", D300_TIMER_MS="5",
+                        D300_TIMER_MAX="60", D300_DISPATCH="1")
+    p3 = start_qemu(env3, log3, mon3, None, port3)
+    g3 = None
+    try:
+        g3 = pnf.Gdb(port3)
+        ver3 = g3.read(VER_ADDR, 32).split(b"\x00")[0]
+        entry = struct.unpack(">I", mod[0xEFFFC - pfu.BASE:0xEFFFC - pfu.BASE + 4])[0]
+        ver_exp = mod[VER_ADDR - pfu.BASE:VER_ADDR - pfu.BASE + 32].split(b"\x00")[0]
+        check("9. 无 -bios 冷启动：从持久化 flash 镜像装载版本串 Ver.1.13 ",
+              ver3.startswith(b"Ver.1.13 ") and ver3 == ver_exp, repr(ver3))
+        pc_reset = Hmp(mon3).pc()
+        g3.cont()
+        time.sleep(0.8)
+        pc3 = Hmp(mon3).pc()
+        g3.interrupt()
+        check("10. 无 -bios 冷启动：复位向量取自 flash 镜像（PC==entry）并正常运行",
+              pc_reset == entry and pc3 not in (None, 0, 0xFFFFFFFF) and pc3 != HALT_PC,
+              "pc_reset=%s entry=%#x pc=%s" % (hex(pc_reset) if pc_reset else None, entry,
+                                               hex(pc3) if pc3 else None))
+        log3txt = open(log3, errors="replace").read()
+        check("11. 冷启动日志无'未指定 -bios'警告且 flash 模型启用",
+              "FR-FLASH: 模型启用" in log3txt and "未指定 -bios" not in log3txt)
+    finally:
+        if g3 is not None:
+            g3.close()
+        p3.terminate()
+        try:
+            p3.wait(timeout=2)
+        except Exception:
+            p3.kill()
+
+    print("\nPASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启/无-bios 冷启动）全部成立（11 项）")
     return 0
 
 

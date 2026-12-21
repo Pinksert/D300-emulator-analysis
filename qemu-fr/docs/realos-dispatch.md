@@ -9014,5 +9014,6 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   SST 风格 ID/4KB 擦除/半字编程，收尾 `0x50000104` bit6 ↔ `0x7000000A` bit4 与 17 位
   EXPEED-B 帧，最终停在 `0x9F58BF88` 自旋。
 * 新增默认关闭模型：`d300_flash.c/.h`、`d300_fwpeer.c/.h`、`D300_FW_STAGE`、`D300_FW_DEV`、
-  `D300_EXPEED_BUS_OTHER`；新探针 `probe_fw_update_full.py` 8/8 PASS（Ver.1.13 修改版镜像
-  逐字节落盘 + `-bios` 重启），`gate_all.sh` 38 维全绿。详见 `docs/cf-fw-update-chain.md §6`。
+  `D300_EXPEED_BUS_OTHER`；新探针 `probe_fw_update_full.py` 11/11 PASS（Ver.1.13 修改版镜像
+  逐字节落盘 + `-bios` 重启 + `D300_FLASH_BOOT=1` 无 `-bios` 冷启动），`gate_all.sh` 38 维全绿。
+  详见 `docs/cf-fw-update-chain.md §6`。
