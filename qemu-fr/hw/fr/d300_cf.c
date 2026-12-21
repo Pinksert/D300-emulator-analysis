@@ -194,6 +194,28 @@ static void cf_tick_cb(void *opaque)
             cpu_physical_memory_write(0x9F58D09Bu, &pwr, 1);
             qemu_log_mask(LOG_UNIMP, "FR-TEST-PWR: set 0x9F58D09B = 0x80 at tick #10\n");
         }
+        {
+            const char *ipc50_s = getenv("D300_TEST_IPC50");
+            if (ipc50_s && ipc50_s[0] && strcmp(ipc50_s, "0") != 0) {
+                int at = (int)strtol(ipc50_s, NULL, 0);
+                if (at <= 0) {
+                    at = 1;
+                }
+                if (s->tick_count == at) {
+                    uint8_t b98 = 0x80;
+                    uint8_t b8f = 0x01;
+                    uint8_t b73 = 0x00;
+                    cpu_physical_memory_write(0x9F58D098u, &b98, 1);
+                    cpu_physical_memory_write(0x9F58D08Fu, &b8f, 1);
+                    cpu_physical_memory_read(0x9F58D873u, &b73, 1);
+                    b73 |= 0x10u;
+                    cpu_physical_memory_write(0x9F58D873u, &b73, 1);
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-TEST-IPC50: set 0x9F58D098=0x80 0x9F58D08F=0x01 0x9F58D873=0x%02x at tick #%d\n",
+                                  b73, s->tick_count);
+                }
+            }
+        }
         fr_request_irq(g_cf_ser50->env, vec, s->tick_lvl);
     }
     if (s->tick_timer && (s->tick_max <= 0 || s->tick_count < s->tick_max)) {

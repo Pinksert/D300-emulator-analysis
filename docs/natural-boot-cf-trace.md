@@ -149,3 +149,17 @@ D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=5 D300_TIM
   - **表项 50（`0x1BC340`）**：`dst=0x9F58D098`、`len=3`、`cb=0x0012F15A`
   - 表项 51（`0x1BC350`）：`dst=0x9F58D097`、`len=1`、`cb=0x0012F5AC`
 - `0x000418BA` 亦确认是 RealOS 的 `dmovb #68`（清 `ready_bitmap` 中 `tid=2` 优先级位并置位重调度中断请求）——`tid=2` 已正常阻塞于 `wai_flg(3, 0x00200000)`。在仅运行 B-CPU（无真实 A-CPU `A3000111.bin` 发送表项 50）的仿真环境中，该边沿需由 A↔B 仿真通道注入或真机验证。
+
+### 6.7 `D300_TEST_IPC50=<tick>` 实测（仿真注入 A↔B 表项 50）
+- 在 `qemu-fr/hw/fr/d300_cf.c` 新增默认关闭的可选开关 `D300_TEST_IPC50=<tick>`，于指定 tick 模拟表项 50（`0x0012F15A`）在 `0x9F58D098` bit 7 上升沿时的内存副作用：写 `0x9F58D098=0x80`、`0x9F58D08F=0x01`、`0x9F58D873 |= 0x10`（不修改客户机代码）。
+- 联合 `D300_CF=1 D300_CF_LOG=1 D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_CF_STATUS=0x20 D300_CF_CD_IRQ=1 D300_EXPEED=1 D300_EXPEED_PORTS=1 D300_SER50_STS107=0x20` 实测 A/B：
+
+| 配置 | `D300_TIMER_MAX` | `cur_tcb` / `rdy` | `tid=2` 等待掩码 (`tw[5]`) | `tid=4` 状态 | `tid=21` 状态 | `FR-CF` |
+|---|---|---|---|---|---|---|
+| `ipc50_t1` | 40 | `0x68000168` / `0x356e0000` | **`0x10000`**（已跳过 `0x200000`） | ready (`0x68000018`) | ready (`0x0015C89A`) | 17 |
+| `ipc50_t5` | 40 | **`0x680001c0`** / `0x5d6e0000` | `0x200000` | 等待 `0x680008f8` (`0x6000`) | ready (`0x0015C89A`) | 17 |
+| `ipc50_t10` | 40 | **`0x680001c0`** / `0x5d6e0000` | `0x200000` | 运行 `0x00127566` / 等 `0x68000908` (`0x4000`) | ready (`0x0015C89A`) | 17 |
+| `combo_ipc1_inj23` | 60 | `0x68000168` / `0x356e0000` | `0x200000` | ready (`0x68000018`) | ready (`0x0015C89A`) | 17 |
+| `combo_ipc1_inj23_t25` | 60 | `0x68000168` / `0x356e0000` | **`0x10000`** | ready (`0x68000018`) | ready (`0x0015C89A`) | 17 |
+
+- 验证结论：`D300_TEST_IPC50=1` 成功使 `tid=2` 绕过 `wai_flg(3, 0x200000)` 并前进至下一等待掩码 `0x10000`；`PC` 停在 `0x00040CD8`/`0x00040CEE`（RealOS `isig_tim` 队列扫描与 `orccr #0x10; andccr #0xEF` 临界区）。`tid=21` 仍保持在 ready 队列入口 `0x0015C89A`，`FR-CF` 保持 17 条启动日志。
