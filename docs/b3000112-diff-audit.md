@@ -39,3 +39,23 @@ Nikon D300 B 固件使用大端 **CRC-16/XMODEM**（多项式 `0x1021`、初值 
 
 - `qemu-fr/tools/probe_fw_update_inject.py` 已在 **9/9 PASS** 中验证：`B3000111.bin` 作为宿主启动后调用 `0x0017B52E` 可识别并接受 `B3000112.BIN`（返回 `1`、`0x9F59F8B8: 0x5A5A5A5A -> 1`、版本串 `"Ver.1.12 "`、4 条 ATA READ、0 条 DMA WRITE）。
 - **仍未在 QEMU/真机验证的范围**：菜单入口 `0x0021C1F6 -> 0x0017A60E` 到实际 Flash 擦写/重启的完整刷机流程；以及真实 64 GB/大卡在 Nikon D300 硬件时序、断电、坏扇区、满卡等边界条件下的动态表现（与 `A3000111.bin` 协同）。
+
+## 5. 三段 Code Cave 自然启动活体命中与 A/B 实测（`D300_CF_RW=1`，零注入）
+
+调度器 `0x001B1570..0x001B15A8` 按 `vol->fs_type`（`vol + 0x33`）分发到孪生函数：
+- `fs_type == 2`（FAT16）→ `call 0x001B06FA`（尾部 `lsl #1` / `lduh`）→ **Cave A (`0x00590000`)**
+- `fs_type == 3`（FAT32）→ `call 0x001B0F32`（尾部 `lsl #2` / `ld`）→ **Cave B (`0x00590040`)**
+
+`Z0` 软件断点实测与 `1.11B / 1.12B` A/B 对比：
+
+| Code Cave | 所属分支 | 测试镜像 | 断点结果 |
+| --- | --- | --- | --- |
+| **Cave A** `0x00590000`（Hook `0x001B0712`） | FAT16 (`fs=2`) | 64 MiB FAT16 | **HIT=True**（tick `120`） |
+| **Cave B** `0x00590040`（Hook `0x001B0F4A`） | FAT32 (`fs=3`) | 64 GB FAT32 | **HIT=True**（tick `104`） |
+| **Cave C** `0x00590080`（Hook `0x00153C94`） | `g_free_16b` 钳位 | 64 GB FAT32 | **HIT=True**（tick `170`） |
+
+在同一张 64 GB FAT32 镜像（`rw=True, ticks=800`）上的 A/B 结果：
+- **`B3000111.bin`（官方）**：`fatents=1953537`，`free16 (0x9F5905CC) = 0xEE77E800`，`0x9F58D442 = 0xC0000000`
+- **`B3000112.bin`（修改版）**：`fatents=1953537`，`free16 (0x9F5905CC) = 0x3FFFFFFF`（Cave C 钳位生效），`0x9F58D442 = 0xC0000002`
+
+`0x001B66C4` 实为纯 32 位无符号除法（`mov2dr; div0u; div1×32; ret:D movdr`），仅修改 `r4/MDH/MDL/CCR`；`Cave A/B` 在返回点 `0x001B0736` / `0x001B0F6E` 紧接 `call:D 0x001B67A8`（延迟槽 `mov r11, r5`），因此借用 `r5` 安全（仅需留意极端损坏 BPB 下 `r11 == 0` 无除零防护）。
