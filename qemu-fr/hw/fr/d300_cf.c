@@ -897,9 +897,25 @@ static void d300_cf_reset(void *opaque)
 {
     D300CFState *s = opaque;
 
+    /*
+     * 取消跨复位的异步命令/CD/DMA 定时器：否则复位后旧回调仍会发
+     * IRQ/事件或改写新固件刚刚初始化的 ATA 状态。present/CD_IRQ
+     * 分支会在下面重新 timer_mod，属于干净的重新装载。
+     */
+    if (s->cmd_irq_timer) {
+        timer_del(s->cmd_irq_timer);
+    }
+    if (s->dma_irq_timer) {
+        timer_del(s->dma_irq_timer);
+    }
+
     memset(s->regs, 0, sizeof(s->regs));
     memset(s->dmac_regs, 0, sizeof(s->dmac_regs));
     s->tick_count = 0;
+    s->last_dma_err = false;
+    s->write_cmd_count = 0;
+    s->xfer_lba = 0;
+    memset(s->buf, 0, sizeof(s->buf));
     if (s->tick_on && s->tick_timer) {
         int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
         timer_mod(s->tick_timer, now + s->tick_ns);

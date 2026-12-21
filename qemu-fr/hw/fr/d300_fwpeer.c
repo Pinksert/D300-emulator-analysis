@@ -23,6 +23,7 @@
 #include "qemu/log.h"
 #include "qemu/timer.h"
 #include "exec/cpu-common.h"
+#include "sysemu/reset.h"
 
 #include "d300_fwpeer.h"
 #include "d300_env.h"
@@ -56,6 +57,17 @@ static void fw_peer_cb(void *opaque)
     }
 }
 
+static void fw_peer_reset(void *opaque)
+{
+    (void)opaque;
+    peer_sets = 0;
+    if (peer_timer != NULL) {
+        timer_del(peer_timer);
+        timer_mod(peer_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + PEER_POLL_NS);
+    }
+}
+
 void d300_fw_peer_start(void)
 {
     if (peer_timer != NULL) {
@@ -64,5 +76,6 @@ void d300_fw_peer_start(void)
     peer_log = d300_env_on("D300_FW_PEER_LOG");
     peer_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, fw_peer_cb, NULL);
     timer_mod(peer_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + PEER_POLL_NS);
+    qemu_register_reset(fw_peer_reset, NULL);
     qemu_log_mask(LOG_UNIMP, "FR-FWPEER: 握手对端替身启用（D300_FW_PEER=1）\n");
 }

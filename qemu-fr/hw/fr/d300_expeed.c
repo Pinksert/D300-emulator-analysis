@@ -577,6 +577,7 @@ static void expeed_reset(DeviceState *dev)
     s->b_dout = false;
     s->b_din = false;
     s->b_other = 0;
+    s->bus_other = 0;
     s->b_shift = 0;
     s->b_nbits = 0;
     s->b_frame = 0;

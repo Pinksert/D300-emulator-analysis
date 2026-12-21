@@ -144,8 +144,8 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - flash 模型注册复位处理：清命令状态（state/id_mode）并从 shadow 复原客户机可见 RAM
   （mmap 镜像不变）；默认关闭时不影响既有路径。
 
-`gate_all.sh` 新增「固件升级全流程」维（38 维全绿）；原 `probe_fw_update.py`（8/8）与
-`probe_fw_update_inject.py`（9/9）回归通过。
+`gate_all.sh` 新增「固件升级全流程」与「复位 CPU/冷复位」维（39 维全绿，后者 `probe_reset_cpu.py` 16/16）；
+原 `probe_fw_update.py`（8/8）与 `probe_fw_update_inject.py`（9/9）回归通过。
 
 ### 6.5 明确边界（未声称的部分）
 
@@ -170,3 +170,7 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - **`0x17AC50` 整体入口仍会触发 `0x1203CC` 并发流**：把探针序列改为 `0x17A60E → 0x17AC50`
   实测 PC 停在 SDRAM `0x9F58C2D6` 且 flash 命令在 `0x9F58BC3E/0x9F58C1DE` 两处交错
   （`忽略非命令写` 出现后状态失步），因此仍按状态 1 成功路径拆分调用。
+- **D442 bit5 自然来源复核（2026-12-22）**：`0x1266EA`/`0x12D52C` 的 `borh #2` 实际目标分别是
+  `0x9F69CF48`/`0x9F58C61C`，不是 `0x9F58D442`；菜单回调入口实为 `0x21C1D8`（屏幕方法表 idx266
+  `+4` 钩子，由外壳 `0x1FB206` 调用），它置的是 `0x9F58DEBB` bit5 并调 `0x17A60E`。`D442` bit5
+  自然置位者仍未定位，详见 `results/analysis/d442_bit5_entry_analysis.md`。

@@ -160,6 +160,8 @@ static const uint8_t d300_boot_stub[] = {
  * D300_COLD_RESET=1：把 d300-b 的 RAM 区登记下来，复位时清零，模拟真机
  * 断电/上电后 SRAM/SDRAM 内容丢失。默认关闭（既有 parity 复位语义不变）；
  * flash 模型的 7MB 在 d300_flash.c 里单独处理（保留 shadow，不在此清单）。
+ * 常规 7 块（mmio/ram/kern/ustk/nodes/vram/sdram），开 D300_FW_STAGE 再加
+ * fwstage 共 8 块。
  */
 #define D300_COLD_RAM_MAX 32
 static uint8_t *d300_cold_ptr[D300_COLD_RAM_MAX];
@@ -622,10 +624,8 @@ static void d300_b_init(MachineState *machine)
         d300_add_dual60(machine, D300_DUAL60_BASE_A, D300_DUAL60_BASE_B,
                         status);
     } else if (d300_env_on("D300_DUAL60_RAM")) {
-        MemoryRegion *mr60 = g_new(MemoryRegion, 1);
-
-        memory_region_init_ram(mr60, NULL, "d300-b.dual60", 0x1000, &error_fatal);
-        memory_region_add_subregion(get_system_memory(), 0x60000000, mr60);
+        /* 走 d300_map_ram 以便 D300_COLD_RESET=1 时也登记/清零该 4KB RAM */
+        d300_map_ram(machine, "d300-b.dual60", 0x60000000, 0x1000);
     }
     /*
      * 0x5C003000：开 inject-every 之后应用会忙等 0x5C003034 这个计数器。

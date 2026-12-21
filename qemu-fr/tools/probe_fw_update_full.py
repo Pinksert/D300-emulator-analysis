@@ -300,7 +300,7 @@ def main():
             if pc_rst not in (None, HALT_PC, 0, 0xFFFFFFFF):
                 break
         logtxt2 = open(log, errors="replace").read()
-        check("6b. 冷复位（清 RAM + flash shadow）后从新镜像重新启动离开升级自旋",
+        check("6b. 冷复位（清 RAM、flash shadow 保留）后从新镜像重新启动离开升级自旋",
               pc_rst not in (None, HALT_PC, 0, 0xFFFFFFFF)
               and "D300: 冷复位清零" in logtxt2,
               "pc=%s" % (hex(pc_rst) if pc_rst is not None else None))

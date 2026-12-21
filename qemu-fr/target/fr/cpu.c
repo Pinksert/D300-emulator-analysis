@@ -84,6 +84,16 @@ static void fr_cpu_reset_hold(Object *obj)
      */
     env->setflg_fired = 0;
 
+    /*
+     * 注入/调用/poke 的一次性门槛与计数也要归零：否则 system_reset 后
+     * inject_armed 仍为 1 绕过门槛，或 call_count/poke_count 已达上限
+     * 导致探针在复位后的新启动里静默失效。
+     */
+    env->inject_armed = 0;
+    env->call_count = 0;
+    env->call_seq_idx = 0;
+    env->poke_count = 0;
+
     /* 周期注入从第 inject_every 条开始；inject_every 是板级配置，复位不清 */
     env->inject_next = env->inject_every;
     env->inject_budget = env->inject_every;
