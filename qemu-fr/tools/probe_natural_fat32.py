@@ -18,7 +18,7 @@
   D. 64 GB FAT32（LBA28 大容量，BPB_FATSz32=15263 零填充）：B3000112 挂载成功，
      free16（0x9F5905CC）被 16 GiB 钳位成 0x3FFFFFFF，处理 493 条 ATA 命令。
   E. 内存布局对照（原版 B3000111.bin）：64 GB 同镜像 free16=0xEE77E800（有符号负数，
-     复现 >32 GiB 卡 "FULL" 根因）；4 GB padded 镜像 free16=0x107ED800（比补丁版
+     与 D700 分析 §9 的 >32 GiB 卡 "FULL" 根因数值一致）；4 GB padded 镜像 free16=0x107ED800（比补丁版
      0x0FFED800 多算 32 个 padding FAT 扇区 = 0x800000 个 16B 单位）。
   G. 已初始化卡（预置 NIKON001.DSC + DCIM/100NCD30/DSC_0001.JPG）：挂载只读扫描目录
      4192→4320→4384，不读文件数据（4448）、零写入（幂等，日志与镜像前 5000 扇区
@@ -435,6 +435,9 @@ def main():
     if not os.path.isfile(FW):
         print("找不到固件: %s（可用 BIOS=... 指定 B3000112.bin）" % FW)
         return 2
+    if not os.path.isfile(STOCK_FW):
+        print("找不到原版对照固件: %s（可用 BIOS111=... 指定 B3000111.bin）" % STOCK_FW)
+        return 2
     os.makedirs(WORK, exist_ok=True)
     ro_img = os.path.join(WORK, "ro.img")
     rw_img = os.path.join(WORK, "rw.img")
@@ -537,7 +540,7 @@ def main():
           repr(v))
     check("D5. 64G free16 被 16 GiB 钳位为 0x3FFFFFFF",
           m["free16"] == 0x3FFFFFFF, "0x%08X" % m["free16"])
-    check("D6. 64G 9F58D442=0xC0000002（大容量卷标志）",
+    check("D6. 64G 9F58D442=0xC0000002（相对 4G 多 bit1；bit1 语义未定）",
           m["d442"] == 0xC0000002, "0x%08X" % m["d442"])
     cmds64 = re.findall(r"FR-CF: ch0 CMD=0x([0-9A-F]+) LBA=(\d+) CNT=(\d+)", r64["txt"])
     check("D7. 64G ATA 命令 493 条且末条 0x30 LBA=2049",
@@ -567,7 +570,7 @@ def main():
         check("E1. 64G 原版仍可挂载（84A2=1、卷表同）",
               m["84a2"] == 1 and s64["vols"][0]["fs"] == 3 and
               s64["vols"][0]["fatsec"] == 15263)
-        check("E2. 64G 原版 free16=0xEE77E800（有符号负数 -> FULL 根因）",
+        check("E2. 64G 原版 free16=0xEE77E800（有符号负数；对应 D700 分析 §9 的 FULL 根因）",
               m["free16"] == 0xEE77E800, "0x%08X" % m["free16"])
         check("E3. 64G 原版 9F58D442=0xC0000000（无大容量卷标志）",
               m["d442"] == 0xC0000000, "0x%08X" % m["d442"])

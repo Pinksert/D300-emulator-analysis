@@ -77,12 +77,12 @@ class SerialIf(Device):
         self.tx = bytearray()
         self.rx = deque()
         self.rx_staged = deque()
-        # 2026-12-15：复位**不**置 TDRE。
-        # 依据（`qemu-fr/tools/probe_vec1b.sh` 的三方对照）：vec 0x1B 的 ISR 用
-        # `u8[0x60] & 0xE0` 判"有没有事件"，把它当**事件位**用；置 TDRE 会让 ISR
-        # 每次都判"有事件"，模型**永远表示不出正常空闲态**。
+        # 2026-12-15：复位 SSR 置 0（模型约定，**非真机复位值实证**）。
+        # 依据：vec 0x1B 的 ISR 用 `u8[0x60] & 0xE0` 判"有没有事件"，把它当**事件位**用；
+        # 若置 TDRE(0x20) 则 ISR 每次都判"有事件"，模型表示不出正常空闲态。
         # 实测：旧值(0x20) → ISR 走"有事件支"0x12FDDA；改 0 后 → 走"无事件支"0x12FDEE，
-        # 与 QEMU 默认（0x60 读 0）一致。TX 真正发完后 `_tick` 仍会置 TDRE。
+        # 与 QEMU 默认（0x60 读 0）一致（因此两侧在此点是共模契约，不是独立互证）。
+        # TX 真正发完后 `_tick` 仍会置 TDRE。
         self.ssr = 0x00
         self.scr = 0x00
         self.smr = 0x00
@@ -99,12 +99,7 @@ class SerialIf(Device):
         self.tx = bytearray()
         self.rx.clear()
         self.rx_staged.clear()
-        # 2026-12-15：复位**不**置 TDRE。
-        # 依据（`qemu-fr/tools/probe_vec1b.sh` 的三方对照）：vec 0x1B 的 ISR 用
-        # `u8[0x60] & 0xE0` 判"有没有事件"，把它当**事件位**用；置 TDRE 会让 ISR
-        # 每次都判"有事件"，模型**永远表示不出正常空闲态**。
-        # 实测：旧值(0x20) → ISR 走"有事件支"0x12FDDA；改 0 后 → 走"无事件支"0x12FDEE，
-        # 与 QEMU 默认（0x60 读 0）一致。TX 真正发完后 `_tick` 仍会置 TDRE。
+        # 2026-12-15：复位 SSR 置 0（模型约定，非真机复位值实证；见 __init__ 注释）。
         self.ssr = 0x00
         self.scr = 0
         self.smr = 0

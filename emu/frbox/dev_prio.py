@@ -47,7 +47,7 @@ class PrioEncoder(Device):
     def __init__(self, machine=None):
         self.buf = [0, 0, 0, 0]      # 位图的 4 个字节（大端）
         self.last_in = None
-        self.last_out = 32           # 空位图（全 0）的前导零个数 = 32
+        self.last_out = 32           # 模型约定：clz32(0)=32（与 QEMU 共模契约，非固件观测）
         self.lookups = 0
         self.empty = 0               # 位图为 0 的次数（不该发生）
         super().__init__(machine)
@@ -55,7 +55,7 @@ class PrioEncoder(Device):
     def reset(self):
         self.buf = [0, 0, 0, 0]
         self.last_in = None
-        self.last_out = 32           # 空位图的前导零个数 = 32（V-new：复位读 0x3FC 应回 32）
+        self.last_out = 32           # 模型约定：clz32(0)=32（V-new 与 QEMU 对齐；非固件路径实证）
         self.lookups = 0
         self.empty = 0
 
@@ -74,8 +74,9 @@ class PrioEncoder(Device):
     def read(self, off, size=1):
         i = off - (PRIO_OUT - PRIO_WIN)          # 0..3
         if 0 <= i < 4:
-            # 与 QEMU 模型一致：按当前位图**实时**编码，而不是只在写完第 4 字节
-            # 才刷新（复位后未写也能读回 32；逐字节写在中途读也有确定结果）。
+            # 与 QEMU 模型一致（共模契约）：按当前位图**实时**编码，而不是只在写完
+            # 第 4 字节才刷新（复位后未写读回 32；逐字节写中途读也有确定结果）。
+            # 这两点与 QEMU 同改同源，disp_regs_diff 里不能当作独立 Oracle 证据。
             return (self._value() >> (8 * (3 - i))) & 0xFF
         j = off                                   # 0x3F4 口
         if 0 <= j < 4:

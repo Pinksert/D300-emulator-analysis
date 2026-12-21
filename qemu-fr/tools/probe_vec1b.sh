@@ -12,8 +12,14 @@
 # 四种配置各注入一次 vec 0x1B（step=191621，应用区 I=1），数两个分支各执行几次：
 #   A) QEMU，不开 D300_EVT      → 0x60 是普通 RAM，应读回 0 ⇒ 无事件支
 #   B) QEMU，开 D300_EVT=1      → 0x60 bit5 由设备持有 ⇒ 有事件支
-#   C) Oracle（frbox）空闲      → SSR 复位已修为 0x00 ⇒ 应无事件支（与 A 一致）
-#   D) Oracle 先塞 1 字节       → RDRF(bit6) 置位 ⇒ 应有事件支（与 B 一致）
+#   C) Oracle（frbox）空闲      → SSR 复位已改为 0x00（与 QEMU 默认一致）⇒ 无事件支
+#   D) Oracle 先塞 1 字节       → RDRF(bit6) 置位 ⇒ 有事件支
+#
+# ⚠ 证据边界（避免"射箭画靶子"）：
+#   C/D 的 Oracle 侧 `dev_serial` SSR 复位值已在 2026-12-15 从 0x20 改成 0x00 以对齐
+#   QEMU 默认（0x60 读 0），因此 **C 不是对"0x60 复位真值"的独立裁定**；本探针只能
+#   证明：在该模型约定下，固件 ISR 的 `u8[0x60]&0xE0` 分支可由设备状态驱动；A/B 的
+#   QEMU 开/关 D300_EVT 对照仍是独立的设备因果证据。硬件 0x60 复位值未获真机验证。
 #
 # 断言（四条全过才 PASS）：
 #   A: 无事件=1 有事件=0   B: 有事件=1 无事件=0
@@ -119,7 +125,7 @@ ok &= check("A", "QEMU 无EVT", False)
 ok &= check("B", "QEMU EVT=1", True)
 ok &= check("C", "Oracle 空闲", False)
 ok &= check("D", "Oracle 有数据", True)
-print("0x60 事件字节四方裁定通过（Oracle 空闲=无事件，与 QEMU 无EVT 一致）。" if ok
+print("0x60 事件字节四方检查通过（A/B 为 QEMU 设备开关因果对照；C/D 为与 QEMU 对齐后的共模契约，非硬件复位值独立证据）。" if ok
       else "0x60 事件字节四方裁定失败。")
 sys.exit(0 if ok else 1)
 EOF

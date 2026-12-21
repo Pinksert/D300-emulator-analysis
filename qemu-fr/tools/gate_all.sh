@@ -4,11 +4,28 @@
 #   SKIP_SLOW=1 bash tools/gate_all.sh  # 跳过 insn_diff(8s)+parity_mnem(40s) 之类
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+TOTAL=0
+FAILED=0
+SKIPPED=0
 run() {                       # $1=名字 $2...=命令
     local name="$1"; shift
-    local out
-    out=$("$@" 2>&1 | tail -2 | tr '\n' ' ')
-    printf '%-22s %s\n' "$name" "$out"
+    local out rc last
+    out=$("$@" 2>&1)
+    rc=$?
+    last=$(printf '%s\n' "$out" | tail -2 | tr '\n' ' ')
+    TOTAL=$((TOTAL+1))
+    # 退出码非 0，或输出出现行首 FAIL/[FAIL]，都算该维失败
+    if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -qE '^(FAIL|\[FAIL\])'; then
+        FAILED=$((FAILED+1))
+        printf '%-22s %s [rc=%d]\n' "$name" "$last" "$rc"
+    else
+        printf '%-22s %s\n' "$name" "$last"
+    fi
+}
+skip() {
+    TOTAL=$((TOTAL+1))
+    SKIPPED=$((SKIPPED+1))
+    printf '%-22s SKIP（%s）\n' "$1" "$2"
 }
 run "35 字段中段"      bash --norc --noprofile "$PWD/tools/parity_run.sh"
 run "13 检查点"        bash --norc --noprofile "$PWD/tools/parity_checkpoints.sh"
@@ -42,7 +59,7 @@ run "VNC 真实画面"     bash --norc --noprofile "$PWD/tools/probe_vram_vnc.sh
 if [ "${GATE_REQUIRE_CTX:-0}" = "1" ] || compgen -G "$HOME/d300work/ctx_*.raw" >/dev/null 2>&1; then
     run "多上下文真实屏幕" bash --norc --noprofile "$PWD/tools/probe_ui_ctx.sh"
 else
-    printf '%-22s %s\n' "多上下文真实屏幕" "SKIP（缺少 \$HOME/d300work/ctx_*.raw 夹具；设 GATE_REQUIRE_CTX=1 强制执行）"
+    skip "多上下文真实屏幕" "缺少 \$HOME/d300work/ctx_*.raw 夹具；设 GATE_REQUIRE_CTX=1 强制执行"
 fi
 run "FB1/FB2 放大显示" bash --norc --noprofile "$PWD/tools/probe_ui_fb_src.sh"
 run "实时操作事件"     python3 tools/live_op_selftest.py --port 0
@@ -51,3 +68,11 @@ run "相机 HUD 与复位"   python3 tools/test_d300_cam_qmp.py
 run "自然启动 18 任务"  bash --norc --noprofile "$PWD/tools/probe_natural_boot_18.sh"
 run "固件操作模拟"     bash --norc --noprofile "$PWD/tools/op_selftest.sh"
 run "覆盖总账"         python3 tools/coverage_ledger.py
+
+echo
+if [ "$FAILED" -eq 0 ]; then
+    echo "GATE_SUMMARY: $TOTAL 维中 $((TOTAL-SKIPPED)) 通过，$SKIPPED SKIP，0 失败"
+    exit 0
+fi
+echo "GATE_SUMMARY: $TOTAL 维中 $FAILED 失败（$SKIPPED SKIP）"
+exit 1

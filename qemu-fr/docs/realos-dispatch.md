@@ -8992,3 +8992,15 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   探针移除冗余项，MS=2 仅加速。关 TIMER_TICK 实测 cur_tcb=0x6800060c/idle、ready=0、0 ATA。
 * G 组新增 G8：运行前后镜像前 5000 扇区 SHA-256 一致（340cf66a4eb6…），幂等不再只靠日志。
 * 断言共 **64 项全 PASS**；详见 handover §9.29 与 trace doc §7.8。
+
+
+## 149. 全仓审计：gate 退出码、Oracle 共模契约标注、菜单输入边界（2026-12-21）
+
+* `gate_all.sh` 原先不检查子命令 rc、永远 exit 0；已改为统计 rc 与 FAIL 输出，失败退出 1，
+  并打印 `GATE_SUMMARY`（SKIP 单列），`GATE_RC` 不再是常量 0。
+* `disp_regs_diff.py` 两组（逐字节实时编码、复位读 0x3FC=32）为 Oracle 对齐 QEMU 后的
+  共模契约，已用 `*` 标注并拆分计数（独立 11/11 + 共模 2/2）；`probe_vec1b.sh` C/D 同理，
+  `dev_serial` SSR 复位 0x00 不是硬件真值实证。
+* `probe_natural_fat32.py` 缺 `BIOS111` 不再静默跳过 E/F；`probe_dual60.sh` D 说明对齐代码；
+  `test_d300_cam_qmp.py` 缺环境改返回 2。
+* 菜单按键为 `SCREEN` 伪命令切上下文重绘，非物理按键注入；README/op_keymap_build 已注明。

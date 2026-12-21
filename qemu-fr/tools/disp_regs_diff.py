@@ -13,6 +13,12 @@
 
 * 34 字段快照（pc + r0..r15 + PS 11 位 + DR 6 项）全等；
 * 输出寄存器结果符合手册式算术期望（前导零个数 `clz32(bitmap)` 等）。
+* **证据分级（避免"射箭画靶子"）**：
+  - 独立期望（11 组）：`clz32` 公式、逐字节大端拼装、0x3F8 空洞、0x44 锁存；
+  - 共模契约（2 组）：**逐字节写中途实时编码**（case 3b）与**复位读 0x3FC=32**
+    （case 4 的 r3）。Oracle `PrioEncoder` 在 2026-12-16 为对齐 QEMU 改过这两处
+    （`read` 实时编码、`last_out=32`），所以这两组只是契约断言，**不是独立互证**
+    或真机复位值证据。固件路径只观测到"先写位图再读 0x3FC"，复位读值未被固件证实。
 
 ## 用例
 
@@ -166,8 +172,9 @@ def oracle_state(stub_path, loop_pc):
 def build_cases():
     cases = []
 
-    def add(name, prog, exp):
-        cases.append({"name": name, "prog": prog, "exp": exp})
+    def add(name, prog, exp, co_modeled=False):
+        cases.append({"name": name, "prog": prog, "exp": exp,
+                      "co_modeled": co_modeled})
 
     # 1. 字写入位图 -> 读 0x3FC
     for v in (0xFFFFFFFF, 0x80000000, 0x50800000, 0x00000001, 0x00000000,
@@ -214,7 +221,7 @@ def build_cases():
     p.stb(0, 1)
     p.ldi(1, 0x3FC)
     p.ld(2, 1)
-    add("partial byte live encode", p, {"r2": 16})
+    add("partial byte live encode", p, {"r2": 16}, co_modeled=True)
 
     # 4. 复位值：位图 0 -> 0x3F4=0、0x3FC=32
     p = Prog()
@@ -222,7 +229,7 @@ def build_cases():
     p.ld(2, 1)
     p.ldi(1, 0x3FC)
     p.ld(3, 1)
-    add("reset values", p, {"r2": 0, "r3": 32})
+    add("reset values", p, {"r2": 0, "r3": 32}, co_modeled=True)
 
     # 5. 0x44 请求锁存：写 1 读 1，写 0 读 0
     p = Prog()
@@ -244,6 +251,10 @@ def main():
     os.makedirs(WORK, exist_ok=True)
     cases = build_cases()
     ok_n = 0
+    ok_ind = 0
+    ok_cm = 0
+    n_ind = sum(1 for c in cases if not c["co_modeled"])
+    n_cm = len(cases) - n_ind
     fails = []
     for i, c in enumerate(cases):
         raw, loop_pc = c["prog"].finish()
@@ -273,17 +284,24 @@ def main():
             fails.append((c["name"], "; ".join(probs)))
         else:
             ok_n += 1
-            print("  OK    %-28s %s" % (
+            if c["co_modeled"]:
+                ok_cm += 1
+            else:
+                ok_ind += 1
+            print("  OK%s  %-28s %s" % (
+                "*" if c["co_modeled"] else " ",
                 c["name"], " ".join("%s=0x%08X" % (k, v)
                                     for k, v in sorted(c["exp"].items()))))
     if fails:
         print("\n失败 %d 组：" % len(fails))
         for name, why in fails:
             print("  FAIL  %-28s %s" % (name, why))
-        print("PASS %d/%d，FAIL %d" % (ok_n, len(cases), len(fails)))
+        print("PASS %d/%d（独立 %d + 共模契约 %d），FAIL %d"
+              % (ok_n, len(cases), ok_ind, ok_cm, len(fails)))
         return 1
-    print("disp 寄存器微差分：%d/%d PASS（0x3F4/0x3FC 编码器 + 0x44 锁存，34 字段一致）"
-          % (ok_n, len(cases)))
+    print("disp 寄存器微差分：%d/%d PASS = 独立期望 %d/%d + 共模契约 %d/%d"
+          "（* = Oracle 与 QEMU 同源契约，非独立证据；0x3F4/0x3FC + 0x44，34 字段一致）"
+          % (ok_n, len(cases), ok_ind, n_ind, ok_cm, n_cm))
     return 0
 
 

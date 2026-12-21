@@ -2025,3 +2025,35 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   关 SER50 → 84A2=1/fs=0/2 ATA（`EC`+`20 LBA0`）；关 DEV5C/EXPEED/CD_IRQ → 仍完整挂载。
 - 证据边界补充：关闭 `D300_TIMER_TICK` 实测 `cur_tcb=0x6800060c`（idle tid=29）、`ready=0`、
   0 ATA/0 DMA，确认 tick 为仿真测试桩。
+
+
+### 9.30 全仓“射箭画靶子”审计（2026-12-21）：gate 退出码、共模 Oracle、菜单机制边界
+
+- **`gate_all.sh` 此前永远退出 0**：`run()` 只取 `tail -2` 打印、不检查子命令退出码，所以
+  `GATE_RC=0` 只代表脚本自己跑完，不代表 37 维通过（此前“全绿”靠人工 grep FAIL）。
+  现改为捕获每条命令 rc 与 `^FAIL`/`^[FAIL]` 输出，失败计数并打印
+  `GATE_SUMMARY: N 维中 P 通过，S SKIP，F 失败`，有失败时 `exit 1`；多上下文缺夹具记为
+  `SKIP` 单独计数。
+- **Oracle 与 QEMU 共模点被当成独立微差分证据**：
+  - `emu/frbox/dev_prio.py` 的 `PrioEncoder` 在 2026-12-16 为对齐 QEMU 把 `last_out` 改 32、
+    `read` 改为按当前位图实时编码；`disp_regs_diff.py` 的 `partial byte live encode` 与
+    `reset values`(r3=32) 两组因此是**共模契约**，不是独立 Oracle 证据。现以 `*` 标记、
+    输出分开计数（独立期望 11/11 + 共模契约 2/2）；`device-acceptance.md` §5.5 同步注明，
+    固件只观测到“先写位图再读 0x3FC”，复位读值未被固件路径证实。
+  - `emu/frbox/dev_serial.py` SSR 复位 0x20→0x00 为对齐 QEMU 默认；`probe_vec1b.sh` 的
+    C/D 是共模契约，不是 0x60 复位真值的独立裁定（A/B 的 QEMU 设备开关仍是因果对照）；
+    header 已改写证据边界。
+- **`probe_natural_fat32.py`**：找不到 `BIOS111` 原版对照固件时不再静默跳过 E/F 组
+  （`return 2`，断言数不会悄悄缩水）；D6 的 0xC0000002 不再称“大容量卷标志”（只记相对
+  4G 多 bit1、语义未定）；E2 注明 FULL 根因对应 D700 分析 §9。另核对 `B3000112` 与
+  `B3000111` 仅差 246 B（同一 7MB 基线的受控补丁对照）。
+- **探针说明与代码对齐**：`probe_dual60.sh` header D 原写“日志只在开器件时出现”，
+  实际断言是 `+0x100` 读回等于所设 STATUS，已改准确；`test_d300_cam_qmp.py` 缺
+  QEMU/BIOS 由“SKIP 且 return 0”改为 `FAIL + return 2`，避免闸门假绿。
+- **菜单操作机制边界**：`SCREEN` 伪命令通过写固件上下文/光标/重绘标志并清帧缓冲来切屏，
+  画面由固件真实绘制函数生成，但**不是物理按键事件注入**；README/`op_keymap_build.py`
+  docstring/`menu_pdf_check.md` 已写明，避免把“真实画面”误读为“真实输入链路”。
+- **仍属共模/仿真边界（未改，如实列出）**：`35/35` 的 Oracle 基准对若干两侧同修的指令语义
+  不独立（以 `oracle_sem_test.py` 手册定向为独立证据）；黄金快照是回归刻度；`evtat-set`、
+  `D300_TICK_INJECT`/`D300_TEST_*` 等注入与 `D300_TIMER_TICK` 定时器为测试桩；`0x60`/`0x3FC` 复位真值未由真机
+  或固件路径证实；设备模型验收依赖模型约定处均以“共模契约”处理。

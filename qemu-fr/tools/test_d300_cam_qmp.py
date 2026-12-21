@@ -22,11 +22,11 @@ def md5(path: Path) -> str:
 
 def main() -> int:
     if not QEMU.exists():
-        print(f"SKIP: missing QEMU binary {QEMU}")
-        return 0
+        print(f"FAIL: missing QEMU binary {QEMU}")
+        return 2
     if not BIOS.exists():
-        print(f"SKIP: missing firmware {BIOS}")
-        return 0
+        print(f"FAIL: missing firmware {BIOS}")
+        return 2
 
     with tempfile.TemporaryDirectory(prefix="d300_cam_qmp_") as td:
         tmp = Path(td)

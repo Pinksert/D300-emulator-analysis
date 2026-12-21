@@ -75,4 +75,5 @@ PDF：`D:/download/D300_NT(Sc)04.pdf`（尼康 D300 中文使用说明书）
 - `python3 tools/test_live_cmd.py`：6/6 PASS（keymap 与生成器逐字节一致）
 - `python3 tools/live_ui_selftest.py`：PASS（新流程：MENU→menuroot1→DOWN→menuroot2→OK→custom0→BACK→UP→OK→shoot0→LEFT→UP→OK→menu0→DOWN→menu1→OK→foldersel→BACK→playlist）
 - `python3 tools/launcher_selftest.py`（Windows 一键启动）：23/23 PASS
-- `bash tools/gate_all.sh`：36 维中 34 直接 PASS；`hw_edge_test.py`/`op_selftest.sh` 的收尾 `pgrep qemu-system-fr` 因机器上已有用户 VNC :1 会话（PID 280）报残留，逻辑断言本身通过（非本轮回归）
+- `bash tools/gate_all.sh`（修正当日记录）：36 维中 34 直接 PASS；`hw_edge_test.py`/`op_selftest.sh` 的收尾 `pgrep qemu-system-fr` 因机器上已有用户 VNC :1 会话（PID 280）报残留，逻辑断言本身通过（非本轮回归）。当前 `gate_all.sh` 已扩为 37 维并修正退出码统计，复测全绿 `GATE_RC=0`。
+- 机制边界：本表“实际画面”由固件绘制函数生成，但按键跳转由 `SCREEN` 伪命令切换上下文/光标并重绘，不是物理按键事件注入。
