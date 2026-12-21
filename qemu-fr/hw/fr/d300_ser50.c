@@ -364,6 +364,26 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
                                      (s->rdy7 ? 0x80u : 0)), s->rdy7);
         }
     }
+    if (ch >= 0 && local == R_STS4 && s->fw_dev) {
+        uint8_t r = (s->regs[off] & ~s->sts104) | s->sts104;
+
+        /*
+         * D300_FW_DEV=1：固件升级收尾（SDRAM 例程 0x28143C..0x28147C）
+         * 在 0x50000104 上等 bit6（0x40）与 0x7000000A bit4（0x10）握手：
+         *   - 清 0x7000000A bit4 -> 等 0x50000104 bit6 == 1
+         *   - 置 0x7000000A bit4 -> 等 0x50000104 bit6 == 0
+         * 默认关闭保持既有闸门逐位一致（sts104==0 继续落到 R_CFG 分支）。
+         */
+        uint8_t gpio = address_space_ldub(&address_space_memory,
+                                          0x7000000Au,
+                                          MEMTXATTRS_UNSPECIFIED, NULL);
+        if (!(gpio & 0x10)) {
+            r |= 0x40;
+        } else {
+            r &= (uint8_t)~0x40;
+        }
+        return r;
+    }
     if (ch >= 0 && local == R_STS4 && s->sts104) {
         return (s->regs[off] & ~s->sts104) | s->sts104;
     }
@@ -607,6 +627,7 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
 
         s->sts104 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
     }
+    s->fw_dev = d300_env_on("D300_FW_DEV");
     /*
      * §85：0x50000100 的器件就绪位（任务 21 的 0x1A36DA 判 ((x>>2)&3)==3）
      * 与 0x50000107 的 bit3（记录链 0x198686 的总闸）。默认 0，与 oracle 一致。

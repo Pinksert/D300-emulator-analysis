@@ -41,6 +41,8 @@
 #include "d300_dual60.h"
 #include "d300_cf.h"
 #include "d300_lcd.h"
+#include "d300_flash.h"
+#include "d300_fwpeer.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -494,9 +496,15 @@ static void d300_a_init(MachineState *machine)
 
 static void d300_b_init(MachineState *machine)
 {
+    D300Flash *flash = NULL;
+
     d300_map_ram(machine, "d300-b.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-b.ram", FR_RAM_BASE, D300B_RAM_SIZE);
-    d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
+    if (d300_env_on("D300_FLASH")) {
+        flash = d300_flash_create(machine, D300B_ROM_BASE, D300B_ROM_SIZE);
+    } else {
+        d300_map_rom(machine, "d300-b.rom", D300B_ROM_BASE, D300B_ROM_SIZE);
+    }
     if (d300_env_on("D300_FW_STAGE")) {
         d300_map_ram(machine, "d300-b.fwstage", 0x80000000, 0x00800000);
     }
@@ -582,6 +590,12 @@ static void d300_b_init(MachineState *machine)
     d300_add_clk(machine);
     d300_load_firmware(machine, "B3000111.bin",
                        D300B_ROM_BASE, D300B_ROM_SIZE);
+    if (flash != NULL) {
+        d300_flash_attach(flash, getenv("D300_FLASH_IMG"));
+    }
+    if (d300_env_on("D300_FW_PEER")) {
+        d300_fw_peer_start();
+    }
     /*
      * 屏显设备要在固件装载之后建：它 realize 时就读 ROM 里的描述符表与文案池。
      * A 段没有界面数据，不建。

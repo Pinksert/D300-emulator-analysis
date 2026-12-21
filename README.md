@@ -78,7 +78,7 @@ bash tools/parity_run.sh            # A/B 黄金快照 35/35 逐位比对
 bash tools/parity_checkpoints.sh    # 沿途 13 个检查点回归
 bash tools/parity_mnem.sh           # 指令分布验收（A 45/45, B 55/55）
 bash tools/parity_audit.sh          # 未映射读 / 未实现指令审计
-bash tools/gate_all.sh              # 37 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
+bash tools/gate_all.sh              # 38 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
 ```
 
 ## 机器模型与目录结构
@@ -117,7 +117,7 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **64 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **64 项断言 PASS**；固件升级全流程 **8 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
@@ -156,6 +156,10 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_EXPEED=1` / `D300_EXPEED_LOG=1` | `0x70000000` 位串行 GPIO（通道 A/B）与逐命令日志 |
 | `D300_EXPEED_TRACE=1` | `0x40020000` / `0x40040000` 只记录取证窗口 |
 | `D300_EXPEED_PORTS=1` | 端口锁存读回（**会改变 A/B 位串行结果**，勿用于基线抓包） |
+| `D300_EXPEED_BUS_OTHER=1` | 0x7000000A 除 CLK/DATA 外位也锁存（升级收尾握手用，默认关） |
+| `D300_FW_STAGE=1` | 0x80000000 映射 8MiB 暂存 RAM（升级流程整包读入 B3000112.BIN） |
+| `D300_FLASH=1` / `D300_FLASH_IMG=<path>` / `D300_FLASH_LOG=1` | 7MB SST39VF 风格可写 flash 命令模型/持久化镜像/摘要日志 |
+| `D300_FW_PEER=1` / `D300_FW_DEV=1` | 升级握手对端替身（D44E bit7→D44B bit7；0x50000104 bit6 跟随 0x7000000A bit4） |
 | `D300_DISPATCH=1` | 调度器替身（`0x044` 请求 + `0x3F4/0x3FC` 优先级编码器） |
 | `D300_EVT=1` / `D300_DONE=1` | 事件应答 / 完成应答 |
 | `D300_SER50_IRQ=1` | `vec 0x2C` 通道完成中断（默认级别 `0x08`，需小于 ILM） |
@@ -183,7 +187,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `parity_mnem.sh` / `mnem_parity.py` / `mnem_hist.py` | 指令分布直方图验收与统计 |
 | `parity_seq.py` / `parity_pcs.py` / `parity_steps.py` / `parity_stepcmp.sh` | 逐条 PC 序列对齐与二分定位 |
 | `parity_boot.sh` / `parity_audit.sh` / `parity_irq.sh` / `irq_baseline.py` | 启动桩、未映射审计与 12 项中断注入回归 |
-| `gate_all.sh` | 37 维全量验收总入口 |
+| `gate_all.sh` | 38 维全量验收总入口 |
 
 ### 语义差分与覆盖总账
 
@@ -208,6 +212,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `live_op_selftest.py` / `live_ui_selftest.py` / `test_d300_cam_qmp.py` | 实时菜单操作、Web 控制台 + 相机 HUD、QMP 复位回归 |
 | `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 52 项：IDENTIFY/PIO 读写/只读写拒绝/软复位/IRQ W1C 与 SER50 事件/写错误注入/DMAC 读写与 TC OK/`+0x117` DMA 完成/默认关闭对照） |
 | `probe_natural_fat32.py` | 自然启动 800 tick 挂载 FAT32 CF 镜像断言（64 项：最小必需开关、4GB 只读/可写/`0x20` 负对照、64GB 大容量、原版 B3000111 padding/`free16` 缺陷对照、已初始化卡幂等挂载（日志+镜像逐字节）、关 DISPATCH/SER50 失败对照与 `0x84A2` 非挂载判据反例） |
+| `probe_fw_update_full.py` | 固件升级全流程活体回归（8 项：扫描/7MB 读包/CRC16/握手/ID+擦除+编程/收尾 EXPEED-B 帧/新镜像逐字节/新镜像 `-bios` 重启；含 D300_FLASH、D300_FW_PEER、D300_FW_DEV、D300_FW_STAGE） |
 | `op_sim.py` / `op_selftest.sh` / `lang_blocks.py` / `probe_lang.sh` | 离线操作模拟、15 套界面语言表盘点与切换探针 |
 
 <details>

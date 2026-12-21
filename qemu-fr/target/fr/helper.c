@@ -1396,6 +1396,17 @@ static void fr_live_apply_line(CPUArchState *env, const char *path,
  * 运行时操作通道 helper（live-cmd-file 门控，默认关）。
  * 由 translate.c 在 live-cmd-pc 命中点和/或每 live-cmd-every 条指令处调用。
  */
+void (*fr_flash_store_cb)(uint32_t pc, uint32_t addr, uint32_t val, unsigned size);
+
+void HELPER(fr_flash_store)(CPUArchState *env, uint32_t addr, uint32_t val,
+                            uint32_t size)
+{
+    (void)env;
+    if (fr_flash_store_cb != NULL) {
+        fr_flash_store_cb(env->pc, addr, val, size);
+    }
+}
+
 void HELPER(fr_live_cmd)(CPUArchState *env, uint32_t pc)
 {
     static char last[FR_LIVE_CMD_MAX + 1];

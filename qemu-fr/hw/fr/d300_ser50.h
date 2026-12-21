@@ -33,6 +33,7 @@ typedef struct D300Ser50State {
 
     /* 可选握手位（默认关闭 = 与 frbox/oracle 逐位一致） */
     bool handshake;
+    bool fw_dev;                    /* D300_FW_DEV=1：升级收尾握手对端替身 */
     uint8_t txe[D300_SER50_CHANNELS];
     uint8_t rxne[D300_SER50_CHANNELS];
 

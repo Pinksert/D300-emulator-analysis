@@ -54,6 +54,7 @@
 #include "exec/address-spaces.h"
 
 #include "d300_expeed.h"
+#include "d300_env.h"
 
 /* 反查"谁在发这条命令"要靠 PC —— 与 d300_iolog.c 同一取法 */
 #include "cpu.h"
@@ -151,6 +152,8 @@ struct D300Expeed {
      * 这样"设备默认行为中立"这条纪律不被破坏。
      */
     bool ports_on;
+    bool bus_other_on;          /* D300_EXPEED_BUS_OTHER=1：+0A 除 CLK/DATA 外的位也锁存 */
+    uint8_t bus_other;
 
     /*
      * 应答表（expeed-replay 属性，可选）：把真机抓到的读应答回放进模型。
@@ -174,7 +177,8 @@ static uint64_t expeed_read(void *opaque, hwaddr off, unsigned size)
     switch (off) {
     case EXP_BUS_OFF:
         v = (uint64_t)((s->clk ? EXP_CLK_BIT : 0) |
-                       (s->din ? EXP_DAT_BIT : 0));
+                       (s->din ? EXP_DAT_BIT : 0) |
+                       (s->bus_other_on ? s->bus_other : 0));
         break;
     case EXP_CS_OFF:
         v = s->cs ? EXP_CS_BIT : 0;
@@ -379,6 +383,10 @@ static void expeed_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
     case EXP_BUS_OFF: {
         bool clk = (b & EXP_CLK_BIT) != 0;
 
+        if (s->bus_other_on) {
+            s->bus_other = (uint8_t)(b & ~(EXP_CLK_BIT | EXP_DAT_BIT));
+        }
+
         /*
          * DATA 粘滞（dev_expeed.py 的 V27 结论）：置 1 看 bit2，(CLK|DATA) 全 0
          * 才清 0；只写 CLK 位时 DATA 保持不变。
@@ -464,6 +472,7 @@ static void expeed_realize(DeviceState *dev, Error **errp)
     s->log_all = lg != NULL && *lg != '\0' && *lg != '0';
     s->port_log = pl != NULL && *pl != '\0' && *pl != '0';
     s->ports_on = po != NULL && *po != '\0' && *po != '0';
+    s->bus_other_on = d300_env_on("D300_EXPEED_BUS_OTHER");
 
     if (br != NULL && *br != '\0') {
         s->b_reply = (uint16_t)strtoul(br, NULL, 16);

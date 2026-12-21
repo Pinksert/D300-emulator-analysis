@@ -14,6 +14,8 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_iolog.c',
     'd300_lcd.c',
     'd300_dev5c.c',
+    'd300_flash.c',
+    'd300_fwpeer.c',
 ))
 
 hw_arch += {'fr': fr_ss}

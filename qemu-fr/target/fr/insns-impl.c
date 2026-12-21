@@ -186,12 +186,18 @@ static void fr_do_ld(int size, TCGv_i32 addr, int ri)
     tcg_gen_qemu_ld_i32(cpu_r[ri], addr, 0, mo);
 }
 
+extern void (*fr_flash_store_cb)(uint32_t pc, uint32_t addr, uint32_t val, unsigned size);
+
 static void fr_do_st(int size, TCGv_i32 addr, int ri)
 {
     /* 1 字节不需要端序，8.2 也没有 MO_TEUB，用 MO_UB */
     MemOp mo = size == 4 ? MO_TEUL : (size == 2 ? MO_TEUW : MO_UB);
 
     tcg_gen_qemu_st_i32(cpu_r[ri], addr, 0, mo);
+    if (fr_flash_store_cb != NULL) {
+        gen_helper_fr_flash_store(tcg_env, addr, cpu_r[ri],
+                                  tcg_constant_i32(size));
+    }
 }
 
 /* ---------------------------------- 立即数 --------------------------------- */

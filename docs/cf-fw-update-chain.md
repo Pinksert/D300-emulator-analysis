@@ -57,3 +57,97 @@
 - 失败路径（`bad_sig` / `bad_size`）**不**写 `0x9F59F8B8`（探针改用哨兵 `0x5A5A5A5A` 实测，区别于“显式写 0”）。
 - `probe_fw_update_inject.py` 在返回后令 `tid=1` 停在 `0x9F7F0000` 自旋，**不**覆盖菜单入口 `0x0021C1F6 -> 0x0017A60E` 或后续升级 UI。
 - `probe_fw_update.py` B 组只是 Python 镜像自检，**不**作为客户机执行证据；真实执行证据以 `probe_fw_update_inject.py` 为准。
+
+
+## 6. 2026-12-21 QEMU 全流程实测（扫描→读包→CRC→握手→擦写→收尾→重启）
+
+新增 `qemu-fr/tools/probe_fw_update_full.py`（8 项断言全 PASS），在 d300-b 客户机内真实跑通
+B 段固件升级数据通路，并补齐默认关闭的 QEMU 模型：
+
+### 6.1 前置检查精确条件（`0x0017A71A`，反汇编复核）
+
+`0x0017A71A` 返回 1 当且仅当以下 6 项全成立（`btsth #u4` 是“半字节左移 4 位”掩码）：
+
+1. `0x00120F44()==0`：`u16[0x9F5A31F8/F4/EC]==0` 且 `u8[0x50000107] bit6==0`；
+2. `u8[0x9F58D453] & 0x40 == 0`（`btsth #4`，bit6；旧文档 §7 写 bit4 有误）；
+3. `u8[0x84A2] != 0`；
+4. `sys_pol_flg(0xFFFFFF96, flg=7, pattern=2, mode=2)` 返回 0；
+5. **`u8[0x9F58D442] & 0x20 != 0`**（`btsth #2`，bit5；旧文档 §7 写“==0”/0x20 有误）；
+6. `u8[0x9F5A106B] != 2`。
+
+自然启动 800 tick 挂载 FAT32 后实测：1/2/3/4/6 均满足，**唯一失败项是 `9F58D442=0xC0` 的
+bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 1、`0x9F59F90A="A:////B3000112.BIN"`
+并读出 60 条新 ATA 命令。
+
+### 6.2 状态 1 与 `0x0017AE82` 握手
+
+`0x17A60E` 命中后，状态 1 依次执行：`0x17AE04(0x700000)` 将 7MB 读入 `0x80000000`
+（需要 `D300_FW_STAGE=1` 的 8MiB RAM 窗口）→ `0x125A42(0x700000,0x80000000)` CRC16/XMODEM
+（返回 0 通过）→ **`0x17AE82` 握手**：
+
+- 清 `0x9F58D44B..4E`、置 `0x9F58D44E` bit7、调用 `0x12E6F8(0xD)`、`clr_flg(3,~0x4000)`；
+- 循环 `twai_flg(3,0x4000,mode=2,500 tick)` 后检查 `u8[0x9F58D44B]` bit7：**只写 D44B bit7
+  不足以成功**——任务阻塞在 `twai_flg` 时超时返回 0；需要 D44B bit7 **并且** flg3 bit
+  `0x4000` 把它提前唤醒（真机由 A↔B IPC 表 0x1BC100 → 回调 `0x12EE6A` 的 `set_flg(3,0x4000)` 完成）。
+
+测试替身：`D300_FW_PEER=1` 在 0.1ms 虚拟定时器中看到 `D44E bit7=1 && D44B bit7=0` 时写
+`D44B=0x80`；`-global fr-cpu.setflg-on-pc=0x17AEC4 -global fr-cpu.setflg-id=3
+-global fr-cpu.setflg-bits=0x4000` 用既有注入器在该消费点投 `set_flg(3,0x4000)`。
+`0x17AE82` 实测返回 1。
+
+### 6.3 SDRAM 升级例程 `0x9F58BCF2`（源 ROM `0x28124E`）与 Flash 模型
+
+`0x14E614` 跳到 SDRAM `0x9F58BCF2` 执行（原 ROM 区擦写后不再执行 ROM 代码）：
+
+1. 开头 `int #0x40 r12=0xFFFFFFF8`（`sys_loc_cpu`）把保存的 PS ILM 置 `0x10` 锁 CPU；
+   因此升级擦写期间测试节拍须为 **`D300_TIMER_LVL=0x12`**（`0x12≥0x10` 被 ILM 挡住），
+   且 `D300_TIMER_MAX=800` 到点停投。若仍用旧默认 lvl=0x08，擦除 `0xE0000..0xEFFFF`
+   （包含 `TBR=0xEFC00` 向量表）后定时器中断会让 CPU 取向量 `0xFFFFFFFF` 跑飞（实测）。
+2. Flash ID：`AA@0x4AAAA, 55@0x45554, 90@0x4AAAA` 后读 `0x40000` 要求高 16 位 `0x00BF`。
+3. 依次擦除 `0xE0000+0x10000`、`0x40000+0xA0000`、`0x120000+0x620000` 三个区间
+   （4KB 扇区，命令 `AA 55 80 AA 55 30@sector`）；`0xF0000..0x11FFFF` 为保留间隙不擦。
+4. 半字编程命令 `AA@0x4AAAA,55@0x45554,A0@0x4AAAA,data@addr`；每个字都做状态轮询。
+   本次修改版源文件共写入约 216 万次半字编程。
+5. 收尾握手（`0x28143C..0x28147C`）：清 `0x7000000A` bit4 → 等 `0x50000104` bit6=1
+   → 置 `0x7000000A` bit4 → 等 `0x50000104` bit6=0；随后经 `0x7000000D` 位串行发出
+   17 位通道 B 帧；最终进入 `0x2814E4` 的 `bra *-2` **终端自旋（SDRAM `0x9F58BF88`）**，
+   永不返回（所以探针断言 PC 而非函数返回值）。
+
+新增默认关闭模型：
+- `qemu-fr/hw/fr/d300_flash.c/.h`：7MB SST39VF 风格命令模型（读 ID/4KB 擦除/半字编程/复位），
+  `target/fr` 的 `fr_do_st` 写后钩子只在 `D300_FLASH=1` 时发射；`D300_FLASH_IMG=<path>` 用
+  mmap(MAP_SHARED) 做持久化镜像（存在则作为初始内容加载，写后即时落盘）；`D300_FLASH_LOG=1` 打摘要。
+- `qemu-fr/hw/fr/d300_fwpeer.c/.h`：`D300_FW_PEER=1` 握手对端定时器替身。
+- `d300_ser50.c`：`D300_FW_DEV=1` 时 `0x50000104` bit6 跟随 `0x7000000A` bit4（默认关，
+  且 `sts104==0` 仍落回原 `R_CFG` 分支，不改变既有闸门）。
+- `d300_expeed.c`：`D300_EXPEED_BUS_OTHER=1` 时才把 `+0x0A` 除 CLK/DATA 外位锁存（默认关）。
+- `nikon_d300.c`：`D300_FW_STAGE=1` 映射 `0x80000000` 8MiB RAM。
+
+### 6.4 结果与持久化重启
+
+`probe_fw_update_full.py` 把源固件 `B3000112.bin` 的版本串 `Ver.1.12 ` 改为 `Ver.1.13 `
+并重算 CRC16/XMODEM（`0xA4A1 -> 0xD3A6`），装在 CF 镜像根目录进行升级：
+
+- `0x17A60E=1`、`0x17AE04=1`、`0x125A42=0`、`0x17AE82=1`；
+- PC 到达 `0x9F58BF88` 终端自旋，`D300_FLASH_IMG` 7MB 新镜像与修改版源**逐字节相同**（含 `Ver.1.13 `）；
+- 日志含 `FR-FLASH: 擦除扇区`、`FR-FLASH: 编程`、`FR-FWPEER: 应答 0x9F58D44B=0x80`、`FR-EXPEED-B: 帧 0`；
+- 用新镜像作为 `-bios` 重启：`0x1C2C50` 读到 `Ver.1.13  D300 ...`，CPU 正常离开复位桩运行。
+
+`gate_all.sh` 新增「固件升级全流程」维（38 维全绿）；原 `probe_fw_update.py`（8/8）与
+`probe_fw_update_inject.py`（9/9）回归通过。
+
+### 6.5 明确边界（未声称的部分）
+
+- **未走完整菜单 UI 入口**：探针仍从 gdbstub 注入 tid=1 跳板，未执行 `0x0021C1F6` 菜单包装、
+  未在真实 UI 任务上下文里调用 `0x17AC50` 状态机；`0x17A71A` 的 `9F58D442` bit5 也由探针
+  直接 OR 0x20，未定位自然 UI 路径中谁把它置 1。
+- **`0x17AC50` 包装层未作为整体复现**：它交接成功后先调 `0x1203CC`（UI/PTP 侧）再调
+  `0x14E614`；在注入 tid=1 的测试环境里调用 `0x1203CC` 会触发 UI/信号量路径并导致多个
+  升级流交错（日志见两次 `AA 55 80` 交错），因此全流程探针按状态 1 成功路径顺序直接调用
+  `0x17A60E → 0x17AE04 → 0x125A42 → 0x17AE82 → 0x14E614`。
+- **对端不是真 A-CPU/EXPEED 模型**：`D300_FW_PEER`、`setflg-on-pc(0x17AEC4)`、
+  `D300_FW_DEV`、`D300_EXPEED_BUS_OTHER` 只是握手位的可观测替身，不实现 A3000111 固件、
+  0x12EE6A 其余副作用（`0x9F58D87B` 等）或真实位串行从机协议。
+- **Flash 模型是同步命令子集**：4KB 扇区、无擦写延迟/忙周期/DQ 翻转/写保护/坏块；
+  仅覆盖升级例程实际发出的 SST 命令序列。重启路径是把新镜像作为 `-bios` 启动，
+  不等同于真机断电复位后由 Boot ROM 从外部 Flash 重新装载。

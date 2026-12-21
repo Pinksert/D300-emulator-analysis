@@ -9004,3 +9004,15 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * `probe_natural_fat32.py` 缺 `BIOS111` 不再静默跳过 E/F；`probe_dual60.sh` D 说明对齐代码；
   `test_d300_cam_qmp.py` 缺环境改返回 2。
 * 菜单按键为 `SCREEN` 伪命令切上下文重绘，非物理按键注入；README/op_keymap_build 已注明。
+
+
+## 150. 固件升级全流程 QEMU 模型（2026-12-21）
+
+* `0x0017A71A` 预检在自然启动后仅缺 `u8[0x9F58D442] & 0x20`；补齐后 `0x17A60E` 返回 1。
+* `0x17AE82` 需 D44B bit7 + `set_flg(3,0x4000)` 唤醒（仅写 D44B 会 500-tick 超时返回 0）。
+* SDRAM `0x9F58BCF2` 升级例程：`sys_loc_cpu` 锁 CPU(ILM=0x10)，须用 `D300_TIMER_LVL=0x12`；
+  SST 风格 ID/4KB 擦除/半字编程，收尾 `0x50000104` bit6 ↔ `0x7000000A` bit4 与 17 位
+  EXPEED-B 帧，最终停在 `0x9F58BF88` 自旋。
+* 新增默认关闭模型：`d300_flash.c/.h`、`d300_fwpeer.c/.h`、`D300_FW_STAGE`、`D300_FW_DEV`、
+  `D300_EXPEED_BUS_OTHER`；新探针 `probe_fw_update_full.py` 8/8 PASS（Ver.1.13 修改版镜像
+  逐字节落盘 + `-bios` 重启），`gate_all.sh` 38 维全绿。详见 `docs/cf-fw-update-chain.md §6`。

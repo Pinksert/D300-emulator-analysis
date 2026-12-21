@@ -76,6 +76,7 @@ DEF_HELPER_3(fr_callprobe, i32, env, i32, i32)  /* 伪 call 注入（call-on-pc�
 DEF_HELPER_2(fr_evtat, i32, env, i32)      /* 到点投一次 set_flg（evtat-set）；返回本次是否真投了 */
 DEF_HELPER_2(fr_poke, void, env, i32)       /* [poke-addr] |= poke-mask（不碰内核） */
 DEF_HELPER_2(fr_live_cmd, void, env, i32)   /* 运行时操作通道：读 live-cmd 文件写 RAM */
+DEF_HELPER_4(fr_flash_store, void, env, i32, i32, i32) /* D300_FLASH 写后钩子：addr,val,size */
 DEF_HELPER_2(fr_tick, void, env, i32)       /* 系统节拍：每 tick-every 条指令拉 vec 0x18 */
 DEF_HELPER_2(fr_evt, void, env, i32)        /* 设备事件：每 evt-every 条指令拉 vec 0x1B */
 DEF_HELPER_2(fr_evt2, void, env, i32)       /* 第二路设备事件：vec 由 evt2-vec 指定 */

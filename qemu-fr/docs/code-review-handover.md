@@ -2057,3 +2057,23 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   不独立（以 `oracle_sem_test.py` 手册定向为独立证据）；黄金快照是回归刻度；`evtat-set`、
   `D300_TICK_INJECT`/`D300_TEST_*` 等注入与 `D300_TIMER_TICK` 定时器为测试桩；`0x60`/`0x3FC` 复位真值未由真机
   或固件路径证实；设备模型验收依赖模型约定处均以“共模契约”处理。
+
+
+### 9.31 固件升级全流程 QEMU 模型与回归（2026-12-21）
+
+- **前置检查定位**：`0x0017A71A` 6 项条件中自然启动挂载后仅 `u8[0x9F58D442] & 0x20`（bit5）
+  不满足；探针 OR 0x20 后 `0x17A60E=1`、`0x9F59F8B8=1`、路径 `A:////B3000112.BIN`。
+- **新增模型（全部默认关闭）**：`d300_flash.c/.h`（7MB SST39VF 命令+mmap 持久化，仅经
+  `target/fr` `fr_do_st` 写后钩子生效）、`d300_fwpeer.c/.h`（握手对端定时器）、`D300_FW_STAGE`
+  8MiB@0x80000000、`D300_FW_DEV`（SER50 0x104 bit6 跟随 0x7000000A bit4）、
+  `D300_EXPEED_BUS_OTHER`（+0x0A 位锁存）、`D300_EXPEED`。
+- **关键硬件语义**：升级例程开头 `sys_loc_cpu` 置 ILM=0x10，测试节拍须用 `D300_TIMER_LVL=0x12`
+  且 `D300_TIMER_MAX=800`；否则擦除含 TBR 向量表的 `0xE0000..0xEFFFF` 后仍会被 lvl=8 节拍打断跑飞。
+- **新探针 `tools/probe_fw_update_full.py`（8/8 PASS）**：修改版固件（Ver.1.13 + CRC 重算）升级到
+  `D300_FLASH_IMG` 后与源逐字节一致，PC 停在 SDRAM `0x9F58BF88` 终端自旋，新镜像 `-bios` 可启动。
+- **gate**：新增「固件升级全流程」维，38 维全绿；原 `probe_fw_update.py` 8/8 与
+  `probe_fw_update_inject.py` 9/9 回归通过。
+- **边界**：未走 `0x21C1F6` 菜单 UI / 未在 UI 任务上下文跑 `0x17AC50`（注入 tid1 下调用
+  `0x1203CC` 会触发 UI/信号量并造成双升级流交错，故探针按状态 1 成功路径顺序直接调用
+  `0x17A60E→0x17AE04→0x125A42→0x17AE82→0x14E614`）；bit5 未定位自然置位点；对端替身
+  不是真 A-CPU/EXPEED；flash 模型为无延迟命令子集。详见 `docs/cf-fw-update-chain.md §6`。

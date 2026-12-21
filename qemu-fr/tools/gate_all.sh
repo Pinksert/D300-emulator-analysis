@@ -47,6 +47,7 @@ run "完成通道断言"     bash --norc --noprofile "$PWD/tools/probe_done.sh"
 run "双通道器件断言"   bash --norc --noprofile "$PWD/tools/probe_dual60.sh"
 run "CF/IDE 控制器断言" python3 tools/probe_cf.py
 run "自然启动 FAT32 挂载" python3 tools/probe_natural_fat32.py
+run "固件升级全流程" python3 tools/probe_fw_update_full.py
 run "门铃器件断言"     bash --norc --noprofile "$PWD/tools/probe_dev5c.sh"
 run "调度器器件断言"   bash --norc --noprofile "$PWD/tools/probe_disp.sh"
 run "记录链门控"       bash --norc --noprofile "$PWD/tools/probe_record_chain.sh"
