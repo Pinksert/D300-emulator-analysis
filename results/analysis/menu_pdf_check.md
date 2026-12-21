@@ -41,7 +41,8 @@ PDF：`D:/download/D300_NT(Sc)04.pdf`（尼康 D300 中文使用说明书）
 | セットアップメニュー | `0x9F5BF3C0` | 原始可见行 21 导致叠字，keymap 先写 `C+0x0A=7` |
 | 再生メニュー | `0x9F5B6C30` | 沿用原 9 项（menu0..menu8）与布局修正 |
 
-新状态机（`op_keymap_build.py` 生成，**69 状态 / 739 绑定**）：
+新状态机（`op_keymap_build.py` 生成，**69 状态 / 739 绑定**；2026-12-22 更新为 **71 状态 / 768 绑定**，
+新增 Setup 第 20 行 `setupver` 与屏幕 266 `firmware`，既有状态绑定不变）：
 - 全局 `MENU` / `RIGHT`：`playlist → menuroot1`（相机菜单根屏，**默认高亮「撮影メニュー」**，对应拍摄模式；
   不再是相册菜单）。
 - `menuroot0..4`：↑/↓ 移动菜单高亮；OK/▶ 进入对应菜单：
@@ -49,6 +50,9 @@ PDF：`D:/download/D300_NT(Sc)04.pdf`（尼康 D300 中文使用说明书）
   `3→setup0..6（セットアップメニュー）`、`4→retouch0（画像編集メニュー）`；
   BACK/◀/MENU 退出菜单回 `playlist`。
 - `shoot0..7` / `custom0..7` / `setup0..6`：↑/↓ 移动行高亮；OK/▶ 重绘；BACK/◀ 回根屏；MENU 退出到 `playlist`。
+- `setup0..6` 额外 `PAGEDOWN` → `setupver`（Setup 第 20 行ファームウェアバージョン）→ `OK` → `firmware`
+  （屏幕 266 `C=0x9F5BCF60`，确认终了 [OK]）；`BACK`/`LEFT`/`OK` 回 `setupver`，`MENU` 回 `playlist`。
+  这是显示层上下文切换+重绘模拟，不是物理按键扫描。
 
 ## 四、实测指纹（Web 控制台实际 VNC 画面）
 

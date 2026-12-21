@@ -4,7 +4,8 @@
 
 2026-12-17 起操作表覆盖全部主按键：MENU/PLAY/DELETE/INFO/THUMB/BACK +
 方向键/OK。除播放菜单 9 项外，还可切到固件里真实存在的若干屏幕上下文
-（再生 / 开始 / 间隔 / 显示选项 / 修图菜单 / 删除确认 / 文件夹等）。
+（再生 / 开始 / 间隔 / 显示选项 / 修图菜单 / 删除确认 / 文件夹等），
+并新增 Setup 第 20 行ファームウェアバージョン → 屏幕 266（CTX_FWVER）。
 
 每个状态在公共按键（MENU/PLAY/DELETE/INFO/THUMB/LEFT/RIGHT）之外再定义
 本状态的 UP/DOWN/OK/BACK 含义。命令使用两种：
@@ -41,6 +42,11 @@ CTX_MENU_ROOT = 0x9F5BF230      # 5 行菜单选择屏（C+0x0C 光标有效，�
 CTX_MENU_SHOOT = 0x9F5BFA50     # 撮影メニュー（固件原始可见行 19，需改 8 防叠字）
 CTX_MENU_CUSTOM = 0x9F5BF530    # カスタムメニュー（8 项）
 CTX_MENU_SETUP = 0x9F5BF3C0     # セットアップメニュー（固件原始可见行 21，需改 7 防叠字）
+# 屏幕方法表 idx=266 的 Firmware-Version 屏上下文（ROM/RAM 方法表 idx266，
+# 屏幕文本含 A/B 版本与「確認終了 [OK]」）。这里只是显示层上下文切换+重绘模拟，
+# 不是物理按键扫描/真实按键事件注入。
+CTX_FWVER = 0x9F5BCF60
+SETUP_VER_ROW = 20              # Setup 21 行中第 20 行（0-based）= ファームウェアバージョン
 MENU_ROOT_MAX = 4
 SHOOT_ROWS = 8
 CUSTOM_ROWS = 8
@@ -175,6 +181,7 @@ def build_states():
         states["menuroot%d" % row] = make_state(extra)
 
     # ---------------------------------------------------------- 撮影 / カスタム / セットアップ菜单列表
+    setup_ver_cmds = row_cmds(CTX_MENU_SETUP, SETUP_ROWS, SETUP_VER_ROW)
     for name, ctx, visible, rows, back_row in (
             ("shoot", CTX_MENU_SHOOT, SHOOT_ROWS, SHOOT_ROWS, 1),
             ("custom", CTX_MENU_CUSTOM, None, CUSTOM_ROWS, 2),
@@ -194,7 +201,32 @@ def build_states():
                          "menuroot%d" % back_row),
                 "MENU": ([screen(CTX_PLAYLIST)], "playlist"),
             }
+            if name == "setup":
+                # Setup 原始 21 行，既有 setup0..6 仍保持前 7 行原绑定不变；
+                # 额外提供翻页键到第 20 行（ファームウェアバージョン）状态。
+                extra["PAGEDOWN"] = (setup_ver_cmds, "setupver")
             states["%s%d" % (name, row)] = make_state(extra)
+
+    # ---------------------------------------------------------- Setup 版本行 / Firmware-Version 屏 266
+    # 版本行 OK 后切到屏幕 266 上下文 C=0x9F5BCF60（显示层模拟，非物理按键扫描）。
+    states["setupver"] = make_state({
+        "UP": (setup_ver_cmds, "setupver"),
+        "DOWN": (setup_ver_cmds, "setupver"),
+        "OK": ([screen(CTX_FWVER)], "firmware"),
+        "RIGHT": ([screen(CTX_FWVER)], "firmware"),
+        "LEFT": ([screen(CTX_MENU_ROOT, 3)], "menuroot3"),
+        "BACK": ([screen(CTX_MENU_ROOT, 3)], "menuroot3"),
+        "MENU": ([screen(CTX_PLAYLIST)], "playlist"),
+    })
+    states["firmware"] = make_state({
+        "UP": ([screen(CTX_FWVER)], "firmware"),
+        "DOWN": ([screen(CTX_FWVER)], "firmware"),
+        "OK": (setup_ver_cmds, "setupver"),
+        "RIGHT": ([screen(CTX_FWVER)], "firmware"),
+        "LEFT": (setup_ver_cmds, "setupver"),
+        "BACK": (setup_ver_cmds, "setupver"),
+        "MENU": ([screen(CTX_PLAYLIST)], "playlist"),
+    })
 
     # ---------------------------------------------------------- 顶层 playlist
     states["playlist"] = make_state({
@@ -366,7 +398,9 @@ def build_doc():
         "状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）；"
         "menuroot0..4（相机菜单根屏，按 PDF：再生/撮影/カスタム/セットアップ/画像編集）、"
         "shoot0..7（撮影メニュー列表）、custom0..7（カスタムメニュー）、"
-        "setup0..6（セットアップメニュー）、"
+        "setup0..6（セットアップメニュー前 7 行，额外 PAGEDOWN 翻到 setupver）、"
+        "setupver（Setup 第 20 行ファームウェアバージョン）、"
+        "firmware（屏幕 266 C=0x9F5BCF60，確認終了 [OK]；上下文切换重绘模拟）、"
         "menu0..menu8（再生メニュー 9 项：0削除 1再生フォルダー設定 2非表示設定 "
         "3再生画面設定 4撮影直後の画像確認 5削除後の次再生画像 6縦位置自動回転 "
         "7スライドショー 8プリント指定(DPOF)）、playback0..2（再生/インターバル設定/終了）、"

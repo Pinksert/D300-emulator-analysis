@@ -65,7 +65,7 @@ python qemu-fr/tools/d300_view.py --op --port 5901
 # 浏览器打开 http://127.0.0.1:8765/
 ```
 
-- **固件真实菜单画面操作（对照说明书 PDF p.24–28）**：`playlist` 按 `MENU` → **相机菜单根屏** `0x9F5BF230`（5 行：再生メニュー / 撮影メニュー / カスタムメニュー / セットアップメニュー / 画像編集メニュー，默认高亮「撮影メニュー」）→ `↑/↓` 选菜单、`OK`/`▶` 进入：再生メニュー（9 项，`menu0..menu8`，自动两页翻页）、撮影メニュー（`shoot0..7`）、カスタムメニュー（`custom0..7`）、セットアップメニュー（`setup0..6`）、画像編集メニュー（`retouch0..6`）；`BACK`/`◀`/`MENU` 退出回 `playlist`。映射规则位于 `qemu-fr/tools/op_keymap.json`（69 状态 / 739 绑定），通过 `fr-cpu.live-cmd-file` 在 `0x138CA0`（仅 UI 等待包装器 RP 范围）原子注入；检查记录见 `results/analysis/menu_pdf_check.md`。
+- **固件真实菜单画面操作（对照说明书 PDF p.24–28）**：`playlist` 按 `MENU` → **相机菜单根屏** `0x9F5BF230`（5 行：再生メニュー / 撮影メニュー / カスタムメニュー / セットアップメニュー / 画像編集メニュー，默认高亮「撮影メニュー」）→ `↑/↓` 选菜单、`OK`/`▶` 进入：再生メニュー（9 项，`menu0..menu8`，自动两页翻页）、撮影メニュー（`shoot0..7`）、カスタムメニュー（`custom0..7`）、セットアップメニュー（`setup0..6` 前 7 行；`PAGEDOWN` 翻到 `setupver` 第 20 行ファームウェアバージョン → `OK` 进入 `firmware` 屏幕 266）、画像編集メニュー（`retouch0..6`）；`BACK`/`◀`/`MENU` 退出回 `playlist`。映射规则位于 `qemu-fr/tools/op_keymap.json`（71 状态 / 768 绑定），通过 `fr-cpu.live-cmd-file` 在 `0x138CA0`（仅 UI 等待包装器 RP 范围）原子注入；检查记录见 `results/analysis/menu_pdf_check.md`。
   - **机制说明（避免误解）**：按键由 `SCREEN` 伪命令（`ZERO` 清帧缓冲 + 写上下文 `C`/光标行/重绘标志）切换固件真实菜单上下文并触发固件重绘，**不是**向固件注入物理按键事件；画面是固件绘制函数生成的像素，不是重建图。
 - **相机与镜头模拟 HUD**：点工具栏 **「相机 HUD」**、按 `Tab` 或访问 `?hud=1`，即可在实时画面（含 `--op` 帧缓冲镜像模式）上叠加 30 键相机/镜头模拟面板（曝光三要素、EV100、白平衡、AF、闪光、Live View、4 款镜头预设、焦距/景深与快门计数）。HUD 走 `/ui` 原始 QEMU 按键通道，不写入 `live-cmd`，关闭后固件画面逐像素不变。
 - **菜单布局修正**：播放菜单 `C=0x9F5B6C30` 自带布局 `0x9F5BFDD8`（x=35 紧凑 8 行）+ 可见行 9 项会导致重叠，`op_keymap.json` 每次重绘前改为富菜单布局 `0x9F5BFDF0`（可见行 8，分页记录表 `0x9F5B6C50` / `0x9F5B6C60`）；撮影メニュー `0x9F5BFA50` / セットアップメニュー `0x9F5BF3C0` 固件原始可见行 19/21 也会叠字，重绘前分别置可见行 8/7。
@@ -78,7 +78,7 @@ bash tools/parity_run.sh            # A/B 黄金快照 35/35 逐位比对
 bash tools/parity_checkpoints.sh    # 沿途 13 个检查点回归
 bash tools/parity_mnem.sh           # 指令分布验收（A 45/45, B 55/55）
 bash tools/parity_audit.sh          # 未映射读 / 未实现指令审计
-bash tools/gate_all.sh              # 41 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
+bash tools/gate_all.sh              # 42 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
 ```
 
 ## 机器模型与目录结构
@@ -117,7 +117,7 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **64 项断言 PASS**；固件升级全流程 **12 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **64 项断言 PASS**；固件升级全流程 **12 项断言 PASS**；Flash 模型命令/时序 **25 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
@@ -158,7 +158,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_EXPEED_PORTS=1` | 端口锁存读回（**会改变 A/B 位串行结果**，勿用于基线抓包） |
 | `D300_EXPEED_BUS_OTHER=1` | 0x7000000A 除 CLK/DATA 外位也锁存（升级收尾握手用，默认关） |
 | `D300_FW_STAGE=1` | 0x80000000 映射 8MiB 暂存 RAM（升级流程整包读入 B3000112.BIN） |
-| `D300_FLASH=1` / `D300_FLASH_IMG=<path>` / `D300_FLASH_BOOT=1` / `D300_FLASH_LOG=1` | 7MB SST39VF 风格可写 flash 命令模型/持久化镜像/不传 `-bios` 直接从镜像冷启动/摘要日志（复位清命令态并复原 shadow） |
+| `D300_FLASH=1` / `D300_FLASH_IMG=<path>` / `D300_FLASH_BOOT=1` / `D300_FLASH_LOG=1` | 7MB SST39VF 风格可写 flash 命令模型（ID/4KB 扇区与块擦除/整片擦除/半字与字节编程/状态读 0x70/复位 0xF0）/持久化镜像/不传 `-bios` 直接从镜像冷启动/摘要日志（复位清命令态并复原 shadow） |
+| `D300_FLASH_TIMING=1` / `D300_FLASH_ERASE_US=N` / `D300_FLASH_PROG_US=N` / `D300_FLASH_PROTECT=<start>:<size>|1` / `D300_FLASH_STATS=1` | 可选忙时序（默认关；0 为同步）、写保护区间（相对 base 偏移或 `1` 保护首尾 4KB 扇区）、复位累计统计 |
 | `D300_COLD_RESET=1` / `D300_COLD_RESET_LOG=1` | 系统复位时清 d300-b 各 RAM 区（模拟掉电丢失，flash shadow 保留）；配合已修复的 FR CPU legacy reset 回调可同进程冷复位重启 |
 | `D300_FW_PEER=1` / `D300_FW_DEV=1` | 升级握手对端替身（D44E bit7→D44B bit7；0x50000104 bit6 跟随 0x7000000A bit4） |
 | `D300_DISPATCH=1` | 调度器替身（`0x044` 请求 + `0x3F4/0x3FC` 优先级编码器） |
@@ -188,7 +189,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `parity_mnem.sh` / `mnem_parity.py` / `mnem_hist.py` | 指令分布直方图验收与统计 |
 | `parity_seq.py` / `parity_pcs.py` / `parity_steps.py` / `parity_stepcmp.sh` | 逐条 PC 序列对齐与二分定位 |
 | `parity_boot.sh` / `parity_audit.sh` / `parity_irq.sh` / `irq_baseline.py` | 启动桩、未映射审计与 12 项中断注入回归 |
-| `gate_all.sh` | 41 维全量验收总入口 |
+| `gate_all.sh` | 42 维全量验收总入口 |
 
 ### 语义差分与覆盖总账
 
@@ -205,7 +206,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | 工具 | 作用 |
 | --- | --- |
 | `run-ui.sh` / `ui_session.sh` / `launcher_selftest.py` | 窗口/VNC 启动、`--vram` 与 `--op` 模式、WSL 会话管理与启动器自检（23/23） |
-| `d300_view.py` / `d300_console.html` / `op_keymap.json` | Web 控制台（RFB 3.8 + live-cmd + 30 键相机 HUD + 状态化菜单映射：69 状态 / 739 绑定，MENU→相机菜单根屏） |
+| `d300_view.py` / `d300_console.html` / `op_keymap.json` | Web 控制台（RFB 3.8 + live-cmd + 30 键相机 HUD + 状态化菜单映射：71 状态 / 768 绑定，MENU→相机菜单根屏，Setup 第 20 行版本 → 屏幕 266） |
 | `parity_ui.sh` / `parity_ui.py` / `ui_shots.sh` | 6/6 菜单文本与 Oracle 对齐、5 状态像素闸门 |
 | `gen_help.py` / `gen_font.py` | 生成 `d300_help.h`（79 条帮助链接）与 `font7x12.h` |
 | `probe_ui_fb.sh` / `probe_vram_window.sh` / `probe_vram_vnc.sh` | 帧缓冲 `0x9F3E2B20` 绘制、窗口镜像与 VNC 端到端断言 |
@@ -214,9 +215,10 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 52 项：IDENTIFY/PIO 读写/只读写拒绝/软复位/IRQ W1C 与 SER50 事件/写错误注入/DMAC 读写与 TC OK/`+0x117` DMA 完成/默认关闭对照） |
 | `probe_natural_fat32.py` | 自然启动 800 tick 挂载 FAT32 CF 镜像断言（64 项：最小必需开关、4GB 只读/可写/`0x20` 负对照、64GB 大容量、原版 B3000111 padding/`free16` 缺陷对照、已初始化卡幂等挂载（日志+镜像逐字节）、关 DISPATCH/SER50 失败对照与 `0x84A2` 非挂载判据反例） |
 | `probe_fw_update_full.py` | 固件升级全流程活体回归（12 项：扫描/7MB 读包/CRC16/握手/ID+擦除+编程/收尾 EXPEED-B 帧/新镜像逐字节/冷复位清 RAM 重启/新镜像 `-bios` 重启/无 `-bios` flash 镜像冷启动；含 D300_FLASH、D300_FLASH_BOOT、D300_COLD_RESET、D300_FW_PEER、D300_FW_DEV、D300_FW_STAGE） |
+| `probe_flash_model.py` | Flash 模型命令/时序回归（25 项：扇区/块/整片擦除、半字/字节编程、NOR 与语义、ID/状态读、未知写忽略计数、镜像持久化、写保护、忙时序轮询与恢复） |
 | `probe_reset_cpu.py` | CPU 复位/冷复位独立回归（16 项：默认复位 PC 回 `0x40000` + RAM 哨兵保留；`D300_COLD_RESET=1` 日志清 N 块 RAM + 哨兵清零 + 重新执行） |
 | `probe_reset_devices.py` | 设备复位清理回归（26 项：EXPEED `bus_other`/端口影子清、CPU `call_count`/`call_seq_idx` 清、CF cmd/DMA 异步定时器不跨复位与 taskfile 复位） |
-| `probe_ui266_entry.py` | 屏幕 266（Firmware-Version）菜单入口链回归（78 项：`0x1FB206→0x21C1D8→0x17A60E→0x17A71A`、`DEBB` bit5 置位、`D442` bit5=0 预检阻断/零升级 ATA） |
+| `probe_ui266_entry.py` | 屏幕 266（Firmware-Version）菜单入口链回归（102 项：`0x1FB206→0x21C1D8→0x17A60E→0x17A71A`、`DEBB` bit5 置位、`D442` bit5=0 预检阻断/零升级 ATA、CB0 非零像素 25,818 渲染断言、自然 800 tick 忠实配置 cond1..4 通过且 cond5 唯一失败） |
 | `op_sim.py` / `op_selftest.sh` / `lang_blocks.py` / `probe_lang.sh` | 离线操作模拟、15 套界面语言表盘点与切换探针 |
 
 <details>

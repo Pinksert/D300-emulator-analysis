@@ -20,6 +20,8 @@
          INFO→disp0→DOWN→disp1→DOWN→disp2→OK(停留)→BACK→playlist；
          THUMB→slots→OK→folders→BACK→slots→BACK→playlist；
          DELETE→delall→BACK→playlist；LEFT→retouch0→DOWN→retouch1→BACK→playlist；
+         MENU→menuroot1→DOWN→menuroot2→DOWN→menuroot3→OK→setup0→PAGEDOWN→setupver
+         →OK→firmware(屏幕266, 24515 B)→BACK→setupver→BACK→menuroot3→MENU→playlist；
          每步校验 state/ok 与画面指纹；
      - POST /op PAGEUP（未映射）-> ok=false mapped=false，不写 live-cmd 文件；
      - POST /ui Tab -> 相机模拟 HUD 叠加（画面变化），/ui g+Space 操作再变，Tab 关恢复 playlist 原画面；
@@ -57,8 +59,12 @@ BASE_EXPECT = {"nz": 136361, "md5": "88b08e86f9d4"}
 MENUROOT0_EXPECT = {"nz": 136536, "md5": "0a61dc5e0630"}  # 相机菜单根屏（再生メニュー高亮）
 MENUROOT1_EXPECT = {"nz": 136129, "md5": "df714d85b669"}  # 相机菜单根屏（撮影メニュー高亮）
 MENUROOT2_EXPECT = {"nz": 136543, "md5": "7c42a6f41c7f"}  # 相机菜单根屏（カスタムメニュー高亮）
+MENUROOT3_EXPECT = {"nz": 136303, "md5": "711189a8a61c"}  # 相机菜单根屏（セットアップメニュー高亮）
 SHOOT0_EXPECT = {"nz": 217367, "md5": "f6cadca3af2a"}     # 撮影メニュー列表（row0）
 CUSTOM0_EXPECT = {"nz": 217708, "md5": "b9a5d393c030"}    # カスタムメニュー列表（row0）
+SETUP0_EXPECT = {"nz": 218037, "md5": "05feee11432d"}     # セットアップメニュー列表（row0）
+SETUPVER_EXPECT = {"nz": 219160, "md5": "ffd99af91e10"}   # セットアップメニュー列表（row20 ファームウェアバージョン）
+FWVER_EXPECT = {"nz": 24515, "md5": "e3eb680546fe"}       # 屏幕266 Firmware-Version（確認終了 [OK]）
 MENU_EXPECT = {"nz": 222976, "md5": "03df06ecba40"}   # 再生メニュー page1（项 0..7）
 DOWN_EXPECT = {"nz": 222976, "md5": "2149dfcf13a4"}   # 播放菜单 page2（项 1..8，项1 高亮）
 FOLDERSEL_EXPECT = {"nz": 79007, "md5": "8e0544fdf821"}
@@ -399,7 +405,27 @@ def main():
         j = op("BACK", BASE_EXPECT, "BACK 回 playlist")
         assert j["ok"] and j["state"] == "playlist", j
 
-        # 10) 未映射 PAGEUP：不得写文件 / 不得改状态
+        # 10) 相机菜单 → セットアップメニュー → 版本行(20) → 屏幕 266 → BACK
+        j = op("MENU", MENUROOT1_EXPECT, "MENU 相机菜单根屏")
+        assert j["ok"] and j["state"] == "menuroot1", j
+        j = op("DOWN", MENUROOT2_EXPECT, "DOWN カスタムメニュー高亮")
+        assert j["ok"] and j["state"] == "menuroot2", j
+        j = op("DOWN", MENUROOT3_EXPECT, "DOWN セットアップメニュー高亮")
+        assert j["ok"] and j["state"] == "menuroot3", j
+        j = op("OK", SETUP0_EXPECT, "OK 进入セットアップメニュー列表")
+        assert j["ok"] and j["state"] == "setup0", j
+        j = op("PAGEDOWN", SETUPVER_EXPECT, "PAGEDOWN 到ファームウェアバージョン行")
+        assert j["ok"] and j["state"] == "setupver", j
+        j = op("OK", FWVER_EXPECT, "OK 进入 Firmware-Version 屏 266")
+        assert j["ok"] and j["state"] == "firmware", j
+        j = op("BACK", SETUPVER_EXPECT, "BACK 版本行")
+        assert j["ok"] and j["state"] == "setupver", j
+        j = op("BACK", MENUROOT3_EXPECT, "BACK セットアップメニュー根屏")
+        assert j["ok"] and j["state"] == "menuroot3", j
+        j = op("MENU", BASE_EXPECT, "MENU 退出到 playlist")
+        assert j["ok"] and j["state"] == "playlist", j
+
+        # 11) 未映射 PAGEUP：不得写文件 / 不得改状态
         before_txt = live.read_text(encoding="utf-8", errors="replace")
         j = op("PAGEUP")
         assert j["ok"] is False and j["mapped"] is False
@@ -407,7 +433,7 @@ def main():
         assert live.read_text(encoding="utf-8", errors="replace") == before_txt
         log("未映射按键 PAGEUP：ok=false reason=unmapped，live-cmd 未被改写")
 
-        # 11) 相机模拟 HUD（/ui 原始 QEMU UI 键，绕过 keymap；叠在固件帧缓冲镜像上）
+        # 12) 相机模拟 HUD（/ui 原始 QEMU UI 键，绕过 keymap；叠在固件帧缓冲镜像上）
         def ui_tap(keysym):
             c1, _, _ = http_req(hport, "POST", "/ui", body="%d,1" % keysym)
             time.sleep(0.08)
@@ -445,7 +471,7 @@ def main():
         result["steps"].append({"name": "cam_hud", "open_md5": fp_hud["md5"],
                                 "op_md5": fp_hud2["md5"], "back_md5": fp_back["md5"]})
 
-        # 12) /reload 状态保留
+        # 13) /reload 状态保留
         code, _, data = http_req(hport, "POST", "/reload")
         assert code == 200
         rj = json.loads(data.decode("utf-8"))

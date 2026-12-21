@@ -2078,8 +2078,9 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   monitor `system_reset` 后 PC/寄存器不归零。新增 `D300_COLD_RESET=1`：复位时清 8 块 RAM
   （flash shadow 保留），同进程 `system_reset` 后从 `Ver.1.13` 新镜像重启到 `0x407dc`。
 - **gate**：新增「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」「UI266 菜单入口」维
-  （`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 78/78），
-  41 维全绿；原 `probe_fw_update.py` 8/8 与 `probe_fw_update_inject.py` 9/9 回归通过。
+  （`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 102/102、
+  `probe_flash_model.py` 25/25），**42 维全绿**；原 `probe_fw_update.py` 8/8 与
+  `probe_fw_update_inject.py` 9/9 回归通过。
 - **设备复位审计落地（2026-12-22）**：`d300_cf_reset` 取消挂起的 cmd/dma 定时器并清 `last_dma_err/write_cmd_count/xfer_lba/buf`；`fr_cpu_reset_hold` 清 `inject_armed/call_count/call_seq_idx/poke_count` 并调用 `fr_helpers_reset()` 清 evtat/evt2/alt 相位/logw/dumpmem/live_cmd 节流态（保留配置解析缓存）；`expeed_reset` 清 `bus_other` 并纳入 reset dirty 判定；`d300_fwpeer` 增复位回调；`D300_DUAL60_RAM` 改走 `d300_map_ram` 纳入冷复位。独立探针 `probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26 PASS；详见 `results/analysis/device_reset_audit.md`。
 - **D442 bit5 复核（2026-12-22）**：`0x1266EA`→`0x9F69CF48`、`0x12D52C`→`0x9F58C61C`，均非 D442；菜单回调入口实为 `0x21C1D8`（屏幕方法表 idx266 `+4`，外壳 `0x1FB206` 调用）；`probe_ui266_entry.py` 78/78 PASS 验证入口链、`DEBB` bit5 置位、忠实配置 cond1 先阻断与隔离轮 D442 bit5 单独阻断 cond5；D442 bit5 自然置位者仍未定位，详见 `results/analysis/d442_bit5_entry_analysis.md`。
 - **边界**：未走 `0x21C1F6` 菜单 UI / 未在 UI 任务上下文跑 `0x17AC50`（注入 tid1 下调用
@@ -2088,3 +2089,27 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `0x17A60E→0x17AE04→0x125A42→0x17AE82→0x14E614`）；bit5 未定位自然置位点；对端替身不是真
   A-CPU/EXPEED；flash 模型为无延迟命令子集；冷复位是清 RAM+读 flash 向量的板级模型，
   不等于真机 Mask Boot ROM 上电。详见 `docs/cf-fw-update-chain.md §6`。
+
+
+### 9.32 多智能体第三轮：Flash 时序/命令、固件版本屏键图、D442 bit5 深挖（2026-12-22）
+
+- **Flash 模型扩展（默认关）**：`d300_flash.c/.h` 新增 4KB 块擦除 0x50、整片擦除 0x60/0x10、字节编程 0xB0、
+  状态读 0x70（DQ7 忙/就绪）、未解密写不污染 RAM；`D300_FLASH_TIMING=1` 虚拟时钟忙窗口
+  （`D300_FLASH_ERASE_US=1000` / `D300_FLASH_PROG_US=10` 默认，0 同步），`D300_FLASH_PROTECT=<start>:<size>|1`
+  写保护，`D300_FLASH_STATS=1` 复位统计行；CFI 0x98 未实现（不伪造表项）。新探针
+  `tools/probe_flash_model.py` 25/25 PASS；`probe_fw_update_full.py` 12/12 回归（含忙时序
+  `PROG_US=0` 全流程）。
+- **固件版本屏键图**：`op_keymap_build.py` / `op_keymap.json` 从 69 状态/739 绑定扩为 **71 状态 / 768 绑定**：
+  `setup0..6` 额外 `PAGEDOWN → setupver`（Setup 第 20 行 ファームウェアバージョン，0-based row 20），
+  `OK → firmware`（`SCREEN 0x9F5BCF60` 屏幕 266），既有状态命令与指纹不变；`live_ui_selftest.py`
+  新增 Setup→版本行→屏幕 266 走查并记录指纹（`setup0 05feee11432d`、`setupver ffd99af91e10`、
+  `firmware e3eb680546fe` / 24515 B）。仍为显示层模拟，不是物理按键扫描。
+- **UI266 探针扩展**：`probe_ui266_entry.py` 78→**102/102 PASS**，新增 step `0x21C224` 渲染断言
+  （FB0 非零 25,818 / 白像素 2,391）与自然 800 tick + 屏幕 266 同配置复测（cond1..4 通过、
+  `0x17A772` 失败分支、cond6 未求值，cond5 唯一失败；零 `0x17B52E`/升级 ATA）。
+- **D442 bit5 追查**：新报告 `results/analysis/d442_bit5_dynamic_hunt.md` 定位直接置位/清除点
+  （`0x15CA04`/`0x15CE38`/`0x15CD3A`，清 `0x15CA08`/`0x15CE3C`/`0x15CD44`/`0x15CBAE`），
+  上游唯一开关 `u8[0x843E]`（静态写者 `0x1A1CD8` 需事件 0x22）；自然基线走 `0x15CE3C` 清位，
+  36 组配置/15M 步/71 状态菜单遍历均无 bit5 置位；反事实 `0x843E=1` 使 `0x15CE38` 将
+  `0x40→0x60`。自然置位仍未发生，仍保留探针 OR 0x20 的注入替身标注。
+- **gate**：新增「Flash 模型命令/时序」维，**42 维全绿**；`test_live_cmd` 6/6、`live_ui_selftest` PASS。

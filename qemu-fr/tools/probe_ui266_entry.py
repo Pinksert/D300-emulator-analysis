@@ -28,9 +28,12 @@
   0x17A726  0x120F44() 返回后第一条（cond1：STS107=0x60 时 bit6=1 → r4!=0）
   0x17A760  cond4（sys_pol_flg(7,2,2)）返回后第一条（r4=返回值）
   0x17A76E  cond5 测试点（ldi r0=0x9F58D442 之后）；命中说明 cond1..4 已过
+  0x17A772  cond5（btsth #0x2）失败后的 bra:d → 0x17A786（隔离/natural 失败路径）
+  0x17A776  cond6 测试点（ldi u8[0x9F5A106B]；仅 cond5 通过才会到达）
   0x17A61E  0x17A71A 返回后第一条（r4 = 预检返回值）
   0x21C1FC  0x17A60E 返回后第一条（r4 = 扫描入口返回值）
   0x17B52E  若预检放行才进入的 B300????.BIN 校验入口（负向断言）
+  0x21C224  idx266 的 step 绘制入口（R12 直接 call-on-pc 渲染屏幕 266）
 
 重要实测结论（不伪造）：
   - 忠实 E-UI266b 配置（D300_SER50_STS107=0x60）下，0x17A71A 因 cond1
@@ -41,6 +44,19 @@
     0x21C1F4 投真实 sys_set_flg(7,0x2) 补 cond4（日志明确标注替身）；
     此时到达 0x17A76E，r0=0x9F58D442、D442 bit5=0 → 预检返回 0、未进入扫描。
     这单独证明“cond1..4 成立时，D442 bit5=0 是最后阻断项”。
+  - N1–N8 自然 800 tick 忠实配置（仿 probe_natural_fat32.py：D300_CF 挂载
+    4GiB FAT32、D300_TIMER_TICK/MAX=800、无 EVT/EXPEED/DUAL60 等，且不修改
+    D442）：在 tick #800 经 gdbstub 注入屏幕 266 外壳调用（只写 C 与 SDRAM
+    跳板，不改 D442），实测 0x17A60E→0x17A71A→0x17A76E 命中，
+    D442=0xC0（bit5=0）、D453 bit6=0、84A2=1、9F5A106B=0（cond6 输入通过）；
+    cond5 分支 0x17A772 命中而 cond6 测试点 0x17A776 未命中；0x17A61E 与
+    0x21C1FC 均 r4=0，0x17B52E 未命中且注入后无新增 FR-CF CMD/DMA WRITE。
+    即自然 800 tick 下 cond1..4 通过、cond5 是唯一失败项（cond6 未求值，
+    其输入满足通过条件）。
+  - R12 用 call-target=0x21C224 直接跑屏幕 266 step（C=0x9F5BCF60，
+    D300_UI_VRAM=1）：dump FB0（0x9F3E2B20，640×480 8bpp，0x4B000 B）实测
+    非零 25,818 B（白像素 2,391），对应报告中的 Ver.1.12 / A 0.00 / B 1.12 /
+    確認終了 [OK] 屏渲染。
 
 用法（WSL）：
     python3 qemu-fr/tools/probe_ui266_entry.py [--timeout 30] [--keep]
@@ -52,6 +68,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -65,6 +82,14 @@ QEMU = Path(os.environ.get("D300_QEMU",
                            str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr")))
 WORK_ROOT = Path(os.environ.get("D300_WORK", str(Path.home() / "d300work")))
 
+# 自然 800 tick 轮复用 probe_natural_fat32 的 FAT32 镜像/串口 gdbstub 类
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+try:
+    import probe_natural_fat32 as pnf
+except Exception:                          # pragma: no cover - 环境缺失时报告错误
+    pnf = None
+
 # 注入/观测地址
 WARM_PC = 0x407DC
 SHELL_PC = 0x1FB206
@@ -76,10 +101,37 @@ PRECHECK_PC = 0x17A71A
 COND1_RESULT_PC = 0x17A726
 COND4_RESULT_PC = 0x17A760
 COND5_PC = 0x17A76E
+COND5_FAIL_PC = 0x17A772                 # cond5 btsth 失败后的 bra:d -> 0x17A786
+COND6_PC = 0x17A776                      # cond6 测试点（cond5 通过才到）
 AFTER_PRECHECK_PC = 0x17A61E
 AFTER_SCAN_PC = 0x21C1FC
 SCAN_ENTRY_PC = 0x17B52E
+STEP_PC = 0x21C224                       # idx266 step 绘制入口
 STANDFLG_INJECT_PC = 0x21C1F4            # 0x21C1D8 内 call 0x17A60E 的前一条
+
+# 屏幕 266 帧缓冲 dump 窗口（FB0 640×480 + FB1/FB2 320×240）
+FB_BASE = 0x9F3E2B20
+FB0_LEN = 0x4B000
+FB_LEN = 0x70800
+
+# 自然 800 tick 轮：gdbstub 注入的 SDRAM 跳板与哨兵
+NAT_TRAMP_ADDR = 0x9F7F0000
+NAT_TRAMP = bytes.fromhex(
+    "9f8c001fb206"      # ldi:32 #0x001FB206, r12
+    "971c"              # call r12
+    "9f8c9f7f0200"      # ldi:32 #0x9F7F0200, r12
+    "14c4"              # st r12, r4
+    "9f80deadbeef"      # ldi:32 #0xDEADBEEF, r0
+    "9f8c9f7f0204"      # ldi:32 #0x9F7F0204, r12
+    "14c0"              # st r12, r0
+    "e0ff")             # bra *-2
+NAT_SLOT_ADDR = 0x9F7F0200
+NAT_DONE_ADDR = 0x9F7F0204
+TID1_TCB = 0x6800013C
+TID1_PRI = 14
+READY_BITMAP = 0x68000004
+READY_HEAD_14 = 0x68000008 + (TID1_PRI - 1) * 8
+NAT_TICKS = 800
 
 # RAM dump 窗口覆盖 0x9F58D442 与 0x9F58DEB8..DEBF
 MEM_BASE = 0x9F58D400
@@ -147,7 +199,9 @@ def qemu_alive_pids():
 
 def run_round(workdir, name, reglog_pc=None, reglog_max=4,
               watch_addr=None, watch_len=4, dump_at=DUMP_AT_STEP,
-              timeout=30.0, env_extra=None, extra_args=None):
+              timeout=30.0, env_extra=None, extra_args=None,
+              call_target=SHELL_PC, call_frame=0,
+              memdump_base=MEM_BASE, memdump_len=MEM_LEN):
     """跑一轮 QEMU；返回 dict(rc, log, watch, mem, elapsed)。"""
     rd = workdir / name
     rd.mkdir(parents=True, exist_ok=True)
@@ -187,17 +241,17 @@ def run_round(workdir, name, reglog_pc=None, reglog_max=4,
                     "9F5A311A:!FFFF,9F5A311A:CF60",
         "-global", "fr-cpu.poke-max=1",
         "-global", "fr-cpu.call-on-pc=0x%X" % WARM_PC,
-        "-global", "fr-cpu.call-target=0x%X" % SHELL_PC,
+        "-global", "fr-cpu.call-target=0x%X" % call_target,
         "-global", "fr-cpu.call-ret=0x%X" % WARM_PC,
         "-global", "fr-cpu.call-max=1",
-        "-global", "fr-cpu.call-frame=0",
+        "-global", "fr-cpu.call-frame=%d" % call_frame,
         "-global", "fr-cpu.call-sp=0x9F7F0000",
         "-global", "fr-cpu.call-noint=1",
         "-global", "fr-cpu.dump-at-step=%d" % dump_at,
         "-global", "fr-cpu.dump-file=%s" % jf,
         "-global", "fr-cpu.memdump-file=%s" % mf,
-        "-global", "fr-cpu.memdump-addr=0x%08X" % MEM_BASE,
-        "-global", "fr-cpu.memdump-len=0x%X" % MEM_LEN,
+        "-global", "fr-cpu.memdump-addr=0x%08X" % memdump_base,
+        "-global", "fr-cpu.memdump-len=0x%X" % memdump_len,
         "-display", "none", "-serial", "none",
         "-monitor", "unix:%s,server=on,wait=off" % sock,
         "-d", "unimp,guest_errors", "-D", str(logf),
@@ -325,6 +379,238 @@ def mem_byte(mem, addr):
     if off < 0 or off >= len(mem):
         return None
     return mem[off]
+
+
+def read_text(path):
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def gdb_write_mem(g, addr, data):
+    off = 0
+    while off < len(data):
+        chunk = data[off:off + 0x100]
+        r = g.xfer(("M%x,%x:%s" % (addr + off, len(chunk),
+                                   chunk.hex())).encode())
+        if r != b"OK":
+            raise RuntimeError("gdb M failed @ %#x: %r" % (addr + off, r))
+        off += len(chunk)
+
+
+def gdb_write_u32(g, addr, val):
+    gdb_write_mem(g, addr, struct.pack(">I", val))
+
+
+def gdb_read_u32(g, addr):
+    return struct.unpack(">I", g.read(addr, 4))[0]
+
+
+def natural_env(img_path, watch_addr=None, watch_len=4, watch_log=None):
+    """自然 800 tick 忠实配置（仿 probe_natural_fat32.py run_case 最小必需集）。
+
+    不设置 D300_EXPEED/DUAL60/EVT/DONE/LCD/UI 等 E-UI266b 专属开关；
+    不设置 D300_SER50_STS107/STS104（用自然 STS107 通过 cond1）。
+    """
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith("D300_")}
+    env.update({
+        "D300_CF": "1",
+        "D300_CF_IMG": str(img_path),
+        "D300_SER50_IRQ": "1",
+        "D300_DISPATCH": "1",
+        "D300_TIMER_TICK": "1",
+        "D300_TIMER_MS": "2",
+        "D300_TIMER_MAX": str(NAT_TICKS),
+        "D300_CF_LOG": "1",
+        "D300_CF_RW": "1",
+    })
+    if watch_addr is not None:
+        env["D300_WATCH"] = "0x%08X" % watch_addr
+        env["D300_WATCH_LEN"] = str(watch_len)
+        if watch_log is not None:
+            env["D300_WATCH_LOG"] = str(watch_log)
+    return env
+
+
+def run_natural_round(workdir, name, reglog_pc=None, reglog_max=8,
+                      watch_addr=None, watch_len=4, expect_hit=True,
+                      timeout=25.0):
+    """自然 800 tick 后经 gdbstub 仅注入 C + SDRAM 跳板调用 0x1FB206。
+
+    不修改 D442/D453/84A2 等任何预检输入；hook 0x21C1D8 内的
+    0x17A60E→0x17A71A 在 QEMU 内运行，reglog/D300_WATCH 观测。
+    返回 dict（出错时含 err，不抛到主流程）。
+    """
+    rd = workdir / name
+    rd.mkdir(parents=True, exist_ok=True)
+    img = rd / "nat_fat32.img"
+    logf = rd / "qemu.log"
+    wf = rd / "watch.log"
+    res = {
+        "name": name, "rc": None, "timed_out": False, "elapsed": 0.0,
+        "log": "", "watch": "", "pre": {}, "post_d442": None,
+        "pre_cmds": 0, "new_cmds": 0, "new_writes": 0, "tick": 0,
+        "done": False, "err": None, "pre_watch_n": 0,
+    }
+    if pnf is None:
+        res["err"] = "无法导入 probe_natural_fat32"
+        return res
+    p = None
+    g = None
+    t0 = time.time()
+    try:
+        pnf.build_fat32_image(str(img), pnf.GEOM4)
+        env = natural_env(img, watch_addr, watch_len, wf)
+        port = pnf.free_port()
+        args = [
+            str(QEMU), "-M", "d300-b", "-bios", str(FW),
+            "-S", "-gdb", "tcp:127.0.0.1:%d" % port,
+            "-display", "none", "-serial", "none", "-monitor", "none",
+            "-d", "unimp,guest_errors", "-D", str(logf),
+        ]
+        if reglog_pc is not None:
+            args += ["-global", "fr-cpu.reglog-on-pc=0x%08X" % reglog_pc,
+                     "-global", "fr-cpu.reglog-max=%d" % reglog_max]
+        p = subprocess.Popen(args, env=env, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        g = pnf.Gdb(port, timeout=10.0)
+        g.cont()
+        dl = time.time() + timeout
+        tick = 0
+        while time.time() < dl:
+            txt = read_text(logf)
+            m = re.findall(r"FR-TICK:.*\(#(\d+)\)", txt)
+            if m:
+                tick = int(m[-1])
+            if tick >= NAT_TICKS:
+                break
+            if p.poll() is not None:
+                raise RuntimeError("QEMU 提前退出 rc=%s" % p.returncode)
+            time.sleep(0.02)
+        res["tick"] = tick
+        if tick < NAT_TICKS:
+            raise RuntimeError("等待自然 tick #%d 超时（tick=%d）"
+                               % (NAT_TICKS, tick))
+        time.sleep(0.20)
+        g.interrupt()
+        time.sleep(0.02)
+        # 800 tick 自然态（只读 RAM）
+        pre = {
+            "vol_fs": g.read(0x9F5AF21C + 0x33, 1)[0],
+            "d442": g.read(D442_ADDR, 1)[0],
+            "d453": g.read(0x9F58D453, 1)[0],
+            "84a2": g.read(0x84A2, 1)[0],
+            "b106b": g.read(0x9F5A106B, 1)[0],
+            "a31ec": struct.unpack(">H", g.read(0x9F5A31EC, 2))[0],
+            "a31f4": struct.unpack(">H", g.read(0x9F5A31F4, 2))[0],
+            "a31f8": struct.unpack(">H", g.read(0x9F5A31F8, 2))[0],
+        }
+        res["pre"] = pre
+        pre_txt = read_text(logf)
+        pre_wtxt = read_text(wf) if watch_addr is not None else ""
+        res["pre_cmds"] = len(re.findall(r"FR-CF: ch0 CMD=", pre_txt))
+        res["pre_writes"] = pre_txt.count("DMA WRITE")
+        res["pre_watch_n"] = len(parse_watch(pre_wtxt))
+
+        # 只写屏幕上下文 C 与 SDRAM 跳板/哨兵；不碰任何预检输入
+        gdb_write_mem(g, CTX_ADDR, struct.pack(">I", CTX_VAL))
+        gdb_write_mem(g, NAT_TRAMP_ADDR, NAT_TRAMP)
+        gdb_write_u32(g, NAT_SLOT_ADDR, 0xAAAAAAAA)
+        gdb_write_u32(g, NAT_DONE_ADDR, 0)
+
+        # 劫持 tid=1 进入跳板（同 probe_fw_update_inject.py 已验证流程）
+        t1_sp = gdb_read_u32(g, TID1_TCB + 0x18)
+        t1_tw0 = gdb_read_u32(g, TID1_TCB + 0x00)
+        t1_tw1 = gdb_read_u32(g, TID1_TCB + 0x04)
+        gdb_write_u32(g, t1_tw1 + 0x00, t1_tw0)
+        gdb_write_u32(g, t1_tw0 + 0x04, t1_tw1)
+        gdb_write_u32(g, TID1_TCB + 0x08, 0x00000001)
+        gdb_write_u32(g, t1_sp, NAT_TRAMP_ADDR)
+        gdb_write_u32(g, TID1_TCB + 0x00, READY_HEAD_14)
+        gdb_write_u32(g, TID1_TCB + 0x04, READY_HEAD_14)
+        gdb_write_u32(g, READY_HEAD_14 + 0x00, TID1_TCB)
+        gdb_write_u32(g, READY_HEAD_14 + 0x04, TID1_TCB)
+        gdb_write_u32(g, READY_BITMAP,
+                      gdb_read_u32(g, READY_BITMAP) |
+                      (0x80000000 >> (TID1_PRI - 1)))
+        gdb_write_mem(g, 0x44, b"\x01")
+
+        g.cont()
+        dl = time.time() + timeout
+        done = False
+        while time.time() < dl:
+            txt = read_text(logf)
+            if reglog_pc is not None and parse_reglog(txt, reglog_pc):
+                done = True
+                break
+            if not expect_hit:
+                ws = parse_watch(read_text(wf))
+                neww = ws[res["pre_watch_n"]:]
+                if any(w["addr"] == watch_addr for w in neww):
+                    done = True
+                    time.sleep(0.12)
+                    break
+            if p.poll() is not None:
+                break
+            time.sleep(0.02)
+        res["done"] = done
+        if done and (reglog_pc is not None or expect_hit):
+            time.sleep(0.05)
+        try:
+            g.interrupt()
+        except Exception:
+            pass
+        time.sleep(0.03)
+        try:
+            res["post_d442"] = g.read(D442_ADDR, 1)[0]
+        except Exception:
+            res["post_d442"] = None
+        post_txt = read_text(logf)
+        post_wtxt = read_text(wf) if watch_addr is not None else ""
+        res["log"] = post_txt
+        res["watch"] = post_wtxt
+        res["new_cmds"] = (len(re.findall(r"FR-CF: ch0 CMD=", post_txt)) -
+                           res["pre_cmds"])
+        res["new_writes"] = (post_txt.count("DMA WRITE") -
+                             res.get("pre_writes", 0))
+        res["last_tick"] = int(re.findall(r"FR-TICK:.*\(#(\d+)\)",
+                                          post_txt)[-1]) if re.findall(
+            r"FR-TICK:.*\(#(\d+)\)", post_txt) else 0
+    except Exception as e:
+        res["err"] = "%s: %s" % (type(e).__name__, e)
+    finally:
+        res["elapsed"] = time.time() - t0
+        if g is not None:
+            try:
+                g.close()
+            except Exception:
+                pass
+        if p is not None:
+            if p.poll() is None:
+                try:
+                    p.terminate()
+                except Exception:
+                    pass
+                try:
+                    p.wait(timeout=2)
+                except Exception:
+                    try:
+                        os.killpg(p.pid, signal.SIGKILL)
+                    except Exception:
+                        pass
+                    try:
+                        p.wait(timeout=2)
+                    except Exception:
+                        pass
+            res["rc"] = p.returncode
+        res["log"] = res["log"] or read_text(logf)
+        res["watch"] = res["watch"] or (read_text(wf)
+                                        if watch_addr is not None else "")
+    return res
 
 
 def main():
@@ -549,6 +835,197 @@ def main():
         check("R11. 隔离轮无 FR-CF CMD 记录（零升级 ATA READ）",
               ncf11 == 0, "FR-CF CMD 行数=%d" % ncf11)
 
+        # ============ R12: 直接跑屏幕 266 step 渲染，验证 FB0 ============
+        log("R12: call-target=0x21C224 渲染屏幕 266（C=0x9F5BCF60，"
+            "dump FB0 0x9F3E2B20 len=0x70800）")
+        r12 = run_round(workdir, "r12_render266", call_target=STEP_PC,
+                        memdump_base=FB_BASE, memdump_len=FB_LEN,
+                        timeout=a.timeout)
+        check("R12. QEMU 正常停机到 dump-at-step（rc=0，非超时）",
+              r12["rc"] == 0 and not r12["timed_out"],
+              "rc=%d elapsed=%.2fs" % (r12["rc"], r12["elapsed"]))
+        check("R12. 快照/FB dump 已写出（len=0x70800）",
+              "FR: 快照已写出" in r12["log"] and
+              len(r12["mem"]) == FB_LEN, "mem=%d B" % len(r12["mem"]))
+        call12 = parse_fr_call(r12["log"])
+        check("R12. 到达空闲点 0x407DC 并触发一次 step 0x21C224 调用",
+              call12 is not None and call12["pc"] == WARM_PC and
+              call12["target"] == STEP_PC and call12["ret"] == WARM_PC,
+              "call=%s" % (call12,))
+        check("R12. poke 已将屏幕上下文写成 0x9F5BCF60",
+              re.search(r"FR: poke-set 4 组（本拍改了 [1-4] 组）"
+                        r"pc=0x000407dc 第 1 次", r12["log"]) is not None)
+        ncf12 = len(re.findall(r"^FR-CF:", r12["log"], re.M))
+        check("R12. 渲染轮日志 FR-CF 命令计数为 0（无 CF/ATA）",
+              ncf12 == 0, "FR-CF 行数=%d" % ncf12)
+        fb0 = r12["mem"][:FB0_LEN]
+        nz_fb0 = sum(1 for b in fb0 if b)
+        white_fb0 = sum(1 for b in fb0 if b == 255)
+        check("R12. FB0（0x9F3E2B20，640×480×8bpp）非零像素约 25,818（>20000）",
+              len(fb0) == FB0_LEN and nz_fb0 >= 20000,
+              "非零=%d 白255=%d" % (nz_fb0, white_fb0))
+
+        # ============ N1-N8: 自然 800 tick 忠实配置 + 进入屏幕 266 ============
+        # 配置仿 probe_natural_fat32.py：D300_CF 挂载 FAT32、D300_TIMER_TICK/
+        # MAX=800、D300_SER50_IRQ/DISPATCH；不设 E-UI266b 专属 EVT/EXPEED/
+        # DUAL60，不修改 D442。tick #800 经 gdbstub 只注入 C 与 SDRAM 跳板。
+        log("N1-N8: 自然 800 tick 忠实配置，gdbstub 注入调用屏幕 266 外壳 "
+            "0x1FB206（只写 C/跳板，不改 D442）")
+        nat = {}
+        for tag, kw in [
+            ("N1", dict(reglog_pc=SCAN_PC, expect_hit=True)),
+            ("N2", dict(reglog_pc=PRECHECK_PC, expect_hit=True)),
+            ("N3", dict(reglog_pc=COND5_PC, watch_addr=D442_ADDR, watch_len=4,
+                        expect_hit=True)),
+            ("N4", dict(reglog_pc=COND5_FAIL_PC, expect_hit=True)),
+            ("N5", dict(reglog_pc=COND6_PC, watch_addr=DEBB_ADDR, watch_len=1,
+                        expect_hit=False)),
+            ("N6", dict(reglog_pc=AFTER_PRECHECK_PC, expect_hit=True)),
+            ("N7", dict(reglog_pc=AFTER_SCAN_PC, expect_hit=True)),
+            ("N8", dict(reglog_pc=SCAN_ENTRY_PC, watch_addr=DEBB_ADDR,
+                        watch_len=1, expect_hit=False)),
+        ]:
+            log("%s: reglog-on-pc=%s%s"
+                % (tag, ("0x%X" % kw["reglog_pc"]) if kw.get("reglog_pc") else "-",
+                   (" + D300_WATCH=0x%08X(len=%d)"
+                    % (kw["watch_addr"], kw["watch_len"]))
+                   if kw.get("watch_addr") is not None else ""))
+            nat[tag] = run_natural_round(workdir, "nat_" + tag.lower(),
+                                         timeout=a.timeout, **kw)
+            rn = nat[tag]
+            if rn["err"]:
+                log("%s 运行错误：%s" % (tag, rn["err"]))
+
+        rn1 = nat["N1"]
+        pre1 = rn1["pre"]
+        check("N1. 自然配置跑到 tick #800 且 A: FAT32 已挂载、D442 bit5=0",
+              rn1["err"] is None and rn1["tick"] >= NAT_TICKS and
+              pre1.get("vol_fs") == 3 and
+              (pre1.get("d442", 0x20) & 0x20) == 0,
+              "tick=%s fs=%s D442=0x%02x elapsed=%.2fs err=%s" % (
+                  rn1["tick"], pre1.get("vol_fs"),
+                  pre1.get("d442", 0), rn1["elapsed"], rn1["err"]))
+        check("N1. 自然 800 tick cond1 RAM 输入满足（31EC/31F4/31F8=0）",
+              rn1["err"] is None and pre1.get("a31ec") == 0 and
+              pre1.get("a31f4") == 0 and pre1.get("a31f8") == 0,
+              "31EC=0x%04x 31F4=0x%04x 31F8=0x%04x" % (
+                  pre1.get("a31ec", 0xFFFF), pre1.get("a31f4", 0xFFFF),
+                  pre1.get("a31f8", 0xFFFF)))
+        check("N1. 自然 800 tick cond2/3/6 输入满足（D453 bit6=0, 84A2!=0, 106B!=2）",
+              rn1["err"] is None and (pre1.get("d453", 0x40) & 0x40) == 0 and
+              pre1.get("84a2", 0) != 0 and pre1.get("b106b", 2) != 2,
+              "D453=0x%02x 84A2=0x%02x 9F5A106B=0x%02x" % (
+                  pre1.get("d453", 0), pre1.get("84a2", 0),
+                  pre1.get("b106b", 0xFF)))
+        nh1 = parse_reglog(rn1["log"], SCAN_PC)
+        check("N1. 自然配置命中 0x17A60E（外壳→idx266 钩子→扫描入口）",
+              rn1["err"] is None and len(nh1) >= 1,
+              "次数=%d steps=%s err=%s" % (
+                  len(nh1), nh1[0]["steps"] if nh1 else "-", rn1["err"]))
+
+        rn2 = nat["N2"]
+        nh2 = parse_reglog(rn2["log"], PRECHECK_PC)
+        check("N2. 自然配置命中 0x17A71A（0x17A60E 调用预检）",
+              rn2["err"] is None and len(nh2) >= 1,
+              "次数=%d steps=%s err=%s" % (
+                  len(nh2), nh2[0]["steps"] if nh2 else "-", rn2["err"]))
+
+        rn3 = nat["N3"]
+        nh3 = parse_reglog(rn3["log"], COND5_PC)
+        check("N3. 自然 800 tick 配置到达 0x17A76E（cond1..4 已全部通过）",
+              rn3["err"] is None and len(nh3) >= 1,
+              "次数=%d steps=%s err=%s" % (
+                  len(nh3), nh3[0]["steps"] if nh3 else "-", rn3["err"]))
+        if nh3:
+            check("N3. 0x17A76E 处 r0=0x9F58D442（cond5 测试基址）",
+                  nh3[0]["regs"].get("r0") == D442_ADDR,
+                  "r0=0x%08x" % nh3[0]["regs"].get("r0", 0))
+        w3 = parse_watch(rn3["watch"])
+        d442_w3 = [w for w in w3 if D442_ADDR <= w["addr"] < D442_ADDR + 4]
+        d442_set5_3 = [w for w in d442_w3
+                       if w["addr"] == D442_ADDR and
+                       (w["new"] & 0x20) and not (w["old"] & 0x20)]
+        check("N3. D300_WATCH：自然 800 tick 全程 0x9F58D442 无 bit5 置位写入",
+              rn3["err"] is None and len(d442_w3) >= 1 and
+              len(d442_set5_3) == 0,
+              "写次数=%d 序列=%s" % (
+                  len(d442_w3),
+                  ",".join("%02x->%02x" % (w["old"], w["new"])
+                           for w in d442_w3[:12]) or "无"))
+        check("N3. 停机时 u8[0x9F58D442] bit5=0（自然态 D442=0x%02x）"
+              % (rn3["post_d442"] if rn3["post_d442"] is not None else 0),
+              rn3["post_d442"] is not None and
+              (rn3["post_d442"] & 0x20) == 0,
+              "D442=0x%02x" % (rn3["post_d442"] if rn3["post_d442"]
+                                is not None else 0))
+        check("N3. 自然配置注入后无新增 FR-CF CMD / DMA WRITE（零升级 ATA）",
+              rn3["err"] is None and rn3["new_cmds"] == 0 and
+              rn3["new_writes"] == 0,
+              "new_cmds=%d new_writes=%d" % (rn3["new_cmds"],
+                                             rn3["new_writes"]))
+
+        rn4 = nat["N4"]
+        nh4 = parse_reglog(rn4["log"], COND5_FAIL_PC)
+        check("N4. 自然配置命中 0x17A772（cond5 btsth bit5=0 失败分支）",
+              rn4["err"] is None and len(nh4) >= 1,
+              "次数=%d steps=%s err=%s" % (
+                  len(nh4), nh4[0]["steps"] if nh4 else "-", rn4["err"]))
+
+        rn5 = nat["N5"]
+        nh5 = parse_reglog(rn5["log"], COND6_PC)
+        w5 = parse_watch(rn5["watch"])
+        w5_new = w5[rn5["pre_watch_n"]:]
+        debb_set5_5 = [w for w in w5_new
+                       if w["addr"] == DEBB_ADDR and (w["new"] & 0x20) and
+                       not (w["old"] & 0x20)]
+        check("N5. 自然配置未命中 0x17A776（cond5 失败阻断，cond6 未求值）",
+              rn5["err"] is None and len(nh5) == 0,
+              "命中次数=%d err=%s" % (len(nh5), rn5["err"]))
+        check("N5. D300_WATCH(DEBB,1B) 注入后观测到 bit5 置位（钩子确已执行）",
+              rn5["err"] is None and len(debb_set5_5) >= 1,
+              "新写=%s" % ",".join("%02x->%02x" % (w["old"], w["new"])
+                                   for w in w5_new[:6]))
+
+        rn6 = nat["N6"]
+        nh6 = parse_reglog(rn6["log"], AFTER_PRECHECK_PC)
+        r4_6 = nh6[0]["regs"].get("r4") if nh6 else None
+        check("N6. 自然配置 0x17A61E 命中且 r4=0（预检返回 0）",
+              rn6["err"] is None and len(nh6) >= 1 and r4_6 == 0,
+              "次数=%d r4=%s err=%s" % (
+                  len(nh6),
+                  ("0x%08x" % r4_6) if r4_6 is not None else "-",
+                  rn6["err"]))
+
+        rn7 = nat["N7"]
+        nh7 = parse_reglog(rn7["log"], AFTER_SCAN_PC)
+        r4_7 = nh7[0]["regs"].get("r4") if nh7 else None
+        check("N7. 自然配置 0x21C1FC 命中且 r4=0（0x17A60E 返回 0）",
+              rn7["err"] is None and len(nh7) >= 1 and r4_7 == 0,
+              "次数=%d r4=%s err=%s" % (
+                  len(nh7),
+                  ("0x%08x" % r4_7) if r4_7 is not None else "-",
+                  rn7["err"]))
+
+        rn8 = nat["N8"]
+        nh8 = parse_reglog(rn8["log"], SCAN_ENTRY_PC)
+        w8 = parse_watch(rn8["watch"])
+        w8_new = w8[rn8["pre_watch_n"]:]
+        debb_set5_8 = [w for w in w8_new
+                       if w["addr"] == DEBB_ADDR and (w["new"] & 0x20) and
+                       not (w["old"] & 0x20)]
+        check("N8. 自然配置未命中 0x17B52E（未进入升级扫描/头校验）",
+              rn8["err"] is None and len(nh8) == 0,
+              "命中次数=%d err=%s" % (len(nh8), rn8["err"]))
+        check("N8. D300_WATCH(DEBB,1B) 注入后观测到 bit5 置位（入口链已执行）",
+              rn8["err"] is None and len(debb_set5_8) >= 1,
+              "新写=%s" % ",".join("%02x->%02x" % (w["old"], w["new"])
+                                   for w in w8_new[:6]))
+        check("N8. 自然配置注入后无新增 FR-CF CMD / DMA WRITE（零升级 ATA）",
+              rn8["err"] is None and rn8["new_cmds"] == 0 and
+              rn8["new_writes"] == 0,
+              "new_cmds=%d new_writes=%d" % (rn8["new_cmds"],
+                                             rn8["new_writes"]))
+
         # ---------------- 结果汇总 ----------------
         log("关键地址证据汇总（忠实 E-UI266b）：")
         for tag, hh in [("0x21C1D8", hits1), ("0x17A60E", hits2),
@@ -577,6 +1054,20 @@ def main():
         log("  最终内存(R1): D442=0x%02x DEBB=0x%02x"
             % (mem_byte(r1["mem"], D442_ADDR) or 0,
                mem_byte(r1["mem"], DEBB_ADDR) or 0))
+        log("  R12 屏幕 266 step 渲染: FB0 非零=%d 白255=%d" %
+            (nz_fb0, white_fb0))
+        for tag, pc in [("N1", SCAN_PC), ("N2", PRECHECK_PC),
+                        ("N3", COND5_PC), ("N4", COND5_FAIL_PC),
+                        ("N5", COND6_PC), ("N6", AFTER_PRECHECK_PC),
+                        ("N7", AFTER_SCAN_PC), ("N8", SCAN_ENTRY_PC)]:
+            hh = parse_reglog(nat[tag]["log"], pc)
+            pre = nat[tag]["pre"]
+            log("  自然 %s 0x%X: hits=%d steps=%s pre(D442=0x%02x fs=%s) "
+                "new_cmds=%d new_writes=%d err=%s"
+                % (tag, pc, len(hh), hh[0]["steps"] if hh else "-",
+                   pre.get("d442", 0), pre.get("vol_fs"),
+                   nat[tag]["new_cmds"], nat[tag]["new_writes"],
+                   nat[tag]["err"]))
 
         log("断言：PASS=%d FAIL=%d" % (len(PASSES), len(FAILS)))
         if FAILS:
@@ -584,10 +1075,16 @@ def main():
             return 1
         log("总结：菜单屏 266 入口链 0x1FB206→0x21C1D8→0x17A60E→0x17A71A "
             "稳定命中；DEBB bit5 置位、D442 bit5=0、0x17A60E 返回 0、"
-            "未进入 0x17B52E/零升级 ATA。")
+            "未进入 0x17B52E/零升级 ATA；R12 FB0 非零 %d B。" % nz_fb0)
         log("归因边界：忠实 E-UI266b 配置下 0x17A71A 因 cond1(0x120F44!=0) "
             "先返回 0；隔离替身轮（cond1..4 通过）到达 0x17A76E，确认 "
-            "D442 bit5=0 单独即可使 cond5 阻断并令预检/入口返回 0。PASS")
+            "D442 bit5=0 单独即可使 cond5 阻断并令预检/入口返回 0。")
+        log("自然 800 tick 忠实配置（D300_CF+FAT32+定时器 800 tick，未改 D442）："
+            "命中 0x17A60E→0x17A71A→0x17A76E（cond1..4 通过）；cond5 失败分支 "
+            "0x17A772 命中、cond6 测试点 0x17A776 未命中；D442=0x%02x bit5=0、"
+            "D453 bit6=0、84A2=1、9F5A106B=0；0x17A61E/0x21C1FC r4=0、"
+            "0x17B52E 未命中、零新增升级 ATA。即 cond5 为唯一失败项。PASS"
+            % (rn3["post_d442"] if rn3["post_d442"] is not None else 0))
         return 0
     finally:
         if a.keep:

@@ -8,7 +8,11 @@
  *            随后 32 位读 base 得 0x00BFxxxx（高 16 位厂商 ID 0x00BF）
  *   - 扇区擦除：AA,55,80,AA,55,30@sector（扇区 4KB，0x1000）
  *   - 字编程：AA,55,A0, then halfword data -> target
- *   - 复位：0xF0@base+0xAAA（或 base+0xAAAA）
+ *   - 字节编程：AA,55,B0, then 1-byte data -> target（扩展）
+ *   - 状态读：AA,55,70（扩展，读 base 得 0x80 就绪 / 0x00 忙）
+ *   - 块擦除：AA,55,80,AA,55,50@block（4KB 粒度扩展，可跟一个 0x30）
+ *   - 芯片擦除：AA,55,60（扩展，可跟一个 0x30）或 AA,55,80,AA,55,10
+ *   - 复位/退出模式：0xF0@base+0xAAA（或 base+0xAAAA）
  *   另有一套半地址解锁（base+0xAAA / base+0x554）作为 ID 检查失败分支，
  *   统一按地址对匹配。
  *
@@ -18,7 +22,17 @@
  * （fr_flash_store_cb，见 target/fr/helper.c）截获每一次半字/字节写：
  * 命令写到解锁/命令地址时先执行命令状态机，再把 RAM 中被命令覆盖的
  * 字节从 shadow 复原；编程/擦除则同步更新 shadow 与 RAM，让固件的
- * DQ7 轮询立刻看到完成后的数据。
+ * DQ7 轮询立刻看到完成后的数据（默认不开 D300_FLASH_TIMING 时行为不变）。
+ *
+ * 可选扩展（全部默认关闭，默认路径零变化）：
+ *   D300_FLASH_TIMING=1 + D300_FLASH_ERASE_US/D300_FLASH_PROG_US：
+ *     用 QEMU_CLOCK_VIRTUAL 定时器模拟擦/写 busy 窗口。busy 期间把被操作
+ *     区域与 base 前 4 字节在 RAM 中置 0（DQ7 data# polling = 0），定时器
+ *     到期再从 shadow 恢复真实内容（擦除为 0xFF，编程为新数据）。没有读
+ *     钩子，故 DQ6 toggle / DQ5 error 不单独建模（固定 0，已文档化）。
+ *   D300_FLASH_PROTECT=<start>:<size>（偏移相对 flash base，可 0x）或 =1：
+ *     写保护区间读-only，保护内的编程/擦除忽略并计数、整片擦除跳过保护扇区。
+ *   D300_FLASH_STATS=1（需 D300_FLASH_LOG=1）：每次复位打一行累计统计。
  *
  * 性能：钩子只在 D300_FLASH=1 的机器上由 translate 期生成的 helper 调用
  * （fr_flash_store_cb 非空才发），默认关闭时零开销。命令路径直接改
@@ -27,6 +41,7 @@
 #include "qemu/osdep.h"
 #include "qemu/log.h"
 #include "qemu/error-report.h"
+#include "qemu/timer.h"
 #include "qapi/error.h"
 #include "exec/address-spaces.h"
 #include "sysemu/reset.h"
@@ -43,9 +58,13 @@
 /* target/fr/helper.c 里定义并由 translate 期检查的写后钩子 */
 extern void (*fr_flash_store_cb)(uint32_t pc, uint32_t addr, uint32_t val, unsigned size);
 
-#define FLASH_ID_MFG   0x00BF
-#define FLASH_ID_DEV   0x234A
-#define FLASH_SECTOR   0x1000
+#define FLASH_ID_MFG       0x00BF
+#define FLASH_ID_DEV       0x234A
+#define FLASH_SECTOR       0x1000
+
+/* 0x70 软件状态读的建模值（只有 DQ7 位随 busy 变；DQ6/DQ5 见头文件说明） */
+#define FLASH_STATUS_READY 0x80
+#define FLASH_STATUS_BUSY  0x00
 
 enum {
     FS_IDLE = 0,
@@ -55,6 +74,9 @@ enum {
     FS_ERASE2,
     FS_ERASE_READY,
     FS_PROG,
+    FS_PROG_BYTE,
+    FS_BLOCK_ACK,       /* 0x50 已按 4KB 擦除，吸收可选的后续 0x30 */
+    FS_CHIP_ACK,        /* 0x60 已整片擦除，吸收可选的后续 0x30 */
 };
 
 struct D300Flash {
@@ -65,6 +87,24 @@ struct D300Flash {
     uint8_t *map;           /* D300_FLASH_IMG 的 mmap（可空） */
     int map_fd;
     bool log;
+    bool stats;
+
+    /* 可选忙时序（默认关） */
+    bool timing;
+    uint64_t prog_ns;
+    uint64_t erase_ns;
+    QEMUTimer *busy_timer;
+    bool busy;
+    uint32_t busy_off;
+    uint32_t busy_len;
+
+    /* 0x70 状态读模式 */
+    bool status_mode;
+
+    /* 写保护区间（最多两个：显式区间 或 =1 的头/尾扇区） */
+    uint32_t prot_start[2];
+    uint32_t prot_len[2];
+    int nprot;
 
     int state;
     int unlock_kind;        /* 0: base+AAAA/5554；1: base+AAA/554 */
@@ -72,7 +112,12 @@ struct D300Flash {
     uint64_t cmd_count;
     uint64_t prog_count;
     uint64_t erase_count;
+    uint64_t ignored_count;
+    uint64_t busy_ignore_count;
+    uint64_t protect_count;
     uint32_t ignore_log;
+    uint32_t protect_log;
+    uint32_t chip_erase_log;
 };
 
 static D300Flash *g_flash;
@@ -82,10 +127,104 @@ static inline bool in_range(D300Flash *s, uint32_t addr, unsigned size)
     return addr >= s->base && (uint64_t)addr + size <= (uint64_t)s->base + s->size;
 }
 
+static bool flash_is_protected(const D300Flash *s, uint32_t off, uint32_t len)
+{
+    int i;
+
+    if (len == 0) {
+        return false;
+    }
+    for (i = 0; i < s->nprot; i++) {
+        uint64_t p0 = s->prot_start[i];
+        uint64_t p1 = p0 + s->prot_len[i];
+        uint64_t r0 = off;
+        uint64_t r1 = (uint64_t)off + len;
+
+        if (r0 < p1 && p0 < r1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void flash_protect_log(D300Flash *s, const char *what,
+                              uint32_t addr, unsigned size)
+{
+    s->protect_count++;
+    if (s->log && s->protect_log < 8) {
+        s->protect_log++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 写保护忽略 %s addr=0x%08x size=%u（第 %" PRIu64 " 次）\n",
+                      what, addr, size, s->protect_count);
+    }
+}
+
 static void flash_restore(D300Flash *s, uint32_t addr, unsigned size)
 {
     uint32_t off = addr - (uint32_t)s->base;
     memcpy(s->ram + off, s->shadow + off, size);
+}
+
+static void flash_apply_status_ram(D300Flash *s)
+{
+    uint8_t st = s->busy ? FLASH_STATUS_BUSY : FLASH_STATUS_READY;
+
+    s->ram[0] = st;
+    s->ram[1] = st;
+    s->ram[2] = st;
+    s->ram[3] = st;
+}
+
+/* busy 期间把 base 前 4 字节与被操作区间在 RAM 中显示为 0（DQ7=0） */
+static void flash_busy_apply(D300Flash *s)
+{
+    if (!s->busy) {
+        return;
+    }
+    memset(s->ram, 0, 4);
+    if (s->busy_len != 0) {
+        memset(s->ram + s->busy_off, 0, s->busy_len);
+    }
+}
+
+static void flash_busy_restore(D300Flash *s)
+{
+    if (s->status_mode) {
+        flash_apply_status_ram(s);
+    } else if (!s->id_mode) {
+        memcpy(s->ram, s->shadow, 4);
+    }
+    if (s->busy_len != 0) {
+        memcpy(s->ram + s->busy_off, s->shadow + s->busy_off, s->busy_len);
+    }
+}
+
+static bool flash_busy_start(D300Flash *s, uint32_t off, uint32_t len,
+                             uint64_t ns)
+{
+    if (!s->timing || ns == 0 || s->busy_timer == NULL) {
+        return false;
+    }
+    if (ns > (uint64_t)INT64_MAX / 2) {
+        ns = (uint64_t)INT64_MAX / 2;
+    }
+    s->busy = true;
+    s->busy_off = off;
+    s->busy_len = len;
+    flash_busy_apply(s);
+    timer_mod(s->busy_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + (int64_t)ns);
+    return true;
+}
+
+static void flash_busy_done(void *opaque)
+{
+    D300Flash *s = opaque;
+
+    if (!s->busy) {
+        return;
+    }
+    s->busy = false;
+    flash_busy_restore(s);
 }
 
 static void flash_id_enter(D300Flash *s)
@@ -110,18 +249,53 @@ static void flash_id_exit(D300Flash *s)
     memcpy(s->ram, s->shadow, 4);
 }
 
+static void flash_status_enter(D300Flash *s)
+{
+    s->status_mode = true;
+    flash_apply_status_ram(s);
+    if (s->log) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 状态读模式 (DQ7=%d DQ6=0 DQ5=0)\n",
+                      s->busy ? 0 : 1);
+    }
+}
+
+static void flash_status_exit(D300Flash *s)
+{
+    if (!s->status_mode) {
+        return;
+    }
+    s->status_mode = false;
+    if (!s->busy) {
+        memcpy(s->ram, s->shadow, 4);
+    } else {
+        flash_busy_apply(s);
+    }
+}
+
 static void flash_erase_sector(D300Flash *s, uint32_t addr)
 {
     uint32_t off = addr - (uint32_t)s->base;
+    bool defer;
 
     off &= ~(uint32_t)(FLASH_SECTOR - 1);
     if (off + FLASH_SECTOR > s->size) {
         return;
     }
+    if (flash_is_protected(s, off, FLASH_SECTOR)) {
+        flash_protect_log(s, "擦除扇区", (uint32_t)s->base + off, FLASH_SECTOR);
+        return;
+    }
     memset(s->shadow + off, 0xFF, FLASH_SECTOR);
-    memset(s->ram + off, 0xFF, FLASH_SECTOR);
     if (s->map) {
         memset(s->map + off, 0xFF, FLASH_SECTOR);
+    }
+    defer = (s->timing && s->erase_ns > 0 && s->busy_timer != NULL);
+    if (!defer) {
+        memset(s->ram + off, 0xFF, FLASH_SECTOR);
+    } else {
+        /* 忙窗口期间整扇区在 RAM 中显示 0（busy），到期由 shadow 恢复 0xFF */
+        flash_busy_start(s, off, FLASH_SECTOR, s->erase_ns);
     }
     s->erase_count++;
     if (s->log && (s->erase_count <= 16 || (s->erase_count % 256) == 0)) {
@@ -131,19 +305,80 @@ static void flash_erase_sector(D300Flash *s, uint32_t addr)
     }
 }
 
+static void flash_erase_chip(D300Flash *s)
+{
+    uint32_t off;
+    bool skipped = false;
+    bool defer;
+
+    if (s->nprot == 0) {
+        memset(s->shadow, 0xFF, s->size);
+        if (s->map) {
+            memset(s->map, 0xFF, s->size);
+        }
+    } else {
+        for (off = 0; off + FLASH_SECTOR <= s->size; off += FLASH_SECTOR) {
+            if (flash_is_protected(s, off, FLASH_SECTOR)) {
+                skipped = true;
+                continue;
+            }
+            memset(s->shadow + off, 0xFF, FLASH_SECTOR);
+            if (s->map) {
+                memset(s->map + off, 0xFF, FLASH_SECTOR);
+            }
+        }
+        if (skipped) {
+            s->protect_count++;
+            if (s->log && s->protect_log < 8) {
+                s->protect_log++;
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-FLASH: 写保护忽略 整片擦除跳过受保护扇区（第 %" PRIu64 " 次）\n",
+                              s->protect_count);
+            }
+        }
+    }
+    defer = (s->timing && s->erase_ns > 0 && s->busy_timer != NULL);
+    if (!defer) {
+        memcpy(s->ram, s->shadow, s->size);
+    } else {
+        flash_busy_start(s, 0, (uint32_t)s->size, s->erase_ns);
+    }
+    s->erase_count++;
+    if (s->log && s->chip_erase_log < 4) {
+        s->chip_erase_log++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 整片擦除 0x%08x size=0x%x（第 %" PRIu64 " 次）\n",
+                      (uint32_t)s->base, (uint32_t)s->size, s->erase_count);
+    }
+}
+
 static void flash_program(D300Flash *s, uint32_t addr, uint8_t *bytes,
                           unsigned size)
 {
     uint32_t off = addr - (uint32_t)s->base;
+    bool defer;
     unsigned i;
 
+    if (flash_is_protected(s, off, size)) {
+        /* 被保护写不落盘也不改客户机可见 RAM */
+        memcpy(s->ram + off, s->shadow + off, size);
+        flash_protect_log(s, "编程", addr, size);
+        return;
+    }
+    defer = (s->timing && s->prog_ns > 0 && s->busy_timer != NULL);
     for (i = 0; i < size; i++) {
         uint8_t nv = s->shadow[off + i] & bytes[i];   /* NOR: 只能 1->0 */
         s->shadow[off + i] = nv;
-        s->ram[off + i] = nv;
         if (s->map) {
             s->map[off + i] = nv;
         }
+        if (!defer) {
+            s->ram[off + i] = nv;
+        }
+    }
+    if (defer) {
+        /* 忙期间目标字节与 base 在 RAM 中显示 0，到期由 shadow 恢复新数据 */
+        flash_busy_start(s, off, size, s->prog_ns);
     }
     s->prog_count++;
     if (s->log && (s->prog_count <= 16 || (s->prog_count % 65536) == 0)) {
@@ -178,14 +413,50 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
                       s->cmd_count, pc, addr, val, size, s->state);
     }
 
-    if (s->state == FS_PROG) {
-        flash_program(s, addr, b, size);
+    /* 忙窗口期间忽略一切写命令（保持 busy 显示，不被写覆盖掉） */
+    if (s->busy) {
+        s->busy_ignore_count++;
+        s->ignored_count++;
+        flash_restore(s, addr, size);
+        flash_busy_apply(s);
+        if (s->log && s->busy_ignore_count <= 4) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 忙时写忽略 pc=0x%08x addr=0x%08x val=0x%x size=%u（第 %" PRIu64 " 次）\n",
+                          pc, addr, val, size, s->busy_ignore_count);
+        }
+        return;
+    }
+
+    /* 0x70 软件状态读模式：只接受 0xF0 退出，其余写忽略 */
+    if (s->status_mode) {
+        if (val == 0xF0) {
+            flash_status_exit(s);
+        } else {
+            s->ignored_count++;
+            flash_restore(s, addr, size);
+            flash_apply_status_ram(s);
+        }
+        return;
+    }
+
+    /* 0xA0 字编程 / 0xB0 字节编程：紧随其后的写是数据周期 */
+    if (s->state == FS_PROG || s->state == FS_PROG_BYTE) {
+        if (s->state == FS_PROG) {
+            flash_program(s, addr, b, size);
+        } else if (size == 1) {
+            flash_program(s, addr, b, 1);
+        } else {
+            s->ignored_count++;
+        }
         s->state = FS_IDLE;
         return;
     }
+
     if (s->id_mode) {
-        if ((size == 2 && val == 0x00F0) || (size == 1 && val == 0xF0)) {
+        if (val == 0xF0) {
             flash_id_exit(s);
+        } else {
+            s->ignored_count++;
         }
         flash_restore(s, addr, size);
         return;
@@ -197,9 +468,18 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
     is_u2b = (addr == (uint32_t)s->base + 0x0554);
 
     /* 复位命令 0xF0 在任意状态都回 IDLE */
-    if ((size == 2 && val == 0x00F0) || (size == 1 && val == 0xF0)) {
+    if (val == 0xF0) {
         if (s->state != FS_ERASE_READY) {
             s->state = FS_IDLE;
+            flash_restore(s, addr, size);
+            return;
+        }
+    }
+
+    /* 0x50 / 0x60 立即擦除后吸收可选的后续 0x30；其他写按 IDLE 处理 */
+    if (s->state == FS_BLOCK_ACK || s->state == FS_CHIP_ACK) {
+        s->state = FS_IDLE;
+        if (val == 0x30) {
             flash_restore(s, addr, size);
             return;
         }
@@ -211,11 +491,15 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
             s->state = FS_UNLOCK1;
             s->unlock_kind = is_u1a ? 0 : 1;
             flash_restore(s, addr, size);
-        } else if (s->log && s->ignore_log < 8) {
-            s->ignore_log++;
-            qemu_log_mask(LOG_UNIMP,
-                          "FR-FLASH: 忽略非命令写 pc=0x%08x addr=0x%08x val=0x%x size=%u\n",
-                          pc, addr, val, size);
+        } else {
+            s->ignored_count++;
+            flash_restore(s, addr, size);
+            if (s->log && s->ignore_log < 8) {
+                s->ignore_log++;
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-FLASH: 忽略非命令写 pc=0x%08x addr=0x%08x val=0x%x size=%u\n",
+                              pc, addr, val, size);
+            }
         }
         return;
 
@@ -226,6 +510,7 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
             s->state = FS_UNLOCK2;
         } else {
             s->state = FS_IDLE;
+            s->ignored_count++;
         }
         flash_restore(s, addr, size);
         return;
@@ -242,11 +527,25 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
                 s->state = FS_ERASE1;
             } else if (val == 0xA0) {
                 s->state = FS_PROG;
+            } else if (val == 0xB0) {
+                s->state = FS_PROG_BYTE;
+            } else if (val == 0x70) {
+                flash_restore(s, addr, size);
+                flash_status_enter(s);
+                s->state = FS_IDLE;
+                return;
+            } else if (val == 0x60) {
+                flash_restore(s, addr, size);
+                flash_erase_chip(s);
+                s->state = FS_CHIP_ACK;
+                return;
             } else {
                 s->state = FS_IDLE;
+                s->ignored_count++;
             }
         } else {
             s->state = FS_IDLE;
+            s->ignored_count++;
         }
         flash_restore(s, addr, size);
         return;
@@ -257,6 +556,7 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
             s->state = FS_ERASE2;
         } else {
             s->state = FS_IDLE;
+            s->ignored_count++;
         }
         flash_restore(s, addr, size);
         return;
@@ -267,24 +567,30 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
             s->state = FS_ERASE_READY;
         } else {
             s->state = FS_IDLE;
+            s->ignored_count++;
         }
         flash_restore(s, addr, size);
         return;
 
     case FS_ERASE_READY:
-        if ((size == 2 && val == 0x0030) || (size == 1 && val == 0x30)) {
+        if (val == 0x30) {
+            /* 先复原命令周期写入的 RAM 字节；若被保护则保持原值 */
+            flash_restore(s, addr, size);
             flash_erase_sector(s, addr);
-        } else if ((size == 2 && val == 0x0010) || (size == 1 && val == 0x10)) {
-            uint32_t off = 0;
-            /* chip/block erase 未在升级例程中用到；保守全片擦除 */
-            memset(s->shadow, 0xFF, s->size);
-            memset(s->ram, 0xFF, s->size);
-            if (s->map) {
-                memset(s->map, 0xFF, s->size);
-            }
-            s->erase_count++;
-            (void)off;
+            s->state = FS_IDLE;
+            return;
+        } else if (val == 0x50) {
+            /* 4KB 块擦除（模型与扇区同粒度）；随后可选的一个 0x30 被吸收 */
+            flash_restore(s, addr, size);
+            flash_erase_sector(s, addr);
+            s->state = FS_BLOCK_ACK;
+            return;
+        } else if (val == 0x10 || val == 0x60) {
+            flash_erase_chip(s);
+            s->state = (val == 0x60) ? FS_CHIP_ACK : FS_IDLE;
+            return;
         } else {
+            s->ignored_count++;
             flash_restore(s, addr, size);
         }
         s->state = FS_IDLE;
@@ -309,9 +615,85 @@ static void flash_reset(void *opaque)
     s->state = FS_IDLE;
     s->unlock_kind = 0;
     s->id_mode = false;
+    s->status_mode = false;
+    if (s->busy_timer != NULL) {
+        timer_del(s->busy_timer);
+    }
+    s->busy = false;
     if (s->shadow != NULL && s->ram != NULL) {
         memcpy(s->ram, s->shadow, s->size);
     }
+    if (s->log && s->stats) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 复位统计 命令=%" PRIu64 " 编程=%" PRIu64
+                      " 擦除=%" PRIu64 " 忽略=%" PRIu64 " 忙时忽略=%" PRIu64
+                      " 保护忽略=%" PRIu64 "\n",
+                      s->cmd_count, s->prog_count, s->erase_count,
+                      s->ignored_count, s->busy_ignore_count,
+                      s->protect_count);
+    }
+}
+
+static void flash_add_protect(D300Flash *s, uint64_t start, uint64_t len)
+{
+    if (len == 0 || start >= s->size || s->nprot >= 2) {
+        return;
+    }
+    if (len > (uint64_t)s->size - start) {
+        len = (uint64_t)s->size - start;
+    }
+    s->prot_start[s->nprot] = (uint32_t)start;
+    s->prot_len[s->nprot] = (uint32_t)len;
+    s->nprot++;
+}
+
+static void flash_parse_protect(D300Flash *s)
+{
+    const char *pv = getenv("D300_FLASH_PROTECT");
+    const char *colon;
+
+    if (pv == NULL || *pv == '\0') {
+        return;
+    }
+    colon = strchr(pv, ':');
+    if (colon != NULL) {
+        char *end = NULL;
+        uint64_t start = strtoull(pv, &end, 0);
+
+        if (end == colon) {
+            uint64_t len = strtoull(colon + 1, NULL, 0);
+            flash_add_protect(s, start, len);
+        }
+    } else if (d300_env_on("D300_FLASH_PROTECT")) {
+        /* =1：保护最前与最后各一个 4KB 扇区 */
+        flash_add_protect(s, 0, FLASH_SECTOR);
+        if (s->size >= 2 * FLASH_SECTOR) {
+            flash_add_protect(s, (uint64_t)s->size - FLASH_SECTOR, FLASH_SECTOR);
+        }
+    }
+}
+
+static void flash_parse_timing(D300Flash *s)
+{
+    const char *v;
+    uint64_t erase_us = 1000;
+    uint64_t prog_us = 10;
+
+    s->timing = d300_env_on("D300_FLASH_TIMING");
+    if (!s->timing) {
+        return;
+    }
+    v = getenv("D300_FLASH_ERASE_US");
+    if (v != NULL && *v != '\0') {
+        erase_us = strtoull(v, NULL, 0);
+    }
+    v = getenv("D300_FLASH_PROG_US");
+    if (v != NULL && *v != '\0') {
+        prog_us = strtoull(v, NULL, 0);
+    }
+    s->erase_ns = erase_us * 1000ULL;
+    s->prog_ns = prog_us * 1000ULL;
+    s->busy_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, flash_busy_done, s);
 }
 
 D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
@@ -324,6 +706,9 @@ D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
     s->size = size;
     s->map_fd = -1;
     s->log = d300_env_on("D300_FLASH_LOG");
+    s->stats = d300_env_on("D300_FLASH_STATS");
+    flash_parse_timing(s);
+    flash_parse_protect(s);
 
     memory_region_init_ram_nomigrate(mr, NULL, "d300-b.flashram", size,
                                      &error_fatal);
@@ -379,9 +764,24 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
     }
     fr_flash_store_cb = flash_store_cb;
     if (s->log) {
+        int i;
+
         qemu_log_mask(LOG_UNIMP,
                       "FR-FLASH: 模型启用 base=0x%08x size=0x%x img=%s\n",
                       (uint32_t)s->base, (uint32_t)s->size,
                       img_path ? img_path : "(none)");
+        if (s->timing) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 忙时序 擦除=%" PRIu64 "us 编程=%" PRIu64 "us\n",
+                          s->erase_ns / 1000, s->prog_ns / 1000);
+        }
+        for (i = 0; i < s->nprot; i++) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 写保护 0x%08x..0x%08x（偏移 0x%x..0x%x）\n",
+                          (uint32_t)s->base + s->prot_start[i],
+                          (uint32_t)s->base + s->prot_start[i] + s->prot_len[i],
+                          s->prot_start[i],
+                          s->prot_start[i] + s->prot_len[i]);
+        }
     }
 }

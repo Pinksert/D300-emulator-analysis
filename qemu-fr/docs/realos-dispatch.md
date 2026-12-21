@@ -9016,9 +9016,9 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 新增默认关闭模型：`d300_flash.c/.h`、`d300_fwpeer.c/.h`、`D300_FW_STAGE`、`D300_FW_DEV`、
   `D300_EXPEED_BUS_OTHER`、`D300_COLD_RESET`；新探针 `probe_fw_update_full.py` 12/12 PASS
   （Ver.1.13 修改版镜像逐字节落盘 + 冷复位清 RAM 重启 + `-bios` 重启 + `D300_FLASH_BOOT=1`
-  无 `-bios` 冷启动），`gate_all.sh` 41 维全绿（新增 `probe_reset_cpu.py` 16/16、
-  `probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 78/78）。参见
-  `docs/cf-fw-update-chain.md §6`。
+  无 `-bios` 冷启动），`gate_all.sh` **42 维全绿**（`probe_reset_cpu.py` 16/16、
+  `probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 25/25）。
+  参见 `docs/cf-fw-update-chain.md §6`。
 * 复位补丁（2026-12-22）：`d300_cf_reset` 取消挂起 cmd/dma 定时器并清运行残留；
   `fr_cpu_reset_hold` 清 `inject_armed/call_count/call_seq_idx/poke_count` 并调用
   `fr_helpers_reset()`（evtat/evt2/alt 相位/logw/dumpmem/live_cmd 节流态，保留配置缓存）；
@@ -9027,3 +9027,18 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * `target/fr/cpu.c` 注册 legacy `fr_cpu_machine_reset_cb`（`cpu_reset()`）：QEMU 8.2 只复位
   sysbus 设备树，CPU 挂 machine 下此前 `system_reset` 不归零；`D300_COLD_RESET=1` 复位清
   d300-b 8 块 RAM（flash shadow 保留），同进程 `system_reset` 后从新镜像启动到 `0x407dc`。
+
+
+## 151. Flash 时序/命令、固件版本屏键图与 D442 bit5 深挖（2026-12-22）
+
+* Flash 模型：新增 0x50 块擦/0x60 整片擦/0xB0 字节编程/0x70 状态读，未解密写不改 RAM；
+  默认关闭 `D300_FLASH_TIMING=1`（忙窗口 `ERASE_US=1000`/`PROG_US=10`，0 同步）、
+  `D300_FLASH_PROTECT`、`D300_FLASH_STATS`；`probe_flash_model.py` 25/25 PASS，
+  `probe_fw_update_full.py` 12/12 回归（含 `ERASE_US=1000 PROG_US=0`）。
+* 键图：`op_keymap.json` 71 状态 / 768 绑定；`setup0..6` `PAGEDOWN→setupver`（Setup row20
+  ファームウェアバージョン）→`OK→firmware`（屏幕 266 `0x9F5BCF60`），既有状态指纹不变。
+* `probe_ui266_entry.py` 102/102 PASS（新增渲染 FB0 25,818 像素 + 自然 800 tick 同配置：
+  cond1..4 过、`0x17A772` 失败分支、cond6 未求值、cond5 唯一失败）。
+* D442 bit5：直写点 `0x15CA04/0x15CE38/0x15CD3A`，上游 `0x843E`（写者 `0x1A1CD8` 需事件 0x22）；
+  自然基线/36 组配置/15M 步/菜单遍历无 bit5 置位；反事实 `0x843E=1` 使 `0x15CE38` 置
+  `D442 0x40→0x60`。详见 `results/analysis/d442_bit5_dynamic_hunt.md`；自然置位仍未发生。

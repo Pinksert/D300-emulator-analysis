@@ -114,9 +114,17 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
    永不返回（所以探针断言 PC 而非函数返回值）。
 
 新增默认关闭模型：
-- `qemu-fr/hw/fr/d300_flash.c/.h`：7MB SST39VF 风格命令模型（读 ID/4KB 擦除/半字编程/复位），
-  `target/fr` 的 `fr_do_st` 写后钩子只在 `D300_FLASH=1` 时发射；`D300_FLASH_IMG=<path>` 用
-  mmap(MAP_SHARED) 做持久化镜像（存在则作为初始内容加载，写后即时落盘）；`D300_FLASH_LOG=1` 打摘要。
+- `qemu-fr/hw/fr/d300_flash.c/.h`：7MB SST39VF 风格命令模型，`target/fr` 的 `fr_do_st` 写后钩子
+  只在 `D300_FLASH=1` 时发射；`D300_FLASH_IMG=<path>` 用 mmap(MAP_SHARED) 做持久化镜像
+  （存在则作为初始内容加载，写后即时落盘）；`D300_FLASH_LOG=1` 打摘要。默认同步命令模型在
+  升级例程所需（读 ID 0x90 / 4KB 扇区擦除 0x80+0x30 / 半字编程 0xA0 / 复位 0xF0）之外新增：
+  4KB 块擦除 0x50、整片擦除 0x60/0x10、字节编程 0xB0、状态读 0x70（DQ7 忙/就绪）；未解密写
+  忽略并计数（不会再把数据留在 RAM）；未实现 CFI 0x98（不凭记忆伪造）。默认关闭的可选开关：
+  `D300_FLASH_TIMING=1`（虚拟时钟忙窗口，`D300_FLASH_ERASE_US` 默认 1000 / `D300_FLASH_PROG_US`
+  默认 10，0 为同步；busy 期间操作区/base 读回 0，结束从 shadow 恢复）、
+  `D300_FLASH_PROTECT=<start>:<size>` 或 `=1`（首尾 4KB 写保护）、`D300_FLASH_STATS=1`（复位统计行）。
+  新探针 `probe_flash_model.py` 25/25 PASS；`probe_fw_update_full.py` 12/12 回归，含
+  `D300_FLASH_TIMING=1 ERASE_US=1000 PROG_US=0` 下完整升级 12/12。
 - `qemu-fr/hw/fr/d300_fwpeer.c/.h`：`D300_FW_PEER=1` 握手对端定时器替身。
 - `d300_ser50.c`：`D300_FW_DEV=1` 时 `0x50000104` bit6 跟随 `0x7000000A` bit4（默认关，
   且 `sts104==0` 仍落回原 `R_CFG` 分支，不改变既有闸门）。
@@ -147,10 +155,10 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - flash 模型注册复位处理：清命令状态（state/id_mode）并从 shadow 复原客户机可见 RAM
   （mmap 镜像不变）；默认关闭时不影响既有路径。
 
-`gate_all.sh` 新增「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」「UI266 菜单入口」维
-（41 维全绿；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
-`probe_ui266_entry.py` 78/78）；原 `probe_fw_update.py`（8/8）与 `probe_fw_update_inject.py`
-（9/9）回归通过。
+`gate_all.sh` 新增「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」「UI266 菜单入口」
+「Flash 模型命令/时序」维（42 维全绿；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
+`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 25/25）；原 `probe_fw_update.py`（8/8）与
+`probe_fw_update_inject.py`（9/9）回归通过。
 
 ### 6.5 明确边界（未声称的部分）
 
@@ -164,10 +172,11 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - **对端不是真 A-CPU/EXPEED 模型**：`D300_FW_PEER`、`setflg-on-pc(0x17AEC4)`、
   `D300_FW_DEV`、`D300_EXPEED_BUS_OTHER` 只是握手位的可观测替身，不实现 A3000111 固件、
   0x12EE6A 其余副作用（`0x9F58D87B` 等）或真实位串行从机协议。
-- **Flash 模型是同步命令子集**：4KB 扇区、无擦写延迟/忙周期/DQ 翻转/写保护/坏块；
-  仅覆盖升级例程实际发出的 SST 命令序列。持久化重启有两路验证：把新镜像作为 `-bios` 启动，
-  或 `D300_FLASH_BOOT=1` 不传 `-bios` 由 flash 模型在 CPU 复位前装入镜像；两者都仍由
-  `fr_cpu_reset_hold` 读向量表直接进入固件，不等同于真机断电后由 Boot ROM 从外部 Flash 重新装载。
+- **Flash 模型仍不是完整芯片**：默认同步完成；忙时序（`D300_FLASH_TIMING=1`）仅基于虚拟时钟的
+  DQ7 忙窗口（无 DQ6 toggle/DQ5/Erase-Error），无坏块、无真实擦写物理时延；CFI 0x98 未实现。
+  持久化重启有两路验证：把新镜像作为 `-bios` 启动，或 `D300_FLASH_BOOT=1` 不传 `-bios` 由
+  flash 模型在 CPU 复位前装入镜像；两者都仍由 `fr_cpu_reset_hold` 读向量表直接进入固件，
+  不等同于真机断电后由 Boot ROM 从外部 Flash 重新装载。
 - **冷复位是"清 RAM + CPU 复位 + flash shadow 保留"的板级模型**：未开 `D300_COLD_RESET=1`
   时系统复位不会清 RAM（升级后 SDRAM 脏）；开启后同进程 `system_reset` 可复现重新启动，
   但仍不是真机 Mask Boot ROM 的完整上电序列（ROM 仍由 `fr_cpu_reset_hold` 直接读
@@ -175,11 +184,18 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - **`0x17AC50` 整体入口仍会触发 `0x1203CC` 并发流**：把探针序列改为 `0x17A60E → 0x17AC50`
   实测 PC 停在 SDRAM `0x9F58C2D6` 且 flash 命令在 `0x9F58BC3E/0x9F58C1DE` 两处交错
   （`忽略非命令写` 出现后状态失步），因此仍按状态 1 成功路径拆分调用。
-- **UI266 菜单入口回归（2026-12-22）**：`probe_ui266_entry.py` 78/78 PASS 验证
+- **UI266 菜单入口回归（2026-12-22）**：`probe_ui266_entry.py` **102/102 PASS** 验证
   `0x1FB206→0x21C1D8→0x17A60E→0x17A71A` 稳定命中、`0x9F58DEBB` bit5 置位、`D442` bit5=0；
   忠实 E-UI266b 配置下 cond1 先返回 0，隔离轮（cond1..4 通过）到达 `0x17A76E` 证明 D442 bit5=0
-  单独阻断 cond5，且未进入 `0x17B52E`、零升级 ATA。
+  单独阻断 cond5，且未进入 `0x17B52E`、零升级 ATA；新增 step `0x21C224` 渲染断言（FB0 非零
+  25,818 像素 / 白像素 2,391）与**自然 800 tick + 屏幕 266 同配置复测**：`D442=0xC0`、
+  `D453=0`、`84A2=1`、`9F5A106B=0`、`31EC/31F4/31F8=0`，`0x17A76E` 命中（cond1..4 过）、
+  `0x17A772` 走失败分支、`0x17A776` 未命中（cond6 未求值），**cond5 为唯一实际失败项**。
 - **D442 bit5 自然来源复核（2026-12-22）**：`0x1266EA`/`0x12D52C` 的 `borh #2` 实际目标分别是
   `0x9F69CF48`/`0x9F58C61C`，不是 `0x9F58D442`；菜单回调入口实为 `0x21C1D8`（屏幕方法表 idx266
-  `+4` 钩子，由外壳 `0x1FB206` 调用），它置的是 `0x9F58DEBB` bit5 并调 `0x17A60E`。`D442` bit5
-  自然置位者仍未定位，详见 `results/analysis/d442_bit5_entry_analysis.md`。
+  `+4` 钩子，由外壳 `0x1FB206` 调用），它置的是 `0x9F58DEBB` bit5 并调 `0x17A60E`。进一步追查
+  发现 `D442` bit5 直接置位点为 `0x15CA04`/`0x15CE38`/`0x15CD3A`、清除点为 `0x15CA08`/`0x15CE3C`/
+  `0x15CD44`/`0x15CBAE`；自然基线在 `0x15CE2A..34` 读 `u8[0x843E]&1=0` 走 `0x15CE3C` 清位，
+  唯一静态写者 `0x1A1CD8` 需事件类型 0x22（未建模外部对端），`0x15CA04` 入口链亦在
+  `u8[0x9F5905F5] bit3=0` 提前失败；36 组配置/15M 步/71 状态菜单遍历均无自然 bit5 置位。
+  反事实注入 `0x843E=1` 可使 `0x15CE38` 把 `0x40→0x60`。详见 `results/analysis/d442_bit5_dynamic_hunt.md`。

@@ -1,5 +1,5 @@
 {
-  "_comment": "D300 按键 -> live-cmd 命令表（start-d300.bat / run-ui.sh --op + d300_view.py --op，由 tools/op_keymap_build.py 生成）。状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）；menuroot0..4（相机菜单根屏，按 PDF：再生/撮影/カスタム/セットアップ/画像編集）、shoot0..7（撮影メニュー列表）、custom0..7（カスタムメニュー）、setup0..6（セットアップメニュー）、menu0..menu8（再生メニュー 9 项：0削除 1再生フォルダー設定 2非表示設定 3再生画面設定 4撮影直後の画像確認 5削除後の次再生画像 6縦位置自動回転 7スライドショー 8プリント指定(DPOF)）、playback0..2（再生/インターバル設定/終了）、start0..1（開始/インターバル設定）、timer（2/3/5/10 秒）、disp0..4（設定終了/フォーカスポイント/ハイライト/RGBヒストグラム/撮影情報）、delall（削除确认）、foldersel（再生フォルダー：ND300/全て/記録中）、clearhidden、clearprint、frame_adv、yn4_* / yn6_*（する/しない）、slots（C8..C1）、folders、retouch0..6（D-ライティング/赤目補正/トリミング/モノトーン/フィルター効果/カラーカスタマイズ/編集前後の画像表示）、skytone、bwtone。每个状态都带全局键：MENU(播放菜单 page1)、PLAY(再生)、DELETE(削除确认)、INFO(再生画面設定)、THUMB(槽列表)、LEFT(修图菜单)、RIGHT(播放菜单 page1)；并在本状态定义 UP/DOWN/OK/BACK。",
+  "_comment": "D300 按键 -> live-cmd 命令表（start-d300.bat / run-ui.sh --op + d300_view.py --op，由 tools/op_keymap_build.py 生成）。状态覆盖：playlist（默认「-- 未登録 [OK]」播放列表对话框）；menuroot0..4（相机菜单根屏，按 PDF：再生/撮影/カスタム/セットアップ/画像編集）、shoot0..7（撮影メニュー列表）、custom0..7（カスタムメニュー）、setup0..6（セットアップメニュー前 7 行，额外 PAGEDOWN 翻到 setupver）、setupver（Setup 第 20 行ファームウェアバージョン）、firmware（屏幕 266 C=0x9F5BCF60，確認終了 [OK]；上下文切换重绘模拟）、menu0..menu8（再生メニュー 9 项：0削除 1再生フォルダー設定 2非表示設定 3再生画面設定 4撮影直後の画像確認 5削除後の次再生画像 6縦位置自動回転 7スライドショー 8プリント指定(DPOF)）、playback0..2（再生/インターバル設定/終了）、start0..1（開始/インターバル設定）、timer（2/3/5/10 秒）、disp0..4（設定終了/フォーカスポイント/ハイライト/RGBヒストグラム/撮影情報）、delall（削除确认）、foldersel（再生フォルダー：ND300/全て/記録中）、clearhidden、clearprint、frame_adv、yn4_* / yn6_*（する/しない）、slots（C8..C1）、folders、retouch0..6（D-ライティング/赤目補正/トリミング/モノトーン/フィルター効果/カラーカスタマイズ/編集前後の画像表示）、skytone、bwtone。每个状态都带全局键：MENU(播放菜单 page1)、PLAY(再生)、DELETE(削除确认)、INFO(再生画面設定)、THUMB(槽列表)、LEFT(修图菜单)、RIGHT(播放菜单 page1)；并在本状态定义 UP/DOWN/OK/BACK。",
   "_state_schema": "{\"initial_state\":\"<name>\", \"states\": {\"<name>\": {\"<KEY>\": {\"cmds\":[\"...\"], \"goto\":\"<next state>\"} }}}；每个状态只列自己的键，没有顶层 keys。",
   "_command_format": "每行一条：# 起为注释。W8/16/32 赋值；OR/AND/ADD/SUB 8/16/32；INC8/16/32 ADDR MAX（旧值<MAX 则 +1）；DEC8/16/32 ADDR MIN（旧值>MIN 则 -1）；ZERO ADDR LEN 清零可写 RAM；ADDR:VAL16 = OR16；SCREEN <ctx> [row] 伪命令：d300_view 展开为清帧缓冲+切上下文 C+可选行号+置重绘标志+事件 0x08000000（重绘该固件屏幕）。只写可写 RAM（拒 ROM/MMIO/跨区），大端；W16/... 2 字节对齐、W32/... 4 字节对齐。",
   "_tokens": "d300_view.py 识别的按键名：UP DOWN LEFT RIGHT OK(Enter) BACK(Esc) BS(Backspace) MENU(M) PLAY(P) DELETE(D) INFO(I) THUMB(T) PAGEUP PAGEDOWN HOME END TAB SPACE",
@@ -1524,6 +1524,13 @@
         ],
         "goto": "setup0"
       },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
       "PLAY": {
         "cmds": [
           "SCREEN 0x9F5B6DB0 0x00"
@@ -1595,6 +1602,13 @@
           "SCREEN 0x9F5BF3C0 0x01"
         ],
         "goto": "setup1"
+      },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
       },
       "PLAY": {
         "cmds": [
@@ -1668,6 +1682,13 @@
         ],
         "goto": "setup2"
       },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
       "PLAY": {
         "cmds": [
           "SCREEN 0x9F5B6DB0 0x00"
@@ -1739,6 +1760,13 @@
           "SCREEN 0x9F5BF3C0 0x03"
         ],
         "goto": "setup3"
+      },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
       },
       "PLAY": {
         "cmds": [
@@ -1812,6 +1840,13 @@
         ],
         "goto": "setup4"
       },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
       "PLAY": {
         "cmds": [
           "SCREEN 0x9F5B6DB0 0x00"
@@ -1883,6 +1918,13 @@
           "SCREEN 0x9F5BF3C0 0x05"
         ],
         "goto": "setup5"
+      },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
       },
       "PLAY": {
         "cmds": [
@@ -1956,6 +1998,13 @@
         ],
         "goto": "setup6"
       },
+      "PAGEDOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
       "PLAY": {
         "cmds": [
           "SCREEN 0x9F5B6DB0 0x00"
@@ -1981,6 +2030,147 @@
           "SCREEN 0x9F5BF3C0 0x05"
         ],
         "goto": "setup5"
+      }
+    },
+    "setupver": {
+      "BACK": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "SCREEN 0x9F5BF230 0x03"
+        ],
+        "goto": "menuroot3"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "SCREEN 0x9F5BCF60"
+        ],
+        "goto": "firmware"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BCF60"
+        ],
+        "goto": "firmware"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      }
+    },
+    "firmware": {
+      "BACK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
+      "DELETE": {
+        "cmds": [
+          "SCREEN 0x9F5B70C0"
+        ],
+        "goto": "delall"
+      },
+      "DOWN": {
+        "cmds": [
+          "SCREEN 0x9F5BCF60"
+        ],
+        "goto": "firmware"
+      },
+      "INFO": {
+        "cmds": [
+          "SCREEN 0x9F5B6ED0 0x00"
+        ],
+        "goto": "disp0"
+      },
+      "LEFT": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
+      "MENU": {
+        "cmds": [
+          "SCREEN 0x9F5BDD30"
+        ],
+        "goto": "playlist"
+      },
+      "OK": {
+        "cmds": [
+          "W16 0x9F5BF3CA 0x0007",
+          "SCREEN 0x9F5BF3C0 0x14"
+        ],
+        "goto": "setupver"
+      },
+      "PLAY": {
+        "cmds": [
+          "SCREEN 0x9F5B6DB0 0x00"
+        ],
+        "goto": "playback0"
+      },
+      "RIGHT": {
+        "cmds": [
+          "SCREEN 0x9F5BCF60"
+        ],
+        "goto": "firmware"
+      },
+      "THUMB": {
+        "cmds": [
+          "SCREEN 0x9F5B74F0"
+        ],
+        "goto": "slots"
+      },
+      "UP": {
+        "cmds": [
+          "SCREEN 0x9F5BCF60"
+        ],
+        "goto": "firmware"
       }
     },
     "playlist": {
