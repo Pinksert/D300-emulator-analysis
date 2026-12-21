@@ -16,8 +16,8 @@
        - 调用期间新增的真实 ATA READ LBA 记录（预期 5789 / 7478）
   4. 三组对照：
        - good     (size=0x700000, 合法签名) -> ret=1, 0x9F59F8B8=1, 4 条 READ
-       - bad_sig  (size=0x700000, 篡改1字节) -> ret=0, 0x9F59F8B8=0, 2 条 READ
-       - bad_size (size=0x6fffff)            -> ret=0, 0x9F59F8B8=0, 0 条 READ
+       - bad_sig  (size=0x700000, 篡改1字节) -> ret=0, 0x9F59F8B8 保持哨兵 0x5A5A5A5A, 2 条 READ
+       - bad_size (size=0x6fffff)            -> ret=0, 0x9F59F8B8 保持哨兵 0x5A5A5A5A, 0 条 READ
 """
 import os
 import re
@@ -68,7 +68,7 @@ def read_u32(g, addr):
     return struct.unpack(">I", g.read(addr, 4))[0]
 
 
-def run_inject(label, img_path, dirent_size):
+def run_inject(label, img_path, dirent_size, bios_path=None):
     env = pnf.base_env(
         D300_CF="1", D300_CF_IMG=img_path, D300_SER50_IRQ="1", D300_DISPATCH="1",
         D300_TIMER_TICK="1", D300_TIMER_MS="2", D300_TIMER_MAX="1200", D300_CF_LOG="1",
@@ -78,7 +78,7 @@ def run_inject(label, img_path, dirent_size):
     if os.path.exists(log):
         os.remove(log)
     p = subprocess.Popen(
-        [pnf.QEMU, "-M", "d300-b", "-bios", pnf.FW, "-S",
+        [pnf.QEMU, "-M", "d300-b", "-bios", bios_path or pnf.FW, "-S",
          "-gdb", f"tcp:127.0.0.1:{port}", "-display", "none", "-serial", "none",
          "-monitor", "none", "-d", "unimp,guest_errors", "-D", log],
         env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -193,7 +193,21 @@ def main():
               s_res["done"] and s_res["ret"] == 0 and s_res["flag_ok"] == 0x5A5A5A5A and s_res["new_cmds"] == [] and s_res["new_writes"] == 0 and s_res["path_buf"] == b"",
               str(s_res))
 
-    print("\nPASS：客户机内注入调用 0x0017B52E 全部成立（8 项）")
+    bios111 = os.path.join(HERE, "..", "..", "data", "B3000111.bin")
+    total = 8
+    if os.path.exists(bios111):
+        c_res = run_inject("cross_111_to_112", good_img, 0x00700000, bios_path=bios111)
+        pnf.check(
+            "I9. cross(1.11->1.12): 返回 1、0x9F59F8B8 改为 1、版本为 Ver.1.12 （非本机 1.11）且零写",
+            c_res["done"] and c_res["ret"] == 1 and c_res["flag_ok"] == 1
+            and c_res["ver_buf"].startswith(b"Ver.1.12 ")
+            and c_res["new_cmds"] == [("20", lba_ptr, "1"), ("20", lba_str, "1"), ("20", lba_ptr, "1"), ("20", lba_str, "1")]
+            and c_res["new_writes"] == 0,
+            str(c_res),
+        )
+        total = 9
+
+    print(f"\nPASS：客户机内注入调用 0x0017B52E 全部成立（{total} 项）")
     return 0
 
 

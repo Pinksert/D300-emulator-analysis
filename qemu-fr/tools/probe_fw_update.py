@@ -10,7 +10,7 @@
      - 在 4 GiB 稀疏 FAT32 镜像根目录写入 NIKON001.DSC、DCIM 以及真实大小的
        B3000112.BIN（0x00700000 = 7,340,032 B，连续 224 个 32 KiB 簇）。
      - 确认自然启动挂载 A: 卷（fs=3, spc=64, fatents=131039），扫描根目录
-       但不误删/改写 B3000112.BIN（零 DMA 写、前 5000 扇区 SHA-256 幂等）。
+       但不误删/改写 B3000112.BIN（零 DMA 写、前 18720 扇区 SHA-256 幂等）。
   B. 0x0017B52E -> 0x0017B71A 镜像级校验契约（FAT 簇链实读）：
      - 从镜像 FAT 链按真实偏移读取 B3000112.BIN：
        * size == 0x00700000（0x0017B53E）
@@ -170,7 +170,7 @@ def main():
               f"{h_before} -> {h_after}")
 
     # B. FAT32 簇链读取与 0x0017B71A 头校验契约
-    expected_sig = fw[sig_ptr - BASE:sig_ptr - BASE + 32].split(b"\x00")[0]
+    expected_sig = b"D300FirmwareSignature"  # 独立字面量，避免同源自我比对
     ok_good, msg_good, ver9 = validate_like_0017b71a(good_img, expected_sig)
     ok_bad, msg_bad, _ = validate_like_0017b71a(bad_img, expected_sig)
 
