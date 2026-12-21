@@ -305,3 +305,14 @@ D300_CF_LOG=1 [D300_CF_RW=1]
   - 64 GB：`free16` 为 `0x3FFFFFFF`（补丁版 16 GiB 钳位）vs `0xEE77E800`（原版按有符号 int32 为负数 → 下游 `FULL` 根因）。
 - **64 GB 挂载结果（B3000112）**：493 条 ATA 命令（FAT1 15,263 扇区按 32 扇区块扫描）；`DCIM` 簇读写 LBA 32734、FAT2 写 LBA 17343；根目录出现 `NIKON001.DSC`/`DCIM`，FAT1/FAT2 簇 3/4 均为 `0x0FFFFFFF`，FSInfo `free=1,953,533`、`next=5`。
 - `probe_natural_fat32.py` 增补 D/E/F 组（64 GB 补丁版 + 原版 4G/64G 对照），总断言数 **36 → 52 项全 PASS**。
+
+
+### 7.6 已初始化卡（预置 DCIM/文件）的幂等挂载
+
+- 预置 4 GB FAT32 镜像：根目录 `NIKON001.DSC`（簇 3，512 B）+ `DCIM`（簇 4）；`DCIM/100NCD30`（簇 5）；`100NCD30/DSC_0001.JPG`（簇 6，1024 B，`FF D8 FF E0 JFIF`）；FAT 簇 2..6 均为 EOC。
+- 自然启动 800 tick（`D300_CF_RW=1`）实测：
+  - `84A2=1`，卷表 `fs=3 spc=64 nfats=2 fatsec=1056 totsec=8388608 fatstart=32 datastart=2144 fatents=131039`；
+  - `free16=0x0FFEC800`（= 131,033 空闲簇 × 2048，恰好扣掉根目录 + 文件 + DCIM + 100NCD30 + JPG 共 5 个簇；空卡为 `0x0FFED800`）；
+  - `9F58D442=0xC0000000`；日志只读目录 `LBA 4192 → 4320 → 4384`，**不读**文件数据簇 4448；
+  - **零写命令**（无 DMA WRITE / 无 WRITE PROTECTED），镜像预置目录、FAT、文件数据保持完整——挂载已初始化卡是幂等操作。
+- `probe_natural_fat32.py` 新增 G 组 7 项断言（总计 52 → **59 项全 PASS**）。

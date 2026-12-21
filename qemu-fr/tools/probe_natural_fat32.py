@@ -19,6 +19,8 @@
   E. 内存布局对照（原版 B3000111.bin）：64 GB 同镜像 free16=0xEE77E800（有符号负数，
      复现 >32 GiB 卡 "FULL" 根因）；4 GB padded 镜像 free16=0x107ED800（比补丁版
      0x0FFED800 多算 32 个 padding FAT 扇区 = 0x800000 个 16B 单位）。
+  G. 已初始化卡（预置 NIKON001.DSC + DCIM/100NCD30/DSC_0001.JPG）：挂载只读扫描目录
+     4192→4320→4384，不读文件数据（4448）、零写入（幂等）、free16=0x0FFEC800。
   B. 可写模式（D300_CF_RW=1）：除卷表外，固件完成 A: 卷初始化：
      - FSInfo（LBA 2049）、FAT1/FAT2（2080/3136）、根目录（4192）、
        DCIM 簇（4320）、NIKON001.DSC 簇（4256）依次写入；
@@ -321,6 +323,48 @@ def run_case(name, img, rw, ticks=800, status="0x2C", fw=None):
             "txt": open(log, encoding="utf-8", errors="replace").read()}
 
 
+def make_dirent(name8, ext3, attr, clus, size):
+    assert 1 <= len(name8) <= 8 and 0 <= len(ext3) <= 3, (name8, ext3)
+    e = bytearray(32)
+    e[0:8] = name8.ljust(8)[:8].encode("ascii")
+    e[8:11] = ext3.ljust(3)[:3].encode("ascii")
+    e[11] = attr
+    struct.pack_into("<H", e, 20, (clus >> 16) & 0xFFFF)
+    struct.pack_into("<H", e, 26, clus & 0xFFFF)
+    struct.pack_into("<I", e, 28, size)
+    return bytes(e)
+
+
+def build_populated_image(path):
+    """4 GiB FAT32 + 预置 NIKON001.DSC / DCIM/100NCD30/DSC_0001.JPG。"""
+    build_fat32_image(path, GEOM4)
+    root_clus2 = ROOT_LBA
+    c3 = root_clus2 + 1 * CLUSTER_SECTORS
+    c4 = root_clus2 + 2 * CLUSTER_SECTORS
+    c5 = root_clus2 + 3 * CLUSTER_SECTORS
+    c6 = root_clus2 + 4 * CLUSTER_SECTORS
+    with open(path, "r+b") as f:
+        f.seek(ROOT_LBA * SECTOR)
+        f.write(make_dirent("NIKON001", "DSC", 0x22, 3, 512) +
+                make_dirent("DCIM", "", 0x10, 4, 0))
+        f.seek(c3 * SECTOR)
+        f.write(b"NIKON-D300-DSC-MARKER" + b"\x00" * (SECTOR - 21))
+        f.seek(c4 * SECTOR)
+        f.write(make_dirent(".", "", 0x10, 4, 0) +
+                make_dirent("..", "", 0x10, 0, 0) +
+                make_dirent("100NCD30", "", 0x10, 5, 0))
+        f.seek(c5 * SECTOR)
+        f.write(make_dirent(".", "", 0x10, 5, 0) +
+                make_dirent("..", "", 0x10, 4, 0) +
+                make_dirent("DSC_0001", "JPG", 0x20, 6, 1024))
+        f.seek(c6 * SECTOR)
+        f.write(b"\xff\xd8\xff\xe0" + b"JFIF" + b"\x00" * 1020)
+        for fat_lba in (FAT1_LBA, FAT2_LBA):
+            f.seek(fat_lba * SECTOR + 3 * 4)
+            f.write(struct.pack("<IIII", 0x0FFFFFFF, 0x0FFFFFFF,
+                                0x0FFFFFFF, 0x0FFFFFFF))
+
+
 def dir_entries(path, lba, nsec=64):
     with open(path, "rb") as f:
         f.seek(lba * SECTOR)
@@ -526,7 +570,40 @@ def main():
         check("F2. 4G padded 补丁版 free16=0x0FFED800（已由 B 组卷表验证）",
               rw["mem"]["free16"] == 0x0FFED800, "0x%08X" % rw["mem"]["free16"])
 
-    print("\nPASS：自然启动 FAT32 挂载 A/B 断言全部成立（%d 项）" % len(PASSED))
+    # ---------- G. 已初始化卡（预置目录/文件） ----------
+    pop_img = os.path.join(WORK, "pop4.img")
+    build_populated_image(pop_img)
+    pop = run_case("pop4", pop_img, rw=True, ticks=800)
+    m = pop["mem"]
+    v = pop["vols"][0]
+    check("G1. 已初始化卡挂载：84A2=1、卷表 FAT32 同空卡",
+          m["84a2"] == 1 and v["fs"] == 3 and v["spc"] == 64 and
+          v["fatsec"] == 1056 and v["totsec"] == 8388608, repr(v))
+    check("G2. 已初始化卡 free16=0x0FFEC800（5 簇已用：2/3/4/5/6）",
+          m["free16"] == 0x0FFEC800, "0x%08X" % m["free16"])
+    check("G3. 已初始化卡 9F58D442=0xC0000000",
+          m["d442"] == 0xC0000000, "0x%08X" % m["d442"])
+    txt = pop["txt"]
+    check("G4. 挂载扫描目录 4192(根)→4320(DCIM)→4384(100NCD30)",
+          "FR-CF: ch0 CMD=0x20 LBA=4192 CNT=1" in txt and
+          "FR-CF: ch0 CMD=0x20 LBA=4320 CNT=64" in txt and
+          "FR-CF: ch0 CMD=0x20 LBA=4384 CNT=64" in txt)
+    check("G5. 挂载不读取文件数据簇 4448（DSC_0001.JPG 未在挂载期打开）",
+          "LBA=4448" not in txt and "lba=4448" not in txt)
+    check("G6. 已初始化卡挂载幂等：零 DMA WRITE / 无写拒绝",
+          "DMA WRITE" not in txt and "WRITE PROTECTED" not in txt)
+    root_p = dir_entries(pop_img, ROOT_LBA)
+    dcim_p = dir_entries(pop_img, ROOT_LBA + 2 * CLUSTER_SECTORS)
+    sub_p = dir_entries(pop_img, ROOT_LBA + 3 * CLUSTER_SECTORS)
+    with open(pop_img, "rb") as f:
+        f.seek((ROOT_LBA + 4 * CLUSTER_SECTORS) * SECTOR)
+        jpg = f.read(8)
+    check("G7. 预置目录/文件与数据保持完整",
+          ("NIKON001.DSC", 0x22, 3, 512) in root_p and
+          ("100NCD30", 0x10, 5, 0) in dcim_p and
+          ("DSC_0001.JPG", 0x20, 6, 1024) in sub_p and jpg[:4] == b"\xff\xd8\xff\xe0")
+
+    print("\nPASS：自然启动 FAT32 挂载断言全部成立（%d 项）" % len(PASSED))
     return 0
 
 

@@ -8963,3 +8963,10 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 原版 B3000111 对照：64 GB `free16=0xEE77E800`（有符号负数 → FULL 根因）；
   4 GB padded `free16=0x107ED800`（比补丁版 0x0FFED800 多算 32 个 padding FAT 扇区 = 128 MiB）。
 * `probe_natural_fat32.py` 扩到 52 项全 PASS；详见 handover §9.26 与 trace doc §7.5。
+
+
+## 146. 已初始化 FAT32 卡幂等挂载（2026-12-21）
+
+* 预置目录/文件的 4 GB FAT32 镜像自然启动挂载：扫描 LBA 4192→4320→4384，不读文件数据簇 4448，
+  零写命令且镜像完整；`free16=0x0FFEC800`（5 簇已用），区别于空卡 `0x0FFED800`。
+* `probe_natural_fat32.py` 增 G 组 7 项，合计 **59 项全 PASS**；详见 handover §9.27 与 trace doc §7.6。
