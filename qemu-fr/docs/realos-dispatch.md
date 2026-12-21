@@ -8944,3 +8944,12 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 本仓库修正：新 ATA 命令清 `last_dma_err`，避免写保护/注入失败后 DMA 读被误判错误。
 * `target/fr` 增 `call2-target`、`call2-after-step`、`call-seq`；保留 `call-after-step` 与 `ZERO`。
 * `probe_cf.py` 52 项全 PASS；parity 35/35；test_live_cmd 6/6；详见 handover §9.24。
+
+## 144. 自然启动挂载 FAT32 CF 镜像（A: 卷初始化）+ probe_natural_fat32（2026-12-21）
+
+* `D300_CF_STATUS=0x2C` + `D300_DEV5C=1` + `D300_DISPATCH=1` + tick 自然启动下，tid=21 完成
+  MBR/VBR/FAT/根目录读取与 `A:` 挂载；RW=1 创建 `NIKON001.DSC`/`DCIM`、更新 FAT 与 FSInfo，
+  卷表 `fs=3 spc=64 nfats=2 fatsec=1056 totsec=8388608`，`84A2=1`，`9F58D442=0xC0000000`。
+* RW=0 在首条写命令 LBA=4256 被拒（ERR/ABRT）镜像零改动；`D300_CF_STATUS=0x20` 负对照不挂载。
+* 新增 `tools/probe_natural_fat32.py` 36 项断言；`gate_all.sh` 增第 37 维；详见 handover §9.25
+  与 `docs/natural-boot-cf-trace.md §7`。

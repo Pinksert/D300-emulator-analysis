@@ -241,3 +241,48 @@ D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=5 D300_TIM
 - **`0x0015D1DC..0x0015D21C`**：若 `*(u8*)r11 != 0` 置 `r8+0x5B` bit 7 并清 `*(u32*)(r8+0x48)`；若 `*(u8*)r9 != 0` 则在信号量 `0x18` 保护下调用 `0x0014EEA6("ATAM", 0)`（`0x001C5774` 字符串确认为 **`ATAM`**），随后 `ret` 返回 `tid=21` 主循环。
 - **Firmware CIS/ATA 索引**：`0x001A36DA` 在 `tid=21` 内共有 4 处调用（`0x0015C860`、`0x0015CB78`、`0x0015CD0E`、`0x0015D506`）；`0x60001000`（CIS 映射基址）与 `0x60000000`（CF/ATA 基址）引用表已确认。
 - **`0x0015D4E0..0x0015D53C`**：同构的去抖动-检测循环——`twai_flg(7, 0x80800000)` 命中时清位并跳回 `-54` 重计；超时后在 `0x0015D504` 调用 `0x001A36DA(0)`，若检测到卡在位则清 `*(u8*)(r8+0x4F)` 并写 `ch0 +0x0101 = 0`、`ch0 +0x0107 = 0`，进入后续卡初始化流程。
+
+
+## 7. 2026-12-21 实测：自然启动挂载 FAT32 CF 镜像（A: 卷初始化完成）
+
+### 7.1 运行配置与根因补正
+
+```bash
+D300_CF=1 D300_CF_IMG=<4GiB 稀疏 FAT32 镜像> D300_CF_STATUS=0x2C \
+D300_CF_CD_IRQ=1 D300_CF_CD_DELAY_MS=15 D300_SER50_IRQ=1 D300_DEV5C=1 \
+D300_DISPATCH=1 D300_EXPEED=1 D300_EXPEED_PORTS=1 \
+D300_TIMER_TICK=1 D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=2 D300_TIMER_MAX=800 \
+D300_CF_LOG=1 [D300_CF_RW=1]
+```
+
+- **卡在位判定补正**：实测 `0x001A36DA(0)` 以 `(u8[+0x100] & 0x0C) == 0x0C` 判定卡在位。`D300_CF_STATUS=0x2C`（bits[3:2]=11）放行，`0x20`（bits[3:2]=00）不放行；§2.2 中「`0x20` 才是有卡」的旧结论据此修正。
+- **`D300_DEV5C=1` 必须开启**：`0x5C002000` 门铃写 `0x52` → `vec 0x33` ISR（`0x001A4C3E`）→ `set_flg(0x11, 0x02)`；否则 `tid=16` 长期持有 sem `0x22`，`tid=17` 无法发起 `set_flg(7, 0x08080000)` 挂载握手。
+- 800 tick 内 `tid=21` 完成：CD 去抖 → `D300_CF_STATUS` 卡检 → CIS/COR → ATA `0xEC` → 读 MBR/BPB/FAT → 挂载 `A:`。追加跑到 1,500 tick 后 ATA 命令数仍为 48、`FR-CF` 仍为 1,177 行，挂载完成后无额外 CF 动作。
+
+### 7.2 卷表与状态（800 tick 停止快照）
+
+- `g_volumes[0]`（`0x9F5AF21C`）：`fs=3`（FAT32）、`spc=64`、`nfats=2`、`bps=512`、`eps=128`、`fatsec=1056`、`totsec=8388608`、`fatstart=32`、`datastart=2144`、`fatents=131039`；`g_volumes[1]` 全 0（D300 单卡槽）。
+- 挂载标志：`*(u8*)0x84A2 = 1`；`*(u32*)0x9F58D442`：只读 `0x42000000`、可写 `0xC0000000`；`D300_CF_STATUS=0x20` 负对照为 `0x80000000` 且卷表全 0。
+
+### 7.3 ATA 交互与镜像落地（可写模式 `D300_CF_RW=1`）
+
+- 共 48 条 ATA 命令（只读模式 38 条）：`0xEC` IDENTIFY；`0x20` 读 LBA 0（MBR）、2048（VBR）、2049（FSInfo）、4192（根目录）；`0x20` 以 32 扇区块读 FAT1（LBA 3072→2080）；随后：
+  - `0x30` 写 LBA 4256（`NIKON001.DSC` 数据簇，512 B）
+  - `0x30` 写 LBA 2080 / 3136（FAT1 / FAT2）
+  - `0x30` 写 LBA 2049（FSInfo 更新）
+  - `0x30` 写 LBA 4192（根目录项 `NIKON001.DSC` + `DCIM`）
+  - `0x20`/`0x30` 读/写 LBA 4320（`DCIM` 目录簇 64 扇区 = 32 KB）
+  - 最后 `0x30` 回写 4192 / 2080 / 3136 / 2049（元数据落盘）
+- 可写模式镜像改动扇区：`2049, 2080, 3136, 4192, 4320`。结果：
+  - 根目录（LBA 4192）：`NIKON001.DSC`（attr `0x22`、首簇 3、512 B）与 `DCIM`（attr `0x10`、首簇 4）
+  - `DCIM` 簇（LBA 4320）：`.`（簇 4）与 `..`（簇 0）
+  - FAT[2]=FAT[3]=FAT[4]=`0x0FFFFFFF`（根目录/文件/目录簇均已分配，2 个 FAT 同步）
+  - FSInfo：`free_count=0x1FFDB`（131,035，总簇 131,039 − 4）、`next_free=5`
+- 只读模式（`D300_CF_RW=0`）：卷表同样识别为 FAT32（fs=3…），但第一条写命令 `0x30 LBA=4256` 被拒（`WRITE PROTECTED (rw=0) -> ERR/ABRT`），无 DMA WRITE、镜像零改动（根目录仍全 0、FAT[3]/FAT[4] 仍 0、FSInfo 仍 `0xFFFFFFFF`）。
+
+### 7.4 自动化回归
+
+- 新增 `qemu-fr/tools/probe_natural_fat32.py`：自建 4 GiB 稀疏 FAT32 镜像（MBR/VBR/FSInfo/备份 VBR/FAT 与测试镜像逐字节一致），经 gdbstub 在 tick #800 断点取内存快照，覆盖 A 只读 / B 可写 / C `D300_CF_STATUS=0x20` 负对照三组共 **36 项断言全 PASS**。
+- 已接入 `qemu-fr/tools/gate_all.sh` 新增第 37 维「自然启动 FAT32 挂载」。复现：`python3 qemu-fr/tools/probe_natural_fat32.py`（需 `~/d300work/B3000112.bin` 与 `~/qemu/build-fr/qemu-system-fr`，可用环境变量 `BIOS`/`QEMU` 覆盖）。
+
+> 说明：以上仍为 `d300-b` 软件仿真结果，不代表真机 `A3000111.bin` + 硬件行为。

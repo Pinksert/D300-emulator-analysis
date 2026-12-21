@@ -1954,3 +1954,23 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   保留 live-cmd `ZERO` 与 `call-after-step`；`check_phase1.py` 增 `call-seq` 检查。
 - **验收**：`ninja -Werror` 通过；`check_phase1.py` 通过；`parity_run.sh` 35/35；
   `test_live_cmd.py` 6/6；`probe_cf.py` 52/52。
+
+### 9.25 自然启动挂载 FAT32 CF 镜像完成 + 新探针（2026-12-21）
+
+- **结果**：在 `7a574ad` 上以 `D300_CF=1 D300_CF_STATUS=0x2C D300_CF_CD_IRQ=1 D300_SER50_IRQ=1
+  D300_DEV5C=1 D300_DISPATCH=1 D300_EXPEED=1 D300_EXPEED_PORTS=1 D300_TIMER_TICK=1
+  D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=2 D300_TIMER_MAX=800` 自然启动
+  `B3000112.bin`，固件完成 `A:` 卷挂载：
+  - `g_volumes[0]` = FAT32：`fs=3 spc=64 nfats=2 bps=512 eps=128 fatsec=1056
+    totsec=8388608 fatstart=32 datastart=2144 fatents=131039`；`0x84A2=1`。
+  - `D300_CF_RW=1`：48 条 ATA 命令（`0xEC`、`0x20` 读 MBR/VBR/FSInfo/根目录/FAT、`0x30` 写
+    `NIKON001.DSC`/FAT1/FAT2/FSInfo/根目录/`DCIM`）；根目录生成 `NIKON001.DSC`（attr 0x22,
+    clus 3, 512 B）与 `DCIM`（attr 0x10, clus 4），`DCIM` 含 `.`/`..`，FAT[2..4]=0x0FFFFFFF，
+    FSInfo `free=0x1FFDB next=5`，`9F58D442=0xC0000000`；改动扇区 `2049/2080/3136/4192/4320`。
+  - `D300_CF_RW=0`：卷表仍识别 FAT32，但 `0x30 LBA=4256` 被拒（`WRITE PROTECTED -> ERR/ABRT`），
+    镜像零改动，`9F58D442=0x42000000`。
+  - `D300_CF_STATUS=0x20` 负对照：`84A2=0`、卷表全 0、无 ATA 命令、`9F58D442=0x80000000`；
+    确认 `0x001A36DA` 以 `(status & 0x0C)==0x0C` 判卡在位（0x2C 才放行）。
+- **新工具**：`qemu-fr/tools/probe_natural_fat32.py`（自建 4 GiB 稀疏 FAT32 镜像，gdbstub
+  tick #800 停止取快照）三组 A/B/C 共 **36 项断言全 PASS**。
+- **gate_all**：新增第 37 维「自然启动 FAT32 挂载」；文档 `docs/natural-boot-cf-trace.md §7`。
