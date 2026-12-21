@@ -12,8 +12,9 @@
   A. 只读模式（D300_CF_RW=0）：固件仍把卷表填成 FAT32（fs=3/spc=64/...），
      但在创建 NIKON001.DSC 的写命令（CMD 0x30 LBA=4256）处被拒
      （WRITE PROTECTED -> ERR/ABRT），镜像零改动、9F58D442=0x42000000。
-  C. 状态字节负对照（D300_CF_STATUS=0x20）：0x001A36DA 不认为卡在位，
-     84A2=0、卷表全 0、无任何 ATA 命令（反证 0x2C 低有效位组合才放行）。
+  C. 状态字节负对照（D300_CF_STATUS=0x20，bits[3:2]=00）：0x001A36DA(0)=0，
+     0x15CB76 挂载路径 bne 不成立 -> 84A2=0、卷表全 0、无任何 ATA 命令
+     （对照 0x2C bits[3:2]=11 返回 1 才放行）。
   D. 64 GB FAT32（LBA28 大容量，BPB_FATSz32=15263 零填充）：B3000112 挂载成功，
      free16（0x9F5905CC）被 16 GiB 钳位成 0x3FFFFFFF，处理 493 条 ATA 命令。
   E. 内存布局对照（原版 B3000111.bin）：64 GB 同镜像 free16=0xEE77E800（有符号负数，
@@ -21,6 +22,7 @@
      0x0FFED800 多算 32 个 padding FAT 扇区 = 0x800000 个 16B 单位）。
   G. 已初始化卡（预置 NIKON001.DSC + DCIM/100NCD30/DSC_0001.JPG）：挂载只读扫描目录
      4192→4320→4384，不读文件数据（4448）、零写入（幂等）、free16=0x0FFEC800。
+  H. 必需开关 A/B：关 D300_DISPATCH 或 D300_SER50_IRQ 时卷表为 0、无挂载写盘。
   B. 可写模式（D300_CF_RW=1）：除卷表外，固件完成 A: 卷初始化：
      - FSInfo（LBA 2049）、FAT1/FAT2（2080/3136）、根目录（4192）、
        DCIM 簇（4320）、NIKON001.DSC 簇（4256）依次写入；
@@ -217,20 +219,19 @@ def base_env(**kw):
     return env
 
 
-def run_case(name, img, rw, ticks=800, status="0x2C", fw=None):
+def run_case(name, img, rw, ticks=800, status="0x2C", fw=None, overrides=None):
     log = os.path.join(WORK, name + ".log")
     try:
         os.remove(log)
     except OSError:
         pass
+    # 最小必需开关（A/B 见文档 §7.7）：CF 模型 + 0x2C 卡状态 + SER50 中断 +
+    # 调度器器件 + 虚拟定时器 tick。DEV5C / EXPEED / CF_CD_IRQ 均不开启。
     env = base_env(
         D300_CF="1",
         D300_CF_IMG=img,
         D300_CF_STATUS=status,
-        D300_CF_CD_IRQ="1",
-        D300_CF_CD_DELAY_MS="15",
         D300_SER50_IRQ="1",
-        D300_DEV5C="1",
         D300_DISPATCH="1",
         D300_TIMER_TICK="1",
         D300_TIMER_KICK="6",
@@ -238,10 +239,14 @@ def run_case(name, img, rw, ticks=800, status="0x2C", fw=None):
         D300_TIMER_MS="2",
         D300_TIMER_MAX=str(ticks),
         D300_CF_LOG="1",
-        D300_EXPEED="1",
-        D300_EXPEED_PORTS="1",
         D300_CF_RW=("1" if rw else None),
     )
+    if overrides:
+        for k, v in overrides.items():
+            if v is None:
+                env.pop(k, None)
+            else:
+                env[k] = str(v)
     port = free_port()
     cmd = [QEMU, "-M", "d300-b", "-bios", fw or FW, "-S",
            "-gdb", "tcp:127.0.0.1:%d" % port,
@@ -602,6 +607,26 @@ def main():
           ("NIKON001.DSC", 0x22, 3, 512) in root_p and
           ("100NCD30", 0x10, 5, 0) in dcim_p and
           ("DSC_0001.JPG", 0x20, 6, 1024) in sub_p and jpg[:4] == b"\xff\xd8\xff\xe0")
+
+    # ---------- H. 必需开关 A/B（关掉关键开关应失败） ----------
+    img_h = os.path.join(WORK, "h_noflags.img")
+    build_fat32_image(img_h, GEOM4)
+    nd = run_case("h_no_dispatch", img_h, rw=True, ticks=800,
+                  overrides={"D300_DISPATCH": None})
+    check("H1. 关 D300_DISPATCH：卷表全 0、无 ATA 命令、无挂载写盘",
+          nd["vols"][0]["fs"] == 0 and "FR-CF: ch0 CMD=" not in nd["txt"] and
+          "DMA WRITE" not in nd["txt"])
+    check("H2. 关 D300_DISPATCH：未创建 NIKON001.DSC",
+          ("NIKON001.DSC", 0x22, 3, 512) not in dir_entries(img_h, ROOT_LBA))
+
+    build_fat32_image(img_h, GEOM4)
+    ns = run_case("h_no_ser50", img_h, rw=True, ticks=800,
+                  overrides={"D300_SER50_IRQ": None})
+    cmds_ns = re.findall(r"FR-CF: ch0 CMD=0x([0-9A-F]+) LBA=(\d+) CNT=(\d+)", ns["txt"])
+    check("H3. 关 D300_SER50_IRQ：仅 2 条 ATA 命令、卷表全 0、无挂载写盘",
+          len(cmds_ns) == 2 and ns["vols"][0]["fs"] == 0 and
+          "DMA WRITE" not in ns["txt"],
+          "cmds=%r fs=%d" % (cmds_ns, ns["vols"][0]["fs"]))
 
     print("\nPASS：自然启动 FAT32 挂载断言全部成立（%d 项）" % len(PASSED))
     return 0

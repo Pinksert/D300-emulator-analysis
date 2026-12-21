@@ -108,7 +108,7 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **59 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **62 项断言 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
@@ -198,7 +198,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_ui_ctx.sh` / `probe_ui_fb_src.sh` / `ui_gallery_pages.py` / `ui_contact_sheet.py` | 180 上下文真实屏幕回归、FB1/FB2 放大显示、三语 HTML 画廊与总览图 |
 | `live_op_selftest.py` / `live_ui_selftest.py` / `test_d300_cam_qmp.py` | 实时菜单操作、Web 控制台 + 相机 HUD、QMP 复位回归 |
 | `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 52 项：IDENTIFY/PIO 读写/只读写拒绝/软复位/IRQ W1C 与 SER50 事件/写错误注入/DMAC 读写与 TC OK/`+0x117` DMA 完成/默认关闭对照） |
-| `probe_natural_fat32.py` | 自然启动 800 tick 挂载 FAT32 CF 镜像断言（59 项：4GB 只读/可写/`0x20` 负对照 + 64GB 大容量 + 原版 B3000111 padding/`free16` 缺陷对照 + 已初始化卡幂等挂载） |
+| `probe_natural_fat32.py` | 自然启动 800 tick 挂载 FAT32 CF 镜像断言（62 项：最小必需开关、4GB 只读/可写/`0x20` 负对照、64GB 大容量、原版 B3000111 padding/`free16` 缺陷对照、已初始化卡幂等挂载、关 DISPATCH/SER50 失败对照） |
 | `op_sim.py` / `op_selftest.sh` / `lang_blocks.py` / `probe_lang.sh` | 离线操作模拟、15 套界面语言表盘点与切换探针 |
 
 <details>

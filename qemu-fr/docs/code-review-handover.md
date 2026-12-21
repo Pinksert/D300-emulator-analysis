@@ -1958,7 +1958,8 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 ### 9.25 自然启动挂载 FAT32 CF 镜像完成 + 新探针（2026-12-21）
 
 - **结果**：在 `7a574ad` 上以 `D300_CF=1 D300_CF_STATUS=0x2C D300_CF_CD_IRQ=1 D300_SER50_IRQ=1
-  D300_DEV5C=1 D300_DISPATCH=1 D300_EXPEED=1 D300_EXPEED_PORTS=1 D300_TIMER_TICK=1
+  D300_DEV5C=1 D300_DISPATCH=1 D300_EXPEED=1 D300_EXPEED_PORTS=1 D300_TIMER_TICK=1（⚠ 见 §9.28：
+  DEV5C/EXPEED/CF_CD_IRQ 后续 A/B 证明非必需，最小集不含它们）
   D300_TIMER_KICK=6 D300_TIMER_VEC=0x18 D300_TIMER_MS=2 D300_TIMER_MAX=800` 自然启动
   `B3000112.bin`，固件完成 `A:` 卷挂载：
   - `g_volumes[0]` = FAT32：`fs=3 spc=64 nfats=2 bps=512 eps=128 fatsec=1056
@@ -1990,3 +1991,19 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   的 4 GB FAT32 镜像在自然启动 800 tick 下挂载：只读扫描目录 4192→4320→4384、不读文件簇 4448、
   零写命令（镜像不变）；`free16=0x0FFEC800`（131,033 空闲簇 × 2048；空卡 0x0FFED800）。
 - 断言 52 → **59 项全 PASS**；文档 `docs/natural-boot-cf-trace.md §7.6`。
+
+
+### 9.28 自查“射箭画靶子”：开关必要性 A/B 与两处文档撤回（2026-12-21）
+
+- **撤回 1**：trace doc §7.1 初版写“`D300_DEV5C=1` 必须开启 / 否则 tid=17 发不出挂载请求”。
+  实测逐项关闭：`D300_DEV5C=0` 仍完成 48 条 ATA + 10 次 DMA 写 + 完整挂载；`D300_EXPEED=0`、
+  `D300_CF_CD_IRQ=0` 同样不影响。已把探针改为**最小必需开关**（CF + 0x2C + SER50_IRQ +
+  DISPATCH + TIMER_TICK 测试桩），并新增 H 组验证关 `D300_DISPATCH` / `D300_SER50_IRQ` 必须失败。
+- **撤回 2**：trace doc §2.2 曾把 `0x001A36DA` 返回值 1 解释为“无卡”、0x20 才“有卡”。
+  反汇编 `0x001A36EC..F6` 确认：bits[3:2]==3 → 返回 `1<<ch`，否则 0；`0x0015CB76` 调用点用
+  `bne` 对非 0 放行。自然启动 A/B：0x2C(return 1) 完整挂载、0x20(return 0) 无挂载（84A2=0、
+  0 条 ATA、卷表全 0）。不同调用点极性可不同，已改写 §2.2 并标注早期误读。
+- **回归数值均有独立算式/反向对照**：free16 三个值可由簇数公式复算，4 GB padded 差值精确等于
+  32 个 padding FAT 扇区；64 GB 原版负数 vs 补丁 0x3FFFFFFF 已双固件对照。
+- 证据边界：`D300_TIMER_TICK` 是测试桩，仿真结论不代表真机；800 tick 为回归窗口。
+- `probe_natural_fat32.py` 断言 59 → **62 项全 PASS**；`gate_all` 37 维全绿。

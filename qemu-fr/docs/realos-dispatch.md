@@ -8947,7 +8947,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 144. 自然启动挂载 FAT32 CF 镜像（A: 卷初始化）+ probe_natural_fat32（2026-12-21）
 
-* `D300_CF_STATUS=0x2C` + `D300_DEV5C=1` + `D300_DISPATCH=1` + tick 自然启动下，tid=21 完成
+* `D300_CF_STATUS=0x2C` + `D300_DISPATCH=1` + tick 自然启动下（最小集不含 DEV5C/EXPEED/CF_CD_IRQ，见 §147），tid=21 完成
   MBR/VBR/FAT/根目录读取与 `A:` 挂载；RW=1 创建 `NIKON001.DSC`/`DCIM`、更新 FAT 与 FSInfo，
   卷表 `fs=3 spc=64 nfats=2 fatsec=1056 totsec=8388608`，`84A2=1`，`9F58D442=0xC0000000`。
 * RW=0 在首条写命令 LBA=4256 被拒（ERR/ABRT）镜像零改动；`D300_CF_STATUS=0x20` 负对照不挂载。
@@ -8970,3 +8970,14 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 预置目录/文件的 4 GB FAT32 镜像自然启动挂载：扫描 LBA 4192→4320→4384，不读文件数据簇 4448，
   零写命令且镜像完整；`free16=0x0FFEC800`（5 簇已用），区别于空卡 `0x0FFED800`。
 * `probe_natural_fat32.py` 增 G 组 7 项，合计 **59 项全 PASS**；详见 handover §9.27 与 trace doc §7.6。
+
+
+## 147. 自查纠正：DEV5C 非必需 + 0x001A36DA 返回极性（2026-12-21）
+
+* 逐项关闭 A/B：`D300_DEV5C=0`、`D300_EXPEED=0`、`D300_CF_CD_IRQ=0` 均仍完成完整挂载
+  （48 ATA / 10 DMA 写 / DCIM+NIKON001.DSC）；只有关 `D300_DISPATCH`（0 ATA）或
+  `D300_SER50_IRQ`（2 ATA、卷表 0）或 `D300_CF_STATUS=0x20` 失败。撤回 §144 的 DEV5C 前置说法。
+* `0x001A36DA`：bits[3:2]==3 → 返回 `1<<ch`，否则 0；0x15CB76 用 `bne` 对非 0 放行，
+  0x2C(return1) 挂载成功、0x20(return0) 不挂载。改写 trace doc §2.2 旧“1=无卡”解释。
+* 探针改用最小必需开关并加 H 组 3 项（关 DISPATCH/SER50 必须失败），共 **62 项全 PASS**；
+  详见 handover §9.28 与 trace doc §7.7。
