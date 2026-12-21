@@ -30,6 +30,7 @@
 #include "exec/exec-all.h"
 #include "exec/address-spaces.h"
 #include "exec/cpu-common.h"
+#include "sysemu/reset.h"
 
 static void fr_cpu_set_pc(CPUState *cs, vaddr value)
 {
@@ -107,6 +108,22 @@ static void fr_cpu_reset_hold(Object *obj)
 #endif
 }
 
+/*
+ * monitor/QMP system_reset 的 CPU 复位入口。
+ *
+ * QEMU 8.2 的 qemu_devices_reset() 只显式复位 sysbus 设备树；CPU 不是
+ * sysbus 子设备（d300 把它挂在 machine 下），没有这个 legacy reset 回调就
+ * 会像 i386/s390 的 TODO 注释那样「system_reset 后 CPU 仍停在旧 PC/旧状态」。
+ * 回调在 qemu_system_reset() 的 cpu_synchronize_all_states() 之后运行，
+ * 这里调用 cpu_reset() 走 resettable 的 fr_cpu_reset_hold()（重读复位向量）。
+ */
+static void fr_cpu_machine_reset_cb(void *opaque)
+{
+    FRCPU *cpu = opaque;
+
+    cpu_reset(CPU(cpu));
+}
+
 static void fr_cpu_realize(DeviceState *dev, Error **errp)
 {
     FRCPUClass *fcc = FR_CPU_GET_CLASS(dev);
@@ -121,6 +138,7 @@ static void fr_cpu_realize(DeviceState *dev, Error **errp)
 
     qemu_init_vcpu(cs);
     cpu_reset(cs);
+    qemu_register_reset(fr_cpu_machine_reset_cb, dev);
 
     fcc->parent_realize(dev, errp);
 }

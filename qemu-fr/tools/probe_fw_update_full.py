@@ -203,6 +203,7 @@ def main():
         D300_FLASH_IMG=flash_out,
         D300_FW_PEER="1", D300_FW_PEER_LOG="1",
         D300_FW_DEV="1", D300_EXPEED="1", D300_EXPEED_BUS_OTHER="1",
+        D300_COLD_RESET="1", D300_COLD_RESET_LOG="1",
     )
     port = pnf.free_port()
     log = os.path.join(pnf.WORK, "fw_full.log")
@@ -288,6 +289,22 @@ def main():
                and "FR-FWPEER: 应答 0x9F58D44B=0x80" in logtxt
                and "FR-EXPEED-B: 帧 0" in logtxt))
 
+        # 同进程冷复位：D300_COLD_RESET=1 清 RAM（flash shadow 保留），
+        # CPU 复位向量从新 flash 镜像取出，重新跑固件并离开升级自旋。
+        hmp.cmd("system_reset", wait=0.3)
+        dl2 = time.time() + 5.0
+        pc_rst = None
+        while time.time() < dl2:
+            time.sleep(0.25)
+            pc_rst = hmp.pc()
+            if pc_rst not in (None, HALT_PC, 0, 0xFFFFFFFF):
+                break
+        logtxt2 = open(log, errors="replace").read()
+        check("6b. 冷复位（清 RAM + flash shadow）后从新镜像重新启动离开升级自旋",
+              pc_rst not in (None, HALT_PC, 0, 0xFFFFFFFF)
+              and "D300: 冷复位清零" in logtxt2,
+              "pc=%s" % (hex(pc_rst) if pc_rst is not None else None))
+
     finally:
         if g is not None:
             g.close()
@@ -363,7 +380,7 @@ def main():
         except Exception:
             p3.kill()
 
-    print("\nPASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启/无-bios 冷启动）全部成立（11 项）")
+    print("\nPASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启/无-bios 冷启动）全部成立（12 项）")
     return 0
 
 

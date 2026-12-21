@@ -2069,15 +2069,19 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `D300_EXPEED_BUS_OTHER`（+0x0A 位锁存）、`D300_EXPEED`。
 - **关键硬件语义**：升级例程开头 `sys_loc_cpu` 置 ILM=0x10，测试节拍须用 `D300_TIMER_LVL=0x12`
   且 `D300_TIMER_MAX=800`；否则擦除含 TBR 向量表的 `0xE0000..0xEFFFF` 后仍会被 lvl=8 节拍打断跑飞。
-- **新探针 `tools/probe_fw_update_full.py`（11/11 PASS）**：修改版固件（Ver.1.13 + CRC 重算）升级到
+- **新探针 `tools/probe_fw_update_full.py`（12/12 PASS）**：修改版固件（Ver.1.13 + CRC 重算）升级到
   `D300_FLASH_IMG` 后与源逐字节一致，PC 停在 SDRAM `0x9F58BF88` 终端自旋，新镜像 `-bios` 可启动；
   新增 `D300_FLASH_BOOT=1`：不传 `-bios` 由 flash 模型装入持久化镜像，复位 PC 等于镜像
   `0xEFFFC` 向量 `0x40000`、版本读回 `Ver.1.13`。`d300_flash.c` 注册复位处理清命令态并复原 shadow。
+- **FR CPU 接入 `system_reset`**：`target/fr/cpu.c` 参考 i386/s390 注册 legacy
+  `fr_cpu_machine_reset_cb -> cpu_reset()`；此前 QEMU 只复位 sysbus 树，CPU 挂在 machine 下，
+  monitor `system_reset` 后 PC/寄存器不归零。新增 `D300_COLD_RESET=1`：复位时清 8 块 RAM
+  （flash shadow 保留），同进程 `system_reset` 后从 `Ver.1.13` 新镜像重启到 `0x407dc`。
 - **gate**：新增「固件升级全流程」维，38 维全绿；原 `probe_fw_update.py` 8/8 与
   `probe_fw_update_inject.py` 9/9 回归通过。
 - **边界**：未走 `0x21C1F6` 菜单 UI / 未在 UI 任务上下文跑 `0x17AC50`（注入 tid1 下调用
   `0x1203CC` 会触发 UI/信号量并造成双升级流交错，实测改调 `0x17AC50` 停在 `0x9F58C2D6` 且
   flash 写点 `0x9F58BC3E/0x9F58C1DE` 交错，故探针按状态 1 成功路径顺序直接调用
-  `0x17A60E→0x17AE04→0x125A42→0x17AE82→0x14E614`）；bit5 未定位自然置位点；同进程
-  `system_reset` 未作为冷启动证据（脏 SDRAM 下仍停 `0x9F58BF88`）；对端替身不是真
-  A-CPU/EXPEED；flash 模型为无延迟命令子集。详见 `docs/cf-fw-update-chain.md §6`。
+  `0x17A60E→0x17AE04→0x125A42→0x17AE82→0x14E614`）；bit5 未定位自然置位点；对端替身不是真
+  A-CPU/EXPEED；flash 模型为无延迟命令子集；冷复位是清 RAM+读 flash 向量的板级模型，
+  不等于真机 Mask Boot ROM 上电。详见 `docs/cf-fw-update-chain.md §6`。

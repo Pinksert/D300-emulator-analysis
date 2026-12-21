@@ -156,6 +156,31 @@ static const uint8_t d300_boot_stub[] = {
     0x97, 0x00,                            /* jmp    @r0              */
 };
 
+/*
+ * D300_COLD_RESET=1：把 d300-b 的 RAM 区登记下来，复位时清零，模拟真机
+ * 断电/上电后 SRAM/SDRAM 内容丢失。默认关闭（既有 parity 复位语义不变）；
+ * flash 模型的 7MB 在 d300_flash.c 里单独处理（保留 shadow，不在此清单）。
+ */
+#define D300_COLD_RAM_MAX 32
+static uint8_t *d300_cold_ptr[D300_COLD_RAM_MAX];
+static gsize d300_cold_len[D300_COLD_RAM_MAX];
+static int d300_cold_n;
+
+static void d300_cold_reset(void *opaque)
+{
+    int i;
+
+    (void)opaque;
+    for (i = 0; i < d300_cold_n; i++) {
+        memset(d300_cold_ptr[i], 0, d300_cold_len[i]);
+    }
+    if (d300_env_on("D300_COLD_RESET_LOG")) {
+        qemu_log_mask(LOG_UNIMP,
+                      "D300: 冷复位清零 %d 块 RAM（flash shadow 保留）\n",
+                      d300_cold_n);
+    }
+}
+
 static void d300_map_ram(MachineState *machine, const char *name,
                          hwaddr base, hwaddr size)
 {
@@ -175,6 +200,11 @@ static void d300_map_ram(MachineState *machine, const char *name,
      */
     memory_region_init_ram_nomigrate(mr, NULL, name, size, &error_fatal);
     memory_region_add_subregion(get_system_memory(), base, mr);
+    if (d300_env_on("D300_COLD_RESET") && d300_cold_n < D300_COLD_RAM_MAX) {
+        d300_cold_ptr[d300_cold_n] = memory_region_get_ram_ptr(mr);
+        d300_cold_len[d300_cold_n] = memory_region_size(mr);
+        d300_cold_n++;
+    }
 }
 
 /*
@@ -732,6 +762,9 @@ static void d300_b_init(MachineState *machine)
         if (d300_env_on("D300_DEV5C") && cpu != NULL) {
             d300_add_dev5c(machine, D300_DEV5C_BASE, &cpu->env);
         }
+    }
+    if (d300_env_on("D300_COLD_RESET")) {
+        qemu_register_reset(d300_cold_reset, NULL);
     }
 }
 

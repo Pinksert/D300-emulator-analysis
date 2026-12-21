@@ -38,9 +38,9 @@ Nikon D300 B 固件使用大端 **CRC-16/XMODEM**（多项式 `0x1021`、初值 
 ## 4. 配套客户机验证边界
 
 - `qemu-fr/tools/probe_fw_update_inject.py` 已在 **9/9 PASS** 中验证：`B3000111.bin` 作为宿主启动后调用 `0x0017B52E` 可识别并接受 `B3000112.BIN`（返回 `1`、`0x9F59F8B8: 0x5A5A5A5A -> 1`、版本串 `"Ver.1.12 "`、4 条 ATA READ、0 条 DMA WRITE）。
-- **2026-12-21 更新**：QEMU 侧已有 `qemu-fr/tools/probe_fw_update_full.py`（11/11 PASS）跑通
+- **2026-12-21 更新**：QEMU 侧已有 `qemu-fr/tools/probe_fw_update_full.py`（12/12 PASS）跑通
   `0x17A60E → 0x17AE04 → 0x125A42 → 0x17AE82 → 0x14E614` 全数据通路与 SST 风格 Flash 模型
-  （修改版 Ver.1.13 镜像逐字节落盘 + 新镜像 `-bios` 重启 + `D300_FLASH_BOOT=1` 无 `-bios` 从持久化 flash 镜像冷启动），详见 `docs/cf-fw-update-chain.md §6`。
+  （修改版 Ver.1.13 镜像逐字节落盘 + 冷复位清 RAM 重启 + 新镜像 `-bios` 重启 + `D300_FLASH_BOOT=1` 无 `-bios` 从持久化 flash 镜像冷启动），详见 `docs/cf-fw-update-chain.md §6`。
   仍未验证：菜单 UI 任务上下文完整入口 `0x0021C1F6/0x17AC50`、`9F58D442` bit5 自然置位来源、
   真 A-CPU/EXPEED 对端模型，以及真机 64 GB 大卡在硬件时序、断电、坏扇区、满卡等条件下的动态表现。
 
