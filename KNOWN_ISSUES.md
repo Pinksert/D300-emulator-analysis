@@ -32,10 +32,18 @@
 
 ### 1. `[OPEN]` A↔B 真实 IPC 通信尚未打通（P1，当前最明确的缺口）
 
-- **现状**：`qemu-fr/tools/d300_ab_bridge.py` 已能同时启动 `d300-a`/`d300-b` 并验证
-  `0x0ACFA0` 帧编解码（好帧 `04 00 FB -> FRAME_OK`、坏校验 `FRAME_BAD_CKSUM`），但默认只到
-  `[CODEC/SKELETON]`；`--byte-mode` 在 1.2s 窗口内没有捕获到真实 A→B 固件转发字节或 B 端
+- **现状**：`qemu-fr/tools/d300_ab_bridge.py` 已能同时启动 `d300-a`/`d300-b`，正常模式为
+  透明字节流代理（`proxy_selftest()` 验证合法/短/坏帧原样转发、发送端零回包），并单独验证
+  `0x0ACFA0` 帧编解码（好帧 `04 00 FB -> FRAME_OK`、坏校验 `FRAME_BAD_CKSUM`），默认只到
+  `[CODEC/SKELETON]`；`--byte-mode` 现在自动启用 A-CPU UART3 socket 且 A 侧周期中断默认不限拍
+  （原 50 拍在 100ms 虚拟时间后停拍），但 1.2s 窗口内仍没有捕获到真实 A→B 固件转发字节或 B 端
   vec `0x1B` RX 命中，按诚实口径返回 **rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`**，不算通过。
+- **本轮 A-CPU 动态注入取证**（详见 [`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md) §7）：
+  向 `d300-a` UART3 Unix socket 注入 16 组候选帧（含 `01 03 01 02 03 F5`）后，A 日志逐字节出现
+  `FR-A-UART[0x00090]: rx` 与 `vec=0x24` 中断，`0x41952` 接收缓冲保存全部字节、`u16[0x4184A]`
+  计数正确、`u8[0x41A63]=0xFF`；但 RX 状态 `u8[0x41A5B]` 保持 0、`u16[0x41844/0x41848/0x4184C]`
+  保持 0、A TX 日志为 0、周期中断返回 PC 持续 `0x000FE510`，未观察到协议任务 `0x0ACC32` 进入解析。
+  阻塞点因此收敛为**固件协议任务唤醒/解析握手尚未满足**，ISR/接收缓冲命中不能冒充 A↔B 贯通。
 - **B-CPU CTR5C 帧口**（`d300_ctr5c.c` + `d300_evt.c/.h`）已实现：
   - `D300_CTR5C_SOCK` Unix Socket 整帧模式：kick `+0x00 <- 0x000B` 触发 TX，RX 写
     `0x9F58D87C`，默认 IRQ vec 0；
@@ -64,9 +72,9 @@
     仍为表结构/空项口径差异；`0x20` 是 A 侧变长特例（`len=u8[0x3F5CD]`, `src=0x3F4C8`）。
   - **边界**：该报告为全程静态反汇编，不含动态帧往返；`0x11/0x22/0x41` 尾部字节语义未证实，
     不能把 11 项差异直接判成固件 bug 或已对齐。
-- **下一步**：按审计报告的 PC/表地址把 A 侧 UART3 收发链与 B 侧 CTR5C socket 真流量接通；
-  先补逐字节 TX 端到端断言，再用真实双固件帧验证 70 项命令表与 11 项差异，保留 `--byte-mode`
-  未完成时 rc=2 的诚实口径。
+- **下一步**：继续追 A 侧协议任务 `0x0ACC32` 的等待对象/唤醒路径与帧头握手（当前瓶颈在任务
+  未进入 `0x0AD030` 解析，不是 UART3 RX）；同时补逐字节 TX 端到端断言，再用真实双固件帧验证
+  70 项命令表与 11 项差异，保留 `--byte-mode` 未完成时 rc=2 的诚实口径。
 
 ### 2. `[OPEN]` 物理按键到菜单导航仍阻塞（P1）
 
