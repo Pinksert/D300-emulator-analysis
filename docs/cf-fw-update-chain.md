@@ -132,8 +132,15 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   `D300_FLASH_DQ6=1`（配合忙时序：经 `target/fr` 读后钩子 `fr_flash_load_cb` 使忙时 base 读
   DQ7=0、DQ6 连续读 `0x00/0x40` 翻转；busy 结束日志 `busy done ... polls=N`，忙时写告警
   `WARNING store while busy`）、`D300_FLASH_PROTECT=<start>:<size>` 或 `=1`（首尾 4KB 写保护，
-  末扇区为芯片末 `0x83F000`）、`D300_FLASH_STATS=1`（复位统计行）。新探针 `probe_flash_model.py`
-  **54/54 PASS**（原 28 项 + CFI 10 项 + DQ5 10 项 + 上 1MB 记录区 5 项 + 旧 7MB 镜像迁移 1 项）；
+  末扇区为芯片末 `0x83F000`）、`D300_FLASH_STATS=1`（复位统计行）。2026-12-22 多智能体轮再补默认关
+  开关（详见 §6.9）：`D300_FLASH_DQ2=1`（擦除忙时 DQ2 翻转，配合 `D300_FLASH_DQ6` 得 `0x00/0x44`）、
+  `D300_FLASH_DQ3=1` + `D300_FLASH_DQ3_US`（扇区擦除计时位，默认 50us）、
+  `D300_FLASH_BAD_BLOCKS=<start:size[,...]>`（擦写失败锁存 DQ5、不改 shadow/镜像）、
+  `D300_FLASH_SECTOR_ERASE_US`/`D300_FLASH_BLOCK_ERASE_US`/`D300_FLASH_CHIP_ERASE_US` 分项时长、
+  `D300_FLASH_TIMING_PROFILE=datasheet`（SST39VF6401B DS20005008B 典型值：4K/64K 18ms、整片 40ms、
+  字编程 7us）、`D300_FLASH_BLOCK64K=1`（`0x50` 擦 64KB 对齐块）。新探针 `probe_flash_model.py`
+  **76/76 PASS**（原 28 项 + CFI 10 项 + DQ5 10 项 + 上 1MB 记录区 5 项 + 旧 7MB 镜像迁移 1 项 +
+  DQ2/DQ6 6 项 + DQ3 3 项 + 坏块 7 项 + datasheet profile/分项时长/BLOCK64K 6 项）；
   `probe_fw_update_full.py` 12/12 回归；`probe_fw_update_faults.py` 5/5、首项实测 `max_polls=154`。
 - `qemu-fr/hw/fr/d300_fwpeer.c/.h`：`D300_FW_PEER=1` 握手对端定时器替身。
 - `d300_ser50.c`：`D300_FW_DEV=1` 时 `0x50000104` bit6 跟随 `0x7000000A` bit4（默认关，
@@ -166,13 +173,13 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - flash 模型注册复位处理：清命令状态（state/id_mode）并从 shadow 复原客户机可见 RAM
   （mmap 镜像不变）；默认关闭时不影响既有路径。
 
-`gate_all.sh` 已扩至 **50 维全绿**：在「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」
+`gate_all.sh` 已扩至 **51 维全绿**：在「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」
 「UI266 菜单入口」「Flash 模型命令/时序」之后，新增「A-CPU 复位生命周期」27/27、
-「D442 事件22自然链」28/28、「固件升级负路径」80/80、「物理按键输入线」23/23、
-「整体0x17AC50任务上下文」27/27（8MB 模型下无 ROM 替身，另有 A-CPU UART 7/7、升级故障/掉电 5/5、
-A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
-`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 54/54；原 `probe_fw_update.py`（8/8）与
-`probe_fw_update_inject.py`（9/9）回归通过。
+「D442 事件22自然链」28/28、「固件升级负路径」80/80、「物理按键输入线」84/84、
+「整体0x17AC50任务上下文」27/27、「0x17AC50自然入口(vec25)」33/33（8MB 模型下无 ROM 替身，
+另有 A-CPU UART 7/7、升级故障/掉电 5/5、A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、
+`probe_reset_devices.py` 26/26、`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 76/76；
+原 `probe_fw_update.py`（8/8）与 `probe_fw_update_inject.py`（9/9）回归通过。
 
 ### 6.5 明确边界（未声称的部分）
 
@@ -188,9 +195,10 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
   0x12EE6A 其余副作用（`0x9F58D87B` 等）或真实位串行从机协议。
 - **Flash 模型仍不是完整芯片**：默认同步完成；忙时序（`D300_FLASH_TIMING=1`）基于虚拟时钟，
   可选 `D300_FLASH_DQ6=1` 经读后钩子实现 DQ7/DQ6 toggle；CFI 0x98 与 DQ5 Erase/Program Error
-  已按手册/模型扩展实现（**DQ5 非 SST39VF6401B 原生位**，属 JEDEC/AMD 风格扩展）；无 DQ2/DQ3、
-  坏块、真实擦写物理时延。整颗 8MB（含上 1MB 记录区 `0x740000..0x840000`）已共享同一命令
-  状态机，无替身整体跑 `0x17AC50` 已成立（§6.8）。
+  已按手册/模型扩展实现（**DQ5 非 SST39VF6401B 原生位**，属 JEDEC/AMD 风格扩展）；2026-12-22
+  再补默认关 DQ2/DQ3/坏块/分项时长/datasheet 典型值时序/`0x50` 64KB 块选项，但仍是虚拟时钟近似
+  （非真实模拟阵列/单元物理时延，非真机硅验证）。整颗 8MB（含上 1MB 记录区 `0x740000..0x840000`）
+  已共享同一命令状态机，无替身整体跑 `0x17AC50` 已成立（§6.8）。
   持久化重启有两路验证：把新镜像作为 `-bios` 启动，或 `D300_FLASH_BOOT=1` 不传 `-bios` 由
   flash 模型在 CPU 复位前装入镜像；两者都仍由 `fr_cpu_reset_hold` 读向量表直接进入固件，
   不等同于真机断电后由 Boot ROM 从外部 Flash 重新装载。
@@ -261,6 +269,7 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
   公式/`DEE1`/控制口期望三者 `0x04`、`DEA4=0x04000000`，空闲 `DEE1=0`，另验 `0x01→0x02`/
   `0x40→0x80`。边界：这不是完整键盘行列矩阵/逐键命名，也未从物理按键导航到菜单屏
   （UI 绘制还缺 `vec 0x25 → set_flg(4,0x20000000)`）。详见 `results/analysis/key_scan_matrix.md`。
+  **（2026-12-22 后续见 §6.9：完整输入线/键码表矩阵 84/84 与 `vec 0x25` 自然入口 33/33 已补上。）**
 - **真实任务上下文整体 `0x17AC50`**：`probe_fw_update_ac50.py` **27/27 PASS**（8MB 模型下无 ROM
   替身），报告 `results/analysis/fw_update_ac50_context.md`。静态纠正：`0x17AC50` 的两个调用者是
   UI 动作回调 `0x21CB2C`（屏 267）与 `0x248D66`（屏 261），无专属任务/TCB；`0x1203CC` 是记录区
@@ -270,8 +279,8 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
   `0x1203CC`/`0x14E614` 命中 (`r15=0x9f805ab4`)、PC 停 `0x9F58BF88`、终态 TCB 仍为任务 7、
   8MB flash 镜像低 7MB 逐字节等于修改版源 (`Ver.1.13 `，CRC `0xd3a6`)。
 - **原仍未覆盖**：上 1MB 记录区同芯片 flash 模型（已于 §6.8 关闭）、`vec 0x25` 显示
-  完成事件（让 `0x21CB2C`/`0x248D66` 外层回调自然进入 `0x17AC50`）、真实 CF 卡 CIS 硬件确认、
-  完整按键矩阵与逐键命名、DQ2/DQ3/坏块与真实擦写时延。
+  完成事件、真实 CF 卡 CIS 硬件确认、完整按键矩阵与逐键命名、DQ2/DQ3/坏块与真实擦写时延
+  （除真机 CF CIS 确认与未证实物理键名外，均于 §6.9 补齐/关闭）。
 
 ### 6.8 上 1MB 记录区并入同芯片模型（2026-12-22，缺口关闭）
 
@@ -293,6 +302,56 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
   命中及 **`D300_FLASH_BOOT=1` 冷启动**读回 `Ver.1.13`、记录区与索引表。`probe_flash_model.py`
   增至 **54/54**（新增上 1MB 记录区 5 项 + 旧 7MB 镜像迁移 1 项）；`probe_fw_update_full.py`
   12/12（8MB 镜像低 7MB 等于修改版源、上 1MB 全 0xFF）；`probe_fw_update_faults.py` 5/5
-  （8MB 镜像断言）。`gate_all.sh` 仍为 50 维。
+  （8MB 镜像断言）。当时 `gate_all.sh` 为 50 维（§6.9 后 51 维，`probe_flash_model.py` 76/76）。
 - **关闭后仍剩的边界**：`vec 0x25` 显示完成事件（`0x21CB2C`/`0x248D66` → `0x17AC50` 自然
-  入口）、真实 CF 卡 CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块与真实擦写物理时延。
+  入口）、真实 CF 卡 CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块与真实擦写物理时延
+  （2026-12-22 多智能体轮后续见 §6.9）。
+
+### 6.9 多智能体轮：DQ2/DQ3/坏块、完整按键矩阵、vec 0x25/0x27 自然入口（2026-12-22）
+
+- **Flash 模型（`flash_dq2_dq3_badblock.md`，`probe_flash_model.py` 76/76）**：
+  - `D300_FLASH_DQ2=1`（需 `D300_FLASH_TIMING=1`）：擦除忙时 base/状态读 DQ2 翻转 `0x00/0x04`，
+    编程忙 DQ2=0；与 `D300_FLASH_DQ6=1` 同开时擦除 `0x00/0x44`、编程仅 DQ6 翻 `0x00/0x40`。
+  - `D300_FLASH_DQ3=1` + `D300_FLASH_DQ3_US`（默认 50us）：4KB 扇区擦除（`0x30`）计时窗内 DQ3=0
+    窗后 1，块/整片擦除 DQ3=1，编程 DQ3=0；仅 base..base+3 状态窗可见。
+  - `D300_FLASH_BAD_BLOCKS=<start:size[,start:size...]>`（相对 base，最多 16 段）：与坏块相交的
+    擦除/编程失败并锁存 DQ5（`0xA0`），shadow/镜像不变；整片擦除遇任一坏块整体失败。
+  - 分项时长 `D300_FLASH_SECTOR_ERASE_US`/`BLOCK`/`CHIP` 覆盖 `ERASE_US`；
+    `D300_FLASH_TIMING_PROFILE=datasheet` 取 Microchip/SST SST39VF6401B/6402B DS20005008B/C
+    典型值（4K=18ms、64K=18ms、整片=40ms、字编程=7us；默认关）；`D300_FLASH_BLOCK64K=1` 让
+    `0x50` 擦 64KB 对齐块（默认仍为 4KB 扩展）。固件只经 SST 解锁序列核对高 16 位厂商 ID `0x00BF`，
+    真实芯片型号未确认，故资料选择与扩展均记为模型假设（DQ5/`0x50` 仍非 SST 原生）。
+  - 回归：`probe_fw_update_full.py` 12/12、`probe_fw_update_faults.py` 5/5、
+    `probe_fw_update_negative.py` 80/80 保持通过。
+- **完整按键矩阵（`key_matrix_full.md`，`probe_key_matrix.py` 84/84，约 66s）**：
+  - 键码表 `0x9F5AF810` 来源闭合到 ROM `0x26F56C`（boot `0x403C2` 复制 ROM `0x26F534..0x28117C`
+    长度 `0x11C48` → RAM `0x9F5AF7D8..0x9F5C1420`，+0x38 即表）。
+  - 7 根低有效输入线（port `0x70000008` bits 15,9,8,7,6,5,4，掩码 `0x83F0`）→ `0x137BE2`
+    `DEE1=(keys<<1)&0xFE`；`0x138A2C` 打包 `DEA4` 字节 `[DEE1, T', FP2, state[8]&0xE0]`，默认事件
+    字 `DEE1<<24`；单帧比较 `DEE0/DEE1`，镜像 `D44A`。mode2 `0x7000000C` bits7:6 三采样去抖
+    （ROM `0x1C0244` 表 `{0,2,1,3}` → `0x9F58D452` bits1:0），不影响 `DEA4`。
+  - 模型控制口 `0x70000020` 增加 `+4..+7` 回读（默认关行为不变）；探针新增逐线/多键
+    （如 `0x15→0x2A→0x2A000000`、`0x7F→0xFE→0xFE000000`）/mode2/表与状态回读共 61 项。
+  - 只有 `keys` bit1（`0x02`→`DEE1 0x04`→事件 `0x04000000`）有 OK/确认/动作证据；其余键名与
+    mode2 物理含义明确标“未定”，未做物理到菜单屏的按键导航断言。
+- **vec 0x25/0x27 完成事件自然入口（`ac50_vec25_natural_entry.md`，`probe_ac50_vec25.py` 33/33）**：
+  - 默认关 `D300_DISP_DONE_IRQ=1`：`d300_lcd.c` 建 0x40060000 显示/OSD/EDMA 块（+0x80 命令
+    `0x4600/0x4700/0x4780` 引发完成，u16 状态 +0x32 bits 0x20/0x08/0x04，ISR W1C；+0x180 命令
+    `0x4000/0x4004` → 状态 0x04）与 0x40020000 DMA 块（0x40021000 内配置/状态，0x40021FFE
+    bit 0x8000）；经 `fr_request_irq` 真实投递 vec `0x25`（TBR 反向槽 `0xEFF68` → ISR `0x042AD2`
+    `set_flg(4,0x20000000)`）与 vec `0x27`（槽 `0xEFF60` → ISR `0x042C9E` `set_flg(4,0x80000)`）；
+    默认级 `0x17`，可用 `D300_DISP_DONE_VEC/_LVL`、`D300_DISP_DMA_VEC/_LVL` 覆盖，与
+    `D300_LCD`/`D300_EXPEED_TRACE` 互斥（同占 0x40020000 则报错退出）。
+  - 实测：16 次显示 kick → 16 次 vec25 受理与 W1C 应答；12 次 DMA kick → 12 次 vec27 受理与应答；
+    UI 回调 `0x21CB2C`（屏 267）→ `0x1333AC`/`0x161802`/`0x146710` 全链自然跑完并 `call 0x17AC50`，
+    停 `0x9F58BF88`；8MB 镜像低 7MB 为修改版并记录区/索引表落盘，ROM 未改、任务 7 TCB/SP 保持；
+    默认关对照仍阻塞在 `wai_flg(4,0x20000000)` 且无 vec25/27。
+  - 边界：完成时序为零延迟模型假设；屏幕 261（`0x248D66`）路径未单独跑；其余 DMA 通道未建模；
+    FR 未建模 ICR，设备按向量号+等级显式投递。
+- **闸门与回归**：`gate_all.sh` 新增第 51 维「0x17AC50自然入口(vec25)」；合并后主构建复核
+  `probe_ac50_vec25.py` 33/33、`probe_fw_update_ac50.py` 27/27、`probe_ui266_entry.py` PASS、
+  `probe_key_matrix.py` 84/84、`probe_cf.py` 52/52、`probe_flash_model.py` 76/76、
+  `probe_fw_update_full.py` 12/12、`probe_fw_update_faults.py` 5/5、
+  `probe_fw_update_negative.py` 80/80；全量 51 维复核见 §6.4/README。
+- **剩余边界**：真实 D300 CF 卡 CIS 硬件确认（本地无法做）、未证实物理键名/mode2 语义与按键到
+  菜单屏的物理导航、屏幕 261 路径、其余 DMA 通道、显示完成零延迟假设、真实硅芯片型号确认。

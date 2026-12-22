@@ -9101,3 +9101,28 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   `0x14E614` 主升级到 `0x9F58BF88`，8MB 镜像低 7MB 等于修改版源；`D300_FLASH_BOOT=1` 冷启动
   读回 `Ver.1.13`。`gate_all.sh` 仍 50 维全绿。
 * 剩余边界：`vec 0x25` 显示完成事件、真机 CF CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块。
+
+
+## 157. 多智能体轮：Flash DQ2/DQ3/坏块/时序 profile、完整按键矩阵、vec 0x25/0x27 自然入口（2026-12-22）
+
+* Flash：默认关 `D300_FLASH_DQ2=1`/`D300_FLASH_DQ3=1`+`D300_FLASH_DQ3_US`(50us)/
+  `D300_FLASH_BAD_BLOCKS=<start:size[,...]>`(≤16 段，失败锁存 DQ5=0xA0)/
+  `D300_FLASH_SECTOR_ERASE_US`/`BLOCK`/`CHIP`/`D300_FLASH_TIMING_PROFILE=datasheet`/
+  `D300_FLASH_BLOCK64K=1`；`probe_flash_model.py` 76/76（+DQ2/DQ6 6、DQ3 3、坏块 7、
+  profile/时长/BLOCK64K 6）；full 12/12、faults 5/5、negative 80/80。报告
+  `results/analysis/flash_dq2_dq3_badblock.md`。
+* 按键：键码表 `0x9F5AF810` 来自 ROM `0x26F56C`（boot `0x403C2`）；7 线掩码 `0x83F0` →
+  `DEE1=(keys<<1)&0xFE`、事件 `DEE1<<24`、mode2 三采样去抖；控制口 `+4..+7` 回读；
+  `probe_key_matrix.py` 84/84（~66s）；仅 bit1 有 OK/动作证据，其余键名标未定。报告
+  `results/analysis/key_matrix_full.md`。
+* vec25/27：默认关 `D300_DISP_DONE_IRQ=1` 建 0x40060000 显示块 + 0x40020000 DMA 块，真实投递
+  vec `0x25`（ISR 0x042AD2 → set_flg(4,0x20000000)）与 vec `0x27`（ISR 0x042C9E →
+  set_flg(4,0x80000)），lvl 0x17；与 `D300_LCD`/`D300_EXPEED_TRACE` 互斥。
+  `probe_ac50_vec25.py` 33/33：16 次显示/12 次 DMA kick 全应答，UI 回调 `0x21CB2C` 自然跑完
+  绘制/DMA 链并 call `0x17AC50`，停 `0x9F58BF88`，8MB 镜像与记录区落盘；默认关仍阻塞。
+  报告 `results/analysis/ac50_vec25_natural_entry.md`。边界：零延迟假设、屏幕 261 未单独跑、
+  其余 DMA 通道未建模。
+* gate：新增第 51 维「0x17AC50自然入口(vec25)」；合并后主构建复核 vec25 33/33、ac50 27/27、
+  ui266 PASS、key 84/84、cf 52/52、flash 76/76、full 12/12、faults 5/5、negative 80/80。
+* 剩余边界：真实 CF CIS 硬件确认、未证实键名/mode2 语义与按键到菜单屏导航、屏幕 261 路径、
+  其余 DMA 通道、显示完成零延迟假设、真实硅芯片型号确认。

@@ -2209,3 +2209,52 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **gate**：仍 50 维（未增维），全量 `gate_all.sh` 复核通过。
 - **剩余边界**：`vec 0x25` 显示完成事件（`0x21CB2C`/`0x248D66` → `0x17AC50` 自然入口）、
   真实 CF 卡 CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块与真实擦写时延。
+
+
+### 9.38 多智能体轮：Flash DQ2/DQ3/坏块/时序 profile、完整按键矩阵、vec 0x25/0x27 自然入口（2026-12-22）
+
+- **Flash（默认关，`results/analysis/flash_dq2_dq3_badblock.md`）**：`D300_FLASH_DQ2=1`（需
+  `D300_FLASH_TIMING=1`；擦除忙 base/状态读 DQ2 `0x00/0x04`，编程忙 DQ2=0；配 DQ6 擦 `0x00/0x44`、
+  编程 `0x00/0x40`）、`D300_FLASH_DQ3=1` + `D300_FLASH_DQ3_US`（默认 50us，4K `0x30` 扇区擦除
+  计时窗内 0 窗后 1，块/整片擦 1，编程 0，仅 base..base+3 可见）、
+  `D300_FLASH_BAD_BLOCKS=<start:size[,...]>`（相对 base，最多 16 段；相交擦写失败锁存 DQ5=`0xA0`
+  且不改 shadow/镜像；整片擦除遇坏块整体失败）、分项时长 `D300_FLASH_SECTOR_ERASE_US`/
+  `BLOCK`/`CHIP`、`D300_FLASH_TIMING_PROFILE=datasheet`（SST39VF6401B/6402B DS20005008B/C
+  典型值 4K/64K=18ms、整片=40ms、字编程=7us）、`D300_FLASH_BLOCK64K=1`（`0x50` 擦 64KB 对齐块，
+  默认仍 4KB 扩展）。固件只核对高 16 位厂商 ID `0x00BF`，真实芯片型号未确认；DQ5/`0x50` 仍为
+  模型扩展。`probe_flash_model.py` 54→**76/76**（+K1-K6 DQ2/DQ6、L1-L3 DQ3、M1-M7 坏块/统计、
+  N1-N6 profile/时长/BLOCK64K/负对照）；`probe_fw_update_full.py` 12/12、
+  `probe_fw_update_faults.py` 5/5、`probe_fw_update_negative.py` 80/80 保持通过。
+- **完整按键矩阵（默认关，`results/analysis/key_matrix_full.md`）**：键码表 `0x9F5AF810` 来源闭合
+  到 ROM `0x26F56C`（boot `0x403C2` 复制 ROM `0x26F534..0x28117C` 长度 `0x11C48` →
+  RAM `0x9F5AF7D8..0x9F5C1420`，+0x38 即表）。7 根低有效输入线（port `0x70000008` bits
+  15,9,8,7,6,5,4，掩码 `0x83F0`）→ `0x137BE2` `DEE1=(keys<<1)&0xFE`；`0x138A2C` 打包 `DEA4`
+  字节 `[DEE1, T', FP2, state[8]&0xE0]`，默认事件字 `DEE1<<24`；单帧比较 `DEE0/DEE1`、镜像
+  `D44A`；mode2 `0x7000000C` bits7:6 三采样去抖（ROM `0x1C0244` `{0,2,1,3}` →
+  `0x9F58D452` bits1:0），不影响 `DEA4`。模型控制口 `0x70000020` 增 `+4..+7` 回读。
+  `probe_key_matrix.py` 23→**84/84**（~66s；保留原 23 项，新增 61 项逐线位/mode2/多键/键码表
+  逐项对照/控制口回读）。仅 `keys` bit1（`0x02`→`DEE1 0x04`→事件 `0x04000000`）有 OK/确认/动作
+  证据；其余物理键名与 mode2 语义标“未定”，未做物理按键到菜单屏导航断言。
+- **vec 0x25/0x27 完成事件自然入口（默认关，`results/analysis/ac50_vec25_natural_entry.md`）**：
+  `D300_DISP_DONE_IRQ=1` 时 `d300_lcd.c` 建显示块 `0x40060000`（+0x80 命令 `0x4600/0x4700/0x4780`
+  触发完成，u16 状态 +0x32 bits 0x20/0x08/0x04，ISR W1C；+0x180 命令 `0x4000/0x4004` → 状态
+  0x04）与 DMA 块 `0x40020000`/`0x40021000`（状态 `0x40021FFE` bit 0x8000），经 `fr_request_irq`
+  真实投递 vec `0x25`（TBR=0xEFC00 反向槽 `0xEFF68` → ISR `0x042AD2` `set_flg(4,0x20000000)`）
+  与 vec `0x27`（槽 `0xEFF60` → ISR `0x042C9E` `set_flg(4,0x80000)`）；默认 lvl `0x17`，
+  `D300_DISP_DONE_VEC/_LVL`、`D300_DISP_DMA_VEC/_LVL`、`D300_DISP_DONE_LOG` 可调；与
+  `D300_LCD`/`D300_EXPEED_TRACE` 互斥（重叠即报错退出）；FR 未建模 ICR，设备按向量号+等级
+  显式投递（此前误判 vec 0x23/lvl 0x16 已纠正）。`probe_ac50_vec25.py` **33/33**：16 次显示 kick
+  →16 次 vec25 受理→16 次 W1C，12 次 DMA kick→12 次 vec27 受理→12 次应答；`0x042AD2`/
+  `0x042C9E`/`0x1333AC`/`0x161802`/`0x146710`/`0x21CB2C`/`0x1203CC`/`0x14E614`/`0x17AC50` 命中，
+  UI 回调自然跑完整条绘制/DMA 链并 call `0x17AC50`，停 `0x9F58BF88`，8MB 镜像低 7MB 等于修改版
+  且记录区/索引表落盘、ROM 未改、任务 7 TCB/SP 保持；默认关仍阻塞 `wai_flg(4,0x20000000)` 且
+  镜像原版。边界：零延迟完成是模型假设；屏幕 261（`0x248D66`）路径未单独跑；其余 DMA 通道未建模。
+- **合并后主构建复核**：`probe_ac50_vec25.py` 33/33、`probe_fw_update_ac50.py` 27/27、
+  `probe_ui266_entry.py` PASS、`probe_key_matrix.py` 84/84、`probe_cf.py` 52/52、
+  `probe_flash_model.py` 76/76、`probe_fw_update_full.py` 12/12、`probe_fw_update_faults.py` 5/5、
+  `probe_fw_update_negative.py` 80/80。
+- **gate/docs**：`gate_all.sh` 新增第 51 维「0x17AC50自然入口(vec25)」（51 维）；README 最新进展/
+  环境表/工具表计数、`docs/cf-fw-update-chain.md` §6.3/§6.4/§6.5/§6.9、`realos-dispatch.md` §157
+  同步；`key_scan_matrix.md` §5 加新报告指针。
+- **剩余边界**：真实 D300 CF 卡 CIS 硬件确认（本地无法做）、未证实物理键名/mode2 语义与物理按键
+  到菜单屏的导航、屏幕 261 路径、其余 DMA 通道、显示完成零延迟假设、真实硅芯片型号确认。
