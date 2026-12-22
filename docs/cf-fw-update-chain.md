@@ -355,3 +355,47 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   `probe_fw_update_negative.py` 80/80；全量 51 维复核见 §6.4/README。
 - **剩余边界**：真实 D300 CF 卡 CIS 硬件确认（本地无法做）、未证实物理键名/mode2 语义与按键到
   菜单屏的物理导航、屏幕 261 路径、其余 DMA 通道、显示完成零延迟假设、真实硅芯片型号确认。
+
+### 6.10 显示/DMA 完成延迟、vec 0x27 辅助 DMA 通道、屏 261 路径与 Spansion profile（2026-12-22）
+
+关闭 §6.9“剩余边界”中的四项：屏幕 261 路径、其余 DMA 通道、零延迟假设、硅芯片型号（按外部丝印对齐）。
+
+- **屏 261 回调 `0x248D66` 自然入口（`vec25_delay_aux_screen261.md`，`probe_ac50_screen261.py` 29/29）**：
+  - 屏 261 上下文 `C=0x9F5BDA50`（row0 指针 `0x9F5BDA70`）；任务 7 真实栈进入回调 `0x248D66`
+    → `0x248E20→0x1616F0` 绘制、`0x14CD16/0x14CD54→0x146710` DMA → `0x248E06 ldi #0x17AC50;
+    `0x248E0C call r12` → `0x17AC50` → `0x1203CC` 记录区落盘 → `0x14E614` 主升级 → 停 `0x9F58BF88`。
+  - 实测：16 次显示 kick → 16 次 vec25 受理/回 16 次 W1C 应答；12 次 DMA kick → 12 次 vec27 受理/12 次应答；
+    `0x042AD2`/`0x042C9E`/`0x248D66`/`0x248E0C`/`0x1203CC`/`0x14E614` 全部命中；8MB 镜像低 7MB=修改版、
+    记录区 24100B×2（`aa550001`/`aa550002`）+索引表落盘、ROM 未改；默认关对照任务 7 阻塞在
+    `wai_flg(4,0x20000000)`、无 vec25/27、flash 原版。
+- **完成延迟（默认 0 = 原零延迟）**：`D300_DISP_DONE_DELAY_US` / `D300_DISP_DMA_DELAY_US`（`QEMU_CLOCK_VIRTUAL`
+  定时器，到期才置 status 并 `fr_request_irq`）；忙中重写命令合并 pending 并重装，写 0 停机取消 pending，
+  `d300_dispdone_reset` 先 `timer_del` 两定时器再清状态。`probe_vec25_delay_dma.py` **56/56**：
+  500us/100us 双延迟整链仍自然到 `0x9F58BF88`；500us 等待链证明固件先真实进入 `wai_flg`（`0x13341E`）
+  再被延迟 ISR 唤醒，且每条显示命令都在上一条完成后才发出；0us 回归零延迟日志、计数同构；
+  100ms 设备级验证忙中重装（pending `0x20→0x24` 合并一次到期）、写 0 取消（无完成/无 vec25）、
+  `system_reset` 取消定时器并清状态。
+- **vec 0x27 其余 DMA 通道块**：ISR `0x042C9E` 除 `0x40021FFE` bit0x8000（flag4 0x80000）外还检查
+  `0x400F000A` bit0x8000→flag4 0x100000、`0x401F000A` bit0x8000→flag4 0x200000、
+  **`0x400B0006` bit0x0080**→flag6 0x20000（旧笔记 `0x400B000A` 按反汇编 `0x042D28` 纠正）。
+  模型三块 0x100 窗口：`+0x00` 写非 0 触发完成→置状态位并经 vec 0x27 请求，状态读回+W1C，
+  仅主通道与三块全部清零才 `fr_cancel_irq(vec27)`。E 段逐通道设备级触发→真实 vec27 ISR→flag 位新增
+  →W1C 归零互不干扰（总受理 4、ISR 命中 4；flag4 `0x380000`、flag6 `0x20000`）；默认关对照零变化。
+- **Spansion S29GL064A90BFIR3 profile（`spansion_flash_alignment.md`，`probe_flash_model.py` 76→98/98）**：
+  - 外部丝印 `GL64A90BFIR3`（R3 top boot，64Mb x8/x16，S29GL-A_00 Rev A Amd 11）；默认 `D300_FLASH_PROFILE`
+    不设时 SST 模型逐字节不变（O21/O22 负对照）。
+  - `D300_FLASH_PROFILE=spansion_gl064a`：读 ID `0001/227E/2210/2201`（32 位 `0x0001227E`；固件
+    `0x28117C` 的 `0x00BF0000` 判断为假，应转 `0x40AAA/0x40554` 通用分支——静态推断未跑固件升级实测）；
+    Spansion CFI 表；解锁地址 `555h/2AAh` 按 A11+ Don't care 取低 11 位掩码 `0x7FF`
+    （`0xAAAA/0x5554` 与 `0xAAA/0x554` 均等价，O3/O12）；`0x98@word55` 单周期 CFI、仅 `0xF0` 退出、
+    autoselect 中可再进 CFI、三周期 `AA 55 98` 拒绝；`0x30` 按地址对齐 64KB 扇区（`<0x7F0000`）或
+    8KB boot 扇区（`0x7F0000..0x800000`）；`0x10` 整片擦全 8MB；SST 扩展 `0xB0/0x50/0x60/0x70` 忽略。
+  - `D300_FLASH_TIMING_PROFILE=spansion`：扇区/块 0.5s、整片 64s、字编程 60us；器件 profile+TIMING
+    未显式指定时自动选用，`datasheet`/`*_US` 逐项覆盖（O17–O20）。
+  - 边界：CFI 偏移沿用“偏移=CFI 地址”；WP#/ACC/Unlock Bypass/Write Buffer/Suspend/RY-BY#/硬件 RESET#
+    未建模；芯片型号来自外部丝印，本地无实板复核；未在 Spansion profile 下重跑固件升级全流程。
+- **闸门与回归**：`gate_all.sh` 新增第 52 维「屏261回调自然入口」、第 53 维「显示/DMA延迟+辅助通道」
+  （53 维）；合并主构建复核 `probe_flash_model.py` 98/98、`probe_ac50_screen261.py` 29/29、
+  `probe_vec25_delay_dma.py` 56/56、`probe_ac50_vec25.py` 33/33，全量 53 维见 README。
+- **剩余边界**：真实 D300 CF 卡 CIS 硬件确认（本地无法做）、未证实物理键名/mode2 语义与按键到菜单屏的
+  物理导航、规范器件 profile 下固件升级实跑、显示/DMA 延迟仅时间近似、辅助 DMA 通道语义简化（未追到写者）。

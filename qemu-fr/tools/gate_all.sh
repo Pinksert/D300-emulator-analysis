@@ -61,6 +61,8 @@ run "固件升级负路径" python3 tools/probe_fw_update_negative.py
 run "物理按键输入线" python3 tools/probe_key_matrix.py
 run "整体0x17AC50任务上下文" python3 tools/probe_fw_update_ac50.py
 run "0x17AC50自然入口(vec25)" python3 tools/probe_ac50_vec25.py
+run "屏261回调自然入口" python3 tools/probe_ac50_screen261.py
+run "显示/DMA延迟+辅助通道" python3 tools/probe_vec25_delay_dma.py
 run "门铃器件断言"     bash --norc --noprofile "$PWD/tools/probe_dev5c.sh"
 run "调度器器件断言"   bash --norc --noprofile "$PWD/tools/probe_disp.sh"
 run "记录链门控"       bash --norc --noprofile "$PWD/tools/probe_record_chain.sh"

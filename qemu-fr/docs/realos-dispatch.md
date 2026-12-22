@@ -9126,3 +9126,25 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   ui266 PASS、key 84/84、cf 52/52、flash 76/76、full 12/12、faults 5/5、negative 80/80。
 * 剩余边界：真实 CF CIS 硬件确认、未证实键名/mode2 语义与按键到菜单屏导航、屏幕 261 路径、
   其余 DMA 通道、显示完成零延迟假设、真实硅芯片型号确认。
+
+## 158. 显示/DMA 完成延迟、vec 0x27 辅助 DMA 通道、屏 261 路径与 Spansion profile（2026-12-22）
+
+* 屏 261：`probe_ac50_screen261.py` 29/29——上下文 `C=0x9F5BDA50`，任务 7 真实栈进入回调
+  `0x248D66`，16 次显示/12 次 DMA kick 全应答（vec25/vec27），`0x248E0C` 自然 call `0x17AC50`
+  → `0x1203CC` 落盘 → `0x14E614` 主升级 → 停 `0x9F58BF88`（2.26s），8MB 镜像与记录区落盘、ROM 未改；
+  默认关对照仍阻塞 `wai_flg(4,0x20000000)`。报告 `results/analysis/vec25_delay_aux_screen261.md`。
+* 延迟/辅助通道：`D300_DISP_DONE_DELAY_US` / `D300_DISP_DMA_DELAY_US`（虚拟时钟，默认 0）；
+  三块辅助 DMA 共享 vec27：`0x400F0000` +0x0A bit0x8000→flag4 0x100000、`0x401F0000` +0x0A
+  bit0x8000→flag4 0x200000、`0x400B0000` **+0x06** bit0x0080→flag6 0x20000（旧 +0x0A 按
+  `0x042C9E`/`0x042D28` 反汇编纠正）；`probe_vec25_delay_dma.py` 56/56（500us/100us 整链、
+  `wai_flg` 先阻塞后唤醒顺序、0us 回归、通道互斥与 W1C、100ms 忙中重装/写 0 取消/reset 取消）。
+* Spansion：默认关 `D300_FLASH_PROFILE=spansion_gl064a`（S29GL064A90BFIR3，R3 top boot）：
+  ID `0001/227E/2210/2201`（32 位 `0x0001227E`）、Spansion CFI、解锁 `555h/2AAh` 低 11 位掩码 `0x7FF`
+  （SST `0xAAAA/0x5554` 别名等价）、`0x30` 64KB/8KB boot 扇区、`0x10` 整片擦、`0x98` 单周期 CFI
+  仅 `0xF0` 退出、SST 扩展忽略；`D300_FLASH_TIMING_PROFILE=spansion` 0.5s/0.5s/64s/60us（器件
+  profile+TIMING 自动选用）；`probe_flash_model.py` 98/98（O1–O22）。报告
+  `results/analysis/spansion_flash_alignment.md`。
+* gate：新增第 52 维「屏261回调自然入口」、第 53 维「显示/DMA延迟+辅助通道」（53 维）；合并主构建
+  复核 flash 98/98、screen261 29/29、delay_dma 56/56、vec25 33/33。
+* 剩余边界：真实 CF CIS 硬件确认、未证实键名/mode2 语义与按键到菜单屏导航、Spansion profile 下
+  固件升级实跑、延迟仅时间近似、辅助 DMA 通道语义简化。
