@@ -14,6 +14,8 @@ audit_assertions.py 误报为恒真断言。
     python3 qemu-fr/tools/audit_assertions_selftest.py
 退出码：0 = 自测全部通过；1 = 有对照未达预期。
 """
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -94,24 +96,35 @@ def main():
             f.write("check = lambda *a: None\ncheck('t', a == b)\n")
         old_argv = sys.argv
         sys.argv = ["audit_assertions.py", clean]
+        buf_clean = io.StringIO()
         try:
-            rc_clean = aa.main()
+            with contextlib.redirect_stdout(buf_clean):
+                rc_clean = aa.main()
         finally:
             sys.argv = old_argv
         if rc_clean != 0:
             failures.append("干净目录端到端 exit=%d（期望 0）" % rc_clean)
+        if any(l.startswith(("FAIL", "[FAIL]")) for l in buf_clean.getvalue().splitlines()):
+            failures.append("干净目录输出出现 FAIL 行")
 
         bad = os.path.join(td, "bad")
         os.makedirs(bad)
         with open(os.path.join(bad, "probe_bad.py"), "w", encoding="utf-8") as f:
             f.write("def check(n, c):\n    return c\ncheck('t', True)\n")
         sys.argv = ["audit_assertions.py", bad]
+        buf_bad = io.StringIO()
         try:
-            rc_bad = aa.main()
+            with contextlib.redirect_stdout(buf_bad):
+                rc_bad = aa.main()
         finally:
             sys.argv = old_argv
         if rc_bad != 1:
             failures.append("坏目录端到端 exit=%d（期望 1）" % rc_bad)
+        # 坏目录的审计输出属预期负样，不能以裸 "FAIL ..." 行漏到闸门顶层
+        # （gate_all.sh 会把输出行首 FAIL 当成该维失败）；这里只打印带前缀摘要。
+        bad_lines = [l for l in buf_bad.getvalue().splitlines() if l.strip()]
+        print("  [selftest-neg] 坏目录审计输出 %d 行（首行属预期失败，不向上透传）" % len(bad_lines))
+        print("  [selftest-neg] " + (bad_lines[0] if bad_lines else "(空)"))
 
     if failures:
         print("SELFTEST FAIL：")
