@@ -8604,7 +8604,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   （「メモリーカード内のデータを全て削除します。よろしいですか？」）/
   interval `0x9F5B6CE0` 53,374（開始/インターバル設定）。
 * 新工具 `tools/probe_ui_ctx.sh`（**gate_all #25**）：五上下文各 12M 步 → steps 校验、
-  FB0 非零逐一精确匹配、FB1 全满、五张 md5 互异。PNG 在 `results/analysis/ui_ctx_*_fb0.png`。
+  FB0 非零逐一精确匹配、FB1 全满、五张 md5 互异。PNG 在 `results/analysis/screens/ui_ctx_*_fb0.png`。
 * 边界：合成调用上下文；`0x9F5B6C30` 画出的列表文字重叠（过渡态），6D80/6B70/6B90 FB0 全 0，
   6D00/6D40 未产出快照，均未纳入画廊。
 * `gate_all.sh` 现 **25 行全绿**。
@@ -8632,7 +8632,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
    （0 差异）、源非零 76,800。PASS。
 2. **VNC 多画面**：`run-ui.sh --vram --ctx <hex>`；`probe_vram_vnc.sh` 追加
    ctx=0x9F5B6ED0 断言（全灰度、非零精确 191,972、抓帧时存活）。PASS。
-3. **总览图**：`tools/ui_contact_sheet.py` → `results/analysis/ui_gallery_contact_sheet.png`
+3. **总览图**：`tools/ui_contact_sheet.py` → `results/analysis/screens/ui_gallery_contact_sheet.png`
    （11 张 1/2 缩放 4 列网格，1320×752）；追加候选 6A70..6C00 均 FB0=0 未新增完整屏。
 4. **色彩调查**：`results/analysis/fb_color_mapping.md` + `tools/fb_color_analysis.py`：
    初始化无 256 项调色板；FB1≠FB2（多数画面值编码不同，更正 §二“同内容”）；
@@ -8704,7 +8704,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 详见 **[`../../results/analysis/language_blocks.md`](../../results/analysis/language_blocks.md)** 与 `language_switch.md`。
 
-* 新 `tools/lang_blocks.py`（静态）→ `results/analysis/language_blocks.json`：`0x19C3A4` 用 jump table `0x1CFAB0` 15 分支；
+* 新 `tools/lang_blocks.py`（静态）→ `results/analysis/artifacts/language_blocks.json`：`0x19C3A4` 用 jump table `0x1CFAB0` 15 分支；
   每槽 4 张字符串表基址写入 `u32[0x9F5B65FC+4/+8/+0xC/+0x10]`。槽 0..14 已识别：
   Polski/Suomi/Deutsch/English/Español/Français/Italiano/Nederlands/Português/Русский/Svenska/中文A/中文B/日本語/한국어。
 * 设置字节 `u8[0x9F595AB0]` bits3..6 = 4 位语言编号（写入口 `0x178B8A`），

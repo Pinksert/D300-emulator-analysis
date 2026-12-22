@@ -16,7 +16,7 @@
 
 用法：
     python3 qemu-fr/tools/live_op_selftest.py [--port 58] [--timeout 25]
-                                              [--out results/analysis]
+                                              [--out results/analysis/screens]
 """
 import argparse
 import hashlib
@@ -229,7 +229,7 @@ def main():
     ap.add_argument("--port", type=int, default=0, help="VNC display number (:N → TCP 5900+N)；0=自动找空闲")
     ap.add_argument("--timeout", type=float, default=25.0)
     ap.add_argument("--ctx", type=lambda x: int(x, 0), default=0x9F5BDD30)
-    ap.add_argument("--out", default=str(REPO / "results" / "analysis"))
+    ap.add_argument("--out", default=str(REPO / "results" / "analysis" / "screens"))
     ap.add_argument("--keep", action="store_true", help="保留临时 live-cmd/log")
     a = ap.parse_args()
 
@@ -294,7 +294,7 @@ def main():
         w, h, gray, nz, md5 = before
         save_gray_png(out / "live_op_before_fb0.png", gray, w, h)
         result["steps"].append({"name": "before", "nz": nz, "md5": md5,
-                                "png": "results/analysis/live_op_before_fb0.png"})
+                                "png": "results/analysis/screens/live_op_before_fb0.png"})
         log("初始屏 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w, h, nz, md5, time.time() - t0))
 
@@ -329,7 +329,7 @@ def main():
         w2, h2, gray2, nz2, md52 = wait_fp(MENU_EXPECT, a.timeout, "MENU 切屏")
         save_gray_png(out / "live_op_after_menu_fb0.png", gray2, w2, h2)
         result["steps"].append({"name": "after_menu_event", "nz": nz2, "md5": md52,
-                                "png": "results/analysis/live_op_after_menu_fb0.png"})
+                                "png": "results/analysis/screens/live_op_after_menu_fb0.png"})
         log("MENU 切屏后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w2, h2, nz2, md52, time.time() - t0))
 
@@ -342,7 +342,7 @@ def main():
         w3, h3, gray3, nz3, md53 = wait_fp(DOWN_EXPECT, a.timeout, "DOWN 移动高亮")
         save_gray_png(out / "live_op_after_down_fb0.png", gray3, w3, h3)
         result["steps"].append({"name": "after_menu_down", "nz": nz3, "md5": md53,
-                                "png": "results/analysis/live_op_after_down_fb0.png"})
+                                "png": "results/analysis/screens/live_op_after_down_fb0.png"})
         log("DOWN 高亮移动后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w3, h3, nz3, md53, time.time() - t_dn))
 
@@ -355,7 +355,7 @@ def main():
         w5, h5, gray5, nz5, md55 = wait_fp(OK_EXPECT, a.timeout, "OK 打开子菜单")
         save_gray_png(out / "live_op_after_ok_submenu_fb0.png", gray5, w5, h5)
         result["steps"].append({"name": "after_menu_ok_submenu", "nz": nz5, "md5": md55,
-                                "png": "results/analysis/live_op_after_ok_submenu_fb0.png"})
+                                "png": "results/analysis/screens/live_op_after_ok_submenu_fb0.png"})
         log("OK 打开子菜单后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w5, h5, nz5, md55, time.time() - t_ok))
 
@@ -368,7 +368,7 @@ def main():
         w6, h6, gray6, nz6, md56 = wait_fp(DOWN_EXPECT, a.timeout, "MENU 返回菜单")
         save_gray_png(out / "live_op_after_back_fb0.png", gray6, w6, h6)
         result["steps"].append({"name": "after_menu_back", "nz": nz6, "md5": md56,
-                                "png": "results/analysis/live_op_after_back_fb0.png"})
+                                "png": "results/analysis/screens/live_op_after_back_fb0.png"})
         log("MENU 返回菜单后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w6, h6, nz6, md56, time.time() - t_bk))
 
@@ -381,7 +381,7 @@ def main():
         w4, h4, gray4, nz4, md54 = wait_fp(MENU_EXPECT, a.timeout, "UP 返回首项")
         save_gray_png(out / "live_op_after_up_fb0.png", gray4, w4, h4)
         result["steps"].append({"name": "after_menu_up", "nz": nz4, "md5": md54,
-                                "png": "results/analysis/live_op_after_up_fb0.png"})
+                                "png": "results/analysis/screens/live_op_after_up_fb0.png"})
         log("UP 返回首项后 OK：%dx%d nz=%d md5=%s (%.2fs)" %
             (w4, h4, nz4, md54, time.time() - t_up))
 
@@ -441,7 +441,7 @@ def main():
                               capture_output=True, text=True).stdout.strip()
     left = len([x for x in left_raw.splitlines() if x.strip()])
     result["qemu_left"] = left
-    out_json = out / "live_op_selftest.json"
+    out_json = REPO / "results" / "analysis" / "artifacts" / "live_op_selftest.json"
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=1),
                         encoding="utf-8", newline="\n")
     if not a.keep:

@@ -1029,7 +1029,7 @@ bash tools/insn_diff_negctl.sh
   `0x1FB50C` → `0x24A4E6` → `0x23973A(0x60D6)` → 整屏重绘。
 * **`memdump-*`**：快照时可选 dump 一段客户机内存（默认关）。`probe_call_ui_fb.sh`
   把 FB0（640×480）、FB1/FB2（320×240）转 PNG；4.3M 步画面 = OK 图标 + 白面板 +
-  「ワイヤレストランスミッターが接続されていません。」（`results/analysis/ui_dialog_fb0.png`）。
+  「ワイヤレストランスミッターが接続されていません。」（`results/analysis/screens/ui_dialog_fb0.png`）。
 * **新 gate** `probe_ui_fb.sh`（第 20 行）：A 劫持 fb0 非零 53,395/白 50,027、
   B 不劫持同 4.3M 步全 0、两次 steps 都到 4,300,000 → A/B/C PASS。
 * **更正**：§111 的"tick 抢占后未返回"改成"没跑完"；`display-controller.md` §7 加更正注
@@ -1042,7 +1042,7 @@ bash tools/insn_diff_negctl.sh
 ## 16. 真入口 `0x1FB206` 调出完整屏幕（2026-12-15 续）
 
 * `probe_call_ui_fb.sh` 支持 `TARGET/FRAME`；用 `TARGET=0x1FB206 FRAME=0`（真函数入口）
-  调 12M 步 → FB0 画出完整屏幕「-- 未登録 [OK]」（`results/analysis/ui_screen_fb0.png`），
+  调 12M 步 → FB0 画出完整屏幕「-- 未登録 [OK]」（`results/analysis/screens/ui_screen_fb0.png`），
   **9M 与 12M 逐字节相同**，证明绘制稳定完成。
 * `0x161CE4` 背景三缓冲填充耗时 **909,663 步**（1,437,599→2,347,262）；之后
   `0x1FB2A4` 跑屏幕 `+4` 钩子 `0x2167BA`、`0x1FB2C6` 画标题/按钮。
@@ -1103,7 +1103,7 @@ bash tools/insn_diff_negctl.sh
   同一 `0x1FB206` 画出五张真实固件界面：播放入口 / 自拍定时菜单 / 再開菜单 / 删除确认 /
   開始·间隔设置（FB0 非零 136,361 / 109,736 / 81,003 / 37,603 / 53,374）。
 * 新 `probe_ui_ctx.sh`（**gate_all #25**）：五上下文 12M 步，非零像素精确匹配 + FB1 全满 +
-  md5 互异；PNG 存 `results/analysis/ui_ctx_*_fb0.png`。
+  md5 互异；PNG 存 `results/analysis/screens/ui_ctx_*_fb0.png`。
 * gate_all 25 行全绿。
 
 
@@ -1113,7 +1113,7 @@ bash tools/insn_diff_negctl.sh
 
 * 第二批 6 张完整固件界面：`0x9F5B6ED0`（設定終了 4 项选项）、`0x9F5B6BC0`（2 项选项）、
   `0x9F5B6E00`（する/しない）、`0x9F5B6E40`（帧前进方式带图标）、`0x9F5B6F80`（解除隐藏项确认）、
-  `0x9F5B6B10`（解除打印标记确认）。PNG 存 `results/analysis/ui_ctx_*_fb0.png`。
+  `0x9F5B6B10`（解除打印标记确认）。PNG 存 `results/analysis/screens/ui_ctx_*_fb0.png`。
 * `probe_ui_ctx.sh` 扩到 11 上下文；FB1 断言改 ≥75,000（两张确认对话框 75,712）；11 张 md5 互异；
   gate_all 25 行全绿。明细 ui_framebuffer §十一、realos §118。
 
@@ -1126,7 +1126,7 @@ bash tools/insn_diff_negctl.sh
   `probe_ui_fb_src.sh`（gate_all #26）验证 FB1/FB2 320×240 → 640×480 逐像素 0 差异。
 * `run-ui.sh --vram --ctx <hex>`；`probe_vram_vnc.sh` 追加 ctx=0x9F5B6ED0 端到端断言
   （非零精确 191,972）。
-* 新 `ui_contact_sheet.py` + `results/analysis/ui_gallery_contact_sheet.png`（11 张总览）。
+* 新 `ui_contact_sheet.py` + `results/analysis/screens/ui_gallery_contact_sheet.png`（11 张总览）。
 * 新 `fb_color_analysis.py` + `results/analysis/fb_color_mapping.md`：无 256 调色板；
   FB1≠FB2、FB0→FB1 无固定查表（更正 §二）；灰度直读为近似。
 * gate_all 26 行全绿。
@@ -1139,7 +1139,7 @@ bash tools/insn_diff_negctl.sh
 * 扫 ROM 中段候选（0x9F5B6500–6AFF 共 57 个对齐指针，并行 timeout 4s），新增 4 张完整界面：
   `0x9F5B66D0` 修图菜单（7 项带图标，206,085）、`0x9F5B6790` スカイライト/ウォームトーン
   （55,261）、`0x9F5B6830` 白黒/セピア/クール（85,725）、`0x9F5B6690` はい/いいえ
-  （54,046）。PNG：`results/analysis/ui_ctx_{retouch,sky_tone,bw_tone,yesno2}_fb0.png`。
+  （54,046）。PNG：`results/analysis/screens/ui_ctx_{retouch,sky_tone,bw_tone,yesno2}_fb0.png`。
 * `probe_ui_ctx.sh` 扩到 15 上下文（非零精确匹配、FB1>=75000、md5 互异）PASS；
   `ui_contact_sheet.py` 重生成 1320×1000 总览图。gate_all 26 行全绿。
 
@@ -1167,7 +1167,7 @@ bash tools/insn_diff_negctl.sh
   的 timeout 改为 `--foreground`。
 * 运行期 RAM 64KB dump + 上下文结构模板命中 257 个候选，实跑 191 个（184 非零），
   汇总得 212 个唯一画面；9 张总览页目检选出 130 张完整界面并入原 44 张 → **174 张**。
-* `probe_ui_ctx.sh` 174 条断言全 PASS；PNG 174 张 `results/analysis/ui_ctx_*_fb0.png`；
+* `probe_ui_ctx.sh` 174 条断言全 PASS；PNG 174 张 `results/analysis/screens/ui_ctx_*_fb0.png`；
   manifest `ui_gallery_manifest.json`；总览 `ui_gallery_contact_sheet.png`（1334×2778，
   8 列 1/4 缩放）。
 * 新增 `sweep_ctx.py`；更新 `ui_contact_sheet.py` 自适应缩放；README/docs 同步。
@@ -1702,7 +1702,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `/frame` 指纹；`POST /op` 依次 MENU→DOWN→OK→MENU→UP 验证 6 个画面指纹；未映射 LEFT
   不写 live-cmd；`/reload` 状态保留；自动 killpg + 无残留 QEMU。实测全 PASS。
   `test_live_cmd.py` 扩到 6 项（新增 press_token/snapshot/reload 单测 + console 静态检查）。
-- 预览截图 `results/analysis/ui_console_preview.png`（无头 Edge 实拍，playlist 初始态）。
+- 预览截图 `results/analysis/screens/ui_console_preview.png`（无头 Edge 实拍，playlist 初始态）。
 - `gate_all.sh` 32 → **33 行全绿**（`gate_36.log`）；README §3.1 增加两分钟上手。
 
 
@@ -1738,7 +1738,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   DOWN/MENU/OK/UP）、LEFT 未映射不伪造、DOWN→画面变（`f5295de9`）、OK→画面变
   （`58e8016c`，子菜单）、MENU→画面变回（`f5295de9`）；viewer 到点退出 rc=0、日志含
   `[cleanup]` + `STOPPED: display :7`、`ui_session.sh status 7` 为 NOT_RUNNING；**19/19 PASS**
-  （36.4s，`results/analysis/launcher_selftest.json`）；日志落
+  （36.4s，`results/analysis/artifacts/launcher_selftest.json`）；日志落
   `qemu-fr/tests/actual/launcher_selftest.log`（已忽略）。
 - 实测另两种路径：复用（已有 :1 会话 → bat 输出 `reusing running session`，退出后会话仍在，
   `stop-all` 清理）；运行中 `start-d300.bat stop` → `STOPPED: 1 session(s)`、pid 文件消失、
@@ -1822,7 +1822,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   `test_live_cmd.py` 6/6；`live_ui_selftest.py` PASS（含 HUD 三步）；
   `launcher_selftest.py` 19/19；`gate_all.sh` **35 行全绿**（`gate_gemini*.log`，
   live_op/live_ui 指纹与旧基线一致，新增 相机 HUD 与复位 / 自然启动 18 任务两行）。
-  证据图：`results/analysis/cam_hud_web_open.png`、`cam_hud_web_op.png`、
+  证据图：`results/analysis/screens/cam_hud_web_open.png`、`cam_hud_web_op.png`、
   `ui_console_cam_preview.png`；报告 `results/analysis/gemini_integration.md`。
 
 
@@ -1879,7 +1879,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   31 项：槽状态、IDENTIFY、PIO 单/多扇区读、只读保护、未知命令+软复位、空槽、
   RW 落盘、DMAC 读写与 bit15 清零、默认关闭反向对照）。
 - **验收**：`ninja` 过；`check_phase1.py` 过；`parity_run.sh` A/B 35/35；
-  `probe_cf.py` 31/31；`gate_all.sh` 增行至 **36 维**（结果见 `results/analysis/gate_cf.log`）。
+  `probe_cf.py` 31/31；`gate_all.sh` 增行至 **36 维**（结果见 `results/analysis/artifacts/gate_cf.log`）。
 - 报告 `results/analysis/cf_model_integration.md`；README 已同步（环境变量、工具表、
   阶段表、关键逆向结论、36 维总入口）。
 

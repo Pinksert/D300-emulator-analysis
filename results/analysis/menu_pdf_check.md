@@ -69,10 +69,10 @@ PDF：`D:/download/D300_NT(Sc)04.pdf`（尼康 D300 中文使用说明书）
 | foldersel | 再生フォルダー設定子菜单 | 79,007 | `8e0544fdf821` |
 
 截图：
-- `menu_pdf_root_shoot.png`（MENU 后默认：相机菜单根屏，撮影メニュー 高亮）
-- `menu_pdf_shoot_menu.png`（撮影メニュー列表）
-- `menu_pdf_custom_menu.png`（カスタムメニュー列表）
-- `menu_pdf_root_replay.png`（再生メニュー 高亮态）
+- `screens/menu_pdf_root_shoot.png`（MENU 后默认：相机菜单根屏，撮影メニュー 高亮）
+- `screens/menu_pdf_shoot_menu.png`（撮影メニュー列表）
+- `screens/menu_pdf_custom_menu.png`（カスタムメニュー列表）
+- `screens/menu_pdf_root_replay.png`（再生メニュー 高亮态）
 
 ## 五、验收
 

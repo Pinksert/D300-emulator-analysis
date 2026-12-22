@@ -102,7 +102,7 @@ RGB bytearray；`Image` 改为可选导入，只有 `--grab` / `--tk` 需要 Pil
   live-cmd 文件内容未被改写；状态不变；
 - `POST /reload`：`ok=true`，状态保留 `menu`；
 - 结束时 QEMU/Web viewer 均存活，killpg 清理后无残留 `qemu-system-fr`。
-- 实测结果：`live_ui_selftest.py` PASS（`results/analysis/live_ui_selftest.json`）；
+- 实测结果：`live_ui_selftest.py` PASS（`results/analysis/artifacts/live_ui_selftest.json`）；
   `gate_all.sh` 扩到 **33 行全绿**（`~/d300work/gate_36.log`，4m30s）。
 
 ### 3.2 单元测试 `test_live_cmd.py`（6 项全过）
@@ -113,7 +113,7 @@ RGB bytearray；`Image` 改为可选导入，只有 `--grab` / `--tk` 需要 Pil
 
 ### 3.3 视觉预览
 
-无头 Edge 实拍：`results/analysis/ui_console_preview.png`（playlist 初始态：
+无头 Edge 实拍：`results/analysis/screens/ui_console_preview.png`（playlist 初始态：
 画面 "— 未登録 [OK]"，MENU 琥珀高亮，其余按键变暗，右侧状态/日志正常）。
 
 ## 4. 用法提示

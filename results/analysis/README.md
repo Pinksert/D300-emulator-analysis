@@ -1,0 +1,154 @@
+# results/analysis —— 专题报告、屏幕截图与机器产物
+
+本目录集中存放 D300 模拟器各轮开发/逆向的**专题报告**、**真实固件屏幕截图**和**自检/机器可读产物**。
+
+## 目录结构
+
+| 路径 | 内容 | 当前数量（2026-12-22） |
+| --- | --- | --- |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 75 篇 |
+| `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
+| `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等 | 20 个 |
+
+> 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
+
+## 怎么找
+
+- **看真实固件界面**：打开 [`ui_gallery.html`](ui_gallery.html)（支持按 name/ctx 搜索、来源筛选、三语切换）；总览拼图见 [`screens/ui_gallery_contact_sheet.png`](screens/ui_gallery_contact_sheet.png)。
+- **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
+- **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
+
+## 主题索引（全部 75 篇报告）
+
+### 固件升级、Flash 模型与 D442 门控
+
+| 报告 | 内容 |
+| --- | --- |
+| [`fw_update_ac50_context.md`](fw_update_ac50_context.md) | 真实 UI 任务 7 上下文整体执行 `0x17AC50`：调用链、记录区 Flash 与实测 |
+| [`fw_update_negative_paths.md`](fw_update_negative_paths.md) | 升级负路径 / 失败边界实测（大小、签名、版本、CRC、预检） |
+| [`spansion_flash_alignment.md`](spansion_flash_alignment.md) | Spansion S29GL064A90BFIR3 器件 profile（`D300_FLASH_PROFILE`，默认关） |
+| [`flash_dq2_dq3_badblock.md`](flash_dq2_dq3_badblock.md) | Flash 模型 DQ2/DQ3、坏块与数据手册擦写时序 |
+| [`ac50_vec25_natural_entry.md`](ac50_vec25_natural_entry.md) | vec 0x25 显示完成事件让 UI 回调 `0x21CB2C` 自然进入 `0x17AC50` |
+| [`vec25_delay_aux_screen261.md`](vec25_delay_aux_screen261.md) | 显示/DMA 完成延迟、vec 0x27 辅助 DMA 通道与屏 261 回调 `0x248D66` 自然入口 |
+| [`d442_event22_chain.md`](d442_event22_chain.md) | D442 bit5 自然置位链：CF CIS `CISTPL_FUNCE`(0x22) → `0x843E` → 卡检 `0x15CD3A` |
+| [`d442_bit5_dynamic_hunt.md`](d442_bit5_dynamic_hunt.md) | `0x9F58D442` bit5 动态 / 静态追查 |
+| [`d442_bit5_entry_analysis.md`](d442_bit5_entry_analysis.md) | `0x9F58D442` bit5 置位链与菜单入口复核 |
+
+### 显示、UI 控制台与屏幕出图
+
+| 报告 | 内容 |
+| --- | --- |
+| [`ui_framebuffer.md`](ui_framebuffer.md) | 固件把 UI 画进帧缓冲 `0x9F3E2B20`：`call-on-pc` 走到绘制完成并 dump 真实对话框 |
+| [`ui_events.md`](ui_events.md) | UI 事件从哪来、往哪投 |
+| [`ui_bridge.md`](ui_bridge.md) | UI 事件如何派发到 `0x24A4E6` |
+| [`fb_color_mapping.md`](fb_color_mapping.md) | 帧缓冲 8bpp 值的色彩 / 映射调查 |
+| [`dispobj_writers.md`](dispobj_writers.md) | 显示对象 `0x9F5A0D00` 的 57 处引用逐点读写判定（纯静态） |
+| [`screen_table_other_steps.md`](screen_table_other_steps.md) | 屏幕方法表全量解析与其他 step 出图探索（tblD） |
+| [`partial_recovery.md`](partial_recovery.md) | 局部 / 重叠 / 空面板屏幕的恢复试验（fixB） |
+| [`scan_alt_template.md`](scan_alt_template.md) | 替代上下文模板扫描报告（altA） |
+| [`interactive_ops_design.md`](interactive_ops_design.md) | 交互式操作前端 + QEMU 运行时控制通道（live-cmd）设计 |
+| [`operation_sim.md`](operation_sim.md) | 真实固件屏幕上的「操作模拟」最小闭环（`op_sim`） |
+| [`live_operation.md`](live_operation.md) | 实时操作模拟（live-cmd + 固件事件注入）结果 |
+| [`web_console_ui.md`](web_console_ui.md) | 可操作 Web 控制台（`d300_view.py` + `d300_console.html`） |
+| [`oneclick_bat.md`](oneclick_bat.md) | Windows 一键启动脚本 `start-d300.bat` |
+| [`menu_cleanup.md`](menu_cleanup.md) | 播放菜单画面错乱根因与修复 |
+| [`menu_pdf_check.md`](menu_pdf_check.md) | MENU 按钮检查（对照 D300 使用说明书 PDF）与修正 |
+| [`all_buttons_working.md`](all_buttons_working.md) | 全按键可用改造：控制台 41 状态 / 431 绑定 |
+| [`gemini_integration.md`](gemini_integration.md) | Gemini 分析补丁合入报告 |
+| [`language_blocks.md`](language_blocks.md) | 固件 15 套界面语言资源盘点（静态） |
+| [`language_switch.md`](language_switch.md) | 语言切换动态探针（`probe_lang.sh`）结果 |
+
+### 按键与输入线
+
+| 报告 | 内容 |
+| --- | --- |
+| [`key_matrix_full.md`](key_matrix_full.md) | 完整按键矩阵、键码表 ROM `0x26F56C` 与事件字逐键映射 |
+| [`key_scan_matrix.md`](key_scan_matrix.md) | 物理按键输入线逆向与 `D300_KEY` 模型 |
+| [`key_event_injection.md`](key_event_injection.md) | 按键 / 事件注入动态实测 |
+
+### RealOS 调度、任务、标志位与记录链
+
+| 报告 | 内容 |
+| --- | --- |
+| [`task7_dispatch.md`](task7_dispatch.md) | 任务 7 派发器 `0x17525A` 拆解 |
+| [`task21_boot.md`](task21_boot.md) | 谁让任务 21（`0x15C89A`）启动：`0x15C880` 的激活链 |
+| [`task21_path.md`](task21_path.md) | 任务 21 那一轮走没走 `0x1A36DA`（逐条路径实证） |
+| [`task21_starve.md`](task21_starve.md) | 任务 21 为什么只跑一次、`0x15CBB2` 为什么从不执行 |
+| [`task24_gate.md`](task24_gate.md) | 任务 24 上台门 `0x19AEBE` → `0x124F4E` |
+| [`loop_again.md`](loop_again.md) | 任务 21：tick 退出后能否回循环头再调 `0x1A3706` |
+| [`record_chain.md`](record_chain.md) | 任务 24 上台链路：`0x198B88` 入链的最短路径 |
+| [`record_fillers.md`](record_fillers.md) | 记录数组 `0x9F5A1364` 填充逻辑：字段布局 / `+0x11` 写点 / 可达性 |
+| [`record_writer.md`](record_writer.md) | 记录链硬门 `u8[0x9F5A310B]` 的自然写者与 flag 14 前置 |
+| [`rec_728.md`](rec_728.md) | `0x198728` 内部的门：把记录链推过 `0x19878C` |
+| [`rec_h3h4.md`](rec_h3h4.md) | `0x1987F6` 的 H3/H4：poke 之后为什么仍不成立 |
+| [`rec_layer3.md`](rec_layer3.md) | 记录链第三层门：`0x1987F6` 判据表 + `0x19894E` 必要条件集 |
+| [`rec_occupancy.md`](rec_occupancy.md) | 记录槽位占用标志 `rec+0x02` bit7 的写者追查 |
+| [`natural_chain.md`](natural_chain.md) | 就绪位 `0x8C` → tick 自然置 `u8[0x84A2]=1` → bit27 进入子系统并返回 |
+| [`natural_wake.md`](natural_wake.md) | vec 0x2C 自然事件 → `set_flg(7,bit31)` → 任务 21 第二圈 |
+| [`wait_bits.md`](wait_bits.md) | 任务 21 `wai_flg(7,0x88880018, wfmode=2)` 等待位分派全表 |
+| [`wai_flg_abi.md`](wai_flg_abi.md) | `wai_flg` 参数 ABI：r7 是 wfmode，不是 timeout |
+| [`isr_runtime.md`](isr_runtime.md) | 中断向量运行期覆盖审计 |
+| [`isr_wake.md`](isr_wake.md) | `set_flg` 唤醒链 + 注入点 `0x4068A` 为什么不安全 |
+| [`unlock_idle.md`](unlock_idle.md) | 固件能不能走出空闲 / 等待环 |
+| [`tick_timeout.md`](tick_timeout.md) | `0x1A3D68` 轮询超时计数 `u32[0x68000114]` 由谁写 |
+| [`tick_14ee.md`](tick_14ee.md) | `0x14EE3A` 按名字查表再调函数指针的落点 |
+| [`busy_flag_clear.md`](busy_flag_clear.md) | 通道忙字节 `u8[0x844F + 0x50*ch]` 置位 / 清零路径全表 |
+| [`busy_clear_timing.md`](busy_clear_timing.md) | 清 `+0x4F` 忙字节的触发点、调用链与实测 |
+| [`cmd_0100c.md`](cmd_0100c.md) | 命令 `0x100C`：消息结构 / 入参（收敛版） |
+| [`gate3_source.md`](gate3_source.md) | 门 3 的输入 `u32[FP+1012]` 是谁、谁写、为什么恒 0 |
+| [`flag7_setter.md`](flag7_setter.md) | flag 7 的 setter 全表 |
+| [`x1f_root.md`](x1f_root.md) | `0x1E0000–0x1FFFFF` 子树的「总开关」：125 个区外 call 站点向上溯源 |
+| [`dev1f_region.md`](dev1f_region.md) | `0x1F0000–0x1FFFFF` 区：中断 / 回调侧入口调查 |
+
+### 外设模型（CF / SER50 / dual60 / EXPEED）
+
+| 报告 | 内容 |
+| --- | --- |
+| [`cf_model_integration.md`](cf_model_integration.md) | CF/IDE 控制器模型（`d300_cf`）合入记录 |
+| [`ser_irq.md`](ser_irq.md) | SER50 通道中断出口（vec 0x2C）：映射算式、ISR 判据与最小改动 |
+| [`evt6b.md`](evt6b.md) | `0x6B000034` 该由谁写：vec 0x2C 事件字节的来源与模型做法 |
+| [`dual60_auto.md`](dual60_auto.md) | dual60 器件通道「自动完成」：语义选择、最小改动与可达性 |
+| [`expeed_7000.md`](expeed_7000.md) | `0x70000000` 段逆向：访问面、搬运循环、初始化序列 |
+
+### 指令语义、差分与工具量具
+
+| 报告 | 内容 |
+| --- | --- |
+| [`insn_diff.md`](insn_diff.md) | 单指令差分测试（QEMU vs Oracle） |
+| [`branch_diff.md`](branch_diff.md) | 条件分支差分测试 |
+| [`ctrl4_diff.md`](ctrl4_diff.md) | 控制流四条（jmpd / callr / callrd / inte）差分测试 |
+| [`cop_trap.md`](cop_trap.md) | cop* 未找到协处理器陷阱实现与 Oracle A9 |
+| [`inte_manual_trap.md`](inte_manual_trap.md) | INTE 真陷阱实现（手册 §7.92）与覆盖总账 168/168 |
+| [`manual_and_hw_fixes.md`](manual_and_hw_fixes.md) | 手册裁定（A2/A3/A5/向量公式）+ 设备层核实 + poke/watch 修复 |
+| [`helper_safety_and_manual2.md`](helper_safety_and_manual2.md) | 手册续查（MULU N / ENTER）+ 探针 TLB 安全 + F15 + 协处理器差分 |
+| [`disp_regs_diff.md`](disp_regs_diff.md) | `d300_disp` 寄存器微差分与 Oracle PrioEncoder 修复 |
+| [`oracle_fixes.md`](oracle_fixes.md) | 量具修复 + 实时操作命中点稳定性 |
+| [`device_reset_audit.md`](device_reset_audit.md) | 复位完整性审计报告（CPU / 设备 / 定时器） |
+
+## artifacts/ 文件说明
+
+| 文件 | 生成者 / 用途 |
+| --- | --- |
+| `ui_gallery_manifest.json` | `qemu-fr/tools/probe_ui_ctx.sh`：180 条固件屏幕条目（`name / ctx / fb0_nonzero / source`） |
+| `ui_gallery_pages.json` | `qemu-fr/tools/ui_gallery_pages.py`：9 页分页总览的索引区间与条目 |
+| `language_blocks.json` | `qemu-fr/tools/lang_blocks.py`：15 套语言表静态盘点 |
+| `language_switch.json` | `qemu-fr/tools/probe_lang.sh`：语言切换动态矩阵 |
+| `key_event_injection.json` | 按键 / 事件注入实测记录 |
+| `operation_sim.json`、`op_*_result.json` | `qemu-fr/tools/op_sim.py`：各上下文操作模拟结果 |
+| `live_op_selftest.json` | `qemu-fr/tools/live_op_selftest.py`：实时操作事件端到端自检 |
+| `live_ui_selftest.json` | `qemu-fr/tools/live_ui_selftest.py`：Web 控制台 + 相机 HUD 自检 |
+| `launcher_selftest.json` | `qemu-fr/tools/launcher_selftest.py`：`start-d300.bat` 一键启动自检 |
+| `gate_cf.log` | `qemu-fr/tools/gate_all.sh` 37 维时期的一次全量日志（历史存档） |
+| `other_steps.json`、`partial_recovered.json`、`scan_alt_template.json` | 屏幕方法表其他 step / 局部恢复 / 替代模板扫描的中间数据 |
+| `expeed_7000_initlog.txt` | EXPEED 端口初始化抓包日志 |
+
+## 重新生成屏幕图与画廊
+
+```bash
+bash qemu-fr/tools/probe_ui_ctx.sh        # 产出各屏幕 raw（WSL 下 ~/d300work）
+python3 qemu-fr/tools/ui_contact_sheet.py # -> results/analysis/screens/ui_gallery_contact_sheet.png
+python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + artifacts/ui_gallery_pages.json + ui_gallery.html
+```
+
+相关的工程与逆向专题文档见 [`../../qemu-fr/docs/`](../../qemu-fr/docs/)，阶段/升级链归档见 [`../../docs/`](../../docs/)。

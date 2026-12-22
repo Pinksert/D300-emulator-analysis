@@ -88,8 +88,8 @@ HUD 只存在于非 vram 的合成菜单模式。因此 Web 控制台既看不�
    - `live_ui_selftest.py` 新增步骤：`/ui` Tab 开 HUD → `g`+`Space` 画面再变 →
      Tab 关恢复 `menu0` 原始指纹 `03df06ecba40`，并断言 live-cmd 文件未被改写；
    - `test_live_cmd.py` 源码静态检查补 `/ui`、`btnHud`、`data-ui-key`、`postUiKey`；
-   - 新截证据图：`results/analysis/cam_hud_web_open.png`、
-     `cam_hud_web_op.png`、`ui_console_cam_preview.png`。
+   - 新截证据图：`results/analysis/screens/cam_hud_web_open.png`、
+     `screens/cam_hud_web_op.png`、`screens/ui_console_cam_preview.png`。
 
 ## 3. 实测结果
 

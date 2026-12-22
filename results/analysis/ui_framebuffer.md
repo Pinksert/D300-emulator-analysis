@@ -3,7 +3,7 @@
 固件 `data/B3000111.bin`（基址 `0x40000`，大端）。本轮全部是**运行期实证**：
 QEMU 侧用探针 `call-on-pc`（`target/fr`，默认关）从空闲自旋 `0x407DC` 伪调用
 `0x1FB472`；用新加的 `-d guest_errors` 统计未映射访问；用新加的 `fr-cpu.memdump-*`
-把 `0x9F3E2B20` 起的帧缓冲 dump 出来转 PNG（`ui_dialog_fb0.png` / `ui_dialog_fb1.png`）。
+把 `0x9F3E2B20` 起的帧缓冲 dump 出来转 PNG（`screens/ui_dialog_fb0.png` / `screens/ui_dialog_fb1.png`）。
 
 ---
 
@@ -29,7 +29,7 @@ QEMU 侧用探针 `call-on-pc`（`target/fr`，默认关）从空闲自旋 `0x40
 
 3. **帧缓冲里是固件自己画的真实界面像素**：`0x9F3E2B20` 是一块 **640×480、1 字节/像素**
    的缓冲（`0x4B000` 字节）；`0x9F42DB20` / `0x9F440720` 是两块 **320×240**
-   （`0x12C00`）的 1/2 缩放副本。4.3M 步的 dump（`ui_dialog_fb0.png`）里能清楚看到：
+   （`0x12C00`）的 1/2 缩放副本。4.3M 步的 dump（`screens/ui_dialog_fb0.png`）里能清楚看到：
    **右上角 `OK` 按钮图标 + 白色面板 + 日文提示框**
    「ワイヤレストランスミッターが / 接続されていません。」（"无线发射器未连接。"）。
    ⇒ `display-controller.md` §7.2 的"CPU 从头到尾没有把任何一帧点阵写进内存"**只对
@@ -94,7 +94,7 @@ QEMU 侧用探针 `call-on-pc`（`target/fr`，默认关）从空闲自旋 `0x40
 `x=80..559, y=180..299`（50027 像素）。FB1/FB2 前两值 `96:60,393`、`128:15,818`，
 非 mode bbox `x=40..293, y=32..153`，正好是 FB0 元素坐标 ×1/2。
 
-![对话框（FB0 640×480 灰度直读）](ui_dialog_fb0.png)
+![对话框（FB0 640×480 灰度直读）](screens/ui_dialog_fb0.png)
 
 ## 四、反向对照与新增验收（`probe_ui_fb.sh`，已接入 `gate_all.sh` 第 20 行）
 
@@ -139,7 +139,7 @@ A/B/C 全 PASS
 `0x1FB206`（`FRAME=0`：它自己做 `stm1/st dr1/enter #28`，`RP` 由探针给、`ld dr1/ret`
 会正常回；外部栈 `0x9F7F0000`、`call-noint=1`）调用，12M 步 dump 出完整屏幕：
 
-![播放/记录列表屏幕（FB0 640×480 灰度直读）](ui_screen_fb0.png)
+![播放/记录列表屏幕（FB0 640×480 灰度直读）](screens/ui_screen_fb0.png)
 
 - 屏幕内容：**标题栏「-- 未登録」+ 右上角 `OK` 按钮 + 暗色面板**（面板值 29，白底/图标
   值 96..238 抖动）；FB0 非零 136,361 像素，暗面板 29 有 113,632 像素，亮像素(≥200) 16,381。
@@ -225,7 +225,7 @@ A/B/C 全 PASS
 - 纯 Python RFB 3.8 客户端（无第三方依赖）连 `127.0.0.1:5947`，SetPixelFormat(32bpp RGB)、
   SetEncodings(raw)、请求整屏，轮询直到固件把帧画完。
 - 实测抓到：640×480、全像素 R=G=B、**非零 136,361 / 值 29 暗面板 113,632 / 亮≥200 16,381**
-  （与 `ui_screen_fb0.png` 的 FB0 统计逐项相同）；抓帧时 QEMU 进程仍存活（屏内循环持续跑）。
+  （与 `screens/ui_screen_fb0.png` 的 FB0 统计逐项相同）；抓帧时 QEMU 进程仍存活（屏内循环持续跑）。
 
 同时给 `tools/run-ui.sh` 加 `--vram`：交互时直接 `bash tools/run-ui.sh --vram`，
 再用 `d300_view.py` 看 VNC 画面，窗口里看到的就是固件帧缓冲（约 12M 步后出现，
@@ -245,13 +245,13 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 | 名称 | C | FB0 非零 | FB0 md5 前 12 位 | 画面内容 | PNG |
 |---|---|---|---|---|---|
-| playlist（默认） | `0x9F5BDD30` | 136,361 | `88b08e86f9d4` | 标题「-- 未登録」+ OK + 暗色列表 | `ui_screen_fb0.png` |
-| timer | `0x9F5B6D20` | 109,736 | `bce886edde87` | 自拍定时菜单：2秒/3秒/5秒/10秒，首行高亮+OK | `ui_ctx_timer_fb0.png` |
-| playback | `0x9F5B6DB0` | 81,003 | `3637d43c9352` | 再開 / インターバル設定 / 終了 + OK | `ui_ctx_playback_fb0.png` |
-| delete_confirm | `0x9F5B6DD0` | 37,603 | `a34568a040bd` | 确认对话框：メモリーカード内のデータを全て削除します。よろしいですか？ + 感叹号图标 | `ui_ctx_delete_confirm_fb0.png` |
-| interval | `0x9F5B6CE0` | 53,374 | `2fd49c4083f2` | 開始[OK] / インターバル設定 | `ui_ctx_interval_fb0.png` |
+| playlist（默认） | `0x9F5BDD30` | 136,361 | `88b08e86f9d4` | 标题「-- 未登録」+ OK + 暗色列表 | `screens/ui_screen_fb0.png` |
+| timer | `0x9F5B6D20` | 109,736 | `bce886edde87` | 自拍定时菜单：2秒/3秒/5秒/10秒，首行高亮+OK | `screens/ui_ctx_timer_fb0.png` |
+| playback | `0x9F5B6DB0` | 81,003 | `3637d43c9352` | 再開 / インターバル設定 / 終了 + OK | `screens/ui_ctx_playback_fb0.png` |
+| delete_confirm | `0x9F5B6DD0` | 37,603 | `a34568a040bd` | 确认对话框：メモリーカード内のデータを全て削除します。よろしいですか？ + 感叹号图标 | `screens/ui_ctx_delete_confirm_fb0.png` |
+| interval | `0x9F5B6CE0` | 53,374 | `2fd49c4083f2` | 開始[OK] / インターバル設定 | `screens/ui_ctx_interval_fb0.png` |
 
-![自拍定时菜单（C=0x9F5B6D20）](ui_ctx_timer_fb0.png)
+![自拍定时菜单（C=0x9F5B6D20）](screens/ui_ctx_timer_fb0.png)
 
 **断言（`probe_ui_ctx.sh`，已接入 `gate_all.sh` #25）**：五个上下文各跑 12M 步 →
 `steps==12000000`、FB0 非零像素与上表**逐一精确相等**、FB1 全满 76,800、五张 FB0
@@ -273,16 +273,16 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 | 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
 |---|---|---|---|---|---|
-| display_opts | `0x9F5B6ED0` | 191,972 | `28950f673a77` | 「設定終了」+ OK：フォーカスポイント / ハイライト / RGBヒストグラム / 撮影情報（带复选框，首行高亮） | `ui_ctx_display_opts_fb0.png` |
-| display_opts2 | `0x9F5B6BC0` | 80,484 | `e924b7b82f32` | 「設定終了」+ OK：撮影情報 / 日付 | `ui_ctx_display_opts2_fb0.png` |
-| yesno | `0x9F5B6E00` | 81,699 | `c10851299fd1` | する / しない（しない高亮）+ OK | `ui_ctx_yesno_fb0.png` |
-| frame_advance | `0x9F5B6E40` | 80,617 | `bf2ef6c59b53` | 带帧/播放图标的三项：後ろのコマ / 前のコマ / 直前コマ送り方向に従う | `ui_ctx_frame_advance_fb0.png` |
-| clear_hidden | `0x9F5B6F80` | 62,715 | `4b3c75a45775` | 感叹号 + 「非表示設定を一括解除しますか?」+ はい / いいえ[OK] | `ui_ctx_clear_hidden_fb0.png` |
-| clear_print | `0x9F5B6B10` | 61,995 | `f0cda0ad4c4d` | 感叹号 + 「プリント指定を一括解除しますか?」+ はい / いいえ[OK] | `ui_ctx_clear_print_fb0.png` |
+| display_opts | `0x9F5B6ED0` | 191,972 | `28950f673a77` | 「設定終了」+ OK：フォーカスポイント / ハイライト / RGBヒストグラム / 撮影情報（带复选框，首行高亮） | `screens/ui_ctx_display_opts_fb0.png` |
+| display_opts2 | `0x9F5B6BC0` | 80,484 | `e924b7b82f32` | 「設定終了」+ OK：撮影情報 / 日付 | `screens/ui_ctx_display_opts2_fb0.png` |
+| yesno | `0x9F5B6E00` | 81,699 | `c10851299fd1` | する / しない（しない高亮）+ OK | `screens/ui_ctx_yesno_fb0.png` |
+| frame_advance | `0x9F5B6E40` | 80,617 | `bf2ef6c59b53` | 带帧/播放图标的三项：後ろのコマ / 前のコマ / 直前コマ送り方向に従う | `screens/ui_ctx_frame_advance_fb0.png` |
+| clear_hidden | `0x9F5B6F80` | 62,715 | `4b3c75a45775` | 感叹号 + 「非表示設定を一括解除しますか?」+ はい / いいえ[OK] | `screens/ui_ctx_clear_hidden_fb0.png` |
+| clear_print | `0x9F5B6B10` | 61,995 | `f0cda0ad4c4d` | 感叹号 + 「プリント指定を一括解除しますか?」+ はい / いいえ[OK] | `screens/ui_ctx_clear_print_fb0.png` |
 
-![回放显示选项（C=0x9F5B6ED0）](ui_ctx_display_opts_fb0.png)
+![回放显示选项（C=0x9F5B6ED0）](screens/ui_ctx_display_opts_fb0.png)
 
-![解除隐藏项确认（C=0x9F5B6F80）](ui_ctx_clear_hidden_fb0.png)
+![解除隐藏项确认（C=0x9F5B6F80）](screens/ui_ctx_clear_hidden_fb0.png)
 
 **补充观察**：
 - 确认对话框（clear_hidden/clear_print）的 FB1 非零 75,712（有 1,088 个值为 0 的边角），
@@ -309,7 +309,7 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
    **精确 191,972**、值29 75,040、亮≥200 26,817，抓帧时 QEMU 仍存活；默认上下文
    断言保持原样。运行 `bash tools/run-ui.sh --vram --ctx 0x9F5B6ED0` 即可交互查看。
 3. **屏幕画廊总览图**：新工具 `tools/ui_contact_sheet.py`（纯 Python 手写 PNG）把 11 张
-   画面缩 1/2 排成 4 列网格 → `results/analysis/ui_gallery_contact_sheet.png`（1320×752）。
+   画面缩 1/2 排成 4 列网格 → `results/analysis/screens/ui_gallery_contact_sheet.png`（1320×752）。
    追加扫描的候选（6A70..6C00 等）FB0 全 0，未发现新的完整屏幕。
 4. **8bpp 色彩映射调查**（`results/analysis/fb_color_mapping.md` +
    `tools/fb_color_analysis.py`）：
@@ -332,16 +332,16 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 | 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
 |---|---|---|---|---|---|
-| retouch | `0x9F5B66D0` | 206,085 | `8e07ba77b2e5` | 修图菜单（7 项带图标，首行高亮）：D-ライ / 赤目補正 / トリミング / モノトーン / フィルター効果 / カラーカスタマイズ / 編集前後の画像表示 | `ui_ctx_retouch_fb0.png` |
-| sky_tone | `0x9F5B6790` | 55,261 | `34a271076a2c` | スカイライト[OK] / ウォームトーン | `ui_ctx_sky_tone_fb0.png` |
-| bw_tone | `0x9F5B6830` | 85,725 | `07b9ef231e34` | 白黒[OK] / セピア / クール | `ui_ctx_bw_tone_fb0.png` |
-| yesno2 | `0x9F5B6690` | 54,046 | `0a0a0b1cce4e` | 通用确认框：はい[OK] / いいえ | `ui_ctx_yesno2_fb0.png` |
+| retouch | `0x9F5B66D0` | 206,085 | `8e07ba77b2e5` | 修图菜单（7 项带图标，首行高亮）：D-ライ / 赤目補正 / トリミング / モノトーン / フィルター効果 / カラーカスタマイズ / 編集前後の画像表示 | `screens/ui_ctx_retouch_fb0.png` |
+| sky_tone | `0x9F5B6790` | 55,261 | `34a271076a2c` | スカイライト[OK] / ウォームトーン | `screens/ui_ctx_sky_tone_fb0.png` |
+| bw_tone | `0x9F5B6830` | 85,725 | `07b9ef231e34` | 白黒[OK] / セピア / クール | `screens/ui_ctx_bw_tone_fb0.png` |
+| yesno2 | `0x9F5B6690` | 54,046 | `0a0a0b1cce4e` | 通用确认框：はい[OK] / いいえ | `screens/ui_ctx_yesno2_fb0.png` |
 
-![修图菜单（C=0x9F5B66D0）](ui_ctx_retouch_fb0.png)
+![修图菜单（C=0x9F5B66D0）](screens/ui_ctx_retouch_fb0.png)
 
 - `probe_ui_ctx.sh` 现覆盖 **15 个上下文**（全部 12M 步、FB0 非零逐一精确匹配、
   FB1 非零≥75,000、15 张 md5 互异，全 PASS）。
-- `ui_contact_sheet.py` 重新生成 15 格总览：`results/analysis/ui_gallery_contact_sheet.png`
+- `ui_contact_sheet.py` 重新生成 15 格总览：`results/analysis/screens/ui_gallery_contact_sheet.png`
   （1320×1000，4 列 × 4 行，最后一行 3 格）。
 - 未纳入：`0x9F5B6604`（51724，菜单标题文字被截在左边界外/错位）、`0x9F5B69F0`
   （108361，文字重叠）、`0x9F5B69D0`（与 6690 同 md5）；其余 48 个候选在 4s 内无 raw
@@ -357,25 +357,25 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 | 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
 |---|---|---|---|---|---|
-| folder_select | `0x9F5B7030` | 79,007 | `8e0544fdf821` | ND300 / 全てのフォルダー / 記録中のフォルダー[OK] | `ui_ctx_folder_select_fb0.png` |
-| delete_all | `0x9F5B70C0` | 63,720 | `dcebbf64e358` | 感叹号 + 全ての画像を削除します。よろしいですか? + はい / いいえ[OK] | `ui_ctx_delete_all_fb0.png` |
-| delete_count | `0x9F5B7150` | 63,276 | `ae665406b170` | 感叹号 + 削除しますか? / 0 枚 + はい / いいえ[OK] | `ui_ctx_delete_count_fb0.png` |
-| quick_adjust | `0x9F5B71F0` | 164,761 | `aba384bcaca2` | クイック調整：輪郭強調 / コントラスト / 明るさ / 色の濃さ(彩度) / 色合い(色相) | `ui_ctx_quick_adjust_fb0.png` |
-| sharpness | `0x9F5B7270` | 136,444 | `de2372880687` | 輪郭強調：輪郭強調 / コントラスト / 明るさ / フィルター効果 / 調色 | `ui_ctx_sharpness_fb0.png` |
-| slot_list | `0x9F5B74F0` | 215,578 | `bd630b58e48e` | 命名槽位列表：C8 未登録 … C1 未登録（高亮+箭头）… C7 未登録 | `ui_ctx_slot_list_fb0.png` |
-| folder_list | `0x9F5B79B0` | 191,631 | `83fa9169f938` | 文件夹条目：-- 未登録 ×4 + OK | `ui_ctx_folder_list_fb0.png` |
-| iso1 | `0x9F5B7CF0` | 216,998 | `cd3f097845bb` | ISO 列表 A：1100/1600/2200/200[OK]/HI 0.5/HI 1/560/800 | `ui_ctx_iso1_fb0.png` |
-| iso2 | `0x9F5B7DE0` | 193,414 | `c0dedd9ac9c2` | ISO 列表 B：L0 1/200[OK]/400/800/1600/3200/HI 1 | `ui_ctx_iso2_fb0.png` |
-| shutter | `0x9F5B8200` | 218,688 | `c74fac8e3139` | 快门速度菜单：1/… 1/640秒/1/500秒/1/400秒/1/320秒/1/250秒/1/200秒/1/1000秒 | `ui_ctx_shutter_fb0.png` |
-| mymenu | `0x9F5B8900` | 191,341 | `652ef2c16e33` | 01 未登録 [OK] 单条列表 | `ui_ctx_mymenu_fb0.png` |
+| folder_select | `0x9F5B7030` | 79,007 | `8e0544fdf821` | ND300 / 全てのフォルダー / 記録中のフォルダー[OK] | `screens/ui_ctx_folder_select_fb0.png` |
+| delete_all | `0x9F5B70C0` | 63,720 | `dcebbf64e358` | 感叹号 + 全ての画像を削除します。よろしいですか? + はい / いいえ[OK] | `screens/ui_ctx_delete_all_fb0.png` |
+| delete_count | `0x9F5B7150` | 63,276 | `ae665406b170` | 感叹号 + 削除しますか? / 0 枚 + はい / いいえ[OK] | `screens/ui_ctx_delete_count_fb0.png` |
+| quick_adjust | `0x9F5B71F0` | 164,761 | `aba384bcaca2` | クイック調整：輪郭強調 / コントラスト / 明るさ / 色の濃さ(彩度) / 色合い(色相) | `screens/ui_ctx_quick_adjust_fb0.png` |
+| sharpness | `0x9F5B7270` | 136,444 | `de2372880687` | 輪郭強調：輪郭強調 / コントラスト / 明るさ / フィルター効果 / 調色 | `screens/ui_ctx_sharpness_fb0.png` |
+| slot_list | `0x9F5B74F0` | 215,578 | `bd630b58e48e` | 命名槽位列表：C8 未登録 … C1 未登録（高亮+箭头）… C7 未登録 | `screens/ui_ctx_slot_list_fb0.png` |
+| folder_list | `0x9F5B79B0` | 191,631 | `83fa9169f938` | 文件夹条目：-- 未登録 ×4 + OK | `screens/ui_ctx_folder_list_fb0.png` |
+| iso1 | `0x9F5B7CF0` | 216,998 | `cd3f097845bb` | ISO 列表 A：1100/1600/2200/200[OK]/HI 0.5/HI 1/560/800 | `screens/ui_ctx_iso1_fb0.png` |
+| iso2 | `0x9F5B7DE0` | 193,414 | `c0dedd9ac9c2` | ISO 列表 B：L0 1/200[OK]/400/800/1600/3200/HI 1 | `screens/ui_ctx_iso2_fb0.png` |
+| shutter | `0x9F5B8200` | 218,688 | `c74fac8e3139` | 快门速度菜单：1/… 1/640秒/1/500秒/1/400秒/1/320秒/1/250秒/1/200秒/1/1000秒 | `screens/ui_ctx_shutter_fb0.png` |
+| mymenu | `0x9F5B8900` | 191,341 | `652ef2c16e33` | 01 未登録 [OK] 单条列表 | `screens/ui_ctx_mymenu_fb0.png` |
 
-![快门速度菜单（C=0x9F5B8200）](ui_ctx_shutter_fb0.png)
+![快门速度菜单（C=0x9F5B8200）](screens/ui_ctx_shutter_fb0.png)
 
-![ISO 列表（C=0x9F5B7CF0）](ui_ctx_iso1_fb0.png)
+![ISO 列表（C=0x9F5B7CF0）](screens/ui_ctx_iso1_fb0.png)
 
 - `probe_ui_ctx.sh` 现覆盖 **26 个上下文**（全部 12M 步、FB0 非零逐一精确匹配、
   FB1 非零≥75,000、26 张 md5 互异，全 PASS）。
-- `ui_contact_sheet.py` 重生成 26 格总览：`results/analysis/ui_gallery_contact_sheet.png`
+- `ui_contact_sheet.py` 重生成 26 格总览：`results/analysis/screens/ui_gallery_contact_sheet.png`
   （1320×1744，4 列 × 7 行，最后一行 2 格）。
 - 未纳入：`0x9F5B7BC0/7C40` 只有标题+空白大面板（无条目）、`0x9F5B7010/7100/7190` 标题被
   截断、`0x9F5B7050/8500` 26081、`0x9F5B8300` 24033、`0x9F5B7ED0/7F00/7F20` 等只有
@@ -411,9 +411,9 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
   实测 `PASS` 174 条、`FAIL` 0 条。
 - 每张 PNG：`results/analysis/ui_ctx_<name>_fb0.png`（174 张；原有语义名保留，新增
   130 张用 `u<ctx低16位>` 命名，如 `u93b0`）。
-- 逐项清单：`results/analysis/ui_gallery_manifest.json`（name/ctx/fb0_nonzero/hash/
+- 逐项清单：`results/analysis/artifacts/ui_gallery_manifest.json`（name/ctx/fb0_nonzero/hash/
   来源/总览小页格位）。
-- 总览拼图：`results/analysis/ui_gallery_contact_sheet.png`（174 格，自动切 1/4 缩放
+- 总览拼图：`results/analysis/screens/ui_gallery_contact_sheet.png`（174 格，自动切 1/4 缩放
   8 列，1334×2778）。
 - 覆盖的界面类别（目检可见）：拍摄菜单（画质/尺寸/RAW/白平衡/ISO/快门/闪光/
   AF/测光/间隔/自拍…）、播放菜单（删除/文件夹/显示选项/幻灯片…）、自定义菜单
@@ -440,16 +440,16 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 | 名称 | C | FB0 非零 | md5 前 12 位 | 画面内容 | PNG |
 |---|---|---|---|---|---|
-| u7bc0 | `0x9F5B7BC0` | 167,232 | `77482f9e6f3c` | 「クイック調整」标题栏 + 空列表（空列表状态） | `ui_ctx_u7bc0_fb0.png` |
-| u7c40 | `0x9F5B7C40` | 136,444 | `788cce9811aa` | 「輪郭強調」标题栏 + 空列表（空列表状态） | `ui_ctx_u7c40_fb0.png` |
-| u9150 | `0x9F5B9150` | 165,282 | `60f81004cf91` | 画质图标+「スタンダード」选择条，下方空列表 | `ui_ctx_u9150_fb0.png` |
-| u9280 | `0x9F5B9280` | 192,501 | `80cb6fc96354` | 图像风格菜单：SD スタンダード / NL ニュートラル / VI ビビッド / MC モノクローム | `ui_ctx_u9280_fb0.png` |
+| u7bc0 | `0x9F5B7BC0` | 167,232 | `77482f9e6f3c` | 「クイック調整」标题栏 + 空列表（空列表状态） | `screens/ui_ctx_u7bc0_fb0.png` |
+| u7c40 | `0x9F5B7C40` | 136,444 | `788cce9811aa` | 「輪郭強調」标题栏 + 空列表（空列表状态） | `screens/ui_ctx_u7c40_fb0.png` |
+| u9150 | `0x9F5B9150` | 165,282 | `60f81004cf91` | 画质图标+「スタンダード」选择条，下方空列表 | `screens/ui_ctx_u9150_fb0.png` |
+| u9280 | `0x9F5B9280` | 192,501 | `80cb6fc96354` | 图像风格菜单：SD スタンダード / NL ニュートラル / VI ビビッド / MC モノクローム | `screens/ui_ctx_u9280_fb0.png` |
 
 （`0x9F5B7BC0/7C40` 之前被当作“空面板”排除，本轮重新判定：标题栏完整、无重叠，是有效的空列表屏。`scan_alt_template.md/.json`）
 
 ### 2. 屏幕方法表 353 项 / 130 个 step 与其它 step 出图（2 张新屏）
 
-`results/analysis/screen_table_other_steps.md`（`other_steps.json`）把屏幕方法表彻底解完：
+`results/analysis/screen_table_other_steps.md`（`artifacts/other_steps.json`）把屏幕方法表彻底解完：
 - 表在 ROM `0x273628` / RAM `0x9F5B38CC`，**353 项（idx 0..352）**、每项 12B（+0 flag/+4 init/+8 step）；
   idx 53 是空槽不是结尾；共 **130 个不同 step**，`0x20702A` 被 150 项共用，`0x1FB206` 仅 idx 11。
 - 上下文 `u16[C+0x12]` 覆盖 2..351（manifest 里 166 个不同 idx），与表长互相印证。
@@ -458,23 +458,23 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 
 | 名称 | step | C | FB0 非零 | 画面内容 | PNG |
 |---|---|---|---|---|---|
-| start_pause | `0x216870`（idx 9） | `0x9F5B6CE0` | 168,487 | 開始 [OK] / 開始後の一時停止 → OK ? | `ui_ctx_start_pause_fb0.png`（另存 `ui_ctx_step_9_6ce0_fb0.png`） |
-| char_input | `0x227A62`（idx 51） | `0x9F5B9520` | 152,695 | 字符输入画面：字符表 / 输入区 / カーソル / 入力 / 決定 | `ui_ctx_char_input_fb0.png`（另存 `ui_ctx_step_51_9520_fb0.png`） |
+| start_pause | `0x216870`（idx 9） | `0x9F5B6CE0` | 168,487 | 開始 [OK] / 開始後の一時停止 → OK ? | `screens/ui_ctx_start_pause_fb0.png`（另存 `screens/ui_ctx_step_9_6ce0_fb0.png`） |
+| char_input | `0x227A62`（idx 51） | `0x9F5B9520` | 152,695 | 字符输入画面：字符表 / 输入区 / カーソル / 入力 / 決定 | `screens/ui_ctx_char_input_fb0.png`（另存 `screens/ui_ctx_step_51_9520_fb0.png`） |
 
 其它测试过的 step：idx 12 只画「2 秒」、idx 3 只画「削除」标题+图标+滚动条、idx 49/5 只画底栏、idx 4 只画「選択画像削除」单行、idx 48 只画「2500 K」+滚动条、idx 10 立即返回。它们依赖 `+4` init 钩子先画列表或运行期状态，不是独立完整屏。
 
 ### 3. HTML 画廊与分页总览
 
 新 `qemu-fr/tools/ui_gallery_pages.py`（纯 Python，无 PIL）：
-- `results/analysis/ui_gallery_page_01..09.png`：每页 20 张，4 列 × 5 行，1/2 缩放，1320×1272，顺序与 manifest 一致，页面顶部有标题条；
-- `results/analysis/ui_gallery_pages.json`：每页索引区间/name/ctx/来源；
+- `results/analysis/screens/ui_gallery_page_01..09.png`：每页 20 张，4 列 × 5 行，1/2 缩放，1320×1272，顺序与 manifest 一致，页面顶部有标题条；
+- `results/analysis/artifacts/ui_gallery_pages.json`：每页索引区间/name/ctx/来源；
 - `results/analysis/ui_gallery.html`（单文件，相对路径引用 PNG）：响应式网格、搜索框、按 ctx/name 过滤、点击放大，内嵌 manifest 数据。
 
-主总览 `ui_gallery_contact_sheet.png` 同步为 **180 格**（8 列 1/4 缩放，1334×2904）。
+主总览 `screens/ui_gallery_contact_sheet.png` 同步为 **180 格**（8 列 1/4 缩放，1334×2904）。
 
 ### 4. 局部/重叠画面修补结论（38 张未收录）
 
-`results/analysis/partial_recovery.md` + `partial_recovered.json`（`probe_partial_test.sh`，38 次串行 QEMU、无残留）：
+`results/analysis/partial_recovery.md` + `artifacts/partial_recovered.json`（`probe_partial_test.sh`，38 次串行 QEMU、无残留）：
 - 对 38 张未收录唯一画面逐一试 `poke C+0x0C/+0x0E` 光标等状态，**没有一张恢复成完整多行菜单**。
 - 有效但不完整的观察：`7BC0/7C40` 的 C+0x0C=1..5 可显示单行参数；`6630/69F0`（idx=2 钩子会清零 C+0x0C）改 C+0x0E 可改选中行但标题条仍裁切；`81A0` C+0x0C=1 只清选中行；`6C30/7E90/E2D0/F0C0/BCD10/6C10/6604` 光标 poke 无变化。
 - 判断：这些地址多数是描述符/数据项而非独立屏幕上下文，或依赖运行期动态列表/滚动过渡状态；当前 180 张已覆盖可独立出图的屏幕。`probe_ui_ctx.sh` 对 180 项断言 PASS（2 个其它 step 的 FB1 非零 42,753/45,563，故其 fb1_min 设为 40,000；其余 178 张 FB1≥75,000）。
@@ -489,11 +489,11 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - 顶部新增 **中文 / English / 日本語** 切换（`#lang-switch`，43 个文案 key ×3 语完整；含搜索/字段/来源/计数/lightbox/分页/空态/回退链）；
 - 支持 `data-i18n` 静态文案 + JS `T()` 动态文案，`<html lang>` / 标题随语言更新；localStorage `d300_ui_gallery_lang` 记忆 + 浏览器语言回退 + 缺失 key 回退中文→英文→key；
 - 既有功能保持：180 条 manifest、搜索/按 name/ctx 过滤、来源过滤、lightbox 上一张/下一张/Esc/backdrop、9 张分页 PNG/总览、相对路径 PNG、无外链。
-- 分页 PNG / `ui_gallery_pages.json` 重新生成后与旧字节一致。
+- 分页 PNG / `artifacts/ui_gallery_pages.json` 重新生成后与旧字节一致。
 
 ### 2. 固件语言资源结构（静态 + 探针）
 
-**15 套语言资源**（`results/analysis/language_blocks.md` / `language_blocks.json`，工具 `qemu-fr/tools/lang_blocks.py`）：
+**15 套语言资源**（`results/analysis/language_blocks.md` / `artifacts/language_blocks.json`，工具 `qemu-fr/tools/lang_blocks.py`）：
 - 语言表装载器 `0x19C3A4`：入参 `r4`=语言槽 0..14，jump table `0x1CFAB0`（15 分支）；每分支把 **4 张字符串表**基址写入 `u32[0x9F5B65FC +4/+8/+0xC/+0x10]`；首表表头首字节为 0 则不装载。
 - 槽 0..14：Polski / Suomi / Deutsch / English / Español / Français / Italiano / Nederlands / Português / Русский / Svenska / 中文 A / 中文 B / 日本語 / 한국어（每个都实测到四张表基址与首条文案样例）。
 - 设置字段：`u8[0x9F595AB0]` bits 3..6 为 4 位语言编号（写入口 `0x178B8A`：`(old & 0x87)|(r8<<3)`）；`0x21A228` 读它 → `u16[0x1C8934]` 置换表 `[2,3,...,14,0,1]` → 槽号 → `0x19C3A4`。
@@ -504,7 +504,7 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - `ARG4=11/12`（中文 A/B）：标题 `未登□`（FB0 136,399 / 137,209）→ CJK 字形码可走同一渲染器，日文字库缺 1 字。
 - `ARG4=0/3/14`（Polski/English/한국어）：标题 `-- □□□`，三者逐像素相同（FB0 136,220）→ 表确已切换（RAM dump 实证 `0x9F5B6600..` 变为目标语言 4 表），但拉丁/谚文字符未命中字模。
 - `TARGET=0x21A228` + poke `9F595AB0:6800`（id=13）：dump `0x9F5B6000` 四表变为 `0x43A698/0x43A67C/0x43A260/0x439C28`（槽 0 Polski），全链路实证。
-- **开放项**：要得到真正英文/拉丁界面还缺字体/编码模式切换（另一个全局或初始化调用）；`0x19C3A4` 只切字符串表。证据图 `lang_probe_idx3_tofu_fb0.png` / `lang_probe_idx12_cn_fb0.png`。
+- **开放项**：要得到真正英文/拉丁界面还缺字体/编码模式切换（另一个全局或初始化调用）；`0x19C3A4` 只切字符串表。证据图 `screens/lang_probe_idx3_tofu_fb0.png` / `screens/lang_probe_idx12_cn_fb0.png`。
 
 ---
 
@@ -538,7 +538,7 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
 - `run-ui.sh --op` 用 `call-ret=0x1FB206` 重入重绘；`d300_view.py --op` 按 `op_keymap.json` 把键写成命令。
 - `live_op_selftest.py`（纯 Python RFB 抓帧，自动选端口）：播放列表 136,361/`88b08e86f9d4`
   → live-cmd 写 `W32 0x9F58DEA0 0` + `W32 0x9F58DEA4 0x00400000` → 0.4-0.7s 后 VNC 帧为播放菜单
-  222,976/`2569c1470806`；PASS。证据图 `live_op_before_fb0.png` / `live_op_after_menu_fb0.png`。
+  222,976/`2569c1470806`；PASS。证据图 `screens/live_op_before_fb0.png` / `screens/live_op_after_menu_fb0.png`。
 
 ### 4. 边界
 
@@ -568,5 +568,5 @@ QEMU 卡在等消息剩余字节、永远不回 FramebufferUpdate（表现为握
   在项 1 打开再生フォルダー設定子菜单（`ND300 / 全てのフォルダー / 記録中のフォルダー [OK]`，
   214,079 / `ed9bc2753d66`）、在项 0 变暗处理态；MENU 重发 0x00400000 关闭子菜单回菜单（光标保留）。
 * `live_op_selftest.py` 6 步 PASS：`88b08e86f9d4 → 2569c1470806 → 3cbf21b1d7b4 → ed9bc2753d66 → 3cbf21b1d7b4 → 2569c1470806`。
-  新图 `live_op_after_ok_submenu_fb0.png` / `live_op_after_back_fb0.png`；`test_live_cmd.py` 5 项 PASS。
+  新图 `screens/live_op_after_ok_submenu_fb0.png` / `screens/live_op_after_back_fb0.png`；`test_live_cmd.py` 5 项 PASS。
 * 其它事件扫描：0x00100000/0x00200000 产生不同菜单视图（过渡/带值视图）；0x80000/0x800000 在该 ctx 单独注入挂起。

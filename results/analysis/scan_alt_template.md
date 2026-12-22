@@ -1,7 +1,7 @@
 # 替代上下文模板扫描报告（altA）
 
 数据基础：`~/d300work/ram_5b.bin`（step 1.4M 时 0x9F5B0000–0x9F5BFFFF 64KB RAM dump），
-`results/analysis/ui_gallery_manifest.json`（174 项；其中 130 项带 hash 前 10 位）。
+`results/analysis/artifacts/ui_gallery_manifest.json`（174 项；其中 130 项带 hash 前 10 位）。
 CPU/字段均为大端（指针 `9F 5B xx xx` = 0x9F5Bxxxx）。
 
 ## 1. 6 个非标准上下文的 RAM 结构
@@ -77,16 +77,16 @@ CPU/字段均为大端（指针 `9F 5B xx xx` = 0x9F5Bxxxx）。
 
 | name | ctx | fb0_nonzero | hash | 说明 | PNG |
 |---|---|---|---|---|---|
-| u7bc0 | 0x9F5B7BC0 | 167232 | 77482f9e6f | 「クイック調整」标题栏，空列表状态，清晰 | `results/analysis/ui_ctx_u7bc0_fb0.png` |
-| u7c40 | 0x9F5B7C40 | 136444 | 788cce9811 | 「輪郭強調」标题栏，空列表状态，清晰 | `results/analysis/ui_ctx_u7c40_fb0.png` |
-| u9150 | 0x9F5B9150 | 165282 | 60f81004cf | 图像图标+「スタンダード」标题条(右箭头)，空列表状态，清晰 | `results/analysis/ui_ctx_u9150_fb0.png` |
-| u9280 | 0x9F5B9280 | 192501 | 80cb6fc963 | 图像风格菜单：SD スタンダード / NL ニュートラル / VI ビビッド / MC モノクローム，完整清晰 | `results/analysis/ui_ctx_u9280_fb0.png` |
+| u7bc0 | 0x9F5B7BC0 | 167232 | 77482f9e6f | 「クイック調整」标题栏，空列表状态，清晰 | `results/analysis/screens/ui_ctx_u7bc0_fb0.png` |
+| u7c40 | 0x9F5B7C40 | 136444 | 788cce9811 | 「輪郭強調」标题栏，空列表状态，清晰 | `results/analysis/screens/ui_ctx_u7c40_fb0.png` |
+| u9150 | 0x9F5B9150 | 165282 | 60f81004cf | 图像图标+「スタンダード」标题条(右箭头)，空列表状态，清晰 | `results/analysis/screens/ui_ctx_u9150_fb0.png` |
+| u9280 | 0x9F5B9280 | 192501 | 80cb6fc963 | 图像风格菜单：SD スタンダード / NL ニュートラル / VI ビビッド / MC モノクローム，完整清晰 | `results/analysis/screens/ui_ctx_u9280_fb0.png` |
 
 ## 5. 文件清单
 
-- `results/analysis/scan_alt_template.json`（4 项数组：name/ctx/fb0_nonzero/hash/desc）
+- `results/analysis/artifacts/scan_alt_template.json`（4 项数组：name/ctx/fb0_nonzero/hash/desc）
 - `results/analysis/scan_alt_template.md`（本报告）
-- `results/analysis/ui_ctx_u7bc0_fb0.png`、`ui_ctx_u7c40_fb0.png`、`ui_ctx_u9150_fb0.png`、`ui_ctx_u9280_fb0.png`
+- `results/analysis/screens/ui_ctx_u7bc0_fb0.png`、`screens/ui_ctx_u7c40_fb0.png`、`screens/ui_ctx_u9150_fb0.png`、`screens/ui_ctx_u9280_fb0.png`
 - `~/d300work/alt_cands.txt`（20 个候选）
 - `~/d300work/altA_sweep_run1.json`、`~/d300work/altA_sweep_retry.json`（保留的本轮结果副本）
 - 临时 PNG `tmp_altA_*.png`、临时候选 `altA_retry_cands.txt` 已清理。

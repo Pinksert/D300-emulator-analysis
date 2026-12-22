@@ -2,7 +2,7 @@
 
 固件 `data/B3000111.bin`（基址 `0x40000`，大端）。全部结论为**静态解析 + 运行期探针**
 双重取证；工具 `qemu-fr/tools/lang_blocks.py`（纯 Python，可重复生成
-`results/analysis/language_blocks.json`），动态探针 `qemu-fr/tools/probe_lang.sh`。
+`results/analysis/artifacts/language_blocks.json`），动态探针 `qemu-fr/tools/probe_lang.sh`。
 
 ---
 
@@ -57,8 +57,8 @@ md5 `2d0880ad6939`）：
 |---|---|---|
 | `TARGET=0x19C3A4 r4=13` | **逐像素等于日文基线**（FB0 136,361，md5 相同） | 装载器 + 调用方式正确；槽 13 = 日本語 |
 | `TARGET=0x19C3A4 r4=11` | 标题 `未登□`（FB0 136,399） | CJK 字形码可走同一渲染器；末字在日文字库缺字 |
-| `TARGET=0x19C3A4 r4=12` | 标题 `未登□`（另一样式缺字，FB0 137,209，另存 `lang_probe_idx12_cn_fb0.png`） | 同上，另一种中文变体 |
-| `TARGET=0x19C3A4 r4=0/3/14` | 标题 `-- □□□`（FB0 136,220，三者逐像素相同，另存 `lang_probe_idx3_tofu_fb0.png`） | 表确实换成了目标语言（见下），但拉丁/谚文字符未命中字体 → 缺字框 |
+| `TARGET=0x19C3A4 r4=12` | 标题 `未登□`（另一样式缺字，FB0 137,209，另存 `screens/lang_probe_idx12_cn_fb0.png`） | 同上，另一种中文变体 |
+| `TARGET=0x19C3A4 r4=0/3/14` | 标题 `-- □□□`（FB0 136,220，三者逐像素相同，另存 `screens/lang_probe_idx3_tofu_fb0.png`） | 表确实换成了目标语言（见下），但拉丁/谚文字符未命中字体 → 缺字框 |
 | `TARGET=0x21A228`，poke `9F595AB0:6800`（id=13） | dump `0x9F5B6000`：`+0x600..+0x60C` 四表变为 `0x43A698/0x43A67C/0x43A260/0x439C28`（槽 0 = Polski） | 设置字节 bits3..6 → 映射表 → 语言槽 全链路实证 |
 | `TARGET=0x19C3A4 r4=0` 后 dump 同区 | 与上者字节完全一致（md5 `175b4bfccee7`） | 直接调用与包装路径结果一致 |
 
@@ -77,6 +77,6 @@ md5 `2d0880ad6939`）：
 
 ## 三、文件
 
-- `qemu-fr/tools/lang_blocks.py`（新增）→ `results/analysis/language_blocks.json`
-- `results/analysis/language_switch.md` / `language_switch.json`（动态探针矩阵）
-- 证据图：`lang_probe_idx3_tofu_fb0.png`（拉丁/韩文未进字体）、`lang_probe_idx12_cn_fb0.png`（CJK 可渲染）
+- `qemu-fr/tools/lang_blocks.py`（新增）→ `results/analysis/artifacts/language_blocks.json`
+- `results/analysis/language_switch.md` / `artifacts/language_switch.json`（动态探针矩阵）
+- 证据图：`screens/lang_probe_idx3_tofu_fb0.png`（拉丁/韩文未进字体）、`screens/lang_probe_idx12_cn_fb0.png`（CJK 可渲染）

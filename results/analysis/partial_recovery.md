@@ -1,14 +1,14 @@
 # 局部/重叠/空面板屏幕的恢复试验报告（fixB）
 
 日期：2026-12-16（WSL `~/d300work`，仓库 `results/analysis`）。
-约束遵守：未修改 `probe_ui_ctx.sh` / `README.md` / `docs` / `gate_all.sh` / `ui_gallery_manifest.json`；
+约束遵守：未修改 `probe_ui_ctx.sh` / `README.md` / `docs` / `gate_all.sh` / `artifacts/ui_gallery_manifest.json`；
 QEMU 全程串行，固定 12M 步、`0x407DC` 伪调 `0x1FB206`、`call-noint=1`，与 `probe_call_ui_fb.sh` 同配置；
 单次约 0.6–0.8s，共 **38 次** QEMU 运行（≤40）；每次结束 `pgrep` 检查 fixB 无残留 QEMU。
 
 ## 1. 任务窗口内仓库状态
 
 - 初始任务描述里的清单基于 174 张 manifest；调查期间另一条工作线更新了
-  `results/analysis/ui_gallery_manifest.json`（**180 条**，新增 `source=alt_template` 等，
+  `results/analysis/artifacts/ui_gallery_manifest.json`（**180 条**，新增 `source=alt_template` 等，
   如 `u7bc0` / `u7c40` 等）。本报告以**收尾时 manifest 快照**重新统计：
   - `~/d300work` 共 206 个不同的 FB0 非零 hash；
   - manifest 覆盖 180 张；剩余**真正未收录的唯一画面 38 张**（也就是本次调查对象）。
@@ -84,7 +84,7 @@ u16 `+0x0A` 行数；`+0x12` 是屏幕方法表索引；`+0x18` 行几何/布局
 ## 4. 结论
 
 1. **成功恢复为完整屏幕：0 张**（38 张剩余唯一画面中）。
-   未生成 `ui_ctx_fix_<hex>_fb0.png`（`partial_recovered.json` 的 `recovered` 为空）。
+   未生成 `ui_ctx_fix_<hex>_fb0.png`（`artifacts/partial_recovered.json` 的 `recovered` 为空）。
 2. **确认了“缺游标状态”的情况**（但不是完整恢复）：
    - `7BC0`/`7C40` 的 `C+0x0C` 是有效光标；S=1..5 会移动亮带并显示对应参数名。
      但只绘制选中行、不绘制其它行，和 `0x9F5B71F0` 的完整多行「クイック調整」菜单不同
@@ -107,7 +107,7 @@ u16 `+0x0A` 行数；`+0x12` 是屏幕方法表索引；`+0x18` 行几何/布局
 ## 5. 交付与清理
 
 - 报告：`results/analysis/partial_recovery.md`（本文件）
-- 数据：`results/analysis/partial_recovered.json`（`recovered: []` + 部分变化/无变化试验记录）
+- 数据：`results/analysis/artifacts/partial_recovered.json`（`recovered: []` + 部分变化/无变化试验记录）
 - 受控脚本：`qemu-fr/tools/probe_partial_test.sh`
 - 试验临时文件 `~/d300work/fixB_*` 已在收尾时清理；QEMU 运行均为单进程串行，
   收尾时 fixB 无残留进程（`pgrep qemu-system-fr` 为空）。

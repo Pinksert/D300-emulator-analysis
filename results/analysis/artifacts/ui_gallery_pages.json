@@ -1,6 +1,6 @@
 {
  "generated_by": "qemu-fr/tools/ui_gallery_pages.py",
- "manifest": "results/analysis/ui_gallery_manifest.json",
+ "manifest": "results/analysis/artifacts/ui_gallery_manifest.json",
  "total_entries": 180,
  "page_size": 20,
  "cols": 4,

@@ -27,7 +27,7 @@
        → `0x1FB5C4` 分派 → `u32[0x9F5A3118]=0x9F5B6C30`；`call-ret=0x1FB206` 重入重绘；
     3. VNC 下一帧：真实固件「播放菜单」屏 `削除 / プリント指定(DPOF) / 非表示設定 / 再生画面設定 / …`：
        FB0 非零 **222,976**，md5 **`2569c1470806`**（与 `key_event_injection.md` 静态探针结果一致）。
-  - 证据图：`live_op_before_fb0.png`（播放列表对话框）→ `live_op_after_menu_fb0.png`（播放菜单）。
+  - 证据图：`screens/live_op_before_fb0.png`（播放列表对话框）→ `screens/live_op_after_menu_fb0.png`（播放菜单）。
 
 ## 1. 关键修复（本轮实测发现）
 
@@ -51,7 +51,7 @@
 | `qemu-fr/tools/d300_view.py --op [--port 59xx]` | 查看 + 按键：按 `op_keymap.json` 写 live-cmd（`M`=MENU 等 token 映射见 `interactive_ops_design.md`） |
 | `qemu-fr/tools/op_keymap.json` | 已验证 `MENU` → `W32 DEA0=0; W32 DEA4=0x00400000` |
 | `qemu-fr/tools/live_op_selftest.py` | 无人工干预的实时端到端自检（自动选空闲 VNC 端口、纯 Python RFB 抓帧、killpg） |
-| `results/analysis/live_op_selftest.json` | 自检结果（前后非零像素/md5/命令/日志证据/PASS） |
+| `results/analysis/artifacts/live_op_selftest.json` | 自检结果（前后非零像素/md5/命令/日志证据/PASS） |
 | `qemu-fr/target/fr/*`（5 文件） | live-cmd 探针实现（含本轮 plen/RCU 修复） |
 | `qemu-fr/tools/probe_key_evt.sh` + `key_event_injection.md/.json` | 静态事件注入配方（同一切屏事件，25M 步 dump；15+ 实验矩阵与失败边界） |
 | `qemu-fr/tools/op_sim.py` + `op_selftest.sh` + `operation_sim.md/.json` | **离线操作模拟**：8 个光标操作步骤（4 上下文 DOWN 移动高亮/标题）+ 2 个动作调用（语言切换、`0x24A4E6` 确认写状态）全 PASS |
@@ -105,7 +105,7 @@ bash qemu-fr/tools/op_selftest.sh
      1→0 回到 `2569c1470806`；`DEC16` 在 0 时保持 0（逐像素回到菜单初始屏）；光标 8 高亮「プリント指定(DPOF)」。
 4. **`live_op_selftest.py` 升级为 4 步端到端**（仍 ~3.5s，PASS）：
    `before 88b08e86f9d4` → `MENU 2569c1470806` → `DOWN 3cbf21b1d7b4` → `UP 2569c1470806`；
-   产物新增 `live_op_after_down_fb0.png` / `live_op_after_up_fb0.png`；`gate_all.sh` 仍 28 行全绿。
+   产物新增 `screens/live_op_after_down_fb0.png` / `screens/live_op_after_up_fb0.png`；`gate_all.sh` 仍 28 行全绿。
 5. `test_live_cmd.py` 扩到 5 项（新增 ADD/SUB/INC/DEC 参考语义与状态化 OpChannel 单测）。
    边界不变：其它方向/OK/返回/其它屏的键仍待按键硬件通路或更多事件码实测。
 
@@ -124,7 +124,7 @@ bash qemu-fr/tools/op_selftest.sh
 4. `live_op_selftest.py` 扩为 **6 步**（PASS，~4s）：
    `88b08e86f9d4`(播放列表) → MENU → `2569c1470806`(菜单) → DOWN → `3cbf21b1d7b4`(项1) → OK
    → `ed9bc2753d66`(文件夹子菜单) → MENU → `3cbf21b1d7b4`(菜单项1) → UP → `2569c1470806`(项0)。
-   新图：`live_op_after_ok_submenu_fb0.png`、`live_op_after_back_fb0.png`。
+   新图：`screens/live_op_after_ok_submenu_fb0.png`、`screens/live_op_after_back_fb0.png`。
 5. 额外事件扫描（`probe_key_evt.sh`，C=0x9F5B6C30，25M 步静态）：
    `0x00100000`→224,934/`43c76c8d5a91`（列表滚动/过渡中间态）；`0x00200000`→209,816/`3bcdd45e28cd`
    （右侧显示各项当前值/图标的视图）；`0x400/0x800/0x100/0x200` 无变化（与菜单基线同）；

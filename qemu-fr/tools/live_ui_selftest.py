@@ -30,7 +30,7 @@
   4. 收尾杀 QEMU/viewer，断言无残留 qemu-system-fr。
 
 用法（WSL）：
-    python3 qemu-fr/tools/live_ui_selftest.py [--timeout 30] [--out results/analysis] [--keep]
+    python3 qemu-fr/tools/live_ui_selftest.py [--timeout 30] [--out results/analysis/artifacts] [--keep]
 退出码：0=PASS，1=FAIL，2=环境错误。
 """
 import argparse
@@ -179,7 +179,7 @@ def fingerprint_rgb(rgb):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--timeout", type=float, default=30.0)
-    ap.add_argument("--out", default=str(REPO / "results" / "analysis"))
+    ap.add_argument("--out", default=str(REPO / "results" / "analysis" / "artifacts"))
     ap.add_argument("--keep", action="store_true")
     a = ap.parse_args()
 

@@ -312,7 +312,7 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
 - 文档：
   - `results/analysis/interactive_ops_design.md`（本文件）
 
-未修改：`README.md`、`qemu-fr/README.md`、`ui_gallery_manifest.json`、`probe_ui_ctx.sh`、
+未修改：`README.md`、`qemu-fr/README.md`、`artifacts/ui_gallery_manifest.json`、`probe_ui_ctx.sh`、
 `gate_all.sh`、`install_into_qemu.py`、`rebuild.sh` 及其它共享文件。
 
 
@@ -334,7 +334,7 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
    （先清事件回退槽门槛 `0x9F58DEA0`，再写回退槽事件；`test_live_cmd.py` 改白名单校验）。
    其余键保持为空；不要填未验证地址。
 4. **实时端到端自检**：`tools/live_op_selftest.py`（自动选空闲 VNC 端口、纯 Python RFB 抓帧、
-   killpg）→ `results/analysis/live_op_selftest.json` PASS：
+   killpg）→ `results/analysis/artifacts/live_op_selftest.json` PASS：
    播放列表 `-- 未登録 [OK]`（136,361 / `88b08e86f9d4`）→ 按 MENU → 播放菜单
    （222,976 / `2569c1470806`）；已加入 `gate_all.sh`。
 5. **前文“live-cmd 不能相对加减/触发重绘”的说明**：光标相对操作仍由 `op_sim.py` 离线验证；

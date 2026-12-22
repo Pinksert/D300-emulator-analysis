@@ -10,7 +10,7 @@
   * 设置界面处理函数 0x178B8A 用 (old & 0x87) | (r8 << 3) 写入该字段。
 
 输出：
-  * results/analysis/language_blocks.json
+  * results/analysis/artifacts/language_blocks.json
   * stdout 摘要表
 """
 import json
@@ -21,7 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 ROM = os.path.join(ROOT, "data", "B3000111.bin")
-OUT = os.path.join(ROOT, "results", "analysis", "language_blocks.json")
+OUT = os.path.join(ROOT, "results", "analysis", "artifacts", "language_blocks.json")
 BASE = 0x40000
 
 # 0x19C3A4 的 jump table（15 项）；0x1CFAB0 起

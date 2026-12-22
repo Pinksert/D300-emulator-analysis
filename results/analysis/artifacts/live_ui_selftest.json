@@ -1,7 +1,7 @@
 {
  "tool": "qemu-fr/tools/live_ui_selftest.py",
  "vnc_port": 5920,
- "http_port": 36311,
+ "http_port": 36701,
  "steps": [
   {
    "name": "server_ready",
@@ -13,7 +13,7 @@
      "h": 480,
      "name": "QEMU"
     },
-    "version": 1,
+    "version": 0,
     "mode": "stateful",
     "state": "playlist",
     "initial_state": "playlist",
@@ -35,6 +35,7 @@
      "disp2",
      "disp3",
      "disp4",
+     "firmware",
      "folders",
      "foldersel",
      "frame_adv",
@@ -70,6 +71,7 @@
      "setup4",
      "setup5",
      "setup6",
+     "setupver",
      "shoot0",
      "shoot1",
      "shoot2",
@@ -383,6 +385,7 @@
       "LEFT",
       "MENU",
       "OK",
+      "PAGEDOWN",
       "PLAY",
       "RIGHT",
       "THUMB",
@@ -396,6 +399,7 @@
       "LEFT",
       "MENU",
       "OK",
+      "PAGEDOWN",
       "PLAY",
       "RIGHT",
       "THUMB",
@@ -409,6 +413,7 @@
       "LEFT",
       "MENU",
       "OK",
+      "PAGEDOWN",
       "PLAY",
       "RIGHT",
       "THUMB",
@@ -422,6 +427,7 @@
       "LEFT",
       "MENU",
       "OK",
+      "PAGEDOWN",
       "PLAY",
       "RIGHT",
       "THUMB",
@@ -435,6 +441,7 @@
       "LEFT",
       "MENU",
       "OK",
+      "PAGEDOWN",
       "PLAY",
       "RIGHT",
       "THUMB",
@@ -448,12 +455,40 @@
       "LEFT",
       "MENU",
       "OK",
+      "PAGEDOWN",
       "PLAY",
       "RIGHT",
       "THUMB",
       "UP"
      ],
      "setup6": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PAGEDOWN",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "setupver": [
+      "BACK",
+      "DELETE",
+      "DOWN",
+      "INFO",
+      "LEFT",
+      "MENU",
+      "OK",
+      "PLAY",
+      "RIGHT",
+      "THUMB",
+      "UP"
+     ],
+     "firmware": [
       "BACK",
       "DELETE",
       "DOWN",
@@ -1661,6 +1696,171 @@
     "mapped": true,
     "state": "playlist",
     "prev_state": "retouch1",
+    "goto": "playlist",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BDD30"
+    ]
+   },
+   "frame": {
+    "nz": 136361,
+    "md5": "88b08e86f9d4"
+   }
+  },
+  {
+   "name": "op_MENU",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot1",
+    "prev_state": "playlist",
+    "goto": "menuroot1",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x01"
+    ]
+   },
+   "frame": {
+    "nz": 136129,
+    "md5": "df714d85b669"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot2",
+    "prev_state": "menuroot1",
+    "goto": "menuroot2",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x02"
+    ]
+   },
+   "frame": {
+    "nz": 136543,
+    "md5": "7c42a6f41c7f"
+   }
+  },
+  {
+   "name": "op_DOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot3",
+    "prev_state": "menuroot2",
+    "goto": "menuroot3",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x03"
+    ]
+   },
+   "frame": {
+    "nz": 136303,
+    "md5": "711189a8a61c"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "setup0",
+    "prev_state": "menuroot3",
+    "goto": "setup0",
+    "reason": null,
+    "cmds": [
+     "W16 0x9F5BF3CA 0x0007",
+     "SCREEN 0x9F5BF3C0 0x00"
+    ]
+   },
+   "frame": {
+    "nz": 218037,
+    "md5": "05feee11432d"
+   }
+  },
+  {
+   "name": "op_PAGEDOWN",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "setupver",
+    "prev_state": "setup0",
+    "goto": "setupver",
+    "reason": null,
+    "cmds": [
+     "W16 0x9F5BF3CA 0x0007",
+     "SCREEN 0x9F5BF3C0 0x14"
+    ]
+   },
+   "frame": {
+    "nz": 219160,
+    "md5": "ffd99af91e10"
+   }
+  },
+  {
+   "name": "op_OK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "firmware",
+    "prev_state": "setupver",
+    "goto": "firmware",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BCF60"
+    ]
+   },
+   "frame": {
+    "nz": 24515,
+    "md5": "e3eb680546fe"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "setupver",
+    "prev_state": "firmware",
+    "goto": "setupver",
+    "reason": null,
+    "cmds": [
+     "W16 0x9F5BF3CA 0x0007",
+     "SCREEN 0x9F5BF3C0 0x14"
+    ]
+   },
+   "frame": {
+    "nz": 219160,
+    "md5": "ffd99af91e10"
+   }
+  },
+  {
+   "name": "op_BACK",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "menuroot3",
+    "prev_state": "setupver",
+    "goto": "menuroot3",
+    "reason": null,
+    "cmds": [
+     "SCREEN 0x9F5BF230 0x03"
+    ]
+   },
+   "frame": {
+    "nz": 136303,
+    "md5": "711189a8a61c"
+   }
+  },
+  {
+   "name": "op_MENU",
+   "resp": {
+    "ok": true,
+    "mapped": true,
+    "state": "playlist",
+    "prev_state": "menuroot3",
     "goto": "playlist",
     "reason": null,
     "cmds": [

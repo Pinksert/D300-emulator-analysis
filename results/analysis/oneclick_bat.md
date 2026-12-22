@@ -39,7 +39,7 @@
 |---|---|
 | `start-d300.bat`（新） | 一键启动入口：纯 ASCII + CRLF + `chcp 65001`，中文项目路径通过 `%~dp0`→`%CD%` 和 `wsl.exe --cd "%ROOT%"` 传递（实测正常） |
 | `qemu-fr/tools/ui_session.sh`（新） | WSL 侧会话管理：`start N [timeout]` / `stop N` / `stop-all` / `logtail N` / `status N`。`start` 发现端口已监听返回退出码 **3**（REUSED）；否则 `setsid` 后台起 `run-ui.sh --op --n N`，PID 写 `/tmp/d300_ui_N.pid`、日志 `/tmp/d300_ui_N.log`，每 0.1s 轮询 VNC 端口；`stop` 只对 `comm == qemu-system-fr` 的 PID 发 TERM（30×0.1s 后仍在则 KILL），避免 PID 复用误杀 |
-| `qemu-fr/tools/launcher_selftest.py`（新） | Windows Python 端到端自检（显示号 7 隔离），结果写 `results/analysis/launcher_selftest.json`，日志写 `qemu-fr/tests/actual/launcher_selftest.log`（已忽略） |
+| `qemu-fr/tools/launcher_selftest.py`（新） | Windows Python 端到端自检（显示号 7 隔离），结果写 `results/analysis/artifacts/launcher_selftest.json`，日志写 `qemu-fr/tests/actual/launcher_selftest.log`（已忽略） |
 | `qemu-fr/tools/d300_view.py` | `OpChannel._write` 修 Windows→WSL live-cmd 写入竞态（见 §3） |
 | `README.md` | §3.1 增加一键启动说明，工具表增加 3 行 |
 
@@ -83,7 +83,7 @@ QEMU（WSL）每 20ms 轮询读取。当 QEMU 恰好打开目标文件时，Wind
   （2026-12-17 播放菜单画面修复后，状态名从 `menu` 细化为 `menu0..menu8`，见 `menu_cleanup.md`。）
 - viewer 到点退出后 launcher 退出码 0，日志含 `[cleanup] Stopping QEMU session` 与
   `STOPPED: display :7`，`ui_session.sh status 7` 返回 `NOT_RUNNING`；
-- 结果 **19/19 PASS**（约 36 秒），已落盘 `results/analysis/launcher_selftest.json`。
+- 结果 **19/19 PASS**（约 36 秒），已落盘 `results/analysis/artifacts/launcher_selftest.json`。
 
 ### 4.2 手工实测分支
 

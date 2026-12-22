@@ -8,8 +8,8 @@
 - 353 项共 **130 个不同的 step 地址**。最共用的是 `0x20702A`（150 项）；`0x1FB206` 只对应 idx 11 一项（与 `ui_events.md` §1.1 一致）。`0x1FA9B2`=idx 10、`0x216870`=idx 9、`0x227A62`=idx 51、`0x216A8E`=idx 12、`0x20736C`=idx 3/24/107/192/283 等。
 - 上下文 `C` 的 `u16[C+0x12]` 覆盖到 351（manifest 166 个不同 idx，min=2、max=351），正好落在 353 项表内，反过来印证表长。
 - **测试到 2 个能画出新完整屏幕的“其它 step”**（均不在现有 174 张画廊中，FB0 像素 md5 与 174 张逐一不同）：
-  - **idx 9 / step `0x216870`**，`C=0x9F5B6CE0` → `results/analysis/ui_ctx_step_9_6ce0_fb0.png`，FB0 非零 **168,487**：完整画面「開始 [OK] / 開始後の一時停止 → OK ?」。
-  - **idx 51 / step `0x227A62`**，`C=0x9F5B9520` → `results/analysis/ui_ctx_step_51_9520_fb0.png`，FB0 非零 **152,695**：完整字符输入画面（字符表、输入区、カーソル/入力/決定）。
+  - **idx 9 / step `0x216870`**，`C=0x9F5B6CE0` → `results/analysis/screens/ui_ctx_step_9_6ce0_fb0.png`，FB0 非零 **168,487**：完整画面「開始 [OK] / 開始後の一時停止 → OK ?」。
+  - **idx 51 / step `0x227A62`**，`C=0x9F5B9520` → `results/analysis/screens/ui_ctx_step_51_9520_fb0.png`，FB0 非零 **152,695**：完整字符输入画面（字符表、输入区、カーソル/入力/決定）。
 - 其它测试 step：idx 12（timer）只画出当前行「2 秒」；idx 3 只画「削除」标题+图标+滚动条；idx 49/5 只画底栏；idx 4（共用 step `0x20702A`）只画单行「選択画像削除」；idx 48 只画「2500 K」一行+滚动条；idx 10（`0x1FA9B2`）立即返回、FB 全 0。**原因**：`0x1FB206` 是完整“外壳”（画底框→`table[idx]+4` 画屏→`set_flg`→事件/轮询循环），而不少其它 step 只负责局部重绘/状态机（或依赖先前 init 钩子、列表几何与全局状态）；另外表 `+8` 不全是屏幕主循环（idx 2 的 `0x23CA5C` 是个 0x24 字节的叶子回调，直接 `ret`）。
 - 所有被测试的真正 step 入口都自带 `stm1`（多数还有 `st dr1` + `enter #N`），从 `call-on-pc=0x407DC` 伪调用时 **`FRAME=0`** 正确；测试均以 `r4=0`、`call-sp=0x9F7F0000`、`call-noint=1` 从空闲点进入。
 
@@ -76,7 +76,7 @@ ent = 0x9F5B38CC + 12*idx              ; ROM 镜像 0x273628 + 12*idx
 
 - 174 个 C 共覆盖 **166 个不同 idx**（min=2，max=351）；重复 idx：`2`×6、`105`×2、`193`×2、`199`×2。
 - 按表 step 归类：`0x20702A`×97、`0x2530FE`×11、`0x23CA5C`×6、`0x247AEA`×5、`0x205CB2`×3、`0x233786`×3、`0x22B55A`×3、`0x2436A4`×3、`0x22E098`×2、`0x2355FC`×2，其余多为各 1 项。
-- 其中 68 个不同 idx 的表 step 不是上述常用/通用/回调地址（即对应更专门的 step），完整清单见 `other_steps.json` 的 `table.step_groups` 与 `context_scan`。
+- 其中 68 个不同 idx 的表 step 不是上述常用/通用/回调地址（即对应更专门的 step），完整清单见 `artifacts/other_steps.json` 的 `table.step_groups` 与 `context_scan`。
 
 ### 2.3 结构过滤后的候选上下文
 
@@ -85,7 +85,7 @@ ent = 0x9F5B38CC + 12*idx              ; ROM 镜像 0x273628 + 12*idx
 - 得到 **480 个候选上下文块**，覆盖 **340 个不同 idx**；每 idx 上下文数直方图：1 个×322、2 个×9、3 个×1、9 个×4、12 个×1、13 个×1、31 个×1、45 个×1。
 - 多上下文 idx：46×45、2×31、103×13、278×12、101×9、96×9、105×9、102×9、338×3，以及 310/291/288/285/199/336/335/276/210 各 2。
 - 该过滤未覆盖的 idx（13 个）：`0, 40, 41, 53, 63, 64, 66, 67, 104, 211, 212, 322, 323`（其中 0、53 本来就不用/空洞；其余可能不在 0x9F5Bxxxx 或字段结构不同，未定）。
-- 有候选上下文但不在 manifest 的 idx 共 174 个（见 `other_steps.json`）；本轮从中选了 idx 3、10、49、51、4、5 等做测试。
+- 有候选上下文但不在 manifest 的 idx 共 174 个（见 `artifacts/other_steps.json`）；本轮从中选了 idx 3、10、49、51、4、5 等做测试。
 
 ## 3. 其它 step 测试（受控单实例，共 10 次）
 
@@ -114,10 +114,10 @@ ent = 0x9F5B38CC + 12*idx              ; ROM 镜像 0x273628 + 12*idx
 
 | idx | step | C | PNG | FB0 非零 | FB0 md5 | 画面内容 |
 |---|---|---|---|---|---|---|
-| 9 | `0x216870` | `0x9F5B6CE0` | `results/analysis/ui_ctx_step_9_6ce0_fb0.png` | 168,487 | `93711cad6e71...` | 顶部「開始 [OK]」，主体「開始後の一時停止 → OK」，左下「?」帮助图标 |
-| 51 | `0x227A62` | `0x9F5B9520` | `results/analysis/ui_ctx_step_51_9520_fb0.png` | 152,695 | `1c17182c587d...` | 字符表（符号/字母数字）+ 下方输入区与光标 + 底部「カーソル / 入力 / 決定」提示 |
+| 9 | `0x216870` | `0x9F5B6CE0` | `results/analysis/screens/ui_ctx_step_9_6ce0_fb0.png` | 168,487 | `93711cad6e71...` | 顶部「開始 [OK]」，主体「開始後の一時停止 → OK」，左下「?」帮助图标 |
+| 51 | `0x227A62` | `0x9F5B9520` | `results/analysis/screens/ui_ctx_step_51_9520_fb0.png` | 152,695 | `1c17182c587d...` | 字符表（符号/字母数字）+ 下方输入区与光标 + 底部「カーソル / 入力 / 決定」提示 |
 
-验证：两张 FB0 的 307,200 字节像素 md5 均不等于 `results/analysis/ui_ctx_*_fb0.png` 中 174 张像素 md5 的任何一张；FB0 非零数 168,487 / 152,695 也不在 manifest 现有 fb0_nonzero 值中。
+验证：两张 FB0 的 307,200 字节像素 md5 均不等于 `results/analysis/screens/ui_ctx_*_fb0.png` 中 174 张像素 md5 的任何一张；FB0 非零数 168,487 / 152,695 也不在 manifest 现有 fb0_nonzero 值中。
 
 ### 3.4 为什么其它 step 只出局部/不出图
 
@@ -132,10 +132,10 @@ ent = 0x9F5B38CC + 12*idx              ; ROM 镜像 0x273628 + 12*idx
 ## 4. 后续可行建议
 
 1. **补齐局部画面：先调 `+4` 钩子再调 `+8` step**。可新增受控探针（不改现有脚本）以 `TARGET=u32[0x9F5B38CC+12*idx+4]`、`CTX=C`、`FRAME=0` 伪调用 init/几何钩子，再（同一 QEMU 或两次运行）调 step；或直接以 `0x1FB206` 之外的自足 step 为目标。重点验证 idx 12（`0x216A12`→`0x216A8E`）、idx 3（`0x2155F2`→`0x20736C`）、idx 48（`0x226618`→`0x2268DE`）。
-2. **继续从剩余 130 个 step 中筛自足入口做“其它屏幕类型”画廊**。优先挑上下文已在 RAM 中、且 step 只对应 1–2 个 idx 的独立大函数（尚未测的例子）：idx 38 `0x22491A`、idx 47 `0x22633C`、idx 50 `0x2270F2`、idx 6 `0x216484`、idx 18 `0x215B00`、idx 20 `0x215D8E`、idx 31 `0x222E92`、idx 34 `0x223DB0`、idx 46 `0x225204`、idx 96 `0x235E94`、idx 313 `0x25108E`、idx 315 `0x252DEA`、idx 329 `0x253640`、idx 330 `0x253F42`、idx 335/336 `0x1FECFE`、idx 337 `0x1FF4D8`；可复用本报告第 3 节表格与 `other_steps.json` 自动批量跑（单次约 1 秒）。
+2. **继续从剩余 130 个 step 中筛自足入口做“其它屏幕类型”画廊**。优先挑上下文已在 RAM 中、且 step 只对应 1–2 个 idx 的独立大函数（尚未测的例子）：idx 38 `0x22491A`、idx 47 `0x22633C`、idx 50 `0x2270F2`、idx 6 `0x216484`、idx 18 `0x215B00`、idx 20 `0x215D8E`、idx 31 `0x222E92`、idx 34 `0x223DB0`、idx 46 `0x225204`、idx 96 `0x235E94`、idx 313 `0x25108E`、idx 315 `0x252DEA`、idx 329 `0x253640`、idx 330 `0x253F42`、idx 335/336 `0x1FECFE`、idx 337 `0x1FF4D8`；可复用本报告第 3 节表格与 `artifacts/other_steps.json` 自动批量跑（单次约 1 秒）。
 3. **不要再用 `step==0` 或固定 53 项截断方法表**；正确范围是 `idx ∈ [0,352]`、ROM `0x273628` 起 353×12 字节。上下文 `u16[C+0x12]` 即该表索引（manifest 与候选扫描都到 349–351）。
 4. **区分 step 类型再做自动调用**：入口含 `stm1+enter` 的可能需要 `FRAME=0`；无前导/极短叶子函数（如 idx 2）应视为回调而非屏幕入口，跳过或专门处理。
-5. 建议由 team-lead 决定是否把本轮 2 张新完整屏纳入 `ui_gallery_manifest.json` 或另建“非 0x1FB206 step”画廊清单（本轮按约束未改 manifest/README/docs/gate_all.sh）。
+5. 建议由 team-lead 决定是否把本轮 2 张新完整屏纳入 `artifacts/ui_gallery_manifest.json` 或另建“非 0x1FB206 step”画廊清单（本轮按约束未改 manifest/README/docs/gate_all.sh）。
 
 ## 附录：完整 step → idx 列表（130 个 step，覆盖 idx 0..352）
 

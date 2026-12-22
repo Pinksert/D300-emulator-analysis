@@ -1,9 +1,9 @@
 # 播放菜单画面错乱根因与修复（2026-12-17）
 
 > 对应 handover §9.17 / realos-dispatch §136。
-> 证据图：`menu_before_garbled.png`（修复前）、`menu_after_clean_page1.png`（第 1 页）、
-> `menu_after_clean_page2.png` / `menu_after_clean_page2_dpof.png`（第 2 页高亮 DPOF）、
-> `menu_after_submenu_folder.png`（OK 打开「再生フォルダー設定」子菜单）。
+> 证据图：`screens/menu_before_garbled.png`（修复前）、`screens/menu_after_clean_page1.png`（第 1 页）、
+> `screens/menu_after_clean_page2.png` / `screens/menu_after_clean_page2_dpof.png`（第 2 页高亮 DPOF）、
+> `screens/menu_after_submenu_folder.png`（OK 打开「再生フォルダー設定」子菜单）。
 
 ## 1. 现象
 

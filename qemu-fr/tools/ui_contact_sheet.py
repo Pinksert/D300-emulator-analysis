@@ -4,7 +4,7 @@
 
 用法（WSL）：
     bash qemu-fr/tools/probe_ui_ctx.sh     # 先产出 ~/d300work/ctx_<name>.raw
-    python3 qemu-fr/tools/ui_contact_sheet.py [-o results/analysis/ui_gallery_contact_sheet.png]
+    python3 qemu-fr/tools/ui_contact_sheet.py [-o results/analysis/screens/ui_gallery_contact_sheet.png]
 
 读取 `probe_ui_ctx.sh` 里的 ITEMS 列表，取每个上下文的 FB0 raw（640x480 8bpp），
 按最近邻缩成 320x240 tile，4 列网格排在深色底上，写成 8bpp 灰度 PNG。
@@ -53,7 +53,7 @@ def make_png(path, w, h, gray):
 
 
 def main(argv):
-    out = os.path.join(ROOT, "results", "analysis", "ui_gallery_contact_sheet.png")
+    out = os.path.join(ROOT, "results", "analysis", "screens", "ui_gallery_contact_sheet.png")
     if "-o" in argv:
         out = argv[argv.index("-o") + 1]
     items = load_items()

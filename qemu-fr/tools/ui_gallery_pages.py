@@ -6,14 +6,14 @@
     python3 qemu-fr/tools/ui_gallery_pages.py
 
 输入（已存在）：
-    results/analysis/ui_gallery_manifest.json     真实固件屏幕条目：name / ctx / fb0_nonzero / source ...（当前 180 条）
-    results/analysis/ui_ctx_<name>_fb0.png        640x480 8bpp 灰度 PNG（每张屏幕）
+    results/analysis/artifacts/ui_gallery_manifest.json     真实固件屏幕条目：name / ctx / fb0_nonzero / source ...（当前 180 条）
+    results/analysis/screens/ui_ctx_<name>_fb0.png        640x480 8bpp 灰度 PNG（每张屏幕）
 
 输出：
-    results/analysis/ui_gallery_page_01.png ...   每页 20 张（4 列 x 5 行），每张 1/2 缩放 320x240，
+    results/analysis/screens/ui_gallery_page_01.png ...   每页 20 张（4 列 x 5 行），每张 1/2 缩放 320x240，
                                                   画布 1320x1272（顶部 24px 标题条），顺序 = manifest 顺序
-    results/analysis/ui_gallery_pages.json        每页对应的索引区间 / name / ctx / 来源
-    results/analysis/ui_gallery.html              单文件画廊（相对路径引用 PNG，无外部依赖；界面支持
+    results/analysis/artifacts/ui_gallery_pages.json      每页对应的索引区间 / name / ctx / 来源
+    results/analysis/ui_gallery.html              单文件画廊（相对路径引用 screens/ 下 PNG，无外部依赖；界面支持
                                                   zh / en / ja 三语切换，localStorage 记忆 + 浏览器语言回退）
 
 不修改 probe_ui_ctx.sh / manifest / ui_contact_sheet.py 及其产物。
@@ -27,7 +27,9 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))  # D300-emulator-analysis/
 ANALYSIS = os.path.join(ROOT, "results", "analysis")
-MANIFEST = os.path.join(ANALYSIS, "ui_gallery_manifest.json")
+SCREENS = os.path.join(ANALYSIS, "screens")
+ARTIFACTS = os.path.join(ANALYSIS, "artifacts")
+MANIFEST = os.path.join(ARTIFACTS, "ui_gallery_manifest.json")
 
 # ---- 分页/拼图参数 ----
 PAGE_SIZE = 20
@@ -222,7 +224,7 @@ def build_pages(entries):
     for pno in range(page_count):
         chunk = entries[pno * PAGE_SIZE:(pno + 1) * PAGE_SIZE]
         out_name = "ui_gallery_page_%02d.png" % (pno + 1)
-        out_path = os.path.join(ANALYSIS, out_name)
+        out_path = os.path.join(SCREENS, out_name)
         canvas = bytearray([BG]) * (W * H)
         # 标题条底 + 分隔线
         for y in range(HEADER):
@@ -239,7 +241,7 @@ def build_pages(entries):
         for slot, e in enumerate(chunk):
             name = e["name"]
             img_rel = "ui_ctx_%s_fb0.png" % name
-            img_path = os.path.join(ANALYSIS, img_rel)
+            img_path = os.path.join(SCREENS, img_rel)
             w, h, fb = decode_gray_png(img_path)
             if w != FB_W or h != FB_H:
                 raise ValueError("%s 尺寸 %dx%d != %dx%d" % (img_path, w, h, FB_W, FB_H))
@@ -288,7 +290,7 @@ def build_pages(entries):
         })
     doc = {
         "generated_by": "qemu-fr/tools/ui_gallery_pages.py",
-        "manifest": "results/analysis/ui_gallery_manifest.json",
+        "manifest": "results/analysis/artifacts/ui_gallery_manifest.json",
         "total_entries": len(entries),
         "page_size": PAGE_SIZE,
         "cols": COLS,
@@ -300,7 +302,7 @@ def build_pages(entries):
         "page_count": page_count,
         "pages": pages_meta,
     }
-    json_path = os.path.join(ANALYSIS, "ui_gallery_pages.json")
+    json_path = os.path.join(ARTIFACTS, "ui_gallery_pages.json")
     with open(json_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write("\n")
@@ -317,9 +319,9 @@ I18N_TEXT = {
         "doc_title": "D300 固件 UI 屏幕画廊（{total} 张）",
         "h1": "D300 固件 UI 屏幕画廊",
         "lang_aria": "界面语言",
-        "intro_html": "共 <b>{total}</b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/ui_gallery_manifest.json</code> 的 <code>entries</code> 索引一致（#000–#{last_idx}）。",
+        "intro_html": "共 <b>{total}</b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/artifacts/ui_gallery_manifest.json</code> 的 <code>entries</code> 索引一致（#000–#{last_idx}）。",
         "source_html": "来源：<code>qemu-fr/tools/probe_ui_ctx.sh</code> 的 <code>ITEMS</code> 列表经 call-on-pc 探针 dump 的帧缓冲，截图脚本 <code>ui_shots.sh</code> 转 PNG；像素为固件自己画进帧缓冲的真实界面，帧缓冲证据与说明见 <a href=\"ui_framebuffer.md\">ui_framebuffer.md</a>。",
-        "overview_html": "静态总览：<a href=\"ui_gallery_contact_sheet.png\">缩略总览图（174 张 1/4 缩放）</a> · 分页总览 PNG（每页 20 张，4×5）：{page_links} · <a href=\"ui_gallery_pages.json\">ui_gallery_pages.json</a>",
+        "overview_html": "静态总览：<a href=\"screens/ui_gallery_contact_sheet.png\">缩略总览图（174 张 1/4 缩放）</a> · 分页总览 PNG（每页 20 张，4×5）：{page_links} · <a href=\"artifacts/ui_gallery_pages.json\">ui_gallery_pages.json</a>",
         "stat_screens": "<b>{total}</b>张屏幕",
         "stat_existing": "<b>{n_existing}</b>existing（既有上下文）",
         "stat_ramsig": "<b>{n_ramsig}</b>ram_sig（RAM 签名扫描）",
@@ -340,7 +342,7 @@ I18N_TEXT = {
         "grid_aria": "屏幕缩略图网格",
         "empty": "没有匹配的条目，试试清空搜索或重置筛选。",
         "pages_summary": "分页总览图（{pg_count} 页，每页 20 张，4 列 × 5 行，320×240 / 张；点击看原图）",
-        "footer_html": "由 <code>qemu-fr/tools/ui_gallery_pages.py</code> 生成 · 数据内嵌自 <code>results/analysis/ui_gallery_manifest.json</code> · 图片经相对路径 <code>ui_ctx_&lt;name&gt;_fb0.png</code> 引用 · 纯静态、无外部依赖、可离线打开。",
+        "footer_html": "由 <code>qemu-fr/tools/ui_gallery_pages.py</code> 生成 · 数据内嵌自 <code>results/analysis/artifacts/ui_gallery_manifest.json</code> · 图片经相对路径 <code>screens/ui_ctx_&lt;name&gt;_fb0.png</code> 引用 · 纯静态、无外部依赖、可离线打开。",
         "lightbox_aria": "放大查看",
         "close_aria": "关闭",
         "lb_raw": "打开原图 ↗",
@@ -362,9 +364,9 @@ I18N_TEXT = {
         "doc_title": "D300 Firmware UI Screen Gallery ({total} screens)",
         "h1": "D300 Firmware UI Screen Gallery",
         "lang_aria": "Interface language",
-        "intro_html": "A total of <b>{total}</b> real firmware screens (640×480 grayscale, raw FB0 framebuffer pixels). The order matches the <code>entries</code> indices in <code>results/analysis/ui_gallery_manifest.json</code> (#000–#{last_idx}).",
+        "intro_html": "A total of <b>{total}</b> real firmware screens (640×480 grayscale, raw FB0 framebuffer pixels). The order matches the <code>entries</code> indices in <code>results/analysis/artifacts/ui_gallery_manifest.json</code> (#000–#{last_idx}).",
         "source_html": "Source: framebuffers dumped by the call-on-pc probe from the <code>ITEMS</code> list in <code>qemu-fr/tools/probe_ui_ctx.sh</code>, converted to PNG by the screenshot script <code>ui_shots.sh</code>; the pixels are the real screens drawn by the firmware into the framebuffer. See <a href=\"ui_framebuffer.md\">ui_framebuffer.md</a> for framebuffer evidence and notes.",
-        "overview_html": "Static overview: <a href=\"ui_gallery_contact_sheet.png\">contact sheet (174 screens at 1/4 scale)</a> · paged overview PNGs (20 screens per page, 4×5): {page_links} · <a href=\"ui_gallery_pages.json\">ui_gallery_pages.json</a>",
+        "overview_html": "Static overview: <a href=\"screens/ui_gallery_contact_sheet.png\">contact sheet (174 screens at 1/4 scale)</a> · paged overview PNGs (20 screens per page, 4×5): {page_links} · <a href=\"artifacts/ui_gallery_pages.json\">ui_gallery_pages.json</a>",
         "stat_screens": "<b>{total}</b> screens",
         "stat_existing": "<b>{n_existing}</b> existing (existing contexts)",
         "stat_ramsig": "<b>{n_ramsig}</b> ram_sig (RAM signature scan)",
@@ -385,7 +387,7 @@ I18N_TEXT = {
         "grid_aria": "Screen thumbnail grid",
         "empty": "No matching entries. Try clearing the search or resetting the filters.",
         "pages_summary": "Paged overview images ({pg_count} pages, 20 screens per page, 4 cols × 5 rows, 320×240 each; click to view full size)",
-        "footer_html": "Generated by <code>qemu-fr/tools/ui_gallery_pages.py</code> · Data embedded from <code>results/analysis/ui_gallery_manifest.json</code> · Images referenced via relative paths <code>ui_ctx_&lt;name&gt;_fb0.png</code> · Purely static, no external dependencies, works offline.",
+        "footer_html": "Generated by <code>qemu-fr/tools/ui_gallery_pages.py</code> · Data embedded from <code>results/analysis/artifacts/ui_gallery_manifest.json</code> · Images referenced via relative paths <code>screens/ui_ctx_&lt;name&gt;_fb0.png</code> · Purely static, no external dependencies, works offline.",
         "lightbox_aria": "Enlarge view",
         "close_aria": "Close",
         "lb_raw": "Open full image ↗",
@@ -407,9 +409,9 @@ I18N_TEXT = {
         "doc_title": "D300 ファームウェア UI 画面ギャラリー（{total} 枚）",
         "h1": "D300 ファームウェア UI 画面ギャラリー",
         "lang_aria": "表示言語",
-        "intro_html": "実機ファームウェアの画面 <b>{total}</b> 枚（640×480 グレースケール、FB0 フレームバッファの生ピクセル）。順序は <code>results/analysis/ui_gallery_manifest.json</code> の <code>entries</code> インデックス（#000–#{last_idx}）と一致します。",
+        "intro_html": "実機ファームウェアの画面 <b>{total}</b> 枚（640×480 グレースケール、FB0 フレームバッファの生ピクセル）。順序は <code>results/analysis/artifacts/ui_gallery_manifest.json</code> の <code>entries</code> インデックス（#000–#{last_idx}）と一致します。",
         "source_html": "出典：<code>qemu-fr/tools/probe_ui_ctx.sh</code> の <code>ITEMS</code> リストを call-on-pc プローブでダンプしたフレームバッファを、スクリーンショットスクリプト <code>ui_shots.sh</code> で PNG に変換。ピクセルはファームウェアがフレームバッファに描画した実際の画面です。フレームバッファの証拠と説明は <a href=\"ui_framebuffer.md\">ui_framebuffer.md</a> を参照。",
-        "overview_html": "静的概要：<a href=\"ui_gallery_contact_sheet.png\">サムネイル一覧（174 枚・1/4 縮小）</a> · ページ別一覧 PNG（1 ページ 20 枚、4×5）：{page_links} · <a href=\"ui_gallery_pages.json\">ui_gallery_pages.json</a>",
+        "overview_html": "静的概要：<a href=\"screens/ui_gallery_contact_sheet.png\">サムネイル一覧（174 枚・1/4 縮小）</a> · ページ別一覧 PNG（1 ページ 20 枚、4×5）：{page_links} · <a href=\"artifacts/ui_gallery_pages.json\">ui_gallery_pages.json</a>",
         "stat_screens": "<b>{total}</b> 枚の画面",
         "stat_existing": "<b>{n_existing}</b> existing（既存コンテキスト）",
         "stat_ramsig": "<b>{n_ramsig}</b> ram_sig（RAM シグネチャスキャン）",
@@ -430,7 +432,7 @@ I18N_TEXT = {
         "grid_aria": "画面サムネイル一覧",
         "empty": "一致する項目がありません。検索を空にするかフィルターをリセットしてください。",
         "pages_summary": "ページ別一覧画像（{pg_count} ページ、1 ページ 20 枚、4 列 × 5 行、320×240 / 枚、クリックで原寸表示）",
-        "footer_html": "<code>qemu-fr/tools/ui_gallery_pages.py</code> により生成 · データは <code>results/analysis/ui_gallery_manifest.json</code> から埋め込み · 画像は相対パス <code>ui_ctx_&lt;name&gt;_fb0.png</code> で参照 · 完全に静的・外部依存なし・オフラインで表示可能。",
+        "footer_html": "<code>qemu-fr/tools/ui_gallery_pages.py</code> により生成 · データは <code>results/analysis/artifacts/ui_gallery_manifest.json</code> から埋め込み · 画像は相対パス <code>screens/ui_ctx_&lt;name&gt;_fb0.png</code> で参照 · 完全に静的・外部依存なし・オフラインで表示可能。",
         "lightbox_aria": "拡大表示",
         "close_aria": "閉じる",
         "lb_raw": "元画像を開く ↗",
@@ -460,7 +462,7 @@ def build_html(entries, pages_doc):
             "ctx": e["ctx"],
             "fb0_nonzero": e.get("fb0_nonzero"),
             "source": e.get("source", ""),
-            "img": "ui_ctx_%s_fb0.png" % e["name"],
+            "img": "screens/ui_ctx_%s_fb0.png" % e["name"],
         }
         if "hash" in e:
             item["hash"] = e["hash"]
@@ -472,7 +474,7 @@ def build_html(entries, pages_doc):
     n_ramsig = sum(1 for e in entries if e.get("source") == "ram_sig")
     n_other = len(entries) - n_existing - n_ramsig
     pages_summary = [{
-        "page": p["page"], "file": p["file"], "first": p["first_index"], "last": p["last_index"],
+        "page": p["page"], "file": "screens/" + p["file"], "first": p["first_index"], "last": p["last_index"],
         "count": p["count"], "name_first": p["name_first"], "name_last": p["name_last"],
     } for p in pages_doc["pages"]]
 
@@ -640,9 +642,9 @@ def build_html(entries, pages_doc):
         <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
       </div>
     </div>
-    <p data-i18n-html="intro_html">共 <b>%(total)d</b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/ui_gallery_manifest.json</code> 的 <code>entries</code> 索引一致（#000–#%(last_idx)03d）。</p>
+    <p data-i18n-html="intro_html">共 <b>%(total)d</b> 张真实固件屏幕（640×480 灰度，FB0 帧缓冲原始像素）。顺序与 <code>results/analysis/artifacts/ui_gallery_manifest.json</code> 的 <code>entries</code> 索引一致（#000–#%(last_idx)03d）。</p>
     <p data-i18n-html="source_html">来源：<code>qemu-fr/tools/probe_ui_ctx.sh</code> 的 <code>ITEMS</code> 列表经 call-on-pc 探针 dump 的帧缓冲，截图脚本 <code>ui_shots.sh</code> 转 PNG；像素为固件自己画进帧缓冲的真实界面，帧缓冲证据与说明见 <a href="ui_framebuffer.md">ui_framebuffer.md</a>。</p>
-    <p data-i18n-html="overview_html">静态总览：<a href="ui_gallery_contact_sheet.png">缩略总览图（174 张 1/4 缩放）</a> · 分页总览 PNG（每页 20 张，4×5）：%(page_links)s · <a href="ui_gallery_pages.json">ui_gallery_pages.json</a></p>
+    <p data-i18n-html="overview_html">静态总览：<a href="screens/ui_gallery_contact_sheet.png">缩略总览图（174 张 1/4 缩放）</a> · 分页总览 PNG（每页 20 张，4×5）：%(page_links)s · <a href="artifacts/ui_gallery_pages.json">ui_gallery_pages.json</a></p>
     <div class="stats">
       <span class="stat" data-i18n-html="stat_screens"><b>%(total)d</b>张屏幕</span>
       <span class="stat" data-i18n-html="stat_existing"><b>%(n_existing)d</b>existing（既有上下文）</span>
@@ -678,7 +680,7 @@ def build_html(entries, pages_doc):
   </details>
 
   <footer data-i18n-html="footer_html">
-    由 <code>qemu-fr/tools/ui_gallery_pages.py</code> 生成 · 数据内嵌自 <code>results/analysis/ui_gallery_manifest.json</code> · 图片经相对路径 <code>ui_ctx_&lt;name&gt;_fb0.png</code> 引用 · 纯静态、无外部依赖、可离线打开。
+    由 <code>qemu-fr/tools/ui_gallery_pages.py</code> 生成 · 数据内嵌自 <code>results/analysis/artifacts/ui_gallery_manifest.json</code> · 图片经相对路径 <code>screens/ui_ctx_&lt;name&gt;_fb0.png</code> 引用 · 纯静态、无外部依赖、可离线打开。
   </footer>
 </div>
 

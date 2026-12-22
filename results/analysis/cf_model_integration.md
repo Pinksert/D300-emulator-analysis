@@ -115,4 +115,4 @@ QEMU gdbstub 默认 `M` 写走 `address_space_write_rom`，对非 RAM 区域（M
 - `python3 tools/check_phase1.py`：通过（51 个文件齐全）
 - `bash tools/parity_run.sh`：35/35 逐位一致（`D300_CF` 默认关闭不影响黄金路径）
 - `python3 tools/probe_cf.py`：52 项 PASS
-- `bash tools/gate_all.sh`：37 行结果见 `results/analysis/gate_cf.log`
+- `bash tools/gate_all.sh`：37 行结果见 `results/analysis/artifacts/gate_cf.log`

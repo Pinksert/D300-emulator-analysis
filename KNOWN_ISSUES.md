@@ -17,9 +17,9 @@
   `patches/upstream-changes.md` 已不在当前树中，那 5 条是 NikonEmulator 时代的历史补丁记录。
 - **§6 串行口**：QEMU 已有 `hw/fr/d300_ser50.c`（寄存器/位边沿/事件与应答桩，见其文件头注释），
   但同样没有按波特率自主推进的逐位波形模型，时序保真仍是边界；自然启动已在事务加事件模型下
-  跑到 `alive=18/29`（`results/analysis/gate_cf.log:35`），不再是「显示管线的卡点」。
+  跑到 `alive=18/29`（`results/analysis/artifacts/gate_cf.log:35`），不再是「显示管线的卡点」。
 - **§7 覆盖率 0.144%**：那是 frbox 20M 步早期采样的数字，不是当前 QEMU 运行时的度量；
-  当前 QEMU 探针已覆盖 180 个 UI 上下文并跑通升级/按键/显示完成链（`results/analysis/ui_gallery_manifest.json`）。
+  当前 QEMU 探针已覆盖 180 个 UI 上下文并跑通升级/按键/显示完成链（`results/analysis/artifacts/ui_gallery_manifest.json`）。
 - **§8 任务 6**：任务 6 已被 `sta_tsk` 拉起，入口是 `0x126DCC`（主循环落点 `0x126DD8`），
   当前停在 `wai_flg(6, 0x2000)` @ `0x121F2C`；`0x175192` 是**任务 7**（UI 任务）的入口，
   旧条目把两者混在一起，见 `results/analysis/x1f_root.md`。
@@ -128,7 +128,7 @@ page == 0x0000 && (addr & 0xFFFF) >= 0x1000
 
 > **2026-12-22 校准**：当前 QEMU 已映射 VRAM/帧缓冲并经 `d300_ui`（VRAM 模式）导出，
 > 固件自身可将 UI 绘制到 FB0，探针已抓取 180 个上下文截图（`results/analysis/ui_framebuffer.md`、
-> `results/analysis/ui_gallery_manifest.json`）。本条「像素未接上」仅对早期窗口成立。
+> `results/analysis/artifacts/ui_gallery_manifest.json`）。本条「像素未接上」仅对早期窗口成立。
 
 "`0x12E674` 绘制"这个说法容易误导。翻开实际被调用的绘制函数：
 
@@ -239,7 +239,7 @@ LOG 2、BIN 2、HTML 1），包括 `results/analysis/` 下的分析与报告，�
 - **"画不出界面"这个说法已经作废，且像素输出已在当前 QEMU 运行时接上。** 固件自己把 UI 画进
   FB0（640×480 8bpp），QEMU 已映射 VRAM/帧缓冲（`d300-b.vram`）并经 `d300_ui`（VRAM 模式）
   导出；帧缓冲实证与 180 个上下文截图见 `results/analysis/ui_framebuffer.md`、
-  `results/analysis/ui_gallery_manifest.json`。
+  `results/analysis/artifacts/ui_gallery_manifest.json`。
 - **`0x9F5A3207` 那 23 个字节不是命令流。** 它是 EXPEED 实时时钟的读取记录区，6 个字段全部
   对上号。此前"这是唯一一段真实显示数据"的假设已证伪。（原引用报告
   `docs/reports/07-the-23-bytes.html` 已在提交 `7c966ca0` 从仓库删除，不在当前树中。）

@@ -13,7 +13,7 @@
      每步校验 state/available 与画面指纹变化；未映射键 PAGEUP 必须 ok=False/mapped=False 且 state 不变；
   5. 等 bat 自行退出（viewer --seconds 到点 → cleanup 杀 QEMU），校验 rc=0、
      日志含 cleanup / STOPPED、WSL 内显示号 7 的 VNC 端口与 pid 文件均已消失；
-  6. 结果写 results/analysis/launcher_selftest.json。
+  6. 结果写 results/analysis/artifacts/launcher_selftest.json。
 
 只应在 Windows（cmd 可用、WSL 可用、Windows Python 3）下运行；WSL 内运行会直接退出 2。
 """
@@ -31,7 +31,7 @@ HTTP_PORT = 8764 + DISPLAY
 BASE_URL = "http://127.0.0.1:%d" % HTTP_PORT
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-OUT_JSON = os.path.join(ROOT, "results", "analysis", "launcher_selftest.json")
+OUT_JSON = os.path.join(ROOT, "results", "analysis", "artifacts", "launcher_selftest.json")
 BAT = os.path.join(ROOT, "start-d300.bat")
 
 

@@ -16,7 +16,7 @@
    - FB0 由播放列表对话框「-- 未登録 [OK]」（`md5=88b08e86f9d4`，非零 136,361）变成
      **播放菜单「削除 / プリント指定(DPOF) / 非表示設定 / 再生画面設定 / …」**
      （`md5=2569c1470806`，非零 222,976，差异 182,594 px，bbox `(52,66)-(587,477)`）。
-   - 证据图：`keyevt_playlist_fb0.png` → `keyevt_evt400000_switch_fb0.png`。
+   - 证据图：`screens/keyevt_playlist_fb0.png` → `screens/keyevt_evt400000_switch_fb0.png`。
 
 2. **事件字 `FP-4` 不是直接派发源：`0x1FB30E call:d 0x138D4C` 把 `[FP-4]` 当实参传给
    `0x138D4C`，后者走事件队列等待循环 `0x139076`。** 在本环境里 `twai_sem(14,-1)` 返回
@@ -200,6 +200,6 @@ MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 /home/poohfch/d300work/qemu.loc
 
 产物：
 - 脚本：`qemu-fr/tools/probe_key_evt.sh`
-- 数据：`results/analysis/key_event_injection.json`、本文件
-- 画面：`results/analysis/keyevt_playlist_fb0.png`、`keyevt_evt400000_switch_fb0.png`
+- 数据：`results/analysis/artifacts/key_event_injection.json`、本文件
+- 画面：`results/analysis/screens/keyevt_playlist_fb0.png`、`screens/keyevt_evt400000_switch_fb0.png`
 - 临时运行产物：`~/d300work/keyevt_*`（trace 大文件已删除，无 qemu 残留）

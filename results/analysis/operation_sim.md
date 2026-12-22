@@ -2,7 +2,7 @@
 
 日期：2026-12-16　仓库：`D300-emulator-analysis`　固件：`data/B3000111.bin`
 工具：`qemu-fr/tools/op_sim.py`（操作执行器）、`qemu-fr/tools/op_selftest.sh`（一键自检）
-数据：`results/analysis/operation_sim.json`、`results/analysis/op_*_result.json`、`results/analysis/op_*.png`
+数据：`results/analysis/artifacts/operation_sim.json`、`results/analysis/artifacts/op_*_result.json`、`results/analysis/screens/op_*.png`
 
 ## 0. 结论摘要
 
@@ -74,7 +74,7 @@ python3 qemu-fr/tools/op_sim.py --mode call --ctx 0x9F5BDD30 \
 
 | 动作 | 目标/入参 | 前后对比 | 判定 |
 |---|---|---|---|
-| 语言切换 `0x19C3A4` | `r4=12`，`ret=0x1FB206`，C=playlist | FB0 非零 136361→137209；md5 `88b08e86f9d4`→`60f04bcd7306`；变化 1848 px，bbox `[146,70,257,105]`（标题「未登録」→中文变体缺字框；与 `language_switch.json` lang_idx12 的 137209 一致） | PASS |
+| 语言切换 `0x19C3A4` | `r4=12`，`ret=0x1FB206`，C=playlist | FB0 非零 136361→137209；md5 `88b08e86f9d4`→`60f04bcd7306`；变化 1848 px，bbox `[146,70,257,105]`（标题「未登録」→中文变体缺字框；与 `artifacts/language_switch.json` lang_idx12 的 137209 一致） | PASS |
 | 确认动作回调 `0x24A4E6` | C=playlist，S=0，E3=1→写值 6，E4=0x0A，E6[0]=0 | 内存 `0x9F5A1360..` 快照：`9F5A1375 00→06`（`ui_bridge.md` §2.2 case1 落点），并写时间戳 `9F5A136E..1373 = 63 0B 1E 17 3B 3B`、清 `9F5A1360..1363 FF→00`；0.52s 无挂起 | PASS |
 
 说明：`0x24A4E6` 尾部两次 `int #0x40` 在本配置（`call-noint=1`）下未导致挂起，回调完整返回 `0x407DC`，
@@ -127,18 +127,18 @@ python3 qemu-fr/tools/op_sim.py --mode call --ctx 0x9F5BDD30 \
 
 | # | 名称 | 上下文 C | 操作 | 操作前 PNG | 操作后 PNG | FB0 非零（前→后） | md5 前12（前→后） | 变化统计 | 判定 |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | retouch step1 | `0x9F5B66D0` | `C+0x0C` DOWN 0→1 | `op_retouch_s0_base_fb0.png` | `op_retouch_s1_down_fb0.png` | 206085→205397 | `8e07ba77b2e5`→`f096f61dba3e` | 51456 px，bbox `[52,24,587,127]`，maxΔ255 | PASS |
-| 2 | retouch step2 | `0x9F5B66D0` | `C+0x0C` DOWN 1→2 | `op_retouch_s1_down_fb0.png` | `op_retouch_s2_down_fb0.png` | 205397→205596 | `f096f61dba3e`→`737d639b3a66` | 51456 px，bbox `[52,80,587,183]`，maxΔ255 | PASS |
-| 3 | display_opts step1 | `0x9F5B6ED0` | `C+0x0C` DOWN 0→1 | `op_display_opts_s0_base_fb0.png` | `op_display_opts_s1_down_fb0.png` | 191972→190832 | `28950f673a77`→`4438bc01eaee` | 51456 px，bbox `[52,90,587,241]`，maxΔ255 | PASS |
-| 4 | display_opts step2 | `0x9F5B6ED0` | `C+0x0C` DOWN 1→2 | `op_display_opts_s1_down_fb0.png` | `op_display_opts_s2_down_fb0.png` | 190832→192010 | `4438bc01eaee`→`7dfe6746f084` | 51456 px，bbox `[52,194,587,345]`，maxΔ255 | PASS |
-| 5 | quick_adjust step1 | `0x9F5B71F0` | `C+0x0E` DOWN 0→1 | `op_quick_adjust_s0_base_fb0.png` | `op_quick_adjust_s1_down_fb0.png` | 164761→164316 | `aba384bcaca2`→`1d460d636528` | 4187 px，bbox `[70,104,295,139]`，maxΔ234 | PASS |
-| 6 | quick_adjust step2 | `0x9F5B71F0` | `C+0x0E` DOWN 1→2 | `op_quick_adjust_s1_down_fb0.png` | `op_quick_adjust_s2_down_fb0.png` | 164316→165584 | `1d460d636528`→`cad432ef21d8` | 3154 px，bbox `[70,104,291,139]`，maxΔ234 | PASS |
-| 7 | u7bc0 step1 | `0x9F5B7BC0` | `C+0x0C` DOWN 0→1 | `op_u7bc0_s0_base_fb0.png` | `op_u7bc0_s1_down_fb0.png` | 167232→164316 | `77482f9e6f3c`→`bb8057255b2f` | 51456 px，bbox `[52,98,587,197]`，maxΔ209 | PASS |
-| 8 | u7bc0 step2 | `0x9F5B7BC0` | `C+0x0C` DOWN 1→2 | `op_u7bc0_s1_down_fb0.png` | `op_u7bc0_s2_down_fb0.png` | 164316→165584 | `bb8057255b2f`→`c55339a2f216` | 51456 px，bbox `[52,150,587,249]`，maxΔ209 | PASS |
-| 9 | 语言切换动作 | `0x9F5BDD30` | call `0x19C3A4(12)` @ret `0x1FB206` | `op_lang_cn_before_fb0.png` | `op_lang_cn_after_fb0.png` | 136361→137209 | `88b08e86f9d4`→`60f04bcd7306` | 1848 px，bbox `[146,70,257,105]`，maxΔ234 | PASS |
-| 10 | 确认回调动作 | `0x9F5BDD30` | call `0x24A4E6(0)`，E3=1/E4=0x0A/E6[0]=0 | 基线内存 `op_action_ok_result.json` `before` | 动作后内存 `after` | —（256B RAM 快照） | mem md5 `128c9f69a37f`→`aac7cc170a89` | 11 字节变化：`9F5A1375 00→06` 等 | PASS |
+| 1 | retouch step1 | `0x9F5B66D0` | `C+0x0C` DOWN 0→1 | `screens/op_retouch_s0_base_fb0.png` | `screens/op_retouch_s1_down_fb0.png` | 206085→205397 | `8e07ba77b2e5`→`f096f61dba3e` | 51456 px，bbox `[52,24,587,127]`，maxΔ255 | PASS |
+| 2 | retouch step2 | `0x9F5B66D0` | `C+0x0C` DOWN 1→2 | `screens/op_retouch_s1_down_fb0.png` | `screens/op_retouch_s2_down_fb0.png` | 205397→205596 | `f096f61dba3e`→`737d639b3a66` | 51456 px，bbox `[52,80,587,183]`，maxΔ255 | PASS |
+| 3 | display_opts step1 | `0x9F5B6ED0` | `C+0x0C` DOWN 0→1 | `screens/op_display_opts_s0_base_fb0.png` | `screens/op_display_opts_s1_down_fb0.png` | 191972→190832 | `28950f673a77`→`4438bc01eaee` | 51456 px，bbox `[52,90,587,241]`，maxΔ255 | PASS |
+| 4 | display_opts step2 | `0x9F5B6ED0` | `C+0x0C` DOWN 1→2 | `screens/op_display_opts_s1_down_fb0.png` | `screens/op_display_opts_s2_down_fb0.png` | 190832→192010 | `4438bc01eaee`→`7dfe6746f084` | 51456 px，bbox `[52,194,587,345]`，maxΔ255 | PASS |
+| 5 | quick_adjust step1 | `0x9F5B71F0` | `C+0x0E` DOWN 0→1 | `screens/op_quick_adjust_s0_base_fb0.png` | `screens/op_quick_adjust_s1_down_fb0.png` | 164761→164316 | `aba384bcaca2`→`1d460d636528` | 4187 px，bbox `[70,104,295,139]`，maxΔ234 | PASS |
+| 6 | quick_adjust step2 | `0x9F5B71F0` | `C+0x0E` DOWN 1→2 | `screens/op_quick_adjust_s1_down_fb0.png` | `screens/op_quick_adjust_s2_down_fb0.png` | 164316→165584 | `1d460d636528`→`cad432ef21d8` | 3154 px，bbox `[70,104,291,139]`，maxΔ234 | PASS |
+| 7 | u7bc0 step1 | `0x9F5B7BC0` | `C+0x0C` DOWN 0→1 | `screens/op_u7bc0_s0_base_fb0.png` | `screens/op_u7bc0_s1_down_fb0.png` | 167232→164316 | `77482f9e6f3c`→`bb8057255b2f` | 51456 px，bbox `[52,98,587,197]`，maxΔ209 | PASS |
+| 8 | u7bc0 step2 | `0x9F5B7BC0` | `C+0x0C` DOWN 1→2 | `screens/op_u7bc0_s1_down_fb0.png` | `screens/op_u7bc0_s2_down_fb0.png` | 164316→165584 | `bb8057255b2f`→`c55339a2f216` | 51456 px，bbox `[52,150,587,249]`，maxΔ209 | PASS |
+| 9 | 语言切换动作 | `0x9F5BDD30` | call `0x19C3A4(12)` @ret `0x1FB206` | `screens/op_lang_cn_before_fb0.png` | `screens/op_lang_cn_after_fb0.png` | 136361→137209 | `88b08e86f9d4`→`60f04bcd7306` | 1848 px，bbox `[146,70,257,105]`，maxΔ234 | PASS |
+| 10 | 确认回调动作 | `0x9F5BDD30` | call `0x24A4E6(0)`，E3=1/E4=0x0A/E6[0]=0 | 基线内存 `artifacts/op_action_ok_result.json` `before` | 动作后内存 `after` | —（256B RAM 快照） | mem md5 `128c9f69a37f`→`aac7cc170a89` | 11 字节变化：`9F5A1375 00→06` 等 | PASS |
 
-每步的差异可视化 PNG：`op_<name>_s<k>_down_diff.png`（或 `op_lang_cn_diff.png`），差异图像素三值化
+每步的差异可视化 PNG：`op_<name>_s<k>_down_diff.png`（或 `screens/op_lang_cn_diff.png`），差异图像素三值化
 （Δ>96 为 255，否则 128，未变为 0）。
 
 ## 4. 一键自检 `op_selftest.sh`
@@ -157,14 +157,14 @@ bash qemu-fr/tools/op_selftest.sh   # 退出码 0/非零
 ## 5. 产物文件清单
 
 - 工具：`qemu-fr/tools/op_sim.py`、`qemu-fr/tools/op_selftest.sh`
-- 汇总：`results/analysis/operation_sim.md`（本文件）、`results/analysis/operation_sim.json`
-- 逐场景结果 JSON：`results/analysis/op_{retouch,display_opts,quick_adjust,u7bc0,lang_cn,action_ok}_result.json`
+- 汇总：`results/analysis/operation_sim.md`（本文件）、`results/analysis/artifacts/operation_sim.json`
+- 逐场景结果 JSON：`results/analysis/artifacts/op_{retouch,display_opts,quick_adjust,u7bc0,lang_cn,action_ok}_result.json`
 - PNG（`results/analysis/`，共 23 个）：
   - `op_retouch_{s0_base,s1_down,s2_down}_fb0.png` + `op_retouch_s{1,2}_down_diff.png`
   - `op_display_opts_{s0_base,s1_down,s2_down}_fb0.png` + `op_display_opts_s{1,2}_down_diff.png`
   - `op_quick_adjust_{s0_base,s1_down,s2_down}_fb0.png` + `op_quick_adjust_s{1,2}_down_diff.png`
   - `op_u7bc0_{s0_base,s1_down,s2_down}_fb0.png` + `op_u7bc0_s{1,2}_down_diff.png`
-  - `op_lang_cn_{before,after}_fb0.png` + `op_lang_cn_diff.png`
+  - `op_lang_cn_{before,after}_fb0.png` + `screens/op_lang_cn_diff.png`
 - 临时文件（`op_*` 前缀）已清理：`~/d300work/optest`、探索图 `op_probe_*.png`、`/tmp/opout_*`。
 
 ## 6. 资源与安全合规
@@ -173,7 +173,7 @@ bash qemu-fr/tools/op_selftest.sh   # 退出码 0/非零
 - 全程串行、每进程持 `/home/poohfch/d300work/qemu.lock`（fcntl.flock 与 `flock` 命令互斥）；
   单次 timeout 最大 12s（≤15s），超时 `killpg` 单进程组；未 `pkill` 他人进程。
 - 未改动共享文件：`README.md`、`qemu-fr/docs/*`、`probe_ui_ctx.sh`、`probe_lang.sh`、
-  `ui_gallery_manifest.json`、`gate_all.sh`；未 git commit。
+  `artifacts/ui_gallery_manifest.json`、`gate_all.sh`；未 git commit。
 - 本轮累计 QEMU 运行 36 次（探索 13 + 交付 6 场景 14 + 自检 3 轮 9），收尾 `pgrep -c -x qemu-system-fr = 0`。
 
 ## 7. 未定项与后续建议
