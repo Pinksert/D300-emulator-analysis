@@ -312,7 +312,8 @@ class Runner:
         self.g = None
         self.hmp = None
 
-    def start(self, mod_fw, disp_done, reglog_pc=None, reglog_max=4):
+    def start(self, mod_fw, disp_done, reglog_pc=None, reglog_max=4,
+              extra_env=None):
         for pth in (self.flash, self.logf, Path(self.mon)):
             try:
                 pth.unlink()
@@ -333,6 +334,8 @@ class Runner:
         if disp_done:
             kw["D300_DISP_DONE_IRQ"] = "1"
             kw["D300_DISP_DONE_LOG"] = "1"
+        if extra_env:
+            kw.update({k: str(v) for k, v in extra_env.items()})
         env = pnf.base_env(**kw)
         self.port = pnf.free_port()
         args = [
@@ -439,7 +442,7 @@ class Runner:
                 "state": state, "debb": debb, "tcb7_state": t7st,
                 "elapsed": time.time() - t0}
 
-    def snapshot(self):
+    def snapshot(self, callback=CALLBACK267):
         """中断态读取终态/停滞态现场。"""
         g = self.g
         d = {}
@@ -458,20 +461,24 @@ class Runner:
         d["flag4_word"] = read_u32(g, FLAG4_WORD)
         d["flag4_head"] = read_u32(g, FLAG4_QUEUE)
         d["state_end"] = read_u32(g, STATE_ADDR)
-        d["rom_cb"] = g.read(CALLBACK267, 12).hex()
+        d["rom_cb"] = g.read(callback, 12).hex()
         d["rom_wrappers"] = [g.read(a, WRAPPER_LEN).hex() for a in WRITERS]
         return d
 
     def run_callback(self, mod_fw, mode, disp_done=True, reglog_pc=None,
-                     timeout=60.0):
-        """完整流程：自然启动 → 屏266扫描置 state=1 → 屏267回调 0x21CB2C。
+                     timeout=60.0, screen_c=SCREEN267_C, callback=CALLBACK267,
+                     extra_env=None):
+        """完整流程：自然启动 → 屏266扫描置 state=1 → 屏回调（默认屏267
+        0x21CB2C；可传 screen_c/callback 走屏261 0x248D66 等）。
         mode: success（等 0x9F58BF88） / stall（默认关对照，观察阻塞） /
               hit（等 reglog_pc 命中）。"""
         res = {"tag": self.tag, "mode": mode, "disp_done": disp_done,
-               "ok": False, "err": None}
+               "screen_c": screen_c, "callback": callback,
+               "extra_env": dict(extra_env or {}), "ok": False, "err": None}
         try:
             self.start(mod_fw, disp_done=disp_done, reglog_pc=reglog_pc,
-                       reglog_max=(8 if mode == "hit" else 4))
+                       reglog_max=(8 if mode == "hit" else 4),
+                       extra_env=extra_env)
             res["boot"] = self.boot_natural()
             if not res["boot"]["ok"]:
                 raise RuntimeError("自然启动未就绪: %r" % (res["boot"],))
@@ -479,9 +486,9 @@ class Runner:
             if res["phase1"]["state"] != 1:
                 raise RuntimeError("屏 266 钩子后状态字未置 1: %#x" %
                                    res["phase1"]["state"])
-            # 阶段 2：屏 267 上下文 + 真实任务 7 栈执行 UI 动作回调 0x21CB2C
-            write_u32(self.g, SCREEN_CTX_ADDR, SCREEN267_C)
-            res["sched2"] = self.sched_task7(CALLBACK267)
+            # 阶段 2：屏上下文 + 真实任务 7 栈执行对应 UI 动作回调
+            write_u32(self.g, SCREEN_CTX_ADDR, screen_c)
+            res["sched2"] = self.sched_task7(callback)
             res["pre_flag4"] = read_u32(self.g, FLAG4_WORD)
             self.g.cont()
             t0 = time.time()
@@ -501,7 +508,7 @@ class Runner:
                     time.sleep(0.05)
                 except Exception:
                     pass
-                res["end"] = self.snapshot()
+                res["end"] = self.snapshot(callback=callback)
             elif mode == "stall":
                 time.sleep(3.0)
                 res["elapsed_phase2"] = time.time() - t0
@@ -510,7 +517,7 @@ class Runner:
                     time.sleep(0.05)
                 except Exception:
                     pass
-                res["end"] = self.snapshot()
+                res["end"] = self.snapshot(callback=callback)
             else:  # hit
                 needle = "FR: REG pc=0x%08x" % reglog_pc
                 hit = False
@@ -526,7 +533,7 @@ class Runner:
                 try:
                     self.g.interrupt()
                     time.sleep(0.03)
-                    res["end"] = self.snapshot()
+                    res["end"] = self.snapshot(callback=callback)
                 except Exception:
                     pass
             res["log"] = read_text(self.logf)
