@@ -2,7 +2,7 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-[快速开始](#快速开始) · [架构与机器模型](#机器模型与目录结构) · [移植与实测状态](#移植阶段与实测状态) · [自然启动与外设](#自然启动与外设开关) · [工具清单](#工具清单qemu-frtools) · [逆向结论](#关键逆向结论)
+[最新进展](#最新进展2026-12-22) · [快速开始](#快速开始) · [架构与机器模型](#机器模型与目录结构) · [移植与实测状态](#移植阶段与实测状态) · [自然启动与外设](#自然启动与外设开关) · [工具清单](#工具清单qemu-frtools) · [逆向结论](#关键逆向结论)
 
 ## 项目定位
 
@@ -27,6 +27,14 @@
 > `35/35` 或差分全绿只能说明"两侧一致"（共模契约），不能当独立规格证据；独立证据以
 > 手册定向测试（`oracle_sem_test.py` 等）与带反向对照的器件 gate 为准。黄金快照是回归刻度，
 > 不是规格证明；`D300_TIMER_TICK`、`D300_TICK_INJECT`、`evtat-set` 等是仿真测试桩。
+
+## 最新进展（2026-12-22）
+
+- **整颗 8MB flash 模型**：`d300_flash`（`D300_FLASH=1`）覆盖 `0x40000..0x840000`（低 7MB 固件区 + 上 1MB 记录区共享同一命令状态机），`D300_FLASH_IMG` 8MB 持久化（旧 7MB 镜像自动迁移补 `0xFF`），`D300_FLASH_BOOT=1` 不传 `-bios` 直接从 8MB 镜像冷启动。
+- **无替身整体跑通固件升级**：`probe_fw_update_ac50.py` **27/27 PASS**——在真实 UI 任务 7 上下文整体执行 `0x17AC50`（不修改任何 ROM 代码），`0x1203CC` 记录区落盘（`0x740000/0x750000` 记录块 + `0x760000/0x770000` `aa55` 索引表）→ `0x14E614` 主升级，停在 `0x9F58BF88`，8MB 镜像低 7MB 逐字节等于修改版源（`Ver.1.13`，CRC `0xd3a6`）。
+- **升级链路回归**：全流程 12/12、故障/掉电 5/5、负路径 80/80、Flash 模型命令/时序 54/54；D442 事件 22 自然链 28/28（`D300_CF_CIS22=1`）、物理按键输入线 23/23、A-CPU 复位 27/27、UART 7/7。
+- **全量闸门**：`qemu-fr/tools/gate_all.sh` **50 维中 50 通过，0 SKIP，0 失败**。
+- 完整记录见 [docs/cf-fw-update-chain.md](docs/cf-fw-update-chain.md) §6.8、[results/analysis/fw_update_ac50_context.md](results/analysis/fw_update_ac50_context.md)、[qemu-fr/docs/code-review-handover.md](qemu-fr/docs/code-review-handover.md) §9.37。
 
 ## 快速开始
 
@@ -86,7 +94,7 @@ bash tools/gate_all.sh              # 50 维全量验收；任一行 rc!=0 或�
 | 项目 | `d300-a` | `d300-b` |
 | --- | --- | --- |
 | 角色 | IO 协处理器 | 主控 |
-| 固件 | `A3000111.bin`（524,290 字节） | `B3000111.bin`（7MB） |
+| 固件 | `A3000111.bin`（524,290 字节） | `B3000111.bin`（7MB；仓库另含 1.12B 修改版 `B3000112.bin`） |
 | ROM | `0x00080000` 起 512KB+2 | `0x00040000` 起 7MB（`D300_FLASH=1` 时同芯片 8MB 可写模型，含上 1MB 记录区 `0x740000..0x840000`） |
 | RAM | `0x00001000–0x0007FFFF` | `0x00001000–0x0003FFFF` |
 | 额外窗口 | — | `0x68000000` 内核对象区、`0x9F800000` 任务栈区、`0x9F580000` 2.5MB SDRAM |
@@ -117,7 +125,7 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **64 项断言 PASS**；固件升级全流程 **12 项断言 PASS**；Flash 模型命令/时序（含 CFI/DQ5/8MB 上 1MB 记录区）**54 项断言 PASS**；A-CPU 复位 **27 项 PASS**；D442 事件22自然链 **28 项 PASS**；升级负路径 **80 项 PASS**；物理按键输入线 **23 项 PASS**；整体 `0x17AC50` 任务上下文 **27 项 PASS**（8MB 模型下无 ROM 替身）；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29） |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器 | **进行中**：中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；CF/IDE 控制器与 DMAC 模型 **52 项断言 PASS**；自然启动挂载 FAT32 CF 卷 **64 项断言 PASS**；固件升级全流程 **12 项断言 PASS**；Flash 模型命令/时序（含 CFI/DQ5/8MB 上 1MB 记录区）**54 项断言 PASS**；A-CPU 复位 **27 项 PASS**；D442 事件22自然链 **28 项 PASS**；升级负路径 **80 项 PASS**；物理按键输入线 **23 项 PASS**；整体 `0x17AC50` 任务上下文 **27 项 PASS**（8MB 模型下无 ROM 替身）；升级故障/掉电 **5 项 PASS**；A-CPU UART **7 项 PASS**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **50 维全绿（0 SKIP）** |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
@@ -204,8 +212,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | 工具 | 作用 |
 | --- | --- |
 | `coverage_ledger.py` | 汇总黄金执行与差分测试覆盖（当前 **168/168**） |
-| `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 82/111 固件未执行指令，18,368 组一致）与反向对照 |
-| `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（20/20）、控制流四条（`jmpd/callr/callrd/inte`，64/64）、协处理器四条（32/32）差分 |
+| `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
+| `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
@@ -287,5 +295,6 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 ## 合规与延伸阅读
 
-- `data/B3000112.bin` 为 **D300 1.12B 修改版固件**（64GB FAT32 修复 v3，SHA-256 `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61`），发布与下载见 **[D300 1.12b - 64GB FAT32 patch v3 (B3000112)](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)**；文件说明见 [data/README.md](data/README.md)。\n- `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。
+- `data/B3000112.bin` 为 **D300 1.12B 修改版固件**（64GB FAT32 修复 v3，SHA-256 `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61`），发布与下载见 **[D300 1.12b - 64GB FAT32 patch v3 (B3000112)](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)**；文件说明见 [data/README.md](data/README.md)。
+- `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。
 - 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/ptp_probe_report.md](results/ptp_probe_report.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（历史存档）。
