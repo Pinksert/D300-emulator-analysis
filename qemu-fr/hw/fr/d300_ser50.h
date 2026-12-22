@@ -9,10 +9,13 @@
 
 #include "hw/boards.h"
 #include "exec/memory.h"
+#include "qemu/timer.h"
 #include "cpu.h"                /* CPUArchState：vec 0x2C 出口要往 CPU 注入 */
 
 #define D300_SER50_BASE 0x50000000
 #define D300_SER50_CHANNELS 3
+
+typedef struct D300Ser50Timing D300Ser50Timing;
 
 typedef struct D300Ser50State {
     MemoryRegion iomem;
@@ -120,7 +123,46 @@ typedef struct D300Ser50State {
     MemoryRegion evt_iomem;     /* 0x6B000034 那 4 字节（只在 irq_on 时建） */
     uint32_t irq_count;
     uint32_t evt_reads;
+
+    /*
+     * ---- 波特率位时序模型（D300_SER50_BAUD=1 才启用，默认关）----
+     *
+     * 现有位边沿机器是「客户机拉高 CLK → 采一位」的同步模型，设备侧应答位也
+     * 搭同一根上升沿走；没有位周期/时间戳概念。这一组字段是本轮补的**模型级**
+     * 节拍：按 D300_SER50_BAUD_HZ 推 bit 周期（默认 115200），用 QEMU 虚拟时钟
+     * 记录每沿/帧时间戳，沿既有上升沿流记 busy/empty 边沿、按位推进计数、RX 采样
+     * 点与停滞/超时看门狗计数。TX/RX 移位本身不脱离客户机 CLK 自主推进。
+     *
+     * 证据边界（见 results/analysis/ser50_baud_timing.md）：SER50 是位串并行口，
+     * 真机位周期由其内部时钟/分频决定，固件镜像里没有可对照的波特率寄存器；
+     * 这里的 bit 周期是模型旋钮（STUB/SPEC），**不是硅级波形/电气特性**。
+     * 默认关时下面所有字段不参与读回/中断，35/35 基线逐位不变。
+     */
+    bool timing_on;
+    uint64_t bit_period_ns;     /* 模型 bit 周期 = 1e9 / baud_hz */
+    uint64_t stall_bits;        /* 多少个 bit 周期无沿即记停滞（D300_SER50_STALL_BITS） */
+    D300Ser50Timing *timing;    /* 每通道定时器/上下文数组 */
+
+    uint8_t  tx_busy[D300_SER50_CHANNELS];      /* 设备→CPU 移位进行中 */
+    uint8_t  tx_empty[D300_SER50_CHANNELS];     /* 上一帧已发完（empty 边沿锁存） */
+    uint64_t tx_busy_edges[D300_SER50_CHANNELS];
+    uint64_t tx_empty_edges[D300_SER50_CHANNELS];
+    uint8_t  tx_bits_sent[D300_SER50_CHANNELS]; /* 当前帧已移出的应答位 */
+    uint64_t rx_samples[D300_SER50_CHANNELS];  /* 上升沿上采样到的应答位次数 */
+    uint64_t stall_errors[D300_SER50_CHANNELS];
+    uint8_t  stall_latched[D300_SER50_CHANNELS];
+    int64_t  frame_start_ns[D300_SER50_CHANNELS];
+    int64_t  frame_end_ns[D300_SER50_CHANNELS];
+    uint64_t frame_edges[D300_SER50_CHANNELS];
+    int64_t  last_edge_ns[D300_SER50_CHANNELS];
+    uint64_t last_edge_period_ns[D300_SER50_CHANNELS];
 } D300Ser50State;
+
+struct D300Ser50Timing {
+    D300Ser50State *s;
+    int ch;
+    QEMUTimer *stall_timer;      /* 帧停滞/超时看门狗 */
+};
 
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base);
 void d300_ser50_set_irq_env(D300Ser50State *s, CPUArchState *env);
@@ -129,5 +171,9 @@ void d300_ser50_set_handshake(D300Ser50State *s, bool on);
 uint16_t d300_ser50_last_frame(D300Ser50State *s, int ch);
 uint64_t d300_ser50_frames(D300Ser50State *s, int ch);
 uint64_t d300_ser50_replies(D300Ser50State *s);
+uint64_t d300_ser50_timing_tx_busy(D300Ser50State *s, int ch);
+uint64_t d300_ser50_timing_tx_empty_edges(D300Ser50State *s, int ch);
+uint64_t d300_ser50_timing_stall_errors(D300Ser50State *s, int ch);
+uint64_t d300_ser50_timing_rx_samples(D300Ser50State *s, int ch);
 
 #endif /* HW_FR_D300_SER50_H */

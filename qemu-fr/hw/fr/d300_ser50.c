@@ -34,6 +34,7 @@
 #include "qemu/log.h"
 #include "cpu.h"
 #include "qemu/module.h"
+#include "qemu/timer.h"
 #include "exec/address-spaces.h"
 #include "exec/memattrs.h"
 #include "sysemu/reset.h"
@@ -148,6 +149,124 @@ static int ser50_channel(hwaddr off)
     return -1;
 }
 
+/*
+ * ---- 波特率位时序模型（D300_SER50_BAUD=1 才启用；默认关）----
+ *
+ * 口径与证据边界见 d300_ser50.h 字段注释：bit 周期是模型旋钮（STUB/SPEC），
+ * 不代表真机硅级波形/电气特性。默认关时下面的定时器不武装、状态位不进读回。
+ */
+static uint64_t ser50_env_u64(const char *name, uint64_t dflt)
+{
+    const char *v = getenv(name);
+
+    if (v == NULL || *v == '\0') {
+        return dflt;
+    }
+    return strtoull(v, NULL, 0);
+}
+
+static void ser50_timing_start(D300Ser50State *s, int ch)
+{
+    int64_t now;
+
+    if (!s->timing_on) {
+        return;
+    }
+    now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    s->frame_start_ns[ch] = now;
+    s->frame_end_ns[ch] = 0;
+    s->frame_edges[ch] = 0;
+    s->tx_bits_sent[ch] = 0;
+    s->rx_samples[ch] = 0;
+    s->stall_latched[ch] = 0;
+    s->last_edge_ns[ch] = 0;
+    s->last_edge_period_ns[ch] = 0;
+    if (s->reply_on) {
+        s->tx_busy[ch] = 1;
+        s->tx_empty[ch] = 0;
+        s->tx_busy_edges[ch]++;
+        timer_mod(s->timing[ch].stall_timer,
+                  now + (int64_t)s->stall_bits * (int64_t)s->bit_period_ns);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-SER50-T ch%d BUSY start_ns=%" PRId64 " bits=0\n",
+                      ch, now);
+    }
+}
+
+static void ser50_timing_edge(D300Ser50State *s, int ch)
+{
+    int64_t now;
+
+    if (!s->timing_on) {
+        return;
+    }
+    now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    if (s->last_edge_ns[ch] != 0) {
+        s->last_edge_period_ns[ch] = (uint64_t)(now - s->last_edge_ns[ch]);
+    }
+    s->last_edge_ns[ch] = now;
+    s->frame_edges[ch]++;
+}
+
+/* 客户机方向一帧收完：撤掉停滞看门狗 */
+static void ser50_timing_frame_done(D300Ser50State *s, int ch)
+{
+    if (!s->timing_on) {
+        return;
+    }
+    timer_del(s->timing[ch].stall_timer);
+}
+
+/* 应答字移出一位（设备→CPU；沿客户机 CLK 上升沿走，与既有应答流一致） */
+static void ser50_timing_reply_bit(D300Ser50State *s, int ch)
+{
+    if (!s->timing_on) {
+        return;
+    }
+    s->tx_bits_sent[ch]++;
+}
+
+/* 应答字整字移完：busy → empty 边沿，撤看门狗，记帧完成时刻 */
+static void ser50_timing_reply_done(D300Ser50State *s, int ch)
+{
+    int64_t now;
+
+    if (!s->timing_on) {
+        return;
+    }
+    timer_del(s->timing[ch].stall_timer);
+    if (!s->tx_busy[ch]) {
+        return;
+    }
+    now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    s->frame_end_ns[ch] = now;
+    s->tx_busy[ch] = 0;
+    s->tx_empty[ch] = 1;
+    s->tx_empty_edges[ch]++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-SER50-T ch%d EMPTY start_ns=%" PRId64 " end_ns=%" PRId64
+                  " dur_ns=%" PRId64 " bits=%u edges=%" PRIu64 "\n",
+                  ch, s->frame_start_ns[ch], now,
+                  now - s->frame_start_ns[ch],
+                  s->tx_bits_sent[ch], s->frame_edges[ch]);
+}
+
+static void ser50_stall_timer_cb(void *opaque)
+{
+    D300Ser50Timing *t = opaque;
+    D300Ser50State *s = t->s;
+    int ch = t->ch;
+
+    if (!s->tx_busy[ch]) {
+        return;
+    }
+    s->stall_errors[ch]++;
+    s->stall_latched[ch] = 1;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-SER50-T ch%d STALL errors=%" PRIu64 " bits=%u\n",
+                  ch, s->stall_errors[ch], s->tx_bits_sent[ch]);
+}
+
 static void ser50_new_txn(D300Ser50State *s, int ch)
 {
     /*
@@ -163,6 +282,7 @@ static void ser50_new_txn(D300Ser50State *s, int ch)
     s->start_pending[ch] = true;   /* 片选后第一个上升沿是起始位 */
     s->rx_bit = 0;
     s->rx_shift = s->reply_on ? s->reply[s->reply_pos] : 0;
+    ser50_timing_start(s, ch);
 }
 
 /*
@@ -209,6 +329,7 @@ static void ser50_clock_rise(D300Ser50State *s, int ch)
     hwaddr data_off = SER50_CH_BASE + ch * SER50_CH_STRIDE + R_SER;
 
     s->clocks[ch]++;
+    ser50_timing_edge(s, ch);
 
     if (s->reply_on && s->n_reply) {
         if (s->rx_shift & 0x8000) {
@@ -216,6 +337,8 @@ static void ser50_clock_rise(D300Ser50State *s, int ch)
         } else {
             s->regs[data_off] &= ~DATA_IN_BIT;
         }
+        s->rx_samples[ch]++;
+        ser50_timing_reply_bit(s, ch);
         s->rx_shift = (uint16_t)(s->rx_shift << 1);
         if (++s->rx_bit >= BITS_PER_WORD) {
             uint16_t sent = s->rx_shift;
@@ -224,6 +347,7 @@ static void ser50_clock_rise(D300Ser50State *s, int ch)
             s->replies++;
             s->reply_pos = (s->reply_pos + 1) % s->n_reply;
             s->rx_shift = s->reply[s->reply_pos];
+            ser50_timing_reply_done(s, ch);
             qemu_log_mask(LOG_UNIMP, "FR-SER50: ch%d 应答完一轮（第 %"
                           PRIu64 " 次，收尾移位 0x%04X）\n", ch, s->replies, sent);
         }
@@ -271,6 +395,7 @@ static void ser50_clock_rise(D300Ser50State *s, int ch)
         uint16_t word = s->shift[ch];
 
         s->frames[ch]++;
+        ser50_timing_frame_done(s, ch);
         ser50_post_event(s, ch);    /* vec 0x2C：锁存 + 请求（默认关） */
         s->last_frame[ch] = word;
         s->txe[ch] = 0;
@@ -431,6 +556,15 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
             }
             if (s->txe[ch]) {
                 v |= HSK_TXE;
+            }
+        }
+        if (s->timing_on) {
+            /* 模型位（STUB）：bit2 = TX busy，bit4 = 停滞/超时锁存；默认关不进读回 */
+            if (s->tx_busy[ch]) {
+                v |= 0x02u;
+            }
+            if (s->stall_latched[ch]) {
+                v |= 0x10u;
             }
         }
         return v;
@@ -597,6 +731,24 @@ static void d300_ser50_reset(void *opaque)
     memset(s->frames, 0, sizeof(s->frames));
     memset(s->last_frame, 0, sizeof(s->last_frame));
     memset(s->rxne, 0, sizeof(s->rxne));
+    memset(s->tx_busy, 0, sizeof(s->tx_busy));
+    memset(s->tx_empty, 0, sizeof(s->tx_empty));
+    memset(s->tx_busy_edges, 0, sizeof(s->tx_busy_edges));
+    memset(s->tx_empty_edges, 0, sizeof(s->tx_empty_edges));
+    memset(s->tx_bits_sent, 0, sizeof(s->tx_bits_sent));
+    memset(s->rx_samples, 0, sizeof(s->rx_samples));
+    memset(s->stall_errors, 0, sizeof(s->stall_errors));
+    memset(s->stall_latched, 0, sizeof(s->stall_latched));
+    memset(s->frame_start_ns, 0, sizeof(s->frame_start_ns));
+    memset(s->frame_end_ns, 0, sizeof(s->frame_end_ns));
+    memset(s->frame_edges, 0, sizeof(s->frame_edges));
+    memset(s->last_edge_ns, 0, sizeof(s->last_edge_ns));
+    memset(s->last_edge_period_ns, 0, sizeof(s->last_edge_period_ns));
+    if (s->timing) {
+        for (i = 0; i < SER50_CH_COUNT; i++) {
+            timer_del(s->timing[i].stall_timer);
+        }
+    }
     for (i = 0; i < SER50_CH_COUNT; i++) {
         s->txe[i] = 1;
     }
@@ -728,6 +880,31 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
             s->reply_on = s->n_reply > 0;
         }
     }
+
+    /*
+     * 波特率位时序模型（D300_SER50_BAUD=1，默认关）。bit 周期由
+     * D300_SER50_BAUD_HZ 推导（默认 115200），是模型旋钮；真机位周期
+     * 未见可对照寄存器，不声称硅级波形。
+     */
+    s->timing_on = d300_env_on("D300_SER50_BAUD");
+    if (s->timing_on) {
+        const char *bv = getenv("D300_SER50_BAUD_HZ");
+        unsigned long baud = (bv && *bv) ? strtoul(bv, NULL, 0) : 115200UL;
+
+        if (baud == 0) {
+            baud = 115200UL;
+        }
+        s->bit_period_ns = 1000000000ULL / baud;
+        s->stall_bits = ser50_env_u64("D300_SER50_STALL_BITS", 20);
+        s->timing = g_new0(D300Ser50Timing, SER50_CH_COUNT);
+        for (i = 0; i < SER50_CH_COUNT; i++) {
+            s->timing[i].s = s;
+            s->timing[i].ch = i;
+            s->timing[i].stall_timer =
+                timer_new_ns(QEMU_CLOCK_VIRTUAL, ser50_stall_timer_cb,
+                             &s->timing[i]);
+        }
+    }
     return s;
 }
 
@@ -772,4 +949,24 @@ uint64_t d300_ser50_frames(D300Ser50State *s, int ch)
 uint64_t d300_ser50_replies(D300Ser50State *s)
 {
     return s ? s->replies : 0;
+}
+
+uint64_t d300_ser50_timing_tx_busy(D300Ser50State *s, int ch)
+{
+    return (s && ch >= 0 && ch < SER50_CH_COUNT) ? s->tx_busy[ch] : 0;
+}
+
+uint64_t d300_ser50_timing_tx_empty_edges(D300Ser50State *s, int ch)
+{
+    return (s && ch >= 0 && ch < SER50_CH_COUNT) ? s->tx_empty_edges[ch] : 0;
+}
+
+uint64_t d300_ser50_timing_stall_errors(D300Ser50State *s, int ch)
+{
+    return (s && ch >= 0 && ch < SER50_CH_COUNT) ? s->stall_errors[ch] : 0;
+}
+
+uint64_t d300_ser50_timing_rx_samples(D300Ser50State *s, int ch)
+{
+    return (s && ch >= 0 && ch < SER50_CH_COUNT) ? s->rx_samples[ch] : 0;
 }
