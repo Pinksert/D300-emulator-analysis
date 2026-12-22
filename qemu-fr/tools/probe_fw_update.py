@@ -43,6 +43,52 @@ FAT2_LBA = FAT1_LBA + GEOM4["fatsz"]                                     # 3136
 SIG_OFF = 0x000EFBF4 - BASE     # 0x000AFBF4
 VER_OFF = 0x000EFBF0 - BASE     # 0x000AFBF0
 
+# flash 器件 profile 解析（与 QEMU d300_flash.c 的 D300_FLASH_PROFILE 对齐）。
+# 探针默认 sst（保持既有行为/镜像输出逐字节不变）；可选 spansion_gl064a 实跑
+# Spansion S29GL064A90BFIR3 profile（也可用环境变量 D300_FLASH_PROFILE 指定）。
+FLASH_PROFILE_ALIASES = {
+    "": "sst", "sst": "sst",
+    "sst39vf6401b": "sst", "sst39vf6402b": "sst",
+    "spansion_gl064a": "spansion_gl064a", "spansion": "spansion_gl064a",
+    "s29gl064a": "spansion_gl064a", "s29gl064a90bfir3": "spansion_gl064a",
+}
+
+
+def flash_profile_default():
+    v = os.environ.get("D300_FLASH_PROFILE", "").strip().lower()
+    return FLASH_PROFILE_ALIASES.get(v, v or "sst")
+
+
+def parse_flash_profile(argv, default=None):
+    """解析 --flash-profile（或 --flash-profile=...）并返回 (profile, 其余参数)。"""
+    prof = flash_profile_default() if default is None else default
+    rest = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--flash-profile":
+            if i + 1 >= len(argv):
+                raise SystemExit("--flash-profile 缺少参数（sst | spansion_gl064a）")
+            prof = argv[i + 1]
+            i += 2
+            continue
+        if a.startswith("--flash-profile="):
+            prof = a.split("=", 1)[1]
+            i += 1
+            continue
+        rest.append(a)
+        i += 1
+    key = prof.strip().lower()
+    resolved = FLASH_PROFILE_ALIASES.get(key, key)
+    if resolved not in ("sst", "spansion_gl064a"):
+        raise SystemExit("未知 flash profile: %s（支持 sst | spansion_gl064a）" % prof)
+    return resolved, rest
+
+
+def flash_profile_env(profile):
+    """传给 QEMU 的 D300_FLASH_PROFILE 值；sst 返回 None（不传，默认路径零变化）。"""
+    return None if profile == "sst" else profile
+
 
 def cluster_to_lba(clus):
     return DATA_START + (clus - 2) * SPC
