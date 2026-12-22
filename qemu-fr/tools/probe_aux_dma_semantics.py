@@ -234,8 +234,8 @@ def main():
     write16(g, B["base"] + 0x02, 0x4020)
     sh2 = read16(g, B["base"] + 0x02)
     st0 = read16(g, B["base"] + B["st_off"])
-    check("C.1 武装/命令字写不推断完成位（status=0）；+0x02 命令字影子留存",
-          sh2 == 0x4020 and st0 == 0,
+    check("C.1 真实序列：+0x06 武装(0x8080)→+0x02 GO(0x4020) 置完成位 0x0080；+0x02 影子留存",
+          sh2 == 0x4020 and st0 == B["st_bit"],
           "shadow2=%04x status=%04x" % (sh2, st0))
 
     pre_f6 = read32(g, FLAG6_WORD)

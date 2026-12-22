@@ -47,7 +47,7 @@ def start_server(path, rx_log, reply_fn=None, inject=None, inject_delay=0.5):
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     srv.bind(path)
     srv.listen(1)
-    srv.settimeout(3.0)
+    srv.settimeout(5.0)
 
     def run():
         try:
@@ -56,7 +56,7 @@ def start_server(path, rx_log, reply_fn=None, inject=None, inject_delay=0.5):
             buf = bytearray()
             injected = False
             t0 = time.time()
-            end = t0 + 2.5
+            end = t0 + 5.0
             while time.time() < end:
                 if inject and not injected and (time.time() - t0) >= inject_delay:
                     conn.sendall(inject)
@@ -102,10 +102,11 @@ def main():
     u3_tx = bytearray()
 
     def u1_reply(buf):
-        if len(buf) >= 2 and buf[:2] == b"\x05\x00":
+        out = bytearray()
+        while len(buf) >= 2 and buf[:2] == b"\x05\x00":
             del buf[:2]
-            return b"\x00\x00"
-        return None
+            out.extend(b"\x00\x00")
+        return bytes(out) if out else None
 
     t1 = start_server(u1_sock, u1_tx, reply_fn=u1_reply)
     t3 = start_server(u3_sock, u3_tx, inject=bytes([0x04, 0x00, 0x00, 0xFB]), inject_delay=0.6)
@@ -151,7 +152,15 @@ def main():
         s.connect(qmp_sock)
         s.recv(4096)
         qmp_cmd(s, {"execute": "qmp_capabilities"})
-        time.sleep(1.5)
+        dl = time.time() + 4.5
+        while time.time() < dl:
+            if os.path.exists(log_path):
+                txt = open(log_path, "r", errors="replace").read()
+                u1_seen = txt.count("0x00080]: raise RX IRQ vec=0x23 lvl=1")
+                u3_seen = txt.count("0x00090]: raise RX IRQ vec=0x24 lvl=1")
+                if u1_seen >= 1 and u3_seen >= 4:
+                    break
+            time.sleep(0.1)
         qmp_cmd(s, {"execute": "stop"})
         u3_regs = qmp_cmd(s, {"execute": "human-monitor-command", "arguments": {"command-line": "xp /8bx 0x00090"}}).get("return", "").strip()
         u3_isr = qmp_cmd(s, {"execute": "human-monitor-command", "arguments": {"command-line": "xp /1wx 0x3f078"}}).get("return", "").strip()

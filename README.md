@@ -7,7 +7,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；校验点 13/13 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **62 维中 62 通过，0 SKIP，0 失败**（按 SPEC/PARITY/BASELINE/STUB 分层计数） |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **63 维中 63 通过，0 SKIP，0 失败**（按 SPEC/PARITY/BASELINE/STUB 分层计数） |
 
 ## 目录
 
@@ -75,7 +75,7 @@
 
 ### 全量验收
 
-- `qemu-fr/tools/gate_all.sh`：**62 维中 62 通过，0 SKIP，0 失败**（含恒真断言审计、R2 新探针与 Spansion 故障/负路径）。
+- `qemu-fr/tools/gate_all.sh`：**63 维中 63 通过，0 SKIP，0 失败**（含恒真断言审计、R2 新探针、Spansion 故障/负路径与 B-CPU CTR5C IPC 帧口/逐字节 RX）。
 - 完整记录见 [`docs/cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) §6.8–§6.10、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9.38/§9.39。
 
 ## 快速开始
@@ -128,7 +128,7 @@ bash tools/parity_run.sh            # A/B 黄金快照 35/35 逐位比对
 bash tools/parity_checkpoints.sh    # 沿途 13 个检查点回归
 bash tools/parity_mnem.sh           # 指令分布验收（A 45/45, B 55/55）
 bash tools/parity_audit.sh          # 未映射读 / 未实现指令审计
-bash tools/gate_all.sh              # 62 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
+bash tools/gate_all.sh              # 63 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
 ```
 
 ## 机器模型与目录结构
@@ -171,14 +171,14 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器、Flash 模型 | **进行中**：主要链路均有定向回归（明细见下）；`gate_all.sh` **62 维全绿（0 SKIP）** |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器、Flash 模型 | **进行中**：主要链路均有定向回归（明细见下）；`gate_all.sh` **63 维全绿（0 SKIP）** |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 **阶段 3 外设实测明细**
 
 | 类别 | 断言 / 指标 |
 | --- | --- |
-| 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **62 维全绿（0 SKIP）** |
+| 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **63 维全绿（0 SKIP）** |
 | CF / 存储 | CF/IDE 控制器与 DMAC **52 项**；自然启动挂载 FAT32 CF 卷 **64 项**；固件升级全流程 **12 项**；升级故障/掉电 **5 项**；升级负路径 **80 项**；Flash 模型命令/时序 **98 项** |
 | 升级 / 显示链路 | 整体 `0x17AC50` 任务上下文 **27 项**（8MB 模型下无 ROM 替身）；Spansion 升级全流程 **15 项**、Spansion 下 `0x17AC50` **28 项**；vec 0x25/0x27 自然入口 **33 项**；屏 261 回调 `0x248D66` 自然入口 **29 项**；显示/DMA 完成延迟 + 辅助 DMA 通道 **56 项**；辅助 DMA 写者取证 **7 项断言 + 2 条观测 INFO**；辅助 DMA 语义补全 **9 项断言 + 10 条观测**；Spansion 故障/掉电 **5 项**、Spansion 负路径 **80 项**；D442 事件 22 自然链 **28 项** |
 | 按键 / 复位 / 串口 | 物理按键输入线 + 完整按键矩阵 **84 项**；物理按键菜单导航链路取证 **18 项断言 + 15 条观测**；按键导航阻塞溯源 **15 项**；A-CPU 复位 **27 项**；A-CPU UART **7 项** |
@@ -287,7 +287,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `parity_mnem.sh` / `mnem_parity.py` / `mnem_hist.py` | 指令分布直方图验收与统计 |
 | `parity_seq.py` / `parity_pcs.py` / `parity_steps.py` / `parity_stepcmp.sh` | 逐条 PC 序列对齐与二分定位 |
 | `parity_boot.sh` / `parity_audit.sh` / `parity_irq.sh` / `irq_baseline.py` | 启动桩、未映射审计与 12 项中断注入回归 |
-| `gate_all.sh` | 62 维全量验收总入口（`TIER=SPEC/PARITY/BASELINE/STUB` 分层，`GATE_STRICT=1` 把 SKIP 判失败） |
+| `gate_all.sh` | 63 维全量验收总入口（`TIER=SPEC/PARITY/BASELINE/STUB` 分层，`GATE_STRICT=1` 把 SKIP 判失败） |
 
 ### 语义差分与覆盖总账
 
@@ -393,7 +393,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **82 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **83 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

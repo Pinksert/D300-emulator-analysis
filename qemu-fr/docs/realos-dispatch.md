@@ -9162,3 +9162,10 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 辅助 DMA 语义补全：`probe_aux_dma_semantics.py` 9 PASS + 10 INFO；aux1/2 经助手 `0x132986`/`0x132B4A` 与基址表 `0x1BC804` 间接配置；aux3 描述符 `0x9E6C4900` 映射与完成位 `+0x06` bit0x0080 确证，自然流程 10 个 PC reglog 全 0；`d300_lcd.c` 仅注释，不改触发语义。报告 `results/analysis/aux_dma_semantics.md`。
 * Spansion 故障/负路径：faults 5/5（SST 与 Spansion）、negative 80/80（SST 与 Spansion）；SST 擦除失败断言收紧为达 HALT_PC 且镜像 diff=0、CF 错须返回 0x51 且 fs=3。报告 `results/analysis/spansion_fw_update_faults.md`。
 * 断言审计与分层：`audit_assertions.py` 入 gate（87 个 Python 工具 PASS）；新探针/旧探针恒真记录改 INFO 或收紧；`gate_all.sh` 增 TIER=SPEC/PARITY/BASELINE/STUB 与 `GATE_STRICT`，并新增按键阻塞溯源/辅助DMA语义/Spansion故障/Spansion负路径/恒真审计 5 维 → 62 维。
+
+## 161. 多智能体第八轮：CTR5C IPC 帧口/逐字节 RX 与辅助 DMA 真实序列触发（2026-12-22）
+
+* 用户上传 v8 补丁合入 `main`：`d300_ctr5c.c` 新增可选 Unix Socket IPC（`D300_CTR5C_SOCK`）与逐字节模式（`D300_CTR5C_BYTE_MODE=1`，默认 vec `0x1B` -> `0x12FDB4`）；`d300_evt.c/.h` 增独立 RX/TX 字节锁存与 `d300_evt_set_rx_byte/get_tx_byte`；`d300_lcd.c` 把 aux3 `+0x06` 武装 + `+0x02` GO、aux1/2 `+0x02` 触发映射为完成（保留 `+0x00` 回退）。
+* 新增 `probe_ctr5c_ipc.py` 15/15 PASS（含 byte-mode RX->EVT 0x60/0x61）；`probe_aux_dma_writers.py` 13 PASS + 2 INFO；`probe_aux_dma_semantics.py` 9 PASS + 10 INFO；`probe_vec25_delay_dma.py` 56 PASS；`probe_acpu_uarts.py` 7/7。
+* `gate_all.sh` 加 `B-CPU IPC帧口/逐字节RX` 一维 -> **63 维**；全量闸门 63/63 通过、0 SKIP；报告 `results/analysis/ctr5c_ipc_byte_mode.md`，README 统计 83 篇。
+* 边界：逐字节 TX 端到端与真实 A<->B 固件 IPC 流量未打通（`d300_ab_bridge.py --byte-mode` 返回 rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`，不算通过）。

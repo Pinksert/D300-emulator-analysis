@@ -65,6 +65,7 @@ TIER=STUB run "A-CPU UART 模型" python3 tools/probe_acpu_uarts.py
 run "升级故障/掉电注入" python3 tools/probe_fw_update_faults.py
 run "Spansion升级故障" python3 tools/probe_fw_update_faults.py --flash-profile spansion_gl064a
 TIER=STUB run "A/B 双 CPU 桥接" python3 tools/d300_ab_bridge.py --smoke-secs 1.2
+TIER=STUB run "B-CPU IPC帧口/逐字节RX" python3 tools/probe_ctr5c_ipc.py
 run "A-CPU 复位生命周期" python3 tools/probe_acpu_reset.py
 run "D442 事件22自然链" python3 tools/probe_d442_event22_chain.py
 run "固件升级负路径" python3 tools/probe_fw_update_negative.py

@@ -402,11 +402,11 @@ bool d300_add_lcd(MachineState *machine)
  *       +0x02 为通道命令字（aux3 0x4020/0x40A0、完成回 0x20；aux1/2 0x4004/0x4000），
  *       0x20/0x40/0x80 各比特的字段含义未解码。
  *
- *   模型（取证/建模设施，默认关）：每个通道一个 0x100 窗口；向基址 +0x00 写任意
- *   非 0 值（起始偏移 0，1/2/4 字节）= 触发一笔完成 → 置状态位并经 vec 0x27 请求
- *   中断；状态寄存器支持读回与 W1C 应答（写状态位清对应位）。+0x00 触发是测试入口
- *   简写：aux3 真实武装/命令写落在 +0x06/+0x02（见上），真机触发寄存器编码未完全
- *   导出；三通道与主通道共享 vec27；只有全部状态位（含主通道）都清 0 才撤销挂起请求。 */
+ *   模型（取证/建模设施，默认关）：每个通道一个 0x100 窗口；真实固件序列 +0x02
+ *   (bit 0x4000 GO；aux3 需先 +0x06 bit 0x8000 武装) = 触发一笔完成 → 置状态位并经
+ *   vec 0x27 请求中断；状态寄存器支持读回与 W1C 应答（写状态位清对应位）。+0x00 非 0
+ *   写为兼容旧探针的回退入口；三通道与主通道共享 vec27；只有全部状态位（含主通道）
+ *   都清 0 才撤销挂起请求。 */
 #define D300_DMA_AUX_SIZE   0x100
 #define D300_DMA_AUX_TRIG   0x00
 #define D300_DMA_AUX_F_BASE  0x400F0000u
@@ -418,6 +418,9 @@ bool d300_add_lcd(MachineState *machine)
 #define D300_DMA_AUX_1F_STBIT 0x8000
 #define D300_DMA_AUX_B_STOFF  0x06
 #define D300_DMA_AUX_B_STBIT  0x0080
+#define D300_DMA_AUX_B_ARM    0x8000
+#define D300_DMA_AUX_B_CMDOFF 0x02
+#define D300_DMA_AUX_B_GO     0x4000
 
 typedef struct D300DispDone D300DispDone;
 
@@ -426,6 +429,7 @@ typedef struct D300DmaAux {
     D300DispDone *parent;
     uint8_t regs[D300_DMA_AUX_SIZE];
     uint16_t status;
+    bool armed;             /* aux3 +0x06 bit0x8000 武装位（0x150DCE/0x150F66） */
     uint16_t status_bit;
     uint16_t status_off;
     uint32_t base;
@@ -1063,18 +1067,62 @@ static void dispdma_aux_write(void *opaque, hwaddr off, uint64_t val,
         }
         if (wmask != 0) {
             a->status &= (uint16_t)~(wval & wmask);
+            if (a->base == D300_DMA_AUX_B_BASE && (wmask & D300_DMA_AUX_B_ARM)) {
+                a->armed = (wval & D300_DMA_AUX_B_ARM) != 0;
+            }
             dma_aux_status_sync(a);
             a->acks++;
             qemu_log_mask(LOG_UNIMP,
                           "FR-DISPDONE: DMA 辅助应答 %s #%u（+0x%02x 写 "
                           "0x%04x，mask 0x%04x）status 0x%04x -> 0x%04x"
-                          "（step=%" PRIu64 " pc=%08x）\n",
+                          "（armed=%d step=%" PRIu64 " pc=%08x）\n",
                           a->name, a->acks, a->status_off, wval, wmask, old,
-                          a->status, lcd_step(), lcd_pc());
+                          a->status, (int)a->armed, lcd_step(), lcd_pc());
             dispdma_maybe_cancel(s);
         }
     }
-    /* 触发寄存器 +0x00：写任意非 0（起始偏移 0，1/2/4 字节）→ 一笔完成 */
+    /* 真实固件启动寄存器 +0x02 (bit 0x4000 GO)：
+     *   - aux1/aux2 (0x400F0000/0x401F0000)：由表 0x1BC804/0x1BC7FC 间接访问
+     *     （0x132990/0x132B4A），clr_flg(4,~mask) → +0x02 <- 0x4000/0x4004 →
+     *     wai_flg(4,mask,2) → +0x02 <- 0x0000。
+     *   - aux3 (0x400B0000)：0x150DCE/0x150F66，需先 +0x06 <- 0x8080 武装
+     *     (armed=true)，再 +0x02 <- 0x4020/0x40A0 触发，完成后 +0x02 <- 0x0020。 */
+    if (off < D300_DMA_AUX_B_CMDOFF + 2 && off + size > D300_DMA_AUX_B_CMDOFF) {
+        uint16_t cval = 0, cmask = 0;
+
+        for (i = 0; i < size; i++) {
+            hwaddr x = off + i;
+            uint8_t b = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+
+            if (x == D300_DMA_AUX_B_CMDOFF) {
+                cval |= (uint16_t)b << 8;
+                cmask |= 0xFF00;
+            } else if (x == D300_DMA_AUX_B_CMDOFF + 1) {
+                cval |= (uint16_t)b;
+                cmask |= 0x00FF;
+            }
+        }
+        bool need_arm = (a->base == D300_DMA_AUX_B_BASE);
+        if ((cmask & D300_DMA_AUX_B_GO) && (cval & D300_DMA_AUX_B_GO) &&
+            (!need_arm || a->armed)) {
+            if (need_arm) {
+                a->armed = false;
+            }
+            a->status |= a->status_bit;
+            dma_aux_status_sync(a);
+            a->kicks++;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DISPDONE: DMA %s 真实序列触发 #%u（+0x02 <- "
+                          "0x%04x）→ status@+0x%02x=0x%04x，请求 vec 0x%02x "
+                          "级 0x%02x（ISR 置 flag%u 0x%x，step=%" PRIu64
+                          " pc=%08x）\n",
+                          a->name, a->kicks, cval, a->status_off, a->status,
+                          s->dma_vec, s->dma_level, a->flag_id, a->flag_bit,
+                          lcd_step(), lcd_pc());
+            dispdma_request(s);
+        }
+    }
+    /* 兼容回退：保留 +0x00 非 0 触发以兼容尚未迁移的旧探针（如 probe_vec25_delay_dma.py） */
     if (off == D300_DMA_AUX_TRIG && val != 0) {
         a->status |= a->status_bit;
         dma_aux_status_sync(a);
@@ -1169,6 +1217,7 @@ static void d300_dispdone_reset(void *opaque)
         }
         memset(a->regs, 0, sizeof(a->regs));
         a->status = 0;
+        a->armed = false;
         a->kicks = 0;
         a->acks = 0;
         a->status_reads = 0;

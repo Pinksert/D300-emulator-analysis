@@ -195,16 +195,29 @@ def main():
         except OSError:
             pass
 
-    # ---------- D. 设备级 aux3 模型 sanity（+0x00 触发 → flag6 → W1C） ----------
-    log("D：设备级 aux3 0x400B0000 触发/状态/flag/W1C 一致性")
+    # ---------- D. 设备级 aux3 真实固件序列（0x150DCE/0x150F66）+ 负对照 ----------
+    log("D：设备级 aux3 0x400B0000 真实序列 +0x06=0x8080 -> +0x02=0x4020/0x40A0 -> flag6 -> W1C")
     rd = pv.Runner(workdir, "aux_dev")
     rd.start(mod, disp_done=True)
     bd = rd.boot_natural(timeout=30.0)
     g = rd.g
+    bbase = AUX["B"]["base"]
     pre_f6 = read32(g, FLAG6_WORD)
-    write16(g, AUX["B"]["base"], 0x0001)
-    st = read16(g, AUX["B"]["base"] + AUX["B"]["st_off"])
-    check("[MODEL-STUB +0x00] D.1 写 +0x00 后 aux3 状态@+0x06=0x0080，其它两块仍 0",
+    # 负对照 1：未武装 (+0x06 bit0x8000 未置) 时写 +0x02=0x4020 不得触发
+    write16(g, bbase + 0x02, 0x4020)
+    st_unarmed = read16(g, bbase + AUX["B"]["st_off"])
+    check("D.0a 负对照：未武装写 +0x02=0x4020 不触发", st_unarmed == 0,
+          "st=%04x" % st_unarmed)
+    # 负对照 2：武装后写 +0x02=0x0020 (bit0x4000=0) 不得触发
+    write16(g, bbase + 0x06, 0x8080)
+    write16(g, bbase + 0x02, 0x0020)
+    st_nogo = read16(g, bbase + AUX["B"]["st_off"])
+    check("D.0b 负对照：武装后写 +0x02=0x0020 不触发", st_nogo == 0,
+          "st=%04x" % st_nogo)
+    # 正向 1：0x150DCE 真实序列 (+0x06=0x8080 仍处于 armed 状态) -> +0x02=0x4020
+    write16(g, bbase + 0x02, 0x4020)
+    st = read16(g, bbase + AUX["B"]["st_off"])
+    check("D.1 0x150DCE 序列 +0x06=0x8080->+0x02=0x4020 置 status@+0x06=0x0080",
           st == AUX["B"]["st_bit"] and
           read16(g, AUX["F"]["base"] + AUX["F"]["st_off"]) == 0 and
           read16(g, AUX["1F"]["base"] + AUX["1F"]["st_off"]) == 0,
@@ -222,12 +235,65 @@ def main():
     time.sleep(0.1)
     g.interrupt()
     cur_f6 = read32(g, FLAG6_WORD)
-    st_after = read16(g, AUX["B"]["base"] + AUX["B"]["st_off"])
-    check("[MODEL-STUB +0x00] D.2 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）",
+    st_after = read16(g, bbase + AUX["B"]["st_off"])
+    check("D.2 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）",
           accepted >= 1 and cur_f6 == (pre_f6 | AUX["B"]["flag_bit"]),
           "acc=%d pre=%08x cur=%08x" % (accepted, pre_f6, cur_f6))
-    check("[MODEL-STUB +0x00] D.3 ISR 应答后 aux3 状态 W1C 归零", st_after == 0,
+    check("D.3 ISR 应答后 aux3 状态 W1C 归零", st_after == 0,
           "st_after=%04x" % st_after)
+    def wait_vec27_after(prev_acc, timeout_s=5.0):
+        g.cont()
+        dl2 = time.time() + timeout_s
+        cnt = prev_acc
+        while time.time() < dl2:
+            time.sleep(0.05)
+            cnt = len(pv.parse_accepts(pv.read_text(rd.logf), vec=0x27))
+            if cnt > prev_acc:
+                break
+        time.sleep(0.1)
+        g.interrupt()
+        return cnt
+
+    # 正向 2：0x150F66 真实序列 (+0x06=0x8080 -> +0x02=0x40A0) + ISR/W1C 闭环
+    write16(g, bbase + 0x06, 0x8080)
+    write16(g, bbase + 0x02, 0x40A0)
+    st2 = read16(g, bbase + AUX["B"]["st_off"])
+    acc2 = wait_vec27_after(accepted)
+    st2_after = read16(g, bbase + AUX["B"]["st_off"])
+    f6_2 = read32(g, FLAG6_WORD)
+    check("D.4 0x150F66 序列 +0x06=0x8080->+0x02=0x40A0 经 vec27/flag6/W1C 闭环",
+          st2 == AUX["B"]["st_bit"] and acc2 > accepted
+          and (f6_2 & AUX["B"]["flag_bit"]) != 0 and st2_after == 0,
+          "B=%04x acc=%d->%d f6=%08x after=%04x" % (st2, accepted, acc2, f6_2, st2_after))
+
+    # 正向 3：aux1 (0x400F0000) / aux2 (0x401F0000) 负对照 + ISR/flag4/W1C 闭环
+    write16(g, AUX["F"]["base"] + 0x02, 0x0000)
+    write16(g, AUX["1F"]["base"] + 0x02, 0x0000)
+    st_f0 = read16(g, AUX["F"]["base"] + AUX["F"]["st_off"])
+    st_1f0 = read16(g, AUX["1F"]["base"] + AUX["1F"]["st_off"])
+    check("D.5a 负对照：aux1/aux2 写 +0x02=0x0000 均不触发",
+          st_f0 == 0 and st_1f0 == 0, "F0=%04x 1F0=%04x" % (st_f0, st_1f0))
+
+    pre_f4 = read32(g, FLAG4_WORD)
+    write16(g, AUX["F"]["base"] + 0x02, 0x4000)
+    st_f1 = read16(g, AUX["F"]["base"] + AUX["F"]["st_off"])
+    acc3 = wait_vec27_after(acc2)
+    f4_f = read32(g, FLAG4_WORD)
+    st_f_after = read16(g, AUX["F"]["base"] + AUX["F"]["st_off"])
+    check("D.5b aux1 真实序列 +0x02=0x4000 经 vec27/flag4(0x100000)/W1C 闭环",
+          st_f1 == 0x8000 and acc3 > acc2
+          and (f4_f & AUX["F"]["flag_bit"]) != 0 and st_f_after == 0,
+          "F=%04x acc=%d->%d pre_f4=%08x f4=%08x after=%04x" % (st_f1, acc2, acc3, pre_f4, f4_f, st_f_after))
+
+    write16(g, AUX["1F"]["base"] + 0x02, 0x4004)
+    st_1f1 = read16(g, AUX["1F"]["base"] + AUX["1F"]["st_off"])
+    acc4 = wait_vec27_after(acc3)
+    f4_1f = read32(g, FLAG4_WORD)
+    st_1f_after = read16(g, AUX["1F"]["base"] + AUX["1F"]["st_off"])
+    check("D.5c aux2 真实序列 +0x02=0x4004 经 vec27/flag4(0x200000)/W1C 闭环",
+          st_1f1 == 0x8000 and acc4 > acc3
+          and (f4_1f & AUX["1F"]["flag_bit"]) != 0 and st_1f_after == 0,
+          "1F=%04x acc=%d->%d f4=%08x after=%04x" % (st_1f1, acc3, acc4, f4_1f, st_1f_after))
     pv.stop_proc(rd.proc)
     try:
         Path(rd.mon).unlink()
@@ -237,8 +303,8 @@ def main():
     print("\n断言：PASS=%d FAIL=%d  观测记录(INFO)=%d" % (len(PASSES), len(FAILS), len(INFOS)))
     if FAILS:
         return 1
-    print("PASS：辅助 DMA 写者/读者运行期取证完成；静态未追到的 aux1/2 kick 站点"
-          "见 aux_dma_writers.md 遗留边界。")
+    print("PASS：辅助 DMA (aux3 0x400B0000 真实序列 + aux1/2 间接表 "
+          "0x1BC7FC/0x1BC804 取证) 全部通过。")
     return 0
 
 

@@ -1,6 +1,8 @@
 #ifndef D300_EVT_H
 #define D300_EVT_H
 
+#include <stdbool.h>
+#include <stdint.h>
 #include "hw/boards.h"
 
 /*
@@ -10,5 +12,10 @@
 #define D300_EVT_BASE 0x00000060
 
 void d300_add_evt(MachineState *machine, hwaddr base);
+
+/* Optional hook for d300_ctr5c.c real byte-mode IPC RX (no-op if d300_evt not registered). */
+bool d300_evt_is_registered(void);
+void d300_evt_set_rx_byte(uint8_t byte);
+uint8_t d300_evt_get_tx_byte(void);
 
 #endif

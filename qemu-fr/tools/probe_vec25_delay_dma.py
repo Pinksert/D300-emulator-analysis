@@ -178,7 +178,7 @@ def parse_aux_acks(text):
         r"FR-DISPDONE: DMA 辅助应答 (0x[0-9a-fA-F]+) #(\d+)"
         r"（\+0x([0-9a-fA-F]+) 写 0x([0-9a-fA-F]+)，mask "
         r"0x([0-9a-fA-F]+)）status 0x([0-9a-fA-F]+) -> 0x([0-9a-fA-F]+)"
-        r"（step=(\d+) pc=([0-9a-fA-F]+)）")
+        r"（(?:armed=-?\d+ )?step=(\d+) pc=([0-9a-fA-F]+)）")
     return [{"name": m.group(1), "n": int(m.group(2)),
              "off": int(m.group(3), 16), "wval": int(m.group(4), 16),
              "wmask": int(m.group(5), 16), "old": int(m.group(6), 16),

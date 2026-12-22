@@ -1,31 +1,27 @@
 /*
- * D300 板级：0x5C003000 区块 —— 目前只实现一个被轮询的计数器。
+ * D300 板级：0x5C003000 区块 —— 计数器替身 + 可选 Unix Socket IPC 帧口。
  *
- * ## 为什么需要它
+ * ## 计数器替身 (0x5C003034)
  *
- * 加上 `-global fr-cpu.inject-every=N` 之后应用第一次真正跑起来，但立刻卡在
- * 0x125A00 的循环里：
+ * 加上 `-global fr-cpu.inject-every=N` 之后应用会读 0x5C003034 等差值超时。
+ * 这里用 CPU 已退休指令数作明确替身（不是逆向出来的真实分频语义）。
  *
- *   0x125A02  ldi:32 #0x5C003000, r6
- *   0x125A08  ldi:8  #0x34, r13
- *   0x125A0A  ld     r6, r5          ; 读一次
- *   0x125A0E  ld     r6, r0          ; 再读一次
- *   0x125A12  sub    r0, r12         ; 算两次的差
- *   0x125A16  cmp    r4, r0
- *   0x125A18  bc     *-14            ; 不够就继续读
+ * ## 可选 IPC 帧口 (D300_CTR5C_SOCK)
  *
- * 这是典型的「读计数器 → 和超时值比 → 没到就再读」的忙等。而 0x5C000000
- * 整块没建模，读回恒 0 → 差值恒 0 → 永远等不到超时 → 死循环。
- * 实测 QEMU 日志里这一个地址被读了 1,084,284 次。
+ * 基于 B3000111.bin 实证 (TBR = 0x000EFC00)：
+ *   - 0x12E3DC: 向 0x5C003000 (+0x00) 写 0x000B 启动 IPC 传输
+ *   - 0x12FDB4 (vec 0x1B, 0xEFF90): 读 0x60 (dmovb #96)；若 & 0xE0 == 0 则读
+ *     0x61 (dmovb #97) 获取字节并送入状态机 0x1BC490[u8[0x9F58DA86]]
+ *   - 0x12FE54 (vec 0x20, 0xEFF7C): 分发 0x1BC480[u8[0x9F58DA85]]
+ *   - 0x12FE84 (vec 0x2D, 0xEFF48): 中止/超时，set_flg(3, 0x40)
  *
- * ## 为什么用 insn_count 当计数值
- *
- * 我们不知道这块芯片真正的计时基准（分频、时钟源都没证据）。这里只做一个
- * **明确的替身**：返回 CPU 已退休指令数。它单调递增、随执行推进而增长，
- * 足以让任何「等到差值够大」的循环有终点。
- *
- * 这不是逆向出来的真实语义 —— 是让固件能往下走的替身，注释里写清楚。
- * 想换成别的步进，改 d300_ctr5c_now() 一处即可。
+ * 默认关闭：
+ *   - 未设 D300_CTR5C_SOCK 时保持只读计数替身，不影响既有基线。
+ *   - 设 D300_CTR5C_SOCK 且未设 D300_CTR5C_BYTE_MODE=1 时，整帧写入
+ *     0x9F58D87C，D300_CTR5C_IRQ_VEC 默认 0（不挂中断）。
+ *   - 设 D300_CTR5C_BYTE_MODE=1（并建议同时设 D300_EVT=1）时，RX 字节进入
+ *     FIFO，逐字节喂给 d300_evt_set_rx_byte()（0x61=byte, 0x60&0xE0=0）并
+ *     触发 vec 0x1B（可通过 D300_CTR5C_IRQ_VEC/LVL 覆盖）。
  */
 
 #include "qemu/osdep.h"
@@ -36,12 +32,180 @@
 #include "exec/memory.h"
 #include "exec/address-spaces.h"
 #include "qemu/cutils.h"
+#include "qemu/timer.h"
+#include "exec/cpu-common.h"
+#include "sysemu/reset.h"
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <fcntl.h>
+#include <errno.h>
 
 #include "d300_ctr5c.h"
+#include "d300_evt.h"
+#include "d300_env.h"
 #include "cpu.h"
 
-#define CTR5C_SIZE   0x1000
-#define R_COUNTER    0x34      /* 0x5C003034：被轮询的计数器 */
+#define CTR5C_SIZE     0x1000
+#define R_COUNTER      0x34      /* 0x5C003034：被轮询的计数器 */
+#define R_IPC_CMD      0x00      /* 0x5C003000：IPC kick (+0x00 <- 0x000B) */
+#define IPC_TX_HDR     0x9F58DA7Cu
+#define IPC_TX_CMD     0x9F58DA7Du
+#define IPC_TX_LEN     0x9F58DA7Fu
+#define IPC_TX_PTR     0x9F58D854u
+#define IPC_RX_BUF     0x9F58D87Cu
+#define IPC_MAX_PAY    64
+#define IPC_RX_FIFO_SZ 256
+#define IPC_VEC_RX_SM  0x1Bu     /* B3000111.bin 0xEFF90 -> 0x12FDB4 */
+
+typedef struct Ctr5cSock {
+    int fd;
+    bool byte_mode;
+    bool rx_in_flight;
+    uint8_t irq_vec;
+    uint8_t irq_lvl;
+    uint32_t tx_kicks;
+    uint32_t rx_bytes;
+    uint8_t rx_fifo[IPC_RX_FIFO_SZ];
+    unsigned rx_head;
+    unsigned rx_tail;
+    unsigned rx_count;
+    QEMUTimer *rx_timer;
+} Ctr5cSock;
+
+static Ctr5cSock ctr5c_sock = { .fd = -1 };
+
+static void ctr5c_raise_irq(void)
+{
+    if (ctr5c_sock.irq_vec != 0) {
+        CPUState *cs = qemu_get_cpu(0);
+        if (cs != NULL) {
+            fr_request_irq(cpu_env(cs), ctr5c_sock.irq_vec,
+                           ctr5c_sock.irq_lvl);
+        }
+    }
+}
+
+static void ctr5c_rx_fifo_push(const uint8_t *data, size_t n)
+{
+    size_t i;
+    for (i = 0; i < n; i++) {
+        if (ctr5c_sock.rx_count >= IPC_RX_FIFO_SZ) {
+            break;
+        }
+        ctr5c_sock.rx_fifo[ctr5c_sock.rx_head] = data[i];
+        ctr5c_sock.rx_head = (ctr5c_sock.rx_head + 1) % IPC_RX_FIFO_SZ;
+        ctr5c_sock.rx_count++;
+    }
+}
+
+static bool ctr5c_rx_fifo_pop(uint8_t *out)
+{
+    if (ctr5c_sock.rx_count == 0) {
+        return false;
+    }
+    *out = ctr5c_sock.rx_fifo[ctr5c_sock.rx_tail];
+    ctr5c_sock.rx_tail = (ctr5c_sock.rx_tail + 1) % IPC_RX_FIFO_SZ;
+    ctr5c_sock.rx_count--;
+    return true;
+}
+
+static void ctr5c_feed_next_byte(void)
+{
+    uint8_t b = 0;
+
+    if (!ctr5c_sock.byte_mode || ctr5c_sock.rx_in_flight) {
+        return;
+    }
+    if (!ctr5c_rx_fifo_pop(&b)) {
+        return;
+    }
+    ctr5c_sock.rx_in_flight = true;
+    ctr5c_sock.rx_bytes++;
+    if (d300_evt_is_registered()) {
+        d300_evt_set_rx_byte(b);
+    } else {
+        cpu_physical_memory_write(IPC_RX_BUF, &b, 1);
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "D300-CTR5C: IPC RX byte=0x%02x (total=%u remain=%u) -> vec 0x%02x\n",
+                  b, ctr5c_sock.rx_bytes, ctr5c_sock.rx_count,
+                  ctr5c_sock.irq_vec);
+    ctr5c_raise_irq();
+}
+
+static void ctr5c_connect_sock(const char *path)
+{
+    struct sockaddr_un sun;
+    int fd, flags;
+
+    if (path == NULL || *path == '\0') {
+        return;
+    }
+    fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (fd < 0) {
+        return;
+    }
+    memset(&sun, 0, sizeof(sun));
+    sun.sun_family = AF_UNIX;
+    strncpy(sun.sun_path, path, sizeof(sun.sun_path) - 1);
+    if (connect(fd, (struct sockaddr *)&sun, sizeof(sun)) < 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "D300-CTR5C: connect(%s) failed: %s\n",
+                      path, strerror(errno));
+        close(fd);
+        return;
+    }
+    flags = fcntl(fd, F_GETFL, 0);
+    if (flags >= 0) {
+        fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    }
+    ctr5c_sock.fd = fd;
+    qemu_log_mask(LOG_UNIMP,
+                  "D300-CTR5C: connected IPC socket %s (byte_mode=%d vec=0x%02x lvl=%u)\n",
+                  path, ctr5c_sock.byte_mode ? 1 : 0,
+                  ctr5c_sock.irq_vec, ctr5c_sock.irq_lvl);
+}
+
+static void ctr5c_rx_poll(void *opaque)
+{
+    uint8_t buf[IPC_MAX_PAY + 4];
+    ssize_t n;
+
+    (void)opaque;
+    if (ctr5c_sock.fd >= 0) {
+        n = recv(ctr5c_sock.fd, buf, sizeof(buf), MSG_DONTWAIT);
+        if (n > 0) {
+            if (ctr5c_sock.byte_mode) {
+                ctr5c_rx_fifo_push(buf, (size_t)n);
+            } else {
+                cpu_physical_memory_write(IPC_RX_BUF, buf, (hwaddr)n);
+                ctr5c_sock.rx_bytes += (uint32_t)n;
+                qemu_log_mask(LOG_UNIMP,
+                              "D300-CTR5C: IPC RX %zd B -> 0x%08x (total=%u)\n",
+                              n, IPC_RX_BUF, ctr5c_sock.rx_bytes);
+                ctr5c_raise_irq();
+            }
+        }
+    }
+    if (ctr5c_sock.byte_mode) {
+        ctr5c_feed_next_byte();
+    }
+    if (ctr5c_sock.rx_timer != NULL) {
+        timer_mod(ctr5c_sock.rx_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 1000000LL);
+    }
+}
+
+static void ctr5c_reset(void *opaque)
+{
+    (void)opaque;
+    ctr5c_sock.tx_kicks = 0;
+    ctr5c_sock.rx_bytes = 0;
+    ctr5c_sock.rx_head = 0;
+    ctr5c_sock.rx_tail = 0;
+    ctr5c_sock.rx_count = 0;
+    ctr5c_sock.rx_in_flight = false;
+}
 
 static uint32_t d300_ctr5c_now(void)
 {
@@ -58,6 +222,7 @@ static uint64_t d300_ctr5c_read(void *opaque, hwaddr off, unsigned size)
     bool have_now = false;
     unsigned i;
 
+    (void)opaque;
     for (i = 0; i < size; i++) {
         hwaddr o = off + i;
         uint8_t b = 0;
@@ -78,7 +243,67 @@ static uint64_t d300_ctr5c_read(void *opaque, hwaddr off, unsigned size)
 static void d300_ctr5c_write(void *opaque, hwaddr off, uint64_t val,
                              unsigned size)
 {
-    /* 只读区块：写入丢弃，但通过 -d guest_errors 能看到固件写过什么 */
+    /* B3000111.bin 0x12E3DC: IPC 发送任务向 0x5C003000 (+0x00) 写 0x000B 触发传输 */
+    if (off == R_IPC_CMD && size == 2) {
+        ctr5c_sock.tx_kicks++;
+        if (ctr5c_sock.byte_mode && val == 0x0000) {
+            /* ISR 0x12FDB4 写入 0x0000 清本次字节中断，允许下一次节拍喂下一字节 */
+            ctr5c_sock.rx_in_flight = false;
+            if (ctr5c_sock.rx_count > 0 && ctr5c_sock.rx_timer != NULL) {
+                timer_mod(ctr5c_sock.rx_timer,
+                          qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+            }
+            return;
+        }
+        if (ctr5c_sock.fd >= 0 && val == 0x000B) {
+            if (ctr5c_sock.byte_mode) {
+                /* 真机逐字节 TX (0x12E1AA / 0x12F7C6): 读取 dmovb #97 (0x61) 发送 1 字节 */
+                uint8_t txb = d300_evt_get_tx_byte();
+                ssize_t sent = send(ctr5c_sock.fd, &txb, 1, MSG_DONTWAIT);
+                qemu_log_mask(LOG_UNIMP,
+                              "D300-CTR5C: IPC TX byte #%u val=0x%02x sent=%zd\n",
+                              ctr5c_sock.tx_kicks, txb, sent);
+                ctr5c_sock.rx_in_flight = false;
+                if (ctr5c_sock.rx_count > 0 && ctr5c_sock.rx_timer != NULL) {
+                    timer_mod(ctr5c_sock.rx_timer,
+                              qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+                }
+                return;
+            }
+            {
+                /* 兼容旧模式 [STUB]: 整帧读取 RAM 0x9F58DA7C/7D/7F + 0x9F58D854 */
+                uint8_t hdr = 0, cmd = 0, len = 0;
+                uint32_t ptr_be = 0, ptr = 0;
+                uint8_t frame[3 + IPC_MAX_PAY];
+                ssize_t sent;
+
+                cpu_physical_memory_read(IPC_TX_HDR, &hdr, 1);
+                cpu_physical_memory_read(IPC_TX_CMD, &cmd, 1);
+                cpu_physical_memory_read(IPC_TX_LEN, &len, 1);
+                cpu_physical_memory_read(IPC_TX_PTR, &ptr_be, 4);
+                ptr = be32_to_cpu(ptr_be);
+                if (len > IPC_MAX_PAY) {
+                    len = IPC_MAX_PAY;
+                }
+                frame[0] = hdr;
+                frame[1] = cmd;
+                frame[2] = len;
+                if (len > 0 && ptr != 0) {
+                    cpu_physical_memory_read(ptr, frame + 3, len);
+                }
+                sent = send(ctr5c_sock.fd, frame, 3 + len, MSG_DONTWAIT);
+                qemu_log_mask(LOG_UNIMP,
+                              "D300-CTR5C: IPC TX #%u hdr=0x%02x cmd=0x%02x len=%u sent=%zd\n",
+                              ctr5c_sock.tx_kicks, hdr, cmd, len, sent);
+                ctr5c_raise_irq();
+            }
+            return;
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "D300-CTR5C: IPC kick +0x000 = 0x%04" PRIX64 "\n", val);
+        return;
+    }
+    /* 其余偏移仍为未建模只读/丢弃，通过 -d guest_errors 留痕 */
     qemu_log_mask(LOG_GUEST_ERROR,
                   "D300-CTR5C: 写入 0x%03X = 0x%0*" PRIX64 "（丢弃）\n",
                   (unsigned)off, (int)(size * 2), val);
@@ -89,14 +314,34 @@ static const MemoryRegionOps d300_ctr5c_ops = {
     .write = d300_ctr5c_write,
     .endianness = DEVICE_BIG_ENDIAN,
     .valid = { .min_access_size = 1, .max_access_size = 4 },
-    .impl = { .min_access_size = 1, .max_access_size = 4 },
+    .impl  = { .min_access_size = 1, .max_access_size = 4 },
 };
 
 void d300_add_ctr5c(MachineState *machine, hwaddr base)
 {
     D300Ctr5CState *s = g_new0(D300Ctr5CState, 1);
+    const char *sock_path = getenv("D300_CTR5C_SOCK");
+    const char *vec_env = getenv("D300_CTR5C_IRQ_VEC");
+    const char *lvl_env = getenv("D300_CTR5C_IRQ_LVL");
 
     memory_region_init_io(&s->iomem, NULL, &d300_ctr5c_ops, s,
                           "d300-b.ctr5c", CTR5C_SIZE);
     memory_region_add_subregion(get_system_memory(), base, &s->iomem);
+    if (sock_path != NULL && *sock_path != '\0') {
+        ctr5c_sock.byte_mode = d300_env_on("D300_CTR5C_BYTE_MODE");
+        if (vec_env != NULL && *vec_env != '\0') {
+            ctr5c_sock.irq_vec = (uint8_t)strtoul(vec_env, NULL, 0);
+        } else {
+            ctr5c_sock.irq_vec = ctr5c_sock.byte_mode ? IPC_VEC_RX_SM : 0;
+        }
+        ctr5c_sock.irq_lvl = lvl_env ? (uint8_t)strtoul(lvl_env, NULL, 0) : 1;
+        ctr5c_connect_sock(sock_path);
+        if (ctr5c_sock.rx_timer == NULL) {
+            ctr5c_sock.rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                               ctr5c_rx_poll, NULL);
+            timer_mod(ctr5c_sock.rx_timer,
+                      qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 1000000LL);
+        }
+        qemu_register_reset(ctr5c_reset, NULL);
+    }
 }

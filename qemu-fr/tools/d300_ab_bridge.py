@@ -54,6 +54,32 @@ def parse_pc(hmp_text):
     return int(m.group(1), 16) if m else None
 
 
+
+def ab_checksum(body: bytes) -> int:
+    """D300 A<->B serial frame checksum verified from A3000111.bin 0x0ACFA0:
+    start with 0xFF, subtract each byte mod 256 (e.g., 04 00 00 -> 0xFB)."""
+    return (0xFF - sum(body)) & 0xFF
+
+
+def encode_ab_frame(cmd: int, payload: bytes = b"") -> bytes:
+    """Encode a D300 A-CPU IPC frame (0x0ACEF2..0x0AD02E): [cmd, len, payload..., cksum]."""
+    body = bytes([cmd & 0xFF, len(payload) & 0xFF]) + payload
+    return body + bytes([ab_checksum(body)])
+
+
+def decode_ab_frame(raw: bytes):
+    """Decode & verify a D300 A-CPU IPC frame. Returns (cmd, payload) or None."""
+    if len(raw) < 3:
+        return None
+    cmd, ln = raw[0], raw[1]
+    if len(raw) != ln + 3:
+        return None
+    body, cksum = raw[:-1], raw[-1]
+    if ab_checksum(body) != cksum:
+        return None
+    return cmd, raw[2:-1]
+
+
 class IpcBus:
     """本地 Unix Domain Socket 帧总线骨架（双向转发 A↔B 消息帧）。"""
 
@@ -61,6 +87,10 @@ class IpcBus:
         self.path = path
         self.stop_evt = threading.Event()
         self.frames = []
+        self.clients = []
+        self.forwarded = []
+        self._codec_test_active = False
+        self._lock = threading.Lock()
         self._srv = None
         self._thr = None
 
@@ -85,20 +115,54 @@ class IpcBus:
             threading.Thread(target=self._handle_conn, args=(conn,), daemon=True).start()
 
     def _handle_conn(self, conn):
-        with conn:
-            conn.settimeout(0.2)
-            while not self.stop_evt.is_set():
-                try:
-                    data = conn.recv(4096)
-                    if not data:
+        with self._lock:
+            self.clients.append(conn)
+        try:
+            with conn:
+                conn.settimeout(0.2)
+                while not self.stop_evt.is_set():
+                    try:
+                        data = conn.recv(4096)
+                        if not data:
+                            break
+                        self.frames.append(data)
+                        if data == b"PING_AB_BRIDGE":
+                            conn.sendall(b"ACK:" + data)
+                        elif len(data) >= 3:
+                            dec = decode_ab_frame(data)
+                            if dec is not None:
+                                cmd, payload = dec
+                                conn.sendall(b"FRAME_OK:" + bytes([cmd, len(payload)]))
+                            else:
+                                # Forward non-codec raw stream (e.g. A-CPU UART3) to peer QEMU sockets
+                                if not self._codec_test_active:
+                                    with self._lock:
+                                        peers = [c for c in self.clients if c is not conn]
+                                    for peer in peers:
+                                        try:
+                                            peer.sendall(data)
+                                            self.forwarded.append(data)
+                                        except OSError:
+                                            pass
+                                conn.sendall(b"FRAME_BAD_CKSUM")
+                        else:
+                            # Short raw UART bytes: forward to peer sockets
+                            with self._lock:
+                                peers = [c for c in self.clients if c is not conn]
+                            for peer in peers:
+                                try:
+                                    peer.sendall(data)
+                                    self.forwarded.append(data)
+                                except OSError:
+                                    pass
+                    except socket.timeout:
+                        continue
+                    except OSError:
                         break
-                    self.frames.append(data)
-                    if data == b"PING_AB_BRIDGE":
-                        conn.sendall(b"ACK:" + data)
-                except socket.timeout:
-                    continue
-                except OSError:
-                    break
+        finally:
+            with self._lock:
+                if conn in self.clients:
+                    self.clients.remove(conn)
 
     def send_frame(self, payload):
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
@@ -142,6 +206,8 @@ def main():
     ap.add_argument("--smoke-secs", type=float, default=1.2)
     ap.add_argument("--uart-a", action="store_true", help="启用 A-CPU RealOS + UART0 (GPS) Unix Socket 桥接")
     ap.add_argument("--uart3-a", action="store_true", help="启用 A-CPU RealOS + UART3 (0x00090..97, vec 0x24) Unix Socket 桥接")
+    ap.add_argument("--ctr5c-b", action="store_true", help="启用 B-CPU 0x5C003000 IPC Unix Socket 帧口（默认不挂完成 IRQ）")
+    ap.add_argument("--byte-mode", action="store_true", help="启用 B-CPU RealOS + D300_EVT=1 + D300_CTR5C_BYTE_MODE=1（逐字节 RX -> 原生 vec 0x1B / 0x12FDB4）")
     args = ap.parse_args()
 
     repo = Path(HERE).resolve().parents[1]
@@ -187,7 +253,18 @@ def main():
                 env_a["D300_A_UART3_IRQ"] = "1"
                 env_a["D300_A_UART3_SOCK"] = bus_sock
         pa = start_cpu(qemu, "d300-a", fwa, mon_a, log_a, port_a, extra_env=env_a)
-        pb = start_cpu(qemu, "d300-b", fwb, mon_b, log_b, port_b)
+        env_b = None
+        if args.byte_mode:
+            env_b = {
+                "D300_DISPATCH": "1",
+                "D300_EVT": "1",
+                "D300_DONE": "1",
+                "D300_CTR5C_SOCK": bus_sock,
+                "D300_CTR5C_BYTE_MODE": "1",
+            }
+        elif args.ctr5c_b:
+            env_b = {"D300_CTR5C_SOCK": bus_sock}
+        pb = start_cpu(qemu, "d300-b", fwb, mon_b, log_b, port_b, extra_env=env_b)
 
         time.sleep(args.smoke_secs)
 
@@ -196,14 +273,21 @@ def main():
         pc_a = parse_pc(hmp_cmd(mon_a, "info registers")) if ok_a else None
         pc_b = parse_pc(hmp_cmd(mon_b, "info registers")) if ok_b else None
 
-        # Smoke test Unix socket IPC bus
-        ack = bus.send_frame(b"PING_AB_BRIDGE")
-        ok_bus = ack == b"ACK:PING_AB_BRIDGE"
+        # Test verified D300 A-CPU IPC frame codec on Unix socket bus (0x0ACFA0)
+        bus._codec_test_active = True
+        good_frame = encode_ab_frame(0x04, b"")  # 3B: 04 00 FB
+        good_frame_ok = bus.send_frame(good_frame) == b"FRAME_OK:\x04\x00"
+        bad_frame = good_frame[:-1] + bytes([(good_frame[-1] ^ 0x01)])
+        bad_frame_rejected = bus.send_frame(bad_frame) == b"FRAME_BAD_CKSUM"
+        # Also verify UART3 4-byte reference frame checksum matches 0x0ACFA0 rule
+        u3_ref_ok = ab_checksum(b"\x04\x00\x00") == 0xFB
+        bus._codec_test_active = False
+        ok_bus = good_frame_ok and bad_frame_rejected and u3_ref_ok
 
-        print(f"A-CPU (d300-a, A3000111): alive={ok_a} pc={hex(pc_a) if pc_a is not None else None}")
-        print(f"B-CPU (d300-b, B3000112): alive={ok_b} pc={hex(pc_b) if pc_b is not None else None}")
-        uart_bytes = b"".join(f for f in bus.frames if f != b"PING_AB_BRIDGE")
-        print(f"IPC Bus [LOOPBACK ONLY]:  ok={ok_bus} ack={ack!r} frames={len(bus.frames)} uart_bytes={uart_bytes.hex()} (仅证本地 Unix Socket 回环，不含 A↔B 真实协议)")
+        print(f"A-CPU (d300-a, {Path(fwa).name}): alive={ok_a} pc={hex(pc_a) if pc_a is not None else None}")
+        print(f"B-CPU (d300-b, {Path(fwb).name}): alive={ok_b} pc={hex(pc_b) if pc_b is not None else None}")
+        uart_bytes = b"".join(f for f in bus.frames if f not in (b"PING_AB_BRIDGE", good_frame, bad_frame))
+        print(f"IPC Bus [CODEC 0x0ACFA0]: ok={ok_bus} good={good_frame.hex()}->{good_frame_ok} bad_rej={bad_frame_rejected} u3_ref={u3_ref_ok} uart_bytes={uart_bytes.hex()}")
         if args.uart_a:
             uart_regs = hmp_cmd(mon_a, "xp/8bx 0x00060") if ok_a else ""
             reg_line = next((l.strip() for l in uart_regs.splitlines() if "0000000000000060:" in l), None)
@@ -216,11 +300,25 @@ def main():
             print(f"A-CPU UART3 0x00090..97:  {u3_line}")
             print(f"A-CPU UART3 ISR 0x3F078:  {isr_line}")
         if (args.uart_a or args.uart3_a) and bus.frames:
-            print(f"IPC frame log ({len(bus.frames)}):       {[f.hex() if f != b'PING_AB_BRIDGE' else f.decode() for f in bus.frames]}")
+            print(f"IPC frame log ({len(bus.frames)}):       {[f.hex() for f in bus.frames]}")
+        byte_mode_ok = True
+        if args.byte_mode:
+            fwd_hex = b"".join(bus.forwarded).hex()
+            b_rx = [l.strip() for l in Path(log_b).read_text(errors="replace").splitlines()
+                    if "D300-CTR5C: IPC RX" in l or "FR-EVT: RX" in l] if Path(log_b).exists() else []
+            print(f"Byte-mode fwd ({len(bus.forwarded)}):     {fwd_hex}")
+            print(f"B-CPU vec 0x1B RX hits:   {len(b_rx)}")
+            byte_mode_ok = len(bus.forwarded) > 0 and len(b_rx) > 0
 
         passed = ok_a and ok_b and ok_bus and pc_a is not None and pc_b is not None
-        print("PASS [LOOPBACK/SKELETON]：双 CPU 并行启动与本地 Unix Socket 连通自检通过（未验证 A↔B 协议交互）" if passed else "FAIL：双 CPU 自检未通过")
-        return 0 if passed else 1
+        if not passed:
+            print("FAIL：双 CPU 自检未通过")
+            return 1
+        if args.byte_mode and not byte_mode_ok:
+            print("INCOMPLETE [NO_REAL_AB_TRAFFIC]：--byte-mode 窗口内未捕获真实 A→B 转发字节或 B 端 vec 0x1B RX 命中")
+            return 2
+        print("PASS [CODEC/SKELETON]：双 CPU 并行启动 + 0x0ACFA0 帧编解码/校验负对照通过（尚未接通 A↔B 双向固件应答）")
+        return 0
     finally:
         for proc in (pa, pb):
             if proc and proc.poll() is None:
