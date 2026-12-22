@@ -18,6 +18,9 @@ qemu-fr/hw/fr/d300_flash.c 的 fr_flash_store_cb 并断言：
   E. 忙时序 D300_FLASH_TIMING=1：擦除/编程后又读 base/操作区返回 0（DQ7=0），
      客户机轮询循环在虚拟定时器到期后退出并读到最终数据，base 恢复原值；
      验证不会死锁（有界等待 + 探针超时兜底）。
+  F. D300_FLASH_DQ6=1：忙时 base 连续两次读返回 DQ7=0 且 DQ6 翻转
+     （0x00/0x40 交替），结束后恢复真实内容；日志含 busy done polls>0；
+     忙时写被忽略并输出 WARNING store while busy。
 
 退出码：0 全部 PASS；1 有 FAIL；2 缺少 QEMU/固件。
 """
@@ -562,6 +565,45 @@ def test_timing():
           len(img) == FLASH_SIZE and img == bytes(exp), "len=%d" % len(img))
 
 
+def test_timing_dq6():
+    a = Asm()
+    emit_erase_sector(a, FLASH_BASE + 0x1000)
+    emit_read_to_out(a, "b", FLASH_BASE, 0)             # 忙时 base 读 #1
+    emit_read_to_out(a, "b", FLASH_BASE, 4)             # 忙时 base 读 #2
+    emit_store8(a, FLASH_BASE + 0x1000, 0x00)           # 忙时写：忽略+警告
+    emit_poll_nonzero(a, FLASH_BASE + 0x1000, 8, 12)    # 轮询到擦除完成 0xFF
+    emit_read_to_out(a, "b", FLASH_BASE, 16)            # 完成后 base 恢复
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq6", a.link(),
+                   dict(D300_FLASH_TIMING="1",
+                        D300_FLASH_DQ6="1",
+                        D300_FLASH_ERASE_US="50000",
+                        D300_FLASH_PROG_US="0"),
+                   wait=0.8)
+    out = res["out"]
+    fw = FW_BYTES
+    v0, v1 = u32(out, 0), u32(out, 4)
+    txt = res.get("txt", "")
+    polls = re.findall(r"busy done.*polls=(\d+)", txt)
+    check("E1. DQ6 忙时 base 连续两读：DQ7=0 且 bit6 翻转（0x00/0x40 交替）",
+          res.get("marker") == MARK_VAL
+          and (v0 & 0x80) == 0 and (v1 & 0x80) == 0
+          and (v0 & 0x40) != (v1 & 0x40)
+          and v0 in (0x00, 0x40) and v1 in (0x00, 0x40),
+          "r1=%#x r2=%#x" % (v0, v1))
+    check("E2. DQ6 忙时轮询完成后扇区=0xFF 且 base 恢复真实内容",
+          u32(out, 8) > 0 and u32(out, 12) == 0xFF and u32(out, 16) == fw[0],
+          "polls=%d final=%#x base=%#x expect=%#x"
+          % (u32(out, 8), u32(out, 12), u32(out, 16), fw[0]))
+    check("E3. 日志含 busy done polls>0 与 WARNING store while busy",
+          bool(polls) and int(polls[-1]) > 0
+          and "WARNING store while busy" in txt,
+          "polls=%s warns=%d"
+          % (polls[-1] if polls else 0,
+             txt.count("WARNING store while busy")))
+
+
 def main():
     global FW, FW_BYTES
     if not os.path.isfile(QEMU):
@@ -588,6 +630,7 @@ def main():
         test_protect_range()
         test_protect_first_last()
         test_timing()
+        test_timing_dq6()
     except Exception as e:
         check("执行异常: %s" % e, False)
 

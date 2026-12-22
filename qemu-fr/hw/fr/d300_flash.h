@@ -22,7 +22,9 @@
  *
  * 未实现 CFI 0x98：避免凭记忆伪造 SST39VF6401B CFI 表项（数据手册表值未
  * 在仓库内验证），0x98 仍按未知命令忽略并计数。0x70 状态读只建模 DQ7
- * （忙 0/就绪 1）；因没有读钩子，DQ6 toggle 固定 0，DQ5/Erase-Error 固定 0。
+ * （忙 0/就绪 1）；DQ6 toggle 默认关闭，可选 D300_FLASH_DQ6=1 开启（由
+ * target/fr 的读后钩子 fr_flash_load_cb 覆盖 busy 期间 base 读的返回值：
+ * DQ7=0 且 DQ6 在连续读间 0x00/0x40 交替）；DQ5/Erase-Error 固定 0。
  *
  * 环境变量：
  *   D300_FLASH=1           启用可写 flash 模型（机器 init 时建）
@@ -40,6 +42,11 @@
  *                          默认时长 擦除 1000us / 编程 10us，可配：
  *   D300_FLASH_ERASE_US=N  擦除忙时长（微秒；0 表示同步）
  *   D300_FLASH_PROG_US=N   编程忙时长（微秒；0 表示同步）
+ *   D300_FLASH_DQ6=1       忙时 base 读返回 DQ7=0 且 DQ6 在连续读间翻转
+ *                          （0x00/0x40 交替；需配合 D300_FLASH_TIMING=1）
+ *                          默认关闭，关闭时忙时 base/操作区仍读回 0。
+ *   busy 结束且 D300_FLASH_LOG=1 时输出 `FR-FLASH: busy done ... polls=N`；
+ *   忙时收到写输出 `FR-FLASH: WARNING store while busy ...`（限前 4 次）。
  *   D300_FLASH_PROTECT=<start>:<size>
  *                          写保护读-only 区间；start/size 是相对 flash base
  *                          (0x40000) 的字节偏移，可写 0x 前缀。也可设

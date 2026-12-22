@@ -55,8 +55,9 @@
 #include "d300_flash.h"
 #include "d300_env.h"
 
-/* target/fr/helper.c 里定义并由 translate 期检查的写后钩子 */
+/* target/fr/helper.c 里定义并由 translate 期检查的写后/读后钩子 */
 extern void (*fr_flash_store_cb)(uint32_t pc, uint32_t addr, uint32_t val, unsigned size);
+extern uint32_t (*fr_flash_load_cb)(uint32_t pc, uint32_t addr, uint32_t val, unsigned size);
 
 #define FLASH_ID_MFG       0x00BF
 #define FLASH_ID_DEV       0x234A
@@ -97,6 +98,9 @@ struct D300Flash {
     bool busy;
     uint32_t busy_off;
     uint32_t busy_len;
+    uint64_t busy_polls;    /* 当前 busy 窗口内读 flash 窗口的次数 */
+    bool dq6;               /* D300_FLASH_DQ6：忙时 base 读 DQ6 翻转 */
+    bool dq6_phase;
 
     /* 0x70 状态读模式 */
     bool status_mode;
@@ -214,6 +218,8 @@ static bool flash_busy_start(D300Flash *s, uint32_t off, uint32_t len,
     s->busy = true;
     s->busy_off = off;
     s->busy_len = len;
+    s->busy_polls = 0;
+    s->dq6_phase = false;
     flash_busy_apply(s);
     timer_mod(s->busy_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + (int64_t)ns);
     return true;
@@ -222,12 +228,19 @@ static bool flash_busy_start(D300Flash *s, uint32_t off, uint32_t len,
 static void flash_busy_done(void *opaque)
 {
     D300Flash *s = opaque;
+    uint64_t polls;
 
     if (!s->busy) {
         return;
     }
+    polls = s->busy_polls;
     s->busy = false;
     flash_busy_restore(s);
+    if (s->log) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: busy done off=0x%x len=0x%x polls=%" PRIu64 "\n",
+                      s->busy_off, s->busy_len, polls);
+    }
 }
 
 static void flash_id_enter(D300Flash *s)
@@ -419,6 +432,44 @@ static void flash_program(D300Flash *s, uint32_t addr, uint8_t *bytes,
     }
 }
 
+/*
+ * 读后钩子（由 target/fr/helper.c 的 HELPER(fr_flash_load) 调用）：
+ *   - 统计 busy 期间对 flash 窗口的读次数（busy_polls，结束打 busy done 日志）；
+ *   - D300_FLASH_DQ6=1 时，busy 期间对 base/状态区读返回 DQ7=0 且 DQ6 在连续
+ *     读间翻转（0x00 / 0x40 交替）；其他忙时读仍沿用 RAM 中已置 0 的 busy 值
+ *     （与既有 D300_FLASH_TIMING 语义一致）。
+ *   - 非 busy 或窗口外原样返回 val，不改变任何既有行为。
+ */
+static uint32_t flash_load_cb(uint32_t pc, uint32_t addr, uint32_t val,
+                              unsigned size)
+{
+    D300Flash *s = g_flash;
+    bool is_status;
+
+    (void)pc;
+    if (s == NULL || size == 0 || size > 4 || !in_range(s, addr, size)) {
+        return val;
+    }
+    if (!s->busy) {
+        return val;
+    }
+    s->busy_polls++;
+    is_status = addr >= (uint32_t)s->base &&
+                (uint64_t)addr < (uint64_t)s->base + 4;
+    if (s->dq6 && is_status) {
+        uint32_t dq = s->dq6_phase ? 0x40u : 0x00u;
+        uint32_t out = 0;
+        unsigned i;
+
+        s->dq6_phase = !s->dq6_phase;
+        for (i = 0; i < size; i++) {
+            out = (out << 8) | dq;
+        }
+        return out;
+    }
+    return val;
+}
+
 static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned size)
 {
     D300Flash *s = g_flash;
@@ -448,6 +499,9 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
         if (s->log && s->busy_ignore_count <= 4) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-FLASH: 忙时写忽略 pc=0x%08x addr=0x%08x val=0x%x size=%u（第 %" PRIu64 " 次）\n",
+                          pc, addr, val, size, s->busy_ignore_count);
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: WARNING store while busy pc=0x%08x addr=0x%08x val=0x%x size=%u（第 %" PRIu64 " 次）\n",
                           pc, addr, val, size, s->busy_ignore_count);
         }
         return;
@@ -733,6 +787,7 @@ D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
     s->map_fd = -1;
     s->log = d300_env_on("D300_FLASH_LOG");
     s->stats = d300_env_on("D300_FLASH_STATS");
+    s->dq6 = d300_env_on("D300_FLASH_DQ6");
     flash_parse_timing(s);
     flash_parse_protect(s);
 
@@ -803,6 +858,7 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
         }
     }
     fr_flash_store_cb = flash_store_cb;
+    fr_flash_load_cb = flash_load_cb;
     if (s->log) {
         int i;
 
@@ -814,6 +870,10 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
             qemu_log_mask(LOG_UNIMP,
                           "FR-FLASH: 忙时序 擦除=%" PRIu64 "us 编程=%" PRIu64 "us\n",
                           s->erase_ns / 1000, s->prog_ns / 1000);
+        }
+        if (s->dq6) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: DQ6 忙时翻转启用（DQ7=0 DQ6=0x40/0x00 交替）\n");
         }
         for (i = 0; i < s->nprot; i++) {
             qemu_log_mask(LOG_UNIMP,

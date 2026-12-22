@@ -2142,3 +2142,24 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
     擦除中断电 exit 42、单字写失败 diff 2B、首扇区擦除失败、CF 读错误 #3 不崩溃）。
   - `gate_all.sh` 增加「A-CPU UART 模型」「升级故障/掉电注入」「A/B 双 CPU 桥接」三维，
     总计 **45 维全绿**；`probe_fw_update_full.py` 12/12、`probe_flash_model.py` 25/25 回归通过。
+
+
+### 9.35 多智能体第四轮：Flash 读后钩子/DQ6、D442 自然链、A-CPU 复位与升级负路径（2026-12-22）
+
+- **Flash 读后钩子**：`target/fr` 新增 `fr_flash_load_cb` 与 `HELPER(fr_flash_load)`，仅当 translate 期
+  回调非空才生成 helper（默认关闭不改变 35/35 TCG）；`d300_flash.c` 统计 `busy_polls`（`busy done ... polls=N`）、
+  忙时写告警 `WARNING store while busy`、`D300_FLASH_DQ6=1` 忙时 base 读 DQ7=0/DQ6 `0x00/0x40` 翻转。
+  `probe_flash_model.py` 25→**28/28 PASS**；`probe_fw_update_faults.py` 5/5（首项 `max_polls=154`）；
+  `probe_fw_update_full.py` 12/12；`insn_diff` 2624/2624。
+- **D442 bit5 自然链**：纠正 `0x9F5A36DC` 为 CF Attribute Memory CIS tuple 暂存区（非事件队列），
+  tuple `0x22=CISTPL_FUNCE`，实测条件 `data0==2 && (data1&4)!=0`；新探针
+  `probe_d442_event22_chain.py` **28/28 PASS**：CF 属性内存注入 `22 02 02 04 FF 00` → 固件自然
+  `0x1A1B08→0x1A1C16→0x1A1CD8` 写 `0x843E=1` → 卡检 `0x15CD2C/0x15CD3A` 置 `D442 bit5`
+  (`0x42→0x62→0xE0`) → 屏幕266 `0x17A71A=1`（cond5 通过）。报告 `results/analysis/d442_event22_chain.md`。
+- **A-CPU 复位生命周期**：`nikon_d300.c` 为 `D300_A_TICK`/UART 定时器注册 `d300_a_reset`（timer_del +
+  `fr_cancel_irq` + FIFO/寄存器复位 + 重新武装），`D300_COLD_RESET=1` 也清 d300-a 2 块 RAM；
+  新探针 `probe_acpu_reset.py` **27/27 PASS**；`probe_acpu_uarts.py` 7/7、bridge PASS。
+- **升级负路径**：新探针 `probe_fw_update_negative.py` **80/80 PASS**（缺文件/小写/坏大小/坏签名/
+  坏 CRC `0x125A42=0x879d`/预检失败全零擦写 diff=0）；发现 `B3000111.BIN` 可被通配接受与
+  `Ver.9.99 ` 重算 CRC 可通过（降级/无语义版本校验边界）。报告 `results/analysis/fw_update_negative_paths.md`。
+- **gate**：新增「A-CPU 复位生命周期」「D442 事件22自然链」「固件升级负路径」3 维，**48 维全绿**。

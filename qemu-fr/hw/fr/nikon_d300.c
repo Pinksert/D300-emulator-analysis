@@ -157,11 +157,15 @@ static const uint8_t d300_boot_stub[] = {
 };
 
 /*
- * D300_COLD_RESET=1：把 d300-b 的 RAM 区登记下来，复位时清零，模拟真机
- * 断电/上电后 SRAM/SDRAM 内容丢失。默认关闭（既有 parity 复位语义不变）；
- * flash 模型的 7MB 在 d300_flash.c 里单独处理（保留 shadow，不在此清单）。
- * 常规 7 块（mmio/ram/kern/ustk/nodes/vram/sdram），开 D300_FW_STAGE 再加
- * fwstage 共 8 块。
+ * D300_COLD_RESET=1：把 d300-a / d300-b 的 RAM 区登记下来，复位时清零，
+ * 模拟真机断电/上电后 SRAM/SDRAM 内容丢失。默认关闭（既有 parity 复位语义
+ * 不变）；flash 模型的 7MB 在 d300_flash.c 里单独处理（保留 shadow，不在此
+ * 清单）。d300-b 常规 7 块（mmio/ram/kern/ustk/nodes/vram/sdram），开
+ * D300_FW_STAGE 再加 fwstage 共 8 块；d300-a 登记 mmio + ram 共 2 块。
+ *
+ * 清单是进程级静态数组，只适用于「一个 QEMU 进程只建一台机器」：A/B 双核
+ * 桥接本来就是两个独立进程（d300_ab_bridge.py），不会在同一进程里混装。
+ * d300-a 与 d300-b 各自在 init 末尾按同一开关注册同一个回调。
  */
 #define D300_COLD_RAM_MAX 32
 static uint8_t *d300_cold_ptr[D300_COLD_RAM_MAX];
@@ -793,6 +797,44 @@ static const MemoryRegionOps d300_a_uart_ops = {
     .valid = { .min_access_size = 1, .max_access_size = 2 },
 };
 
+/*
+ * ---- A 段（-M d300-a）默认关闭外设的复位支持 ----
+ *
+ * 背景：D300_A_TICK / D300_A_UART1_IRQ / D300_A_UART3_IRQ 创建的 QEMUTimer
+ * 不会随 monitor `system_reset` 自动取消。旧的 tick/rx 定时器若跨复位继续
+ * 触发，会把旧 IRQ 投给刚从头执行的新固件，UART 也会把复位前的 FIFO /
+ * rx_pending_irq / 寄存器状态带进新启动。
+ *
+ * 生命周期与多实例安全：
+ *   - 定时器/设备结构体都由 g_new0 分配、由 MemoryRegion 长期持有，本文件
+ *     从不释放它们；因此静态表里保存的指针在进程存活期间始终有效，复位
+ *     回调不会拿到悬空指针。
+ *   - 回调只在 d300_a_init 末尾注册一次（d300_a_reset_registered 防重复）；
+ *     极端情况下重复 init 只会把新分配的对象追加进静态表，旧指针因从不
+ *     free 仍然安全，旧回调也不会重复注册。
+ *   - 静态表容量远大于实际对象数（最多 1 个 tick + 3 个 UART），溢出只告警。
+ *
+ * 复位语义（system_reset / qemu_devices_reset，默认开关关闭时对象不存在，
+ * 对既有基线零影响；d300-b 完全不走这里）：
+ *   TICK：timer_del 取消旧拍；count 归零（D300_TIMER_MAX 预算重新开始）；
+ *         若有已锁存 tick IRQ 则 fr_cancel_irq；随后按原配置从复位时刻重新
+ *         武装第一拍（+D300_TIMER_MS）。MAX=0 仍表示无限续拍。
+ *   UART：timer_del 取消 rx_timer；若 rx_pending_irq 已请求过 IRQ 则先
+ *         fr_cancel_irq；清空 rx_buf / rx_head / rx_tail / rx_pending_irq /
+ *         tx_since_fcr；regs 恢复初始模型（全 0，UART3 的 TDRE=1 → SSR=0x02）；
+ *         保留 base/reg_size/dr_off/sock_fd/env/rx_vec/rx_lvl/tdre_ready 等
+ *         配置；若原配置带 rx_timer（*_IRQ=1）则按初始相位重新武装。
+ *   冷复位：D300_COLD_RESET=1 时 d300_a_init 也注册 d300_cold_reset，清零
+ *         通过 d300_map_ram 登记的 d300-a.mmio / d300-a.ram（0x1000..0x7FFFF）。
+ */
+#define D300_A_TICK_MAX 8
+#define D300_A_UART_MAX 8
+static D300ATick *d300_a_ticks[D300_A_TICK_MAX];
+static int d300_a_tick_n;
+static D300AUart *d300_a_uarts[D300_A_UART_MAX];
+static int d300_a_uart_n;
+static bool d300_a_reset_registered;
+
 static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
                                   const char *name, const char *sock_env)
 {
@@ -824,7 +866,72 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     }
     memory_region_init_io(&u->iomem, NULL, &d300_a_uart_ops, u, name, reg_size);
     memory_region_add_subregion_overlap(get_system_memory(), base, &u->iomem, 2);
+    if (d300_a_uart_n < D300_A_UART_MAX) {
+        d300_a_uarts[d300_a_uart_n++] = u;
+    } else {
+        warn_report("D300: A 段 UART 数量超过复位登记上限 %d", D300_A_UART_MAX);
+    }
     return u;
+}
+
+static void d300_a_tick_reset(D300ATick *t)
+{
+    if (t->timer) {
+        timer_del(t->timer);
+    }
+    if (t->env) {
+        fr_cancel_irq(t->env, t->vec);
+    }
+    t->count = 0;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-TICK: reset (vec=0x%02X lvl=%u max=%d count=0 next=%lldms)\n",
+                  t->vec, t->lvl, t->max, (long long)(t->ns / 1000000LL));
+    if (t->timer) {
+        timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + t->ns);
+    }
+}
+
+static void d300_a_uart_reset(D300AUart *u)
+{
+    int pending = u->rx_pending_irq;
+
+    if (u->rx_timer) {
+        timer_del(u->rx_timer);
+    }
+    if (pending && u->env) {
+        fr_cancel_irq(u->env, u->rx_vec);
+    }
+    memset(u->regs, 0, sizeof(u->regs));
+    memset(u->rx_buf, 0, sizeof(u->rx_buf));
+    u->rx_head = 0;
+    u->rx_tail = 0;
+    u->rx_pending_irq = 0;
+    u->tx_since_fcr = 0;
+    if (u->tdre_ready) {
+        u->regs[0] |= 0x02u; /* 初始模型：SSR.TDRE=1（仅 UART3） */
+    }
+    if (u->rx_timer) {
+        timer_mod(u->rx_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: reset (fifo flushed, pending=%d->0, "
+                  "SSR=0x%02x, rearm=%s)\n",
+                  (unsigned long long)u->base, pending, u->regs[0],
+                  u->rx_timer ? "yes" : "no");
+}
+
+static void d300_a_reset(void *opaque)
+{
+    int i;
+
+    (void)opaque;
+    for (i = 0; i < d300_a_tick_n; i++) {
+        d300_a_tick_reset(d300_a_ticks[i]);
+    }
+    for (i = 0; i < d300_a_uart_n; i++) {
+        d300_a_uart_reset(d300_a_uarts[i]);
+    }
 }
 
 typedef struct D300AAf {
@@ -936,6 +1043,20 @@ static void d300_a_init(MachineState *machine)
         t->max = (mx && mx[0]) ? (int)strtol(mx, NULL, 0) : 0;
         t->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_tick_cb, t);
         timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + t->ns);
+        if (d300_a_tick_n < D300_A_TICK_MAX) {
+            d300_a_ticks[d300_a_tick_n++] = t;
+        } else {
+            warn_report("D300: A 段 TICK 数量超过复位登记上限 %d",
+                        D300_A_TICK_MAX);
+        }
+    }
+    if (!d300_a_reset_registered &&
+        (d300_a_tick_n > 0 || d300_a_uart_n > 0)) {
+        qemu_register_reset(d300_a_reset, NULL);
+        d300_a_reset_registered = true;
+    }
+    if (d300_env_on("D300_COLD_RESET")) {
+        qemu_register_reset(d300_cold_reset, NULL);
     }
 }
 

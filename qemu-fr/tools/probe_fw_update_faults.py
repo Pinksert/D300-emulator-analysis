@@ -7,7 +7,8 @@
     python3 qemu-fr/tools/probe_fw_update_faults.py
 
 覆盖（全部使用默认关闭的可选开关，零作弊硬编码）：
-  1. D300_FLASH_BUSY_READS=2        ：验证固件轮询循环真实通过 DQ6/DQ7 翻转且无提前写警告；
+  1. D300_FLASH_TIMING=1 + D300_FLASH_DQ6=1 ：验证固件轮询循环真实通过
+     DQ6/DQ7 忙时序（busy done 日志 polls>0）完成升级且镜像一致；
   2. D300_FLASH_POWEROFF_AT_ERASE=5 ：验证擦除中途掉电（exit 42）及向量区已落盘擦成 0xFF；
   3. D300_FLASH_PROG_FAIL_AT=100    ：验证单字写失败后原厂升级例程静默完成（diff=2B）；
   4. D300_FLASH_ERASE_FAIL_AT=1     ：验证首扇区擦除失败后升级例程卡在 0x9f58c2d6 轮询；
@@ -170,13 +171,18 @@ def main():
     ok_all = True
 
     # 1. SST39VF DQ6/DQ7 busy-poll
-    r = run_fw_case("busy2", img, mod, {"D300_FLASH_TIMING": "1", "D300_FLASH_ERASE_US": "1", "D300_FLASH_PROG_US": "0"})
+    r = run_fw_case("busy2", img, mod, {"D300_FLASH_TIMING": "1",
+                                        "D300_FLASH_DQ6": "1",
+                                        "D300_FLASH_ERASE_US": "1",
+                                        "D300_FLASH_PROG_US": "0"})
     polls = re.findall(r"busy done.*polls=(\d+)", r["log"])
+    max_polls = int(polls[-1]) if polls else 0
     warns = r["log"].count("WARNING store while busy")
     ok_all &= check(
-        "1. D300_FLASH_TIMING=1 (erase=1us, prog=0) 完成全包升级且镜像逐字节一致",
-        r["pc"] == pf.HALT_PC and r["raw"] == mod,
-        f"pc={hex(r['pc']) if r['pc'] else None} max_polls={polls[-1] if polls else 0} warns={warns}",
+        "1. D300_FLASH_TIMING=1+DQ6 升级完成镜像一致且 busy done polls>0",
+        r["pc"] == pf.HALT_PC and r["raw"] == mod
+        and bool(polls) and max_polls > 0,
+        f"pc={hex(r['pc']) if r['pc'] else None} max_polls={max_polls} warns={warns}",
     )
 
     # 2. Power loss mid-erase

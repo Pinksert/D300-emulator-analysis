@@ -9059,3 +9059,17 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 工具：`d300_ab_bridge.py` 双 CPU 进程+AF_UNIX 帧总线桥接；`probe_acpu_uarts.py` 7/7 PASS；
   `probe_fw_update_faults.py` 5/5 PASS（忙时序/擦除中断电 exit 42/单字写失败/首扇区擦除失败/
   CF 读错误 #3）。`gate_all.sh` 45 维全绿。
+
+
+## 154. Flash 读钩子/DQ6、D442 CIS 0x22 自然链、A-CPU 复位与升级负路径（2026-12-22）
+
+* Flash：`fr_flash_load_cb` 读后钩子（仅 translate 期回调非空时生成 helper）；`d300_flash.c`
+  统计 `busy_polls`（`busy done polls=N`）、忙时写告警、`D300_FLASH_DQ6=1` DQ7/DQ6 翻转；
+  `probe_flash_model.py` 28/28、`probe_fw_update_faults.py` 5/5（`max_polls=154`）。
+* D442 bit5：`0x9F5A36DC` 实为 CF CIS tuple 暂存区，`0x22=CISTPL_FUNCE`（`data0==2 && data1&4`）；
+  `probe_d442_event22_chain.py` 28/28：CF 属性内存注入 tuple → 固件自然 `0x1A1CD8` 写 `0x843E=1`
+  → 卡检 `0x15CD3A` 置 D442 bit5 → `0x17A71A=1` cond5 通过。
+* A-CPU 复位：`D300_A_TICK`/UART 定时器 reset 回调；`D300_COLD_RESET=1` 覆盖 d300-a 2 块 RAM；
+  `probe_acpu_reset.py` 27/27。
+* 升级负路径：`probe_fw_update_negative.py` 80/80（全失败路径零擦写 diff=0；`B3000111.BIN`
+  被通配接受、`Ver.9.99 ` 重算 CRC 可通过）。`gate_all.sh` 48 维全绿。

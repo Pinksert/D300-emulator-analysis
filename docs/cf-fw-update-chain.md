@@ -122,9 +122,11 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   忽略并计数（不会再把数据留在 RAM）；未实现 CFI 0x98（不凭记忆伪造）。默认关闭的可选开关：
   `D300_FLASH_TIMING=1`（虚拟时钟忙窗口，`D300_FLASH_ERASE_US` 默认 1000 / `D300_FLASH_PROG_US`
   默认 10，0 为同步；busy 期间操作区/base 读回 0，结束从 shadow 恢复）、
-  `D300_FLASH_PROTECT=<start>:<size>` 或 `=1`（首尾 4KB 写保护）、`D300_FLASH_STATS=1`（复位统计行）。
-  新探针 `probe_flash_model.py` 25/25 PASS；`probe_fw_update_full.py` 12/12 回归，含
-  `D300_FLASH_TIMING=1 ERASE_US=1000 PROG_US=0` 下完整升级 12/12。
+  `D300_FLASH_DQ6=1`（配合忙时序：经 `target/fr` 读后钩子 `fr_flash_load_cb` 使忙时 base 读
+  DQ7=0、DQ6 连续读 `0x00/0x40` 翻转；busy 结束日志 `busy done ... polls=N`，忙时写告警
+  `WARNING store while busy`）、`D300_FLASH_PROTECT=<start>:<size>` 或 `=1`（首尾 4KB 写保护）、
+  `D300_FLASH_STATS=1`（复位统计行）。新探针 `probe_flash_model.py` **28/28 PASS**；`probe_fw_update_full.py`
+  12/12 回归；`probe_fw_update_faults.py` 首项实测 `max_polls=154`。
 - `qemu-fr/hw/fr/d300_fwpeer.c/.h`：`D300_FW_PEER=1` 握手对端定时器替身。
 - `d300_ser50.c`：`D300_FW_DEV=1` 时 `0x50000104` bit6 跟随 `0x7000000A` bit4（默认关，
   且 `sts104==0` 仍落回原 `R_CFG` 分支，不改变既有闸门）。
@@ -155,9 +157,11 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - flash 模型注册复位处理：清命令状态（state/id_mode）并从 shadow 复原客户机可见 RAM
   （mmap 镜像不变）；默认关闭时不影响既有路径。
 
-`gate_all.sh` 新增「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」「UI266 菜单入口」
-「Flash 模型命令/时序」维（42 维全绿；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
-`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 25/25）；原 `probe_fw_update.py`（8/8）与
+`gate_all.sh` 已扩至 **48 维全绿**：在「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」
+「UI266 菜单入口」「Flash 模型命令/时序」之后，新增「A-CPU 复位生命周期」27/27、
+「D442 事件22自然链」28/28、「固件升级负路径」80/80（另有 A-CPU UART 7/7、升级故障/掉电 5/5、
+A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
+`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 28/28；原 `probe_fw_update.py`（8/8）与
 `probe_fw_update_inject.py`（9/9）回归通过。
 
 ### 6.5 明确边界（未声称的部分）
@@ -172,8 +176,9 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - **对端不是真 A-CPU/EXPEED 模型**：`D300_FW_PEER`、`setflg-on-pc(0x17AEC4)`、
   `D300_FW_DEV`、`D300_EXPEED_BUS_OTHER` 只是握手位的可观测替身，不实现 A3000111 固件、
   0x12EE6A 其余副作用（`0x9F58D87B` 等）或真实位串行从机协议。
-- **Flash 模型仍不是完整芯片**：默认同步完成；忙时序（`D300_FLASH_TIMING=1`）仅基于虚拟时钟的
-  DQ7 忙窗口（无 DQ6 toggle/DQ5/Erase-Error），无坏块、无真实擦写物理时延；CFI 0x98 未实现。
+- **Flash 模型仍不是完整芯片**：默认同步完成；忙时序（`D300_FLASH_TIMING=1`）基于虚拟时钟，
+  可选 `D300_FLASH_DQ6=1` 经读后钩子实现 DQ7/DQ6 toggle（默认关；DQ5/Erase-Error 未建模），
+  无坏块、无真实擦写物理时延；CFI 0x98 未实现。
   持久化重启有两路验证：把新镜像作为 `-bios` 启动，或 `D300_FLASH_BOOT=1` 不传 `-bios` 由
   flash 模型在 CPU 复位前装入镜像；两者都仍由 `fr_cpu_reset_hold` 读向量表直接进入固件，
   不等同于真机断电后由 Boot ROM 从外部 Flash 重新装载。
@@ -196,6 +201,32 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   `+4` 钩子，由外壳 `0x1FB206` 调用），它置的是 `0x9F58DEBB` bit5 并调 `0x17A60E`。进一步追查
   发现 `D442` bit5 直接置位点为 `0x15CA04`/`0x15CE38`/`0x15CD3A`、清除点为 `0x15CA08`/`0x15CE3C`/
   `0x15CD44`/`0x15CBAE`；自然基线在 `0x15CE2A..34` 读 `u8[0x843E]&1=0` 走 `0x15CE3C` 清位，
-  唯一静态写者 `0x1A1CD8` 需事件类型 0x22（未建模外部对端），`0x15CA04` 入口链亦在
+  唯一静态写者 `0x1A1CD8` 由 CIS `CISTPL_FUNCE` tuple `0x22` 触发（`0x9F5A36DC` 是 tuple 暂存区
+  而非事件队列；实测条件 `data0==2 && (data1 & 4)!=0`，旧报告 `&4==0` 读反），`0x15CA04` 入口链亦在
   `u8[0x9F5905F5] bit3=0` 提前失败；36 组配置/15M 步/71 状态菜单遍历均无自然 bit5 置位。
-  反事实注入 `0x843E=1` 可使 `0x15CE38` 把 `0x40→0x60`。详见 `results/analysis/d442_bit5_dynamic_hunt.md`。
+  反事实注入 `0x843E=1` 可使 `0x15CE38` 把 `0x40→0x60`。
+- **D442 bit5 自然链路已实证（2026-12-22）**：`probe_d442_event22_chain.py` **28/28 PASS**。
+  仅通过 gdbstub 向 CF Attribute Memory (`0x60001072` 偶地址) 注入外部卡 CIS tuple
+  `22 02 02 04 FF 00`（模拟带 `CISTPL_FUNCE` 的 CF 卡），随后全由固件自然执行：
+  `0x14F066→0x1A1B08→0x1A1C16→0x1A1CC0→0x1A1DD4→0x1A1CD8` 写 `u8[0x843E]=1` →
+  自然卡检 `0x15CD2C/0x15CD3A` `borh #2` 置 `D442 bit5`（`0x42→0x62→0xE0`）→
+  屏幕 266 预检 `0x17A71A=1`（`0x17A776` cond6 命中、失败分支 `0x17A772` 0 命中）。
+  无 tuple 负对照 `0x843E=0/D442 bit5=0/0x17A61E r4=0`。注入边界仅 CF 卡 CIS 数据替身 +
+  屏幕上下文跳板；详见 `results/analysis/d442_event22_chain.md`。
+
+
+### 6.6 升级负路径与安全边界（2026-12-22）
+
+新增 `qemu-fr/tools/probe_fw_update_negative.py`（**80/80 PASS**，报告
+`results/analysis/fw_update_negative_paths.md`）：每例自建独立 4GiB 稀疏 FAT32 镜像与 7MiB flash，
+全程真实固件扫描/状态机，验证所有失败路径均 **零擦除/零编程/镜像逐字节 diff=0**：
+
+- 缺 `B300????.BIN`、仅小写 `b3000112.bin`、目录大小 `0x6FFFFF`、签名首字节错误、预检失败
+  （不 OR `D442 bit5`）：`0x17A60E=0/0x17A71A=0`、无 ATA 升级读或仅头读、PC 停在跳板自旋；
+- **仅存在 `B3000111.BIN` 会被通配接受**（`0x17A60E=1`、state=1；未跑状态机故 flash 不变）——
+  存在降级/异版本写入面；
+- **版本串无语义校验**：`Ver.9.99 ` 重算 CRC 后通过扫描（CRC 只保完整性）；
+- CRC 损坏（改版本串不重算）：`0x17AE04=1`、`0x125A42=0x879d != 0`，状态机在 `0x17ACEC`
+  前跳 `0x17ADEC` 退出，未进 `0x17AE82/0x14E614`，无擦写；
+- 正向对照 OR `D442 bit5`：`0x17A60E=1/0x17AE04=1/0x125A42=0`，只到 CRC 后无擦写。
+- 已知边界：CRC 失败后 `0x9F59F8B8` 仍为 1（错误恢复需注意）；真实 FAT NTRes 小写标志路径未建模。
