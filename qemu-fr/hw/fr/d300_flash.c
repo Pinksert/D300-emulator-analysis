@@ -57,6 +57,11 @@
  *   D300_FLASH_BAD_BLOCKS=<start:size[,start:size...]>：相对 flash base 的
  *     偏移（可 0x），被标坏区间在擦除（扇区/块/整片）或编程时失败并走既有
  *     DQ5 锁存失败路径，shadow/镜像不被改写且 RAM 恢复读回旧内容。
+ *   D300_FLASH_PROFILE=spansion_gl064a（默认 sst）：对齐实板 Spansion
+ *     S29GL064A90BFIR3（R3 top boot）的 ID/CFI/命令集/扇区布局；不设时默认
+ *     SST 模型与日志逐字节不变。该 profile 下 0x30 擦除低区 64KB、顶部
+ *     0x7F0000..0x800000 为 8KB boot 扇区，0x98 CFI 为单周期 @word 0x55；
+ *     时序见 D300_FLASH_TIMING_PROFILE=spansion（详见 d300_flash.h）。
  *   D300_FLASH_PROTECT=<start>:<size>（偏移相对 flash base，可 0x）或 =1：
  *     写保护区间读-only，保护内的编程/擦除忽略并计数、整片擦除跳过保护扇区。
  *   D300_FLASH_STATS=1（需 D300_FLASH_LOG=1）：每次复位打一行累计统计。
@@ -91,6 +96,44 @@ extern uint32_t (*fr_flash_load_cb)(uint32_t pc, uint32_t addr, uint32_t val, un
 #define FLASH_SECTOR       0x1000
 #define FLASH_BLOCK        0x10000
 #define FLASH_MAX_BAD      16
+
+/*
+ * D300_FLASH_PROFILE 器件 profile（默认关闭时保持 SST 模型逐字节不变）：
+ *   sst（默认）        Microchip/SST SST39VF6401B/6402B 风格：mfg=0x00BF，
+ *                      dev=0x234A，4KB 扇区，SST 解锁地址 0xAAAA/0x5554。
+ *   spansion_gl064a    Spansion S29GL064A90BFIR3（丝印 GL64A90BFIR3，型号
+ *                      R3：x8/x16、3.0-3.6V、Top Boot、48-ball fine-pitch
+ *                      BGA、Pb-Free、Industrial）。ID 按数据手册 Table 7.12：
+ *                      mfg=0x0001 (X00)，Device ID Cycle1=0x227E (X01)，
+ *                      Cycle2=0x2210 (X0E，R3/R4)，Cycle3=0x2201 (X0F，R3
+ *                      top boot)；base 32-bit 读得 0x0001227E，故固件
+ *                      0x28117C 的 "(read & 0xFFFF0000)==0x00BF0000" 判断
+ *                      结果为 0，转入 AMD/Spansion 解锁地址与 DQ5 轮询分支。
+ *                      CFI/命令/扇区布局见下方 flash_cfi_spansion 与注释；
+ *                      0x30 扇区擦除：低 7MB 为 64KB 扇区，顶部 0x7F0000..
+ *                      0x800000 为 8 个 8KB boot 扇区（R3 Top Boot）。
+ */
+enum {
+    FLASH_PROFILE_SST = 0,
+    FLASH_PROFILE_SPANSION_GL064A,
+};
+
+enum {
+    FLASH_TIMING_PROFILE_NONE = 0,
+    FLASH_TIMING_PROFILE_DATASHEET,   /* SST39VF6401B/6402B 典型值 */
+    FLASH_TIMING_PROFILE_SPANSION,    /* S29GL064A 典型值 */
+};
+
+#define FLASH_SPN_ID_MFG       0x0001
+#define FLASH_SPN_ID_DEV1      0x227E
+#define FLASH_SPN_ID_DEV2_R3   0x2210
+#define FLASH_SPN_ID_DEV3_R3   0x2201
+#define FLASH_SPN_BOOT_BASE    0x7F0000   /* R3 top boot 8KB 扇区起始偏移 */
+#define FLASH_SPN_BOOT_SECTOR  0x2000     /* 8KB boot 扇区 */
+#define FLASH_SPN_SECTOR       0x10000    /* 64KB 主扇区 */
+#define FLASH_SPN_UNLOCK1_OFF  0x0AAA     /* x16 word 0x555 */
+#define FLASH_SPN_UNLOCK2_OFF  0x0554     /* x16 word 0x2AA */
+#define FLASH_SPN_CFI_OFF      0x00AA     /* CFI Query 0x98 @ word 0x55 */
 
 /* 状态位：DQ7=Data# Polling（忙 0/就绪 1）、DQ6=Toggle Bit I、
  * DQ5=错误锁存（模型扩展）、DQ3=Sector Erase Timer、DQ2=Toggle Bit II */
@@ -153,6 +196,62 @@ static const uint8_t flash_cfi_table[FLASH_CFI_SIZE] = {
     [0x31] = 0x7F, [0x32] = 0x00, [0x33] = 0x00, [0x34] = 0x01,
 };
 
+/*
+ * Spansion S29GL064A90BFIR3（R3 top boot，x8/x16）CFI 表，摘自
+ * Spansion S29GL-A 数据手册 Publication S29GL-A_00 Rev A Amendment 11
+ * (2007-09-10) Table 8.1/8.2/8.3/8.4（x16 地址 + Data 列），沿用本模型既有
+ * 字节流约定：每个 CFI 字段从偏移 = 其 x16 地址处开始、16-bit 数值按
+ * little-endian 存放（与默认 SST 表同一读法，供探针按 base+偏移 读取）：
+ *   0x00..0x03 : 模型扩展，镜像 0x90 读 ID：00 01 22 7E
+ *                （mfg=0001h, Device ID Cycle1=227Eh；32-bit 读=0x0001227E）
+ *   0x10..0x12 : 51 52 59 "QRY"
+ *   0x13..0x14 : 02 00 Primary OEM Command Set = 0002h
+ *   0x15..0x16 : 40 00 Primary Extended Table addr = 0040h
+ *   0x17..0x1A : 00 （无 Alternate OEM Command Set/table）
+ *   0x1B/0x1C  : 27 / 36 (VCC 2.7..3.6V)；0x1D/0x1E = 0 (无 VPP 引脚)
+ *   0x1F..0x22 : 07 / 07 / 0A / 00（typical timeouts：1F=0007h 保留；
+ *                20h=0007h buffer write 2^7us；21h=000Ah block erase
+ *                2^10ms；22h=0000h 不支持整片擦除超时）
+ *   0x23..0x26 : 01 / 05 / 04 / 00（max timeouts：23h=0001h 保留；
+ *                24h=0005h；25h=0004h；26h=0000h）
+ *   0x27       : 17h → 2^23 = 8MiB (64Mb)
+ *   0x28..0x29 : 02 00 → x8/x16 bus device
+ *   0x2A..0x2B : 05 00 → max multi-byte write = 2^5 = 32 bytes (16 words)
+ *   0x2C       : 02h → boot sector device（2 个 erase block region）
+ *   0x2D..0x30 : 07 00 20 00 → region1: 8 × 8KB boot sectors
+ *   0x31..0x34 : 7E 00 00 01 → region2: 127 × 64KB sectors
+ *   0x40..0x50 : Primary Vendor-Specific Extended Query（Table 8.4）：
+ *                0x40..0x42 = 50 52 49 "PRI"；0x43/0x44 = 31/33 ('1','3')；
+ *                0x45=08h（address sensitive unlock + 200nm MirrorBit）；
+ *                0x46=02h（Erase Suspend read&write）；0x47=01h；0x48=01h；
+ *                0x49=04h（Standard sector protect/unprotect）；0x4A=00h；
+ *                0x4B=00h；0x4C=01h（4-word page）；0x4D=B5h/0x4E=C5h（ACC）；
+ *                0x4F=03h（R3 Top Boot Device）；0x50=01h（Program Suspend）。
+ * 注：真实 x16 模式读 CFI 时 CPU 字节偏移为 CFI x16 地址的 2 倍；本模型沿用
+ * 默认 SST 表的“偏移=CFI 地址”简化约定以保持探针口径一致，属已记录的模型
+ * 简化边界（固件升级流程不读 CFI）。
+ */
+static const uint8_t flash_cfi_spansion[FLASH_CFI_SIZE] = {
+    [0x00] = 0x00, [0x01] = 0x01, [0x02] = 0x22, [0x03] = 0x7E,
+    [0x10] = 0x51, [0x11] = 0x52, [0x12] = 0x59,
+    [0x13] = 0x02, [0x14] = 0x00,
+    [0x15] = 0x40, [0x16] = 0x00,
+    [0x17] = 0x00, [0x18] = 0x00,
+    [0x19] = 0x00, [0x1A] = 0x00,
+    [0x1B] = 0x27, [0x1C] = 0x36, [0x1D] = 0x00, [0x1E] = 0x00,
+    [0x1F] = 0x07, [0x20] = 0x07, [0x21] = 0x0A, [0x22] = 0x00,
+    [0x23] = 0x01, [0x24] = 0x05, [0x25] = 0x04, [0x26] = 0x00,
+    [0x27] = 0x17, [0x28] = 0x02, [0x29] = 0x00,
+    [0x2A] = 0x05, [0x2B] = 0x00, [0x2C] = 0x02,
+    [0x2D] = 0x07, [0x2E] = 0x00, [0x2F] = 0x20, [0x30] = 0x00,
+    [0x31] = 0x7E, [0x32] = 0x00, [0x33] = 0x00, [0x34] = 0x01,
+    [0x40] = 0x50, [0x41] = 0x52, [0x42] = 0x49,
+    [0x43] = 0x31, [0x44] = 0x33, [0x45] = 0x08,
+    [0x46] = 0x02, [0x47] = 0x01, [0x48] = 0x01, [0x49] = 0x04,
+    [0x4A] = 0x00, [0x4B] = 0x00, [0x4C] = 0x01,
+    [0x4D] = 0xB5, [0x4E] = 0xC5, [0x4F] = 0x03, [0x50] = 0x01,
+};
+
 enum {
     FS_IDLE = 0,
     FS_UNLOCK1,
@@ -178,7 +277,9 @@ struct D300Flash {
 
     /* 可选忙时序（默认关） */
     bool timing;
-    bool timing_profile;    /* D300_FLASH_TIMING_PROFILE=datasheet */
+    bool timing_profile;    /* 任一 D300_FLASH_TIMING_PROFILE 生效 */
+    int timing_profile_id;  /* FLASH_TIMING_PROFILE_* */
+    int profile;            /* FLASH_PROFILE_*（默认 SST） */
     bool timing_ext;        /* 新时长/env 生效时额外打 busy start 日志 */
     bool block64k;          /* D300_FLASH_BLOCK64K：0x50 擦 64KB 对齐块 */
     uint64_t prog_ns;
@@ -420,6 +521,26 @@ static void flash_busy_done(void *opaque)
 static void flash_id_enter(D300Flash *s)
 {
     s->id_mode = true;
+    if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+        /* Table 7.12：X00=0001h, X01=227Eh, X0E=2210h (R3/R4),
+         * X0F=2201h (R3 top boot)。x16 word 偏移 0x0E/0x0F 对应字节偏移
+         * 0x1C/0x1E；退出时从 shadow 恢复这 8 字节。 */
+        s->ram[0x00] = (FLASH_SPN_ID_MFG >> 8) & 0xFF;
+        s->ram[0x01] = FLASH_SPN_ID_MFG & 0xFF;
+        s->ram[0x02] = (FLASH_SPN_ID_DEV1 >> 8) & 0xFF;
+        s->ram[0x03] = FLASH_SPN_ID_DEV1 & 0xFF;
+        s->ram[0x1C] = (FLASH_SPN_ID_DEV2_R3 >> 8) & 0xFF;
+        s->ram[0x1D] = FLASH_SPN_ID_DEV2_R3 & 0xFF;
+        s->ram[0x1E] = (FLASH_SPN_ID_DEV3_R3 >> 8) & 0xFF;
+        s->ram[0x1F] = FLASH_SPN_ID_DEV3_R3 & 0xFF;
+        if (s->log) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 读 ID 模式 (Spansion mfg=%04x dev=%04x/%04x/%04x)\n",
+                          FLASH_SPN_ID_MFG, FLASH_SPN_ID_DEV1,
+                          FLASH_SPN_ID_DEV2_R3, FLASH_SPN_ID_DEV3_R3);
+        }
+        return;
+    }
     s->ram[0] = (FLASH_ID_MFG >> 8) & 0xFF;
     s->ram[1] = FLASH_ID_MFG & 0xFF;
     s->ram[2] = (FLASH_ID_DEV >> 8) & 0xFF;
@@ -437,11 +558,23 @@ static void flash_id_exit(D300Flash *s)
     }
     s->id_mode = false;
     memcpy(s->ram, s->shadow, 4);
+    if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+        memcpy(s->ram + 0x1C, s->shadow + 0x1C, 4);
+    }
 }
 
 static void flash_cfi_enter(D300Flash *s)
 {
     s->cfi_mode = true;
+    if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+        if (s->log) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: CFI 查询模式 (Spansion 单周期 0x98@0x%x, "
+                          "器件 ID=0001/227E)\n",
+                          (uint32_t)s->base + FLASH_SPN_CFI_OFF);
+        }
+        return;
+    }
     if (s->log) {
         qemu_log_mask(LOG_UNIMP,
                       "FR-FLASH: CFI 查询模式 (0x98, 器件 ID=0x%04x/0x%04x)\n",
@@ -483,7 +616,25 @@ static void flash_erase_sector(D300Flash *s, uint32_t addr, bool block_cmd)
     bool defer;
 
     s->err_latched = false;     /* 新擦除命令开始清上一次错误锁存 */
-    if (is_64k) {
+    if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+        /*
+         * S29GL064A R3（top boot）：0x30 擦除包含 addr 的扇区。
+         * 0x000000..0x7F0000 为 127 个 64KB 扇区；0x7F0000..0x800000
+         * 为 8 个 8KB boot 扇区。模型把 8KB/64KB 都计入 sector_ns。
+         */
+        if (block_cmd) {
+            return;     /* 0x50 非 Spansion 命令，store 状态机已拒绝 */
+        }
+        if (off >= FLASH_SPN_BOOT_BASE) {
+            len = FLASH_SPN_BOOT_SECTOR;
+            off &= ~(uint32_t)(FLASH_SPN_BOOT_SECTOR - 1);
+        } else {
+            len = FLASH_SPN_SECTOR;
+            off &= ~(uint32_t)(FLASH_SPN_SECTOR - 1);
+        }
+        ns = s->sector_ns;
+        op = FLASH_BUSY_SECTOR_ERASE;
+    } else if (is_64k) {
         len = FLASH_BLOCK;
         off &= ~(uint32_t)(FLASH_BLOCK - 1);
         ns = s->block_ns;
@@ -547,7 +698,12 @@ static void flash_erase_sector(D300Flash *s, uint32_t addr, bool block_cmd)
     }
     s->erase_count++;
     if (s->log && (s->erase_count <= 16 || (s->erase_count % 256) == 0)) {
-        if (is_64k) {
+        if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 擦除扇区 0x%08x len=0x%x（Spansion，第 %"
+                          PRIu64 " 次）\n",
+                          (uint32_t)s->base + off, len, s->erase_count);
+        } else if (is_64k) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-FLASH: 擦除块 0x%08x len=0x%x（第 %" PRIu64 " 次）\n",
                           (uint32_t)s->base + off, len, s->erase_count);
@@ -733,10 +889,12 @@ static uint32_t flash_load_cb(uint32_t pc, uint32_t addr, uint32_t val,
     if (s->cfi_mode) {
         uint32_t off = addr - (uint32_t)s->base;
         uint32_t out = 0;
+        const uint8_t *tbl = (s->profile == FLASH_PROFILE_SPANSION_GL064A)
+                             ? flash_cfi_spansion : flash_cfi_table;
 
         for (i = 0; i < size; i++) {
             uint32_t idx = off + i;
-            uint8_t b = idx < FLASH_CFI_SIZE ? flash_cfi_table[idx] : 0;
+            uint8_t b = idx < FLASH_CFI_SIZE ? tbl[idx] : 0;
 
             out = (out << 8) | b;
         }
@@ -788,10 +946,30 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
     uint8_t b[4];
     unsigned i;
     bool is_u1a, is_u2a, is_u1b, is_u2b;
+    bool is_spn;
+    uint32_t off;
+    bool is_cfi_addr;
 
     if (s == NULL || size == 0 || size > 4 || !in_range(s, addr, size)) {
         return;
     }
+    off = addr - (uint32_t)s->base;
+    is_spn = (s->profile == FLASH_PROFILE_SPANSION_GL064A);
+    /* Spansion 数据手册 Note 4：解锁/命令周期中 A11 及以上地址位为 Don't care，
+     * 只有 A10..A0 参与匹配（555h / 2AAh）。因此 SST 字节地址 0xAAAA/0x5554
+     * （字地址 0x5555/0x2AAA，A12/A11 置位）与 AMD/Spansion 字地址 0x555/0x2AA
+     * 在真实器件上等价（按低 11 位字地址掩码 0x7FF 匹配）。
+     * CFI Query 单周期命令地址为 word 0x55（字节偏移 0xAA）。 */
+    if (is_spn) {
+        is_u1a = is_u1b = (((off >> 1) & 0x7FF) == 0x555);
+        is_u2a = is_u2b = (((off >> 1) & 0x7FF) == 0x2AA);
+    } else {
+        is_u1a = (off == 0xAAAA);
+        is_u2a = (off == 0x5554);
+        is_u1b = (off == 0x0AAA);
+        is_u2b = (off == 0x0554);
+    }
+    is_cfi_addr = is_spn && (((off >> 1) & 0x7FF) == 0x55);
     for (i = 0; i < size; i++) {
         b[i] = (val >> (8 * (size - 1 - i))) & 0xFF;
     }
@@ -840,9 +1018,11 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
         return;
     }
 
-    /* CFI 查询模式：0xF0/0x90/0x70 退出，其余写忽略且不落盘 */
+    /* CFI 查询模式：SST 扩展 0xF0/0x90/0x70 退出；Spansion 仅 Reset 0xF0 退出
+     * （0x98 单周期命令在 IDLE/autoselect 进入 CFI，其余写忽略且不落盘） */
     if (s->cfi_mode) {
-        bool exit_cfi = (val == 0xF0 || val == 0x90 || val == 0x70);
+        bool exit_cfi = (val == 0xF0) ||
+                        (!is_spn && (val == 0x90 || val == 0x70));
 
         flash_restore(s, addr, size);
         if (exit_cfi) {
@@ -877,17 +1057,18 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
         if (val == 0xF0) {
             s->err_latched = false;
             flash_id_exit(s);
+            flash_restore(s, addr, size);
+        } else if (is_spn && val == 0x98 && is_cfi_addr) {
+            /* 数据手册 Table 10.2 Note 18：autoselect 中允许 CFI 查询命令 */
+            flash_restore(s, addr, size);
+            flash_id_exit(s);
+            flash_cfi_enter(s);
         } else {
             s->ignored_count++;
+            flash_restore(s, addr, size);
         }
-        flash_restore(s, addr, size);
         return;
     }
-
-    is_u1a = (addr == (uint32_t)s->base + 0xAAAA);
-    is_u2a = (addr == (uint32_t)s->base + 0x5554);
-    is_u1b = (addr == (uint32_t)s->base + 0x0AAA);
-    is_u2b = (addr == (uint32_t)s->base + 0x0554);
 
     /* 复位命令 0xF0 在任意状态都回 IDLE，并清除 DQ5 错误锁存 */
     if (val == 0xF0) {
@@ -910,10 +1091,14 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
 
     switch (s->state) {
     case FS_IDLE:
-        if (val == 0x50) {
+        if (is_spn && val == 0x98 && is_cfi_addr) {
+            /* Spansion Table 10.2：单周期 CFI Query（word 0x55 写 0x98） */
+            flash_restore(s, addr, size);
+            flash_cfi_enter(s);
+        } else if (val == 0x50 && !is_spn) {
             /* 模型扩展：单周期 0x50 清状态/错误锁存（SST 手册无 CSR 命令，
              * 0x50 在 6401B 为 Sector-Erase 末周期，本模型保留既有擦除路径，
-             * 仅在 IDLE 解释为清状态） */
+             * 仅在 IDLE 解释为清状态）；Spansion 下 0x50 非有效命令，忽略 */
             s->err_latched = false;
             flash_restore(s, addr, size);
             if (s->log) {
@@ -956,7 +1141,7 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
                 flash_id_enter(s);
                 s->state = FS_IDLE;
                 return;
-            } else if (val == 0x98) {
+            } else if (val == 0x98 && !is_spn) {
                 flash_restore(s, addr, size);
                 flash_cfi_enter(s);
                 s->state = FS_IDLE;
@@ -967,15 +1152,15 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
             } else if (val == 0xA0) {
                 s->err_latched = false;
                 s->state = FS_PROG;
-            } else if (val == 0xB0) {
+            } else if (val == 0xB0 && !is_spn) {
                 s->err_latched = false;
                 s->state = FS_PROG_BYTE;
-            } else if (val == 0x70) {
+            } else if (val == 0x70 && !is_spn) {
                 flash_restore(s, addr, size);
                 flash_status_enter(s);
                 s->state = FS_IDLE;
                 return;
-            } else if (val == 0x50) {
+            } else if (val == 0x50 && !is_spn) {
                 /* 模型扩展：AA 55 50 清状态/错误锁存（兼容 Unlock 序列） */
                 s->err_latched = false;
                 s->state = FS_IDLE;
@@ -985,7 +1170,7 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
                                   "FR-FLASH: 清状态寄存器 (AA 55 50) 错误锁存\n");
                 }
                 return;
-            } else if (val == 0x60) {
+            } else if (val == 0x60 && !is_spn) {
                 flash_restore(s, addr, size);
                 flash_erase_chip(s);
                 s->state = FS_CHIP_ACK;
@@ -1030,13 +1215,13 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
             flash_erase_sector(s, addr, false);
             s->state = FS_IDLE;
             return;
-        } else if (val == 0x50) {
+        } else if (val == 0x50 && !is_spn) {
             /* 块擦除：默认沿用 4KB 粒度扩展；D300_FLASH_BLOCK64K=1 时擦 64KB */
             flash_restore(s, addr, size);
             flash_erase_sector(s, addr, true);
             s->state = FS_BLOCK_ACK;
             return;
-        } else if (val == 0x10 || val == 0x60) {
+        } else if (val == 0x10 || (val == 0x60 && !is_spn)) {
             flash_restore(s, addr, size);
             flash_erase_chip(s);
             s->state = (val == 0x60) ? FS_CHIP_ACK : FS_IDLE;
@@ -1186,11 +1371,53 @@ static bool flash_env_set(const char *name)
     return v != NULL && *v != '\0';
 }
 
+static void flash_parse_profile(D300Flash *s)
+{
+    const char *v = getenv("D300_FLASH_PROFILE");
+
+    if (v == NULL || *v == '\0') {
+        s->profile = FLASH_PROFILE_SST;
+        return;
+    }
+    if (strcmp(v, "sst") == 0 || strcmp(v, "sst39vf6401b") == 0 ||
+        strcmp(v, "sst39vf6402b") == 0) {
+        s->profile = FLASH_PROFILE_SST;
+    } else if (strcmp(v, "spansion_gl064a") == 0 ||
+               strcmp(v, "spansion") == 0 ||
+               strcmp(v, "s29gl064a") == 0 ||
+               strcmp(v, "s29gl064a90bfir3") == 0) {
+        s->profile = FLASH_PROFILE_SPANSION_GL064A;
+    } else {
+        s->profile = FLASH_PROFILE_SST;
+        if (s->log) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 未知 D300_FLASH_PROFILE=%s（回退默认 SST 模型）\n",
+                          v);
+        }
+    }
+}
+
+static const char *flash_timing_profile_name(const D300Flash *s)
+{
+    switch (s->timing_profile_id) {
+    case FLASH_TIMING_PROFILE_DATASHEET:
+        return "datasheet";
+    case FLASH_TIMING_PROFILE_SPANSION:
+        return "spansion_gl064a";
+    default:
+        return "custom";
+    }
+}
+
 static void flash_parse_timing(D300Flash *s)
 {
     const char *v;
     const char *prof = getenv("D300_FLASH_TIMING_PROFILE");
     bool prof_data = prof != NULL && strcmp(prof, "datasheet") == 0;
+    bool prof_spn = prof != NULL &&
+                    (strcmp(prof, "spansion") == 0 ||
+                     strcmp(prof, "spansion_gl064a") == 0 ||
+                     strcmp(prof, "s29gl064a") == 0);
     uint64_t erase_us = 1000;
     uint64_t prog_us = 10;
     uint64_t sector_us;
@@ -1202,16 +1429,36 @@ static void flash_parse_timing(D300Flash *s)
     if (v != NULL && *v != '\0') {
         s->dq3_ns = strtoull(v, NULL, 0) * 1000ULL;
     }
-    s->timing_profile = prof_data;
-    s->timing = d300_env_on("D300_FLASH_TIMING") || prof_data;
+    s->timing_profile_id = prof_data ? FLASH_TIMING_PROFILE_DATASHEET :
+                           (prof_spn ? FLASH_TIMING_PROFILE_SPANSION :
+                                       FLASH_TIMING_PROFILE_NONE);
+    s->timing_profile = prof_data || prof_spn;
+    s->timing = d300_env_on("D300_FLASH_TIMING") || s->timing_profile;
     if (!s->timing) {
         return;
     }
-    if (prof_data) {
+    if (s->timing_profile_id == FLASH_TIMING_PROFILE_NONE &&
+        s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+        /*
+         * D300_FLASH_PROFILE=spansion_gl064a 且 D300_FLASH_TIMING=1 但未显式
+         * 指定 D300_FLASH_TIMING_PROFILE 时，自动采用 S29GL064A 典型值；
+         * 显式 D300_FLASH_TIMING_PROFILE=datasheet 仍然优先（覆盖器件默认）。
+         */
+        s->timing_profile_id = FLASH_TIMING_PROFILE_SPANSION;
+        s->timing_profile = true;
+    }
+    if (s->timing_profile_id == FLASH_TIMING_PROFILE_DATASHEET) {
         sector_us = 18000;      /* 4KB Sector-Erase Time: 18 ms typical */
         block_us = 18000;       /* 64KB Block-Erase Time: 18 ms typical */
         chip_us = 40000;        /* Chip-Erase Time: 40 ms typical */
         prog_us = 7;            /* Word-Program Time: 7 us typical */
+    } else if (s->timing_profile_id == FLASH_TIMING_PROFILE_SPANSION) {
+        /* S29GL-A_00 Rev A Amd 11：Sector Erase typ 0.5 s（8KB/64KB 同表
+         * Table 17），Chip Erase typ 64 s，Single Word Program typ 60 us */
+        sector_us = 500000;
+        block_us = 500000;
+        chip_us = 64000000;
+        prog_us = 60;
     } else {
         sector_us = erase_us;
         block_us = erase_us;
@@ -1240,12 +1487,13 @@ static void flash_parse_timing(D300Flash *s)
     s->block_ns = block_us * 1000ULL;
     s->chip_ns = chip_us * 1000ULL;
     s->prog_ns = prog_us * 1000ULL;
-    s->timing_ext = prof_data
+    s->timing_ext = s->timing_profile
                     || flash_env_set("D300_FLASH_SECTOR_ERASE_US")
                     || flash_env_set("D300_FLASH_BLOCK_ERASE_US")
                     || flash_env_set("D300_FLASH_CHIP_ERASE_US");
     s->busy_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, flash_busy_done, s);
-    if (s->log && prof != NULL && *prof != '\0' && !prof_data) {
+    if (s->log && prof != NULL && *prof != '\0' &&
+        !prof_data && !prof_spn) {
         qemu_log_mask(LOG_UNIMP,
                       "FR-FLASH: 未知 D300_FLASH_TIMING_PROFILE=%s（已忽略）\n",
                       prof);
@@ -1267,6 +1515,7 @@ D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
     s->dq2 = d300_env_on("D300_FLASH_DQ2");
     s->dq3 = d300_env_on("D300_FLASH_DQ3");
     s->block64k = d300_env_on("D300_FLASH_BLOCK64K");
+    flash_parse_profile(s);
     flash_parse_timing(s);
     flash_parse_protect(s);
     flash_parse_bad_blocks(s);
@@ -1379,6 +1628,14 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
                       "FR-FLASH: 模型启用 base=0x%08x size=0x%x img=%s\n",
                       (uint32_t)s->base, (uint32_t)s->size,
                       img_path ? img_path : "(none)");
+        if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 器件 profile=spansion_gl064a"
+                          "（S29GL064A R3 top boot，ID=0001/227E/2210/2201，"
+                          "解锁 0x40AAA/0x40554，0x30 扇区=64KB+顶部8x8KB，"
+                          "CFI 单周期 0x98@0x%x）\n",
+                          (uint32_t)s->base + FLASH_SPN_CFI_OFF);
+        }
         if (s->timing) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-FLASH: 忙时序 擦除=%" PRIu64 "us 编程=%" PRIu64 "us\n",
@@ -1389,7 +1646,7 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
                           "FR-FLASH: 忙时序明细 profile=%s 4K扇区=%" PRIu64
                           "us 64K块=%" PRIu64 "us 整片=%" PRIu64
                           "us 字编程=%" PRIu64 "us DQ3超时=%" PRIu64 "us\n",
-                          s->timing_profile ? "datasheet" : "custom",
+                          flash_timing_profile_name(s),
                           s->sector_ns / 1000, s->block_ns / 1000,
                           s->chip_ns / 1000, s->prog_ns / 1000,
                           s->dq3_ns / 1000);
