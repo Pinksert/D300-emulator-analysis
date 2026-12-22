@@ -14,8 +14,10 @@
      DQ6/DQ7 忙时序（busy done 日志 polls>0）完成升级且镜像一致；
   2. D300_FLASH_POWEROFF_AT_ERASE=5 ：验证擦除中途掉电（exit 42）及向量区已落盘擦成 0xFF；
   3. D300_FLASH_PROG_FAIL_AT=100    ：验证单字写失败后原厂升级例程静默完成（diff=2B）；
-  4. D300_FLASH_ERASE_FAIL_AT=1     ：验证首扇区擦除失败后升级例程卡在 0x9f58c2d6 轮询；
-  5. D300_CF_ERR_ON_READ=3          ：验证 CF 读错误（ERR/ABRT）注入后系统不崩溃。
+  4. D300_FLASH_ERASE_FAIL_AT=1     ：验证首扇区擦除失败（锁存 DQ5=1）后原厂例程仍完成
+     （SST 达 HALT_PC、Spansion 停在升级库区间）且 diff=0；
+  5. D300_CF_ERR_ON_READ=3          ：验证 CF 读错误 #3 返回 status=0x51（ERR/ABRT）后系统
+     不崩溃且卷表维持 FAT32 (fs=3)。
 """
 import binascii
 import os
@@ -260,21 +262,24 @@ def main():
     # 4. Single sector erase failure
     r = run_fw_case("erasefail1", img, mod, {"D300_FLASH_ERASE_FAIL_AT": "1"},
                     profile=profile)
-    pc_ok4 = (r["pc"] is not None) if not is_spn else (
+    diff4 = sum(1 for a, b in zip(r["raw"][:len(mod)], mod) if a != b) if len(r["raw"]) == 0x800000 else -1
+    pc_ok4 = (r["pc"] == pf.HALT_PC) if not is_spn else (
         r["pc"] is not None and UPDATER_LO <= r["pc"] <= UPDATER_HI)
     ok_all &= check(
-        "4. 首扇区擦除失败已注入并观测真实行为",
-        "注入擦除失败" in r["log"] and pc_ok4,
-        f"pc={hex(r['pc']) if r['pc'] else None} diff={sum(1 for a,b in zip(r['raw'][:len(mod)],mod) if a!=b) if len(r['raw'])==0x800000 else -1}",
+        "4. 首扇区擦除失败：原厂例程达 HALT_PC（Spansion 停在升级库区间）且镜像 diff=0",
+        "注入擦除失败" in r["log"] and pc_ok4 and diff4 == 0,
+        f"pc={hex(r['pc']) if r['pc'] else None} diff={diff4}",
     )
 
     # 5. CF read error injection during mount
     r = run_fw_case("cferr3", img, mod, {"D300_CF_ERR_ON_READ": "3"}, inject=False,
                     profile=profile)
+    saw_err_51 = "R +0x2007 sz=1 -> 0x51" in r["log"]
     ok_all &= check(
-        "5. CF 读错误 #3 注入触发 ERR/ABRT 且未崩溃",
-        r["rc"] is None and "INJECT ERR on read #3" in r["log"],
-        f"rc={r['rc']} fs={r['vol']}",
+        "5. CF 读错误 #3 返回 0x51 且未崩溃 (fs=3)",
+        r["rc"] is None and "INJECT ERR on read #3" in r["log"]
+        and saw_err_51 and r["vol"] == 3,
+        f"rc={r['rc']} err51={saw_err_51} fs={r['vol']}",
     )
 
     print("\n" + ("PASS：5/5 故障与压力回归全部成立" if ok_all else "FAIL：存在未通过项"))

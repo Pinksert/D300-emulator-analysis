@@ -203,7 +203,7 @@ def main():
         print(f"A-CPU (d300-a, A3000111): alive={ok_a} pc={hex(pc_a) if pc_a is not None else None}")
         print(f"B-CPU (d300-b, B3000112): alive={ok_b} pc={hex(pc_b) if pc_b is not None else None}")
         uart_bytes = b"".join(f for f in bus.frames if f != b"PING_AB_BRIDGE")
-        print(f"IPC Bus (Unix socket):    ok={ok_bus} ack={ack!r} frames={len(bus.frames)} uart_bytes={uart_bytes.hex()}")
+        print(f"IPC Bus [LOOPBACK ONLY]:  ok={ok_bus} ack={ack!r} frames={len(bus.frames)} uart_bytes={uart_bytes.hex()} (仅证本地 Unix Socket 回环，不含 A↔B 真实协议)")
         if args.uart_a:
             uart_regs = hmp_cmd(mon_a, "xp/8bx 0x00060") if ok_a else ""
             reg_line = next((l.strip() for l in uart_regs.splitlines() if "0000000000000060:" in l), None)
@@ -219,7 +219,7 @@ def main():
             print(f"IPC frame log ({len(bus.frames)}):       {[f.hex() if f != b'PING_AB_BRIDGE' else f.decode() for f in bus.frames]}")
 
         passed = ok_a and ok_b and ok_bus and pc_a is not None and pc_b is not None
-        print("PASS：双 CPU 并行启动与 Unix Socket IPC 桥接骨架自检通过" if passed else "FAIL：双 CPU 自检未通过")
+        print("PASS [LOOPBACK/SKELETON]：双 CPU 并行启动与本地 Unix Socket 连通自检通过（未验证 A↔B 协议交互）" if passed else "FAIL：双 CPU 自检未通过")
         return 0 if passed else 1
     finally:
         for proc in (pa, pb):

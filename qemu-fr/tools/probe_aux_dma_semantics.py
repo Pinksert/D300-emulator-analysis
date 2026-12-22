@@ -78,6 +78,7 @@ DESC_LEN = 0x22100
 
 PASSES = []
 FAILS = []
+INFOS = []
 
 
 def log(msg):
@@ -92,6 +93,11 @@ def check(name, cond, detail=""):
     else:
         FAILS.append(name)
     return bool(cond)
+
+
+def info(name, detail=""):
+    print("INFO  %-72s%s" % (name, ("  " + detail) if detail else ""), flush=True)
+    INFOS.append(name)
 
 
 def write16(g, addr, val):
@@ -205,8 +211,8 @@ def main():
             tb = pv.read_text(rb.logf)
             hits = pv.parse_reglog(tb, pc)
             log("  0x%08X 命中 %d 次" % (pc, len(hits)))
-            check("B.1 %s 链 0x%08X 命中已记录（0 命中=流程未触达，见报告边界）"
-                  % (tag, pc), True, "hits=%d" % len(hits))
+            info("B.1 %s 链 0x%08X 命中已记录（0 命中=流程未触达，见报告边界）"
+                 % (tag, pc), "hits=%d" % len(hits))
             pv.stop_proc(rb.proc)
             try:
                 Path(rb.mon).unlink()
@@ -235,7 +241,7 @@ def main():
     pre_f6 = read32(g, FLAG6_WORD)
     write16(g, B["base"], 0x0001)
     st = read16(g, B["base"] + B["st_off"])
-    check("C.2 写 +0x00 测试入口后 aux3 状态@+0x06=0x0080，其它两块仍 0",
+    check("[MODEL-STUB +0x00] C.2 写 +0x00 测试入口后 aux3 状态@+0x06=0x0080，其它两块仍 0",
           st == B["st_bit"] and
           read16(g, AUX["F"]["base"] + AUX["F"]["st_off"]) == 0 and
           read16(g, AUX["1F"]["base"] + AUX["1F"]["st_off"]) == 0,
@@ -252,10 +258,10 @@ def main():
     g.interrupt()
     cur_f6 = read32(g, FLAG6_WORD)
     st_after = read16(g, B["base"] + B["st_off"])
-    check("C.3 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）",
+    check("[MODEL-STUB +0x00] C.3 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）",
           accepted >= 1 and cur_f6 == (pre_f6 | B["flag_bit"]),
           "acc=%d pre=%08x cur=%08x" % (accepted, pre_f6, cur_f6))
-    check("C.4 ISR 应答后 aux3 状态 W1C 归零", st_after == 0,
+    check("[MODEL-STUB +0x00] C.4 ISR 应答后 aux3 状态 W1C 归零", st_after == 0,
           "st_after=%04x" % st_after)
     pv.stop_proc(rc.proc)
     try:
@@ -263,7 +269,7 @@ def main():
     except OSError:
         pass
 
-    print("\n断言：PASS=%d FAIL=%d" % (len(PASSES), len(FAILS)))
+    print("\n断言：PASS=%d FAIL=%d  观测记录(INFO)=%d" % (len(PASSES), len(FAILS), len(INFOS)))
     if FAILS:
         return 1
     print("PASS：辅助 DMA 语义补全取证完成；未决边界见 aux_dma_semantics.md。")

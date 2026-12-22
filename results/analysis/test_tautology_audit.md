@@ -37,3 +37,10 @@
 - **替身/合成刺激**：涉及 `D300_FW_PEER/DEV`、`D300_CF_CIS22`、`D300_DUAL60_STATUS`、`setflg-on-pc`/`poke-set`、`D300_DISP_DONE_IRQ` 的结论一律带条件限定，并保留反向对照。
 - **事实观测**：0 命中、采样值、状态快照走 `info()`/正文记录，不进 PASS 计数（已由 `audit_assertions.py` 静态防回归）。
 - **模型自证禁令**：探针不得只向模型自定义的触发寄存器写值再断言模型响应；要么给出固件写者证据（PC/指令/日志），要么在报告里明确标注"模型自洽性 sanity，非固件行为验证"（aux DMA 当前即属此类，待按 `+0x06/+0x02` 补证）。
+
+## 4. 2026-12-22 补充：R2 新探针复扫
+
+- 接入 `gate_all.sh` 后，审计对 R2 两个新探针拦下 2 处 `check(..., True)`：
+  - `probe_aux_dma_semantics.py:208`：B.1 循环内 10 条 reglog 命中统计写成恒真断言 → 改为 `info()` 观测；重跑 **9 PASS + 10 INFO**。
+  - `probe_key_nav2.py:308`：R2 只打印 flg12 位模式 → 改为可失败断言 `pattern == 0x00000001`；重跑 **15 PASS / 0 FAIL**。
+- 同期审计分层补丁：`probe_aux_dma_writers.py` D.1–D.3 标 `[MODEL-STUB +0x00]`；`oracle_infra_test.py` F14 恒真布尔改精确计数 1；`probe_fw_update_faults.py` 擦除失败/CF 错误断言收紧（Spansion 保留升级库 PC 区间）；`probe_fw_update_ac50.py` S1.5 去掉“或正常终态”；`d300_ab_bridge.py` 明示 `LOOPBACK ONLY`；`wsl_smoke.sh` 非预期未实现指令改 FAIL；`gate_all.sh` 分 `SPEC/PARITY/BASELINE/STUB` 四层并加 `GATE_STRICT`。

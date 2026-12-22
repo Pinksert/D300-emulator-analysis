@@ -272,8 +272,8 @@ def test_f14_reset_audit_ram():
     m.bus.wr(0x7F000000, 4, 0x55)                # 未映射写
     m.bus.wr(0x00002000, 4, 0xA1B2C3D4)          # RAM 写
     check("reset 前 RAM 有值", m.bus.rd(0x00002000, 4), 0xA1B2C3D4)
-    check("reset 前未映射读已被记账", len(m.bus.unmapped_reads) > 0, True)
-    check("reset 前未映射写已被记账", len(m.bus.unmapped_writes) > 0, True)
+    check("reset 前未映射读已被记账(1次)", len(m.bus.unmapped_reads), 1)
+    check("reset 前未映射写已被记账(1次)", len(m.bus.unmapped_writes), 1)
     m.reset()
     check("reset 清未映射读", len(m.bus.unmapped_reads), 0)
     check("reset 清未映射写", len(m.bus.unmapped_writes), 0)

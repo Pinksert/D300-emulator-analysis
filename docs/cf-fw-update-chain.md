@@ -407,3 +407,10 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 - 流程：记录区 `0x740000..0x770000` 4×64KB 擦除 + 记录块 A/B 各 24100B + `aa55` 索引表；主升级 109×64KB；8MB 镜像低 7MB 逐字节=修改版源（Ver.1.13，CRC 0xd3a6）；ROM 包装 `0x14E5F0/0x14E602` 未改写。
 - 默认 SST 回归不变：`probe_fw_update_full.py` PASS、`probe_fw_update_ac50.py` 27/27、`probe_flash_model.py` 98/98、`probe_fw_update.py` 8/8。
 - 边界：Spansion 下未跑 `D300_FLASH_TIMING=1` 整流程；faults/negative 仍按 SST 语义未参数化。
+
+### 6.12 Spansion 故障/掉电/负路径补全（2026-12-22）
+
+- `probe_fw_update_faults.py` / `probe_fw_update_negative.py` 增 `--flash-profile`（默认 sst 不传 `D300_FLASH_PROFILE`，输出/断言逐项不变）；SST 与 Spansion 实测：faults 5/5、5/5，negative 80/80、80/80（详见 `results/analysis/spansion_fw_update_faults.md`）。
+- Spansion 实测：掉电 exit 42，4 个已落盘 64KB 扇区全 0xFF；擦除/写失败镜像 diff=0（擦失败 PC 落升级库区间，实测仍达 `0x9F58BF88`）；DQ6 忙时序 max_polls 406/363/359、0 忙时写告警；CF 读错 #3 见 `R +0x2007 sz=1 -> 0x51` 且 fs=3。
+- 断言收紧：SST 擦除失败要求达 `HALT_PC 0x9F58BF88` 且镜像 diff=0；CF 读错要求状态 0x51 且卷表维持 FAT32（fs=3）。
+- 边界：失败上报/回滚路径未建模；datasheet 0.5s/60us 量级端到端长忙窗口未跑；底部 8KB 引导扇区掉电未命中；`probe_flash_model.py` 未按 Spansion 重跑（沿用 O17/O20 断言）。

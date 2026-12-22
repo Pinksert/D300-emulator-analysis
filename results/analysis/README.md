@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-22） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 79 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 82 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等 | 20 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 79 篇报告）
+## 主题索引（全部 82 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -29,6 +29,7 @@
 | [`fw_update_negative_paths.md`](fw_update_negative_paths.md) | 升级负路径 / 失败边界实测（大小、签名、版本、CRC、预检） |
 | [`spansion_flash_alignment.md`](spansion_flash_alignment.md) | Spansion S29GL064A90BFIR3 器件 profile（`D300_FLASH_PROFILE`，默认关） |
 | [spansion_fw_update_run.md](spansion_fw_update_run.md) | Spansion profile 下固件升级全流程实跑（probe_fw_update_full.py 15 项、probe_fw_update_ac50.py 28/28） |
+| [spansion_fw_update_faults.md](spansion_fw_update_faults.md) | Spansion 故障/掉电/CF 读错与升级负路径补全（faults 5/5、negative 80/80，SST 回归不变） |
 | [`flash_dq2_dq3_badblock.md`](flash_dq2_dq3_badblock.md) | Flash 模型 DQ2/DQ3、坏块与数据手册擦写时序 |
 | [`ac50_vec25_natural_entry.md`](ac50_vec25_natural_entry.md) | vec 0x25 显示完成事件让 UI 回调 `0x21CB2C` 自然进入 `0x17AC50` |
 | [`vec25_delay_aux_screen261.md`](vec25_delay_aux_screen261.md) | 显示/DMA 完成延迟、vec 0x27 辅助 DMA 通道与屏 261 回调 `0x248D66` 自然入口 |
@@ -46,6 +47,7 @@
 | [`fb_color_mapping.md`](fb_color_mapping.md) | 帧缓冲 8bpp 值的色彩 / 映射调查 |
 | [`dispobj_writers.md`](dispobj_writers.md) | 显示对象 `0x9F5A0D00` 的 57 处引用逐点读写判定（纯静态） |
 | [aux_dma_writers.md](aux_dma_writers.md) | 三块辅助 DMA 块（0x400F0000/0x401F0000/0x400B0000）写者/读者追踪：aux3 配置函数 0x150DCE/0x150F66、aux1/2 边界 |
+| [aux_dma_semantics.md](aux_dma_semantics.md) | 辅助 DMA 语义补全：aux1/2 间接配置链、aux3 描述符映射、位级语义确证/推断分列，9 项 + 10 条观测 |
 | [`screen_table_other_steps.md`](screen_table_other_steps.md) | 屏幕方法表全量解析与其他 step 出图探索（tblD） |
 | [`partial_recovery.md`](partial_recovery.md) | 局部 / 重叠 / 空面板屏幕的恢复试验（fixB） |
 | [`scan_alt_template.md`](scan_alt_template.md) | 替代上下文模板扫描报告（altA） |
@@ -69,6 +71,7 @@
 | [`key_scan_matrix.md`](key_scan_matrix.md) | 物理按键输入线逆向与 `D300_KEY` 模型 |
 | [`key_event_injection.md`](key_event_injection.md) | 按键 / 事件注入动态实测 |
 | [key_physical_nav.md](key_physical_nav.md) | 物理按键事件 → UI 任务/菜单回调链路取证（打包点闭合、事件环未推进，界面无变化） |
+| [key_physical_nav_r2.md](key_physical_nav_r2.md) | 按键导航阻塞溯源（sem14 已建无等待者、TCB 字段重标定 waiptn、门控字节置位者未定位，15/15 PASS） |
 | [test_tautology_audit.md](test_tautology_audit.md) | 「射箭画靶子」审计：两探针 17 条恒真记录改 INFO；aux DMA `+0x00` 模型自证限定；共模契约/回归 golden/替身刺激清单与判定口径 |
 
 ### RealOS 调度、任务、标志位与记录链

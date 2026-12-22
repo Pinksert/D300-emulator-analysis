@@ -2313,3 +2313,16 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **辅助 DMA 块写者/读者追踪（`probe_aux_dma_writers.py` 7 PASS + 2 条观测 INFO；回归 `probe_ac50_vec25.py` 33/33、`probe_vec25_delay_dma.py` 56/56）**：
   `d300_lcd.c` 仅补注释无行为变更；ISR `0x042C9E` 读者/W1C 语义与模型一致；启动复位 `0x120CD4` 两轮零写已留痕；aux3 `0x400B0000` 真实配置函数 `0x150DCE`（调用者 `0x158FE6`/`0x15B720`）与 `0x150F66`（`0x141F38←0x142E8C`），寄存器序列 `+0x06=0x8080` → `+0x02=0x4020/0x40A0` → `wai_flg(6,0x20000,2)` → 完成后 `+0x02=0x20`；运行期自然启动/升级流程未触达（0 命中、三块状态位均 0）；设备级 aux3 触发→状态 0x0080→vec27→flag6 0x20000→W1C 一致。边界：aux1/aux2 kick 站点未追到（可能未使用或经 RAM 描述符间接配置）、aux3 外设身份未定、`+0x02/+0x06` 写未映射为中断触发。
 - **gate/docs**：`gate_all.sh` 新增 4 维（Spansion升级全流程 / 物理按键菜单导航 / Spansion升级(ac50) / 辅助DMA写者取证）→ **57 维**；README、`docs/cf-fw-update-chain.md` §6.11、`realos-dispatch.md` §159、`results/analysis/README.md` 同步。
+
+---
+
+## 9.41 多智能体第七轮：按键阻塞溯源、辅助 DMA 语义补全、Spansion 故障/负路径 + 断言分层审计（2026-12-22）
+
+> 报告：`results/analysis/key_physical_nav_r2.md`、`results/analysis/aux_dma_semantics.md`、`results/analysis/spansion_fw_update_faults.md`、`results/analysis/test_tautology_audit.md`；
+> 分支 `agent-r2-1/2/3` 合并，另合入 `audit-tiers` 补丁（分层计数/断言收紧/恒真审计入闸门）。
+
+- **按键导航阻塞溯源（`probe_key_nav2.py` 15/15 PASS；回归 key_matrix 84/84、key_nav 18 PASS + 15 INFO）**：sem14 对象已由 boot 循环 `0x408F4` 建好（`self=0x68000708`、空等待队列、count=0），内核 sem 入口 `0x41978` 8 轮命中 0 次（旧 `-17` 是固件局部暂存值，非内核错误码）；任务 7 `TCB+0x14=0xA2A05E1C` 为 flag12 等待位模式 waiptn（`+0x0E=2` OR 等待、`+0x18` 保存 SP、`+0x20` 保存 R13，内核存储点 `0x41B54/56/62`）；状态机门控字节 `C61C/D4DC/9F595AAE` 无直接写站点，置位者未定位；按 OK 仍环全 0、`C=0`、FB0 不变。下一步追门控置位链，不注入伪 sem/DEA4。
+- **辅助 DMA 语义补全（`probe_aux_dma_semantics.py` 9 PASS + 10 条观测 INFO；`d300_lcd.c` 仅注释）**：aux1/aux2 经通用助手 `0x132986`/`0x132B4A` 与基址表 `0x1BC804` 间接配置（`+0x0A=0x8000` 武装、`+0x02=0x4004/0x4000`）；aux3 描述符 `0x9E6C4900` 填 `+0x08/+0x0A/+0x10/...`，完成位 aux3 `+0x06` bit `0x0080`、aux1/2 `+0x0A` bit `0x8000` 由 ISR 确证，武装位/命令字仍属推断；自然启动含 FAT32 CF 挂载 aux 链 10 个 PC reglog 全 0、描述符 RAM 非零字 0 条，证据不足不改 `+0x00` 测试入口与触发语义。
+- **Spansion 故障/负路径补全（faults Spansion 5/5、SST 5/5；negative Spansion 80/80、SST 80/80）**：faults/negative 支持 `--flash-profile`（默认 sst 不传变量）；Spansion 掉电已落盘 64KB 扇区全 0xFF、擦除失败停升级库区间且镜像 diff=0；SST 断言收紧为擦除失败达 `HALT_PC` 且 diff=0、CF 读错须返回 0x51 且 fs=3。边界：失败上报/回滚未建模、datasheet 量级长忙时序端到端未跑、底部 8KB 引导扇区掉电未命中。
+- **断言诚实性与分层审计**：`probe_key_nav` 15 条 / `probe_aux_dma_writers` 2 条恒真 `check(..., True)` 改 `info()`（18 PASS+15 INFO / 7 PASS+2 INFO）；`probe_aux_dma_semantics` B.1 10 条观测改 INFO、`probe_key_nav2` R2 收紧为 `pattern==0x00000001`；新增 `audit_assertions.py` 静态防线并接入 gate；`probe_aux_dma_writers` D.1–D.3 标 `[MODEL-STUB +0x00]`、`oracle_infra_test.py` F14 改精确计数 1、`d300_ab_bridge.py` 明示 `LOOPBACK ONLY`、`wsl_smoke.sh` 非预期未实现指令改 FAIL；`gate_all.sh` 增 TIER 分层（SPEC/PARITY/BASELINE/STUB）与 `GATE_STRICT`。
+- **gate/docs**：`gate_all.sh` 新增 5 维（恒真断言审计、按键导航阻塞溯源、辅助DMA语义补全、Spansion升级故障、Spansion升级负路径）→ **62 维**；README、`docs/cf-fw-update-chain.md` §6.12、`realos-dispatch.md` §160、`results/analysis/README.md`（82 篇）同步。

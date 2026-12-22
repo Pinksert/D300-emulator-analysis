@@ -9155,3 +9155,10 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * 物理按键导航取证：`probe_key_nav.py` 18 PASS + 15 INFO；输入线→`0x138A2C` 打包逐键复算一致（DEE1/DEA4），事件环入队/出队/分派/外壳命中全 0，界面无变化（C=0、FB0 全零）。报告 `results/analysis/key_physical_nav.md`。
 * 辅助 DMA 写者：`probe_aux_dma_writers.py` 7 PASS + 2 INFO；ISR 语义与模型一致；启动零写 `0x120CD4`；aux3 配置函数 `0x150DCE`/`0x150F66`（+0x06=0x8080→+0x02=0x4020/0x40A0→wai_flg(6,0x20000,2)）；自然流程未触达；aux1/2 无 kick 站点。报告 `results/analysis/aux_dma_writers.md`。
 * gate：新增 4 维（57 维）；README 与三份报告索引同步。
+
+## 160. 多智能体第七轮：按键阻塞溯源、辅助 DMA 语义补全、Spansion 故障/负路径与断言分层（2026-12-22）
+
+* 按键阻塞溯源：`probe_key_nav2.py` 15/15 PASS；sem14 由 boot 循环 `0x408F4` 建好且无等待者，内核 sem 入口 `0x41978` 0 命中（旧 -17 非错误码）；任务 7 `TCB+0x14=0xA2A05E1C` 为 flag12 waiptn；门控字节 `C61C/D4DC/9F595AAE` 置位者未定位；按 OK 仍无环推进/界面变化。报告 `results/analysis/key_physical_nav_r2.md`。
+* 辅助 DMA 语义补全：`probe_aux_dma_semantics.py` 9 PASS + 10 INFO；aux1/2 经助手 `0x132986`/`0x132B4A` 与基址表 `0x1BC804` 间接配置；aux3 描述符 `0x9E6C4900` 映射与完成位 `+0x06` bit0x0080 确证，自然流程 10 个 PC reglog 全 0；`d300_lcd.c` 仅注释，不改触发语义。报告 `results/analysis/aux_dma_semantics.md`。
+* Spansion 故障/负路径：faults 5/5（SST 与 Spansion）、negative 80/80（SST 与 Spansion）；SST 擦除失败断言收紧为达 HALT_PC 且镜像 diff=0、CF 错须返回 0x51 且 fs=3。报告 `results/analysis/spansion_fw_update_faults.md`。
+* 断言审计与分层：`audit_assertions.py` 入 gate（87 个 Python 工具 PASS）；新探针/旧探针恒真记录改 INFO 或收紧；`gate_all.sh` 增 TIER=SPEC/PARITY/BASELINE/STUB 与 `GATE_STRICT`，并新增按键阻塞溯源/辅助DMA语义/Spansion故障/Spansion负路径/恒真审计 5 维 → 62 维。

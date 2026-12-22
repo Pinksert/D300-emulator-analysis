@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 说明 |
 | --- | --- | --- |
-| [`analysis/`](analysis/README.md) | **主目录**：专题报告 `*.md`（79 篇）+ `ui_gallery.html` + `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | 全部报告的索引见 [`analysis/README.md`](analysis/README.md) |
+| [`analysis/`](analysis/README.md) | **主目录**：专题报告 `*.md`（82 篇）+ `ui_gallery.html` + `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | 全部报告的索引见 [`analysis/README.md`](analysis/README.md) |
 | [`frbox/`](frbox/Readme.txt) | 历史 `emu/frbox`（纯 Python 原型）跑出的原始输出 137 个文件 | 仅作历史存档，对应命令见 [`frbox/Readme.txt`](frbox/Readme.txt) |
 | `ui/`、`ser/` | 运行时临时输出（帧缓冲 dump、串口日志等，本地生成，已 `.gitignore`） | 不入库 |
 

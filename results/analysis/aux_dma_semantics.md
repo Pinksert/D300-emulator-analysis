@@ -12,7 +12,7 @@ QEMU：`/home/poohfch/qemu-w2/build-fr/qemu-system-fr`（本次重建）
 - `qemu-fr/hw/fr/d300_lcd.c`：**仅注释更新**（aux1/2 间接配置链、aux3 寄存器映射、
   已确证/推断位级语义分列），无行为变更；既有 `+0x00` 非零触发入口、状态位/W1C、
   vec 0x27 共享撤销语义保持不变。
-- 新增探针 `qemu-fr/tools/probe_aux_dma_semantics.py`（**19 项**）：自然启动三块 Wa 写记录/
+- 新增探针 `qemu-fr/tools/probe_aux_dma_semantics.py`（**9 项断言 + 10 条观测 INFO**；B.1 的 10 个 reglog 命中统计按恒真审计改列为 INFO，不冒充断言）：自然启动三块 Wa 写记录/
   状态位/描述符 RAM 快照；aux3 链与 aux1/2 助手链共 10 个 PC 的 reglog 命中统计；设备级
   影子/命令字语义 + 触发→flag→W1C 一致性。
 - 静态反汇编复用 `emu/fr_dis.py` 与 `scripts/callers_aux.py`；未改 ROM/固件、未删既有断言。
@@ -48,7 +48,7 @@ QEMU：`/home/poohfch/qemu-w2/build-fr/qemu-system-fr`（本次重建）
 5. **模型改动**：`d300_lcd.c` 仅补注释，行为零回归。回归基准：
    `probe_aux_dma_writers.py` **9/9**、`probe_ac50_vec25.py` **33/33**、
    `probe_vec25_delay_dma.py` **56/56**、`probe_ac50_screen261.py` **29/29**；
-   新探针 `probe_aux_dma_semantics.py` **19/19**。
+   新探针 `probe_aux_dma_semantics.py` **9/9 PASS + 10 条观测 INFO**。
 
 ---
 
@@ -144,7 +144,7 @@ sth 0x20   → +0x02                        # 完成后命令字回写 0x20
 
 ---
 
-## 4. 运行期取证（`probe_aux_dma_semantics.py`，19 项）
+## 4. 运行期取证（`probe_aux_dma_semantics.py`，9 项断言 + 10 条观测 INFO）
 
 | 分组 | 断言 | 结果 |
 |---|---|---|

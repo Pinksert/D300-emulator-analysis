@@ -66,8 +66,9 @@ if grep -q "尚未实现 @0x000fc000" "$LOG"; then
     echo "PASS：48 位窗口取指与 trans 派发已通，第一条正是 ldi:32 @0x000fc000"
     exit 0
 elif grep -q "尚未实现" "$LOG"; then
-    echo "PASS(部分)：链路通，但停在了别的未实现指令"
-    exit 0
+    echo "FAIL：链路通，但停在了非预期未实现指令（预期 @0x000fc000）"
+    grep -n "尚未实现" "$LOG" | head -5
+    exit 1
 else
     echo "UNKNOWN：没有出现未实现提示。阶段 2 之后这属于预期，"
     echo "         阶段 1 请先确认 D300: 固件 ... 已装载 出现在日志里，"

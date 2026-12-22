@@ -204,7 +204,7 @@ def main():
     pre_f6 = read32(g, FLAG6_WORD)
     write16(g, AUX["B"]["base"], 0x0001)
     st = read16(g, AUX["B"]["base"] + AUX["B"]["st_off"])
-    check("D.1 写 +0x00 后 aux3 状态@+0x06=0x0080，其它两块仍 0",
+    check("[MODEL-STUB +0x00] D.1 写 +0x00 后 aux3 状态@+0x06=0x0080，其它两块仍 0",
           st == AUX["B"]["st_bit"] and
           read16(g, AUX["F"]["base"] + AUX["F"]["st_off"]) == 0 and
           read16(g, AUX["1F"]["base"] + AUX["1F"]["st_off"]) == 0,
@@ -223,10 +223,10 @@ def main():
     g.interrupt()
     cur_f6 = read32(g, FLAG6_WORD)
     st_after = read16(g, AUX["B"]["base"] + AUX["B"]["st_off"])
-    check("D.2 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）",
+    check("[MODEL-STUB +0x00] D.2 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）",
           accepted >= 1 and cur_f6 == (pre_f6 | AUX["B"]["flag_bit"]),
           "acc=%d pre=%08x cur=%08x" % (accepted, pre_f6, cur_f6))
-    check("D.3 ISR 应答后 aux3 状态 W1C 归零", st_after == 0,
+    check("[MODEL-STUB +0x00] D.3 ISR 应答后 aux3 状态 W1C 归零", st_after == 0,
           "st_after=%04x" % st_after)
     pv.stop_proc(rd.proc)
     try:

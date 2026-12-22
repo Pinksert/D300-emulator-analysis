@@ -632,7 +632,7 @@ def main():
                              (" ps=%#x r15=%#x" %
                               (regs_ac[0]["ps"], regs_ac[0]["regs"].get("r15", 0)))
                              if regs_ac else ""))
-        check("S1.5 升级例程到 SDRAM 0x9F58BF88 终端自旋（或正常终态）",
+        check("S1.5 升级例程到 SDRAM 0x9F58BF88 终端自旋",
               r1.get("pc_after_int") == HALT_PC,
               "pc=%s elapsed_phase2=%.2fs" %
               (hex(r1.get("pc_after_int")) if r1.get("pc_after_int") else None,

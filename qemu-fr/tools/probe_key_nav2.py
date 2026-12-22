@@ -305,8 +305,10 @@ def main():
               sem_obj[0] == SEM14_OBJ and sem_obj[2] == 0,
               "self=0x%08X waitq=0x%08X count=0x%04X" %
               (sem_obj[0], sem_obj[1], sem_obj[2]))
-        check("R2. 空闲 flg12 位模式可读（pattern=0x%08X）" % flg_obj[2],
-              True, "waiter=0x%08X" % flg_obj[1])
+        check("R2. 空闲 flg12 位模式=0x00000001（flag12 被任务7等待）",
+              flg_obj[2] == 0x00000001,
+              "self=0x%08X waiter=0x%08X pattern=0x%08X" %
+              (flg_obj[0], flg_obj[1], flg_obj[2]))
         check("R3. 空闲任务7 TCB+0x14 waiptn=0xA2A05E1C（flag12 等待掩码）",
               u32(t7[0x14:0x18]) == 0xA2A05E1C,
               "TCB+0x08=0x%08X TCB+0x0E=0x%04X TCB+0x14=0x%08X TCB+0x20=0x%08X"
