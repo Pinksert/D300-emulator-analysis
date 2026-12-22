@@ -9042,3 +9042,11 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * D442 bit5：直写点 `0x15CA04/0x15CE38/0x15CD3A`，上游 `0x843E`（写者 `0x1A1CD8` 需事件 0x22）；
   自然基线/36 组配置/15M 步/菜单遍历无 bit5 置位；反事实 `0x843E=1` 使 `0x15CE38` 置
   `D442 0x40→0x60`。详见 `results/analysis/d442_bit5_dynamic_hunt.md`；自然置位仍未发生。
+
+
+## 152. A-CPU v4 外设/故障注入补丁（2026-12-22）
+
+* 应用 `fc75b1f-acpu-v4.patch`：A 段默认关闭模型 `D300_A_ADC/CLZ/AF/UART/UART1/UART1_IRQ/TICK`
+  及 UART socket 对端；`D300_CF_ERR_ON_READ` 读错误注入（`read_cmd_count` 复位清零）；
+  `D300_FLASH_ERASE_FAIL_AT/PROG_FAIL_AT/POWEROFF_AT_ERASE` 故障注入；`parity_run.sh`
+  支持 `D300_QEMU`。A 段冒烟 11/11 PASS；`gate_all.sh` 42 维全绿。

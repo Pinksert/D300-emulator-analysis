@@ -118,6 +118,9 @@ struct D300Flash {
     uint32_t ignore_log;
     uint32_t protect_log;
     uint32_t chip_erase_log;
+    uint64_t poweroff_at_erase;
+    uint64_t erase_fail_at;
+    uint64_t prog_fail_at;
 };
 
 static D300Flash *g_flash;
@@ -286,6 +289,22 @@ static void flash_erase_sector(D300Flash *s, uint32_t addr)
         flash_protect_log(s, "擦除扇区", (uint32_t)s->base + off, FLASH_SECTOR);
         return;
     }
+    if (s->poweroff_at_erase && (s->erase_count + 1) == s->poweroff_at_erase) {
+        if (s->map) {
+            msync(s->map, s->size, MS_SYNC);
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 模拟掉电（第 %" PRIu64 " 次扇区擦除 0x%08x 前）\n",
+                      s->erase_count + 1, (uint32_t)s->base + off);
+        _exit(42);
+    }
+    if (s->erase_fail_at && (s->erase_count + 1) == s->erase_fail_at) {
+        s->erase_count++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 注入擦除失败 0x%08x（第 %" PRIu64 " 次）\n",
+                      (uint32_t)s->base + off, s->erase_count);
+        return;
+    }
     memset(s->shadow + off, 0xFF, FLASH_SECTOR);
     if (s->map) {
         memset(s->map + off, 0xFF, FLASH_SECTOR);
@@ -363,6 +382,13 @@ static void flash_program(D300Flash *s, uint32_t addr, uint8_t *bytes,
         /* 被保护写不落盘也不改客户机可见 RAM */
         memcpy(s->ram + off, s->shadow + off, size);
         flash_protect_log(s, "编程", addr, size);
+        return;
+    }
+    if (s->prog_fail_at && (s->prog_count + 1) == s->prog_fail_at) {
+        s->prog_count++;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: 注入编程失败 0x%08x（第 %" PRIu64 " 次）\n",
+                      addr, s->prog_count);
         return;
     }
     defer = (s->timing && s->prog_ns > 0 && s->busy_timer != NULL);
@@ -760,6 +786,20 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
             fd = -1;
         } else {
             s->map_fd = fd;
+        }
+    }
+    {
+        const char *po = getenv("D300_FLASH_POWEROFF_AT_ERASE");
+        const char *ef = getenv("D300_FLASH_ERASE_FAIL_AT");
+        const char *pf = getenv("D300_FLASH_PROG_FAIL_AT");
+        if (po && *po) {
+            s->poweroff_at_erase = strtoull(po, NULL, 0);
+        }
+        if (ef && *ef) {
+            s->erase_fail_at = strtoull(ef, NULL, 0);
+        }
+        if (pf && *pf) {
+            s->prog_fail_at = strtoull(pf, NULL, 0);
         }
     }
     fr_flash_store_cb = flash_store_cb;

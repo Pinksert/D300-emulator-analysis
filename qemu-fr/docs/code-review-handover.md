@@ -2113,3 +2113,18 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   36 组配置/15M 步/71 状态菜单遍历均无 bit5 置位；反事实 `0x843E=1` 使 `0x15CE38` 将
   `0x40→0x60`。自然置位仍未发生，仍保留探针 OR 0x20 的注入替身标注。
 - **gate**：新增「Flash 模型命令/时序」维，**42 维全绿**；`test_live_cmd` 6/6、`live_ui_selftest` PASS。
+
+
+### 9.33 A-CPU v4 外设/故障注入补丁（2026-12-22）
+
+- 应用外部补丁 `d300-emulator-fc75b1f-acpu-v4.patch`（基于 `fc75b1f`）：
+  - `nikon_d300.c`：`D300_A_ADC`（0x174）、`D300_A_CLZ`（0x3F4/0x3FC）、`D300_A_AF`（0xAF）、
+    `D300_A_UART`/`D300_A_UART1`（可选 AF_UNIX socket 收发与 UART1 FIFO RX IRQ vec 0x23 lvl 1）、
+    `D300_A_TICK`（A 段周期中断替身）全部默认关闭；`d300_a_init` 改为保留 `cpu` 以挂接 UART1 IRQ/TICK。
+  - `d300_cf.c`：新增 `D300_CF_ERR_ON_READ=<n>` 第 n 次读命令注入 ERR/ABRT（0x51）+ 清 DMAC +
+    `+0x103` 错误位，下次读恢复；`d300_cf_reset` 补清 `read_cmd_count=0`。
+  - `d300_flash.c`：新增 `D300_FLASH_ERASE_FAIL_AT=<n>`、`D300_FLASH_PROG_FAIL_AT=<n>`（第 n 次静默失败）、
+    `D300_FLASH_POWEROFF_AT_ERASE=<n>`（擦除前 msync 后 `_exit(42)` 模拟掉电）。
+  - `parity_run.sh`：`QEMU` 路径支持 `D300_QEMU` 覆盖。
+- 验证：WSL 重建通过；A 段 ADC/CLZ/AF/UART 冒烟 11/11 PASS；`gate_all.sh` **42 维 42 通过，
+  0 SKIP，0 失败，`GATE_RC=0`**（所有新开关默认关闭，既有基线不变）。

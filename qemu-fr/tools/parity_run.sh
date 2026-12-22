@@ -24,7 +24,7 @@ fi
 
 QEMU_SRC="${QEMU_SRC:-$HOME/qemu}"
 BUILD="${BUILD:-$QEMU_SRC/build-fr}"
-QEMU="$BUILD/qemu-system-fr"
+QEMU="${D300_QEMU:-$BUILD/qemu-system-fr}"
 TIMEOUT="${TIMEOUT:-60}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

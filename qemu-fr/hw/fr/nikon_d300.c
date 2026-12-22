@@ -515,16 +515,373 @@ static void d300_install_boot_stub(void)
                 D300_STUB_TBR, D300_STUB_ENTRY, D300_STUB_FW);
 }
 
+typedef struct D300ATick {
+    CPUArchState *env;
+    QEMUTimer *timer;
+    unsigned vec;
+    unsigned lvl;
+    int64_t ns;
+    int max;
+    int count;
+} D300ATick;
+
+static void d300_a_tick_cb(void *opaque)
+{
+    D300ATick *t = opaque;
+    if (t->max > 0 && t->count >= t->max) {
+        return;
+    }
+    t->count++;
+    qemu_log_mask(LOG_UNIMP, "FR-A-TICK: vec=0x%02X lvl=%u (#%d)\n",
+                  t->vec, t->lvl, t->count);
+    fr_request_irq(t->env, t->vec, t->lvl);
+    if (t->max <= 0 || t->count < t->max) {
+        timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + t->ns);
+    }
+}
+
+typedef struct D300AAdc {
+    MemoryRegion iomem;
+    uint8_t reg;
+} D300AAdc;
+
+static uint64_t d300_a_adc_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AAdc *a = opaque;
+    (void)off;
+    (void)size;
+    return a->reg;
+}
+
+static void d300_a_adc_write(void *opaque, hwaddr off, uint64_t val,
+                             unsigned size)
+{
+    D300AAdc *a = opaque;
+    (void)off;
+    (void)size;
+    a->reg = (uint8_t)val;
+    if (a->reg & 0x02) {
+        a->reg |= 0x40; /* 完成位 bit6 置 1（仅 D300_A_ADC=1 启用） */
+    }
+}
+
+static const MemoryRegionOps d300_a_adc_ops = {
+    .read = d300_a_adc_read,
+    .write = d300_a_adc_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 1 },
+};
+
+typedef struct D300AClz {
+    MemoryRegion iomem;
+    uint32_t val;
+} D300AClz;
+
+static uint64_t d300_a_clz_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AClz *c = opaque;
+    (void)size;
+    if (off == 0) {
+        return c->val;
+    }
+    if (off == 8) {
+        return c->val ? (uint32_t)__builtin_clz(c->val) : 32u;
+    }
+    return 0;
+}
+
+static void d300_a_clz_write(void *opaque, hwaddr off, uint64_t val,
+                             unsigned size)
+{
+    D300AClz *c = opaque;
+    (void)size;
+    if (off == 0) {
+        c->val = (uint32_t)val;
+    }
+}
+
+static const MemoryRegionOps d300_a_clz_ops = {
+    .read = d300_a_clz_read,
+    .write = d300_a_clz_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+typedef struct D300AUart {
+    MemoryRegion iomem;
+    hwaddr base;
+    hwaddr reg_size; /* 6 for UART0 (0x60..0x65), 16 for UART1 (0x80..0x8F) */
+    uint8_t dr_off;  /* 3 for UART0 DR (+3), 7 for UART1 TDR/RDR (+6..+7 BE) */
+    uint8_t regs[16]; /* +0:SSR, +1:ESCR, +2:SCR, +3:DR(UART0)/SMR(UART1), +4..5:BGR, +6..7:TDR/RDR(UART1), +C..F:FIFO */
+    int sock_fd;     /* optional Unix domain socket (-1 when disabled) */
+    /* Optional FIFO RX IRQ support (default-off via D300_A_UART1_IRQ=1) */
+    CPUArchState *env;
+    uint8_t rx_vec;
+    uint8_t rx_lvl;
+    QEMUTimer *rx_timer;
+    uint8_t rx_buf[64];
+    int rx_head;
+    int rx_tail;
+    int rx_pending_irq;
+} D300AUart;
+
+static int d300_a_uart_rx_count(D300AUart *u)
+{
+    return (u->rx_tail - u->rx_head + (int)sizeof(u->rx_buf)) % (int)sizeof(u->rx_buf);
+}
+
+static void d300_a_uart_rx_poll(D300AUart *u)
+{
+    uint8_t rx;
+    while (u->sock_fd >= 0 && d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 1) {
+        ssize_t n = recv(u->sock_fd, &rx, 1, MSG_DONTWAIT);
+        if (n != 1) {
+            break;
+        }
+        u->rx_buf[u->rx_tail] = rx;
+        u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
+        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
+                      (unsigned long long)u->base, rx, d300_a_uart_rx_count(u));
+    }
+}
+
+static void d300_a_uart_rx_cb(void *opaque)
+{
+    D300AUart *u = opaque;
+    d300_a_uart_rx_poll(u);
+    if (u->env && (u->regs[0x0f] & 0x01u) && !u->rx_pending_irq) {
+        int cnt = d300_a_uart_rx_count(u);
+        int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
+        if (cnt >= thresh) {
+            u->rx_pending_irq = 1;
+            qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u (cnt=%d thresh=%d)\n",
+                          (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt, thresh);
+            fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
+        }
+    }
+    if (u->rx_timer) {
+        timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
+    }
+}
+
+static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AUart *u = opaque;
+    uint64_t v = 0;
+    unsigned i;
+    for (i = 0; i < size && (off + i) < u->reg_size; i++) {
+        hwaddr a = off + i;
+        if (u->rx_timer && a == 0x0c) {
+            d300_a_uart_rx_poll(u);
+            v = (v << 8) | (uint8_t)d300_a_uart_rx_count(u);
+            continue;
+        }
+        if (a == u->dr_off && u->sock_fd >= 0) {
+            if (u->rx_timer) {
+                d300_a_uart_rx_poll(u);
+                if (d300_a_uart_rx_count(u) > 0) {
+                    u->regs[a] = u->rx_buf[u->rx_head];
+                    u->rx_head = (u->rx_head + 1) % (int)sizeof(u->rx_buf);
+                }
+            } else {
+                uint8_t rx;
+                ssize_t n = recv(u->sock_fd, &rx, 1, MSG_DONTWAIT);
+                if (n == 1) {
+                    u->regs[a] = rx;
+                    qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x\n", (unsigned long long)u->base, rx);
+                }
+            }
+        }
+        v = (v << 8) | u->regs[a];
+    }
+    return v;
+}
+
+static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
+                              unsigned size)
+{
+    D300AUart *u = opaque;
+    unsigned i;
+    for (i = 0; i < size && (off + i) < u->reg_size; i++) {
+        hwaddr a = off + i;
+        uint8_t b = (uint8_t)(val >> (8 * (size - 1 - i)));
+        if (a == 0) {
+            /* SSR: bit7 (REC=0x80) clears ORE|FRE|PE (0x38) */
+            if (b & 0x80) {
+                u->regs[0] = (uint8_t)((u->regs[0] & ~0x38u) | (b & 0x80u));
+            } else {
+                u->regs[0] = b;
+            }
+        } else {
+            u->regs[a] = b;
+            if (a == 0x0f && (b & 0x01u) == 0) {
+                u->rx_pending_irq = 0;
+            }
+            if (a == 0x0f && (b & 0x04u)) {
+                u->rx_head = 0;
+                u->rx_tail = 0;
+                u->rx_pending_irq = 0;
+            }
+            if (a == u->dr_off) {
+                qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x\n",
+                              (unsigned long long)u->base, b);
+                if (u->sock_fd >= 0) {
+                    ssize_t ignored = send(u->sock_fd, &b, 1, MSG_DONTWAIT | MSG_NOSIGNAL);
+                    (void)ignored;
+                }
+                if (u->rx_timer) {
+                    u->rx_pending_irq = 0;
+                    timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+                }
+            }
+        }
+        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: wr 0x%05llx = 0x%02x\n",
+                      (unsigned long long)u->base, (unsigned long long)(u->base + a), u->regs[a]);
+    }
+    if (off <= 5 && (off + size) >= 6) {
+        uint16_t bgr = (uint16_t)(((uint16_t)u->regs[4] << 8) | u->regs[5]);
+        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: BGR = 0x%04x (%u)\n", (unsigned long long)u->base, bgr, bgr);
+    }
+}
+
+static const MemoryRegionOps d300_a_uart_ops = {
+    .read = d300_a_uart_read,
+    .write = d300_a_uart_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
+                                  const char *name, const char *sock_env)
+{
+    D300AUart *u = g_new0(D300AUart, 1);
+    const char *sp = sock_env ? getenv(sock_env) : NULL;
+    u->base = base;
+    u->reg_size = reg_size;
+    u->dr_off = dr_off;
+    u->sock_fd = -1;
+    if (sp && sp[0]) {
+        int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+        if (fd >= 0) {
+            struct sockaddr_un sun;
+            memset(&sun, 0, sizeof(sun));
+            sun.sun_family = AF_UNIX;
+            strncpy(sun.sun_path, sp, sizeof(sun.sun_path) - 1);
+            if (connect(fd, (struct sockaddr *)&sun, sizeof(sun)) == 0) {
+                int fl = fcntl(fd, F_GETFL, 0);
+                if (fl >= 0) {
+                    fcntl(fd, F_SETFL, fl | O_NONBLOCK);
+                }
+                u->sock_fd = fd;
+                qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: connected %s\n",
+                              (unsigned long long)base, sp);
+            } else {
+                close(fd);
+            }
+        }
+    }
+    memory_region_init_io(&u->iomem, NULL, &d300_a_uart_ops, u, name, reg_size);
+    memory_region_add_subregion_overlap(get_system_memory(), base, &u->iomem, 2);
+    return u;
+}
+
+typedef struct D300AAf {
+    MemoryRegion iomem;
+    uint8_t reg;
+} D300AAf;
+
+static uint64_t d300_a_af_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AAf *a = opaque;
+    (void)off;
+    (void)size;
+    return a->reg;
+}
+
+static void d300_a_af_write(void *opaque, hwaddr off, uint64_t val,
+                            unsigned size)
+{
+    D300AAf *a = opaque;
+    (void)off;
+    (void)size;
+    a->reg = (uint8_t)val;
+    if (a->reg & 0x02) {
+        a->reg |= 0x80; /* 完成位 bit7 置 1（仅 D300_A_AF=1 启用） */
+    }
+}
+
+static const MemoryRegionOps d300_a_af_ops = {
+    .read = d300_a_af_read,
+    .write = d300_a_af_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 1 },
+};
+
 static void d300_a_init(MachineState *machine)
 {
+    FRCPU *cpu;
+
     d300_map_ram(machine, "d300-a.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
+    if (d300_env_on("D300_A_ADC")) {
+        D300AAdc *a = g_new0(D300AAdc, 1);
+        memory_region_init_io(&a->iomem, NULL, &d300_a_adc_ops, a,
+                              "d300-a.adc174", 1);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x00174,
+                                            &a->iomem, 2);
+    }
+    if (d300_env_on("D300_A_CLZ")) {
+        D300AClz *c = g_new0(D300AClz, 1);
+        memory_region_init_io(&c->iomem, NULL, &d300_a_clz_ops, c,
+                              "d300-a.clz3f4", 12);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x003f4,
+                                            &c->iomem, 2);
+    }
+    D300AUart *uart1 = NULL;
+    if (d300_env_on("D300_A_UART")) {
+        d300_a_uart_add(0x00060, 6, 3, "d300-a.uart60", "D300_A_UART_SOCK");
+    }
+    if (d300_env_on("D300_A_UART1")) {
+        uart1 = d300_a_uart_add(0x00080, 16, 7, "d300-a.uart80", "D300_A_UART1_SOCK");
+    }
+    if (d300_env_on("D300_A_AF")) {
+        D300AAf *a = g_new0(D300AAf, 1);
+        memory_region_init_io(&a->iomem, NULL, &d300_a_af_ops, a,
+                              "d300-a.af00af", 1);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x000af,
+                                            &a->iomem, 2);
+    }
     d300_map_ram(machine, "d300-a.ram", FR_RAM_BASE, D300A_RAM_SIZE);
     d300_map_rom(machine, "d300-a.rom", D300A_ROM_BASE, D300A_ROM_SIZE);
     d300_add_clk(machine);
     d300_load_firmware(machine, "A3000111.bin",
                        D300A_ROM_BASE, D300A_ROM_SIZE);
     d300_setup_watch();
-    d300_create_cpu(machine, D300A_TBR, D300A_SSP);
+    cpu = d300_create_cpu(machine, D300A_TBR, D300A_SSP);
+    if (uart1 && d300_env_on("D300_A_UART1_IRQ")) {
+        uart1->env = &cpu->env;
+        uart1->rx_vec = 0x23u;
+        uart1->rx_lvl = 1u;
+        uart1->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart1);
+        timer_mod(uart1->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
+    }
+    if (d300_env_on("D300_A_TICK")) {
+        D300ATick *t = g_new0(D300ATick, 1);
+        const char *vs = getenv("D300_TIMER_VEC");
+        const char *ls = getenv("D300_TIMER_LVL");
+        const char *ms = getenv("D300_TIMER_MS");
+        const char *mx = getenv("D300_TIMER_MAX");
+        int64_t ms_v = (ms && ms[0]) ? strtoll(ms, NULL, 0) : 5;
+        if (ms_v < 1) {
+            ms_v = 1;
+        }
+        t->env = &cpu->env;
+        t->vec = (vs && vs[0]) ? (unsigned)strtoul(vs, NULL, 0) : 0x18u;
+        t->lvl = (ls && ls[0]) ? (unsigned)strtoul(ls, NULL, 0) : 0x12u;
+        t->ns = ms_v * 1000000LL;
+        t->max = (mx && mx[0]) ? (int)strtol(mx, NULL, 0) : 0;
+        t->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_tick_cb, t);
+        timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + t->ns);
+    }
 }
 
 static void d300_b_init(MachineState *machine)

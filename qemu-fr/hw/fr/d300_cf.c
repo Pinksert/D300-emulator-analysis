@@ -127,6 +127,8 @@ typedef struct D300CFState {
     QEMUTimer *dma_irq_timer;
     uint32_t err_on_write;
     uint32_t write_cmd_count;
+    uint32_t err_on_read;
+    uint32_t read_cmd_count;
     bool last_dma_err;
 
     /* Stats */
@@ -368,6 +370,24 @@ static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
     case 0xC8: /* READ DMA */
     case 0x20: /* READ SECTORS */
     case 0x21: /* READ SECTORS (no retry) */
+        s->read_cmd_count++;
+        if (s->err_on_read != 0 && s->read_cmd_count == s->err_on_read) {
+            s->last_dma_err = true;
+            s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_ERR;
+            s->ata_err = ATA_ER_ABRT;
+            s->active_cmd = 0;
+            s->regs[CF_R_IRQ_CLR] |= 0x04 | 0x01;
+            if (dmac_read_be16(s, 0x04) & 0x8000u) {
+                s->dmac_regs[0x04] &= ~0x80;
+                s->dmac_regs[0x02] = 0x00;
+                s->dmac_regs[0x03] = 0x00;
+            }
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-CF: ch%d INJECT ERR on read #%u lba=%" PRIu64 " cnt=%u -> ERR/ABRT\n",
+                          s->ch, s->read_cmd_count, lba, cnt);
+            break;
+        }
+        s->last_dma_err = false;
         s->xfer_lba = lba;
         s->xfer_secs_left = cnt;
         cf_load_sector(s, lba);
@@ -914,6 +934,7 @@ static void d300_cf_reset(void *opaque)
     s->tick_count = 0;
     s->last_dma_err = false;
     s->write_cmd_count = 0;
+    s->read_cmd_count = 0;
     s->xfer_lba = 0;
     memset(s->buf, 0, sizeof(s->buf));
     if (s->tick_on && s->tick_timer) {
@@ -975,6 +996,8 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
         s->irq_delay_ns = us * 1000LL;
         const char *ew = getenv("D300_CF_ERR_ON_WRITE");
         s->err_on_write = (ew && ew[0]) ? (uint32_t)strtoul(ew, NULL, 0) : 0;
+        const char *er = getenv("D300_CF_ERR_ON_READ");
+        s->err_on_read = (er && er[0]) ? (uint32_t)strtoul(er, NULL, 0) : 0;
     }
     s->cmd_irq_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, cf_cmd_irq_cb, s);
     s->tick_on = (ch == 0) && d300_env_on("D300_TIMER_TICK");
