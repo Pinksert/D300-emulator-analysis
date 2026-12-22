@@ -23,8 +23,9 @@
 - **§8 任务 6**：任务 6 已被 `sta_tsk` 拉起，入口是 `0x126DCC`（主循环落点 `0x126DD8`），
   当前停在 `wai_flg(6, 0x2000)` @ `0x121F2C`；`0x175192` 是**任务 7**（UI 任务）的入口，
   旧条目把两者混在一起，见 `results/analysis/x1f_root.md`。
-- **§9 像素输出**：QEMU 已映射帧缓冲/VRAM 并接入 `d300_lcd`，固件自己把 UI 画进 FB0；
-  180 个上下文截图与帧缓冲证据见 `results/analysis/ui_framebuffer.md`、
+- **§9 像素输出**：QEMU 已映射 VRAM/帧缓冲（`d300-b.vram`，0x9F370000 起 1.875MB）并接入
+  `d300_ui`（VRAM 模式，导出帧缓冲表面）与 `d300_lcd`（显示/DMA 寄存器与完成事件模型），
+  固件自己把 UI 画进 FB0；180 个上下文截图与帧缓冲证据见 `results/analysis/ui_framebuffer.md`、
   `results/analysis/ui_gallery.html`。旧说「B 段不画像素、下游未接上」只描述早期
   NikonEmulator 的观察窗口，已不适用于当前运行时。
 - **§10 双芯片**：当前有 `-M d300-a` / `-M d300-b` 两套机器模型及双进程桥接骨架
@@ -125,8 +126,8 @@ page == 0x0000 && (addr & 0xFFFF) >= 0x1000
 
 ### 9. `[OPEN]` B 段不画像素，下游还没接上
 
-> **2026-12-22 校准**：当前 QEMU 已映射 VRAM/帧缓冲并接入 `d300_lcd`，固件自身可将 UI
-> 绘制到 FB0，探针已抓取 180 个上下文截图（`results/analysis/ui_framebuffer.md`、
+> **2026-12-22 校准**：当前 QEMU 已映射 VRAM/帧缓冲并经 `d300_ui`（VRAM 模式）导出，
+> 固件自身可将 UI 绘制到 FB0，探针已抓取 180 个上下文截图（`results/analysis/ui_framebuffer.md`、
 > `results/analysis/ui_gallery_manifest.json`）。本条「像素未接上」仅对早期窗口成立。
 
 "`0x12E674` 绘制"这个说法容易误导。翻开实际被调用的绘制函数：
@@ -236,8 +237,9 @@ LOG 2、BIN 2、HTML 1），包括 `results/analysis/` 下的分析与报告，�
 ## 五、结论的边界
 
 - **"画不出界面"这个说法已经作废，且像素输出已在当前 QEMU 运行时接上。** 固件自己把 UI 画进
-  FB0（640×480 8bpp），QEMU 已映射 VRAM/帧缓冲并接入 `d300_lcd`；帧缓冲实证与 180 个上下文
-  截图见 `results/analysis/ui_framebuffer.md`、`results/analysis/ui_gallery_manifest.json`。
+  FB0（640×480 8bpp），QEMU 已映射 VRAM/帧缓冲（`d300-b.vram`）并经 `d300_ui`（VRAM 模式）
+  导出；帧缓冲实证与 180 个上下文截图见 `results/analysis/ui_framebuffer.md`、
+  `results/analysis/ui_gallery_manifest.json`。
 - **`0x9F5A3207` 那 23 个字节不是命令流。** 它是 EXPEED 实时时钟的读取记录区，6 个字段全部
   对上号。此前"这是唯一一段真实显示数据"的假设已证伪。（原引用报告
   `docs/reports/07-the-23-bytes.html` 已在提交 `7c966ca0` 从仓库删除，不在当前树中。）
