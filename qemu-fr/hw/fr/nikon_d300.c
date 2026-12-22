@@ -62,6 +62,14 @@
 
 #define D300B_ROM_BASE 0x00040000
 #define D300B_ROM_SIZE 0x00700000
+/*
+ * 实际芯片为 8MB（SST39VF6401B，CFI 0x27=0x17）：低 7MB 是固件区
+ * （0x40000..0x740000），上 1MB 是记录区（0x740000..0x840000，
+ * 0x1203CC/0x14E8F2/0x14FFB0 的记录落盘目标）。D300_FLASH=1 时 flash 模型
+ * 按整颗 8MB 建立（同一命令状态机，读写擦跨两区一致）；默认不建模型时
+ * 保持 7MB 只读 ROM + 上 1MB 擦除态只读区（与 Oracle 口径一致）。
+ */
+#define D300B_FLASH_FULL_SIZE 0x00800000
 #define D300B_RAM_SIZE 0x0003F000
 #define D300B_TBR      0x000EFC00
 #define D300B_SSP      0x0003F000
@@ -77,6 +85,8 @@
  * frbox 按"全 0xFF、只读"建模（machine.py:1056 的 extra_rom），QEMU 早先没建，
  * 这里读回 0x00 —— 实测在注入中断后的第 99 条 ldub 上暴露：r12 期望 0xFF
  * 实得 0x00，下游 r1/ps.c/ps.n 全跟着错。
+ * D300_FLASH=1 时 0x740000..0x840000 由 d300_flash 的 8MB 可写模型覆盖
+ * （同一芯片命令集），不再另建只读擦除态区。
  */
 #define D300B_FLASH_BASE 0x00740000
 #define D300B_FLASH_SIZE 0x00100000
@@ -1069,9 +1079,10 @@ static void d300_b_init(MachineState *machine)
     d300_map_ram(machine, "d300-b.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-b.ram", FR_RAM_BASE, D300B_RAM_SIZE);
     if (d300_env_on("D300_FLASH")) {
-        flash = d300_flash_create(machine, D300B_ROM_BASE, D300B_ROM_SIZE);
+        flash = d300_flash_create(machine, D300B_ROM_BASE,
+                                  D300B_FLASH_FULL_SIZE);
         /*
-         * D300_FLASH_BOOT=1：不传 -bios，直接从 D300_FLASH_IMG 现有 7MB 镜像
+         * D300_FLASH_BOOT=1：不传 -bios，直接从 D300_FLASH_IMG 现有 8MB 镜像
          * 装载固件启动（flash 模型在 CPU 复位读向量前把镜像放进 0x40000）。
          * 用于验证"升级落盘 → 冷启动从 flash 镜像启动"的持久化路径；
          * 默认关，仍按原 -bios/默认 B3000111.bin 路径装载。
@@ -1082,10 +1093,10 @@ static void d300_b_init(MachineState *machine)
 
             if (img == NULL || *img == '\0' ||
                 g_stat(img, &st) != 0 ||
-                st.st_size != (gint64)D300B_ROM_SIZE) {
+                st.st_size != (gint64)D300B_FLASH_FULL_SIZE) {
                 error_report("D300_FLASH_BOOT=1 需要已存在且恰好 %u 字节的 "
                              "D300_FLASH_IMG（当前 %s）",
-                             (unsigned)D300B_ROM_SIZE,
+                             (unsigned)D300B_FLASH_FULL_SIZE,
                              img != NULL && *img != '\0' ? img : "(未设置)");
                 exit(1);
             }
@@ -1176,8 +1187,10 @@ static void d300_b_init(MachineState *machine)
     if (d300_env_on("D300_EVT")) {
         d300_add_evt(machine, D300_EVT_BASE);
     }
-    d300_map_erased_flash(machine, "d300-b.flash",
-                          D300B_FLASH_BASE, D300B_FLASH_SIZE);
+    if (flash == NULL) {
+        d300_map_erased_flash(machine, "d300-b.flash",
+                              D300B_FLASH_BASE, D300B_FLASH_SIZE);
+    }
     d300_add_clk(machine);
     if (!flash_boot) {
         d300_load_firmware(machine, "B3000111.bin",

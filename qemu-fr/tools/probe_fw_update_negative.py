@@ -5,8 +5,8 @@
     python3 qemu-fr/tools/probe_fw_update_negative.py
 
 只新增本探针：不修改 QEMU、固件、既有探针与全局 fw_full_src.img。
-每个用例都在独立临时目录内自建 4 GiB 稀疏 FAT32 CF 镜像与 7 MiB 初始
-flash 镜像，使用唯一端口 / monitor socket / 日志，结束只清理自己启动的
+每个用例都在独立临时目录内自建 4 GiB 稀疏 FAT32 CF 镜像与 8 MB 初始
+flash 镜像（7MB 固件 + 1MB 0xFF 记录区），使用唯一端口 / monitor socket / 日志，结束只清理自己启动的
 qemu-system-fr 进程与自己的临时文件。
 
 覆盖（全部在 d300-b 客户机内真实执行，除非标注为镜像准备）：
@@ -55,6 +55,7 @@ import probe_fw_update_full as pf     # noqa: E402
 SECTOR = pnf.SECTOR
 BASE = 0x00040000
 FW_SIZE = 0x00700000
+FLASH_SIZE = 0x00800000             # 整颗 8MB 芯片（低 7MB 固件区 + 上 1MB 记录区）
 SIG_PTR_OFF = pfu.SIG_OFF              # 0x0AFBF4：指向签名字符串的指针
 VER_PTR_OFF = pfu.VER_OFF              # 0x0AFBF0：指向版本串的指针
 VER_ADDR = 0x001C2C50
@@ -119,11 +120,12 @@ def hide_root_file(path):
 
 
 def make_flash_image(path):
-    """用原始 B3000112.bin（7 MiB）预置持久化 flash 初始内容。"""
-    shutil.copyfile(pnf.FW, path)
-    with open(path, "rb") as f:
-        data = f.read()
-    assert len(data) == FW_SIZE, "初始 flash 镜像大小异常: %#x" % len(data)
+    """用原始 B3000112.bin（7 MiB）预置 8MB 持久化 flash 初始内容（记录区 1MB 为 0xFF）。"""
+    data = open(pnf.FW, "rb").read()
+    assert len(data) == FW_SIZE, "初始固件大小异常: %#x" % len(data)
+    data += b"\xFF" * (FLASH_SIZE - FW_SIZE)
+    with open(path, "wb") as f:
+        f.write(data)
     return data
 
 
@@ -462,7 +464,7 @@ def main():
     t_start = time.time()
     flash_initial = None
     try:
-        # 预置 7 MiB 原始 flash 镜像模板
+        # 预置 8 MiB 原始 flash 镜像模板（7MB 固件 + 1MB 0xFF 记录区）
         flash_tpl = os.path.join(tmp, "flash_initial.bin")
         flash_initial = make_flash_image(flash_tpl)
 

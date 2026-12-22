@@ -180,14 +180,15 @@ def main():
     warns = r["log"].count("WARNING store while busy")
     ok_all &= check(
         "1. D300_FLASH_TIMING=1+DQ6 升级完成镜像一致且 busy done polls>0",
-        r["pc"] == pf.HALT_PC and r["raw"] == mod
+        r["pc"] == pf.HALT_PC and len(r["raw"]) == 0x800000
+        and r["raw"][:len(mod)] == mod and r["raw"][len(mod):] == b"\xFF" * 0x100000
         and bool(polls) and max_polls > 0,
         f"pc={hex(r['pc']) if r['pc'] else None} max_polls={max_polls} warns={warns}",
     )
 
     # 2. Power loss mid-erase
     r = run_fw_case("poweroff5", img, mod, {"D300_FLASH_POWEROFF_AT_ERASE": "5"})
-    erased_ok = len(r["raw"]) == 0x700000 and all(
+    erased_ok = len(r["raw"]) == 0x800000 and all(
         b == 0xFF for b in r["raw"][0xA0000:0xA1000]
     )
     ok_all &= check(
@@ -198,7 +199,7 @@ def main():
 
     # 3. Single halfword write failure
     r = run_fw_case("progfail100", img, mod, {"D300_FLASH_PROG_FAIL_AT": "100"})
-    diff = sum(1 for a, b in zip(r["raw"], mod) if a != b) if len(r["raw"]) == len(mod) else -1
+    diff = sum(1 for a, b in zip(r["raw"][:len(mod)], mod) if a != b) if len(r["raw"]) == 0x800000 else -1
     ok_all &= check(
         "3. 单字写失败：原厂例程静默完成且镜像差 2 字节",
         r["pc"] == pf.HALT_PC and "注入编程失败" in r["log"] and diff == 2,
@@ -210,7 +211,7 @@ def main():
     ok_all &= check(
         "4. 首扇区擦除失败已注入并观测真实行为",
         "注入擦除失败" in r["log"] and r["pc"] is not None,
-        f"pc={hex(r['pc']) if r['pc'] else None} diff={sum(1 for a,b in zip(r['raw'],mod) if a!=b) if len(r['raw'])==len(mod) else -1}",
+        f"pc={hex(r['pc']) if r['pc'] else None} diff={sum(1 for a,b in zip(r['raw'][:len(mod)],mod) if a!=b) if len(r['raw'])==0x800000 else -1}",
     )
 
     # 5. CF read error injection during mount

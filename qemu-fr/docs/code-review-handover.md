@@ -2183,3 +2183,29 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   UI 任务 7 上下文整体跑通，纠正旧"0x1203CC 是 UI/PTP 并发流"误判，定位上 1MB 记录区 flash
   (`0x740000..0x840000`) 无模型为无替身运行的最后阻塞。
 - **gate**：新增「物理按键输入线」「整体0x17AC50任务上下文」2 维，**50 维全绿**。
+
+
+### 9.37 整颗 8MB flash 模型：上 1MB 记录区缺口关闭，无替身整体 0x17AC50（2026-12-22）
+
+- **模型**：`d300_flash.c/.h` 窗口 7MB→**整颗 8MB**（`0x40000..0x840000`），上 1MB 记录区
+  `0x740000..0x840000` 与低 7MB 共享同一命令状态机（ID/CFI/扇区/块/整片擦除/半字/字节编程/
+  状态读/写保护/忙时序/故障注入/统计）；`nikon_d300.c` `D300B_FLASH_FULL_SIZE=0x800000`、
+  `D300_FLASH_BOOT` 尺寸校验 8MB、flash 存在时不再映射只读 0xFF 上界区；`D300_FLASH_PROTECT=1`
+  末扇区迁至 `0x83F000`；`D300_FLASH_IMG` 8MB，旧 7MB 镜像在 `d300_flash_attach` 自动迁移
+  （补 1MB 0xFF，日志 `FR-FLASH: 旧 7MB 镜像已迁移为 8MB`）。
+- **探针**：`probe_flash_model.py` 48→**54/54**（新增 I 上 1MB 记录区 5 项：擦/写/芯片末扇区/
+  状态读/持久化与低 7MB 不变；J 旧 7MB 镜像迁移 1 项）；`probe_fw_update_full.py` 12/12
+  （8MB 镜像低 7MB 逐字节等于修改版源、上 1MB 全 0xFF；`-bios` 重启用低 7MB，`D300_FLASH_BOOT`
+  用整 8MB）；`probe_fw_update_faults.py` 5/5（8MB 镜像断言）；`probe_fw_update_ac50.py`
+  22→**27/27**，删除全部 ROM 替身（`0x14E5F0/0x14E602` 不再改写）与基线缺口轮：断言包装函数
+  机器码与原版一致、命中 `0x17AC50` 1 次、PC 停 `0x9F58BF88`、任务 7 TCB/SP 不变、8MB 镜像
+  低 7MB 等于修改版源、上 1MB 记录块 A/B（偏移 `0x700000/0x710000`，各 `0x5E44` 字节、24100
+  非 0xFF、末尾 `aa550001`/`aa550002`）与 24 字节索引表（flash `0x760000/0x770000`;镜像
+  `0x720000/0x730000`）、存储点 PC/命令序列（24 条存储头、16 条擦除日志、编程日志与
+  `0x13447A` 65536 计数）、以及 `D300_FLASH_BOOT=1` 从该 8MB 镜像冷启动读回 `Ver.1.13`/记录区。
+- **文档**：`README.md`（机器/ROM 行、阶段状态、`D300_FLASH` 环境变量、工具行）、
+  `docs/cf-fw-update-chain.md`（§6.3/§6.4/§6.5 措辞、§6.7 更新、新增 §6.8）、
+  `results/analysis/fw_update_ac50_context.md`（文首更新注 + §5.2/§6 标注，历史正文保留）。
+- **gate**：仍 50 维（未增维），全量 `gate_all.sh` 复核通过。
+- **剩余边界**：`vec 0x25` 显示完成事件（`0x21CB2C`/`0x248D66` → `0x17AC50` 自然入口）、
+  真实 CF 卡 CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块与真实擦写时延。

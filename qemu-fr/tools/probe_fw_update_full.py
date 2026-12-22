@@ -20,7 +20,7 @@
 
 测试替身（均为默认关闭的 QEMU 模型开关，不改变 35/35 基线）：
   D300_FW_STAGE=1          0x80000000 8MiB 暂存 RAM
-  D300_FLASH=1/D300_FLASH_IMG  7MB 可写 SST39VF 风格命令模型 + mmap 持久化镜像
+  D300_FLASH=1/D300_FLASH_IMG  整颗 8MB 可写 SST39VF 风格命令模型 + mmap 持久化镜像
   D300_FW_PEER=1           D44E bit7 -> D44B bit7（搭档 setflg-on-pc 投 flg3 0x4000）
   D300_FW_DEV=1            收尾 0x50000104 bit6 跟随 0x7000000A bit4
   D300_EXPEED=1 + D300_EXPEED_BUS_OTHER=1  0x70000000 端口 + +0x0A 其它位锁存
@@ -278,10 +278,12 @@ def main():
               slots[0] == 1 and slots[1] == 1 and slots[2] == 0 and slots[3] == 1,
               str([hex(x) for x in slots]))
 
-        # flash 镜像最终必须等于修改版源
+        # flash 镜像最终：低 7MB 逐字节等于修改版源，上 1MB 记录区保持擦除态 0xFF
         out = open(flash_out, "rb").read()
-        check("4. 新 flash 镜像大小 7MB 且逐字节等于修改版源", len(out) == len(mod) and out == mod,
-              "sha=%s" % hashlib.sha256(out).hexdigest()[:12])
+        check("4. 新 flash 8MB 镜像低 7MB 逐字节等于修改版源、上 1MB 全 0xFF",
+              len(out) == 0x800000 and out[:len(mod)] == mod
+              and out[len(mod):] == b"\xFF" * 0x100000,
+              "len=%d sha=%s" % (len(out), hashlib.sha256(out).hexdigest()[:12]))
         check("5. 新镜像内版本串为 Ver.1.13 ", out[VER_ADDR - pfu.BASE:VER_ADDR - pfu.BASE + 9] == b"Ver.1.13 ")
         logtxt = open(log, errors="replace").read()
         check("6. 日志含擦除/编程/peer 应答/收尾 EXPEED-B 帧",
@@ -314,9 +316,10 @@ def main():
         except Exception:
             p.kill()
 
-    # 持久化重启路径：新镜像作为 -bios 启动
+    # 持久化重启路径：新镜像低 7MB 作为 -bios 启动
     reboot = os.path.join(pnf.WORK, "fw_full_reboot.bin")
-    shutil.copyfile(flash_out, reboot)
+    with open(reboot, "wb") as f:
+        f.write(open(flash_out, "rb").read()[:len(mod)])
     port2 = pnf.free_port()
     log2 = os.path.join(pnf.WORK, "fw_full_reboot.log")
     mon2 = "/tmp/d300_fw_full_mon2.sock"
@@ -342,7 +345,7 @@ def main():
         except Exception:
             p2.kill()
 
-    # 持久化断电冷启动：不传 -bios，D300_FLASH_BOOT=1 直接从 D300_FLASH_IMG 7MB 镜像启动
+    # 持久化断电冷启动：不传 -bios，D300_FLASH_BOOT=1 直接从 D300_FLASH_IMG 8MB 镜像启动
     port3 = pnf.free_port()
     log3 = os.path.join(pnf.WORK, "fw_full_flashboot.log")
     mon3 = "/tmp/d300_fw_full_mon3.sock"

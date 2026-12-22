@@ -9086,3 +9086,18 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 * `0x17AC50`：`probe_fw_update_ac50.py` 22/22，真实 UI 任务 7 上下文整体执行成功（记录区上界
   替身边界内）；`0x1203CC` 是记录区 flash 落盘而非 UI/PTP 并发流，无替身仍被上 1MB 记录区
   flash 模型缺口阻塞。`gate_all.sh` 50 维全绿。
+
+
+## 156. 整颗 8MB flash 模型关闭上 1MB 记录区缺口（2026-12-22）
+
+* Flash：`d300_flash.c/.h` 窗口 7MB→整颗 8MB（`0x40000..0x840000`），上 1MB 记录区
+  `0x740000..0x840000` 共享同一命令状态机；`D300_FLASH_IMG` 8MB（旧 7MB 镜像自动迁移补 0xFF）、
+  `D300_FLASH_PROTECT=1` 末扇区 `0x83F000`、`D300_FLASH_BOOT=1` 装载整 8MB；flash 存在时不再
+  映射只读 0xFF 上界区。
+* 探针：`probe_flash_model.py` 54/54（+上 1MB 5 项 +迁移 1 项）；`probe_fw_update_full.py` 12/12、
+  `probe_fw_update_faults.py` 5/5（8MB 镜像断言）；`probe_fw_update_ac50.py` 27/27，**删除全部
+  ROM 替身**（`0x14E5F0/0x14E602` 机器码校验与原版一致）：真实任务 7 整体 `0x17AC50` →
+  `0x1203CC` 记录区落盘（块 A/B 偏移 `0x700000/0x710000`、索引表 `0x720000/0x730000`）→
+  `0x14E614` 主升级到 `0x9F58BF88`，8MB 镜像低 7MB 等于修改版源；`D300_FLASH_BOOT=1` 冷启动
+  读回 `Ver.1.13`。`gate_all.sh` 仍 50 维全绿。
+* 剩余边界：`vec 0x25` 显示完成事件、真机 CF CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块。

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""probe_flash_model.py —— D300 7MB flash 命令模型独立探针
+"""probe_flash_model.py —— D300 8MB flash 命令模型独立探针
 
     python3 -u qemu-fr/tools/probe_flash_model.py
 
@@ -29,6 +29,12 @@ qemu-fr/hw/fr/d300_flash.c 的 fr_flash_store_cb 并断言：
      状态读与失败后 base 读返回 DQ7=1/DQ6=0/DQ5=1 (0xA0)；0x50（状态模式、
      单周期、AA 55 50）、0xF0、新擦除/编程命令、system_reset 清错；失败与
      清错不污染 shadow/镜像；D300_FLASH_DQ6=1 语义保持。
+  I. 8MB 整颗芯片（低 7MB 固件区 0x40000..0x740000 + 上 1MB 记录区
+     0x740000..0x840000）：上区扇区擦除/半字编程/字节编程、芯片末尾扇区
+     (0x83F000) 擦写、上区读 base 返回 DQ7 就绪、持久化镜像上区落盘且低
+     7MB 不变。
+  J. 旧版 7MB D300_FLASH_IMG 自动迁移为 8MB：低 7MB 保留、上 1MB 补 0xFF，
+     日志含迁移提示。
 
 退出码：0 全部 PASS；1 有 FAIL；2 缺少 QEMU/固件。
 """
@@ -54,9 +60,11 @@ FW_CANDIDATES = [
 ]
 
 FLASH_BASE = 0x40000
-FLASH_SIZE = 0x700000
+FW_SIZE = 0x700000            # 低 7MB 固件区（固件文件大小）
+FLASH_SIZE = 0x800000         # 整颗芯片 8MB（含上 1MB 记录区 0x740000..0x840000）
 UNLOCK1 = FLASH_BASE + 0xAAAA
 UNLOCK2 = FLASH_BASE + 0x5554
+FW_IMG = b""                  # 8MB 初始镜像（固件 7MB + 记录区 1MB 0xFF）
 
 TRAMP = 0x9F7F0000
 OUT = 0x9F7F1000          # 结果缓冲区（4 字节大端槽）
@@ -285,17 +293,25 @@ def read_log(path):
         return ""
 
 
-def run_prog(name, code, env_extra, wait=0.25, do_reset=False):
+def run_prog(name, code, env_extra, wait=0.25, do_reset=False, pre_img=None):
     """启动一次独立 QEMU，写入跳板并运行到自旋，返回结果/镜像/日志。"""
     os.makedirs(WORK, exist_ok=True)
     img = os.path.join(WORK, "probe_flash_%d_%s.img" % (PID, name))
     log = os.path.join(WORK, "probe_flash_%d_%s.log" % (PID, name))
     sock = "/tmp/d300_flash_%d_%s.sock" % (PID, name)
-    for p in (img, log, sock):
+    for p in (log, sock):
         try:
             os.remove(p)
         except OSError:
             pass
+    if pre_img is None:
+        try:
+            os.remove(img)
+        except OSError:
+            pass
+    else:
+        with open(img, "wb") as f:
+            f.write(pre_img)
     env = pnf.base_env(D300_FLASH="1", D300_FLASH_LOG="1",
                        D300_FLASH_IMG=img, **env_extra)
     port = pnf.free_port()
@@ -437,13 +453,14 @@ def test_basic():
           "data=%#x stat=%s" % (u32(out, 52), last_stat(res.get("txt_reset", ""), "忽略")))
 
     # 持久化镜像逐字节校验
-    exp = bytearray(fw)
+    exp = bytearray(FW_IMG)
     exp[0x1000:0x2000] = b"\xFF" * 0x1000
     exp[0x1000:0x1004] = bytes([0x00, 0x34, 0x7E, 0xFF])
     exp[0x2000:0x4000] = b"\xFF" * 0x2000
     img = res.get("img", b"")
-    check("A10. D300_FLASH_IMG 7MB 镜像逐字节符合预期（含未操作区不变）",
-          len(img) == FLASH_SIZE and img == bytes(exp),
+    check("A10. D300_FLASH_IMG 8MB 镜像逐字节符合预期（含未操作区/上 1MB 保持 0xFF）",
+          len(img) == FLASH_SIZE and img == bytes(exp)
+          and img[FW_SIZE:] == b"\xFF" * (FLASH_SIZE - FW_SIZE),
           "len=%d" % len(img))
 
 
@@ -459,7 +476,7 @@ def test_chip():
     check("B1. 0x60+0x30 整片擦除：首尾读回 0xFF",
           res.get("marker") == MARK_VAL and u32(out, 0) == 0xFF and u32(out, 4) == 0xFF,
           "marker=%#x first=%#x last=%#x" % (res.get("marker", 0), u32(out, 0), u32(out, 4)))
-    check("B2. 整片擦除后 7MB 持久化镜像全 0xFF",
+    check("B2. 整片擦除后 8MB 持久化镜像全 0xFF",
           len(img) == FLASH_SIZE and img == b"\xFF" * FLASH_SIZE,
           "len=%d" % len(img))
 
@@ -484,7 +501,7 @@ def test_protect_range():
     out = res["out"]
     fw = FW_BYTES
     txt = res.get("txt_reset", "")
-    exp = bytearray(fw)
+    exp = bytearray(FW_IMG)
     exp[0x2000:0x3000] = b"\xFF" * 0x1000
     exp[0x2000:0x2002] = bytes([0xBE, 0xEF])
     check("C1. 保护扇区擦除被拒（保持原值）且日志含写保护忽略",
@@ -517,13 +534,12 @@ def test_protect_first_last():
     emit_marker_and_spin(a)
     res = run_prog("protect1", a.link(), dict(D300_FLASH_PROTECT="1"))
     out = res["out"]
-    fw = FW_BYTES
     img = res.get("img", b"")
-    exp = bytearray(fw)
+    exp = bytearray(FW_IMG)
     exp[0x1000:0x2000] = b"\xFF" * 0x1000
-    check("C6. D300_FLASH_PROTECT=1 保护首扇区擦除/尾扇区编程，中扇区擦除生效",
+    check("C6. D300_FLASH_PROTECT=1 保护首扇区擦除/尾扇区(0x83F000)编程，中扇区擦除生效",
           res.get("marker") == MARK_VAL
-          and u32(out, 0) == fw[0] and u32(out, 4) == fw[FLASH_SIZE - 0x1000]
+          and u32(out, 0) == FW_IMG[0] and u32(out, 4) == FW_IMG[FLASH_SIZE - 0x1000]
           and u32(out, 8) == 0xFF
           and len(img) == FLASH_SIZE and img == bytes(exp),
           "first=%#x last=%#x mid=%#x" % (u32(out, 0), u32(out, 4), u32(out, 8)))
@@ -565,7 +581,7 @@ def test_timing():
     check("D5. 编程轮询次数>0 且最终读到 0xAA（0xAA55 高字节）",
           u32(out, 24) > 0 and u32(out, 28) == 0xAA,
           "polls=%d final=%#x" % (u32(out, 24), u32(out, 28)))
-    exp = bytearray(fw)
+    exp = bytearray(FW_IMG)
     exp[0x1000:0x2000] = b"\xFF" * 0x1000
     exp[0x1000:0x1002] = bytes([0xAA, 0x55])
     img = res.get("img", b"")
@@ -711,8 +727,8 @@ def test_cfi():
           "reenter=%#x exit90=%#x exit70=%#x"
           % (u32(out, 128), u32(out, 132), u32(out, 136)))
     img = res.get("img", b"")
-    check("F9. CFI 查询/忽略写不污染 7MB 持久化镜像",
-          len(img) == FLASH_SIZE and img == fw, "len=%d" % len(img))
+    check("F9. CFI 查询/忽略写不污染 8MB 持久化镜像",
+          len(img) == FLASH_SIZE and img == FW_IMG, "len=%d" % len(img))
 
 
 def test_dq5_erase_fail():
@@ -754,7 +770,7 @@ def test_dq5_erase_fail():
     check("G2. 0xF0 退出后 base/扇区恢复原数据，失败注入不污染镜像",
           res.get("marker") == MARK_VAL
           and u32(out, 24) == fw[0] and u32(out, 28) == fw[0x1000]
-          and len(img) == FLASH_SIZE and img == fw
+          and len(img) == FLASH_SIZE and img == FW_IMG
           and "清状态寄存器 (0x50)" in res.get("txt", ""),
           "base=%#x sector=%#x len=%d"
           % (u32(out, 24), u32(out, 28), len(img)))
@@ -787,7 +803,7 @@ def test_dq5_prog_fail():
           u32(out, 4) == 0xA0 and u32(out, 8) == 0xA0A0
           and u32(out, 12) == 0xA0
           and "注入编程失败" in res.get("txt", "")
-          and len(img) == FLASH_SIZE and img == fw,
+          and len(img) == FLASH_SIZE and img == FW_IMG,
           "base=%#x half=%#x status=%#x len=%d"
           % (u32(out, 4), u32(out, 8), u32(out, 12), len(img)))
     check("G4. 0xF0 清错：退出后 base 恢复 fw 首字节，再读 0x70=0x80",
@@ -828,7 +844,7 @@ def test_dq5_clear_cmds():
     check("G6. 单周期 0x50 清状态：编程失败锁存后 base 恢复且镜像未污染",
           u32(out, 8) == 0xA0 and u32(out, 12) == fw[0]
           and "清状态寄存器 (0x50)" in txt
-          and len(img) == FLASH_SIZE and img == fw,
+          and len(img) == FLASH_SIZE and img == FW_IMG,
           "latched=%#x cleared=%#x len=%d"
           % (u32(out, 8), u32(out, 12), len(img)))
 
@@ -878,11 +894,90 @@ def test_dq5_reset_clear():
     check("G9. system_reset 复位清 DQ5 错误锁存（日志可观测）且镜像未污染",
           res.get("marker") == MARK_VAL and u32(out, 0) == 0xA0
           and "复位清除 DQ5 错误锁存" in res.get("txt_reset", "")
-          and len(img) == FLASH_SIZE and img == fw,
+          and len(img) == FLASH_SIZE and img == FW_IMG,
           "base=%#x len=%d" % (u32(out, 0), len(img)))
 
+
+def test_upper_region():
+    a = Asm()
+    # 0=0x740000 原字节 4=擦后 8=编程半字后 12=字节编程后
+    # 16=芯片末尾 0x83F000 擦后 20=编程后 24=上区 base 0x70 就绪 28=退出后
+    emit_read_to_out(a, "b", FLASH_BASE + FW_SIZE, 0)
+    emit_erase_sector(a, FLASH_BASE + FW_SIZE)
+    emit_read_to_out(a, "b", FLASH_BASE + FW_SIZE, 4)
+    emit_program_word(a, FLASH_BASE + FW_SIZE + 2, 0x00F0)
+    emit_read_to_out(a, "h", FLASH_BASE + FW_SIZE + 2, 8)
+    emit_program_byte(a, FLASH_BASE + FW_SIZE + 5, 0x5A)
+    emit_read_to_out(a, "b", FLASH_BASE + FW_SIZE + 5, 12)
+    emit_erase_sector(a, FLASH_BASE + FLASH_SIZE - 0x1000)
+    emit_read_to_out(a, "b", FLASH_BASE + FLASH_SIZE - 0x1000, 16)
+    emit_program_word(a, FLASH_BASE + FLASH_SIZE - 0x1000, 0xBEEF)
+    emit_read_to_out(a, "h", FLASH_BASE + FLASH_SIZE - 0x1000, 20)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x70)
+    emit_read_to_out(a, "b", FLASH_BASE, 24)
+    emit_store8(a, UNLOCK1, 0xF0)
+    emit_read_to_out(a, "b", FLASH_BASE, 28)
+    emit_read_to_out(a, "h", FLASH_BASE + FW_SIZE + 2, 32)
+    emit_marker_and_spin(a)
+
+    res = run_prog("upper", a.link(), dict(D300_FLASH_STATS="1"))
+    out = res["out"]
+    fw = FW_BYTES
+    exp = bytearray(FW_IMG)
+    exp[FW_SIZE:FW_SIZE + 0x1000] = b"\xFF" * 0x1000
+    exp[FW_SIZE + 2:FW_SIZE + 4] = bytes([0x00, 0xF0])
+    exp[FW_SIZE + 5] = 0x5A
+    exp[FLASH_SIZE - 0x1000:FLASH_SIZE] = b"\xFF" * 0x1000
+    exp[FLASH_SIZE - 0x1000:FLASH_SIZE - 0x1000 + 2] = bytes([0xBE, 0xEF])
+    img = res.get("img", b"")
+    txt = res.get("txt", "")
+    check("I1. 上 1MB 记录区初始为 0xFF，扇区 0x740000 擦除/半字编程 0x00F0/字节编程 0x5A 生效",
+          res.get("marker") == MARK_VAL
+          and u32(out, 0) == 0xFF and u32(out, 4) == 0xFF
+          and u32(out, 8) == 0x00F0 and u32(out, 12) == 0x5A
+          and "擦除扇区 0x00740000" in txt and "编程 0x00740002=00f0" in txt,
+          "orig=%#x erased=%#x prog=%#x byte=%#x"
+          % (u32(out, 0), u32(out, 4), u32(out, 8), u32(out, 12)))
+    check("I2. 芯片末尾扇区 0x83F000 擦除为 0xFF 且编程 0xBEEF 生效",
+          u32(out, 16) == 0xFF and u32(out, 20) == 0xBEEF,
+          "erased=%#x prog=%#x" % (u32(out, 16), u32(out, 20)))
+    check("I3. 上区擦写后 0x70 状态读 base=0x80，0xF0 退出恢复固件首字节且上区数据保持",
+          u32(out, 24) == 0x80 and u32(out, 28) == FW_IMG[0]
+          and u32(out, 32) == 0x00F0,
+          "status=%#x restored=%#x upper=%#x"
+          % (u32(out, 24), u32(out, 28), u32(out, 32)))
+    check("I4. 8MB 持久化镜像：上 1MB 按预期落盘且低 7MB 固件区不变",
+          len(img) == FLASH_SIZE and img == bytes(exp)
+          and img[:FW_SIZE] == fw,
+          "len=%d low7_ok=%s" % (len(img), img[:FW_SIZE] == fw))
+
+
+def test_legacy_migration():
+    a = Asm()
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 0)
+    emit_read_to_out(a, "b", FLASH_BASE + FW_SIZE, 4)
+    emit_read_to_out(a, "b", FLASH_BASE + FLASH_SIZE - 1, 8)
+    emit_marker_and_spin(a)
+    res = run_prog("legacy7m", a.link(), {}, pre_img=FW_BYTES)
+    out = res["out"]
+    img = res.get("img", b"")
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    check("J1. 旧版 7MB 镜像自动迁移：低 7MB 保留且上 1MB 补 0xFF 可正常读",
+          res.get("marker") == MARK_VAL
+          and u32(out, 0) == fw[0x1000] and u32(out, 4) == 0xFF
+          and u32(out, 8) == 0xFF
+          and "旧 7MB 镜像已迁移为 8MB" in txt,
+          "read0=%#x read_upper=%#x read_last=%#x"
+          % (u32(out, 0), u32(out, 4), u32(out, 8)))
+    check("J2. 迁移后 D300_FLASH_IMG 扩容为 8MB 且逐字节等于 7MB 固件 + 1MB 0xFF",
+          len(img) == FLASH_SIZE and img == FW_IMG,
+          "len=%d" % len(img))
+
+
 def main():
-    global FW, FW_BYTES
+    global FW, FW_BYTES, FW_IMG
     if not os.path.isfile(QEMU):
         print("缺少 QEMU: %s" % QEMU)
         return 2
@@ -895,9 +990,10 @@ def main():
         print("缺少固件镜像（尝试过: %s）" % ", ".join(FW_CANDIDATES))
         return 2
     FW_BYTES = open(FW, "rb").read()
-    if len(FW_BYTES) != FLASH_SIZE:
+    if len(FW_BYTES) != FW_SIZE:
         print("固件大小不是 7MB: %s (%d)" % (FW, len(FW_BYTES)))
         return 2
+    FW_IMG = FW_BYTES + b"\xFF" * (FLASH_SIZE - FW_SIZE)
     os.makedirs(WORK, exist_ok=True)
     print("固件: %s  QEMU: %s" % (FW, QEMU), flush=True)
 
@@ -914,6 +1010,8 @@ def main():
         test_dq5_clear_cmds()
         test_dq5_newop_clear()
         test_dq5_reset_clear()
+        test_upper_region()
+        test_legacy_migration()
     except Exception as e:
         check("执行异常: %s" % e, False)
 

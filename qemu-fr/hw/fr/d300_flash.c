@@ -1,5 +1,5 @@
 /*
- * d300_flash.c —— D300 B 段 7MB NOR flash 命令模型（默认关闭）
+ * d300_flash.c —— D300 B 段 8MB NOR flash 命令模型（默认关闭）
  *
  * 背景：固件升级代码（复制到 SDRAM 0x9F58BCF2 的例程，源在 ROM 0x28124E）
  * 通过写 flash 地址范围内的解锁/命令序列直接驱动 SST39VF 风格 NOR flash：
@@ -19,6 +19,12 @@
  *   - 复位/退出模式：0xF0@base+0xAAA（或 base+0xAAAA）
  *   另有一套半地址解锁（base+0xAAA / base+0x554）作为 ID 检查失败分支，
  *   统一按地址对匹配。
+ *
+ * 覆盖范围是整颗 8MB 芯片：0x40000..0x840000（低 7MB 固件区 0x40000..
+ * 0x740000 + 上 1MB 记录区 0x740000..0x840000，同一命令状态机）。记录区
+ * 由 0x1203CC → 0x14E8F2/0x14FFB0 → 0x14E5F0/0x14E602（SDRAM 0x9F58BF8A/
+ * 0x9F58C012）经同一组命令地址 0x4AAAA/0x45554/0x40AAA 擦写到 0x740000/
+ * 0x750000 两个 64KB 块；模型建立时整区初始化为擦除态 0xFF。
  *
  * QEMU 原先把 0x40000..0x740000 建为只读 ROM（memory_region_init_rom），
  * 客户机写全部被拒、状态轮询永远读回固件旧值，升级例程因此卡在擦写
@@ -88,10 +94,7 @@ extern uint32_t (*fr_flash_load_cb)(uint32_t pc, uint32_t addr, uint32_t val, un
  *   0x1D..0x1E : VPP min/max = 0x0000
  *   0x1F..0x22 : typical timeouts 0x03/0x00/0x04/0x05
  *   0x23..0x26 : max timeouts 0x01/0x00/0x01/0x01
- *   0x27       : device size 2^N = 0x17 → 2^23 = 8 MiB（器件整颗容量；
- *                本模型把 D300 可见低 7 MiB 映射为 0x700000 窗口，
- *                CFI 仍按真实 SST39VF6401B 报告 8 MiB，erase/program
- *                越出窗口部分由 d300_flash 的 in_range/size 保护忽略）
+ *   0x27       : device size 2^N = 0x17 → 2^23 = 8 MiB（与模型 0x800000 窗口一致）
  *   0x28..0x29 : interface = 0x0001 (x16-only asynchronous)
  *   0x2A..0x2B : max multi-byte write = 0x0000（不支持）
  *   0x2C       : number of erase regions = 0x02
@@ -971,6 +974,12 @@ D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
                                      &error_fatal);
     memory_region_add_subregion(get_system_memory(), base, mr);
     s->ram = memory_region_get_ram_ptr(mr);
+    /*
+     * 整颗芯片上电为擦除态 0xFF；随后 d300_load_firmware 只覆盖低 7MB
+     * 固件区，上 1MB 记录区（0x740000..0x840000）保持 0xFF，d300_flash_attach
+     * 从 RAM 复制到 shadow 时一并带入。
+     */
+    memset(s->ram, 0xFF, size);
     qemu_register_reset(flash_reset, s);
     g_flash = s;
     return s;
@@ -985,8 +994,13 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
     memcpy(s->shadow, s->ram, s->size);
 
     if (img_path && *img_path) {
+        /* 旧版 7MB 镜像（只有固件区）：载入低 7MB，记录区 1MB 为擦除态 0xFF */
+        const off_t legacy_7m = 0x700000;
         struct stat st;
         int fd = open(img_path, O_RDWR | O_CREAT, 0644);
+        bool valid = false;
+        bool migrated = false;
+
         if (fd < 0) {
             error_report("D300_FLASH_IMG 打开失败: %s", img_path);
             exit(1);
@@ -995,8 +1009,18 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
             /* 已有有效镜像：作为本次启动的初始 flash 内容（重启持久化） */
             if (pread(fd, s->shadow, s->size, 0) == (ssize_t)s->size) {
                 memcpy(s->ram, s->shadow, s->size);
+                valid = true;
             }
-        } else {
+        } else if (fstat(fd, &st) == 0 && st.st_size == legacy_7m &&
+                   (uint64_t)legacy_7m < s->size) {
+            if (pread(fd, s->shadow, legacy_7m, 0) == (ssize_t)legacy_7m) {
+                memset(s->shadow + legacy_7m, 0xFF, s->size - legacy_7m);
+                memcpy(s->ram, s->shadow, s->size);
+                valid = true;
+                migrated = true;
+            }
+        }
+        if (!valid) {
             if (ftruncate(fd, (off_t)s->size) != 0) {
                 error_report("D300_FLASH_IMG ftruncate 失败: %s", img_path);
                 close(fd);
@@ -1006,6 +1030,18 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
                 error_report("D300_FLASH_IMG 初始写失败: %s", img_path);
                 close(fd);
                 exit(1);
+            }
+        } else if (migrated) {
+            if (ftruncate(fd, (off_t)s->size) != 0 ||
+                pwrite(fd, s->shadow, s->size, 0) != (ssize_t)s->size) {
+                error_report("D300_FLASH_IMG 7MB→8MB 迁移写失败: %s", img_path);
+                close(fd);
+                exit(1);
+            }
+            if (s->log) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-FLASH: 旧 7MB 镜像已迁移为 8MB（记录区补 0xFF）: %s\n",
+                              img_path);
             }
         }
         s->map = mmap(NULL, s->size, PROT_READ | PROT_WRITE, MAP_SHARED,

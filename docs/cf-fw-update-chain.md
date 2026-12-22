@@ -114,25 +114,27 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
    永不返回（所以探针断言 PC 而非函数返回值）。
 
 新增默认关闭模型：
-- `qemu-fr/hw/fr/d300_flash.c/.h`：7MB SST39VF 风格命令模型，`target/fr` 的 `fr_do_st` 写后钩子
-  只在 `D300_FLASH=1` 时发射；`D300_FLASH_IMG=<path>` 用 mmap(MAP_SHARED) 做持久化镜像
-  （存在则作为初始内容加载，写后即时落盘）；`D300_FLASH_LOG=1` 打摘要。默认同步命令模型在
+- `qemu-fr/hw/fr/d300_flash.c/.h`：整颗 8MB（`0x40000..0x840000`，低 7MB 固件区
+  `0x40000..0x740000` + 上 1MB 记录区 `0x740000..0x840000`）SST39VF 风格命令模型，
+  `target/fr` 的 `fr_do_st` 写后钩子只在 `D300_FLASH=1` 时发射；`D300_FLASH_IMG=<path>` 用
+  mmap(MAP_SHARED) 做 8MB 持久化镜像（存在则作为初始内容加载，旧版 7MB 镜像自动迁移为 8MB，
+  上 1MB 补 0xFF；写后即时落盘）；`D300_FLASH_LOG=1` 打摘要。默认同步命令模型在
   升级例程所需（读 ID 0x90 / 4KB 扇区擦除 0x80+0x30 / 半字编程 0xA0 / 复位 0xF0）之外新增：
   4KB 块擦除 0x50、整片擦除 0x60/0x10、字节编程 0xB0、状态读 0x70（DQ7 忙/就绪）；未解密写
   忽略并计数（不会再把数据留在 RAM）。2026-12-22 补齐 **CFI 查询 0x98**（`AA/55/98` 进入，按
   Microchip/SST DS20005008B Table 7/8/9 返回 `QRY`、2^23=8MiB 器件尺寸、2048×4KB 扇区 +
   128×64KB 块两种擦除区；`0xF0`/`0x90`/`0x70` 退出，未解锁 `0x98` 忽略计数；CFI 按器件
-  8MiB 报告，模型窗口仍为 7MiB）与 **DQ5 Erase/Program Error 锁存**（失败注入时 `0x70` 状态读
+  8MiB 报告，模型窗口同为 8MiB）与 **DQ5 Erase/Program Error 锁存**（失败注入时 `0x70` 状态读
   和失败后 base 读回 `DQ7=1/DQ6=0/DQ5=1 = 0xA0`；`0x50`/`0xF0`/新命令/`system_reset` 清错；
   SST39VF6401B 手册本身无 DQ5/Clear-Status，属按 JEDEC/AMD 风格的模型扩展，已文档化）。默认关闭的可选开关：
   `D300_FLASH_TIMING=1`（虚拟时钟忙窗口，`D300_FLASH_ERASE_US` 默认 1000 / `D300_FLASH_PROG_US`
   默认 10，0 为同步；busy 期间操作区/base 读回 0，结束从 shadow 恢复）、
   `D300_FLASH_DQ6=1`（配合忙时序：经 `target/fr` 读后钩子 `fr_flash_load_cb` 使忙时 base 读
   DQ7=0、DQ6 连续读 `0x00/0x40` 翻转；busy 结束日志 `busy done ... polls=N`，忙时写告警
-  `WARNING store while busy`）、`D300_FLASH_PROTECT=<start>:<size>` 或 `=1`（首尾 4KB 写保护）、
-  `D300_FLASH_STATS=1`（复位统计行）。新探针 `probe_flash_model.py` **48/48 PASS**（原 28 项 +
-  CFI 10 项 + DQ5 10 项）；`probe_fw_update_full.py` 12/12 回归；`probe_fw_update_faults.py`
-  5/5、首项实测 `max_polls=154`。
+  `WARNING store while busy`）、`D300_FLASH_PROTECT=<start>:<size>` 或 `=1`（首尾 4KB 写保护，
+  末扇区为芯片末 `0x83F000`）、`D300_FLASH_STATS=1`（复位统计行）。新探针 `probe_flash_model.py`
+  **54/54 PASS**（原 28 项 + CFI 10 项 + DQ5 10 项 + 上 1MB 记录区 5 项 + 旧 7MB 镜像迁移 1 项）；
+  `probe_fw_update_full.py` 12/12 回归；`probe_fw_update_faults.py` 5/5、首项实测 `max_polls=154`。
 - `qemu-fr/hw/fr/d300_fwpeer.c/.h`：`D300_FW_PEER=1` 握手对端定时器替身。
 - `d300_ser50.c`：`D300_FW_DEV=1` 时 `0x50000104` bit6 跟随 `0x7000000A` bit4（默认关，
   且 `sts104==0` 仍落回原 `R_CFG` 分支，不改变既有闸门）。
@@ -145,11 +147,12 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 并重算 CRC16/XMODEM（`0xA4A1 -> 0xD3A6`），装在 CF 镜像根目录进行升级：
 
 - `0x17A60E=1`、`0x17AE04=1`、`0x125A42=0`、`0x17AE82=1`；
-- PC 到达 `0x9F58BF88` 终端自旋，`D300_FLASH_IMG` 7MB 新镜像与修改版源**逐字节相同**（含 `Ver.1.13 `）；
+- PC 到达 `0x9F58BF88` 终端自旋，`D300_FLASH_IMG` 8MB 新镜像低 7MB 与修改版源**逐字节相同**
+  （含 `Ver.1.13 `）、上 1MB 记录区全 `0xFF`；
 - 日志含 `FR-FLASH: 擦除扇区`、`FR-FLASH: 编程`、`FR-FWPEER: 应答 0x9F58D44B=0x80`、`FR-EXPEED-B: 帧 0`；
-- 用新镜像作为 `-bios` 重启：`0x1C2C50` 读到 `Ver.1.13  D300 ...`，CPU 正常离开复位桩运行；
-- **无 `-bios` 冷启动**（`D300_FLASH_BOOT=1` + `D300_FLASH_IMG=<落盘镜像>`）：不传 `-bios`，
-  flash 模型在 CPU 复位读向量前把现有 7MB 镜像装进 `0x40000`，复位 PC 等于镜像
+- 用新镜像（低 7MB）作为 `-bios` 重启：`0x1C2C50` 读到 `Ver.1.13  D300 ...`，CPU 正常离开复位桩运行；
+- **无 `-bios` 冷启动**（`D300_FLASH_BOOT=1` + `D300_FLASH_IMG=<落盘 8MB 镜像>`）：不传 `-bios`，
+  flash 模型在 CPU 复位读向量前把现有 8MB 镜像装进 `0x40000`，复位 PC 等于镜像
   `0xEFFFC` 处向量 `0x40000`，`0x1C2C50` 读回 `Ver.1.13`，随后运行到 `0x407dc`；
   日志无“未指定 -bios”警告且含 `FR-FLASH: 模型启用`。
 - **同进程冷复位**（`D300_COLD_RESET=1` + monitor `system_reset`）：清 8 块 RAM
@@ -166,9 +169,9 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
 `gate_all.sh` 已扩至 **50 维全绿**：在「固件升级全流程」「复位 CPU/冷复位」「设备复位清理」
 「UI266 菜单入口」「Flash 模型命令/时序」之后，新增「A-CPU 复位生命周期」27/27、
 「D442 事件22自然链」28/28、「固件升级负路径」80/80、「物理按键输入线」23/23、
-「整体0x17AC50任务上下文」22/22（另有 A-CPU UART 7/7、升级故障/掉电 5/5、
+「整体0x17AC50任务上下文」27/27（8MB 模型下无 ROM 替身，另有 A-CPU UART 7/7、升级故障/掉电 5/5、
 A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.py` 26/26、
-`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 48/48；原 `probe_fw_update.py`（8/8）与
+`probe_ui266_entry.py` 102/102、`probe_flash_model.py` 54/54；原 `probe_fw_update.py`（8/8）与
 `probe_fw_update_inject.py`（9/9）回归通过。
 
 ### 6.5 明确边界（未声称的部分）
@@ -176,18 +179,18 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
 - **未走完整菜单 UI 入口**：探针仍从 gdbstub 注入 tid=1 跳板，未执行 `0x0021C1F6` 菜单包装、
   未在真实 UI 任务上下文里调用 `0x17AC50` 状态机；`0x17A71A` 的 `9F58D442` bit5 也由探针
   直接 OR 0x20，未定位自然 UI 路径中谁把它置 1。
-- **`0x17AC50` 整体执行（2026-12-22 已解决，见 §6.7）**：旧笔记称 `0x1203CC` 是 UI/PTP 侧、
+- **`0x17AC50` 整体执行（2026-12-22 已解决，见 §6.7/§6.8）**：旧笔记称 `0x1203CC` 是 UI/PTP 侧、
   会造成多个升级流交错，属误判。实测 `0x1203CC` 是升级前的记录区 flash 落盘路径，交错根因
-  是 QEMU 未建模上 1MB 记录区 flash。`probe_fw_update_ac50.py` 已在真实 UI 任务 7 上下文整体
-  跑通 `0x17AC50`（明确标注的记录区上界替身边界内）；全流程探针仍保留拆分调用版本。
+  是 QEMU 未建模上 1MB 记录区 flash。`probe_fw_update_ac50.py` 已在真实 UI 任务 7 上下文
+  整体跑通 `0x17AC50`，且在 8MB flash 模型下**无需任何 ROM 替身**；全流程探针仍保留拆分调用版本。
 - **对端不是真 A-CPU/EXPEED 模型**：`D300_FW_PEER`、`setflg-on-pc(0x17AEC4)`、
   `D300_FW_DEV`、`D300_EXPEED_BUS_OTHER` 只是握手位的可观测替身，不实现 A3000111 固件、
   0x12EE6A 其余副作用（`0x9F58D87B` 等）或真实位串行从机协议。
 - **Flash 模型仍不是完整芯片**：默认同步完成；忙时序（`D300_FLASH_TIMING=1`）基于虚拟时钟，
   可选 `D300_FLASH_DQ6=1` 经读后钩子实现 DQ7/DQ6 toggle；CFI 0x98 与 DQ5 Erase/Program Error
   已按手册/模型扩展实现（**DQ5 非 SST39VF6401B 原生位**，属 JEDEC/AMD 风格扩展）；无 DQ2/DQ3、
-  坏块、真实擦写物理时延；**上 1MB 记录区 `0x740000..0x840000` 仍无同芯片命令模型**（当前只读
-  0xFF），该缺口正是无替身整体跑 `0x17AC50` 的最后阻塞，见 §6.7。
+  坏块、真实擦写物理时延。整颗 8MB（含上 1MB 记录区 `0x740000..0x840000`）已共享同一命令
+  状态机，无替身整体跑 `0x17AC50` 已成立（§6.8）。
   持久化重启有两路验证：把新镜像作为 `-bios` 启动，或 `D300_FLASH_BOOT=1` 不传 `-bios` 由
   flash 模型在 CPU 复位前装入镜像；两者都仍由 `fr_cpu_reset_hold` 读向量表直接进入固件，
   不等同于真机断电后由 Boot ROM 从外部 Flash 重新装载。
@@ -195,11 +198,12 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
   时系统复位不会清 RAM（升级后 SDRAM 脏）；开启后同进程 `system_reset` 可复现重新启动，
   但仍不是真机 Mask Boot ROM 的完整上电序列（ROM 仍由 `fr_cpu_reset_hold` 直接读
   flash 向量表进入固件）。
-- **`0x17AC50` 无替身整体运行仍被记录区 flash 缺口阻塞**：不启用记录区上界替身时，
+- **旧记录区 flash 缺口（2026-12-22 已关闭，见 §6.8）**：此前不启用记录区上界替身时，
   `0x1203CC` 的 `0x14E5F0/0x14E602` 记录区擦/写把 `AA 55 80 AA 55` 写进主 flash 模型，
   而 `0x30@0x740000` 落在只读 0xFF 区被忽略，模型停在 `FS_ERASE_READY` 后失步
-  （`忽略非命令写` 8 条、PC 停 `0x9F58C2D6/0x9F58C2E8`、镜像保持原版）。这是**单一升级流**
-  内部缺口，不是两个并发升级任务；详见 `results/analysis/fw_update_ac50_context.md`。
+  （`忽略非命令写` 8 条、PC 停 `0x9F58C2D6/0x9F58C2E8`、镜像保持原版）。当时结论是
+  **单一升级流**内部缺口，不是两个并发升级任务；扩展到整颗 8MB 后该缺口消失，
+  历史记录见 `results/analysis/fw_update_ac50_context.md`。
 - **UI266 菜单入口回归（2026-12-22）**：`probe_ui266_entry.py` **102/102 PASS** 验证
   `0x1FB206→0x21C1D8→0x17A60E→0x17A71A` 稳定命中、`0x9F58DEBB` bit5 置位、`D442` bit5=0；
   忠实 E-UI266b 配置下 cond1 先返回 0，隔离轮（cond1..4 通过）到达 `0x17A76E` 证明 D442 bit5=0
@@ -233,7 +237,7 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
 ### 6.6 升级负路径与安全边界（2026-12-22）
 
 新增 `qemu-fr/tools/probe_fw_update_negative.py`（**80/80 PASS**，报告
-`results/analysis/fw_update_negative_paths.md`）：每例自建独立 4GiB 稀疏 FAT32 镜像与 7MiB flash，
+`results/analysis/fw_update_negative_paths.md`）：每例自建独立 4GiB 稀疏 FAT32 镜像与 8MB flash，
 全程真实固件扫描/状态机，验证所有失败路径均 **零擦除/零编程/镜像逐字节 diff=0**：
 
 - 缺 `B300????.BIN`、仅小写 `b3000112.bin`、目录大小 `0x6FFFFF`、签名首字节错误、预检失败
@@ -257,15 +261,38 @@ A/B 双 CPU 桥接 PASS）；`probe_reset_cpu.py` 16/16、`probe_reset_devices.p
   公式/`DEE1`/控制口期望三者 `0x04`、`DEA4=0x04000000`，空闲 `DEE1=0`，另验 `0x01→0x02`/
   `0x40→0x80`。边界：这不是完整键盘行列矩阵/逐键命名，也未从物理按键导航到菜单屏
   （UI 绘制还缺 `vec 0x25 → set_flg(4,0x20000000)`）。详见 `results/analysis/key_scan_matrix.md`。
-- **真实任务上下文整体 `0x17AC50`**：`probe_fw_update_ac50.py` **22/22 PASS**，报告
-  `results/analysis/fw_update_ac50_context.md`。静态纠正：`0x17AC50` 的两个调用者是 UI 动作回调
-  `0x21CB2C`（屏 267）与 `0x248D66`（屏 261），无专属任务/TCB；`0x1203CC` 是记录区 flash 落盘
-  (`0x14E8F2/0x14FFB0 → 0x14E5F0/0x14E602 → SDRAM 0x9F58BF8A/0x9F58C012`)，不是 UI/PTP 路径，
-  也不会重入 `0x17AC50`。探针在真实 UI 任务 7（TCB `0x68000244`、真实栈 `SP=0x9F805A78`）先让
-  屏 266 `+4` 钩子自然扫描置 `state=1`，再整体执行 `0x17AC50`；实测 `0x1203CC`/`0x14E614` 命中
-  (`r15=0x9f805ab4`)、PC 停 `0x9F58BF88`、终态 TCB 仍为任务 7、7MB flash 镜像逐字节等于修改版源
-  (`Ver.1.13 `，CRC `0xd3a6`)。成功轮仅把两个记录区 ROM 包装临时替身为立即返回成功（明确边界），
-  主升级例程未改；基线轮关闭替身复现上述记录区缺口。
-- **仍未覆盖**：上 1MB 记录区同芯片 flash 模型（去掉替身即可无注入整体跑通）、`vec 0x25` 显示
+- **真实任务上下文整体 `0x17AC50`**：`probe_fw_update_ac50.py` **27/27 PASS**（8MB 模型下无 ROM
+  替身），报告 `results/analysis/fw_update_ac50_context.md`。静态纠正：`0x17AC50` 的两个调用者是
+  UI 动作回调 `0x21CB2C`（屏 267）与 `0x248D66`（屏 261），无专属任务/TCB；`0x1203CC` 是记录区
+  flash 落盘 (`0x14E8F2/0x14FFB0 → 0x14E5F0/0x14E602 → SDRAM 0x9F58BF8A/0x9F58C012`)，不是
+  UI/PTP 路径，也不会重入 `0x17AC50`。探针在真实 UI 任务 7（TCB `0x68000244`、真实栈
+  `SP=0x9F805A78`）先让屏 266 `+4` 钩子自然扫描置 `state=1`，再整体执行 `0x17AC50`；实测
+  `0x1203CC`/`0x14E614` 命中 (`r15=0x9f805ab4`)、PC 停 `0x9F58BF88`、终态 TCB 仍为任务 7、
+  8MB flash 镜像低 7MB 逐字节等于修改版源 (`Ver.1.13 `，CRC `0xd3a6`)。
+- **原仍未覆盖**：上 1MB 记录区同芯片 flash 模型（已于 §6.8 关闭）、`vec 0x25` 显示
   完成事件（让 `0x21CB2C`/`0x248D66` 外层回调自然进入 `0x17AC50`）、真实 CF 卡 CIS 硬件确认、
   完整按键矩阵与逐键命名、DQ2/DQ3/坏块与真实擦写时延。
+
+### 6.8 上 1MB 记录区并入同芯片模型（2026-12-22，缺口关闭）
+
+- **模型**：`d300_flash` 从 7MB（`0x40000..0x740000`）扩为整颗 8MB（`0x40000..0x840000`），
+  上 1MB 记录区与低 7MB 共用同一命令状态机（读 ID/CFI、扇区/块/整片擦除、半字/字节编程、
+  状态读、写保护、忙时序、故障注入、统计）；`D300_FLASH_PROTECT=1` 的末扇区相应为芯片末
+  `0x83F000`；`D300_FLASH_IMG` 为 8MB，**旧版 7MB 镜像自动迁移**为 8MB（上 1MB 补 0xFF，
+  日志 `FR-FLASH: 旧 7MB 镜像已迁移为 8MB`）；`D300_FLASH_BOOT=1` 从 8MB 镜像直接启动。
+- **记录区落盘布局（实测）**：镜像偏移 `0x700000`/`0x710000` 为记录块 A/B（各 `0x5E44` 字节、
+  24100 个非 0xFF 字节，末尾 `aa550001`/`aa550002`，两块仅末尾 1 字节不同）；偏移
+  `0x720000`/`0x730000`（flash `0x760000`/`0x770000`）为 24 字节 `aa55` 索引表
+  （`MK_A`/`MK_B`）。整段属于 `0x17AC50` 主升级之前的记录区擦写
+  （`0x14E5F0/0x14E602` → SDRAM `0x9F58BF8A/0x9F58C012`），主升级后仍保留。
+- **探针**：`probe_fw_update_ac50.py` 去掉全部 ROM 替身补丁与基线模式，**27/27 PASS**：
+  成功轮断言包装函数 `0x14E5F0/0x14E602` 机器码与原版逐字节一致、命中 `0x17AC50` 1 次、
+  PC 停 `0x9F58BF88`、任务 7 TCB/SP 不变、镜像 8MB 低 7MB 等于修改版源且上 1MB 非 0xFF 字节
+  >40000、记录区 A/B 与索引表内容、存储点 PC 序列与 flash 命令序列（前 24 条存储头、16 条
+  擦除日志、编程日志与 `0x13447A` 处 65536 计数）；另覆盖 `0x1203CC`/`0x14E614`/`0x14E5F0`
+  命中及 **`D300_FLASH_BOOT=1` 冷启动**读回 `Ver.1.13`、记录区与索引表。`probe_flash_model.py`
+  增至 **54/54**（新增上 1MB 记录区 5 项 + 旧 7MB 镜像迁移 1 项）；`probe_fw_update_full.py`
+  12/12（8MB 镜像低 7MB 等于修改版源、上 1MB 全 0xFF）；`probe_fw_update_faults.py` 5/5
+  （8MB 镜像断言）。`gate_all.sh` 仍为 50 维。
+- **关闭后仍剩的边界**：`vec 0x25` 显示完成事件（`0x21CB2C`/`0x248D66` → `0x17AC50` 自然
+  入口）、真实 CF 卡 CIS 硬件确认、完整按键矩阵、DQ2/DQ3/坏块与真实擦写物理时延。

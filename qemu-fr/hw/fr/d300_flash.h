@@ -4,7 +4,9 @@
 #include "hw/boards.h"
 
 /*
- * D300 B 段 7MB NOR flash（SST39VF 风格 x16 命令集）的可写命令模型。
+ * D300 B 段 8MB NOR flash（SST39VF 风格 x16 命令集）的可写命令模型。
+ * 覆盖 0x40000..0x840000 整颗芯片：低 7MB 固件区 0x40000..0x740000 +
+ * 上 1MB 记录区 0x740000..0x840000（同一命令状态机，上电均初始化为 0xFF）。
  * 仅在 D300_FLASH=1 时建立（默认不建，保持既有 ROM 只读语义与 35/35 闸门）。
  *
  * 覆盖命令（默认同步完成，原有升级流程语义不变）：
@@ -31,13 +33,11 @@
  *     0x10..0x12 = 51 52 59；0x13..0x14 = 02 00 (Primary OEM command set 0002h)
  *     0x15..0x1A = 0；0x1B=27h, 0x1C=36h (VDD 2.7..3.6V)；
  *     0x1F=03h, 0x20=00h, 0x21=04h, 0x22=05h, 0x23=01h,0x24=00h,0x25=01h,0x26=01h；
- *     0x27=17h (device size 2^23 = 8MiB)，0x28..0x29=01 00 (x16 async)，
+ *     0x27=17h (device size 2^23 = 8MiB，与模型 0x800000 窗口一致)，
+ *     0x28..0x29=01 00 (x16 async)，
  *     0x2C=02h (2 erase regions)；
  *     region0: 0x2D..0x30 = FF 07 10 00 → 2048×4KB sectors；
  *     region1: 0x31..0x34 = 7F 00 00 01 → 128×64KB blocks。
- *   模型映射窗口只有低 7MiB(0x700000)，但 CFI 按真实 SST39VF6401B 器件报告
- *   8MiB（2^N 字段无法编码 7MiB；与 D300_FLASH=1 已映射窗口的差异在头注释
- *   明确：超出窗口的地址不会命中 flash 区域/被 size 检查忽略）。
  *   0x00..0x03 是模型扩展字段，按大端 16 位字镜像既有 0x90 ID：
  *   00 BF 23 4A（FLASH_ID_MFG=00BFh、FLASH_ID_DEV=234Ah；真实 6401B 手册
  *   Table 3 Device ID 为 236Dh，但为不破坏既有 0x90 读 ID 行为，CFI 只镜像
@@ -62,12 +62,13 @@
  *   写 0xF0（退出/复位）。失败注入计数与日志保持原样。
  *
  * 环境变量：
- *   D300_FLASH=1           启用可写 flash 模型（机器 init 时建）
- *   D300_FLASH_IMG=<path>  持久化镜像：存在则作为初始内容加载，之后
- *                          每次编程/擦除同步写回（mmap MAP_SHARED）
+ *   D300_FLASH=1           启用可写 flash 模型（机器 init 时建，整颗 8MB）
+ *   D300_FLASH_IMG=<path>  持久化镜像（8MB）：存在则作为初始内容加载，之后
+ *                          每次编程/擦除同步写回（mmap MAP_SHARED）；旧版
+ *                          7MB 镜像自动迁移为 8MB（上 1MB 记录区补 0xFF）
  *   D300_FLASH_LOG=1       打命令/编程/擦除摘要日志
  *   D300_FLASH_BOOT=1      （配合 D300_FLASH=1）不传 -bios，直接从现有
- *                          D300_FLASH_IMG 7MB 镜像装载固件启动；复位时模型
+ *                          D300_FLASH_IMG 8MB 镜像装载固件启动；复位时模型
  *                          清命令状态并从 shadow 复原 RAM（镜像持久化不变）
  *
  * 以下开关默认关闭，开启后才改变行为：
