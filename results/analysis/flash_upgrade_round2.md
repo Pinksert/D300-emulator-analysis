@@ -62,6 +62,13 @@ python3 -u tools/probe_fw_update_full.py
 - 失败集中在 TIMING=1 忙窗口与固件轮询节拍的配合：模型 `err_latched`（DQ5 失败锁存）在新命令开始前保持，2ms tick × 800 的虚拟预算粒度下，忙窗口推进与固件轮询/重试循环的采样位置存在边界；case3/4 终态在“到达终端自旋”与“停在失败/重试轮询循环”之间波动，镜像 diff 在 2 / 86010 / 96266 / 137074 间不等；
 - 这是既有未解决边界，本轮未把非零忙窗口全流程固化为新断言，也未删除既有断言。
 
+**第三轮复现与受控实验（private 树 /home/poohfch/qemu-w5，仍未根治）**：
+
+- `probe_fw_update_faults.py`（SST 默认）5/5 PASS；Spansion 三跑结果不稳定：run1 5/5（case1 polls=5619、pc=0x9f58bf88）；run2 case4 FAIL（pc=0x9f58c27c、diff=86006）；run3 case1 FAIL（pc=0x9f58c27c、polls=620）。另两次受控单跑 case1：polls=387/diff=1032、polls=208/diff=2262，两者 `忽略非命令写=0`、`WARNING store while busy=0`。
+- 卡点固件位置：升级库 ROM 0x2817D8 / 0x2817F2（字编程解锁序列与 DQ7# 轮询）。gdb 停止态快照：r4=目标 flash 地址、r5=待写半字、`busy_flag 0x9F58F344=0`、flash base 读回 `FFFFFFFF`。
+- 受控对照：把 `PROG_US` 置 60 或改用 datasheet 18ms 擦除 / 7us 字编程后，例程可走到终端自旋 0x9f58bf88，但镜像 diff≈4.26M（升级未写完即退到自旋）；case1 原配置擦除忙窗口 `ERASE_US=1us`、字编程 `PROG_US=0`（模型不起编程忙窗）。
+- 结论：非确定性仍集中在模型忙窗口推进与固件 DQ7# 轮询节拍的配合边界；模型命令状态机、解锁/擦除/落盘路径与既有断言未改。本轮未在模型侧收敛出确定性最小修复，该路径**不计为通过**，留待后续打磨。
+
 ## 2. 失败上报 / 回滚路径
 
 ### 2.1 静态证据（B 固件 `data/B3000112.bin`，ROM 0x28117C..0x281C00，SDRAM 0x9F58BC20+）
