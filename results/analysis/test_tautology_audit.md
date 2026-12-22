@@ -1,6 +1,6 @@
 # 「射箭画靶子」审计：哪些 PASS 是自证 / 恒真 / 共模契约
 
-日期：2026-12-22　范围：`qemu-fr/tools/` 全部 85 个 Python 工具、`qemu-fr/tools/*.sh` 探针、`gate_all.sh` 的通过口径、`results/analysis/` 报告中的证据声明。
+日期：2026-12-22　范围：`qemu-fr/tools/` 全部 Python 工具（文件数以 `audit_assertions.py` 输出为准）、`qemu-fr/tools/*.sh` 探针、`gate_all.sh` 的通过口径、`results/analysis/` 报告中的证据声明。
 
 审计问题：仓库里有没有"先射箭再画靶"——即断言条件恒真、期望值从被测模型自身反推、模型自定义约定再自测、或用人工刺激值把路径"扶到"通过，却按普通 PASS 计入绿灯。
 
@@ -19,7 +19,7 @@
 
 - `oracle_sem_test.py` 判据来自 Fujitsu 手册与 CGEN `fr30.cpu` 定义；`oracle_infra_test.py` 按总线大端/区域邻接/快照隔离语义独立计算，且其 F8 专门断言 Oracle 源码里不能出现恒真 `or True`；`div_semantics_test.py` 与 `branch_diff/ctrl4_diff/cop_diff` 为独立期望或 QEMU↔Oracle 差分。
 - `probe_flash_model.py`（98 项）等探针的期望为手写规格常量（数据手册 ID/CFI/时序），不是从模型读回值反推；`probe_cf.py`、`probe_key_matrix.py`（对照固件 ROM 键码表 `0x26F56C`）同样有外部独立来源。
-- AST 扫描全部 85 个 Python 工具：除上面 6 处已修外，无其他 `check(..., True)` / `assert True` / `or True` 恒真断言；Shell 探针未见无条件 `echo PASS`（`op_selftest.sh`、`probe_disp.sh`、`wsl_smoke.sh` 的 PASS 均在条件分支内）。
+- AST 扫描全部 Python 工具（文件数以 `audit_assertions.py` 输出为准）：除上面 6 处已修外，无其他 `check(..., True)` / `assert True` / `or True` 恒真断言；Shell 探针未见无条件 `echo PASS`（`op_selftest.sh`、`probe_disp.sh`、`wsl_smoke.sh` 的 PASS 均在条件分支内）。
 
 ## 2. 已完成的整改
 
