@@ -128,6 +128,7 @@ MK_B = bytes.fromhex("0000000000010000000200000003000000040000aa550002")
 
 FAILS = []
 PASSES = []
+FLASH_PROFILE = "sst"      # main() 中按 --flash-profile / D300_FLASH_PROFILE 覆盖
 
 
 def log(msg):
@@ -268,6 +269,7 @@ class Runner:
             D300_FW_PEER="1", D300_FW_PEER_LOG="1",
             D300_FW_DEV="1", D300_EXPEED="1", D300_EXPEED_BUS_OTHER="1",
             D300_COLD_RESET="1", D300_COLD_RESET_LOG="1",
+            D300_FLASH_PROFILE=pfu.flash_profile_env(FLASH_PROFILE),
         )
         self.port = pnf.free_port()
         args = [
@@ -468,6 +470,7 @@ def run_boot_check(workdir, tag, flash_src, timeout=12.0):
     env = pnf.base_env(
         D300_FLASH="1", D300_FLASH_IMG=str(flash), D300_FLASH_LOG="1",
         D300_FLASH_BOOT="1",
+        D300_FLASH_PROFILE=pfu.flash_profile_env(FLASH_PROFILE),
         D300_TIMER_TICK="1", D300_TIMER_MS="2", D300_TIMER_MAX="800",
         D300_DISPATCH="1",
     )
@@ -537,10 +540,18 @@ def make_modified_fw(fw):
     return bytes(mod), old_crc, new_crc
 
 
-def expected_store_head():
-    """成功轮前 24 条 flash 写：记录区 ID 检查 + 0x740000..0x742000 扇区擦除。"""
+def expected_store_head(profile="sst"):
+    """成功轮前 N 条 flash 写：记录区 ID 检查 + 0x740000 扇区擦除。
+
+    SST：4KB 扇区擦除 3 次（0x740000/0x741000/0x742000）+ 下一条 AA/55；
+    Spansion：固件走 0x40AAA/0x40554 通用解锁，0x30 按 64KB 扇区一次擦 0x740000。
+    """
     ids = [(0x4AAAA, 0xAA), (0x45554, 0x55), (0x4AAAA, 0x90),
            (0x40AAA, 0xF0)]
+
+    if profile == "spansion_gl064a":
+        return ids + [(0x40AAA, 0xAA), (0x40554, 0x55), (0x40AAA, 0x80),
+                      (0x40AAA, 0xAA), (0x40554, 0x55), (0x740000, 0x30)]
 
     def er(addr):
         return [(0x4AAAA, 0xAA), (0x45554, 0x55), (0x4AAAA, 0x80),
@@ -551,7 +562,12 @@ def expected_store_head():
 
 
 def main():
+    global FLASH_PROFILE
     ap_keep = "--keep" in sys.argv[1:]
+    FLASH_PROFILE, _rest = pfu.parse_flash_profile(sys.argv[1:])
+    is_spn = (FLASH_PROFILE == "spansion_gl064a")
+    if is_spn:
+        log("flash profile = %s" % FLASH_PROFILE)
     if not FW_PATH.exists() or not QEMU_PATH.exists():
         print("[ac50] 环境错误：固件或 QEMU 不存在: FW=%s QEMU=%s" %
               (FW_PATH, QEMU_PATH))
@@ -644,40 +660,81 @@ def main():
         pg1 = len(re.findall(r"FR-FLASH: 编程", log1))
         ign1 = len(re.findall(r"FR-FLASH: 忽略非命令写", log1))
         busy1 = log1.count("忙时写忽略") + log1.count("WARNING store while busy")
+        prof_log_ok = (not is_spn) or (
+            "FR-FLASH: 器件 profile=spansion_gl064a" in log1)
         check("S1.9 日志含擦除/编程、8MB 模型启用且无“忽略非命令写”/忙时写失步",
               er1 > 0 and pg1 > 0 and ign1 == 0 and busy1 == 0 and
-              "FR-FLASH: 模型启用 base=0x00040000 size=0x800000" in log1,
+              "FR-FLASH: 模型启用 base=0x00040000 size=0x800000" in log1 and
+              prof_log_ok,
               "erase_log=%d prog_log=%d ignored=%d busy=%d" %
               (er1, pg1, ign1, busy1))
         stores = parse_stores(log1)
-        exp_head = expected_store_head()
+        exp_head = expected_store_head(FLASH_PROFILE)
         got_head = [(s["addr"], s["val"]) for s in stores[:len(exp_head)]]
-        check("S1.10 flash 命令顺序干净：记录区 ID 检查→0x740000..0x742000 扇区擦除",
-              len(stores) >= len(exp_head) and got_head == exp_head,
-              "n=%d head=%s" % (len(stores),
-                                ",".join("%x:%x" % (a, v) for a, v in got_head[:8])))
-        pcs_ok = (len(stores) >= 24 and
-                  stores[0]["pc"] == 0x9F58BC3E and
-                  stores[3]["pc"] == 0x9F58BC76 and
-                  all(s["pc"] == 0x9F58C1DE for s in stores[4:10]) and
-                  all(s["pc"] == 0x9F58C1E0 for s in stores[10:24]))
-        check("S1.11 store 来源 PC：记录区 ID 检查 0x9F58BC3E/76，擦除 0x9F58C1DE/E0",
-              pcs_ok,
-              "pc0=%s pc3=%s pc4=%s pc10=%s" %
-              (hex(stores[0]["pc"]) if stores else None,
-               hex(stores[3]["pc"]) if len(stores) > 3 else None,
-               hex(stores[4]["pc"]) if len(stores) > 4 else None,
-               hex(stores[10]["pc"]) if len(stores) > 10 else None))
-        er_pairs = [(int(a, 16), int(n))
-                    for a, n in re.findall(
-                        r"FR-FLASH: 擦除扇区 0x([0-9a-f]+)（第 (\d+) 次）", log1)]
-        exp_er = [(0x740000 + i * 0x1000, i + 1) for i in range(16)] + [
-            (0x12F000, 256), (0x22F000, 512), (0x32F000, 768),
-            (0x42F000, 1024), (0x52F000, 1280), (0x62F000, 1536),
-            (0x72F000, 1792)]
-        check("S1.12 擦除日志：记录区 0x740000..0x74F000 16 扇区→主升级第 256..1792 次",
-              er_pairs == exp_er,
-              "log=%s" % ",".join("%x#%d" % p for p in er_pairs))
+        if is_spn:
+            check("S1.10 flash 命令顺序干净（Spansion）：ID 检查→0x40AAA/0x40554 通用→0x740000 64KB 扇区擦除",
+                  len(stores) >= len(exp_head) and got_head == exp_head,
+                  "n=%d head=%s" % (len(stores),
+                                    ",".join("%x:%x" % (a, v) for a, v in got_head[:8])))
+            pcs_ok = (len(stores) >= 14 and
+                      stores[0]["pc"] == 0x9F58BC3E and
+                      stores[3]["pc"] == 0x9F58BC72 and
+                      all(s["pc"] == 0x9F58C196 for s in stores[4:10]) and
+                      all(s["pc"] == 0x9F58C27C for s in stores[10:13]) and
+                      stores[13]["pc"] == 0x9F58C296)
+            check("S1.11 store 来源 PC（Spansion）：ID 检查 0x9F58BC3E/72，擦除 0x9F58C196，编程解锁/数据 0x9F58C27C/296",
+                  pcs_ok,
+                  "pc0=%s pc3=%s pc4=%s pc10=%s pc13=%s" %
+                  (hex(stores[0]["pc"]) if stores else None,
+                   hex(stores[3]["pc"]) if len(stores) > 3 else None,
+                   hex(stores[4]["pc"]) if len(stores) > 4 else None,
+                   hex(stores[10]["pc"]) if len(stores) > 10 else None,
+                   hex(stores[13]["pc"]) if len(stores) > 13 else None))
+        else:
+            check("S1.10 flash 命令顺序干净：记录区 ID 检查→0x740000..0x742000 扇区擦除",
+                  len(stores) >= len(exp_head) and got_head == exp_head,
+                  "n=%d head=%s" % (len(stores),
+                                    ",".join("%x:%x" % (a, v) for a, v in got_head[:8])))
+            pcs_ok = (len(stores) >= 24 and
+                      stores[0]["pc"] == 0x9F58BC3E and
+                      stores[3]["pc"] == 0x9F58BC76 and
+                      all(s["pc"] == 0x9F58C1DE for s in stores[4:10]) and
+                      all(s["pc"] == 0x9F58C1E0 for s in stores[10:24]))
+            check("S1.11 store 来源 PC：记录区 ID 检查 0x9F58BC3E/76，擦除 0x9F58C1DE/E0",
+                  pcs_ok,
+                  "pc0=%s pc3=%s pc4=%s pc10=%s" %
+                  (hex(stores[0]["pc"]) if stores else None,
+                   hex(stores[3]["pc"]) if len(stores) > 3 else None,
+                   hex(stores[4]["pc"]) if len(stores) > 4 else None,
+                   hex(stores[10]["pc"]) if len(stores) > 10 else None))
+        if is_spn:
+            er_spn = [(int(a, 16), int(l, 16), int(n))
+                      for a, l, n in re.findall(
+                          r"FR-FLASH: 擦除扇区 0x([0-9a-f]+) len=0x([0-9a-f]+)"
+                          r"（Spansion，第 (\d+) 次）", log1)]
+            exp_er_spn = [
+                (0x740000, 0x10000, 1), (0x750000, 0x10000, 2),
+                (0x760000, 0x10000, 3), (0x770000, 0x10000, 4),
+                (0xE0000, 0x10000, 5), (0x40000, 0x10000, 6),
+                (0x50000, 0x10000, 7), (0x60000, 0x10000, 8),
+                (0x70000, 0x10000, 9), (0x80000, 0x10000, 10),
+                (0x90000, 0x10000, 11), (0xA0000, 0x10000, 12),
+                (0xB0000, 0x10000, 13), (0xC0000, 0x10000, 14),
+                (0xD0000, 0x10000, 15), (0x120000, 0x10000, 16)]
+            check("S1.12 擦除日志（Spansion）：记录区 0x740000..0x770000 4×64KB→主升级 0xE0000/0x40000..0xD0000/0x120000",
+                  er_spn == exp_er_spn,
+                  "log=%s" % ",".join("%x/%x#%d" % p for p in er_spn[:6]))
+        else:
+            er_pairs = [(int(a, 16), int(n))
+                        for a, n in re.findall(
+                            r"FR-FLASH: 擦除扇区 0x([0-9a-f]+)（第 (\d+) 次）", log1)]
+            exp_er = [(0x740000 + i * 0x1000, i + 1) for i in range(16)] + [
+                (0x12F000, 256), (0x22F000, 512), (0x32F000, 768),
+                (0x42F000, 1024), (0x52F000, 1280), (0x62F000, 1536),
+                (0x72F000, 1792)]
+            check("S1.12 擦除日志：记录区 0x740000..0x74F000 16 扇区→主升级第 256..1792 次",
+                  er_pairs == exp_er,
+                  "log=%s" % ",".join("%x#%d" % p for p in er_pairs))
         pg_lines = re.findall(
             r"FR-FLASH: 编程 0x([0-9a-f]+)=([0-9a-f]+)（第 (\d+) 次）", log1)
         exp_pg = [("00740000", "0000", "1"), ("00740002", "00f0", "2")] + [
@@ -709,6 +766,18 @@ def main():
         check("S1.15 记录区索引表 0x760000/0x770000 为 24B aa550001/aa550002 表",
               mkA == MK_A and mkB == MK_B,
               "mkA=%s mkB=%s" % (mkA.hex()[-8:], mkB.hex()[-8:]))
+        if is_spn:
+            check("S1.16 Spansion 通用分支证据：ID 读 0001/227e/2210/2201 多次、64KB 擦除日志 16 条均 len=0x10000",
+                  len(re.findall(
+                      r"FR-FLASH: 读 ID 模式 \(Spansion mfg=0001 "
+                      r"dev=227e/2210/2201\)", log1)) >= 2 and
+                  er1 == 16 and
+                  len(re.findall(
+                      r"FR-FLASH: 擦除扇区 0x[0-9a-f]+ len=0x10000"
+                      r"（Spansion，第 \d+ 次）", log1)) == 16 and
+                  not re.search(r"FR-FLASH: 擦除扇区 0x[0-9a-f]+（第", log1),
+                  "id_reads=%d erase_spn16=%d" % (
+                      len(re.findall(r"读 ID 模式 \(Spansion", log1)), er1))
         ok = ok and not FAILS
 
         # ---------------- S2：S1 镜像持久化重启（D300_FLASH_BOOT=1） ----
@@ -736,7 +805,9 @@ def main():
         check("S2.3 冷启动后固件离开复位正常运行、日志 8MB 模型启用且无缺 -bios 警告",
               r2.get("pc_run") not in (None, 0, 0xFFFFFFFF, HALT_PC, entry) and
               "FR-FLASH: 模型启用 base=0x00040000 size=0x800000" in r2.get("log", "") and
-              "未指定 -bios" not in r2.get("log", ""),
+              "未指定 -bios" not in r2.get("log", "") and
+              ((not is_spn) or
+               "FR-FLASH: 器件 profile=spansion_gl064a" in r2.get("log", "")),
               "pc_run=%s tick=%s" %
               (hex(r2.get("pc_run", 0)), r2.get("tick")))
         img_after = r2.get("img_after", b"")

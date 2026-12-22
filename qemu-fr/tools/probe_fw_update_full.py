@@ -168,6 +168,10 @@ def check(name, cond, detail=""):
 
 
 def main():
+    profile, _rest = pfu.parse_flash_profile(sys.argv[1:])
+    is_spn = (profile == "spansion_gl064a")
+    if is_spn:
+        print("[fw_full] flash profile = %s" % profile)
     if not os.path.exists(pnf.FW) or not os.path.exists(pnf.QEMU):
         print("缺少固件或 QEMU")
         return 2
@@ -201,6 +205,7 @@ def main():
         D300_TIMER_MAX="800",
         D300_FW_STAGE="1", D300_FLASH="1", D300_FLASH_LOG="1",
         D300_FLASH_IMG=flash_out,
+        D300_FLASH_PROFILE=pfu.flash_profile_env(profile),
         D300_FW_PEER="1", D300_FW_PEER_LOG="1",
         D300_FW_DEV="1", D300_EXPEED="1", D300_EXPEED_BUS_OTHER="1",
         D300_COLD_RESET="1", D300_COLD_RESET_LOG="1",
@@ -290,6 +295,35 @@ def main():
               ("FR-FLASH: 擦除扇区" in logtxt and "FR-FLASH: 编程" in logtxt
                and "FR-FWPEER: 应答 0x9F58D44B=0x80" in logtxt
                and "FR-EXPEED-B: 帧 0" in logtxt))
+
+        if is_spn:
+            check("6s1. 日志为 spansion_gl064a，固件 ID 检查读回 0001/227E/2210/2201 走通用分支",
+                  "FR-FLASH: 器件 profile=spansion_gl064a" in logtxt
+                  and "FR-FLASH: 读 ID 模式 (Spansion mfg=0001 dev=227e/2210/2201)" in logtxt
+                  and "FR-FLASH: 擦除扇区 0x000e0000 len=0x10000（Spansion，第 1 次）" in logtxt)
+            st = [(int(m.group(1), 16), int(m.group(2), 16))
+                  for m in re.finditer(
+                      r"FR-FLASH: store #\d+ pc=0x[0-9a-f]+ addr=0x([0-9a-f]+) "
+                      r"val=0x([0-9a-f]+) size=2 state=\d+", logtxt)]
+            exp_st = [(0x4AAAA, 0xAA), (0x45554, 0x55), (0x4AAAA, 0x90),
+                      (0x40AAA, 0xF0),
+                      (0x40AAA, 0xAA), (0x40554, 0x55), (0x40AAA, 0x80),
+                      (0x40AAA, 0xAA), (0x40554, 0x55), (0xE0000, 0x30)]
+            check("6s2. Spansion 存储序列：0x4AAAA/0x45554 ID 检查→0x40AAA/0x40554 擦除 0xE0000",
+                  len(st) >= len(exp_st) and st[:len(exp_st)] == exp_st,
+                  "%d/%d head=%s" % (len(st), len(exp_st),
+                                     ",".join("%x:%x" % x for x in st[:8])))
+            er_spn = re.findall(
+                r"FR-FLASH: 擦除扇区 0x([0-9a-f]+) len=0x([0-9a-f]+)（Spansion，第 (\d+) 次）",
+                logtxt)
+            check("6s3. Spansion 擦除日志：64KB 扇区 16 条（0xE0000 起）、无忽略/忙时写",
+                  len(er_spn) == 16
+                  and all(l == "10000" for _, l, _ in er_spn)
+                  and er_spn[0] == ("000e0000", "10000", "1")
+                  and "忽略非命令写" not in logtxt
+                  and "WARNING store while busy" not in logtxt,
+                  "lines=%d first=%s" % (len(er_spn),
+                                         er_spn[0] if er_spn else None))
 
         # 同进程冷复位：D300_COLD_RESET=1 清 RAM（flash shadow 保留），
         # CPU 复位向量从新 flash 镜像取出，重新跑固件并离开升级自旋。
@@ -383,7 +417,8 @@ def main():
         except Exception:
             p3.kill()
 
-    print("\nPASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启/无-bios 冷启动）全部成立（12 项）")
+    print("\nPASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启/无-bios 冷启动）全部成立（%d 项）"
+          % (15 if is_spn else 12))
     return 0
 
 
