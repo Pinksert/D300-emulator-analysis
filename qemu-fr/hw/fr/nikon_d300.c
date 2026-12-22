@@ -1307,6 +1307,33 @@ static void d300_b_init(MachineState *machine)
          */
         d300_add_lcd(machine);
         /*
+         * 0x40060000 显示/OSD/EDMA 引擎块的**完成事件模型**（默认关）：
+         * 命令 +0x80 写非 0 → 状态 +0x32 bit 0x20 → 经 fr_request_irq 请求
+         * vec 0x25（ISR 0x042AD2 → set_flg(4,0x20000000)，唤醒
+         * 0x13341E / 0x16187A 的 wai_flg(4,0x20000000,2)）；+0x180 命令 → bit 0x04；
+         * +0x32 写回 = W1C 应答。语义/证据/模型假设见 results/analysis/
+         * ac50_vec25_natural_entry.md 与 d300_lcd.c 文件尾注释。
+         * DMA 块 0x40020000 与 D300_LCD / D300_EXPEED_TRACE 是同一地址、同为
+         * overlap 优先级 1；三者同时开时后建者会遮住前者，语义不同，互斥并报错。
+         *   D300_DISP_DONE_IRQ=1   建 0x40060000 与 DMA 块并投递 vec 0x25/0x27
+         *   D300_DISP_DONE_LOG=1   每次写都打日志
+         *   D300_DISP_DONE_VEC=0x25 覆盖显示向量号
+         *   D300_DISP_DONE_LVL=0x17 覆盖显示级号（默认取固件 ICR 0x455 写出的 0x17）
+         *   D300_DISP_DMA_VEC=0x27 覆盖 DMA 向量号
+         *   D300_DISP_DMA_LVL=0x17 覆盖 DMA 级号（默认取固件 ICR 0x457 写出的 0x17）
+         * 默认关：不建这两个窗口，0x40060000/0x40020000 行为与原先完全一致。
+         */
+        if (d300_env_on("D300_DISP_DONE_IRQ") &&
+            (d300_env_on("D300_LCD") || d300_env_on("D300_EXPEED_TRACE"))) {
+            error_report("D300: D300_DISP_DONE_IRQ 与 D300_LCD/D300_EXPEED_TRACE 互斥："
+                         "三者都占用 0x40020000 且同为 overlap 优先级 1，"
+                         "请只开一个（D300_DISP_DONE_IRQ 已含 DMA 完成模型）");
+            exit(1);
+        }
+        if (d300_env_on("D300_DISP_DONE_IRQ") && cpu != NULL) {
+            d300_add_dispdone(machine, &cpu->env);
+        }
+        /*
          * 0x5C002000 / 0x5C003000 器件窗口（docs §69.6/§70）：任务 17 在
          * 0x1A4B88 里 `wai_sem(34)` + `twai_flg(17,0x2)` 等一件硬件完成事件，
          * 而发这件事的 vec 0x33 ISR（0x1A4C3E）本身就在固件里；缺的只是

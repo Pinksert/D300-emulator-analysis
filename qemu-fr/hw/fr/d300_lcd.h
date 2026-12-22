@@ -24,6 +24,7 @@
 
 #include "hw/boards.h"
 #include "hw/qdev-core.h"
+#include "cpu.h"
 
 #define TYPE_D300_LCD "d300-lcd"
 OBJECT_DECLARE_SIMPLE_TYPE(D300LCDState, D300_LCD)
@@ -44,6 +45,20 @@ OBJECT_DECLARE_SIMPLE_TYPE(D300LCDState, D300_LCD)
 #define D300_LCD_REG_720_H 0x8C6
 
 bool d300_add_lcd(MachineState *machine);
+
+/*
+ * 0x40060000 显示/OSD/EDMA 引擎块的最小完成事件模型（默认关）：
+ *   D300_DISP_DONE_IRQ=1     建 0x40060000+0x400 与 DMA 块 0x40020000+0x2000
+ *   D300_DISP_DONE_LOG=1     每次写都记日志
+ *   D300_DISP_DONE_VEC=0x25  显示完成向量号（默认 0x25，ISR 0x042AD2）
+ *   D300_DISP_DONE_LVL=0x17  显示完成级号（默认 0x17 = 固件 ICR 0x455 写出的值）
+ *   D300_DISP_DMA_VEC=0x27   DMA 完成向量号（默认 0x27，ISR 0x042C9E）
+ *   D300_DISP_DMA_LVL=0x17   DMA 完成级号（默认 0x17 = 固件 ICR 0x457 写出的值）
+ * 语义与证据见 d300_lcd.c 文件尾注释与 results/analysis/ac50_vec25_natural_entry.md。
+ */
+#define D300_DISP_DONE_BASE 0x40060000
+#define D300_DISP_DONE_SIZE 0x00000400
+void d300_add_dispdone(MachineState *machine, CPUArchState *env);
 
 /*
  * 供 d300_ui.c / 诊断用。未启用（D300_LCD 没开）或固件还没编程时返回 0。

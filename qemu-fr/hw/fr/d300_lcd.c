@@ -10,8 +10,10 @@
 #include "qemu/error-report.h"
 #include "qapi/error.h"
 #include "exec/address-spaces.h"
+#include "sysemu/reset.h"
 
 #include "d300_lcd.h"
+#include "d300_env.h"
 
 /* 与 d300_iolog.c 同一取法：拿到当前 PC / 步数 */
 #include "cpu.h"
@@ -288,4 +290,499 @@ bool d300_add_lcd(MachineState *machine)
     dev = qdev_new(TYPE_D300_LCD);
     sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
     return true;
+}
+
+/* ==========================================================================
+ * 0x40060000 显示/OSD/EDMA 引擎块：完成事件 → vec 0x25（默认关）
+ *
+ * 背景（results/analysis/ac50_vec25_natural_entry.md，静态链）：
+ *   UI 动作回调 0x21CB2C / 0x248D66 在调用 0x17AC50 之前要画帧：
+ *     0x1489C4 → 0x1333AC：写 0x4006008C/8E/90/92/94/98 几何与帧缓冲指针，
+ *                          clr_flg(4,0xDFFFFFFF)，
+ *                          sth 0x4600 → 0x40060080，然后
+ *                          wai_flg(4, 0x20000000, mode=2)（0x13341E）。
+ *     0x1616F0 → 0x161802：同样配置几何/帧缓冲，把 0x4700|b 写到 0x40060080
+ *                          （共 3 次 kick，每次后 wai_flg(4,0x20000000,2)），
+ *                          最后写 0 → 0x40060080 停机。
+ *     0x14AAxx/0x1449xx/0x19F6xx 也走同一协议（命令 0x2800/0x4300/0x6800 等）。
+ *   另一个命令寄存器 0x400600180（+0x180）写 0x4000/0x4004 后
+ *   清 flag4 除 bit31 外所有位并 wai_flg(4,0x80000000,2)（0x146D38/0x146D5A）。
+ *   两块命令共同的"完成"出口就是 vec 0x25 的 ISR（ROM 0x042AD2）：
+ *      r6 = u16[0x40060032]
+ *      bit 0x20 → 写回 r6 到 +0x32（应答），set_flg(4, 0x20000000)
+ *      bit 0x08 → set_flg(4, 0x40000000)
+ *      bit 0x04 → set_flg(4, 0x80000000)
+ *   固件从未自己写 +0x32 的完成位，完成位由硬件置位；固件只写回读到的值。
+ *   当前 QEMU 没建这块（写进未映射、读回 0），所以：
+ *     - 不发 vec 0x25（isr_runtime.md：vec 0x25 全程 0 次受理）
+ *     - ISR 不执行 → flag4 bit29 永不置位 → wai_flg 永久阻塞。
+ *
+ * 最小硬件语义（模型）：
+ *   +0x00..+0x1FF  寄存器影子（大端字节存，读回上次写入值，含 +0x12/+0x14 时序、
+ *                  +0x80..+0x98 命令/几何/帧缓冲指针、+0x180 命令）
+ *   +0x80 写命令：写 0 = 停机（清完成位 0x20 并撤销 vec 0x25）；写非 0 = 启动
+ *                  一笔传输 → 置 status bit 0x20 并经 fr_request_irq 请求 vec 0x25。
+ *   +0x180 写命令：写非 0（0x4000/0x4004）→ 置 status bit 0x04 并请求 vec 0x25；
+ *                  写 0 = 清 bit 0x04。
+ *   +0x32 读（u16）：返回 status（bit 0x20/0x08/0x04）；+0x32 写：按写入位做
+ *                  W1C 应答（固件写回刚读到的 r6），status 清 0 时撤销 vec 0x25。
+ *   复位：清全部寄存器影子/status/计数并撤销 vec 0x25（不让旧的挂起活过 reset）。
+ *
+ * 模型假设（真机时序未导出）：
+ *   1. "完成"在命令写入的瞬间发生（零延迟）。真机应是帧/EDMA 传输完成后置状态；
+ *      零延迟与"先等再完成"在这个固件里等价——固件都是 kick 后立刻 wai_flg，
+ *      ISR 先跑就把 flag 置好让 wai_flg 立即返回，后跑就唤醒等待，两种都会被
+ *      真实的 wai_flg 服务消费，不改任何固件状态机。
+ *   2. 级号默认 0x17：来自固件初始化循环 0x120B0E..0x120B1E 对 ICR 0x455 的写值
+ *      （ldub/mask 0xE0/or 0x17/stb；同一循环中 tick vec 0x18 的 ICR 0x448 跳过，
+ *      由 0x040456 单独写 0x12）。可用 D300_DISP_DONE_LVL 覆盖做 A/B。
+ *   3. 0x40060000 块按 0x400 窗口建模（固件写到的最高偏移是 +0x192）。
+ *   4. 命令字的具体编码不解释：除 0（停机）外任何非 0 值都视为"启动一笔"。
+ * ========================================================================== */
+
+#define OSD_CMD80_OFF   0x80
+#define OSD_CMD180_OFF  0x180
+#define OSD_STATUS_OFF  0x32
+#define OSD_ST_DONE20   0x0020
+#define OSD_ST_DONE04   0x0004
+
+/* DMA 块 0x40020000+0x2000 的完成事件（0x146710 绘图/搬运函数等待 flag4 bit19）：
+ *   固件在 0x146710 里配置 0x40020000/0x40021000 → clr_flg(4,0xFFF7FFFF)
+ *   （只保留 bit19=0x80000）→ orh #0x8000,@0x40021FFC → 写 0x40021000/0x40020000
+ *   → wai_flg(4,0x80000,2)（0x146876）。完成由 ISR 0x042C9E（倒序向量表
+ *   TBR=0xEFC00：槽 = TBR+(255-vec)*4，vec 0x27 槽 0xEFF60 → 0x042C9E；
+ *   固件 ICR 0x457=0x17，见 0x120B32..0x120B42）给出：
+ *     r0 = u16[0x40021FFE]（0x40021000 + 0xFFE）
+ *     bit 0x8000 → 写回 0x8000（W1C 应答）→ set_flg(4, 0x80000)
+ *   模型假设：写启动命令（armed 后写 0x40020000+0）即完成，零延迟。 */
+#define D300_DISP_DMA_BASE 0x40020000
+#define D300_DISP_DMA_SIZE 0x00002000
+#define DMA_ARM_OFF        0x1FFC
+#define DMA_ARM_BIT        0x8000
+#define DMA_STATUS_OFF     0x1FFE
+#define DMA_ST_DONE        0x8000
+
+typedef struct D300DispDone {
+    MemoryRegion iomem;
+    MemoryRegion dma_iomem;
+    CPUArchState *env;
+    uint8_t regs[D300_DISP_DONE_SIZE];
+    uint16_t status;
+    bool active;
+    bool log_all;
+    uint8_t vec;
+    uint8_t level;
+    uint32_t kicks;
+    uint32_t acks;
+    uint32_t status_reads;
+    uint32_t n_write;
+    /* DMA 块 0x40020000+0x2000 */
+    uint8_t dma_regs[D300_DISP_DMA_SIZE];
+    uint16_t dma_status;
+    bool dma_armed;
+    uint8_t dma_vec;
+    uint8_t dma_level;
+    uint32_t dma_kicks;
+    uint32_t dma_acks;
+    uint32_t dma_status_reads;
+    uint32_t n_dma_write;
+} D300DispDone;
+
+static uint8_t osd_env_u8(const char *name, uint8_t dflt)
+{
+    const char *v = getenv(name);
+
+    if (v == NULL || *v == '\0') {
+        return dflt;
+    }
+    return (uint8_t)strtoul(v, NULL, 0);
+}
+
+static uint16_t osd_reg16(const D300DispDone *s, hwaddr off)
+{
+    return (uint16_t)((s->regs[off] << 8) | s->regs[off + 1]);
+}
+
+static uint64_t dispdone_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300DispDone *s = opaque;
+    uint8_t buf[8];
+    uint64_t v = 0;
+    unsigned i;
+
+    if (size > sizeof(buf) || off + size > D300_DISP_DONE_SIZE) {
+        return 0;
+    }
+    memcpy(buf, s->regs + off, size);
+    /* +0x32 状态字由设备持有：覆盖影子里的值 */
+    for (i = 0; i < size; i++) {
+        hwaddr a = off + i;
+
+        if (a == OSD_STATUS_OFF) {
+            buf[i] = (uint8_t)(s->status >> 8);
+        } else if (a == OSD_STATUS_OFF + 1) {
+            buf[i] = (uint8_t)(s->status & 0xFF);
+        }
+    }
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | buf[i];
+    }
+    if (off <= OSD_STATUS_OFF && off + size > OSD_STATUS_OFF) {
+        s->status_reads++;
+        if (s->log_all || s->status_reads <= 4) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DISPDONE: 读状态 #%u -> 0x%04x（step=%" PRIu64
+                          " pc=%08x）\n", s->status_reads, s->status,
+                          lcd_step(), lcd_pc());
+        }
+    }
+    return v;
+}
+
+/* 一次写里覆盖 +0x32 的字节 → 组成 16 位 W1C 掩码/值 */
+static void osd_status_write(D300DispDone *s, hwaddr off, uint64_t val,
+                             unsigned size)
+{
+    uint16_t wval = 0;
+    uint16_t wmask = 0;
+    uint16_t old = s->status;
+    unsigned i;
+
+    for (i = 0; i < size; i++) {
+        hwaddr a = off + i;
+        uint8_t b = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+
+        if (a == OSD_STATUS_OFF) {
+            wval |= (uint16_t)b << 8;
+            wmask |= 0xFF00;
+        } else if (a == OSD_STATUS_OFF + 1) {
+            wval |= (uint16_t)b;
+            wmask |= 0x00FF;
+        }
+    }
+    if (wmask == 0) {
+        return;
+    }
+    /* 固件把刚读到的 r6 原样写回：W1C 清掉已应答的位 */
+    s->status &= (uint16_t)~(wval & wmask);
+    s->regs[OSD_STATUS_OFF] = (uint8_t)(s->status >> 8);
+    s->regs[OSD_STATUS_OFF + 1] = (uint8_t)(s->status & 0xFF);
+    s->acks++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-DISPDONE: 应答 #%u（写 0x%04x，mask 0x%04x）status 0x%04x"
+                  " -> 0x%04x（step=%" PRIu64 " pc=%08x）\n",
+                  s->acks, wval, wmask, old, s->status, lcd_step(), lcd_pc());
+    if (s->status == 0 && s->env) {
+        fr_cancel_irq(s->env, s->vec);
+    }
+}
+
+static void osd_cmd_write(D300DispDone *s, hwaddr off, uint16_t cmd)
+{
+    uint16_t bit;
+    const char *what;
+
+    if (off == OSD_CMD80_OFF) {
+        bit = OSD_ST_DONE20;
+        what = "+0x80";
+    } else {
+        bit = OSD_ST_DONE04;
+        what = "+0x180";
+    }
+    if (cmd != 0) {
+        s->active = true;
+        s->status |= bit;
+        s->kicks++;
+        if (s->log_all || s->kicks <= 8 || (s->kicks % 64) == 0) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DISPDONE: 命令 #%u（%s <- 0x%04x）→ status |= 0x%02x"
+                          "（现 0x%04x），请求 vec 0x%02x 级 0x%02x（step=%" PRIu64
+                          " pc=%08x）\n",
+                          s->kicks, what, cmd, bit, s->status, s->vec, s->level,
+                          lcd_step(), lcd_pc());
+        }
+        if (s->env) {
+            fr_request_irq(s->env, s->vec, s->level);
+        }
+    } else {
+        bool was = s->active;
+        s->active = false;
+        if (s->status & bit) {
+            s->status &= (uint16_t)~bit;
+            s->regs[OSD_STATUS_OFF] = (uint8_t)(s->status >> 8);
+            s->regs[OSD_STATUS_OFF + 1] = (uint8_t)(s->status & 0xFF);
+        }
+        if (s->status == 0 && s->env) {
+            fr_cancel_irq(s->env, s->vec);
+        }
+        if (s->log_all || was) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DISPDONE: 停机（%s <- 0），status 清 0x%02x（现 0x%04x）\n",
+                          what, bit, s->status);
+        }
+    }
+}
+
+static void dispdone_write(void *opaque, hwaddr off, uint64_t val,
+                           unsigned size)
+{
+    D300DispDone *s = opaque;
+    unsigned i;
+
+    if (size > 4 || off + size > D300_DISP_DONE_SIZE) {
+        return;
+    }
+    s->n_write++;
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DISPDONE: W %08x = 0x%0*" PRIx64 " size=%u step=%"
+                      PRIu64 " pc=%08x\n",
+                      (unsigned)(D300_DISP_DONE_BASE + off), size * 2, val,
+                      size, lcd_step(), lcd_pc());
+    }
+    for (i = 0; i < size; i++) {
+        s->regs[off + i] = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+    }
+    /* 状态寄存器应答（W1C） */
+    if (off <= OSD_STATUS_OFF + 1 && off + size > OSD_STATUS_OFF) {
+        osd_status_write(s, off, val, size);
+    }
+    /* 命令寄存器：等写覆盖到"低字节"时用 16 位组合值触发（兼容 sth 整写
+     * 以及极端情况下拆成两次 1 字节写） */
+    if (off <= OSD_CMD80_OFF + 1 && off + size > OSD_CMD80_OFF + 1) {
+        osd_cmd_write(s, OSD_CMD80_OFF, osd_reg16(s, OSD_CMD80_OFF));
+    }
+    if (off <= OSD_CMD180_OFF + 1 && off + size > OSD_CMD180_OFF + 1) {
+        osd_cmd_write(s, OSD_CMD180_OFF, osd_reg16(s, OSD_CMD180_OFF));
+    }
+}
+
+static const MemoryRegionOps dispdone_ops = {
+    .read = dispdone_read,
+    .write = dispdone_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
+};
+
+/* ---------------------- DMA 块 0x40020000 完成事件 ---------------------- */
+
+static uint16_t dma_reg16(const D300DispDone *s, hwaddr off)
+{
+    return (uint16_t)((s->dma_regs[off] << 8) | s->dma_regs[off + 1]);
+}
+
+static void dma_status_sync(D300DispDone *s)
+{
+    s->dma_regs[DMA_STATUS_OFF] = (uint8_t)(s->dma_status >> 8);
+    s->dma_regs[DMA_STATUS_OFF + 1] = (uint8_t)(s->dma_status & 0xFF);
+}
+
+static void dispdma_complete(D300DispDone *s, uint16_t cmd)
+{
+    s->dma_armed = false;
+    s->dma_status |= DMA_ST_DONE;
+    dma_status_sync(s);
+    s->dma_kicks++;
+    if (s->log_all || s->dma_kicks <= 8 || (s->dma_kicks % 64) == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DISPDONE: DMA 命令 #%u（0x40020000 <- 0x%04x）→ "
+                      "status |= 0x%04x（现 0x%04x），请求 vec 0x%02x 级 0x%02x"
+                      "（step=%" PRIu64 " pc=%08x）\n",
+                      s->dma_kicks, cmd, DMA_ST_DONE, s->dma_status,
+                      s->dma_vec, s->dma_level, lcd_step(), lcd_pc());
+    }
+    if (s->env) {
+        fr_request_irq(s->env, s->dma_vec, s->dma_level);
+    }
+}
+
+static uint64_t dispdma_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300DispDone *s = opaque;
+    uint8_t buf[8];
+    uint64_t v = 0;
+    unsigned i;
+
+    if (size > sizeof(buf) || off + size > D300_DISP_DMA_SIZE) {
+        return 0;
+    }
+    memcpy(buf, s->dma_regs + off, size);
+    for (i = 0; i < size; i++) {
+        hwaddr a = off + i;
+
+        if (a == DMA_STATUS_OFF) {
+            buf[i] = (uint8_t)(s->dma_status >> 8);
+        } else if (a == DMA_STATUS_OFF + 1) {
+            buf[i] = (uint8_t)(s->dma_status & 0xFF);
+        }
+    }
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | buf[i];
+    }
+    if (off < DMA_STATUS_OFF + 2 && off + size > DMA_STATUS_OFF) {
+        s->dma_status_reads++;
+        if (s->log_all || s->dma_status_reads <= 4) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DISPDONE: DMA 读状态 #%u -> 0x%04x（step=%" PRIu64
+                          " pc=%08x）\n", s->dma_status_reads, s->dma_status,
+                          lcd_step(), lcd_pc());
+        }
+    }
+    return v;
+}
+
+static void dispdma_write(void *opaque, hwaddr off, uint64_t val,
+                          unsigned size)
+{
+    D300DispDone *s = opaque;
+    unsigned i;
+
+    if (size > 4 || off + size > D300_DISP_DMA_SIZE) {
+        return;
+    }
+    s->n_dma_write++;
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DISPDONE: Wd %08x = 0x%0*" PRIx64 " size=%u step=%"
+                      PRIu64 " pc=%08x\n",
+                      (unsigned)(D300_DISP_DMA_BASE + off), size * 2, val,
+                      size, lcd_step(), lcd_pc());
+    }
+    for (i = 0; i < size; i++) {
+        s->dma_regs[off + i] = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+    }
+    /* 0x40021FFE：完成状态位 0x8000，固件写回 0x8000 做 W1C 应答 */
+    if (off < DMA_STATUS_OFF + 2 && off + size > DMA_STATUS_OFF) {
+        uint16_t wval = 0;
+        uint16_t wmask = 0;
+        uint16_t old = s->dma_status;
+
+        for (i = 0; i < size; i++) {
+            hwaddr a = off + i;
+            uint8_t b = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+
+            if (a == DMA_STATUS_OFF) {
+                wval |= (uint16_t)b << 8;
+                wmask |= 0xFF00;
+            } else if (a == DMA_STATUS_OFF + 1) {
+                wval |= (uint16_t)b;
+                wmask |= 0x00FF;
+            }
+        }
+        if (wmask != 0) {
+            s->dma_status &= (uint16_t)~(wval & wmask);
+            dma_status_sync(s);
+            s->dma_acks++;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DISPDONE: DMA 应答 #%u（写 0x%04x，mask 0x%04x）"
+                          "status 0x%04x -> 0x%04x（step=%" PRIu64 " pc=%08x）\n",
+                          s->dma_acks, wval, wmask, old, s->dma_status,
+                          lcd_step(), lcd_pc());
+            if (s->dma_status == 0 && s->env) {
+                fr_cancel_irq(s->env, s->dma_vec);
+            }
+        }
+    }
+    /* 0x40021FFC：orh #0x8000 置位 → 武装下一次启动写 */
+    if (off < DMA_ARM_OFF + 2 && off + size > DMA_ARM_OFF) {
+        uint16_t aval = 0;
+
+        for (i = 0; i < size; i++) {
+            hwaddr a = off + i;
+            uint8_t b = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+
+            if (a == DMA_ARM_OFF) {
+                aval |= (uint16_t)b << 8;
+            } else if (a == DMA_ARM_OFF + 1) {
+                aval |= (uint16_t)b;
+            }
+        }
+        if (aval & DMA_ARM_BIT) {
+            s->dma_armed = true;
+        }
+    }
+    /* 启动写：armed 后写 0x40020000+0（非 0）→ 一笔 DMA 完成 */
+    if (s->dma_armed && off <= 1 && off + size > 0) {
+        uint16_t cmd = dma_reg16(s, 0);
+
+        if (cmd != 0) {
+            dispdma_complete(s, cmd);
+        }
+    }
+}
+
+static const MemoryRegionOps dispdma_ops = {
+    .read = dispdma_read,
+    .write = dispdma_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
+};
+
+static void d300_dispdone_reset(void *opaque)
+{
+    D300DispDone *s = opaque;
+    bool dirty = s->n_write != 0 || s->status != 0 ||
+                 s->n_dma_write != 0 || s->dma_status != 0;
+
+    memset(s->regs, 0, sizeof(s->regs));
+    s->status = 0;
+    s->active = false;
+    s->kicks = 0;
+    s->acks = 0;
+    s->status_reads = 0;
+    s->n_write = 0;
+    memset(s->dma_regs, 0, sizeof(s->dma_regs));
+    s->dma_status = 0;
+    s->dma_armed = false;
+    s->dma_kicks = 0;
+    s->dma_acks = 0;
+    s->dma_status_reads = 0;
+    s->n_dma_write = 0;
+    if (s->env) {
+        fr_cancel_irq(s->env, s->vec);
+        fr_cancel_irq(s->env, s->dma_vec);
+    }
+    if (dirty) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DISPDONE: reset（寄存器影子/状态/计数清零，撤销 vec 0x%02x"
+                      "/0x%02x）\n", s->vec, s->dma_vec);
+    }
+}
+
+void d300_add_dispdone(MachineState *machine, CPUArchState *env)
+{
+    D300DispDone *s = g_new0(D300DispDone, 1);
+
+    s->env = env;
+    s->vec = osd_env_u8("D300_DISP_DONE_VEC", 0x25);
+    s->level = osd_env_u8("D300_DISP_DONE_LVL", 0x17);
+    s->dma_vec = osd_env_u8("D300_DISP_DMA_VEC", 0x27);
+    s->dma_level = osd_env_u8("D300_DISP_DMA_LVL", 0x17);
+    s->log_all = d300_env_on("D300_DISP_DONE_LOG");
+    qemu_register_reset(d300_dispdone_reset, s);
+
+    memory_region_init_io(&s->iomem, NULL, &dispdone_ops, s, "d300.dispdone",
+                          D300_DISP_DONE_SIZE);
+    memory_region_add_subregion_overlap(get_system_memory(),
+                                        D300_DISP_DONE_BASE, &s->iomem, 1);
+    memory_region_init_io(&s->dma_iomem, NULL, &dispdma_ops, s, "d300.dispdma",
+                          D300_DISP_DMA_SIZE);
+    memory_region_add_subregion_overlap(get_system_memory(),
+                                        D300_DISP_DMA_BASE, &s->dma_iomem, 1);
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-DISPDONE: 0x%08x +0x%x 已建模（命令 +0x80→完成 0x20 / "
+                  "+0x180→完成 0x04，+0x32 写回 W1C，vec 0x%02x 级 0x%02x；"
+                  "模型假设：命令写入即完成；写日志=%s）\n",
+                  D300_DISP_DONE_BASE, D300_DISP_DONE_SIZE, s->vec, s->level,
+                  s->log_all ? "on" : "off");
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-DISPDONE: DMA 0x%08x +0x%x 已建模（+0x%x orh 0x%04x 武装，"
+                  "+0x0 写非 0 启动 → +0x%x 状态 0x%04x，vec 0x%02x 级 0x%02x；"
+                  "模型假设：启动写即完成）\n",
+                  D300_DISP_DMA_BASE, D300_DISP_DMA_SIZE,
+                  DMA_ARM_OFF, DMA_ARM_BIT, DMA_STATUS_OFF, DMA_ST_DONE,
+                  s->dma_vec, s->dma_level);
 }
