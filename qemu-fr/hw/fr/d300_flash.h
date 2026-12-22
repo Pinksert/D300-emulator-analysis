@@ -8,7 +8,7 @@
  * 仅在 D300_FLASH=1 时建立（默认不建，保持既有 ROM 只读语义与 35/35 闸门）。
  *
  * 覆盖命令（默认同步完成，原有升级流程语义不变）：
- *   0xAA@unlock1, 0x55@unlock2, 0x90 (读 ID), 0x80 (擦除准备),
+ *   0xAA@unlock1, 0x55@unlock2, 0x90 (读 ID), 0x98 (CFI Query), 0x80 (擦除准备),
  *   0xAA, 0x55, 0x30@sector (4KB 扇区擦除),
  *   0xAA, 0x55, 0x80, 0xAA, 0x55, 0x10 (整片擦除，原有行为),
  *   0xAA, 0x55, 0x80, 0xAA, 0x55, 0x50@block (4KB 块擦除，与扇区同粒度；
@@ -17,14 +17,49 @@
  *       0xAA, 0x55, 0x80, 0xAA, 0x55, 0x60),
  *   0xAA, 0x55, 0xA0, then halfword data -> target,
  *   0xAA, 0x55, 0xB0, then 1-byte data -> target (字节编程),
- *   0xAA, 0x55, 0x70 (状态读模式：读 base 返回 0x80=就绪 / 0x00=忙),
- *   0xAA, 0x55, 0x90 (读 ID 模式) / 0xF0 (退出 ID/状态模式并复位命令态)
+ *   0xAA, 0x55, 0x70 (状态读模式：读 base 返回 0x80=就绪 / 0x00=忙；
+ *       失败锁存时并置 DQ5=0x20 → 0xA0),
+ *   0xAA, 0x55, 0x90 (读 ID 模式) / 0xF0 (退出 ID/状态/CFI 模式并复位命令态、
+ *       清除 DQ5 错误锁存)
+ *   0x50 (模型扩展：单周期或 AA,55,50 清状态/错误锁存；状态读模式下 0x50 同样
+ *       清错并保持状态读；注意既有 0x80+0x50 擦除路径不受影响)
  *
- * 未实现 CFI 0x98：避免凭记忆伪造 SST39VF6401B CFI 表项（数据手册表值未
- * 在仓库内验证），0x98 仍按未知命令忽略并计数。0x70 状态读只建模 DQ7
- * （忙 0/就绪 1）；DQ6 toggle 默认关闭，可选 D300_FLASH_DQ6=1 开启（由
- * target/fr 的读后钩子 fr_flash_load_cb 覆盖 busy 期间 base 读的返回值：
- * DQ7=0 且 DQ6 在连续读间 0x00/0x40 交替）；DQ5/Erase-Error 固定 0。
+ * CFI Query（0x98）：
+ *   解锁序列 AA@unlock1, 55@unlock2, 98@unlock1 进入；返回 JEDEC CFI 字节表
+ *   （flash 偏移 0x10 起 "Q R Y"）。表值依据 Microchip/SST SST39VF6401B/
+ *   SST39VF6402B 数据手册 DS20005008B/C (2006 S71288-02-000) Table 7/8/9：
+ *     0x10..0x12 = 51 52 59；0x13..0x14 = 02 00 (Primary OEM command set 0002h)
+ *     0x15..0x1A = 0；0x1B=27h, 0x1C=36h (VDD 2.7..3.6V)；
+ *     0x1F=03h, 0x20=00h, 0x21=04h, 0x22=05h, 0x23=01h,0x24=00h,0x25=01h,0x26=01h；
+ *     0x27=17h (device size 2^23 = 8MiB)，0x28..0x29=01 00 (x16 async)，
+ *     0x2C=02h (2 erase regions)；
+ *     region0: 0x2D..0x30 = FF 07 10 00 → 2048×4KB sectors；
+ *     region1: 0x31..0x34 = 7F 00 00 01 → 128×64KB blocks。
+ *   模型映射窗口只有低 7MiB(0x700000)，但 CFI 按真实 SST39VF6401B 器件报告
+ *   8MiB（2^N 字段无法编码 7MiB；与 D300_FLASH=1 已映射窗口的差异在头注释
+ *   明确：超出窗口的地址不会命中 flash 区域/被 size 检查忽略）。
+ *   0x00..0x03 是模型扩展字段，按大端 16 位字镜像既有 0x90 ID：
+ *   00 BF 23 4A（FLASH_ID_MFG=00BFh、FLASH_ID_DEV=234Ah；真实 6401B 手册
+ *   Table 3 Device ID 为 236Dh，但为不破坏既有 0x90 读 ID 行为，CFI 只镜像
+ *   模型 ID 而并非另造 ID）。
+ *   读路径由 fr_flash_load_cb 在 CFI 模式按地址返回表字节并支持字节/半字/
+ *   字读取（大端组合），不写入/复制到 RAM 或 shadow；写 0xF0（兼容 0x90/0x70）
+ *   退出恢复原数据，未解锁的 0x98 按未知命令忽略并计数。
+ *
+ * DQ5 / Erase-Error / Program-Error（模型扩展，需说明）：
+ *   实测 SST39VF6401B 数据手册只定义 DQ7 Data# Polling 与 DQ6/DQ2 Toggle，
+ *   没有 DQ5 或 Clear Status Register 命令（Table 6 中 50h 为 Sector-Erase
+ *   第六周期命令）。为满足故障注入编排，本模型沿用 JEDEC/AMD 风格位定义：
+ *     DQ5 (bit5=0x20)：1=Timing/Erase/Program Error（失败锁存）
+ *   正常操作 DQ5=0；D300_FLASH_ERASE_FAIL_AT=<n>/D300_FLASH_PROG_FAIL_AT=<n>
+ *   注入的擦/写失败会锁存 DQ5=1，且操作同步中止：
+ *     - 0x70 状态读与失败后非忙 base 读经读后钩子返回
+ *       DQ7=1(就绪)/DQ6=0(未忙不翻转)/DQ5=1 = 0xA0（按读宽度复制，不污染
+ *       RAM/shadow/mmap）；未开 D300_FLASH_DQ6=1 时 DQ6 恒 0，开启后仅在
+ *       busy 窗口内翻转，语义保持。
+ *   清错路径：flash_reset；新擦除/编程命令开始（0x80/0xA0/0xB0 及实际
+ *   erase/program 入口）；写 0x50（单周期或 AA,55,50；状态读模式下也接受）；
+ *   写 0xF0（退出/复位）。失败注入计数与日志保持原样。
  *
  * 环境变量：
  *   D300_FLASH=1           启用可写 flash 模型（机器 init 时建）
@@ -55,6 +90,9 @@
  *                          受保护扇区。
  *   D300_FLASH_STATS=1     配合 D300_FLASH_LOG=1，在每次 flash_reset 打一行
  *                          累计统计（命令/编程/擦除/忽略/忙时忽略/保护忽略）。
+ *   D300_FLASH_ERASE_FAIL_AT=<n> / D300_FLASH_PROG_FAIL_AT=<n>
+ *                          第 n 次擦除/编程注入失败并锁存 DQ5=1（不修改
+ *                          shadow/mmap），供故障回归探针使用。
  */
 typedef struct D300Flash D300Flash;
 

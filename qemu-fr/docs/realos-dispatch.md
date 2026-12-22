@@ -9073,3 +9073,16 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   `probe_acpu_reset.py` 27/27。
 * 升级负路径：`probe_fw_update_negative.py` 80/80（全失败路径零擦写 diff=0；`B3000111.BIN`
   被通配接受、`Ver.9.99 ` 重算 CRC 可通过）。`gate_all.sh` 48 维全绿。
+
+
+## 155. CFI/DQ5、CIS22、按键输入线与整体 0x17AC50（2026-12-22）
+
+* Flash：CFI `0x98` 查询表（SST39VF6401B DS20005008B Table 7/8/9，器件 8MiB / 窗口 7MiB）、
+  DQ5 失败锁存 `0xA0` 与清错路径；`probe_flash_model.py` 48/48。
+* CF：`D300_CF_CIS22=1` 由 `cf_build_cis()` 在 `0x60001072` 提供 `CISTPL_FUNCE` tuple；
+  `probe_d442_event22_chain.py` 28/28，默认关/坏 payload 负对照保留；真机卡 CIS 未硬件确认。
+* 按键：`d300_key.c` 默认关输入线模型（`D300_KEY=1`），`probe_key_matrix.py` 23/23：
+  固件 `0x137BE2`/`0x138A2C` 把端口变成 `DEE1`/事件字；非完整键盘矩阵/未导航到菜单屏。
+* `0x17AC50`：`probe_fw_update_ac50.py` 22/22，真实 UI 任务 7 上下文整体执行成功（记录区上界
+  替身边界内）；`0x1203CC` 是记录区 flash 落盘而非 UI/PTP 并发流，无替身仍被上 1MB 记录区
+  flash 模型缺口阻塞。`gate_all.sh` 50 维全绿。

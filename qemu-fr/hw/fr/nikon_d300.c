@@ -44,6 +44,7 @@
 #include "d300_lcd.h"
 #include "d300_flash.h"
 #include "d300_fwpeer.h"
+#include "d300_key.h"
 
 /* NEED_CPU_H 由构建系统给出（meson 的 -DNEED_CPU_H），
  * 这里包含的是 target/fr/cpu.h（-I target/fr）。 */
@@ -1257,6 +1258,13 @@ static void d300_b_init(MachineState *machine)
             if (xp != NULL && *xp != '\0' && *xp != '0') {
                 d300_add_expeed(machine, D300_EXPEED_BASE);
             }
+        }
+        /*
+         * 真实输入线的默认关模型（D300_KEY=1）：覆盖 0x70000008/0C 输入位，
+         * 见 d300_key.h 与 results/analysis/key_scan_matrix.md。
+         */
+        if (d300_env_on("D300_KEY")) {
+            d300_add_key(machine);
         }
         /*
          * 0x4002_0000（DMA）/ 0x4004_0000（显示控制器）—— 只记录、不生效。

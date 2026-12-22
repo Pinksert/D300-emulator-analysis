@@ -21,6 +21,14 @@ qemu-fr/hw/fr/d300_flash.c 的 fr_flash_store_cb 并断言：
   F. D300_FLASH_DQ6=1：忙时 base 连续两次读返回 DQ7=0 且 DQ6 翻转
      （0x00/0x40 交替），结束后恢复真实内容；日志含 busy done polls>0；
      忙时写被忽略并输出 WARNING store while busy。
+  G. CFI Query 0x98（解锁 AA 55 98）：偏移 0x10 起 "QRY"、SST39VF6401B
+     Table 7/8/9 尺寸/擦除区布局/接口/时序值、模型设备 ID 镜像；字节/半字/
+     字读取；CFI 内写被忽略；0xF0 与 0x90/0x70 退出恢复原数据；未解锁 0x98
+     被忽略且计数；不污染镜像。
+  H. DQ5/Erase-Error/Program-Error（模型扩展）：注入擦除/编程失败后 0x70
+     状态读与失败后 base 读返回 DQ7=1/DQ6=0/DQ5=1 (0xA0)；0x50（状态模式、
+     单周期、AA 55 50）、0xF0、新擦除/编程命令、system_reset 清错；失败与
+     清错不污染 shadow/镜像；D300_FLASH_DQ6=1 语义保持。
 
 退出码：0 全部 PASS；1 有 FAIL；2 缺少 QEMU/固件。
 """
@@ -604,6 +612,275 @@ def test_timing_dq6():
              txt.count("WARNING store while busy")))
 
 
+
+def test_cfi():
+    a = Asm()
+    # 槽位：0=0x2000 原值 4=未解锁 0x98 后 0x10 原值
+    # 8/12/16=QRY 20=0x13 24=0x14
+    # 28/32=1B/1C 36=1F 40=22 44=25 48=26
+    # 52/56/60=27/28/2C 64..92=2D..34 96/100/104=ID 半字/半字/字
+    # 108/112=0x10 半字/字 116=CFI 内写后仍 Q 120/124/140=退出后原数据
+    # 128=重入 Q 132=0x90 退出后原数据 136=0x70 退出后原数据
+    emit_read_to_out(a, "b", FLASH_BASE + 0x2000, 0)
+    emit_store8(a, UNLOCK1, 0x98)             # 未解锁 0x98：应忽略
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 4)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x98)
+    for off, slot in ((0x10, 8), (0x11, 12), (0x12, 16), (0x13, 20),
+                      (0x14, 24), (0x1B, 28), (0x1C, 32), (0x1F, 36),
+                      (0x22, 40), (0x25, 44), (0x26, 48), (0x27, 52),
+                      (0x28, 56), (0x2C, 60), (0x2D, 64), (0x2E, 68),
+                      (0x2F, 72), (0x30, 76), (0x31, 80), (0x32, 84),
+                      (0x33, 88), (0x34, 92)):
+        emit_read_to_out(a, "b", FLASH_BASE + off, slot)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x00, 96)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x02, 100)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x00, 104)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x10, 108)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x10, 112)
+    emit_store8(a, FLASH_BASE + 0x2000, 0x00)  # CFI 内写：忽略，不退出
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 116)
+    emit_store8(a, UNLOCK1, 0xF0)              # 0xF0 退出
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 120)
+    emit_read_to_out(a, "w", FLASH_BASE, 124)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x98)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 128)
+    emit_store8(a, UNLOCK1, 0x90)              # 0x90 兼容退出
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 132)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x98)
+    emit_store8(a, UNLOCK1, 0x70)              # 0x70 兼容退出
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 136)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x2000, 140)
+    emit_marker_and_spin(a)
+
+    res = run_prog("cfi", a.link(),
+                   dict(D300_FLASH_STATS="1"), do_reset=True)
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt_reset", "")
+    check("F0. 未解锁 0x98 被忽略（读回原数据且日志/统计计入忽略）",
+          res.get("marker") == MARK_VAL
+          and u32(out, 4) == fw[0x10]
+          and "FR-FLASH: 忽略非命令写" in res.get("txt", "")
+          and (last_stat(txt, "忽略") or 0) >= 2,
+          "read=%#x expect=%#x ignore=%s"
+          % (u32(out, 4), fw[0x10], last_stat(txt, "忽略")))
+    check("F1. 0x98 进入 CFI 查询：偏移 0x10..0x12 读回 Q/R/Y (0x51/0x52/0x59)",
+          u32(out, 8) == 0x51 and u32(out, 12) == 0x52 and u32(out, 16) == 0x59,
+          "QRY=%#x %#x %#x" % (u32(out, 8), u32(out, 12), u32(out, 16)))
+    check("F2. CFI 命令集/系统接口值符合 SST39VF6401B Table 7/8",
+          u32(out, 20) == 0x02 and u32(out, 24) == 0x00
+          and u32(out, 28) == 0x27 and u32(out, 32) == 0x36
+          and u32(out, 36) == 0x03 and u32(out, 40) == 0x05
+          and u32(out, 44) == 0x01 and u32(out, 48) == 0x01,
+          "cmdset=%#x 13=%#x 1B=%#x 1C=%#x 1F=%#x 22=%#x 25=%#x 26=%#x"
+          % (u32(out, 20), u32(out, 24), u32(out, 28), u32(out, 32),
+             u32(out, 36), u32(out, 40), u32(out, 44), u32(out, 48)))
+    check("F3. CFI 尺寸/擦除区布局：8MiB、2048x4KB 扇区、128x64KB 块",
+          u32(out, 52) == 0x17 and u32(out, 56) == 0x01
+          and u32(out, 60) == 0x02
+          and u32(out, 64) == 0xFF and u32(out, 68) == 0x07
+          and u32(out, 72) == 0x10 and u32(out, 76) == 0x00
+          and u32(out, 80) == 0x7F and u32(out, 84) == 0x00
+          and u32(out, 88) == 0x00 and u32(out, 92) == 0x01,
+          "size=%#x if=%#x regions=%#x sec=%02x%02x sz=%02x%02x blk=%02x%02x bsz=%02x%02x"
+          % (u32(out, 52), u32(out, 56), u32(out, 60),
+             u32(out, 64), u32(out, 68), u32(out, 72), u32(out, 76),
+             u32(out, 80), u32(out, 84), u32(out, 88), u32(out, 92)))
+    check("F4. CFI 偏移 0x00..0x03 设备 ID 镜像 0x00BF/0x234A（半字/字读取）",
+          u32(out, 96) == 0x00BF and u32(out, 100) == 0x234A
+          and u32(out, 104) == 0x00BF234A,
+          "mfg=%#x dev=%#x word=%#x"
+          % (u32(out, 96), u32(out, 100), u32(out, 104)))
+    check("F5. CFI 表支持半字/字读取（0x10 起 Q/R/Y/02 按大端组合）",
+          u32(out, 108) == 0x5152 and u32(out, 112) == 0x51525902,
+          "h=%#x w=%#x" % (u32(out, 108), u32(out, 112)))
+    check("F6. CFI 查询模式内写被忽略（不退出、不改表内容）",
+          u32(out, 116) == 0x51,
+          "byte10=%#x" % u32(out, 116))
+    check("F7. 0xF0 退出 CFI 后恢复原数据（0x10/base 首 4 字节/0x2000）",
+          u32(out, 120) == fw[0x10] and out[124:128] == fw[0:4]
+          and u32(out, 140) == fw[0x2000],
+          "10=%#x base=%s 2000=%#x" % (u32(out, 120), out[124:128].hex(),
+                                       u32(out, 140)))
+    check("F8. 0x90/0x70 也可退出 CFI 模式并恢复原数据",
+          u32(out, 128) == 0x51 and u32(out, 132) == fw[0x10]
+          and u32(out, 136) == fw[0x10],
+          "reenter=%#x exit90=%#x exit70=%#x"
+          % (u32(out, 128), u32(out, 132), u32(out, 136)))
+    img = res.get("img", b"")
+    check("F9. CFI 查询/忽略写不污染 7MB 持久化镜像",
+          len(img) == FLASH_SIZE and img == fw, "len=%d" % len(img))
+
+
+def test_dq5_erase_fail():
+    a = Asm()
+    # 0=0x1000 原字节 4=失败后 base 字节 8=失败后 base 字
+    # 12=失败后扇区字节 16=0x70 状态 20=0x50 清错后状态
+    # 24=退出后 base 28=退出后扇区
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 0)
+    emit_erase_sector(a, FLASH_BASE + 0x1000)       # 第 1 次擦除注入失败
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_read_to_out(a, "w", FLASH_BASE, 8)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 12)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x70)
+    emit_read_to_out(a, "b", FLASH_BASE, 16)
+    emit_store8(a, UNLOCK1, 0x50)                   # 状态模式内清错
+    emit_read_to_out(a, "b", FLASH_BASE, 20)
+    emit_store8(a, UNLOCK1, 0xF0)
+    emit_read_to_out(a, "b", FLASH_BASE, 24)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 28)
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq5_erase", a.link(),
+                   dict(D300_FLASH_ERASE_FAIL_AT="1"))
+    out = res["out"]
+    fw = FW_BYTES
+    v = u32(out, 4)
+    check("G0. 擦除失败锁存 DQ5=1：base 读 0xA0（DQ7=1,DQ6=0,DQ5=1）且数据未变",
+          u32(out, 0) == fw[0x1000]
+          and v == 0xA0 and (v & 0x80) and not (v & 0x40) and (v & 0x20)
+          and u32(out, 8) == 0xA0A0A0A0
+          and u32(out, 12) == fw[0x1000]
+          and "注入擦除失败" in res.get("txt", ""),
+          "base=%#x word=%#x sector=%#x" % (v, u32(out, 8), u32(out, 12)))
+    check("G1. 0x70 状态读返回 0xA0；状态模式写 0x50 清错后返回 0x80",
+          u32(out, 16) == 0xA0 and u32(out, 20) == 0x80,
+          "status=%#x cleared=%#x" % (u32(out, 16), u32(out, 20)))
+    img = res.get("img", b"")
+    check("G2. 0xF0 退出后 base/扇区恢复原数据，失败注入不污染镜像",
+          res.get("marker") == MARK_VAL
+          and u32(out, 24) == fw[0] and u32(out, 28) == fw[0x1000]
+          and len(img) == FLASH_SIZE and img == fw
+          and "清状态寄存器 (0x50)" in res.get("txt", ""),
+          "base=%#x sector=%#x len=%d"
+          % (u32(out, 24), u32(out, 28), len(img)))
+
+
+def test_dq5_prog_fail():
+    a = Asm()
+    # 0=0x1000 原字节 4=失败后 base 字节 8=base 半字
+    # 12=0x70 状态 16=0xF0 退出后 base 20=再入 0x70 状态
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 0)
+    emit_program_word(a, FLASH_BASE + 0x1000, 0x1234)  # 第 1 次编程失败
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_read_to_out(a, "h", FLASH_BASE, 8)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x70)
+    emit_read_to_out(a, "b", FLASH_BASE, 12)
+    emit_store8(a, UNLOCK1, 0xF0)                     # 0xF0 清错并退出
+    emit_read_to_out(a, "b", FLASH_BASE, 16)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x70)
+    emit_read_to_out(a, "b", FLASH_BASE, 20)
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq5_prog", a.link(),
+                   dict(D300_FLASH_PROG_FAIL_AT="1"))
+    out = res["out"]
+    fw = FW_BYTES
+    img = res.get("img", b"")
+    check("G3. 编程失败锁存 DQ5=1：base/0x70 状态 0xA0 且镜像未变",
+          u32(out, 4) == 0xA0 and u32(out, 8) == 0xA0A0
+          and u32(out, 12) == 0xA0
+          and "注入编程失败" in res.get("txt", "")
+          and len(img) == FLASH_SIZE and img == fw,
+          "base=%#x half=%#x status=%#x len=%d"
+          % (u32(out, 4), u32(out, 8), u32(out, 12), len(img)))
+    check("G4. 0xF0 清错：退出后 base 恢复 fw 首字节，再读 0x70=0x80",
+          res.get("marker") == MARK_VAL
+          and u32(out, 16) == fw[0] and u32(out, 20) == 0x80
+          and u32(out, 0) == fw[0x1000],
+          "base=%#x status=%#x expect=%#x"
+          % (u32(out, 16), u32(out, 20), fw[0]))
+
+
+def test_dq5_clear_cmds():
+    a = Asm()
+    # 0=擦除失败后 base 4=AA 55 50 后 base 8=编程失败后 base
+    # 12=单 0x50 后 base
+    emit_erase_sector(a, FLASH_BASE + 0x1000)   # ERASE_FAIL_AT=1 失败
+    emit_read_to_out(a, "b", FLASH_BASE, 0)
+    emit_unlock(a)
+    emit_store8(a, UNLOCK1, 0x50)               # AA 55 50 清错
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_program_word(a, FLASH_BASE + 0x2000, 0x1234)  # PROG_FAIL_AT=1 失败
+    emit_read_to_out(a, "b", FLASH_BASE, 8)
+    emit_store8(a, FLASH_BASE + 0x3000, 0x50)   # 单周期 0x50 清错
+    emit_read_to_out(a, "b", FLASH_BASE, 12)
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq5_clear", a.link(),
+                   dict(D300_FLASH_ERASE_FAIL_AT="1",
+                        D300_FLASH_PROG_FAIL_AT="1"))
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    img = res.get("img", b"")
+    check("G5. AA 55 50 清状态：擦除失败锁存后 base 恢复原值",
+          u32(out, 0) == 0xA0 and u32(out, 4) == fw[0]
+          and "清状态寄存器 (AA 55 50)" in txt,
+          "latched=%#x cleared=%#x expect=%#x"
+          % (u32(out, 0), u32(out, 4), fw[0]))
+    check("G6. 单周期 0x50 清状态：编程失败锁存后 base 恢复且镜像未污染",
+          u32(out, 8) == 0xA0 and u32(out, 12) == fw[0]
+          and "清状态寄存器 (0x50)" in txt
+          and len(img) == FLASH_SIZE and img == fw,
+          "latched=%#x cleared=%#x len=%d"
+          % (u32(out, 8), u32(out, 12), len(img)))
+
+
+def test_dq5_newop_clear():
+    a = Asm()
+    # 0=编程失败后 base 4=新擦除后 base 8=新擦除扇区 0x2000
+    # 12=第二次擦除失败后 base 16=新编程后 base
+    emit_program_word(a, FLASH_BASE + 0x1000, 0x1234)  # PROG_FAIL_AT=1 失败
+    emit_read_to_out(a, "b", FLASH_BASE, 0)
+    emit_erase_sector(a, FLASH_BASE + 0x2000)   # ERASE_FAIL_AT=2 → 第1次成功，清错
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x2000, 8)
+    emit_erase_sector(a, FLASH_BASE + 0x3000)   # 第2次擦除失败 → 锁存
+    emit_read_to_out(a, "b", FLASH_BASE, 12)
+    emit_program_word(a, FLASH_BASE + 0x1000, 0x5678)  # 第2次编程成功，清错
+    emit_read_to_out(a, "b", FLASH_BASE, 16)
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq5_newop", a.link(),
+                   dict(D300_FLASH_ERASE_FAIL_AT="2",
+                        D300_FLASH_PROG_FAIL_AT="1"))
+    out = res["out"]
+    fw = FW_BYTES
+    check("G7. 新擦除命令开始清 DQ5：编程失败锁存→成功擦扇区后 base 恢复且=0xFF",
+          u32(out, 0) == 0xA0 and u32(out, 4) == fw[0]
+          and u32(out, 8) == 0xFF,
+          "latched=%#x base=%#x sector=%#x"
+          % (u32(out, 0), u32(out, 4), u32(out, 8)))
+    check("G8. 新编程命令开始清 DQ5：擦除失败锁存→成功编程后 base 恢复",
+          u32(out, 12) == 0xA0 and u32(out, 16) == fw[0]
+          and "注入擦除失败" in res.get("txt", ""),
+          "latched=%#x base=%#x expect=%#x"
+          % (u32(out, 12), u32(out, 16), fw[0]))
+
+
+def test_dq5_reset_clear():
+    a = Asm()
+    emit_erase_sector(a, FLASH_BASE + 0x1000)   # ERASE_FAIL_AT=1 失败
+    emit_read_to_out(a, "b", FLASH_BASE, 0)
+    emit_marker_and_spin(a)
+    res = run_prog("dq5_reset", a.link(),
+                   dict(D300_FLASH_ERASE_FAIL_AT="1"), do_reset=True)
+    out = res["out"]
+    fw = FW_BYTES
+    img = res.get("img", b"")
+    check("G9. system_reset 复位清 DQ5 错误锁存（日志可观测）且镜像未污染",
+          res.get("marker") == MARK_VAL and u32(out, 0) == 0xA0
+          and "复位清除 DQ5 错误锁存" in res.get("txt_reset", "")
+          and len(img) == FLASH_SIZE and img == fw,
+          "base=%#x len=%d" % (u32(out, 0), len(img)))
+
 def main():
     global FW, FW_BYTES
     if not os.path.isfile(QEMU):
@@ -631,6 +908,12 @@ def main():
         test_protect_first_last()
         test_timing()
         test_timing_dq6()
+        test_cfi()
+        test_dq5_erase_fail()
+        test_dq5_prog_fail()
+        test_dq5_clear_cmds()
+        test_dq5_newop_clear()
+        test_dq5_reset_clear()
     except Exception as e:
         check("执行异常: %s" % e, False)
 

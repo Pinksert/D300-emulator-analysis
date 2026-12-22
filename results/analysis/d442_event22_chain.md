@@ -1,11 +1,11 @@
 # `0x9F58D442` bit5 自然置位链实测：CF CIS `CISTPL_FUNCE`(0x22) → `0x843E` → 卡检测 `0x15CD3A`
 
 日期：2026-12-22　固件：`data/B3000112.bin`（MD5 `ea018ff5c0e3dc9f9443a320eaffa115`，基址 `0x40000`）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（HEAD `9c8093b`，未重编）
-范围：只读静态分析 + 受控 QEMU 实验；未修改现有源码/既有工具/文档/闸门，未 commit/push。
-新增文件仅：
-- `qemu-fr/tools/probe_d442_event22_chain.py`（独立探针，退出码 0/1/2）
-- `results/analysis/d442_event22_chain.md`（本报告）
+QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（HEAD `d0327a1` + 本次工作区修改，已用 flock 重建）
+范围：只读静态分析 + 受控 QEMU 实验。初次分析未改源码/工具/文档/闸门；本次仅改以下 3 个文件并重编 QEMU，未 commit/push：
+- `qemu-fr/hw/fr/d300_cf.c`（新增默认关闭的 `D300_CF_CIS22` CF CIS tuple 0x22 模型开关）
+- `qemu-fr/tools/probe_d442_event22_chain.py`（正例改走 `D300_CF_CIS22=1` 模型 CIS 路径，保留默认关负对照与坏 payload 负对照）
+- `results/analysis/d442_event22_chain.md`（本报告更新）
 
 ---
 
@@ -16,18 +16,22 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（HEAD `9c8093b`，未重编
    - `0x1A1D28` 按 CF 属性内存的 **偶地址步进 2** 读取 `[code, len, data0, data1, ...]`，复制 `len+2` 字节到 `0x9F5A36DC`（压缩掉奇数 pad 字节）；
    - **类型 `0x22` 是 CIS tuple code `CISTPL_FUNCE`**，不是 A-CPU/UART/EXPEED/PTP 产生的固件事务事件；其自然生产者是 **CF 卡的 CIS 属性内存数据**。
 2. **修正旧报告对 tuple 0x22 判定条件的读反。** 动态实测 `[scratch+2] == 2` 且 **`(scratch[3] & 4) != 0`** 时 `0x1A1DD4` 返回 1（不是 `&4==0`）；旧报告把 `0x1DE4 bne:d` 的延迟槽 `0x1DE6 ldi r5=1` 读反。payload `02 04` → `0x843E=1`、payload `02 00` → `0x843E=0` 已做正/负对照。另发现异常路径：`data0 != 2` 时 `0x1A1DD4` 会返回调用者 `r5` 的低字节（实测 `data0=1` 时把 `0x7A` 写进 `0x843E`）。
-3. **自然链路已实证打通：** 仅在 `-S` 暂停态用 gdbstub 往 CF 属性内存 `0x60001072` 起偶地址注入一条合法 `CISTPL_FUNCE(0x22)` tuple `22 02 02 04 FF 00`（模拟带该 tuple 的 CF 卡）后，固件自然执行：
+3. **自然链路已实证打通：** 外部卡 CIS tuple `0x22` 有两种等价提供方式：
+   - 初次：仅在 `-S` 暂停态用 gdbstub 往 CF 属性内存 `0x60001072` 起偶地址写入 `22 02 02 04 FF 00`；
+   - 本次：`d300_cf.c` 新增默认关闭的 `D300_CF_CIS22=1`，在 `cf_build_cis()` 的 CIS 尾部 `0x60001072` 起偶地址自然提供同一条 `CISTPL_FUNCE(0x22)` tuple `22 02 02 04 FF 00`（替换原 `CISTPL_END`，后补新 `CISTPL_END`），不需要任何 gdbstub 写内存。
+   之后固件自然执行：
    `0x14F034@0x14F066 → 0x1A1B08 → 0x1A1C16 → 0x1A1D28 → 0x1A1CC0 → 0x1A1DD4 → 0x1A1CD8` 真实写入 `u8[0x843E]=1`；
-   随后自然卡检 `0x15CB52 → 0x15CD0C(0x1A36DA) → 0x15CD2C 读 0x843E → 0x15CD3A borh #2,r9` 将 `D442(0x9F58D442)` bit5 由 0→1。**同轮 PC/步数对齐证据：** `reglog@0x15CD3A steps=321952126`，`D300_WATCH` 观测 `42→62` 写入 `step=321952126`；`logw@0x15CD2C steps=321952121` 已读到 `0x01000000`（`u8[0x843E]=1`）。
+   随后自然卡检 `0x15CB52 → 0x15CD0C(0x1A36DA) → 0x15CD2C 读 0x843E → 0x15CD3A borh #2,r9` 将 `D442(0x9F58D442)` bit5 由 0→1。**同轮 PC/步数对齐证据：** `reglog@0x15CD3A steps=294726548`，`D300_WATCH` 观测 `42→62` 写入 `step=294726548`；`logw@0x15CD2C steps=294726543` 已读到 `0x01000000`（`u8[0x843E]=1`）。
    - 当前自然 CF 配置下实际执行的是 **`0x15CD3A`** 置位（`0x42→0x62`，因 bit1 已先由 `0x15DC62` 置位；后续终值 `D442=0xE0`），不是旧报告预期的 `0x15CE38`；`0x15CE28/2A/36/38/3C` 在该自然配置中 0 命中。`0x15CE38` 属于同一 `0x843E` 门控的另一分支，旧报告的单点 live-cmd 反事实不能代表当前自然卡状态路径。
-4. **屏幕 266 预检已因 bit5=1 真实放行：** 同一自然 800 tick 配置（实际等到 tick 803、A: FAT32 `fs=3`）下进入屏幕 266 外壳 `0x1FB206 → 0x21C1D8 → 0x17A60E → 0x17A71A`：
+4. **屏幕 266 预检已因 bit5=1 真实放行：** 同一自然 800 tick 配置（实际等到 tick 800、A: FAT32 `fs=3`，tuple 由 `D300_CF_CIS22=1` 模型 CIS 提供）下进入屏幕 266 外壳 `0x1FB206 → 0x21C1D8 → 0x17A60E → 0x17A71A`：
    - `0x17A76E`（cond5 测试点）命中，`r0=0x9F58D442`；
    - `0x17A776`（cond6 测试点）命中，说明 cond5 已通过并继续求值 cond6；
    - `0x17A772`（cond5 失败分支）0 命中；
    - `0x17A61E`（预检返回后）命中且 **`r4=1`**；
-   - 无 tuple 对照：`D442=0xC0`、`0x843E=0`、`0x17A61E r4=0`。
+   - 默认关对照（不设 `D300_CF_CIS22`）：`CIS@0x60001072=0xFF`（无 `0x22`）、`D442=0xC0`、`0x843E=0`、`0x17A61E r4=0`。
    - `0x17A71A` 返回 1 后 `0x17A60E` 继续执行；空 FAT32 镜像无 `B300????.BIN`，2.5 s 限时观察窗内 `0x17B52E` 0 命中、`new_cmds=1, new_writes=0`，探针立即中断/终止，未做刷写。
-5. 探针 `probe_d442_event22_chain.py` 实跑结果：**PASS=28 FAIL=0**，退出码 0，无残留 `qemu-system-fr`，临时目录已清理。
+5. 探针 `probe_d442_event22_chain.py` 更新后实跑结果：**PASS=28 FAIL=0**，退出码 0，无残留 `qemu-system-fr`，临时目录已清理。回归：`probe_cf.py` **52/52 PASS**（默认 CIS 无回归）、`probe_ui266_entry.py` **102/102 PASS**（默认路径无回归）。
+6. **硬件边界不变：** `D300_CF_CIS22=1` 只是“带 `CISTPL_FUNCE(0x22)` 的 CF 卡”的可配置外部卡替身/模型开关，**真实 D300 所用 CF 卡是否含该 tuple 仍未做硬件确认**。
 
 ---
 
@@ -135,6 +139,33 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（HEAD `9c8093b`，未重编
 - 该轮 `0x15CE28 / 0x15CE2A / 0x15CE36 / 0x15CE38 / 0x15CE3C` 辅助 reglog 均为 0 命中；即本自然 CF 就绪状态走的是 `0x15CD28..0x15CD3A` 分支，不是 `0x15CE00` 分支。两者都由同一 `u8[0x843E]&1` 门控（`0x15CE38` 为 `borh #2,r9` 的对称块；旧报告已用 `0x15CE28` 前 live-cmd 注入 `0x843E=1` 反事实证明其可置位，但那不是自然卡检测路径）。
 - `D442` 写序列（A1 轮 watch）：`00→00 ×3, 00→40(0x15CBB0), 40→42(0x15DC62), 42→42, 42→42, 42→62(0x15CD3A), 62→62, 62→e2(0x15DF52), e2→e0`；因自然路径先把 bit1 置位，置 bit5 的实际迁移是 **`0x42→0x62`**，最终 `0xE0`（bit7/6/5=1）。
 
+### 1.4 模型开关 `D300_CF_CIS22` 与 CF CIS `CISTPL_FUNCE(0x22)` 规范依据
+
+**实现（`qemu-fr/hw/fr/d300_cf.c`，`cf_build_cis()`）：**
+
+- 开关名：`D300_CF_CIS22`，**默认关闭**（未设置 / 空串 / `"0"` 关，按 `d300_env_on()` 口径；其它非空非 `"0"` 值为开）。
+- 默认（关）CIS 保持逐字节不变：偶地址 `0x60001000 + 2*i` 依次为
+  `01 04 DF 4A 01 FF`（`CISTPL_DEVICE` @`0x00`）、`15 16 04 01 "Nikon\0" "D300 CF 64GB\0" FF`（`CISTPL_VERS_1` @`0x0C`）、`20 04 00 00 00 00`（`CISTPL_MANFID` @`0x3C`）、`21 02 04 01`（`CISTPL_FUNCID` @`0x48`）、`1A 05 01 03 00 02 0F`（`CISTPL_CONFIG` @`0x50`）、`1B 08 C0 C0 A1 01 55 08 00 20`（`CISTPL_CFTABLE_ENTRY` @`0x5E`）、`FF`（`CISTPL_END` @`0x72`）；奇地址保持 0 pad。
+- 开启 `D300_CF_CIS22=1`：把 `0x72` 偏移处的原 `CISTPL_END` 替换为一条合法 `CISTPL_FUNCE(0x22)` tuple 加新的 `CISTPL_END`。偶地址 `0x60001072..0x6000107C` 为：
+  `22 02 02 04 FF 00`，即 `code=0x22, len=2, data0=0x02, data1=0x04`，随后 `code=0xFF, len=0x00` 结束；固件 `0x1A1D28` 前进 `2*(len+2)=8` 到 `0x6000107A` 读到新 END，再前进 4 到 `0x6000107E`，与探针原始注入完全同址同字节。
+- 开关只在 `present` 卡槽的 `cf_build_cis()`（复位时调用）生效；不改 ATA/IDENTIFY/槽状态等其它模型行为。日志在开启时输出一行 `FR-CF: ch0 D300_CF_CIS22=1 CISTPL_FUNCE(0x22) @+0x1072 ...`，默认关无任何新增输出。
+
+**CF/PCMCIA CIS `0x22` 规范与典型用法（研究记录）：**
+
+- `0x22` 即 `CISTPL_FUNCE`（Function Extension tuple）。基本形式为 `[0x22, TPL_LINK, TPLFE_TYPE, data...]`；`TPLFE_TYPE` 之后的字段由 `CISTPL_FUNCID` 声明的功能类型解释。PCMCIA/PC Card 95 的 `csx_Parse_CISTPL_FUNCE(9F)`（Solaris/FreeBSD man 页）说明其“描述某具体 PC Card 功能的扩展信息，具体格式由 `CISTPL_FUNCID` 决定”；SDIO 简化规范 Table 16-5 也给出同样的 `0x22/len/type/data` 通用结构（SDIO 属另一类卡，仅作 tuple 格式佐证）。
+- CompactFlash 厂商手册的 Attribute Memory CIS 表中通常能看到 `0x22` 条目。例如 SanDisk CompactFlash 产品手册 CIS 表示例（SanDisk CF Extreme III p.88；SanDisk SDCFB-32-455 p.88；SanDisk CF Product Manual p.75/87）列出：
+  - `22 02 01 01`：Disk Function Extension Tuple Type `01h` / Interface Type Code `01h`（接口协议扩展）；
+  - `22 03 02 0C 0F`：Disk Function Extension Tuple Type `02h`（Basic PCMCIA-ATA Extension tuple），3 个信息字节为 `02h`（type）、`0Ch`（Basic ATA Option Parameters）、`0Fh`（Extended ATA Option Parameters）。其中 `0Ch = 0b00001100`，按手册位定义含 U=1（ID Drive Mfg/SN Unique）、S=1（Silicon）、V=0（No Vpp Required）；其 `data1` 的 bit2 为 1。
+- 对照固件 `0x1A1DD4` 的判定：`scratch[2]==0x02 && (scratch[3] & 0x04)!=0`。厂商标配的 `22 03 02 0C 0F` 会满足（`data0=2`、`0C & 04 != 0`）；本模型开关按任务/探针约定使用更短的 `len=2` payload `22 02 02 04 FF 00`（`data0=2`、`04 & 04 != 0`），同样合法且被固件接受。**这只能说明“带该 tuple 的 CF 卡”符合 CF/PCMCIA 常见 CIS 形态，不能据此断言 Nikon D300 实机使用的具体 CF 卡一定含该 tuple。**
+- 参考来源（检索日期 2026-12-22，仅作厂商文档/规范记录，未做硬件验证）：
+  - SanDisk CompactFlash Extreme III Product Manual p.88: https://www.manualslib.com/manual/147818/Sandisk-Compactflash-Extreme-Iii.html?page=88
+  - SanDisk SDCFB-32-455 Product Manual p.88: https://www.manualowl.com/m/SanDisk/SDCFB-32-455/Manual/380681?page=88
+  - SanDisk CompactFlash Product Manual p.75: https://www.manualslib.com/manual/825755/Sandisk-Compactflash.html?page=75
+  - FreeBSD man `csx_Parse_CISTPL_FUNCE(9F)` (SunOS 5.7): https://man.freebsd.org/cgi/man.cgi?manpath=SunOS+5.7&query=csx_Parse_CISTPL_FUNCE
+  - SDIO Simplified Specification Table 16-5（通用 `CISTPL_FUNCE` 结构，非 CF 专用）: https://www.easymanua.ls/ihome/sdio-card/manual?p=63
+
+**硬件边界：** `D300_CF_CIS22=1` 是“带 `CISTPL_FUNCE(0x22)` 的 CF 卡”的**可配置模型替身**，默认关闭以保持原默认 CIS；**真机 D300 所用 CF 卡是否含 `0x22`/`data=02 0C 0F` 仍未做硬件确认**，本报告不把该开关当作硬件验证结论。
+
 ---
 
 ## 2. 探针实测证据（`probe_d442_event22_chain.py`，PASS=28 / FAIL=0）
@@ -149,35 +180,35 @@ MSYS_NO_PATHCONV=1 wsl.exe bash -c 'cd "/mnt/d/Documents/Workbuddy/D300模拟器
 
 ### 2.1 A 组：CIS tuple 0x22 → `0x843E=1` → `D442 bit5=1`（自然 CF 启动）
 
-所有正例仅在 `-S` 暂停态用 gdbstub 向 CF 属性内存 `0x60001072` 起偶地址写 `22 02 02 04 FF 00` 并回读校验 `22020204ff00`（奇地址 pad 字节为 0）；之后固件自然执行。等待采用 `D300_WATCH` 里程碑（D442 bit5 0→1）而非固定 tick 停机，避免宿主快慢造成停表误差（`D300_TIMER_MAX=2000` 仅作安全上限）。
+正例（A1~A6）设置 **`D300_CF_CIS22=1`**，由 `d300_cf.c` 的 `cf_build_cis()` 在 CF 属性内存 `0x60001072` 起偶地址自然提供 `22 02 02 04 FF 00`（不再用 gdbstub 写内存）；探针在 `-S` 只读 CIS 快照并断言 `cis_tail=22020204ff00`，之后固件自然执行。负对照 A7/B6 不设该开关（默认关，`cis_tail=ff0000000000`，无 `0x22`）；A8 仅作为坏 payload 负对照，用 gdbstub 在 `-S` 覆盖为 `22 02 02 00 FF 00`。等待采用 `D300_WATCH` 里程碑（D442 bit5 0→1）而非固定 tick 停机，避免宿主快慢造成停表误差（`D300_TIMER_MAX=2000` 仅作安全上限）。
 
-| 轮次 | reglog / logw / watch 配置 | 实测证据（代表运行） |
+| 轮次 | reglog / logw / watch 配置 | 实测证据（本次运行） |
 |---|---|---|
-| A1 | reglog `0x1A1B64` + logw `0x843E@0x15CD2C` + watch `D442` | `0x1A1B64` 命中 1 次，`r8=0x84A2,r9=0,r10=0x8400,r4→ch0`；logw `0x15CD2C val=0x01000000`；watch 出现 `42→62`；终值 `D442=0xE0, 0x843E=0x01` |
-| A2 | reglog `0x1A1C16` | 命中 1 次（`r4=0,r5=0x8400,r8=0x84A2`）；终值 `843E=1, D442=0xE0` |
-| A3 | reglog `0x1A1CC0` | 命中 1 次：`r8=0x22, r4=0x9F5A36DC, r5=0x6000107A, r12=0x9F5A3254` |
-| A4 | reglog `0x1A1DD4` | 命中 1 次：`r4=0x9F5A36DC, r5=0x6000107A, r8=0x22, r13=2` |
-| A5 | reglog `0x1A1CD8` + logw + watch | 命中 1 次：`r0=0x8400, r4=1, r5=1, r8=0x22, r13=0x3E`（`stb` 写 `0x843E=1`）；同轮 logw `0x01000000`；watch `42→62`；终值 `D442=0xE0, 843E=1` |
-| A6 | reglog `0x15CD3A` + logw + watch | 命中 1 次：`r0=1, r9=0x9F58D442, r12=0x843E, r13=1, r8=0`；同轮 logw steps=`321952121`（早于 reglog），watch `42→62 @ step=321952126` 与 reglog steps=`321952126` **完全相等**；终值 `D442=0xE0` |
-| A7 | 负对照：不注入 tuple；reglog `0x1A1CD8` + watch | `0x1A1CD8` 0 命中；`0x843E=0x00`；`D442=0xC0`（bit5=0）；watch 无 bit5 写 |
-| A8 | 负对照：tuple `22 02 02 00 FF 00`；reglog `0x1A1CD8` + watch | `0x1A1CD8` 命中 1 次但 **`r4=0`**；`0x843E=0x00`；`D442=0xC0`（bit5=0）；watch 无 bit5 写 |
+| A1 | `D300_CF_CIS22=1` + reglog `0x1A1B64` + logw `0x843E@0x15CD2C` + watch `D442` | 模型 CIS 回读 `cis_tail=22020204ff00`；`tick=152 ready=True elapsed=0.78s`；`0x1A1B64` 命中 1 次，`r8=0x84A2,r9=0,r10=0x8400`；logw `0x15CD2C val=0x01000000`；watch 出现 `42→62`；终值 `D442=0xE0, 0x843E=0x01` |
+| A2 | `D300_CF_CIS22=1` + reglog `0x1A1C16` | 命中 1 次（`r4=0,r5=0x8400,r8=0x84A2`）；终值 `843E=1, D442=0xE0` |
+| A3 | `D300_CF_CIS22=1` + reglog `0x1A1CC0` | 命中 1 次：`r8=0x22, r4=0x9F5A36DC, r5=0x6000107A, r12=0x9F5A3254` |
+| A4 | `D300_CF_CIS22=1` + reglog `0x1A1DD4` | 命中 1 次：`r4=0x9F5A36DC, r5=0x6000107A, r8=0x22, r13=2` |
+| A5 | `D300_CF_CIS22=1` + reglog `0x1A1CD8` + logw + watch | 命中 1 次：`r0=0x8400, r4=1, r5=1, r8=0x22, r13=0x3E`（`stb` 写 `0x843E=1`）；同轮 logw `0x01000000`；watch `42→62@296384049`；终值 `D442=0xE0, 843E=1` |
+| A6 | `D300_CF_CIS22=1` + reglog `0x15CD3A` + logw + watch | 命中 1 次：`r0=1, r9=0x9F58D442, r12=0x843E, r13=1`；同轮 logw steps=`294726543`（早于 reglog），watch `42→62 @ step=294726548` 与 reglog steps=`294726548` **完全相等**；终值 `D442=0xE0` |
+| A7 | 负对照：默认关（不设 `D300_CF_CIS22`）；reglog `0x1A1CD8` + watch | `cis_tail=ff0000000000`（无 `0x22`）；`0x1A1CD8` 0 命中；`0x843E=0x00`；`D442=0xC0`（bit5=0）；watch 无 bit5 写 |
+| A8 | 负对照：默认关 CIS + gdbstub 覆盖坏 payload `22 02 02 00 FF 00`；reglog `0x1A1CD8` + watch | `injected=22020200ff00`；`0x1A1CD8` 命中 1 次但 **`r4=0`**；`0x843E=0x00`；`D442=0xC0`（bit5=0）；watch 无 bit5 写 |
 
 补充人工核对（同模型、同配置，不属探针断言）：`data0=1,data1=0` 的畸形 tuple 使 `0x1A1CD8` 写入 `0x843E=0x7A`（`r5` 低字节旧值），与 §1.2 延迟槽/未初始化返回值分析一致。
 
 ### 2.2 B 组：屏幕 266 预检放行（同一自然 800 tick 配置）
 
-配置：`D300_CF=1 + FAT32 镜像 + D300_SER50_IRQ=1 + D300_DISPATCH=1 + D300_TIMER_TICK=1/MS=2`；先注入 CIS tuple，等到 `tick≥800` 且 A: FAT32 已挂载（`fs=3`）、`D442 bit5=1` 后，经 gdbstub 只写 `u32[0x9F5A3118]=0x9F5BCF60` 与 SDRAM 跳板、劫持 tid1 TCB 调用真实外壳 `0x1FB206`（与 `probe_ui266_entry.py` 相同替身；不修改 `D442/0x843E/D453/84A2` 等预检输入）。
+配置：`D300_CF=1 + FAT32 镜像 + D300_SER50_IRQ=1 + D300_DISPATCH=1 + D300_TIMER_TICK=1/MS=2`；正例另设 `D300_CF_CIS22=1` 由模型 CIS 提供 tuple（B1~B5），B6 默认关；等到 `tick≥800` 且 A: FAT32 已挂载（`fs=3`）、`D442 bit5` 状态符合预期后，经 gdbstub 只写 `u32[0x9F5A3118]=0x9F5BCF60` 与 SDRAM 跳板、劫持 tid1 TCB 调用真实外壳 `0x1FB206`（与 `probe_ui266_entry.py` 相同替身；不修改 `D442/0x843E/D453/84A2` 等预检输入）。
 
-| 轮次 | 观察点 | 实测结果（代表运行） |
+| 轮次 | 观察点 | 实测结果（本次运行） |
 |---|---|---|
-| B1 | 预检前快照 + `0x17A61E`（预检返回后） | tick=803，`fs=3, D442=0xE0, 843E=1`；`31EC/31F4/31F8=0, D453=0x00, 84A2=0x01, 106B=0x00`；`0x17A61E` 命中 `r4=1`；预检后 `D442 bit5` 保持 1；`elapsed_wait=0.08s, new_cmds=1, new_writes=0`（随后立即中断） |
-| B2 | `0x17A76E`（cond5 测试点） | 命中 1 次，`r0=0x9F58D442`（cond1..4 已过） |
-| B3 | `0x17A776`（cond6 测试点） | 命中 1 次，`r0=0x9F58D442, r12=0x9F5A106B`（cond5 通过后才会到达） |
-| B4 | `0x17A772`（cond5 失败分支） | 0 命中；`elapsed_wait=1.51s` 限时停止，`new_cmds=1` |
-| B5/B5a | `0x17B52E`（升级扫描入口） | 2.5 s 观察窗内 0 命中；`new_cmds=1, new_writes=0`，`post_D442=0xE0`；已中断/终止，未长时间刷写 |
-| B6 | 无 tuple 对照 `0x17A61E` | `pre_D442=0xC0 (bit5=0), 843E=0`；`0x17A61E` 命中且 **`r4=0`**（同一配置仅缺 tuple 即预检失败） |
+| B1 | `D300_CF_CIS22=1`；预检前快照 + `0x17A61E`（预检返回后） | `tick=800, cis_tail=22020204ff00, fs=3, D442=0xE0, 843E=1`；`31EC/31F4/31F8=0, D453=0x00, 84A2=0x01, 106B=0x00`；`0x17A61E` 命中 `r4=1`；预检后 `D442 bit5` 保持 1；`elapsed_wait=0.09s, new_cmds=1, new_writes=0`（随后立即中断） |
+| B2 | `D300_CF_CIS22=1`；`0x17A76E`（cond5 测试点） | 命中 1 次，`r0=0x9F58D442`（cond1..4 已过） |
+| B3 | `D300_CF_CIS22=1`；`0x17A776`（cond6 测试点） | 命中 1 次，`r0=0x9F58D442, r12=0x9F5A106B`（cond5 通过后才会到达） |
+| B4 | `D300_CF_CIS22=1`；`0x17A772`（cond5 失败分支） | 0 命中；`elapsed_wait=1.51s` 限时停止，`new_cmds=1` |
+| B5/B5a | `D300_CF_CIS22=1`；`0x17B52E`（升级扫描入口） | 2.51 s 观察窗内 0 命中；`new_cmds=1, new_writes=0`，`post_D442=0xE0`；已中断/终止，未长时间刷写 |
+| B6 | 默认关对照；`0x17A61E` | `cis_tail=ff0000000000`（无 `0x22`），`pre_D442=0xC0 (bit5=0), 843E=0`；`0x17A61E` 命中且 **`r4=0`**（同一配置仅缺 tuple 即预检失败） |
 
-步数随宿主真实时间定时器在轮次间有波动（例如 B1 steps≈2.456e9），但相对顺序与返回值稳定；探针以限时轮询 + 立即中断停止，B5 未触发任何升级写操作。
+步数随宿主真实时间定时器在轮次间有波动（例如 B1 steps≈2.324e9），但相对顺序与返回值稳定；探针以限时轮询 + 立即中断停止，B5 未触发任何升级写操作。
 
 ---
 
@@ -191,15 +222,15 @@ MSYS_NO_PATHCONV=1 wsl.exe bash -c 'cd "/mnt/d/Documents/Workbuddy/D300模拟器
 
 **注入替身（明确标注，不是自然硬件）：**
 
-1. **CF 属性内存 CIS tuple 注入（外部卡数据替身）**：在 `-S` 暂停态用 gdbstub 写 `0x60001072..0x6000107C`（偶地址）加入 `CISTPL_FUNCE(0x22)` tuple `22 02 02 04 FF 00`。当前 QEMU `d300_cf.c` 的 `cf_build_cis()` 默认 CIS 只有 `0x01/0x15/0x20/0x21/0x1A/0x1B/0xFF`，**不含 0x22**；真实 D300 所用 CF 卡是否提供该 tuple 未在硬件上核对。此注入模拟“CF 卡 CIS 对外声明该 FUNCE tuple”，不是固件事件队列入队，也不是 QEMU 已有设备路径。
+1. **CF CIS tuple 0x22 配置替身（外部卡数据；本次已改为模型开关）**：`d300_cf.c` 新增默认关闭的 `D300_CF_CIS22=1`，开启后 `cf_build_cis()` 在 `0x60001072` 起偶地址提供 `22 02 02 04 FF 00`（替换原 `CISTPL_END`，后补新 END）。默认关时 CIS 仍为 `0x01/0x15/0x20/0x21/0x1A/0x1B/0xFF`、`0x72` 处为 `0xFF`，不含 `0x22`。该开关模拟“CF 卡 Attribute Memory CIS 对外声明 CISTPL_FUNCE(0x22) tuple”，不是固件事件队列入队，也不是真机硬件验证；**真实 D300 所用 CF 卡是否提供该 tuple 未在硬件上核对**。A8 坏 payload 负对照仍用 gdbstub 在 `-S` 覆盖外部卡 CIS 数据为 `22 02 02 00 FF 00`。
 2. **屏幕 266 入口替身（上下文/调度层）**：沿用 `probe_ui266_entry.py` 做法，gdbstub 改 `u32[0x9F5A3118]=0x9F5BCF60`、写 SDRAM 跳板并劫持 tid1 就绪队列调用外壳 `0x1FB206`；不是物理按键扫描矩阵（QEMU 无按键矩阵硬件模型）。
-3. 探针为避免宿主快慢导致固定 tick 停表，使用 `D300_WATCH`/`logw`/gdb 周期读 RAM 等待真实里程碑；`D300_TIMER_MAX=2000/4000` 仅为安全上限，实际在 bit5 置位 / A: 挂载后即中断继续。未使用 `live-cmd`，未修改任何既有源码/模型/文档/闸门。
+3. 探针为避免宿主快慢导致固定 tick 停表，使用 `D300_WATCH`/`logw`/gdb 周期读 RAM 等待真实里程碑；`D300_TIMER_MAX=2000/4000` 仅为安全上限，实际在 bit5 置位 / A: 挂载后即中断继续。未使用 `live-cmd`；本次仅改 `d300_cf.c`、探针与本报告，未改其它源码/文档/闸门。
 
 ---
 
 ## 4. 仍未覆盖的边界
 
-1. **`0x22` tuple 的真实自然生产者未在硬件上确认。** 结构上它来自 **CF 卡 Attribute Memory CIS**（`0x60001000` 偶地址），而非 A-CPU/UART/EXPEED/PTP 的固件信箱；真实 Nikon D300 所用 CF 卡（或其它介质/转接卡）是否含 `CISTPL_FUNCE(0x22, data=02 04)` 仍未知。现有 QEMU 默认 CIS 没有该 tuple，`D300_CF` 模型也没有 0x22；若要“零注入完全自然”，需要真实 CF 卡 CIS 抓包或扩展设备的默认 CIS 数据（但本次禁止改源码/重编，未做）。
+1. **`0x22` tuple 的真实自然生产者仍未在硬件上确认。** 结构上它来自 **CF 卡 Attribute Memory CIS**（`0x60001000` 偶地址），而非 A-CPU/UART/EXPEED/PTP 的固件信箱；真实 Nikon D300 所用 CF 卡（或其它介质/转接卡）是否含 `CISTPL_FUNCE(0x22)`（以及具体是 `02 0C 0F` 还是其它 payload）仍未知。现有 QEMU 默认 CIS 仍不含该 tuple；本次新增的 `D300_CF_CIS22=1` 只是可配置模型替身（默认关闭），要确认实机行为仍需真实 CF 卡 CIS 抓包或示波器/读卡器硬件核对。
 2. **`0x1A1DD4` 的 `data0!=2` 异常返回**：返回调用者 `r5` 低字节（实测 `0x7A` 写入 `0x843E`），可能使畸形 CIS 污染 `+0x3E`；不同 tuple 顺序/长度下 `r5` 值不同，未穷举，也不清楚固件本意是否应有 `r5=0`。
 3. **卡检测分支选择**：本自然 CF 配置（`D300_CF_STATUS=0x2C`、卡就绪）走 `0x15CD28..0x15CD3A`；`0x15CE28..0x15CE38` 分支在该配置 0 命中。`0x15CE38` 在 `0x843E=1` 时置 bit5 仅有静态/旧 `live-cmd` 反事实证据，未在本自然配置动态复现；两条分支的前置 `0x1A36DA/r8` 状态转换未完全形式化。
 4. **`0x17B52E` 与升级 ATA/Flash 路径未走完**：空 FAT32 镜像无 `B300????.BIN`，预检放行后 2.5 s 内未命中 `0x17B52E`，仅记录 `new_cmds=1,new_writes=0` 并立即停止；真实升级扫描/头校验/擦写未覆盖，按任务要求避免长时刷写。

@@ -6,12 +6,16 @@
  *
  *   - 读 ID：0xAA@base+0xAAAA, 0x55@base+0x5554, 0x90@base+0xAAAA；
  *            随后 32 位读 base 得 0x00BFxxxx（高 16 位厂商 ID 0x00BF）
+ *   - CFI 查询：AA,55,98@unlock1 进入；偏移 0x10 起返回 JEDEC CFI 字节表；
+ *            写 0xF0（或兼容 0x90/0x70）退出（见下）
  *   - 扇区擦除：AA,55,80,AA,55,30@sector（扇区 4KB，0x1000）
  *   - 字编程：AA,55,A0, then halfword data -> target
  *   - 字节编程：AA,55,B0, then 1-byte data -> target（扩展）
- *   - 状态读：AA,55,70（扩展，读 base 得 0x80 就绪 / 0x00 忙）
+ *   - 状态读：AA,55,70（扩展，读 base 得 0x80 就绪 / 0x00 忙；
+ *            失败锁存时并置 DQ5=0x20 → 0xA0）
  *   - 块擦除：AA,55,80,AA,55,50@block（4KB 粒度扩展，可跟一个 0x30）
  *   - 芯片擦除：AA,55,60（扩展，可跟一个 0x30）或 AA,55,80,AA,55,10
+ *   - 清状态/错误锁存：单字节 0x50（含 AA,55,50 序列，模型扩展）
  *   - 复位/退出模式：0xF0@base+0xAAA（或 base+0xAAAA）
  *   另有一套半地址解锁（base+0xAAA / base+0x554）作为 ID 检查失败分支，
  *   统一按地址对匹配。
@@ -63,9 +67,57 @@ extern uint32_t (*fr_flash_load_cb)(uint32_t pc, uint32_t addr, uint32_t val, un
 #define FLASH_ID_DEV       0x234A
 #define FLASH_SECTOR       0x1000
 
-/* 0x70 软件状态读的建模值（只有 DQ7 位随 busy 变；DQ6/DQ5 见头文件说明） */
-#define FLASH_STATUS_READY 0x80
+/* 状态位：DQ7=Data# Polling（忙 0/就绪 1）、DQ6=Toggle Bit、DQ5=错误锁存 */
+#define FLASH_STATUS_DQ7   0x80
+#define FLASH_STATUS_DQ6   0x40
+#define FLASH_STATUS_DQ5   0x20
+#define FLASH_STATUS_READY FLASH_STATUS_DQ7
 #define FLASH_STATUS_BUSY  0x00
+#define FLASH_CFI_SIZE     0x100
+
+/*
+ * JEDEC CFI 查询表（字节流，按 flash 偏移索引；CSV 摘自 Microchip/SST
+ * SST39VF6401B/SST39VF6402B 数据手册 DS20005008B/C (2006 S71288-02-000)
+ * Table 7/8/9）：
+ *   0x10..0x12 : 0x51 0x52 0x59 = "QRY"
+ *   0x13..0x14 : Primary OEM Command Set = 0x0002（little-endian，Table 7）
+ *   0x15..0x16 : Primary Extended Table addr = 0x0000
+ *   0x17..0x18 : Alternate OEM Command Set = 0x0000
+ *   0x19..0x1A : Alternate Extended Table addr = 0x0000
+ *   0x1B..0x1C : VDD min/max = 0x27 / 0x36 (2.7V..3.6V)
+ *   0x1D..0x1E : VPP min/max = 0x0000
+ *   0x1F..0x22 : typical timeouts 0x03/0x00/0x04/0x05
+ *   0x23..0x26 : max timeouts 0x01/0x00/0x01/0x01
+ *   0x27       : device size 2^N = 0x17 → 2^23 = 8 MiB（器件整颗容量；
+ *                本模型把 D300 可见低 7 MiB 映射为 0x700000 窗口，
+ *                CFI 仍按真实 SST39VF6401B 报告 8 MiB，erase/program
+ *                越出窗口部分由 d300_flash 的 in_range/size 保护忽略）
+ *   0x28..0x29 : interface = 0x0001 (x16-only asynchronous)
+ *   0x2A..0x2B : max multi-byte write = 0x0000（不支持）
+ *   0x2C       : number of erase regions = 0x02
+ *   0x2D..0x30 : region0: 2048 个 4 KiB 扇区（count-1=0x07FF, size=0x0010*256）
+ *   0x31..0x34 : region1: 128 个 64 KiB 块（count-1=0x007F, size=0x0100*256）
+ * 0x00..0x03 是模型扩展：按大端 16-bit 字镜像 0x90 读 ID 的 0x00BF/0x234A
+ * （0x90 ID 行为保持不变；真实 6401B 数据手册 Table 3 器件 ID 为 0x236D，
+ *  而本模型沿用既有 FLASH_ID_DEV=0x234A；CFI 仅镜像模型 ID，不另造数值）。
+ * 该表所有值均 ≤0xFF，因此按偏移逐字节存放；字节/半字/字读取由读后钩子
+ * 按大端组合同一字节流，不复制/写入 RAM 或 shadow。
+ */
+static const uint8_t flash_cfi_table[FLASH_CFI_SIZE] = {
+    [0x00] = 0x00, [0x01] = 0xBF, [0x02] = 0x23, [0x03] = 0x4A,
+    [0x10] = 0x51, [0x11] = 0x52, [0x12] = 0x59,
+    [0x13] = 0x02, [0x14] = 0x00,
+    [0x15] = 0x00, [0x16] = 0x00,
+    [0x17] = 0x00, [0x18] = 0x00,
+    [0x19] = 0x00, [0x1A] = 0x00,
+    [0x1B] = 0x27, [0x1C] = 0x36, [0x1D] = 0x00, [0x1E] = 0x00,
+    [0x1F] = 0x03, [0x20] = 0x00, [0x21] = 0x04, [0x22] = 0x05,
+    [0x23] = 0x01, [0x24] = 0x00, [0x25] = 0x01, [0x26] = 0x01,
+    [0x27] = 0x17, [0x28] = 0x01, [0x29] = 0x00, [0x2A] = 0x00,
+    [0x2B] = 0x00, [0x2C] = 0x02,
+    [0x2D] = 0xFF, [0x2E] = 0x07, [0x2F] = 0x10, [0x30] = 0x00,
+    [0x31] = 0x7F, [0x32] = 0x00, [0x33] = 0x00, [0x34] = 0x01,
+};
 
 enum {
     FS_IDLE = 0,
@@ -113,6 +165,8 @@ struct D300Flash {
     int state;
     int unlock_kind;        /* 0: base+AAAA/5554；1: base+AAA/554 */
     bool id_mode;           /* 0x90 读 ID 模式 */
+    bool cfi_mode;          /* 0x98 CFI 查询模式 */
+    bool err_latched;       /* DQ5 Erase/Program Error 锁存（失败注入） */
     uint64_t cmd_count;
     uint64_t prog_count;
     uint64_t erase_count;
@@ -172,9 +226,30 @@ static void flash_restore(D300Flash *s, uint32_t addr, unsigned size)
     memcpy(s->ram + off, s->shadow + off, size);
 }
 
-static void flash_apply_status_ram(D300Flash *s)
+static uint8_t flash_status_value(const D300Flash *s)
 {
     uint8_t st = s->busy ? FLASH_STATUS_BUSY : FLASH_STATUS_READY;
+
+    if (s->err_latched) {
+        st |= FLASH_STATUS_DQ5;
+    }
+    return st;
+}
+
+static uint32_t flash_status_replicate(uint8_t st, unsigned size)
+{
+    uint32_t out = 0;
+    unsigned i;
+
+    for (i = 0; i < size; i++) {
+        out = (out << 8) | st;
+    }
+    return out;
+}
+
+static void flash_apply_status_ram(D300Flash *s)
+{
+    uint8_t st = flash_status_value(s);
 
     s->ram[0] = st;
     s->ram[1] = st;
@@ -265,14 +340,24 @@ static void flash_id_exit(D300Flash *s)
     memcpy(s->ram, s->shadow, 4);
 }
 
+static void flash_cfi_enter(D300Flash *s)
+{
+    s->cfi_mode = true;
+    if (s->log) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-FLASH: CFI 查询模式 (0x98, 器件 ID=0x%04x/0x%04x)\n",
+                      FLASH_ID_MFG, FLASH_ID_DEV);
+    }
+}
+
 static void flash_status_enter(D300Flash *s)
 {
     s->status_mode = true;
     flash_apply_status_ram(s);
     if (s->log) {
         qemu_log_mask(LOG_UNIMP,
-                      "FR-FLASH: 状态读模式 (DQ7=%d DQ6=0 DQ5=0)\n",
-                      s->busy ? 0 : 1);
+                      "FR-FLASH: 状态读模式 (DQ7=%d DQ6=0 DQ5=%d)\n",
+                      s->busy ? 0 : 1, s->err_latched ? 1 : 0);
     }
 }
 
@@ -294,6 +379,7 @@ static void flash_erase_sector(D300Flash *s, uint32_t addr)
     uint32_t off = addr - (uint32_t)s->base;
     bool defer;
 
+    s->err_latched = false;     /* 新擦除命令开始清上一次错误锁存 */
     off &= ~(uint32_t)(FLASH_SECTOR - 1);
     if (off + FLASH_SECTOR > s->size) {
         return;
@@ -312,9 +398,10 @@ static void flash_erase_sector(D300Flash *s, uint32_t addr)
         _exit(42);
     }
     if (s->erase_fail_at && (s->erase_count + 1) == s->erase_fail_at) {
+        s->err_latched = true;  /* DQ5 Erase Error 锁存（模型扩展） */
         s->erase_count++;
         qemu_log_mask(LOG_UNIMP,
-                      "FR-FLASH: 注入擦除失败 0x%08x（第 %" PRIu64 " 次）\n",
+                      "FR-FLASH: 注入擦除失败 0x%08x（第 %" PRIu64 " 次，锁存 DQ5=1）\n",
                       (uint32_t)s->base + off, s->erase_count);
         return;
     }
@@ -343,6 +430,7 @@ static void flash_erase_chip(D300Flash *s)
     bool skipped = false;
     bool defer;
 
+    s->err_latched = false;     /* 新擦除命令开始清上一次错误锁存 */
     if (s->nprot == 0) {
         memset(s->shadow, 0xFF, s->size);
         if (s->map) {
@@ -391,6 +479,7 @@ static void flash_program(D300Flash *s, uint32_t addr, uint8_t *bytes,
     bool defer;
     unsigned i;
 
+    s->err_latched = false;     /* 新编程命令开始清上一次错误锁存 */
     if (flash_is_protected(s, off, size)) {
         /* 被保护写不落盘也不改客户机可见 RAM */
         memcpy(s->ram + off, s->shadow + off, size);
@@ -398,9 +487,10 @@ static void flash_program(D300Flash *s, uint32_t addr, uint8_t *bytes,
         return;
     }
     if (s->prog_fail_at && (s->prog_count + 1) == s->prog_fail_at) {
+        s->err_latched = true;  /* DQ5 Program Error 锁存（模型扩展） */
         s->prog_count++;
         qemu_log_mask(LOG_UNIMP,
-                      "FR-FLASH: 注入编程失败 0x%08x（第 %" PRIu64 " 次）\n",
+                      "FR-FLASH: 注入编程失败 0x%08x（第 %" PRIu64 " 次，锁存 DQ5=1）\n",
                       addr, s->prog_count);
         return;
     }
@@ -434,38 +524,59 @@ static void flash_program(D300Flash *s, uint32_t addr, uint8_t *bytes,
 
 /*
  * 读后钩子（由 target/fr/helper.c 的 HELPER(fr_flash_load) 调用）：
+ *   - CFI 查询模式：按 flash 偏移从 flash_cfi_table 返回字节（大端按请求宽度
+ *     组合；越界补 0），不读写 RAM/shadow/mmap，退出后原数据自然恢复；
+ *   - 失败锁存（DQ5=1）：非忙时对 base..base+3 的读返回状态位
+ *     DQ7=1/DQ6=0/DQ5=1 = 0xA0（与 0x70 状态读一致，按 size 复制到各字节），
+ *     不修改 RAM/shadow；
  *   - 统计 busy 期间对 flash 窗口的读次数（busy_polls，结束打 busy done 日志）；
  *   - D300_FLASH_DQ6=1 时，busy 期间对 base/状态区读返回 DQ7=0 且 DQ6 在连续
  *     读间翻转（0x00 / 0x40 交替）；其他忙时读仍沿用 RAM 中已置 0 的 busy 值
  *     （与既有 D300_FLASH_TIMING 语义一致）。
- *   - 非 busy 或窗口外原样返回 val，不改变任何既有行为。
+ *   - 非 busy/非失败/CFI 模式或窗口外原样返回 val，不改变任何既有行为。
  */
 static uint32_t flash_load_cb(uint32_t pc, uint32_t addr, uint32_t val,
                               unsigned size)
 {
     D300Flash *s = g_flash;
     bool is_status;
+    unsigned i;
 
     (void)pc;
     if (s == NULL || size == 0 || size > 4 || !in_range(s, addr, size)) {
         return val;
     }
+    if (s->cfi_mode) {
+        uint32_t off = addr - (uint32_t)s->base;
+        uint32_t out = 0;
+
+        for (i = 0; i < size; i++) {
+            uint32_t idx = off + i;
+            uint8_t b = idx < FLASH_CFI_SIZE ? flash_cfi_table[idx] : 0;
+
+            out = (out << 8) | b;
+        }
+        return out;
+    }
+    is_status = addr >= (uint32_t)s->base &&
+                (uint64_t)addr < (uint64_t)s->base + 4;
     if (!s->busy) {
+        if (s->err_latched && is_status) {
+            return flash_status_replicate(flash_status_value(s), size);
+        }
         return val;
     }
     s->busy_polls++;
-    is_status = addr >= (uint32_t)s->base &&
-                (uint64_t)addr < (uint64_t)s->base + 4;
     if (s->dq6 && is_status) {
-        uint32_t dq = s->dq6_phase ? 0x40u : 0x00u;
-        uint32_t out = 0;
-        unsigned i;
-
-        s->dq6_phase = !s->dq6_phase;
-        for (i = 0; i < size; i++) {
-            out = (out << 8) | dq;
+        uint32_t dq = s->dq6_phase ? FLASH_STATUS_DQ6 : 0;
+        if (s->err_latched) {
+            dq |= FLASH_STATUS_DQ5;
         }
-        return out;
+        s->dq6_phase = !s->dq6_phase;
+        return flash_status_replicate((uint8_t)dq, size);
+    }
+    if (s->err_latched && is_status) {
+        return flash_status_replicate(flash_status_value(s), size);
     }
     return val;
 }
@@ -507,14 +618,43 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
         return;
     }
 
-    /* 0x70 软件状态读模式：只接受 0xF0 退出，其余写忽略 */
+    /* 0x70 软件状态读模式：0xF0 退出（并清错），0x50 清错，其余写忽略 */
     if (s->status_mode) {
         if (val == 0xF0) {
+            s->err_latched = false;
             flash_status_exit(s);
+        } else if (val == 0x50) {
+            s->err_latched = false;
+            flash_restore(s, addr, size);
+            flash_apply_status_ram(s);
+            if (s->log) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-FLASH: 清状态寄存器 (0x50) 错误锁存\n");
+            }
         } else {
             s->ignored_count++;
             flash_restore(s, addr, size);
             flash_apply_status_ram(s);
+        }
+        return;
+    }
+
+    /* CFI 查询模式：0xF0/0x90/0x70 退出，其余写忽略且不落盘 */
+    if (s->cfi_mode) {
+        bool exit_cfi = (val == 0xF0 || val == 0x90 || val == 0x70);
+
+        flash_restore(s, addr, size);
+        if (exit_cfi) {
+            if (val == 0xF0) {
+                s->err_latched = false;
+            }
+            s->cfi_mode = false;
+            if (s->log) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-FLASH: 退出 CFI 查询模式 (val=0x%x)\n", val);
+            }
+        } else {
+            s->ignored_count++;
         }
         return;
     }
@@ -534,6 +674,7 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
 
     if (s->id_mode) {
         if (val == 0xF0) {
+            s->err_latched = false;
             flash_id_exit(s);
         } else {
             s->ignored_count++;
@@ -547,8 +688,9 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
     is_u1b = (addr == (uint32_t)s->base + 0x0AAA);
     is_u2b = (addr == (uint32_t)s->base + 0x0554);
 
-    /* 复位命令 0xF0 在任意状态都回 IDLE */
+    /* 复位命令 0xF0 在任意状态都回 IDLE，并清除 DQ5 错误锁存 */
     if (val == 0xF0) {
+        s->err_latched = false;
         if (s->state != FS_ERASE_READY) {
             s->state = FS_IDLE;
             flash_restore(s, addr, size);
@@ -567,7 +709,17 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
 
     switch (s->state) {
     case FS_IDLE:
-        if (val == 0xAA && (is_u1a || is_u1b)) {
+        if (val == 0x50) {
+            /* 模型扩展：单周期 0x50 清状态/错误锁存（SST 手册无 CSR 命令，
+             * 0x50 在 6401B 为 Sector-Erase 末周期，本模型保留既有擦除路径，
+             * 仅在 IDLE 解释为清状态） */
+            s->err_latched = false;
+            flash_restore(s, addr, size);
+            if (s->log) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-FLASH: 清状态寄存器 (0x50) 错误锁存\n");
+            }
+        } else if (val == 0xAA && (is_u1a || is_u1b)) {
             s->state = FS_UNLOCK1;
             s->unlock_kind = is_u1a ? 0 : 1;
             flash_restore(s, addr, size);
@@ -603,16 +755,34 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
                 flash_id_enter(s);
                 s->state = FS_IDLE;
                 return;
+            } else if (val == 0x98) {
+                flash_restore(s, addr, size);
+                flash_cfi_enter(s);
+                s->state = FS_IDLE;
+                return;
             } else if (val == 0x80) {
+                s->err_latched = false;
                 s->state = FS_ERASE1;
             } else if (val == 0xA0) {
+                s->err_latched = false;
                 s->state = FS_PROG;
             } else if (val == 0xB0) {
+                s->err_latched = false;
                 s->state = FS_PROG_BYTE;
             } else if (val == 0x70) {
                 flash_restore(s, addr, size);
                 flash_status_enter(s);
                 s->state = FS_IDLE;
+                return;
+            } else if (val == 0x50) {
+                /* 模型扩展：AA 55 50 清状态/错误锁存（兼容 Unlock 序列） */
+                s->err_latched = false;
+                s->state = FS_IDLE;
+                flash_restore(s, addr, size);
+                if (s->log) {
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-FLASH: 清状态寄存器 (AA 55 50) 错误锁存\n");
+                }
                 return;
             } else if (val == 0x60) {
                 flash_restore(s, addr, size);
@@ -691,17 +861,23 @@ static void flash_store_cb(uint32_t pc, uint32_t addr, uint32_t val, unsigned si
 static void flash_reset(void *opaque)
 {
     D300Flash *s = opaque;
+    bool had_err = s->err_latched;
 
     s->state = FS_IDLE;
     s->unlock_kind = 0;
     s->id_mode = false;
     s->status_mode = false;
+    s->cfi_mode = false;
+    s->err_latched = false;
     if (s->busy_timer != NULL) {
         timer_del(s->busy_timer);
     }
     s->busy = false;
     if (s->shadow != NULL && s->ram != NULL) {
         memcpy(s->ram, s->shadow, s->size);
+    }
+    if (s->log && had_err) {
+        qemu_log_mask(LOG_UNIMP, "FR-FLASH: 复位清除 DQ5 错误锁存\n");
     }
     if (s->log && s->stats) {
         qemu_log_mask(LOG_UNIMP,

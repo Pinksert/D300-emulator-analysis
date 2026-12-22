@@ -2163,3 +2163,23 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   坏 CRC `0x125A42=0x879d`/预检失败全零擦写 diff=0）；发现 `B3000111.BIN` 可被通配接受与
   `Ver.9.99 ` 重算 CRC 可通过（降级/无语义版本校验边界）。报告 `results/analysis/fw_update_negative_paths.md`。
 - **gate**：新增「A-CPU 复位生命周期」「D442 事件22自然链」「固件升级负路径」3 维，**48 维全绿**。
+
+
+### 9.36 多智能体第五轮：CFI/DQ5、CIS22 模型、按键输入线、整体 0x17AC50（2026-12-22）
+
+- **Flash CFI/DQ5**：`d300_flash.c` 新增 `0x98` CFI Query（DS20005008B Table 7/8/9：QRY、
+  2^23=8MiB、2048×4KB + 128×64KB、镜像模型 ID `0x00BF/0x234A`；经读后钩子按偏移返回表字节，
+  不污染 shadow/mmap；`0xF0`/`0x90`/`0x70` 退出）与 DQ5=0x20 失败锁存（失败注入后 `0x70`/
+  base 读回 `0xA0`；`0x50`/`0xF0`/新命令/`flash_reset` 清错）。`probe_flash_model.py` 28→**48/48**；
+  `probe_fw_update_faults.py` 5/5、`probe_fw_update_full.py` 12/12。
+- **CF CIS22**：`d300_cf.c` 新增默认关 `D300_CF_CIS22=1`，在 `cf_build_cis()` 的 `0x60001072`
+  放 `22 02 02 04 FF 00` + 新 END；`probe_d442_event22_chain.py` 改为模型提供 tuple（保留
+  默认关/坏 payload 负对照）仍 **28/28**；`probe_cf.py` 52/52、`probe_ui266_entry.py` 102/102。
+  规范依据 SanDisk CF 手册/`csx_Parse_CISTPL_FUNCE(9F)`；真机卡是否含该 tuple 未硬件确认。
+- **物理按键输入线**：`d300_key.c/.h`（`D300_KEY=1`，7 根输入线 + 2 位 mode2 + 测试台控制口）、
+  `meson.build`/`nikon_d300.c` 接入；`probe_key_matrix.py` **23/23**（`DEE1`/`DEA4` 由
+  `0x137BE2`/`0x138A2C` 生成，watch 证明固件写入），报告 `results/analysis/key_scan_matrix.md`。
+- **整体 `0x17AC50`**：`probe_fw_update_ac50.py` **22/22**，报告 `fw_update_ac50_context.md`：真实
+  UI 任务 7 上下文整体跑通，纠正旧"0x1203CC 是 UI/PTP 并发流"误判，定位上 1MB 记录区 flash
+  (`0x740000..0x840000`) 无模型为无替身运行的最后阻塞。
+- **gate**：新增「物理按键输入线」「整体0x17AC50任务上下文」2 维，**50 维全绿**。

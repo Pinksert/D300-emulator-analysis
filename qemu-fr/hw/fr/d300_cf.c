@@ -884,6 +884,29 @@ static const MemoryRegionOps d300_cf_ops = {
  * Populate a minimal valid CompactFlash CIS (Card Information Structure)
  * in Attribute Memory (base + 0x1000, even-byte stride: +0x1000, +0x1002, ...).
  * B3000112.bin reads +0x1000..+0x1076 during card detection after gate1 opens.
+ *
+ * Optional CISTPL_FUNCE (0x22) tuple — DEFAULT OFF (D300_CF_CIS22 unset/""/"0"):
+ *   The default CIS below ends with CISTPL_END (0xFF) at offset 0x72
+ *   (even-address byte index 57, address base+0x1072).  D300_CF_CIS22=1
+ *   replaces that END tuple with a valid CISTPL_FUNCE tuple followed by a
+ *   new END:
+ *       22 02 02 04  FF 00
+ *     = CISTPL_FUNCE(0x22), len=2, data {0x02, 0x04}, then CISTPL_END,len=0
+ *   Firmware CIS traversal (0x1A1C16 -> 0x1A1D28, even stride 2) advances
+ *   past the 0x22 tuple to the new END at base+0x107A.
+ *
+ *   Hardware boundary: this switch is a *configurable external-card stand-in*
+ *   for a CF card whose Attribute Memory CIS carries CISTPL_FUNCE(0x22).
+ *   Whether the real CF card(s) used by a Nikon D300 contain this tuple has
+ *   NOT been verified on hardware.  Keep default OFF to preserve the existing
+ *   default CIS byte-for-byte.
+ *
+ *   Spec note: CISTPL_FUNCE (0x22) is the PCMCIA/CF "Function Extension"
+ *   tuple; CF vendor CIS tables commonly list 0x22 entries such as type 0x02
+ *   (Basic PCMCIA-ATA extension; e.g. SanDisk CF manuals show
+ *   22 03 02 0C 0F, where data0=0x02 and (data1 & 0x04)!=0).  Firmware's
+ *   condition data0==2 && (data1 & 4)!=0 matches that class of tuple; the
+ *   model uses the shorter len=2 payload 02 04 accepted by firmware.
  */
 static void cf_build_cis(D300CFState *s)
 {
@@ -903,13 +926,31 @@ static void cf_build_cis(D300CFState *s)
         0x1A, 0x05, 0x01, 0x03, 0x00, 0x02, 0x0F,
         /* CISTPL_CFTABLE_ENTRY (0x1B): idx 0xC0 (memory mode) */
         0x1B, 0x08, 0xC0, 0xC0, 0xA1, 0x01, 0x55, 0x08, 0x00, 0x20,
-        /* CISTPL_END (0xFF) */
+        /* CISTPL_END (0xFF) at byte index 57 -> attribute offset 0x72 */
         0xFF,
     };
     size_t i;
 
     for (i = 0; i < sizeof(cis) && (0x1000 + i * 2) < CF_MMIO_SIZE; i++) {
         s->regs[0x1000 + i * 2] = cis[i];
+    }
+
+    if (d300_env_on("D300_CF_CIS22")) {
+        /* Replace the END tuple at 0x1072 with CISTPL_FUNCE(0x22) + END. */
+        static const uint8_t funce_end[] = {
+            0x22, 0x02, 0x02, 0x04, 0xFF, 0x00,
+        };
+        hwaddr base = 0x1000 + (sizeof(cis) - 1) * 2; /* 0x1072 */
+
+        for (i = 0; i < sizeof(funce_end); i++) {
+            if (base + i * 2 < CF_MMIO_SIZE) {
+                s->regs[base + i * 2] = funce_end[i];
+            }
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-CF: ch%d D300_CF_CIS22=1 CISTPL_FUNCE(0x22) @+0x%04"
+                      HWADDR_PRIx " = 22 02 02 04 FF 00 (default OFF)\n",
+                      s->ch, base);
     }
 }
 

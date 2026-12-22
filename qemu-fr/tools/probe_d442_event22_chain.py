@@ -17,24 +17,29 @@
   实测动态证明：数据字节 bit2 必须为 1（旧报告写成 &4==0 是把 0x1DE4
   bne:d 的延迟槽 0x1DE6 ldi r5=1 读反了）。
 
-探针做法（自然链 + 明确标注的外部卡数据注入）：
-  A. 自然 CF 启动（D300_CF=1 + FAT32 镜像 + 虚拟定时器），在 -S 暂停时
-     通过 gdbstub 往 CF 属性内存 0x60001072 起（偶地址）写入一条合法
-     CISTPL_FUNCE tuple 0x22: 22 02 02 04 FF 00（模拟带该 tuple 的 CF 卡）。
-     之后全部由固件自然执行：
-       0x14F034@0x14F066 → 0x1A1B08 → 0x1A1C16 → 0x1A1D28
-       → 0x1A1CC0 → 0x1A1DD4 → 0x1A1CD8 写 u8[0x843E]=1
-     再自然卡检 0x15CB52 → 0x15CD2C 读 0x843E → 0x15CD3A borh #2,r9
-     把 D442(0x9F58D442) bit5 由 0→1（实测 0x42→0x62，最终 0xE0）。
-     * 不直接写 0x843E，不直接写 D442；只注入外部卡 CIS 数据。
-     * 负对照：不注入 tuple（0x1A1CD8 0 命中、bit5=0）；payload
-       data1=0x00（0x1A1CD8 命中但 r4=0、0x843E=0、bit5=0）。
-  B. 同一自然配置（不设 E-UI266b 专属开关）跑到 800 tick 后，用与
-     probe_ui266_entry.py 相同的“上下文 C + SDRAM 跳板/劫持 tid1”替身
+探针做法（自然链 + CF 模型 CIS tuple 配置开关；默认关闭）：
+  A. 自然 CF 启动（D300_CF=1 + FAT32 镜像 + 虚拟定时器）：
+     - 正例设置 D300_CF_CIS22=1，由 d300_cf.c 的 cf_build_cis() 在 CF 属性
+       内存 0x60001072 起（偶地址步进）自然提供一条合法 CISTPL_FUNCE
+       tuple 0x22: 22 02 02 04 FF 00（模拟带该 tuple 的 CF 卡），不再用
+       gdbstub 写内存。之后全部由固件自然执行：
+         0x14F034@0x14F066 → 0x1A1B08 → 0x1A1C16 → 0x1A1D28
+         → 0x1A1CC0 → 0x1A1DD4 → 0x1A1CD8 写 u8[0x843E]=1
+       再自然卡检 0x15CB52 → 0x15CD2C 读 0x843E → 0x15CD3A borh #2,r9
+       把 D442(0x9F58D442) bit5 由 0→1（实测 0x42→0x62，最终 0xE0）。
+       * 不直接写 0x843E，不直接写 D442；只由模型 CIS 配置外部卡数据。
+       * 负对照：默认关（不设 D300_CF_CIS22）时 CIS@0x60001072=0xFF、
+         无 0x22 tuple、0x1A1CD8 0 命中、bit5=0；payload
+         data1=0x00（bit2=0）仍通过 gdbstub 在 -S 覆盖外部卡数据做负对照
+         （0x1A1CD8 命中但 r4=0、0x843E=0、bit5=0）。
+     - 注意：D300_CF_CIS22=1 是“带 CISTPL_FUNCE 0x22 的 CF 卡”的可配置
+       模型替身，不代表已硬件验证真机 D300 所用 CF 卡一定含该 tuple。
+  B. 同一自然配置（正例 D300_CF_CIS22=1；对照默认关）跑到 800 tick 后，
+     用与 probe_ui266_entry.py 相同的“上下文 C + SDRAM 跳板/劫持 tid1”替身
      调用菜单外壳 0x1FB206（只写 C=0x9F5BCF60，不改 D442/预检输入），
      断言 0x17A71A 预检：cond5 测试点 0x17A76E 命中、失败分支 0x17A772
      0 命中、cond6 测试点 0x17A776 命中、0x17A61E r4=1（预检放行）。
-     另跑无 tuple 对照轮（0x17A61E r4=0）；并观察 0x17B52E 升级扫描入口
+     另跑默认关对照轮（0x17A61E r4=0）；并观察 0x17B52E 升级扫描入口
      （空 FAT32 无固件文件，限时观察后立即中断，不做刷写）。
 
 用法（WSL）：
@@ -69,7 +74,9 @@ except Exception:                          # pragma: no cover
     pnf = None
 
 # ---- 地址常量（B3000112.bin） ----
-TUPLE_ADDR = 0x60001072                  # ch0 CF Attribute Memory CIS 尾部（偶地址步进）
+CIS_BASE = 0x60001000                    # CF Attribute Memory (even stride)
+TUPLE_ADDR = 0x60001072                  # CIS 尾部（0x22 配置位，偶地址步进）
+CIS_TUPLE_IDX = (TUPLE_ADDR - CIS_BASE) // 2   # 0x39
 TUPLE_POS = bytes([0x22, 0x02, 0x02, 0x04, 0xFF, 0x00])
 TUPLE_NEG_PAYLOAD = bytes([0x22, 0x02, 0x02, 0x00, 0xFF, 0x00])
 
@@ -208,8 +215,14 @@ def read_u16(g, addr):
     return struct.unpack(">H", g.read(addr, 2))[0]
 
 
+def read_cis_snapshot(g):
+    """读取 CF 属性内存 0x60001000..0x6000107F 的偶地址字节（逻辑 CIS 流）。"""
+    raw = g.read(CIS_BASE, 0x80)
+    return bytes(raw[0::2])
+
+
 def inject_cis_tuple(g, seq):
-    """在 -S 暂停态往 CF 属性内存偶地址逐字节注入 CIS tuple，并回读校验。"""
+    """负对照专用：-S 暂停态用 gdbstub 覆盖 CIS 尾部偶地址，并回读校验。"""
     for i, b in enumerate(seq):
         addr = TUPLE_ADDR + 2 * i
         r = g.xfer(("M%x,1:%02x" % (addr, b)).encode())
@@ -353,7 +366,7 @@ def stop_proc(p):
 
 
 def run_chain(workdir, tag, ticks=CHAIN_TICKS, timer_max=2000,
-              tuple_seq=TUPLE_POS, reglog_pc=None, reglog_max=4,
+              tuple_seq=None, cis22=False, reglog_pc=None, reglog_max=4,
               logw_pc=None, logw_addr=None, watch=True, timeout=20.0):
     rd = workdir / tag
     rd.mkdir(parents=True, exist_ok=True)
@@ -361,8 +374,9 @@ def run_chain(workdir, tag, ticks=CHAIN_TICKS, timer_max=2000,
     logf = rd / "qemu.log"
     wf = rd / "watch.log"
     pnf.build_fat32_image(str(img), pnf.GEOM4)
+    extra = {"D300_CF_CIS22": "1"} if cis22 else None
     env = clean_env(timer_max, img, D442_ADDR if watch else None,
-                    wf if watch else None)
+                    wf if watch else None, extra=extra)
     port = pnf.free_port()
     args = [
         str(QEMU), "-M", "d300-b", "-bios", str(FW),
@@ -377,6 +391,7 @@ def run_chain(workdir, tag, ticks=CHAIN_TICKS, timer_max=2000,
         args += ["-global", "fr-cpu.logw-on-pc=0x%X" % logw_pc,
                  "-global", "fr-cpu.logw-addr=0x%X" % logw_addr]
     res = {"name": tag, "err": None, "tick": 0, "injected": None,
+           "cis": b"", "cis22": cis22,
            "d442": None, "g843e": None, "g84a2": None, "d453": None,
            "ptr": None, "scratch": "", "log": "", "watch": "",
            "cf_cmds": 0, "elapsed": 0.0, "ready": False}
@@ -390,11 +405,13 @@ def run_chain(workdir, tag, ticks=CHAIN_TICKS, timer_max=2000,
                              stderr=subprocess.DEVNULL,
                              start_new_session=True)
         g = pnf.Gdb(port, timeout=10.0)
+        res["cis"] = read_cis_snapshot(g)
         if tuple_seq is not None:
             res["injected"] = inject_cis_tuple(g, tuple_seq)
         g.cont()
-        if tuple_seq == TUPLE_POS:
-            # 正例：等到 D442 bit5 真正被自然路径置 1（watch 日志有 0→1 写入）
+        if cis22:
+            # 正例：D300_CF_CIS22=1 由模型自然提供 tuple 0x22，
+            # 等到 D442 bit5 真正被自然路径置 1（watch 日志有 0→1 写入）
             ok, _ = wait_watch_until(
                 p, wf, lambda ws: any(
                     w["addr"] == D442_ADDR and w["size"] == 1 and
@@ -446,9 +463,10 @@ def run_chain(workdir, tag, ticks=CHAIN_TICKS, timer_max=2000,
     return res
 
 
-def boot_natural(workdir, tag, ticks, tuple_seq, reglog_pc, timeout,
+def boot_natural(workdir, tag, ticks, cis22, reglog_pc, timeout,
                  max_wait=2.5, do_ui=True):
-    """自然 800 tick 配置；可选注入 CIS tuple；到达 tick 后（可选）进入屏幕 266。
+    """自然 800 tick 配置；cis22=True 时由模型 CIS 提供 tuple 0x22；
+    到达 tick 后（可选）进入屏幕 266。
 
     D300_TIMER_MAX 设 4000 作为安全上限，实际用 wait_natural_settled 等到
     tick>=800 且 A: FAT32 已挂载、D442 bit5 状态符合预期后立即继续；这样
@@ -459,7 +477,8 @@ def boot_natural(workdir, tag, ticks, tuple_seq, reglog_pc, timeout,
     img = rd / "nat_fat32.img"
     logf = rd / "qemu.log"
     pnf.build_fat32_image(str(img), pnf.GEOM4)
-    env = clean_env(4000, img)
+    env = clean_env(4000, img,
+                    extra={"D300_CF_CIS22": "1"} if cis22 else None)
     port = pnf.free_port()
     args = [
         str(QEMU), "-M", "d300-b", "-bios", str(FW),
@@ -470,6 +489,7 @@ def boot_natural(workdir, tag, ticks, tuple_seq, reglog_pc, timeout,
         "-global", "fr-cpu.reglog-max=2",
     ]
     res = {"name": tag, "err": None, "tick": 0, "pre": {}, "post": {},
+           "cis": b"", "cis22": cis22,
            "pre_cmds": 0, "pre_writes": 0, "new_cmds": 0,
            "new_writes": 0, "hit": False, "elapsed_wait": 0.0,
            "log": "", "reglog": [], "stopped": False}
@@ -482,10 +502,9 @@ def boot_natural(workdir, tag, ticks, tuple_seq, reglog_pc, timeout,
                              stderr=subprocess.DEVNULL,
                              start_new_session=True)
         g = pnf.Gdb(port, timeout=10.0)
-        if tuple_seq is not None:
-            inject_cis_tuple(g, tuple_seq)
+        res["cis"] = read_cis_snapshot(g)
         g.cont()
-        expect_bit5 = (tuple_seq == TUPLE_POS)
+        expect_bit5 = cis22
         tk, fs, d442, b843e = wait_natural_settled(
             g, p, logf, ticks, timeout, expect_bit5)
         res["tick"] = tk
@@ -617,20 +636,27 @@ def main():
 
     log("固件=%s  QEMU=%s" % (FW, QEMU))
     log("临时目录=%s（唯一 gdbstub 端口/日志，结束清理）" % workdir)
-    log("注入边界：仅在 -S 暂停态用 gdbstub 写 CF 属性内存 0x60001072 起偶地址 "
-        "CIS tuple 0x22（外部卡数据替身），不写 0x843E/D442；所有固件消费/卡检/"
-        "屏幕 266 外壳调用均为真实固件执行。")
+    log("配置边界：正例由 D300_CF_CIS22=1 让 d300_cf 模型在 CF 属性内存 CIS 尾部 "
+        "0x60001072 偶地址提供 CISTPL_FUNCE(0x22) tuple 22 02 02 04 FF 00"
+        "（模拟带该 tuple 的外部 CF 卡；默认关不提供，未做真机硬件验证）；"
+        "不写 0x843E/D442；A8 负对照仅保留 gdbstub 预写坏 payload tuple，"
+        "所有固件消费/卡检/屏幕 266 外壳调用均为真实固件执行。")
 
     try:
         # ================= A. CIS tuple 0x22 → 0x843E=1 → D442 bit5=1 =================
-        log("A1: reglog=0x1A1B64 + logw(0x843E@0x15CD2C) + D300_WATCH D442")
-        r = run_chain(workdir, "a1_callsite", reglog_pc=PC_CALLSITE,
+        log("A1: D300_CF_CIS22=1（模型自然 CIS）+ reglog=0x1A1B64 + "
+            "logw(0x843E@0x15CD2C) + D300_WATCH D442")
+        r = run_chain(workdir, "a1_callsite", cis22=True,
+                      reglog_pc=PC_CALLSITE,
                       logw_pc=PC_LOGW_843E, logw_addr=G843E_ADDR, watch=True,
                       timeout=a.timeout)
-        check("A1. 注入 CIS tuple 0x22 回读一致（22 02 02 04 FF）",
-              r["injected"] == TUPLE_POS,
-              "injected=%s err=%s" % (
-                  r["injected"].hex() if r["injected"] else "-", r["err"]))
+        check("A1. D300_CF_CIS22=1 模型 CIS@0x60001072 偶地址含 tuple 0x22"
+              "（22 02 02 04 FF 00）",
+              r["cis"][CIS_TUPLE_IDX:CIS_TUPLE_IDX + len(TUPLE_POS)] == TUPLE_POS and
+              r["cis22"],
+              "cis_tail=%s err=%s" % (
+                  r["cis"][CIS_TUPLE_IDX:CIS_TUPLE_IDX + len(TUPLE_POS)].hex()
+                  if r["cis"] else "-", r["err"]))
         check("A1. 自然启动达到 D442 bit5 置位里程碑且无运行错误",
               r["err"] is None and r["ready"],
               "tick=%d ready=%s elapsed=%.2fs err=%s" % (
@@ -666,9 +692,9 @@ def main():
                   r["g843e"] or 0, r["d442"] or 0, r["ptr"] or 0,
                   r["scratch"]))
 
-        log("A2: reglog=0x1A1C16（CIS tuple 遍历入口）")
-        r = run_chain(workdir, "a2_cis_entry", reglog_pc=PC_CIS_ENTRY,
-                      timeout=a.timeout)
+        log("A2: D300_CF_CIS22=1 + reglog=0x1A1C16（CIS tuple 遍历入口）")
+        r = run_chain(workdir, "a2_cis_entry", cis22=True,
+                      reglog_pc=PC_CIS_ENTRY, timeout=a.timeout)
         h = r["reglog"]
         check("A2. 命中 0x1A1C16（CIS tuple 遍历/消费入口）",
               len(h) >= 1,
@@ -682,9 +708,9 @@ def main():
               "843E=0x%02x D442=0x%02x" % (r["g843e"] or 0,
                                            r["d442"] or 0))
 
-        log("A3: reglog=0x1A1CC0（tuple code 0x22 分支）")
-        r = run_chain(workdir, "a3_tuple22", reglog_pc=PC_TUPLE_22,
-                      timeout=a.timeout)
+        log("A3: D300_CF_CIS22=1 + reglog=0x1A1CC0（tuple code 0x22 分支）")
+        r = run_chain(workdir, "a3_tuple22", cis22=True,
+                      reglog_pc=PC_TUPLE_22, timeout=a.timeout)
         h = r["reglog"]
         check("A3. 命中 0x1A1CC0 且 r8=0x22、r4=0x9F5A36DC（compact tuple）",
               len(h) >= 1 and h[0]["regs"].get("r8") == 0x22 and
@@ -696,9 +722,9 @@ def main():
                       h[0]["steps"]))
                   if h else "无"))
 
-        log("A4: reglog=0x1A1DD4（FUNCE 判定 helper）")
-        r = run_chain(workdir, "a4_funce_helper", reglog_pc=PC_FUNCE_HELPER,
-                      timeout=a.timeout)
+        log("A4: D300_CF_CIS22=1 + reglog=0x1A1DD4（FUNCE 判定 helper）")
+        r = run_chain(workdir, "a4_funce_helper", cis22=True,
+                      reglog_pc=PC_FUNCE_HELPER, timeout=a.timeout)
         h = r["reglog"]
         check("A4. 命中 0x1A1DD4 且 r4=0x9F5A36DC、r8=0x22",
               len(h) >= 1 and h[0]["regs"].get("r4") == SCRATCH_ADDR and
@@ -710,8 +736,10 @@ def main():
                       h[0]["steps"]))
                   if h else "无"))
 
-        log("A5: reglog=0x1A1CD8（stb 写 entry+0x3E）+ logw(0x843E) + watch D442")
-        r = run_chain(workdir, "a5_write_843e", reglog_pc=PC_WRITE_843E,
+        log("A5: D300_CF_CIS22=1 + reglog=0x1A1CD8（stb 写 entry+0x3E）"
+            " + logw(0x843E) + watch D442")
+        r = run_chain(workdir, "a5_write_843e", cis22=True,
+                      reglog_pc=PC_WRITE_843E,
                       logw_pc=PC_LOGW_843E, logw_addr=G843E_ADDR, watch=True,
                       timeout=a.timeout)
         h = r["reglog"]
@@ -737,8 +765,10 @@ def main():
                   ",".join("%02x->%02x@%d" % (w["old"], w["new"], w["step"])
                            for w in bit5_set_writes(r["writes"]))))
 
-        log("A6: reglog=0x15CD3A（borh #2,r9）+ logw + watch D442 同轮 PC/步数对齐")
-        r = run_chain(workdir, "a6_card_bit5", reglog_pc=PC_BIT5_SET,
+        log("A6: D300_CF_CIS22=1 + reglog=0x15CD3A（borh #2,r9）"
+            " + logw + watch D442 同轮 PC/步数对齐")
+        r = run_chain(workdir, "a6_card_bit5", cis22=True,
+                      reglog_pc=PC_BIT5_SET,
                       logw_pc=PC_LOGW_843E, logw_addr=G843E_ADDR, watch=True,
                       timeout=a.timeout)
         h = r["reglog"]
@@ -775,41 +805,56 @@ def main():
               (r["d442"] & 0x20) != 0 and r["g843e"] == 1,
               "D442=0x%02x 843E=0x%02x" % (r["d442"] or 0, r["g843e"] or 0))
 
-        log("A7: 负对照：不注入 tuple（自然默认 CIS 无 0x22）")
-        r = run_chain(workdir, "a7_no_tuple", tuple_seq=None,
+        log("A7: 负对照：默认关（不设 D300_CF_CIS22，默认 CIS 无 0x22）")
+        r = run_chain(workdir, "a7_no_tuple", tuple_seq=None, cis22=False,
                       reglog_pc=PC_WRITE_843E, watch=True, timeout=a.timeout)
-        check("A7. 无 tuple 时 0x1A1CD8 0 命中、0x843E=0、D442 bit5=0",
+        check("A7. 默认关：CIS@0x60001072=FF（无 0x22）、0x1A1CD8 0 命中、"
+              "0x843E=0、D442 bit5=0",
+              len(r["cis"]) > CIS_TUPLE_IDX and
+              r["cis"][CIS_TUPLE_IDX] == 0xFF and 0x22 not in r["cis"] and
               len(r["reglog"]) == 0 and r["g843e"] == 0 and
               r["d442"] is not None and (r["d442"] & 0x20) == 0,
-              "hits=%d 843E=0x%02x D442=0x%02x set5=%d" % (
+              "cis_tail=%s hits=%d 843E=0x%02x D442=0x%02x set5=%d" % (
+                  r["cis"][CIS_TUPLE_IDX:CIS_TUPLE_IDX + 6].hex()
+                  if r["cis"] else "-",
                   len(r["reglog"]), r["g843e"] or 0, r["d442"] or 0,
                   len(bit5_set_writes(r["writes"]))))
 
-        log("A8: 负对照：tuple 0x22 payload data0=2, data1=0x00（bit2=0）")
+        log("A8: 负对照：默认关 CIS + gdbstub 外部卡数据覆盖坏 payload "
+            "data0=2, data1=0x00（bit2=0）")
         r = run_chain(workdir, "a8_bad_payload",
-                      tuple_seq=TUPLE_NEG_PAYLOAD,
+                      tuple_seq=TUPLE_NEG_PAYLOAD, cis22=False,
                       reglog_pc=PC_WRITE_843E, watch=True, timeout=a.timeout)
         h = r["reglog"]
         check("A8. 0x1A1CD8 命中但 r4=0（FUNCE 判定返回 0），0x843E=0、bit5=0",
+              r["injected"] == TUPLE_NEG_PAYLOAD and
               len(h) >= 1 and h[0]["regs"].get("r4") == 0 and
-              r["g843e"] == 0 and (r["d442"] & 0x20) == 0,
-              "hits=%d r4=%s 843E=0x%02x D442=0x%02x set5=%d" % (
+              r["g843e"] == 0 and r["d442"] is not None and
+              (r["d442"] & 0x20) == 0,
+              "injected=%s hits=%d r4=%s 843E=0x%02x D442=0x%02x set5=%d" % (
+                  r["injected"].hex() if r["injected"] else "-",
                   len(h), ("0x%x" % h[0]["regs"].get("r4", 0)) if h else "-",
                   r["g843e"] or 0, r["d442"] or 0,
                   len(bit5_set_writes(r["writes"]))))
 
         # ================= B. 屏幕 266 / 0x17A71A 预检（D442 bit5=1） =================
-        log("B1: 自然 800 tick + tuple 注入 → 进入屏幕 266，reglog=0x17A61E（预检返回）")
-        u1 = boot_natural(workdir, "b1_precheck_ret", NAT_TICKS, TUPLE_POS,
+        log("B1: 自然 800 tick + D300_CF_CIS22=1 模型 CIS → 进入屏幕 266，"
+            "reglog=0x17A61E（预检返回）")
+        u1 = boot_natural(workdir, "b1_precheck_ret", NAT_TICKS, True,
                           AFTER_PRECHECK_PC, a.timeout, max_wait=3.0)
         pre1 = u1["pre"]
-        check("B1. 自然 800 tick 配置：A: FAT32 已挂载、0x843E=1、D442 bit5=1（0x%02x）"
+        check("B1. 自然 800 tick 配置：模型 CIS 含 tuple 0x22、A: FAT32 已挂载、"
+              "0x843E=1、D442 bit5=1（0x%02x）"
               % pre1.get("d442", 0),
               u1["err"] is None and u1["tick"] >= NAT_TICKS and
+              u1["cis"][CIS_TUPLE_IDX:CIS_TUPLE_IDX + len(TUPLE_POS)] == TUPLE_POS and
               pre1.get("vol_fs") == 3 and pre1.get("g843e") == 1 and
               (pre1.get("d442", 0) & 0x20) != 0,
-              "tick=%s fs=%s D442=0x%02x 843E=0x%02x err=%s" % (
-                  u1["tick"], pre1.get("vol_fs"), pre1.get("d442", 0),
+              "tick=%s cis_tail=%s fs=%s D442=0x%02x 843E=0x%02x err=%s" % (
+                  u1["tick"],
+                  u1["cis"][CIS_TUPLE_IDX:CIS_TUPLE_IDX + len(TUPLE_POS)].hex()
+                  if u1["cis"] else "-",
+                  pre1.get("vol_fs"), pre1.get("d442", 0),
                   pre1.get("g843e", 0), u1["err"]))
         check("B1. 预检 cond1..4/6 输入满足（31EC/31F4/31F8=0, D453 bit6=0, "
               "84A2=1, 106B!=2）",
@@ -836,8 +881,8 @@ def main():
                   u1["post"].get("d442", 0), u1["elapsed_wait"],
                   u1["new_cmds"], u1["new_writes"]))
 
-        log("B2: reglog=0x17A76E（cond5 D442 bit5 测试点）")
-        u2 = boot_natural(workdir, "b2_cond5_test", NAT_TICKS, TUPLE_POS,
+        log("B2: D300_CF_CIS22=1 + reglog=0x17A76E（cond5 D442 bit5 测试点）")
+        u2 = boot_natural(workdir, "b2_cond5_test", NAT_TICKS, True,
                           PRECHECK_COND5_PC, a.timeout, max_wait=3.0)
         h = u2["reglog"]
         check("B2. 命中 0x17A76E 且 r0=0x9F58D442（cond1..4 通过，进入 cond5）",
@@ -847,8 +892,8 @@ def main():
                   len(h), ("0x%x" % h[0]["regs"].get("r0", 0)) if h else "-",
                   h[0]["steps"] if h else "-", u2["err"]))
 
-        log("B3: reglog=0x17A776（cond6 测试点，仅 cond5 通过才可达）")
-        u3 = boot_natural(workdir, "b3_cond6", NAT_TICKS, TUPLE_POS,
+        log("B3: D300_CF_CIS22=1 + reglog=0x17A776（cond6 测试点，仅 cond5 通过才可达）")
+        u3 = boot_natural(workdir, "b3_cond6", NAT_TICKS, True,
                           PRECHECK_COND6_PC, a.timeout, max_wait=3.0)
         h = u3["reglog"]
         check("B3. 命中 0x17A776（cond5 放行后求值 cond6；r12=0x9F5A106B）",
@@ -859,8 +904,8 @@ def main():
                   h[0]["regs"].get("r12", 0) if h else 0,
                   h[0]["steps"] if h else "-", u3["err"]))
 
-        log("B4: reglog=0x17A772（cond5 btsth 失败分支，预期 0 命中）")
-        u4 = boot_natural(workdir, "b4_cond5_fail", NAT_TICKS, TUPLE_POS,
+        log("B4: D300_CF_CIS22=1 + reglog=0x17A772（cond5 btsth 失败分支，预期 0 命中）")
+        u4 = boot_natural(workdir, "b4_cond5_fail", NAT_TICKS, True,
                           PRECHECK_COND5_FAIL_PC, a.timeout, max_wait=1.5)
         check("B4. 0x17A772 0 命中（bit5=1 不走 cond5 失败分支），且限时停止",
               u4["err"] is None and len(u4["reglog"]) == 0 and u4["stopped"] and
@@ -869,8 +914,8 @@ def main():
                   len(u4["reglog"]), u4["elapsed_wait"], u4["new_cmds"],
                   u4["err"]))
 
-        log("B5: reglog=0x17B52E（升级扫描入口；限时观察后立即停止）")
-        u5 = boot_natural(workdir, "b5_scan_entry", NAT_TICKS, TUPLE_POS,
+        log("B5: D300_CF_CIS22=1 + reglog=0x17B52E（升级扫描入口；限时观察后立即停止）")
+        u5 = boot_natural(workdir, "b5_scan_entry", NAT_TICKS, True,
                           SCAN_ENTRY_PC, a.timeout, max_wait=2.5)
         check("B5. 只观察到预检放行后限时停止：D442 bit5=1，无长时刷写 "
               "（0x17B52E 命中=%s）" % ("是" if len(u5["reglog"]) else "否"),
@@ -890,16 +935,22 @@ def main():
                 "（new_cmds=%d, new_writes=%d），已中断停止" %
                 (u5["new_cmds"], u5["new_writes"]))
 
-        log("B6: 对照：无 tuple 自然 800 tick → 屏幕 266 预检应失败（r4=0）")
-        u6 = boot_natural(workdir, "b6_contrast", NAT_TICKS, None,
+        log("B6: 对照：默认关（不设 D300_CF_CIS22）自然 800 tick → "
+            "屏幕 266 预检应失败（r4=0）")
+        u6 = boot_natural(workdir, "b6_contrast", NAT_TICKS, False,
                           AFTER_PRECHECK_PC, a.timeout, max_wait=3.0)
         h = u6["reglog"]
-        check("B6. 无 tuple 对照：D442 bit5=0 且 0x17A61E 命中 r4=0（预检返回 0）",
+        check("B6. 默认关对照：模型 CIS 无 0x22、D442 bit5=0 且 0x17A61E 命中 "
+              "r4=0（预检返回 0）",
               u6["err"] is None and
+              len(u6["cis"]) > CIS_TUPLE_IDX and
+              u6["cis"][CIS_TUPLE_IDX] == 0xFF and 0x22 not in u6["cis"] and
               (u6["pre"].get("d442", 0) & 0x20) == 0 and
               u6["pre"].get("g843e") == 0 and
               len(h) >= 1 and h[0]["regs"].get("r4") == 0,
-              "pre_D442=0x%02x 843E=0x%02x hits=%d r4=%s err=%s" % (
+              "cis_tail=%s pre_D442=0x%02x 843E=0x%02x hits=%d r4=%s err=%s" % (
+                  u6["cis"][CIS_TUPLE_IDX:CIS_TUPLE_IDX + 6].hex()
+                  if u6["cis"] else "-",
                   u6["pre"].get("d442", 0), u6["pre"].get("g843e", 0),
                   len(h), ("0x%x" % h[0]["regs"].get("r4", 0)) if h else "-",
                   u6["err"]))
@@ -908,14 +959,15 @@ def main():
         if FAILS:
             log("失败项：%s" % "; ".join(FAILS))
             return 1
-        log("总结：CIS tuple 0x22（外卡属性内存注入）→ 固件 0x14F066→0x1A1B08→"
+        log("总结：D300_CF_CIS22=1 模型 CIS tuple 0x22 → 固件 0x14F066→0x1A1B08→"
             "0x1A1C16→0x1A1CC0→0x1A1DD4→0x1A1CD8 写 u8[0x843E]=1 → 自然卡检 "
             "0x15CD2C/0x15CD3A 置 D442 bit5=1（0x42→0x62）→ 屏幕 266 预检 "
             "0x17A71A 返回 1（cond5 通过、cond6 0x17A776 命中、失败分支 "
             "0x17A772 0 命中）全部实证通过。")
-        log("注入边界：仅 gdbstub 预写 CF 属性内存 CIS tuple（外部卡数据替身）"
-            "和使用 probe_ui266 同款 C+跳板外壳调用进入屏幕 266；未直接写 "
-            "0x843E/D442，所有消费/卡检/预检均为真实固件执行。")
+        log("边界：D300_CF_CIS22=1 仅是“带 CISTPL_FUNCE 0x22 的 CF 卡”的可配置"
+            "模型替身，并不代表已验证真机 D300 所用 CF 卡含该 tuple；A8 负对照"
+            "仍用 gdbstub 在 -S 覆盖外部卡坏 payload，屏幕 266 入口仍用 "
+            "probe_ui266 同款 C+跳板外壳调用；未直接写 0x843E/D442。")
         return 0
     finally:
         if a.keep:
