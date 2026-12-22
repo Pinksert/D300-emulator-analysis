@@ -1,6 +1,6 @@
 # `B3000112.bin` vs 官方 `B3000111.bin` 全量 Diff 与正文校验和审计
 
-> 审计基准：仓库内官方 `data/B3000111.bin` 与待测改版 `B3000112.bin`（均无基址偏移，文件长度 `0x00700000` = `7,340,032` B，加载基址 `0x00040000`）。
+> 审计基准：仓库内官方 `data/B3000111.bin` 与待测改版 [`B3000112.bin`](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)（均无基址偏移，文件长度 `0x00700000` = `7,340,032` B，加载基址 `0x00040000`）。\n> `B3000112.bin` 即 1.12B 修改版固件（64GB FAT32 patch v3），发布页见 [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)；本地 `data/B3000112.bin` 的 SHA-256 与 release 一致，见 [data/README.md](../data/README.md)。
 
 ## 1. 全文件哈希与 CRC-16/XMODEM 正文校验和
 
