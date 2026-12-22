@@ -47,7 +47,10 @@
  *   退出恢复原数据，未解锁的 0x98 按未知命令忽略并计数。
  *
  * DQ5 / Erase-Error / Program-Error（模型扩展，需说明）：
- *   实测 SST39VF6401B 数据手册只定义 DQ7 Data# Polling 与 DQ6/DQ2 Toggle，
+ *   实测 SST39VF6401B 数据手册定义 DQ7 Data# Polling、DQ6 Toggle Bit I
+ *   （编程与擦除忙时均翻转）、DQ2 Toggle Bit II（仅擦除忙时翻转，用于区分
+ *   擦除与编程/擦除挂起）、DQ3 Sector Erase Timer（0x30 扇区擦除命令后
+ *   DQ3=0 约 50us 超时窗口，超时后 DQ3=1 表示擦除已开始；整片擦除不适用），
  *   没有 DQ5 或 Clear Status Register 命令（Table 6 中 50h 为 Sector-Erase
  *   第六周期命令）。为满足故障注入编排，本模型沿用 JEDEC/AMD 风格位定义：
  *     DQ5 (bit5=0x20)：1=Timing/Erase/Program Error（失败锁存）
@@ -76,19 +79,53 @@
  *                          挂 busy 窗口，期间客户机读被操作区/base 返回 0
  *                          （DQ7=0 busy），窗口结束后从 shadow 恢复真实内容。
  *                          默认时长 擦除 1000us / 编程 10us，可配：
- *   D300_FLASH_ERASE_US=N  擦除忙时长（微秒；0 表示同步）
+ *   D300_FLASH_ERASE_US=N  统一擦除忙时长（微秒；0 表示同步），同时作为
+ *                          4K 扇区/64K 块/整片擦除默认值（旧语义）
  *   D300_FLASH_PROG_US=N   编程忙时长（微秒；0 表示同步）
- *   D300_FLASH_DQ6=1       忙时 base 读返回 DQ7=0 且 DQ6 在连续读间翻转
- *                          （0x00/0x40 交替；需配合 D300_FLASH_TIMING=1）
- *                          默认关闭，关闭时忙时 base/操作区仍读回 0。
+ *   D300_FLASH_SECTOR_ERASE_US=N / D300_FLASH_BLOCK_ERASE_US=N /
+ *   D300_FLASH_CHIP_ERASE_US=N
+ *                          分别覆盖 4KB 扇区擦除 / 64KB 块擦除 / 整片擦除
+ *                          忙时长（微秒）；优先级高于 ERASE_US
+ *   D300_FLASH_TIMING_PROFILE=datasheet
+ *                          采用 SST39VF6401B 数据手册典型值（DS20005008B/C
+ *                          2006 S71288-02-000；亦可由多家 datasheet 镜像印证）：
+ *                          4KB Sector-Erase 18ms、64KB Block-Erase 18ms、
+ *                          Chip-Erase 40ms、Word-Program 7us；隐含开启 TIMING，
+ *                          显式 *_US 环境变量可再单独覆盖。未识别的 profile 打
+ *                          日志并忽略。
+ *   D300_FLASH_BLOCK64K=1  使 0x50 块擦除按 64KB 对齐块执行（真实手册语义，
+ *                          日志 `擦除块`）；默认关闭保持既有 4KB 扩展语义。
+ *   D300_FLASH_DQ6=1       忙时 base 状态读返回 DQ7=0 且 DQ6 在连续读间翻转
+ *                          （0x00/0x40 交替；需配合 D300_FLASH_TIMING=1）；
+ *                          编程和擦除忙时均翻转（Toggle Bit I）。
+ *   D300_FLASH_DQ2=1       忙时 base 状态读返回 DQ2 在连续读间翻转
+ *                          （Toggle Bit II，DQ2=0x04/0x00 交替）；仅擦除忙时
+ *                          翻转，编程忙时不翻转，用于与 DQ6 区分；需配合
+ *                          D300_FLASH_TIMING=1。与 DQ6 同时开启时两位独立翻转。
+ *   D300_FLASH_DQ3=1       忙时 base 状态读返回 DQ3 Sector Erase Timer：
+ *                          4KB 扇区擦除命令后 DQ3=0（计时窗口），经过
+ *                          D300_FLASH_DQ3_US（默认 50us）后置 1；64KB 块擦除
+ *                          与整片擦除直接视为 1，编程忙时 DQ3=0；需配合
+ *                          D300_FLASH_TIMING=1。
+ *   D300_FLASH_DQ3_US=N    DQ3 计时窗口长度（微秒，默认 50）
+ *   DQ2/DQ3/DQ6 仅作用于状态读窗口（base..base+3），忙时操作区仍读 0 以保持
+ *   DQ7 Data# Polling 兼容；默认关闭时忙时 base 读仍为 0。
  *   busy 结束且 D300_FLASH_LOG=1 时输出 `FR-FLASH: busy done ... polls=N`；
- *   忙时收到写输出 `FR-FLASH: WARNING store while busy ...`（限前 4 次）。
+ *   忙时收到写输出 `FR-FLASH: WARNING store while busy ...`（限前 4 次）；
+ *   启用 profile/分项时长时另打 `busy start op=... dur_us=...` 明细。
  *   D300_FLASH_PROTECT=<start>:<size>
  *                          写保护读-only 区间；start/size 是相对 flash base
  *                          (0x40000) 的字节偏移，可写 0x 前缀。也可设
  *                          D300_FLASH_PROTECT=1 保护最前与最后 4KB 扇区。
  *                          保护的编程/扇区擦除被忽略并计数；整片擦除跳过
  *                          受保护扇区。
+ *   D300_FLASH_BAD_BLOCKS=<start:size[,start:size...]>
+ *                          制造坏块/失效区间，start/size 同样为相对 flash base
+ *                          的字节偏移（十进制或 0x 前缀，最多 16 段，越界裁剪，
+ *                          0 长/无效项忽略）。命中坏区间的擦除/编程直接失败并
+ *                          锁存 DQ5=1（走既有状态读路径返回 0xA0），不修改
+ *                          shadow/RAM/mmap，读回保持原已擦/已编程内容；整片
+ *                          擦除在存在任一坏区间时整体失败；好区间行为不变。
  *   D300_FLASH_STATS=1     配合 D300_FLASH_LOG=1，在每次 flash_reset 打一行
  *                          累计统计（命令/编程/擦除/忽略/忙时忽略/保护忽略）。
  *   D300_FLASH_ERASE_FAIL_AT=<n> / D300_FLASH_PROG_FAIL_AT=<n>

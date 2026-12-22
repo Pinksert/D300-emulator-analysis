@@ -35,6 +35,20 @@ qemu-fr/hw/fr/d300_flash.c 的 fr_flash_store_cb 并断言：
      7MB 不变。
   J. 旧版 7MB D300_FLASH_IMG 自动迁移为 8MB：低 7MB 保留、上 1MB 补 0xFF，
      日志含迁移提示。
+  K. DQ2 Toggle Bit II（D300_FLASH_DQ2=1）：擦除忙时 base 状态读连续翻转
+     DQ2（0x00/0x04），编程忙时不翻转；与 DQ6 同时开启时擦除两位独立翻转
+     （0x00/0x44），编程只翻 DQ6（0x00/0x40）；完成后数据/镜像正确。
+  L. DQ3 Sector Erase Timer（D300_FLASH_DQ3=1 + D300_FLASH_DQ3_US=50000）：
+     扇区擦除后计时窗口内 DQ3=0（DQ7=0），超时后 base 状态读得 DQ3=1
+     （0x08），随后目标擦除完成=0xFF、base 恢复、镜像正确。
+  M. 坏块/失效区间（D300_FLASH_BAD_BLOCKS=0x1000:0x1000,0x3000:0x1000）：
+     坏区擦除/编程失败锁存 DQ5（base=0xA0）且数据/镜像不变；好扇区正常；
+     整片擦除遇坏区整体失败且不污染镜像；统计计数与坏区日志正确。
+  N. 擦写物理时延：D300_FLASH_TIMING_PROFILE=datasheet 采用手册典型值
+     （4K=18ms/64K=18ms/整片=40ms/字编程=7us）并记录忙时序明细与
+     busy start；D300_FLASH_BLOCK64K=1 下 0x50 按 64KB 对齐擦除，
+     SECTOR_ERASE_US/BLOCK_ERASE_US 分项生效且块边界不被误擦；新开关为
+     0 或缺少 TIMING 时保持原忙读 0/同步行为（负对照）。
 
 退出码：0 全部 PASS；1 有 FAIL；2 缺少 QEMU/固件。
 """
@@ -976,6 +990,385 @@ def test_legacy_migration():
           "len=%d" % len(img))
 
 
+def test_dq2():
+    # 单独 DQ2：擦除忙时翻转、编程忙时不翻转
+    a = Asm()
+    # 0/4/8=擦除忙 base 连续三读 12/16=擦除轮询次数/结果 20=擦后 base
+    # 24/28=编程忙 base 连续两读 32/36=编程轮询次数/结果 40=编程后 base
+    # 44=编程后目标半字
+    emit_erase_sector(a, FLASH_BASE + 0x1000)
+    emit_read_to_out(a, "b", FLASH_BASE, 0)
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_read_to_out(a, "b", FLASH_BASE, 8)
+    emit_poll_nonzero(a, FLASH_BASE + 0x1000, 12, 16)
+    emit_read_to_out(a, "b", FLASH_BASE, 20)
+    emit_program_word(a, FLASH_BASE + 0x1000, 0xAA55)
+    emit_read_to_out(a, "b", FLASH_BASE, 24)
+    emit_read_to_out(a, "b", FLASH_BASE, 28)
+    emit_poll_nonzero(a, FLASH_BASE + 0x1000, 32, 36)
+    emit_read_to_out(a, "b", FLASH_BASE, 40)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x1000, 44)
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq2", a.link(),
+                   dict(D300_FLASH_TIMING="1",
+                        D300_FLASH_DQ2="1",
+                        D300_FLASH_ERASE_US="50000",
+                        D300_FLASH_PROG_US="50000"),
+                   wait=1.0)
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    r0, r1, r2 = u32(out, 0), u32(out, 4), u32(out, 8)
+    check("K1. DQ2 擦除忙时 base 连续读：DQ7=0 且 bit2 翻转（0x00/0x04 交替）",
+          res.get("marker") == MARK_VAL
+          and r0 in (0x00, 0x04) and r1 in (0x00, 0x04) and r2 in (0x00, 0x04)
+          and r0 == r2 and r0 != r1,
+          "r1=%#x r2=%#x r3=%#x" % (r0, r1, r2))
+    sd = re.findall(r"busy done off=0x1000 len=0x1000 polls=(\d+)", txt)
+    check("K2. DQ2 擦除轮询完成：polls>0、扇区=0xFF、base 恢复且日志启用 DQ2",
+          u32(out, 12) > 0 and u32(out, 16) == 0xFF
+          and u32(out, 20) == fw[0]
+          and bool(sd) and int(sd[-1]) > 0
+          and "DQ2 忙时翻转启用" in txt,
+          "polls=%d final=%#x base=%#x log=%s"
+          % (u32(out, 12), u32(out, 16), u32(out, 20), bool(sd)))
+    check("K3. DQ2 编程忙时 base 两读均为 0x00（不翻转），编程仍完成且 base 恢复",
+          u32(out, 24) == 0x00 and u32(out, 28) == 0x00
+          and u32(out, 32) > 0 and u32(out, 36) == 0xAA
+          and u32(out, 40) == fw[0] and u32(out, 44) == 0xAA55,
+          "b1=%#x b2=%#x final=%#x half=%#x"
+          % (u32(out, 24), u32(out, 28), u32(out, 36), u32(out, 44)))
+    exp = bytearray(FW_IMG)
+    exp[0x1000:0x2000] = b"\xFF" * 0x1000
+    exp[0x1000:0x1002] = bytes([0xAA, 0x55])
+    img = res.get("img", b"")
+    check("K4. DQ2 擦/写后 8MB 持久化镜像正确（扇区 FF + 0xAA55）",
+          len(img) == FLASH_SIZE and img == bytes(exp), "len=%d" % len(img))
+
+    # DQ2 + DQ6 组合：擦除两位独立翻转；编程只翻 DQ6、DQ2 恒 0
+    b = Asm()
+    # 0/4=擦除忙 base 两读 8/12=擦除轮询 16=擦后 base
+    # 20/24=编程忙 base 两读 28/32=编程轮询 36=编程后 base
+    emit_erase_sector(b, FLASH_BASE + 0x1000)
+    emit_read_to_out(b, "b", FLASH_BASE, 0)
+    emit_read_to_out(b, "b", FLASH_BASE, 4)
+    emit_poll_nonzero(b, FLASH_BASE + 0x1000, 8, 12)
+    emit_read_to_out(b, "b", FLASH_BASE, 16)
+    emit_program_word(b, FLASH_BASE + 0x1000, 0xAA55)
+    emit_read_to_out(b, "b", FLASH_BASE, 20)
+    emit_read_to_out(b, "b", FLASH_BASE, 24)
+    emit_poll_nonzero(b, FLASH_BASE + 0x1000, 28, 32)
+    emit_read_to_out(b, "b", FLASH_BASE, 36)
+    emit_marker_and_spin(b)
+    res2 = run_prog("dq2dq6", b.link(),
+                    dict(D300_FLASH_TIMING="1",
+                         D300_FLASH_DQ2="1",
+                         D300_FLASH_DQ6="1",
+                         D300_FLASH_ERASE_US="50000",
+                         D300_FLASH_PROG_US="50000"),
+                    wait=1.0)
+    out2 = res2["out"]
+    e0, e1 = u32(out2, 0), u32(out2, 4)
+    check("K5. DQ2+DQ6 擦除忙时独立翻转（0x00/0x44 交替，DQ7=0）",
+          res2.get("marker") == MARK_VAL
+          and e0 in (0x00, 0x44) and e1 in (0x00, 0x44)
+          and e0 != e1 and (e0 & 0x80) == 0 and (e1 & 0x80) == 0,
+          "r1=%#x r2=%#x" % (e0, e1))
+    p0, p1 = u32(out2, 20), u32(out2, 24)
+    check("K6. DQ2+DQ6 编程忙时仅 DQ6 翻转（0x00/0x40），DQ2 恒 0 且编程完成",
+          p0 in (0x00, 0x40) and p1 in (0x00, 0x40) and p0 != p1
+          and (p0 & 0x04) == 0 and (p1 & 0x04) == 0
+          and u32(out2, 32) == 0xAA and u32(out2, 36) == FW_BYTES[0],
+          "p1=%#x p2=%#x final=%#x base=%#x"
+          % (p0, p1, u32(out2, 32), u32(out2, 36)))
+
+
+def test_dq3():
+    a = Asm()
+    # 0/4=擦除后计时窗内 base 两读（DQ3=0）8/12=base 轮询次数/首次非零状态
+    # 16/20=目标轮询次数/擦除结果 24=完成后 base
+    emit_erase_sector(a, FLASH_BASE + 0x1000)
+    emit_read_to_out(a, "b", FLASH_BASE, 0)
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_poll_nonzero(a, FLASH_BASE, 8, 12)
+    emit_poll_nonzero(a, FLASH_BASE + 0x1000, 16, 20)
+    emit_read_to_out(a, "b", FLASH_BASE, 24)
+    emit_marker_and_spin(a)
+
+    res = run_prog("dq3", a.link(),
+                   dict(D300_FLASH_TIMING="1",
+                        D300_FLASH_DQ3="1",
+                        D300_FLASH_DQ3_US="50000",
+                        D300_FLASH_SECTOR_ERASE_US="200000"),
+                   wait=1.2)
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    check("L1. DQ3 扇区擦除后计时窗内 base 读 DQ3=0（0x00），日志含超时与 busy start",
+          res.get("marker") == MARK_VAL
+          and u32(out, 0) == 0x00 and u32(out, 4) == 0x00
+          and "DQ3 扇区擦除计时位启用（超时=50000us）" in txt
+          and "busy start op=sector dur_us=200000" in txt,
+          "r1=%#x r2=%#x" % (u32(out, 0), u32(out, 4)))
+    check("L2. DQ3 超时后 base 状态读返回 DQ3=1（0x08，DQ7=0）且轮询>0",
+          u32(out, 8) > 0 and u32(out, 12) == 0x08,
+          "polls=%d status=%#x" % (u32(out, 8), u32(out, 12)))
+    sd = re.findall(r"busy done off=0x1000 len=0x1000 polls=(\d+)", txt)
+    exp = bytearray(FW_IMG)
+    exp[0x1000:0x2000] = b"\xFF" * 0x1000
+    img = res.get("img", b"")
+    check("L3. DQ3 擦除最终完成=0xFF、base 恢复、busy done polls>0 且镜像正确",
+          u32(out, 16) > 0 and u32(out, 20) == 0xFF
+          and u32(out, 24) == fw[0]
+          and bool(sd) and int(sd[-1]) > 0
+          and len(img) == FLASH_SIZE and img == bytes(exp),
+          "tpolls=%d final=%#x base=%#x len=%d"
+          % (u32(out, 16), u32(out, 20), u32(out, 24), len(img)))
+
+
+def test_bad_blocks():
+    a = Asm()
+    # 0=0x1000 原字节 40=0x1000 原半字 4=坏擦后 base 8=坏擦后 0x1000
+    # 12=坏写后 base 16=坏写后 0x1000 半字 20=0x50 清错后 base
+    # 24=好扇区擦后 28=好扇区编程后 32=坏 0x3000 擦后 base 36=0x3000 字节
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 0)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x1000, 40)
+    emit_erase_sector(a, FLASH_BASE + 0x1000)
+    emit_read_to_out(a, "b", FLASH_BASE, 4)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1000, 8)
+    emit_program_word(a, FLASH_BASE + 0x1000, 0x1234)
+    emit_read_to_out(a, "b", FLASH_BASE, 12)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x1000, 16)
+    emit_store8(a, FLASH_BASE + 0x4000, 0x50)
+    emit_read_to_out(a, "b", FLASH_BASE, 20)
+    emit_erase_sector(a, FLASH_BASE + 0x2000)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x2000, 24)
+    emit_program_word(a, FLASH_BASE + 0x2000, 0xBEEF)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x2000, 28)
+    emit_erase_sector(a, FLASH_BASE + 0x3000)
+    emit_read_to_out(a, "b", FLASH_BASE, 32)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x3000, 36)
+    emit_marker_and_spin(a)
+
+    res = run_prog("bad", a.link(),
+                   dict(D300_FLASH_BAD_BLOCKS="0x1000:0x1000,0x3000:0x1000",
+                        D300_FLASH_STATS="1"), do_reset=True)
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    txt_r = res.get("txt_reset", "")
+    old_half = struct.unpack_from(">H", fw, 0x1000)[0]
+    check("M1. 坏区扇区擦除失败：base=0xA0、扇区原值保留、日志含坏区与范围",
+          res.get("marker") == MARK_VAL
+          and u32(out, 0) == fw[0x1000]
+          and u32(out, 4) == 0xA0 and u32(out, 8) == fw[0x1000]
+          and "坏区擦除失败" in txt
+          and "坏区 0x00041000..0x00042000" in txt
+          and "坏区 0x00043000..0x00044000" in txt,
+          "base=%#x sector=%#x expect=%#x"
+          % (u32(out, 4), u32(out, 8), fw[0x1000]))
+    check("M2. 坏区字编程失败：base=0xA0、目标读回旧半字、日志含坏区编程失败",
+          u32(out, 12) == 0xA0 and u32(out, 16) == old_half
+          and u32(out, 40) == old_half
+          and "坏区编程失败" in txt,
+          "base=%#x half=%#x old=%#x"
+          % (u32(out, 12), u32(out, 16), old_half))
+    check("M3. 清错后好扇区 0x2000 正常擦写 0xBEEF，第二个坏区 0x3000 擦除失败",
+          u32(out, 20) == fw[0]
+          and u32(out, 24) == 0xFF and u32(out, 28) == 0xBEEF
+          and u32(out, 32) == 0xA0 and u32(out, 36) == fw[0x3000],
+          "base=%#x good_er=%#x good_pr=%#x bad2=%#x s3=%#x"
+          % (u32(out, 20), u32(out, 24), u32(out, 28),
+             u32(out, 32), u32(out, 36)))
+    exp = bytearray(FW_IMG)
+    exp[0x2000:0x3000] = b"\xFF" * 0x1000
+    exp[0x2000:0x2002] = bytes([0xBE, 0xEF])
+    img = res.get("img", b"")
+    check("M4. 坏块场景镜像：仅好扇区 0x2000 生效，坏区 0x1000/0x3000 未被污染",
+          len(img) == FLASH_SIZE and img == bytes(exp), "len=%d" % len(img))
+    check("M5. 坏区失败计入既有统计（擦除=3、编程=2）且复位清 DQ5",
+          last_stat(txt_r, "擦除") == 3 and last_stat(txt_r, "编程") == 2
+          and "复位清除 DQ5 错误锁存" in txt_r,
+          "擦除=%s 编程=%s"
+          % (last_stat(txt_r, "擦除"), last_stat(txt_r, "编程")))
+
+    b = Asm()
+    # 0=整片擦除失败后 base 4=清错后 base 8=0x1000 12=0x2000 16=上区
+    emit_chip_erase(b, with_30=False)
+    emit_read_to_out(b, "b", FLASH_BASE, 0)
+    emit_store8(b, FLASH_BASE + 0x4000, 0x50)
+    emit_read_to_out(b, "b", FLASH_BASE, 4)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x1000, 8)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x2000, 12)
+    emit_read_to_out(b, "b", FLASH_BASE + FW_SIZE, 16)
+    emit_marker_and_spin(b)
+    res2 = run_prog("badchip", b.link(),
+                    dict(D300_FLASH_BAD_BLOCKS="0x1000:0x1000"))
+    out2 = res2["out"]
+    img2 = res2.get("img", b"")
+    check("M6. 配置坏区时整片擦除整体失败：base=0xA0 且日志含坏区整片擦除失败",
+          res2.get("marker") == MARK_VAL
+          and u32(out2, 0) == 0xA0
+          and "坏区整片擦除失败" in res2.get("txt", ""),
+          "base=%#x" % u32(out2, 0))
+    check("M7. 整片擦除失败不污染数据/镜像（固件区、上区与 8MB 镜像原样）",
+          u32(out2, 4) == FW_BYTES[0]
+          and u32(out2, 8) == FW_BYTES[0x1000]
+          and u32(out2, 12) == FW_BYTES[0x2000]
+          and u32(out2, 16) == 0xFF
+          and len(img2) == FLASH_SIZE and img2 == FW_IMG,
+          "base=%#x s1=%#x s2=%#x upper=%#x len=%d"
+          % (u32(out2, 4), u32(out2, 8), u32(out2, 12),
+             u32(out2, 16), len(img2)))
+
+
+def test_timing_profile():
+    a = Asm()
+    # 0/4=扇区擦除轮询 8=擦后 base 12/16=字编程轮询 20=编程后 base
+    # 24=目标半字
+    emit_erase_sector(a, FLASH_BASE + 0x1000)
+    emit_poll_nonzero(a, FLASH_BASE + 0x1000, 0, 4)
+    emit_read_to_out(a, "b", FLASH_BASE, 8)
+    emit_program_word(a, FLASH_BASE + 0x1000, 0xAA55)
+    emit_poll_nonzero(a, FLASH_BASE + 0x1000, 12, 16)
+    emit_read_to_out(a, "b", FLASH_BASE, 20)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x1000, 24)
+    emit_marker_and_spin(a)
+
+    res = run_prog("profile", a.link(),
+                   dict(D300_FLASH_TIMING_PROFILE="datasheet"), wait=0.8)
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    exp = bytearray(FW_IMG)
+    exp[0x1000:0x2000] = b"\xFF" * 0x1000
+    exp[0x1000:0x1002] = bytes([0xAA, 0x55])
+    img = res.get("img", b"")
+    sd = re.findall(r"busy done off=0x1000 len=0x1000 polls=(\d+)", txt)
+    check("N1. datasheet profile 擦/写完成：18ms 擦除与 7us 字编程均正确落盘",
+          res.get("marker") == MARK_VAL
+          and u32(out, 0) > 0 and u32(out, 4) == 0xFF
+          and u32(out, 8) == fw[0]
+          and u32(out, 12) >= 1 and u32(out, 16) == 0xAA
+          and u32(out, 20) == fw[0] and u32(out, 24) == 0xAA55
+          and len(img) == FLASH_SIZE and img == bytes(exp),
+          "epolls=%d efinal=%#x ppolls=%d pfinal=%#x half=%#x"
+          % (u32(out, 0), u32(out, 4), u32(out, 12), u32(out, 16),
+             u32(out, 24)))
+    check("N2. 日志含 datasheet 时序明细与 busy start（sector 18000us / prog 7us）",
+          "profile=datasheet 4K扇区=18000us 64K块=18000us 整片=40000us 字编程=7us DQ3超时=50us" in txt
+          and "busy start op=sector dur_us=18000" in txt
+          and "busy start op=prog dur_us=7" in txt
+          and bool(sd) and int(sd[-1]) > 0,
+          "sector_polls=%s" % (sd[-1] if sd else 0))
+
+    b = Asm()
+    # 0/4=扇区 0x20000 轮询 8=base 12/16=块 0x50000 轮询
+    # 20=0x50000 24=0x5FFFF 28=0x4FFFF 32=0x60000 36=0x20000
+    emit_erase_sector(b, FLASH_BASE + 0x20000)
+    emit_poll_nonzero(b, FLASH_BASE + 0x20000, 0, 4)
+    emit_read_to_out(b, "b", FLASH_BASE, 8)
+    emit_block_erase(b, FLASH_BASE + 0x50000, False)
+    emit_poll_nonzero(b, FLASH_BASE + 0x50000, 12, 16)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x50000, 20)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x5FFFF, 24)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x4FFFF, 28)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x60000, 32)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x20000, 36)
+    emit_marker_and_spin(b)
+    res2 = run_prog("block64k", b.link(),
+                    dict(D300_FLASH_TIMING="1",
+                         D300_FLASH_SECTOR_ERASE_US="10000",
+                         D300_FLASH_BLOCK_ERASE_US="20000",
+                         D300_FLASH_PROG_US="0",
+                         D300_FLASH_BLOCK64K="1"),
+                    wait=0.8)
+    out2 = res2["out"]
+    fw2 = FW_BYTES
+    txt2 = res2.get("txt", "")
+    check("N3. 分项时长日志：明细 custom 4K=10000us/64K=20000us，busy start 与块日志",
+          "忙时序明细 profile=custom 4K扇区=10000us 64K块=20000us" in txt2
+          and "busy start op=sector dur_us=10000" in txt2
+          and "busy start op=block dur_us=20000" in txt2
+          and "擦除块 0x00090000 len=0x10000" in txt2
+          and "擦除扇区 0x00060000" in txt2,
+          "marker=%#x" % res2.get("marker", 0))
+    exp2 = bytearray(FW_IMG)
+    exp2[0x20000:0x21000] = b"\xFF" * 0x1000
+    exp2[0x50000:0x60000] = b"\xFF" * 0x10000
+    img2 = res2.get("img", b"")
+    check("N4. BLOCK64K 擦除 64KB 整块且不越界（边界 0x4FFFF/0x60000 保留），镜像正确",
+          res2.get("marker") == MARK_VAL
+          and u32(out2, 0) > 0 and u32(out2, 4) == 0xFF
+          and u32(out2, 8) == fw2[0]
+          and u32(out2, 12) > 0 and u32(out2, 16) == 0xFF
+          and u32(out2, 20) == 0xFF and u32(out2, 24) == 0xFF
+          and u32(out2, 28) == fw2[0x4FFFF]
+          and u32(out2, 32) == fw2[0x60000]
+          and u32(out2, 36) == 0xFF
+          and len(img2) == FLASH_SIZE and img2 == bytes(exp2),
+          "blk0=%#x blklast=%#x prev=%#x next=%#x len=%d"
+          % (u32(out2, 20), u32(out2, 24), u32(out2, 28),
+             u32(out2, 32), len(img2)))
+
+    # 负对照 1：显式把新开关设为 0，忙时 base 仍读 0 且无 DQ2/DQ3/busy start
+    c = Asm()
+    emit_erase_sector(c, FLASH_BASE + 0x1000)
+    emit_read_to_out(c, "b", FLASH_BASE, 0)
+    emit_read_to_out(c, "b", FLASH_BASE, 4)
+    emit_poll_nonzero(c, FLASH_BASE + 0x1000, 8, 12)
+    emit_read_to_out(c, "b", FLASH_BASE, 16)
+    emit_marker_and_spin(c)
+    res3 = run_prog("neg0", c.link(),
+                    dict(D300_FLASH_TIMING="1",
+                         D300_FLASH_ERASE_US="50000",
+                         D300_FLASH_PROG_US="0",
+                         D300_FLASH_DQ2="0",
+                         D300_FLASH_DQ3="0",
+                         D300_FLASH_DQ6="0"),
+                    wait=0.8)
+    out3 = res3["out"]
+    txt3 = res3.get("txt", "")
+    check("N5. 负对照：DQ2/DQ3/DQ6=0 时忙读仍为 0x00，无翻转位/计时位/明细日志",
+          res3.get("marker") == MARK_VAL
+          and u32(out3, 0) == 0x00 and u32(out3, 4) == 0x00
+          and u32(out3, 8) > 0 and u32(out3, 12) == 0xFF
+          and u32(out3, 16) == FW_BYTES[0]
+          and "DQ2 忙时翻转启用" not in txt3
+          and "DQ3 扇区擦除计时位启用" not in txt3
+          and "DQ6 忙时翻转启用" not in txt3
+          and "busy start" not in txt3
+          and "忙时序 擦除=50000us 编程=0us" in txt3,
+          "r1=%#x r2=%#x final=%#x"
+          % (u32(out3, 0), u32(out3, 4), u32(out3, 12)))
+
+    # 负对照 2：DQ2/DQ3=1 但未开 TIMING：同步执行、base 立即为原固件字节
+    d = Asm()
+    emit_erase_sector(d, FLASH_BASE + 0x1000)
+    emit_read_to_out(d, "b", FLASH_BASE, 0)
+    emit_read_to_out(d, "b", FLASH_BASE + 0x1000, 4)
+    emit_program_word(d, FLASH_BASE + 0x1000, 0xAA55)
+    emit_read_to_out(d, "b", FLASH_BASE, 8)
+    emit_read_to_out(d, "h", FLASH_BASE + 0x1000, 12)
+    emit_marker_and_spin(d)
+    res4 = run_prog("neg_notiming", d.link(),
+                    dict(D300_FLASH_DQ2="1", D300_FLASH_DQ3="1"))
+    out4 = res4["out"]
+    txt4 = res4.get("txt", "")
+    check("N6. 负对照：仅开 DQ2/DQ3 未开 TIMING 时同步擦写，无忙日志/翻转位",
+          res4.get("marker") == MARK_VAL
+          and u32(out4, 0) == FW_BYTES[0]
+          and u32(out4, 4) == 0xFF
+          and u32(out4, 8) == FW_BYTES[0]
+          and u32(out4, 12) == 0xAA55
+          and "busy done" not in txt4 and "busy start" not in txt4
+          and "DQ2 忙时翻转启用" not in txt4
+          and "DQ3 扇区擦除计时位启用" not in txt4,
+          "base=%#x erase=%#x half=%#x"
+          % (u32(out4, 0), u32(out4, 4), u32(out4, 12)))
+
+
 def main():
     global FW, FW_BYTES, FW_IMG
     if not os.path.isfile(QEMU):
@@ -1012,6 +1405,10 @@ def main():
         test_dq5_reset_clear()
         test_upper_region()
         test_legacy_migration()
+        test_dq2()
+        test_dq3()
+        test_bad_blocks()
+        test_timing_profile()
     except Exception as e:
         check("执行异常: %s" % e, False)
 
