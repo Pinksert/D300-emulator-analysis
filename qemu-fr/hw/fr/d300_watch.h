@@ -22,10 +22,12 @@
  *
  * 开关全走环境变量，避免为调试设施加一堆 QOM 属性：
  *
- *   D300_WATCH=0x9F59EE68        监视地址（不设则不建这个设备）
+ *   D300_WATCH=0x9F59EE68        监视地址（逗号分隔多个地址，不设则不建）
  *   D300_WATCH_LEN=4             监视长度，默认 4
  *   D300_WATCH_LOG=/tmp/w.log    日志文件，默认 stderr
  *   D300_WATCH_READ=1            连读也记（默认只记写）
+ *
+ * 每条 W/R 记录附带步数与 env->pc（TB 起点，非写指令本身）。
  */
 #ifndef HW_FR_D300_WATCH_H
 #define HW_FR_D300_WATCH_H

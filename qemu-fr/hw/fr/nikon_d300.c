@@ -487,17 +487,24 @@ static void d300_setup_watch(void)
     const char *len_s = getenv("D300_WATCH_LEN");
     const char *log_s = getenv("D300_WATCH_LOG");
     const char *rd_s = getenv("D300_WATCH_READ");
-    hwaddr addr, len = 4;
+    hwaddr len = 4;
+    char *copy, *tok;
 
     if (addr_s == NULL || *addr_s == '\0') {
         return;
     }
-    addr = (hwaddr)strtoull(addr_s, NULL, 0);
     if (len_s != NULL && *len_s != '\0') {
         len = (hwaddr)strtoull(len_s, NULL, 0);
     }
-    d300_add_watch(addr, len, log_s,
-                   rd_s != NULL && *rd_s != '\0' && *rd_s != '0');
+    copy = g_strdup(addr_s);
+    tok = strtok(copy, ",");
+    while (tok != NULL) {
+        hwaddr addr = (hwaddr)strtoull(tok, NULL, 0);
+        d300_add_watch(addr, len, log_s,
+                       rd_s != NULL && *rd_s != '\0' && *rd_s != '0');
+        tok = strtok(NULL, ",");
+    }
+    g_free(copy);
 }
 
 /*

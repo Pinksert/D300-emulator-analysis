@@ -42,6 +42,20 @@ static uint64_t d300_watch_step(void)
     return cpu_env(cs)->insn_count;
 }
 
+/*
+ * 当前 env->pc。MMIO 回调里 env->pc 通常是所在 TB 的起点（不是写指令本身），
+ * 与步数一起记录：步数用于对 trace 轨迹定位，pc 用于快速圈定写入函数。
+ */
+static uint32_t d300_watch_pc(void)
+{
+    CPUState *cs = qemu_get_cpu(0);
+
+    if (cs == NULL) {
+        return 0;
+    }
+    return cpu_env(cs)->pc;
+}
+
 static uint64_t d300_watch_read(void *opaque, hwaddr offset, unsigned size)
 {
     D300WatchState *s = opaque;
@@ -60,8 +74,9 @@ static uint64_t d300_watch_read(void *opaque, hwaddr offset, unsigned size)
     s->n_read++;
     if (s->log_reads && s->fp) {
         fprintf(s->fp, "R step=%" PRIu64 " addr=0x%" HWADDR_PRIx
-                " size=%u val=0x%0*" PRIx64 "\n",
-                d300_watch_step(), s->base + offset, size, size * 2, v);
+                " size=%u val=0x%0*" PRIx64 " pc=0x%08X\n",
+                d300_watch_step(), s->base + offset, size, size * 2, v,
+                d300_watch_pc());
     }
     return v;
 }
@@ -96,12 +111,14 @@ static void d300_watch_write(void *opaque, hwaddr offset, uint64_t value,
          * 恰恰是区分"结构体清零"和"真的置位"的关键。
          */
         fprintf(s->fp, "W step=%" PRIu64 " addr=0x%" HWADDR_PRIx
-                " size=%u old=", d300_watch_step(), s->base + offset, size);
+                " size=%u old=", d300_watch_step(),
+                s->base + offset, size);
         for (i = 0; i < size; i++) {
             fprintf(s->fp, "%02x", s->shadow[offset + i]);
         }
-        fprintf(s->fp, " new=%0*" PRIx64 "%s\n", size * 2, value,
-                same ? " (同值)" : "");
+        fprintf(s->fp, " new=%0*" PRIx64 "%s pc=0x%08X\n",
+                size * 2, value, same ? " (同值)" : "",
+                d300_watch_pc());
         fflush(s->fp);
     }
     for (i = 0; i < size; i++) {
@@ -150,6 +167,9 @@ static void d300_watch_reset(void *opaque)
     s->n_write_same = 0;
 }
 
+/* 多个监视窗口共享同一个日志文件：首个非空 log_path 打开者持有，其余复用。 */
+static FILE *g_watch_fp;
+
 bool d300_add_watch(hwaddr base, hwaddr len,
                     const char *log_path, bool log_reads)
 {
@@ -166,12 +186,13 @@ bool d300_add_watch(hwaddr base, hwaddr len,
     qemu_register_reset(d300_watch_reset, s);
 
     if (log_path && *log_path) {
-        s->fp = fopen(log_path, "w");
-        if (s->fp == NULL) {
-            warn_report("d300-watch: 打不开日志 %s，改写到 stderr", log_path);
-        } else {
-            s->own_fp = true;
+        if (g_watch_fp == NULL) {
+            g_watch_fp = fopen(log_path, "w");
+            if (g_watch_fp == NULL) {
+                warn_report("d300-watch: 打不开日志 %s，改写到 stderr", log_path);
+            }
         }
+        s->fp = g_watch_fp;
     }
     if (s->fp == NULL) {
         s->fp = stderr;
