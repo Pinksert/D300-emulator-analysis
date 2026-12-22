@@ -49,6 +49,17 @@ qemu-fr/hw/fr/d300_flash.c 的 fr_flash_store_cb 并断言：
      busy start；D300_FLASH_BLOCK64K=1 下 0x50 按 64KB 对齐擦除，
      SECTOR_ERASE_US/BLOCK_ERASE_US 分项生效且块边界不被误擦；新开关为
      0 或缺少 TIMING 时保持原忙读 0/同步行为（负对照）。
+  O. Spansion 器件 profile（D300_FLASH_PROFILE=spansion_gl064a，默认关）：
+     对齐 S29GL064A90BFIR3（R3 top boot）数据手册：读 ID 0001/227E/
+     2210/2201（32 位 base=0x0001227E，固件 0x00BF0000 判断为假）、
+     F0 恢复被覆盖的 ID 字节、SST 地址 0x4AAAA/0x45554 别名解锁接受；
+     单周期 0x98@0xAA CFI 表数值（含 R3 8×8KB + 127×64KB 布局与厂商
+     扩展表）、0x90/0x70 不再退出 CFI、autoselect 中可进 CFI、三周期
+     AA55 98 被拒绝并计数；0x30 擦除低区 64KB 与顶部 8KB boot 扇区边界、
+     字编程/NOR AND、SST 地址别名擦除、SST 扩展 0xB0/0x50/0x60 被拒绝、
+     真实 0x10 整片擦除；TIMING_PROFILE=spansion 与器件 profile 自动选用、
+     显式 datasheet 覆盖、SECTOR_ERASE_US 覆盖并限时完成；默认不开
+     profile 时仍为 SST ID 0x00BF234A/旧 CFI 表/单周期 0x98 被忽略。
 
 退出码：0 全部 PASS；1 有 FAIL；2 缺少 QEMU/固件。
 """
@@ -78,6 +89,9 @@ FW_SIZE = 0x700000            # 低 7MB 固件区（固件文件大小）
 FLASH_SIZE = 0x800000         # 整颗芯片 8MB（含上 1MB 记录区 0x740000..0x840000）
 UNLOCK1 = FLASH_BASE + 0xAAAA
 UNLOCK2 = FLASH_BASE + 0x5554
+SP_UNLOCK1 = FLASH_BASE + 0x0AAA
+SP_UNLOCK2 = FLASH_BASE + 0x0554
+SP_CFI_ADDR = FLASH_BASE + 0x00AA
 FW_IMG = b""                  # 8MB 初始镜像（固件 7MB + 记录区 1MB 0xFF）
 
 TRAMP = 0x9F7F0000
@@ -221,6 +235,36 @@ def emit_chip_erase(a, with_30=False):
     emit_store8(a, UNLOCK1, 0x60)
     if with_30:
         emit_store8(a, UNLOCK1, 0x30)
+
+
+def emit_sp_unlock(a, u1=SP_UNLOCK1, u2=SP_UNLOCK2):
+    """Spansion x16 命令（字写）：AA@word 0x555, 55@word 0x2AA。"""
+    emit_store16(a, u1, 0x00AA)
+    emit_store16(a, u2, 0x0055)
+
+
+def emit_sp_cmd(a, val, u1=SP_UNLOCK1):
+    emit_store16(a, u1, val)
+
+
+def emit_sp_erase_sector(a, sector_addr, u1=SP_UNLOCK1, u2=SP_UNLOCK2):
+    emit_sp_unlock(a, u1, u2)
+    emit_sp_cmd(a, 0x80, u1)
+    emit_sp_unlock(a, u1, u2)
+    emit_store16(a, sector_addr, 0x30)
+
+
+def emit_sp_program_word(a, addr, val, u1=SP_UNLOCK1, u2=SP_UNLOCK2):
+    emit_sp_unlock(a, u1, u2)
+    emit_sp_cmd(a, 0xA0, u1)
+    emit_store16(a, addr, val)
+
+
+def emit_sp_chip_erase(a):
+    emit_sp_unlock(a)
+    emit_sp_cmd(a, 0x80)
+    emit_sp_unlock(a)
+    emit_sp_cmd(a, 0x10)
 
 
 def emit_read_to_out(a, kind, addr, out_off):
@@ -1369,6 +1413,374 @@ def test_timing_profile():
           % (u32(out4, 0), u32(out4, 4), u32(out4, 12)))
 
 
+def test_spansion_profile():
+    # A. 读 ID / CFI（Spansion 单周期 0x98@0xAA，SST 地址别名解锁）
+    a = Asm()
+    emit_read_to_out(a, "w", FLASH_BASE, 0)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x1C, 4)
+    emit_sp_unlock(a)
+    emit_sp_cmd(a, 0x90)
+    emit_read_to_out(a, "w", FLASH_BASE, 8)
+    emit_read_to_out(a, "h", FLASH_BASE, 12)
+    emit_read_to_out(a, "h", FLASH_BASE + 2, 16)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x1C, 20)
+    emit_read_to_out(a, "h", FLASH_BASE + 0x1E, 24)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x1C, 28)
+    emit_sp_cmd(a, 0xF0)
+    emit_read_to_out(a, "w", FLASH_BASE, 32)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x1C, 36)
+    # SST 地址 0x4AAAA/0x45554 别名（手册 Note 4 A11 以上无关）
+    emit_sp_unlock(a, UNLOCK1, UNLOCK2)
+    emit_sp_cmd(a, 0x90, UNLOCK1)
+    emit_read_to_out(a, "w", FLASH_BASE, 40)
+    emit_sp_cmd(a, 0xF0, UNLOCK1)
+    emit_read_to_out(a, "w", FLASH_BASE, 44)
+    # 单周期 CFI
+    emit_store16(a, SP_CFI_ADDR, 0x98)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x10, 48)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x14, 52)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x1B, 56)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x1C, 60)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x20, 64)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x24, 68)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x28, 72)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x2C, 76)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x30, 80)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x34, 84)
+    emit_read_to_out(a, "w", FLASH_BASE, 88)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x40, 92)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x44, 96)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x48, 100)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x4C, 104)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x50, 108)
+    # CFI 内写 0x90/0x70 不退出（仅 F0 退出）
+    emit_sp_cmd(a, 0x90)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x10, 112)
+    emit_sp_cmd(a, 0x70)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x10, 116)
+    emit_sp_cmd(a, 0xF0)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 120)
+    emit_read_to_out(a, "w", FLASH_BASE, 124)
+    # autoselect 中允许 CFI 命令（Table 10.2 Note 18）
+    emit_sp_unlock(a)
+    emit_sp_cmd(a, 0x90)
+    emit_store16(a, SP_CFI_ADDR, 0x98)
+    emit_read_to_out(a, "w", FLASH_BASE + 0x10, 128)
+    emit_read_to_out(a, "w", FLASH_BASE, 132)
+    emit_sp_cmd(a, 0xF0)
+    emit_read_to_out(a, "w", FLASH_BASE, 136)
+    # 三周期 AA 55 98 非 Spansion 命令，应被拒绝
+    emit_sp_unlock(a)
+    emit_sp_cmd(a, 0x98)
+    emit_read_to_out(a, "b", FLASH_BASE + 0x10, 140)
+    emit_read_to_out(a, "w", FLASH_BASE, 144)
+    emit_marker_and_spin(a)
+
+    res = run_prog("sp_id_cfi", a.link(),
+                   dict(D300_FLASH_PROFILE="spansion_gl064a",
+                        D300_FLASH_STATS="1"), do_reset=True)
+    out = res["out"]
+    fw = FW_BYTES
+    txt = res.get("txt", "")
+    txt_r = res.get("txt_reset", "")
+    fw_first = struct.unpack_from(">I", fw, 0)[0]
+    fw_1c = struct.unpack_from(">I", fw, 0x1C)[0]
+    id_word = u32(out, 8)
+    check("O1. Spansion 读 ID：mfg=0001h dev=227Eh/2210h/2201h，32 位 base=0x0001227E",
+          res.get("marker") == MARK_VAL
+          and id_word == 0x0001227E
+          and u32(out, 12) == 0x0001 and u32(out, 16) == 0x227E
+          and u32(out, 20) == 0x2210 and u32(out, 24) == 0x2201
+          and u32(out, 28) == 0x22102201,
+          "id=%#x w0=%#x w1=%#x 0e=%#x 0f=%#x w1c=%#x"
+          % (id_word, u32(out, 12), u32(out, 16), u32(out, 20),
+             u32(out, 24), u32(out, 28)))
+    check("O2. Spansion ID 与固件 0x00BF0000 检查不符（高 16 位=0x0001），F0 恢复 ID 字节",
+          (id_word & 0xFFFF0000) != 0x00BF0000
+          and u32(out, 0) == fw_first and u32(out, 4) == fw_1c
+          and u32(out, 32) == fw_first and u32(out, 36) == fw_1c,
+          "base=%#x restored=%#x/0x%x" % (id_word, u32(out, 32), u32(out, 36)))
+    check("O3. SST 地址 0x4AAAA/0x45554 别名解锁同样进入 Spansion ID 且 F0 恢复",
+          u32(out, 40) == 0x0001227E and u32(out, 44) == fw_first
+          and "器件 profile=spansion_gl064a" in txt
+          and "读 ID 模式 (Spansion" in txt,
+          "alias=%#x exit=%#x" % (u32(out, 40), u32(out, 44)))
+    check("O4. 单周期 0x98@0xAA 进入 CFI：QRY/0002h/ext=0040h/VCC/器件 ID 镜像",
+          u32(out, 48) == 0x51525902 and u32(out, 52) == 0x00400000
+          and u32(out, 56) == 0x27 and u32(out, 60) == 0x36000007
+          and u32(out, 88) == 0x0001227E
+          and "CFI 查询模式 (Spansion" in txt,
+          "10=%#x 14=%#x 1b=%#x 1c=%#x base=%#x"
+          % (u32(out, 48), u32(out, 52), u32(out, 56), u32(out, 60),
+             u32(out, 88)))
+    check("O5. Spansion CFI 表：超时/8MiB/x8x16/32B 多字写/8x8KB+127x64KB/厂商扩展",
+          u32(out, 64) == 0x070A0001 and u32(out, 68) == 0x05040017
+          and u32(out, 72) == 0x02000500 and u32(out, 76) == 0x02070020
+          and u32(out, 80) == 0x007E0000 and u32(out, 84) == 0x01
+          and u32(out, 92) == 0x50524931 and u32(out, 96) == 0x33080201
+          and u32(out, 100) == 0x01040000 and u32(out, 104) == 0x01B5C503
+          and u32(out, 108) == 0x01,
+          "20=%#x 24=%#x 28=%#x 2c=%#x 30=%#x 34=%#x 40=%#x 44=%#x 48=%#x 4c=%#x 50=%#x"
+          % (u32(out, 64), u32(out, 68), u32(out, 72), u32(out, 76),
+             u32(out, 80), u32(out, 84), u32(out, 92), u32(out, 96),
+             u32(out, 100), u32(out, 104), u32(out, 108)))
+    check("O6. Spansion CFI 仅 F0 退出；0x90/0x70 写不退出（忽略），退出恢复原数据",
+          u32(out, 112) == 0x51525902 and u32(out, 116) == 0x51525902
+          and u32(out, 120) == fw[0x10] and u32(out, 124) == fw_first,
+          "after90=%#x after70=%#x exit10=%#x exitbase=%#x"
+          % (u32(out, 112), u32(out, 116), u32(out, 120), u32(out, 124)))
+    check("O7. autoselect 中写单周期 0x98@0xAA 可切入 CFI，F0 退出恢复",
+          u32(out, 128) == 0x51525902 and u32(out, 132) == 0x0001227E
+          and u32(out, 136) == fw_first,
+          "cfi=%#x mirror=%#x exit=%#x"
+          % (u32(out, 128), u32(out, 132), u32(out, 136)))
+    check("O8. Spansion 下三周期 AA 55 98 被拒绝并计忽略，不改变数据",
+          u32(out, 140) == fw[0x10] and u32(out, 144) == fw_first
+          and (last_stat(txt_r, "忽略") or 0) >= 3,
+          "10=%#x base=%#x ignore=%s"
+          % (u32(out, 140), u32(out, 144), last_stat(txt_r, "忽略")))
+
+    # B. 扇区布局/擦除/编程/SST 扩展拒绝
+    b = Asm()
+    emit_sp_erase_sector(b, FLASH_BASE + 0x12344)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x10000, 0)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x12344, 4)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x1FFFF, 8)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x0FFFF, 12)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x20000, 16)
+    emit_sp_program_word(b, FLASH_BASE + 0x10000, 0x1234)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x10000, 20)
+    emit_sp_unlock(b)
+    emit_sp_cmd(b, 0x80)
+    emit_sp_unlock(b)
+    emit_store16(b, FLASH_BASE + 0x10000, 0x50)   # SST 块擦除扩展：应拒绝
+    emit_read_to_out(b, "h", FLASH_BASE + 0x10000, 24)
+    emit_sp_program_word(b, FLASH_BASE + 0x10000, 0x00F0)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x10000, 28)
+    emit_sp_program_word(b, FLASH_BASE + 0x1FFFE, 0xABCD)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x1FFFE, 32)
+    emit_sp_unlock(b)
+    emit_sp_cmd(b, 0xB0)
+    emit_store8(b, FLASH_BASE + 0x10002, 0x7E)    # SST 字节编程扩展：应拒绝
+    emit_read_to_out(b, "b", FLASH_BASE + 0x10002, 36)
+    emit_sp_program_word(b, FLASH_BASE + 0x7F0000, 0x1357)
+    emit_sp_program_word(b, FLASH_BASE + 0x7F1FFE, 0x2468)
+    emit_sp_program_word(b, FLASH_BASE + 0x7F2000, 0x3579)
+    emit_sp_program_word(b, FLASH_BASE + 0x7EFFFE, 0x468A)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7F0000, 40)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7F1FFE, 44)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7F2000, 48)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7EFFFE, 52)
+    emit_sp_erase_sector(b, FLASH_BASE + 0x7F0124)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7F0000, 56)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7F1FFE, 60)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7F2000, 64)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x7EFFFE, 68)
+    emit_sp_erase_sector(b, FLASH_BASE + 0x30000, UNLOCK1, UNLOCK2)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x30000, 72)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x3FFFF, 76)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x2FFFF, 80)
+    emit_read_to_out(b, "b", FLASH_BASE + 0x40000, 84)
+    emit_sp_unlock(b)
+    emit_sp_cmd(b, 0x60)                          # SST 整片擦除扩展：应拒绝
+    emit_read_to_out(b, "h", FLASH_BASE + 0x1FFFE, 88)
+    emit_read_to_out(b, "h", FLASH_BASE + 0x10000, 92)
+    emit_marker_and_spin(b)
+
+    res2 = run_prog("sp_geom", b.link(),
+                    dict(D300_FLASH_PROFILE="spansion_gl064a"))
+    out2 = res2["out"]
+    txt2 = res2.get("txt", "")
+    fw = FW_BYTES
+    check("O9. Spansion 0x30 扇区擦除按 64KB 对齐（0x10000..0x1FFFF），邻区保留",
+          res2.get("marker") == MARK_VAL
+          and u32(out2, 0) == 0xFF and u32(out2, 4) == 0xFF
+          and u32(out2, 8) == 0xFF
+          and u32(out2, 12) == fw[0xFFFF]
+          and u32(out2, 16) == fw[0x20000]
+          and "擦除扇区 0x00050000 len=0x10000（Spansion" in txt2,
+          "er=%#x/%#x/%#x prev=%#x next=%#x"
+          % (u32(out2, 0), u32(out2, 4), u32(out2, 8),
+             u32(out2, 12), u32(out2, 16)))
+    check("O10. Spansion 字编程/NOR 1->0 语义/扇区末字，SST 0xB0/0x50 扩展被拒绝",
+          u32(out2, 20) == 0x1234 and u32(out2, 24) == 0x1234
+          and u32(out2, 28) == 0x0030 and u32(out2, 32) == 0xABCD
+          and u32(out2, 36) == 0xFF,
+          "w=%#x blk_rej=%#x and=%#x last=%#x b0=%#x"
+          % (u32(out2, 20), u32(out2, 24), u32(out2, 28),
+             u32(out2, 32), u32(out2, 36)))
+    check("O11. R3 top boot：0x7F0000 起 8KB 扇区擦除只擦 8KB，0x7F2000/0x7EFFFE 保留",
+          u32(out2, 40) == 0x1357 and u32(out2, 44) == 0x2468
+          and u32(out2, 48) == 0x3579 and u32(out2, 52) == 0x468A
+          and u32(out2, 56) == 0xFFFF and u32(out2, 60) == 0xFFFF
+          and u32(out2, 64) == 0x3579 and u32(out2, 68) == 0x468A
+          and "擦除扇区 0x00830000 len=0x2000（Spansion" in txt2,
+          "pre=%#x/%#x/%#x/%#x post=%#x/%#x/%#x/%#x"
+          % (u32(out2, 40), u32(out2, 44), u32(out2, 48), u32(out2, 52),
+             u32(out2, 56), u32(out2, 60), u32(out2, 64), u32(out2, 68)))
+    check("O12. Spansion 下 SST 地址别名 0x4AAAA/0x45554 扇区擦除 64KB 同样生效",
+          u32(out2, 72) == 0xFF and u32(out2, 76) == 0xFF
+          and u32(out2, 80) == fw[0x2FFFF]
+          and u32(out2, 84) == fw[0x40000]
+          and "擦除扇区 0x00070000 len=0x10000（Spansion" in txt2,
+          "er=%#x/%#x prev=%#x next=%#x"
+          % (u32(out2, 72), u32(out2, 76), u32(out2, 80), u32(out2, 84)))
+    check("O13. Spansion 下 SST 0x60 整片擦除被拒绝（数据未丢）",
+          u32(out2, 88) == 0xABCD and u32(out2, 92) == 0x0030,
+          "last=%#x first=%#x" % (u32(out2, 88), u32(out2, 92)))
+    exp = bytearray(FW_IMG)
+    exp[0x10000:0x20000] = b"\xFF" * 0x10000
+    exp[0x10000:0x10002] = bytes([0x00, 0x30])
+    exp[0x1FFFE:0x20000] = bytes([0xAB, 0xCD])
+    exp[0x30000:0x40000] = b"\xFF" * 0x10000
+    exp[0x7F0000:0x7F2000] = b"\xFF" * 0x2000
+    exp[0x7F2000:0x7F2002] = bytes([0x35, 0x79])
+    exp[0x7EFFFE:0x7F0000] = bytes([0x46, 0x8A])
+    img2 = res2.get("img", b"")
+    check("O14. Spansion 场景 8MB 镜像与预期逐字节一致（记录区/固件区边界正确）",
+          len(img2) == FLASH_SIZE and img2 == bytes(exp),
+          "len=%d" % len(img2))
+
+    # C. 整片擦除：0x60 扩展拒绝，真实 0x10 序列擦全片
+    c = Asm()
+    emit_read_to_out(c, "b", FLASH_BASE, 0)
+    emit_sp_unlock(c)
+    emit_sp_cmd(c, 0x60)
+    emit_read_to_out(c, "b", FLASH_BASE, 4)
+    emit_sp_chip_erase(c)
+    emit_read_to_out(c, "b", FLASH_BASE, 8)
+    emit_read_to_out(c, "b", FLASH_BASE + 0x10000, 12)
+    emit_read_to_out(c, "b", FLASH_BASE + 0x740000, 16)
+    emit_read_to_out(c, "b", FLASH_BASE + 0x7FFFFF, 20)
+    emit_read_to_out(c, "w", FLASH_BASE, 24)
+    emit_marker_and_spin(c)
+    res3 = run_prog("sp_chip", c.link(),
+                    dict(D300_FLASH_PROFILE="spansion_gl064a"))
+    out3 = res3["out"]
+    txt3 = res3.get("txt", "")
+    img3 = res3.get("img", b"")
+    check("O15. Spansion 下 SST 0x60 不触发整片擦除，固件首字节保持",
+          res3.get("marker") == MARK_VAL
+          and u32(out3, 0) == FW_BYTES[0] and u32(out3, 4) == FW_BYTES[0],
+          "before=%#x after60=%#x" % (u32(out3, 0), u32(out3, 4)))
+    check("O16. Spansion 真实整片擦除 AA 55 80 AA 55 10 擦全 8MB 且镜像全 0xFF",
+          u32(out3, 8) == 0xFF and u32(out3, 12) == 0xFF
+          and u32(out3, 16) == 0xFF and u32(out3, 20) == 0xFF
+          and u32(out3, 24) == 0xFFFFFFFF
+          and len(img3) == FLASH_SIZE
+          and img3 == b"\xFF" * FLASH_SIZE
+          and "整片擦除 0x00040000 size=0x800000" in txt3
+          and "器件 profile=spansion_gl064a" in txt3,
+          "base=%#x 10000=%#x 740000=%#x last=%#x len=%d"
+          % (u32(out3, 8), u32(out3, 12), u32(out3, 16), u32(out3, 20),
+             len(img3)))
+
+    # D. 时序 profile：显式 spansion / 器件 profile 自动选用 / datasheet 覆盖 / 限时完成
+    tcode = Asm()
+    emit_sp_erase_sector(tcode, FLASH_BASE + 0x10000)
+    emit_marker_and_spin(tcode)
+
+    r1 = run_prog("sp_timing_exp", tcode.link(),
+                  dict(D300_FLASH_PROFILE="spansion_gl064a",
+                       D300_FLASH_TIMING_PROFILE="spansion"), wait=0.3)
+    txt_t1 = r1.get("txt", "")
+    check("O17. TIMING_PROFILE=spansion：明细 0.5s/0.5s/64s/60us 与 busy start 500000us",
+          r1.get("marker") == MARK_VAL
+          and "忙时序 擦除=500000us 编程=60us" in txt_t1
+          and "忙时序明细 profile=spansion_gl064a 4K扇区=500000us 64K块=500000us 整片=64000000us 字编程=60us DQ3超时=50us" in txt_t1
+          and "busy start op=sector dur_us=500000 off=0x10000 len=0x10000" in txt_t1,
+          "marker=%#x" % r1.get("marker", 0))
+
+    r2 = run_prog("sp_timing_auto", tcode.link(),
+                  dict(D300_FLASH_PROFILE="spansion_gl064a",
+                       D300_FLASH_TIMING="1"), wait=0.3)
+    txt_t2 = r2.get("txt", "")
+    check("O18. 器件 profile=spansion_gl064a + TIMING=1 未指定 TIMING_PROFILE 自动用 Spansion 值",
+          r2.get("marker") == MARK_VAL
+          and "忙时序明细 profile=spansion_gl064a 4K扇区=500000us 64K块=500000us 整片=64000000us 字编程=60us DQ3超时=50us" in txt_t2
+          and "busy start op=sector dur_us=500000 off=0x10000 len=0x10000" in txt_t2
+          and "未知 D300_FLASH_TIMING_PROFILE" not in txt_t2,
+          "marker=%#x" % r2.get("marker", 0))
+
+    r3 = run_prog("sp_timing_ds", tcode.link(),
+                  dict(D300_FLASH_PROFILE="spansion_gl064a",
+                       D300_FLASH_TIMING_PROFILE="datasheet"), wait=0.3)
+    txt_t3 = r3.get("txt", "")
+    check("O19. 显式 TIMING_PROFILE=datasheet 覆盖 Spansion 自动值（18000/7us）",
+          r3.get("marker") == MARK_VAL
+          and "忙时序明细 profile=datasheet 4K扇区=18000us 64K块=18000us 整片=40000us 字编程=7us DQ3超时=50us" in txt_t3
+          and "busy start op=sector dur_us=18000 off=0x10000 len=0x10000" in txt_t3,
+          "marker=%#x" % r3.get("marker", 0))
+
+    d = Asm()
+    emit_sp_erase_sector(d, FLASH_BASE + 0x10000)
+    emit_poll_nonzero(d, FLASH_BASE + 0x10000, 0, 4)
+    emit_read_to_out(d, "b", FLASH_BASE, 8)
+    emit_read_to_out(d, "b", FLASH_BASE + 0x1FFFF, 12)
+    emit_read_to_out(d, "b", FLASH_BASE + 0x20000, 16)
+    emit_sp_program_word(d, FLASH_BASE + 0x10000, 0xAA55)
+    emit_read_to_out(d, "h", FLASH_BASE + 0x10000, 20)
+    emit_marker_and_spin(d)
+    r4 = run_prog("sp_timing_done", d.link(),
+                  dict(D300_FLASH_PROFILE="spansion_gl064a",
+                       D300_FLASH_TIMING_PROFILE="spansion",
+                       D300_FLASH_SECTOR_ERASE_US="15000",
+                       D300_FLASH_PROG_US="0"), wait=0.8)
+    out4 = r4["out"]
+    txt_t4 = r4.get("txt", "")
+    exp4 = bytearray(FW_IMG)
+    exp4[0x10000:0x20000] = b"\xFF" * 0x10000
+    exp4[0x10000:0x10002] = bytes([0xAA, 0x55])
+    img4 = r4.get("img", b"")
+    sd4 = re.findall(r"busy done off=0x10000 len=0x10000 polls=(\d+)", txt_t4)
+    check("O20. Spansion 64KB 擦除受 SECTOR_ERASE_US=15000 控制且轮询完成、镜像正确",
+          r4.get("marker") == MARK_VAL
+          and u32(out4, 0) > 0 and u32(out4, 4) == 0xFF
+          and u32(out4, 8) == FW_BYTES[0]
+          and u32(out4, 12) == 0xFF and u32(out4, 16) == FW_BYTES[0x20000]
+          and u32(out4, 20) == 0xAA55
+          and "忙时序明细 profile=spansion_gl064a 4K扇区=15000us 64K块=500000us 整片=64000000us 字编程=0us" in txt_t4
+          and "busy start op=sector dur_us=15000 off=0x10000 len=0x10000" in txt_t4
+          and bool(sd4) and int(sd4[-1]) > 0
+          and len(img4) == FLASH_SIZE and img4 == bytes(exp4),
+          "polls=%d final=%#x half=%#x busy_polls=%s"
+          % (u32(out4, 0), u32(out4, 4), u32(out4, 20),
+             sd4[-1] if sd4 else 0))
+
+    # E. 默认关负对照：不设 D300_FLASH_PROFILE 时仍为 SST ID/旧 CFI/单周期 0x98 忽略
+    e = Asm()
+    emit_unlock(e)
+    emit_store8(e, UNLOCK1, 0x90)
+    emit_read_to_out(e, "w", FLASH_BASE, 0)
+    emit_store8(e, UNLOCK1, 0xF0)
+    emit_store16(e, SP_CFI_ADDR, 0x98)
+    emit_read_to_out(e, "b", FLASH_BASE + 0x10, 4)
+    emit_unlock(e)
+    emit_store8(e, UNLOCK1, 0x98)
+    emit_read_to_out(e, "b", FLASH_BASE + 0x10, 8)
+    emit_read_to_out(e, "b", FLASH_BASE + 0x28, 12)
+    emit_read_to_out(e, "b", FLASH_BASE + 0x2D, 16)
+    emit_store8(e, UNLOCK1, 0xF0)
+    emit_read_to_out(e, "w", FLASH_BASE, 20)
+    emit_marker_and_spin(e)
+    res5 = run_prog("sp_default", e.link(), dict())
+    out5 = res5["out"]
+    txt5 = res5.get("txt", "")
+    fw_first = struct.unpack_from(">I", FW_BYTES, 0)[0]
+    check("O21. 默认关：ID 仍 0x00BF234A，旧 CFI 表（0x28=01,0x2D=FF），无 Spansion profile 日志",
+          res5.get("marker") == MARK_VAL
+          and u32(out5, 0) == 0x00BF234A
+          and u32(out5, 8) == 0x51 and u32(out5, 12) == 0x01
+          and u32(out5, 16) == 0xFF and u32(out5, 20) == fw_first
+          and "spansion_gl064a" not in txt5,
+          "id=%#x cfi28=%#x cfi2d=%#x" % (u32(out5, 0), u32(out5, 12),
+                                          u32(out5, 16)))
+    check("O22. 默认关：单周期 0x98@0xAA 不被接受（忽略并计日志），数据不变",
+          u32(out5, 4) == FW_BYTES[0x10]
+          and "忽略非命令写" in txt5,
+          "10=%#x" % u32(out5, 4))
+
+
 def main():
     global FW, FW_BYTES, FW_IMG
     if not os.path.isfile(QEMU):
@@ -1409,6 +1821,7 @@ def main():
         test_dq3()
         test_bad_blocks()
         test_timing_profile()
+        test_spansion_profile()
     except Exception as e:
         check("执行异常: %s" % e, False)
 

@@ -66,6 +66,61 @@
  *
  * 环境变量：
  *   D300_FLASH=1           启用可写 flash 模型（机器 init 时建，整颗 8MB）
+ *   D300_FLASH_PROFILE=sst（默认）| spansion_gl064a | spansion | s29gl064a
+ *                          器件 profile，默认/不设=sst，保持既有 SST39VF6401B
+ *                          风格模型逐字节不变。设 spansion_gl064a 时对齐实板
+ *                          Spansion S29GL064A90BFIR3（BGA 丝印 GL64A90BFIR3，
+ *                          型号后缀 R3：x8/x16、3.0-3.6V、90ns、Top Boot、
+ *                          48-ball fine-pitch BGA、Pb-Free、Industrial；
+ *                          数据手册 S29GL-A_00 Rev A Amendment 11,
+ *                          2007-09-10，Table 7.12/8.1-8.4/10.2/17）：
+ *                            - JEDEC 读 ID：mfg=0001h (X00)，Device ID
+ *                              Cycle1=227Eh (X01)，Cycle2=2210h (X0E, R3/R4)，
+ *                              Cycle3=2201h (X0F, R3 top boot)；32 位读
+ *                              base=0x0001227E。固件 0x28117C 的
+ *                              0x00BF0000 判断得到 0，转入 0x40AAA/0x40554
+ *                              解锁与 DQ5 轮询分支（见
+ *                              results/analysis/spansion_flash_alignment.md）。
+ *                            - 命令集（Table 10.2 x16）：解锁/命令地址 word
+ *                              0x555/0x2AA（字节偏移 0xAAA/0x554），Note 4
+ *                              规定 A11 以上地址位无关，故 SST 地址
+ *                              0xAAAA/0x5554 亦等价接受（按低 11 位字地址
+ *                              A10..A0 掩码 0x7FF 匹配）；0x98 CFI Query 为单周期命令
+ *                              0x98@word 0x55（字节偏移 0xAA），autoselect
+ *                              中也可发 0x98；仅 Reset 0xF0 退出 CFI（0x90/
+ *                              0x70 不再作为兼容退出）；0x30 扇区擦除、
+ *                              0x10 整片擦除（AA 55 80 AA 55 10）、0xA0 字
+ *                              编程、0x90 读 ID、0xF0 复位；SST 扩展 0xB0
+ *                              字节编程/0x70 状态读/0x50 清状态或块擦除/
+ *                              0x60 整片擦除在该 profile 下按未知命令忽略。
+ *                            - 扇区布局（R3 top boot）：低 7MB 为 127 个
+ *                              64KB 扇区，顶部 0x7F0000..0x800000 为 8 个
+ *                              8KB boot 扇区；0x30 擦除按包含地址的扇区
+ *                              对齐（64KB 或顶部 8KB），不受 BLOCK64K 影响。
+ *                            - CFI 表见 flash_cfi_spansion：0x00..0x03 镜像
+ *                              0001/227E；0x13..0x14=02 00 (0002h)；
+ *                              0x15..0x16=40 00 (扩展表地址 0040h)；
+ *                              0x1B/1C=27/36；0x1F..0x26=07 07 0A 00 / 01 05
+ *                              04 00；0x27=17；0x28..0x29=02 00 (x8/x16)；
+ *                              0x2A..0x2B=05 00 (32 字节多字写)；0x2C=02；
+ *                              region1 0x2D..0x30=07 00 20 00 (8×8KB)；
+ *                              region2 0x31..0x34=7E 00 00 01 (127×64KB)；
+ *                              0x40..0x50 厂商扩展表 "PRI"/31/33/08/02/01/
+ *                              01/04/00/00/01/B5/C5/03/01。沿用既有模型
+ *                              “偏移=CFI 地址”的简化约定（真实 x16 字节
+ *                              偏移为 CFI 地址 2 倍，属已记录简化边界）。
+ *                            - 时序：设该 profile 且 D300_FLASH_TIMING=1 但
+ *                              未显式指定 D300_FLASH_TIMING_PROFILE 时，自动
+ *                              采用 S29GL064A 典型值（扇区擦除 0.5s、块擦除
+ *                              0.5s、整片擦除 64s、字编程 60us，Table 16.5/
+ *                              17）；显式 TIMING_PROFILE=datasheet 仍优先
+ *                              （覆盖器件默认），显式 TIMING_PROFILE=spansion
+ *                              可在 sst 器件 profile 下单独选用该时序；显式
+ *                              ERASE_US/SECTOR/BLOCK/CHIP/PROG_US 仍逐项覆盖。
+ *                            - 未建模：WP#/ACC 硬件写保护引脚、Secured
+ *                              Silicon Sector、Unlock Bypass、Write Buffer、
+ *                              Erase/Program Suspend、RY/BY#、硬件 RESET#、
+ *                              最大擦写时间、逐扇区擦除次数差异。
  *   D300_FLASH_IMG=<path>  持久化镜像（8MB）：存在则作为初始内容加载，之后
  *                          每次编程/擦除同步写回（mmap MAP_SHARED）；旧版
  *                          7MB 镜像自动迁移为 8MB（上 1MB 记录区补 0xFF）
@@ -93,6 +148,12 @@
  *                          Chip-Erase 40ms、Word-Program 7us；隐含开启 TIMING，
  *                          显式 *_US 环境变量可再单独覆盖。未识别的 profile 打
  *                          日志并忽略。
+ *   D300_FLASH_TIMING_PROFILE=spansion | spansion_gl064a
+ *                          采用 Spansion S29GL064A 数据手册典型值：扇区/块
+ *                          擦除 0.5s、整片擦除 64s、单字编程 60us；隐含开启
+ *                          TIMING，显式 *_US 可再覆盖；与器件 profile 独立，
+ *                          但器件 profile=spansion_gl064a 且未显式指定本项时，
+ *                          开启 D300_FLASH_TIMING=1 会自动选用本时序数据集。
  *   D300_FLASH_BLOCK64K=1  使 0x50 块擦除按 64KB 对齐块执行（真实手册语义，
  *                          日志 `擦除块`）；默认关闭保持既有 4KB 扩展语义。
  *   D300_FLASH_DQ6=1       忙时 base 状态读返回 DQ7=0 且 DQ6 在连续读间翻转
