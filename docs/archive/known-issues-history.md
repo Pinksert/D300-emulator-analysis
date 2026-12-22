@@ -4,6 +4,7 @@
 > 保留 NikonEmulator 与 frbox 0.97 时代逐轮原文、历史校准与旧编号。
 > 当前活跃问题、边界与高频陷阱见 [`../../KNOWN_ISSUES.md`](../../KNOWN_ISSUES.md)。
 > 旧文档中 “`KNOWN_ISSUES.md` 第 N 条 / KI#N / 第三节第 13–19 条” 等引用均指本文件。
+> 事实校准：归档 KI#11 称“D700 固件仍是密文”已作废——D700 官方 v1.01/v1.02 是明文大端 FR 固件，已归档于 `D300-64GB-FAT32-analysis/firmware/` 并完成 64 GB FAT32 前后对比；仅 D300S 官方包为 XOR 容器。
 
 ---
 

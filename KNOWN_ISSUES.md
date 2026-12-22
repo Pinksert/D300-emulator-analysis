@@ -144,7 +144,7 @@
 ### 8. `[WONTFIX]` 范围外/结构性限制
 
 - 只针对 Nikon D300（A/B 两段 FR 芯片）；其他机型/镜头/EXPEED 真机行为不保证。
-- D700 固件仍是密文，不参与分析。
+- D700 官方 v1.01/v1.02 固件是**明文**大端 FR 固件（不是密文），已补充归档到 `D300-64GB-FAT32-analysis` 的 `firmware/` 目录并完成 64 GB FAT32 前后版本对比；旧台账“D700 固件解不出来/仍是密文”的结论已作废（仅 D300S 官方包是 XOR 容器）。
 - 不提供版权固件分发许可保证；`data/*.bin` 仅用于可复现研究，合规性由使用者自行判断。
 - 不承诺周期精确/硅级时序；所有外设延迟、引脚电气特性、模拟成像链路均未完整建模。
 
@@ -155,6 +155,7 @@
 | 主题 | 当前结论 | 当前证据 |
 |---|---|---|
 | 运行时迁移 | 早期 NikonEmulator 5 处上游补丁与 frbox 线均已退场；QEMU `qemu-fr` 是唯一运行时 | `README.md`、归档 §一/§六 |
+| D700 固件 | 官方 v1.01/v1.02 为明文 FR（非密文）；已归档于 `D300-64GB-FAT32-analysis/firmware/`，用于 64 GB FAT32 before/after 静态对比 | [`D300-64GB-FAT32-analysis`](https://github.com/Pinksert/D300-64GB-FAT32-analysis/tree/main/firmware) |
 | 指令语义 | 168/168 编码、A/B 黄金快照 35/35、检查点 13/13 | `README.md`、`gate_all.sh` |
 | UI/帧缓冲 | 已映射 VRAM/FB0 并导出 180 个真实屏幕；旧“像素未接上”作废 | `ui_framebuffer.md`、`ui_gallery.html` |
 | CF/Flash/升级 | 整颗 8MB 模型 + 真实 `0x17AC50`/记录区/主升级闭环；Spansion profile 可用（默认关） | `fw_update_ac50_context.md`、`spansion_*.md`、`cf-fw-update-chain.md` |
