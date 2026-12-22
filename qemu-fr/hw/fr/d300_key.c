@@ -13,8 +13,20 @@
  *     (~port & 0x83F0) 右移 2 后得到 0x9F58DEE1 = (keys << 1) & 0xFE。
  *   - 0x7000000C bits7:6 = mode2 & 3（空闲 0，与 boot 后读数 0 一致）。
  *   - 控制口 0x70000020：+0 KEY_MASK（写 keys bit0..6）、
- *     +1 MODE2（写 2 位）、+2 只读（计算出的 DEE1 期望值）、+3 只读（lat08[0]）。
- *     该控制口是模型的外部引脚驱动接口（测试台面板），固件代码不访问它。
+ *     +1 MODE2（写 2 位）、+2 只读（计算出的 DEE1 期望值）、+3 只读（lat08[0]）、
+ *     +4/+5 只读（客户机视角 0x70000008 高/低字节）、+6 只读（客户机视角
+ *     0x7000000C 字节）、+7 只读（lat0c 低 6 位锁存）。
+ *     该控制口是模型的外部引脚驱动/回读接口（测试台面板），固件代码不访问它。
+ *
+ * 固件侧后续链（不由模型代劳，由固件自行完成）：
+ *   - 0x137C04 比较 0x9F58DEE1 与 0x9F58DEE0（上一帧键位图）；变化时更新
+ *     DEE0 / 0x9F58D44A 并调用 0x12E6F8；无逐键多帧消抖。
+ *   - 0x139138 对 0x7000000C bits7:6 采样 3 次（0x9F58DE9A 计数达 3）后按
+ *     ROM 0x1C0244 表 {0,2,1,3} 写入 0x9F58D452 bits1:0。
+ *   - 0x138A2C 用 u8[0x9F58DEA8]（任务 17 从 0x9F58D02C 复制的 12 字节状态）
+ *     索引 0x9F5AF810 的 256 项半字表，叠加状态标志/计数器后打包到
+ *     u32[0x9F58DEA4]：字节 [DEE1, 表值+标志, 标志+计数器, state[8]&0xE0]。
+ *     详情见 results/analysis/key_matrix_full.md。
  *
  * 模型不直接改 RAM、不写 0x9F5A3118、不调用任何固件函数；按键只能经
  * 固件自己的 0x137BE2/0x139138 读取、0x138A2C 事件打包与屏幕消费链生效。
@@ -142,6 +154,10 @@ static const MemoryRegionOps d300_key_in0c_ops = {
 static uint64_t d300_key_ctl_read(void *opaque, hwaddr off, unsigned size)
 {
     D300KeyState *s = opaque;
+    uint16_t inp = d300_key_in08_word(s);
+    uint8_t hi08 = (uint8_t)((s->lat08[0] & ~0x83u) | ((inp >> 8) & 0x83u));
+    uint8_t lo08 = (uint8_t)((s->lat08[1] & ~0xF0u) | (inp & 0xF0u));
+    uint8_t b0c = (uint8_t)((s->lat0c & 0x3F) | ((s->mode2 & 3) << 6));
 
     (void)size;
     switch (off & 0xF) {
@@ -153,6 +169,14 @@ static uint64_t d300_key_ctl_read(void *opaque, hwaddr off, unsigned size)
         return (uint8_t)(((s->keys & 0x7F) << 1) & 0xFE);
     case 3:
         return s->lat08[0];
+    case 4:
+        return hi08;
+    case 5:
+        return lo08;
+    case 6:
+        return b0c;
+    case 7:
+        return s->lat0c & 0x3F;
     default:
         return 0;
     }
