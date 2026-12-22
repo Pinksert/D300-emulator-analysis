@@ -181,7 +181,7 @@ java ... com.nikonhacker.emu.D300Isr B3000111.bin 15000000 <mode> <周期> <out>
 | 11 | IRQ1B **电平触发**（状态字节非零就一直挂着中断） |
 
 - `mode 3` 周期 5000：管线前进三级 `0x12E162`/`0x12E1EC`/`0x12E326` 各 **1195 次**，第一道判定读 `0x10` 通过 **1195/1195**
-- `mode 11` 会在 `0x12FA06` 自旋死循环（见 KNOWN_ISSUES 第 6 条）
+- `mode 11` 会在 `0x12FA06` 自旋死循环（见 `docs/archive/known-issues-history.md` 第 6 条）
 
 ### D300Cover — 覆盖率
 
@@ -214,7 +214,7 @@ java ... com.nikonhacker.emu.D300Press B3000111.bin <步数> <mode> <out>
 
 ## 7. 复现结论时容易踩的坑
 
-见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 第三节（第 13–19 条）。其中最容易翻车的是：
+见 [`docs/archive/known-issues-history.md`](docs/archive/known-issues-history.md) 第三节（第 13–19 条）。其中最容易翻车的是：
 
 - **CPU 地址要减 `0x40000` 才是文件偏移**
 - **CPU 地址要减 `0x40000` 才是文件偏移**

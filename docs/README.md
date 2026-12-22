@@ -10,6 +10,7 @@
 | [`expeed-blocker.md`](expeed-blocker.md) | EXPEED 串口早期「卡点」复核（第二版，推翻了第一版 `int #0x40` 阻塞结论） | 存档（已被后续模型取代） |
 | [`transition-plan.md`](transition-plan.md) | 从「两套实现」收敛到「一套」的过渡计划：`qemu-fr` 当产品、`emu/frbox` 当量具与试错台 | 存档 |
 | [`03-frbox.md`](03-frbox.md) | 早期纯 Python 全系统模拟器 frbox 0.34.0 的构造长文（540 KB，历史参考） | 存档 |
+| [`archive/known-issues-history.md`](archive/known-issues-history.md) | 根目录 `KNOWN_ISSUES.md` 整理前完整历史台账（KI#1–#422，NikonEmulator / frbox 时代，旧编号引用目标） | 历史归档 |
 | `oracle.lock` | Oracle 只读锁：`emu/` 子树 tree hash，由 `scripts/check-oracle-frozen.sh` 维护 | 数据文件 |
 
 ## 相关入口

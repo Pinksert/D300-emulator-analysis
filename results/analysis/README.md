@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-22） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 83 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 84 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等 | 20 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 83 篇报告）
+## 主题索引（全部 84 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -118,6 +118,13 @@
 | [`evt6b.md`](evt6b.md) | `0x6B000034` 该由谁写：vec 0x2C 事件字节的来源与模型做法 |
 | [`dual60_auto.md`](dual60_auto.md) | dual60 器件通道「自动完成」：语义选择、最小改动与可达性 |
 | [`expeed_7000.md`](expeed_7000.md) | `0x70000000` 段逆向：访问面、搬运循环、初始化序列 |
+
+### A/B 双 CPU IPC 与命令表
+
+| 报告 | 内容 |
+| --- | --- |
+| [`ctr5c_ipc_byte_mode.md`](ctr5c_ipc_byte_mode.md) | B-CPU CTR5C IPC Socket 帧口/逐字节 RX、EVT 字节锁存、aux DMA 真实序列触发与 v8 改进合入（15 项 + 回归） |
+| [`d300_ab_ipc_static_audit.md`](d300_ab_ipc_static_audit.md) | A↔B IPC 静态反汇编与命令表核对：A UART3 RX 状态机、A 80 项 vs B 70 项命令表、59/70 一致与 11 项差异边界 |
 
 ### 指令语义、差分与工具量具
 

@@ -2335,3 +2335,9 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **aux DMA 真实序列**（`d300_lcd.c`）：aux3 `+0x06` bit `0x8000` 武装 + `+0x02` GO（`0x4020/0x40A0`）触发；aux1/2 `+0x02` `0x4000/0x4004` 触发；保留 `+0x00` 非 0 写兼容回退。仍为零延迟完成模型，命令字位级含义未解码。
 - **探针/桥接**：新增 `probe_ctr5c_ipc.py` **15/15 PASS**（含 byte-mode RX `0x5A` -> EVT `0x60/0x61`）；`probe_aux_dma_writers.py` **13 PASS + 2 INFO**；`probe_aux_dma_semantics.py` **9 PASS + 10 INFO**；`probe_vec25_delay_dma.py` **56 PASS**（日志解析兼容 `armed=`）；`probe_acpu_uarts.py` **7/7**（等待/轮询放宽）；`d300_ab_bridge.py` 默认 smoke 加 codec 正/负校验，`--byte-mode` 无真实流量时诚实返回 rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`。
 - **文档/闸门**：新增 `results/analysis/ctr5c_ipc_byte_mode.md`，更新 `aux_dma_semantics.md` 与 README 索引（**83 篇**）；`gate_all.sh` **63 维**（STUB +1），`audit_assertions.py` 扫 88 个探针文件 PASS；全量闸门实跑 **63/63 通过，0 SKIP，0 失败**（日志 `~/d300work/gate_63.log`）。
+
+## 9.43 A↔B IPC 静态审计归档与 KNOWN_ISSUES 整理（2026-12-22）
+
+- 新增 `results/analysis/d300_ab_ipc_static_audit.md`（全程静态反汇编）：A-CPU UART3 RX 状态机/组帧校验定位；B 命令表 `0x1BC020` 70 项 vs A 表 `0x0E6908` 80 项（`0x46..0x4F` 空占位）；方向 B→A 24、A→B 41、空/特殊 5；完全匹配 **59/70（84.3%）**，差异/特殊 11 项（`0x0a/0x11/0x1f/0x20/0x22/0x23/0x28/0x3a/0x41/0x42/0x44`），其中 `0x11/0x22/0x41` 尾部字节语义未证实；报告不含动态帧往返。
+- `KNOWN_ISSUES.md` 整理为当前活跃问题/边界/高频陷阱台账：完整合并本次静态审计结论与上一轮 CTR5C/aux DMA 状态；旧版 KI#1–#422 全文归档至 `docs/archive/known-issues-history.md`（保留旧编号，旧文档引用均指向该归档）。
+- README 同步：修正辅助 DMA 旧计数（writers 13 PASS + 2 INFO，语义补全已支持真实序列触发），新增 A/B IPC 与静态审计小节、`probe_ctr5c_ipc.py` 工具条目；专题报告计数 **84 篇**；`docs/README.md`、`results/README.md`、`BUILD.md` 旧引用同步。
