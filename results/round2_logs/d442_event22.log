@@ -1,0 +1,49 @@
+[d442evt22] 固件=/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5/data/B3000112.bin  QEMU=/home/poohfch/qemu-w5/build-fr/qemu-system-fr
+[d442evt22] 临时目录=/home/poohfch/d300work/d442evt22_1097_7ll5l4_z（唯一 gdbstub 端口/日志，结束清理）
+[d442evt22] 配置边界：正例由 D300_CF_CIS22=1 让 d300_cf 模型在 CF 属性内存 CIS 尾部 0x60001072 偶地址提供 CISTPL_FUNCE(0x22) tuple 22 02 02 04 FF 00（模拟带该 tuple 的外部 CF 卡；默认关不提供，未做真机硬件验证）；不写 0x843E/D442；A8 负对照仅保留 gdbstub 预写坏 payload tuple，所有固件消费/卡检/屏幕 266 外壳调用均为真实固件执行。
+[d442evt22] A1: D300_CF_CIS22=1（模型自然 CIS）+ reglog=0x1A1B64 + logw(0x843E@0x15CD2C) + D300_WATCH D442
+PASS  A1. D300_CF_CIS22=1 模型 CIS@0x60001072 偶地址含 tuple 0x22（22 02 02 04 FF 00）  cis_tail=22020204ff00 err=None
+PASS  A1. 自然启动达到 D442 bit5 置位里程碑且无运行错误                                          tick=124 ready=True elapsed=0.72s err=None
+PASS  A1. 命中 0x1A1B64（0x1A1B08 内 call:d 0x1A1C16）且 ch0 entry=0x8400             hits=1 r8=0x84a2 r9=0x0 r10=0x8400 steps=198639132
+PASS  A1. logw@0x15CD2C 读到 u8[0x843E]=1（0x01000000）                             logw=pc=0x15cd2c val=0x01000000 steps=199932321
+PASS  A1. D300_WATCH：D442 出现 bit5 0→1 写入（42→62）                                 序列=00->00,00->00,00->00,00->40,40->42,42->42,42->42,42->62,62->62,62->62,62->e2,e2->e0
+PASS  A1. 停机时 u8[0x843E]=1 且 u8[D442] bit5=1（0xe0）                              843E=0x01 D442=0xe0 ptr=0x6000107e scratch=ff000204a1015508
+[d442evt22] A2: D300_CF_CIS22=1 + reglog=0x1A1C16（CIS tuple 遍历入口）
+PASS  A2. 命中 0x1A1C16（CIS tuple 遍历/消费入口）                                        hits=1 r4=0x0 r5=0x8400 r8=0x84a2 steps=302387235
+PASS  A2. 该轮 u8[0x843E]=1 且 D442 bit5=1                                         843E=0x01 D442=0xe0
+[d442evt22] A3: D300_CF_CIS22=1 + reglog=0x1A1CC0（tuple code 0x22 分支）
+PASS  A3. 命中 0x1A1CC0 且 r8=0x22、r4=0x9F5A36DC（compact tuple）                    hits=1 r4=0x9f5a36dc r5=0x6000107a r8=0x22 r12=0x9f5a3254 steps=299939649
+[d442evt22] A4: D300_CF_CIS22=1 + reglog=0x1A1DD4（FUNCE 判定 helper）
+PASS  A4. 命中 0x1A1DD4 且 r4=0x9F5A36DC、r8=0x22                                   hits=1 r4=0x9f5a36dc r5=0x6000107a r8=0x22 r13=0x2 steps=289716384
+[d442evt22] A5: D300_CF_CIS22=1 + reglog=0x1A1CD8（stb 写 entry+0x3E） + logw(0x843E) + watch D442
+PASS  A5. 命中 0x1A1CD8 且 r4=1、r0=0x8400、r13=0x3E（stb → 0x843E=1）                 hits=1 r0=0x8400 r4=0x1 r5=0x1 r8=0x22 r13=0x3e steps=200464025
+PASS  A5. 同轮 logw@0x15CD2C 观测 u8[0x843E]=1                                      logw=[('0x15cd2c', '0x1000000', 201756922)]
+PASS  A5. 同轮 D300_WATCH D442 有 bit5 0→1（42→62），终值 bit5=1                        D442=0xe0 843E=0x01 set=42->62@201756927
+[d442evt22] A6: D300_CF_CIS22=1 + reglog=0x15CD3A（borh #2,r9） + logw + watch D442 同轮 PC/步数对齐
+PASS  A6. 命中 0x15CD3A 且 r9=D442、r12=0x843E、r0=1、r13=1                           hits=1 r0=0x1 r9=0x9f58d442 r12=0x843e r13=0x1 steps=208162191
+PASS  A6. 同轮 logw@0x15CD2C 先读到 u8[0x843E]=1                                     logw=[('0x1000000', 208162186)] reglog_steps=208162191
+PASS  A6. 同轮 D300_WATCH 42→62 写入步数 == 0x15CD3A 命中步数（PC 实证）                      reglog_steps=208162191 set=42->62@208162191
+PASS  A6. 该轮终值 D442 含 bit5（0xe0，期望 0xE0）且 0x843E=1                              D442=0xe0 843E=0x01
+[d442evt22] A7: 负对照：默认关（不设 D300_CF_CIS22，默认 CIS 无 0x22）
+PASS  A7. 默认关：CIS@0x60001072=FF（无 0x22）、0x1A1CD8 0 命中、0x843E=0、D442 bit5=0      cis_tail=ff0000000000 hits=0 843E=0x00 D442=0xc0 set5=0
+[d442evt22] A8: 负对照：默认关 CIS + gdbstub 外部卡数据覆盖坏 payload data0=2, data1=0x00（bit2=0）
+PASS  A8. 0x1A1CD8 命中但 r4=0（FUNCE 判定返回 0），0x843E=0、bit5=0                       injected=22020200ff00 hits=1 r4=0x0 843E=0x00 D442=0xc0 set5=0
+[d442evt22] B1: 自然 800 tick + D300_CF_CIS22=1 模型 CIS → 进入屏幕 266，reglog=0x17A61E（预检返回）
+PASS  B1. 自然 800 tick 配置：模型 CIS 含 tuple 0x22、A: FAT32 已挂载、0x843E=1、D442 bit5=1（0xe0）  tick=802 cis_tail=22020204ff00 fs=3 D442=0xe0 843E=0x01 err=None
+PASS  B1. 预检 cond1..4/6 输入满足（31EC/31F4/31F8=0, D453 bit6=0, 84A2=1, 106B!=2）    31EC=0000 31F4=0000 31F8=0000 D453=00 84A2=01 106B=00
+PASS  B1. 0x17A61E 命中且 r4=1（0x17A71A 六项预检返回 1：cond5 已通过）                        hits=1 r4=0x1 steps=3486062916 elapsed_wait=0.08s new_cmds=1 new_writes=0
+PASS  B1. 预检后 D442 bit5 保持 1，进程已尽快停止（无长时刷写）                                     post_D442=0xe0 elapsed_wait=0.08s new_cmds=1 new_writes=0
+[d442evt22] B2: D300_CF_CIS22=1 + reglog=0x17A76E（cond5 D442 bit5 测试点）
+PASS  B2. 命中 0x17A76E 且 r0=0x9F58D442（cond1..4 通过，进入 cond5）                     hits=1 r0=0x9f58d442 steps=3401032307 err=None
+[d442evt22] B3: D300_CF_CIS22=1 + reglog=0x17A776（cond6 测试点，仅 cond5 通过才可达）
+PASS  B3. 命中 0x17A776（cond5 放行后求值 cond6；r12=0x9F5A106B）                         hits=1 r0=0x9f58d442 r12=0x9f5a106b steps=3325368696 err=None
+[d442evt22] B4: D300_CF_CIS22=1 + reglog=0x17A772（cond5 btsth 失败分支，预期 0 命中）
+PASS  B4. 0x17A772 0 命中（bit5=1 不走 cond5 失败分支），且限时停止                             hits=0 elapsed_wait=1.51s new_cmds=1 err=None
+[d442evt22] B5: D300_CF_CIS22=1 + reglog=0x17B52E（升级扫描入口；限时观察后立即停止）
+PASS  B5. 只观察到预检放行后限时停止：D442 bit5=1，无长时刷写 （0x17B52E 命中=否）                       hits=0 elapsed_wait=2.51s new_cmds=1 new_writes=0 post_D442=0xe0
+[d442evt22] B5a. 空 FAT32 镜像无 B300????.BIN，2.5s 观察窗内未进入 0x17B52E （new_cmds=1, new_writes=0），已中断停止
+[d442evt22] B6: 对照：默认关（不设 D300_CF_CIS22）自然 800 tick → 屏幕 266 预检应失败（r4=0）
+PASS  B6. 默认关对照：模型 CIS 无 0x22、D442 bit5=0 且 0x17A61E 命中 r4=0（预检返回 0）            cis_tail=ff0000000000 pre_D442=0xc0 843E=0x00 hits=1 r4=0x0 err=None
+[d442evt22] 断言：PASS=28 FAIL=0
+[d442evt22] 总结：D300_CF_CIS22=1 模型 CIS tuple 0x22 → 固件 0x14F066→0x1A1B08→0x1A1C16→0x1A1CC0→0x1A1DD4→0x1A1CD8 写 u8[0x843E]=1 → 自然卡检 0x15CD2C/0x15CD3A 置 D442 bit5=1（0x42→0x62）→ 屏幕 266 预检 0x17A71A 返回 1（cond5 通过、cond6 0x17A776 命中、失败分支 0x17A772 0 命中）全部实证通过。
+[d442evt22] 边界：D300_CF_CIS22=1 仅是“带 CISTPL_FUNCE 0x22 的 CF 卡”的可配置模型替身，并不代表已验证真机 D300 所用 CF 卡含该 tuple；A8 负对照仍用 gdbstub 在 -S 覆盖外部卡坏 payload，屏幕 266 入口仍用 probe_ui266 同款 C+跳板外壳调用；未直接写 0x843E/D442。

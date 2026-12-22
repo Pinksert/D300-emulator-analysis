@@ -1,0 +1,227 @@
+001A1C16  1704           st       r4
+001A1C18  8ff0           stm1     {r12,r13,r14,r15}
+001A1C1A  1781           st       dr1
+001A1C1C  0f04           enter    #16
+001A1C1E  9f8a9f5a325c   ldi:32   #0x9F5A325C, r10
+001A1C24  9f8b9f5a3258   ldi:32   #0x9F5A3258, r11
+001A1C2A  61b8           ldub     #27, r8
+001A1C2C  cff0           ldi:8    #0xFF, r0
+001A1C2E  9780           extsb    r0
+001A1C30  3fe0           st       #-8, r0
+001A1C32  c000           ldi:8    #0x0, r0
+001A1C34  7ff0           stb      #-1, r0
+001A1C36  9f8c001a37c8   ldi:32   #0x1A37C8, r12
+001A1C3C  9f1c           call:d   r12
+001A1C3E  8b84           mov      r8, r4
+001A1C40  cff0           ldi:8    #0xFF, r0
+001A1C42  9780           extsb    r0
+001A1C44  9f8c9f5a32d8   ldi:32   #0x9F5A32D8, r12
+001A1C4A  14c0           st       r12, r0   ; [r12] <- r0
+001A1C4C  c500           ldi:8    #0x50, r0
+001A1C4E  af08           mul      r0, r8
+001A1C50  b750           mov      dr5, r0
+001A1C52  9f8c00008400   ldi:32   #0x8400, r12
+001A1C58  a6c0           add      r12, r0
+001A1C5A  c04d           ldi:8    #0x4, r13
+001A1C5C  0005           ld       r0, r5   ; r5 <- [r13+r0]
+001A1C5E  c004           ldi:8    #0x0, r4
+001A1C60  c000           ldi:8    #0x0, r0
+001A1C62  8b4d           mov      r4, r13
+001A1C64  10a0           st       r10, r0   ; [r13+r10] <- r0
+001A1C66  a444           add      #0x4, r4
+001A1C68  c780           ldi:8    #0x78, r0
+001A1C6A  aa04           cmp      r0, r4
+001A1C6C  fafa           blt:d    cc=10, *-12   ; -> 0x1A1C62
+001A1C6E  c000           ldi:8    #0x0, r0
+001A1C70  14b0           st       r11, r0   ; [r11] <- r0
+001A1C72  9f8c9f5a3254   ldi:32   #0x9F5A3254, r12
+001A1C78  14c5           st       r12, r5   ; [r12] <- r5
+001A1C7A  c008           ldi:8    #0x0, r8
+001A1C7C  f02f           bra:d    cc=0, *94   ; -> 0x1A1CDC
+001A1C7E  c009           ldi:8    #0x0, r9
+001A1C80  9f8c9f5a3254   ldi:32   #0x9F5A3254, r12
+001A1C86  04c4           ld       r12, r4   ; r4 <- [r12]
+001A1C88  d04f           call     op5=0, *158   ; -> 0x1A1D28
+001A1C8A  04bd           ld       r11, r13   ; r13 <- [r11]
+001A1C8C  8b48           mov      r4, r8
+001A1C8E  a5fd           add2     #-1, r13
+001A1C90  b42d           lsl      #0x2, r13
+001A1C92  c210           ldi:8    #0x21, r0
+001A1C94  aa08           cmp      r0, r8
+001A1C96  f208           beq:d    cc=2, *16   ; -> 0x1A1CA8
+001A1C98  00a4           ld       r10, r4   ; r4 <- [r13+r10]
+001A1C9A  c1a0           ldi:8    #0x1A, r0
+001A1C9C  aa08           cmp      r0, r8
+001A1C9E  e208           beq      cc=2, *16   ; -> 0x1A1CB0
+001A1CA0  c220           ldi:8    #0x22, r0
+001A1CA2  aa08           cmp      r0, r8
+001A1CA4  e20d           beq      cc=2, *26   ; -> 0x1A1CC0
+001A1CA6  e019           bra      cc=0, *50   ; -> 0x1A1CDA
+001A1CA8  c02d           ldi:8    #0x2, r13
+001A1CAA  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1CAC  f016           bra:d    cc=0, *44   ; -> 0x1A1CDA
+001A1CAE  3fe0           st       #-8, r0
+001A1CB0  8be5           mov      r14, r5
+001A1CB2  d862           call:d   op5=1, *196   ; -> 0x1A1D78
+001A1CB4  a5f5           add2     #-1, r5
+001A1CB6  9f8c9f5a32d8   ldi:32   #0x9F5A32D8, r12
+001A1CBC  14c4           st       r12, r4   ; [r12] <- r4
+001A1CBE  e00d           bra      cc=0, *26   ; -> 0x1A1CDA
+001A1CC0  61b0           ldub     #27, r0
+001A1CC2  c501           ldi:8    #0x50, r1
+001A1CC4  af10           mul      r1, r0
+001A1CC6  b750           mov      dr5, r0
+001A1CC8  9f8c00008400   ldi:32   #0x8400, r12
+001A1CCE  a6c0           add      r12, r0
+001A1CD0  d881           call:d   op5=1, *258   ; -> 0x1A1DD4
+001A1CD2  3fd0           st       #-12, r0
+001A1CD4  2fd0           ld       #-12, r0
+001A1CD6  c3ed           ldi:8    #0x3E, r13
+001A1CD8  1204           stb      r0, r4   ; [r13+r0] <- r4
+001A1CDA  a419           add      #0x1, r9
+001A1CDC  c1e0           ldi:8    #0x1E, r0
+001A1CDE  aa09           cmp      r0, r9
+001A1CE0  eb03           bge      cc=11, *6   ; -> 0x1A1CE8
+001A1CE2  cff0           ldi:8    #0xFF, r0
+001A1CE4  aa08           cmp      r0, r8
+001A1CE6  e3cc           bne      cc=3, *-104   ; -> 0x1A1C80
+001A1CE8  04b0           ld       r11, r0   ; r0 <- [r11]
+001A1CEA  a800           cmp      #0x0, r0
+001A1CEC  ec09           ble      cc=12, *18   ; -> 0x1A1D00
+001A1CEE  04b5           ld       r11, r5   ; r5 <- [r11]
+001A1CF0  c004           ldi:8    #0x0, r4
+001A1CF2  b425           lsl      #0x2, r5
+001A1CF4  c000           ldi:8    #0x0, r0
+001A1CF6  8b4d           mov      r4, r13
+001A1CF8  a444           add      #0x4, r4
+001A1CFA  aa54           cmp      r5, r4
+001A1CFC  fafb           blt:d    cc=10, *-10   ; -> 0x1A1CF4
+001A1CFE  10a0           st       r10, r0   ; [r13+r10] <- r0
+001A1D00  c000           ldi:8    #0x0, r0
+001A1D02  14b0           st       r11, r0   ; [r11] <- r0
+001A1D04  2fe0           ld       #-8, r0
+001A1D06  a840           cmp      #0x4, r0
+001A1D08  e309           bne      cc=3, *18   ; -> 0x1A1D1C
+001A1D0A  6ff0           ldub     #-1, r0
+001A1D0C  c011           ldi:8    #0x1, r1
+001A1D0E  8210           and      r1, r0
+001A1D10  a810           cmp      #0x1, r0
+001A1D12  e202           beq      cc=2, *4   ; -> 0x1A1D18
+001A1D14  f004           bra:d    cc=0, *8   ; -> 0x1A1D1E
+001A1D16  c014           ldi:8    #0x1, r4
+001A1D18  f002           bra:d    cc=0, *4   ; -> 0x1A1D1E
+001A1D1A  c024           ldi:8    #0x2, r4
+001A1D1C  c014           ldi:8    #0x1, r4
+001A1D1E  9f90           leave    
+001A1D20  0781           ld       dr1
+001A1D22  8d0f           ldm1     {r8,r9,r10,r11}
+001A1D24  a301           addsp    #4
+001A1D26  9720           ret      
+001A1D28  9f869f5a3258   ldi:32   #0x9F5A3258, r6
+001A1D2E  c02d           ldi:8    #0x2, r13
+001A1D30  0247           ldub     r4, r7   ; r7 <- [r13+r4]
+001A1D32  9f829f5a36dc   ldi:32   #0x9F5A36DC, r2
+001A1D38  0460           ld       r6, r0   ; r0 <- [r6]
+001A1D3A  9f8d9f5a325c   ldi:32   #0x9F5A325C, r13
+001A1D40  b420           lsl      #0x2, r0
+001A1D42  1002           st       r0, r2   ; [r13+r0] <- r2
+001A1D44  0460           ld       r6, r0   ; r0 <- [r6]
+001A1D46  8b45           mov      r4, r5
+001A1D48  a410           add      #0x1, r0
+001A1D4A  1460           st       r6, r0   ; [r6] <- r0
+001A1D4C  8b26           mov      r2, r6
+001A1D4E  8b70           mov      r7, r0
+001A1D50  a420           add      #0x2, r0
+001A1D52  a800           cmp      #0x0, r0
+001A1D54  fc0b           ble:d    cc=12, *22   ; -> 0x1A1D6C
+001A1D56  c004           ldi:8    #0x0, r4
+001A1D58  8b60           mov      r6, r0
+001A1D5A  0651           ldub     r5, r1   ; r1 <- [r5]
+001A1D5C  a416           add      #0x1, r6
+001A1D5E  1601           stb      r0, r1   ; [r0] <- r1
+001A1D60  a414           add      #0x1, r4
+001A1D62  8b70           mov      r7, r0
+001A1D64  a420           add      #0x2, r0
+001A1D66  aa04           cmp      r0, r4
+001A1D68  faf7           blt:d    cc=10, *-18   ; -> 0x1A1D58
+001A1D6A  a425           add      #0x2, r5
+001A1D6C  9f8c9f5a3254   ldi:32   #0x9F5A3254, r12
+001A1D72  14c5           st       r12, r5   ; [r12] <- r5
+001A1D74  9f20           ret:d    
+001A1D76  0624           ldub     r2, r4   ; r4 <- [r2]
+001A1D78  c003           ldi:8    #0x0, r3
+001A1D7A  c000           ldi:8    #0x0, r0
+001A1D7C  1650           stb      r5, r0   ; [r5] <- r0
+001A1D7E  c02d           ldi:8    #0x2, r13
+001A1D80  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1D82  c031           ldi:8    #0x3, r1
+001A1D84  8210           and      r1, r0
+001A1D86  f610           bn:d     cc=6, *32   ; -> 0x1A1DA8
+001A1D88  c006           ldi:8    #0x0, r6
+001A1D8A  c042           ldi:8    #0x4, r2
+001A1D8C  c007           ldi:8    #0x0, r7
+001A1D8E  8b2d           mov      r2, r13
+001A1D90  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1D92  c02d           ldi:8    #0x2, r13
+001A1D94  b670           lsl      r7, r0
+001A1D96  a603           add      r0, r3
+001A1D98  a416           add      #0x1, r6
+001A1D9A  a487           add      #0x8, r7
+001A1D9C  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1D9E  c031           ldi:8    #0x3, r1
+001A1DA0  8210           and      r1, r0
+001A1DA2  aa06           cmp      r0, r6
+001A1DA4  fcf4           ble:d    cc=12, *-24   ; -> 0x1A1D8E
+001A1DA6  a412           add      #0x1, r2
+001A1DA8  8b67           mov      r6, r7
+001A1DAA  c02d           ldi:8    #0x2, r13
+001A1DAC  0246           ldub     r4, r6   ; r6 <- [r13+r4]
+001A1DAE  b826           asr      #0x2, r6
+001A1DB0  c0f0           ldi:8    #0xF, r0
+001A1DB2  8206           and      r0, r6
+001A1DB4  f60d           bn:d     cc=6, *26   ; -> 0x1A1DD0
+001A1DB6  a447           add      #0x4, r7
+001A1DB8  a667           add      r6, r7
+001A1DBA  b436           lsl      #0x3, r6
+001A1DBC  8b7d           mov      r7, r13
+001A1DBE  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1DC0  0651           ldub     r5, r1   ; r1 <- [r5]
+001A1DC2  b660           lsl      r6, r0
+001A1DC4  a610           add      r1, r0
+001A1DC6  1650           stb      r5, r0   ; [r5] <- r0
+001A1DC8  a586           add2     #-8, r6
+001A1DCA  a806           cmp      #0x0, r6
+001A1DCC  fbf7           bge:d    cc=11, *-18   ; -> 0x1A1DBC
+001A1DCE  a5f7           add2     #-1, r7
+001A1DD0  9f20           ret:d    
+001A1DD2  8b34           mov      r3, r4
+001A1DD4  c02d           ldi:8    #0x2, r13
+001A1DD6  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1DD8  a820           cmp      #0x2, r0
+001A1DDA  e307           bne      cc=3, *14   ; -> 0x1A1DEA
+001A1DDC  c03d           ldi:8    #0x3, r13
+001A1DDE  0240           ldub     r4, r0   ; r0 <- [r13+r4]
+001A1DE0  c041           ldi:8    #0x4, r1
+001A1DE2  8210           and      r1, r0
+001A1DE4  f302           bne:d    cc=3, *4   ; -> 0x1A1DEA
+001A1DE6  c015           ldi:8    #0x1, r5
+001A1DE8  c005           ldi:8    #0x0, r5
+001A1DEA  9f20           ret:d    
+001A1DEC  8b54           mov      r5, r4
+001A1DEE  8ff0           stm1     {r12,r13,r14,r15}
+001A1DF0  1781           st       dr1
+001A1DF2  0f01           enter    #4
+001A1DF4  8b48           mov      r4, r8
+001A1DF6  9f8b9f5a32d4   ldi:32   #0x9F5A32D4, r11
+001A1DFC  c500           ldi:8    #0x50, r0
+001A1DFE  af08           mul      r0, r8
+001A1E00  b750           mov      dr5, r0
+001A1E02  9f8900008400   ldi:32   #0x8400, r9
+001A1E08  a609           add      r0, r9
+001A1E0A  c04d           ldi:8    #0x4, r13
+001A1E0C  009a           ld       r9, r10   ; r10 <- [r13+r9]
+001A1E0E  9f8c9f5a32d8   ldi:32   #0x9F5A32D8, r12
+001A1E14  04c0           ld       r12, r0   ; r0 <- [r12]
+001A1E16  9f8c001a37c8   ldi:32   #0x1A37C8, r12
+001A1E1C  9f1c           call:d   r12
+001A1E1E  a60a           add      r0, r10

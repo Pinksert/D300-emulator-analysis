@@ -1,0 +1,21 @@
+[fw_full] flash profile = spansion_gl064a
+PASS  P0. 原始固件版本串为 Ver.1.12                                                 b'Ver.1.12 '
+PASS  P1. 原始固件 CRC16/XMODEM 一致                                              a4a1
+PASS  P2. 修改后固件版本串 Ver.1.13 且 CRC 重算                                        d3a6
+PASS  1. 自然启动挂载 FAT32 卷 fs=3                                              
+PASS  2. 升级例程执行到 SDRAM 0x9F58BF88 终端自旋                                      pc=0x9f58bf88
+PASS  3. 0x17A60E=1 / 0x17AE04=1 / 0x125A42=0 / 0x17AE82=1                  ['0x1', '0x1', '0x0', '0x1', '0xaaaaaaaa', '0xaaaaaaaa', '0x0']
+PASS  4. 新 flash 8MB 镜像低 7MB 逐字节等于修改版源、上 1MB 全 0xFF                         len=8388608 sha=e23e268e2869
+PASS  5. 新镜像内版本串为 Ver.1.13                                                
+PASS  6. 日志含擦除/编程/peer 应答/收尾 EXPEED-B 帧                                   
+PASS  6s1. 日志为 spansion_gl064a，固件 ID 检查读回 0001/227E/2210/2201 走通用分支       
+PASS  6s2. Spansion 存储序列：0x4AAAA/0x45554 ID 检查→0x40AAA/0x40554 擦除 0xE0000   24/10 head=4aaaa:aa,45554:55,4aaaa:90,40aaa:f0,40aaa:aa,40554:55,40aaa:80,40aaa:aa
+PASS  6s3. Spansion 擦除日志：64KB 扇区 16 条（0xE0000 起）、无忽略/忙时写                    lines=16 first=('000e0000', '10000', '1')
+PASS  6b. 冷复位（清 RAM、flash shadow 保留）后从新镜像重新启动离开升级自旋                         pc=0x40bb8
+PASS  7. 重启加载新镜像：0x1C2C50 版本串为 Ver.1.13                                     b'Ver.1.13  D300 2013/04/11 for ma'
+PASS  8. 新镜像可启动（PC 离开复位桩且非 0xffffffff）                                      pc=0x407dc
+PASS  9. 无 -bios 冷启动：从持久化 flash 镜像装载版本串 Ver.1.13                            b'Ver.1.13  D300 2013/04/11 for ma'
+PASS  10. 无 -bios 冷启动：复位向量取自 flash 镜像（PC==entry）并正常运行                       pc_reset=0x40000 entry=0x40000 pc=0x407dc
+PASS  11. 冷启动日志无'未指定 -bios'警告且 flash 模型启用                                 
+
+PASS：D300 B 固件升级全流程（扫描/读包/CRC/握手/擦写/收尾/重启/无-bios 冷启动）全部成立（15 项）

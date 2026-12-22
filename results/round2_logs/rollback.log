@@ -1,0 +1,8 @@
+PASS  R1. 编程失败注入日志存在（注入编程失败）                                            log_hits=1
+PASS  R1. 上 1MB 记录区全 0xFF（失败路径未写错误记录/坏块表）                               record_nonff=0
+PASS  R1. 镜像非旧固件整份回拷（无回滚拷贝，d_orig>0）                                    d_mod=2 d_orig=5
+PASS  R2. 擦除失败注入日志存在（注入擦除失败）                                            log_hits=1
+PASS  R2. 上 1MB 记录区全 0xFF（失败路径未写错误记录/坏块表）                               record_nonff=0
+PASS  R2. 镜像非旧固件整份回拷（无回滚拷贝，d_orig>0）                                    d_mod=0 d_orig=3
+
+PASS：失败路径无记录落盘/无回滚断言全部成立（6 项 PASS）

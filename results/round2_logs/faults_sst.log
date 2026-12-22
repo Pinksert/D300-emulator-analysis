@@ -1,0 +1,7 @@
+PASS  1. D300_FLASH_TIMING=1+DQ6 升级完成镜像一致且 busy done polls>0     pc=0x9f58bf88 max_polls=68 warns=0
+PASS  2. 擦除中断电 exit(42) 且首扇区(0xE0000)已擦成 0xFF                    rc=42 sector0_ff=True
+PASS  3. 单字写失败：原厂例程静默完成且镜像差 2 字节                                 pc=0x9f58bf88 diff=2
+PASS  4. 首扇区擦除失败：原厂例程达 HALT_PC（Spansion 停在升级库区间）且镜像 diff=0       pc=0x9f58bf88 diff=0
+PASS  5. CF 读错误 #3 返回 0x51 且未崩溃 (fs=3)                           rc=None err51=True fs=3
+
+PASS：5/5 故障与压力回归全部成立

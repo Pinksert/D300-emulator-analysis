@@ -1,0 +1,16 @@
+固件: /home/poohfch/d300work/B3000112.bin  QEMU: /home/poohfch/qemu-w5/build-fr/qemu-system-fr
+PASS  LB1. 0.5s 扇区擦除跳板完成（虚拟定时器到期，未死锁）                                     marker=0xdeadbeef
+PASS  LB1. busy start 记录 0.5s(500000us) 扇区窗口                              start_us=500000
+PASS  LB1. busy done polls>0 且虚拟耗时≈500000us（窗口按虚拟时钟到期）                    done=(51138695, 500562) wall=1.501s
+PASS  LB1. 擦除轮询到 0xFF、完成后 base 恢复固件首字节                                    polls=51138772 final=0xff base=0x9f expect=0x9f
+PASS  LB1. 持久化镜像扇区 0x10000..0x20000 全 0xFF                                len=8388608
+PASS  LB1. 真实墙钟保持在闸门预算内（<2.0s）                                            wall=1.501s
+PASS  LB2. 60us 字编程跳板完成                                                   marker=0xdeadbeef
+PASS  LB2. 编程 busy done 虚拟耗时落在微秒级窗口（0..200us）                             done=(5817, 89) wall=1.001s
+PASS  LB2. 最终目标字节=0xAA（0xAA55 高字节）                                        final=0xaa
+PASS  LB2. 持久化镜像目标半字=0xAA55                                               len=8388608
+PASS  LB3. busy start 记录 64s(64000000us) 整片擦除窗口                           start_us=64000000
+PASS  LB3. 1.6s 虚拟 tick 预算内无 busy done（64s 窗口未到期）                         done=None
+PASS  LB3. 客户机轮询未退出（marker 未置位，长整片擦除未端到端完成）                               marker=0x0
+
+PASS：长忙时序验证全部成立（13 项 PASS）

@@ -503,18 +503,24 @@ static void flash_busy_done(void *opaque)
 {
     D300Flash *s = opaque;
     uint64_t polls;
+    uint64_t virt_elapsed;
 
     if (!s->busy) {
         return;
     }
     polls = s->busy_polls;
+    /* 虚拟时钟实际经过时间（ns），供时序探针核对 busy 窗口是否按虚拟时间
+     * 而非真实 sleep 到期；不改变命令模型语义。 */
+    virt_elapsed = (uint64_t)qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) -
+                   s->busy_start_ns;
     s->busy = false;
     s->busy_op = FLASH_BUSY_NONE;
     flash_busy_restore(s);
     if (s->log) {
         qemu_log_mask(LOG_UNIMP,
-                      "FR-FLASH: busy done off=0x%x len=0x%x polls=%" PRIu64 "\n",
-                      s->busy_off, s->busy_len, polls);
+                      "FR-FLASH: busy done off=0x%x len=0x%x polls=%" PRIu64
+                      " virt_us=%" PRIu64 "\n",
+                      s->busy_off, s->busy_len, polls, virt_elapsed / 1000);
     }
 }
 

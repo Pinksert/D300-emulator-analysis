@@ -1,0 +1,101 @@
+固件: /home/poohfch/d300work/B3000112.bin  QEMU: /home/poohfch/qemu-w5/build-fr/qemu-system-fr
+PASS  A0. 跳板执行到哨兵（call-on-pc + FR 真实 store 进入 flash 模型）                   marker=0xdeadbeef
+PASS  A1. 初始扇区 0x1000 读数等于固件镜像                                            97868256 vs 97868256
+PASS  A2. 4KB 扇区擦除后首字节 0xFF                                               read=0xff
+PASS  A3. 半字编程 0x1234 后读回 0x1234                                          read=0x1234
+PASS  A4. 再编程 0x00FF 后为 0x1234 & 0x00FF = 0x0034（NOR 1->0）                read=0x34
+PASS  A5. 0xB0 字节编程写入 0x7E 且相邻字节保持 0xFF                                   b1002=0x7e b1003=0xff
+PASS  A6. 0x90 读 ID 返回 0x00BF234A，0xF0 退出后恢复固件首 4 字节                      id=0xbf234a restored=9f805000
+PASS  A7. 0x70 状态读就绪=0x80，0xF0 退出后恢复首字节                                   status=0x80 restored=0x9f
+PASS  A8. 0x50+0x30 块擦除后 0x2000 为 0xFF；单独 0x50 擦 0x3000 为 0xFF            0x2000=0xff 0x3000=0xff
+PASS  A9. 未知/非法写被忽略不改数据，日志含忽略行与统计计数                                       data=0xc0 stat=2
+PASS  A10. D300_FLASH_IMG 8MB 镜像逐字节符合预期（含未操作区/上 1MB 保持 0xFF）              len=8388608
+PASS  B1. 0x60+0x30 整片擦除：首尾读回 0xFF                                        marker=0xdeadbeef first=0xff last=0xff
+PASS  B2. 整片擦除后 8MB 持久化镜像全 0xFF                                           len=8388608
+PASS  C1. 保护扇区擦除被拒（保持原值）且日志含写保护忽略                                         0=0x97 4=0x97 expect=0x97
+PASS  C2. 保护扇区编程被拒（首 4 字节不变）                                              97868256 vs 97868256
+PASS  C3. 未保护扇区擦除为 0xFF、编程 0xBEEF 生效                                      erase=0xff prog=0xbeef
+PASS  C4. 复位统计 保护忽略 >= 2（擦+写各一次）                                          stat=2
+PASS  C5. 写保护下镜像持久化符合预期（保护区原样、未保护区生效）                                     len=8388608
+PASS  C6. D300_FLASH_PROTECT=1 保护首扇区擦除/尾扇区(0x83F000)编程，中扇区擦除生效            first=0x9f last=0xff mid=0xff
+PASS  D1. 忙时序跳板完成（虚拟定时器到期，客户机轮询未死锁）                                       marker=0xdeadbeef
+PASS  D2. 擦除 busy 期间读 base=0x00，完成后 base 恢复固件首字节                          busy=0x0 done=0x9f expect=0x9f
+PASS  D3. 擦除轮询次数>0 且最终读到 0xFF                                             polls=4912056 final=0xff
+PASS  D4. 编程 busy 期间读 base=0、目标字节=0；完成后 base 恢复                           base=0x0 target=0x0 donebase=0x9f
+PASS  D5. 编程轮询次数>0 且最终读到 0xAA（0xAA55 高字节）                                 polls=4928246 final=0xaa
+PASS  D6. 忙时序下最终镜像持久化正确（扇区 FF + 前两字节 AA55）                                len=8388608
+PASS  E1. DQ6 忙时 base 连续两读：DQ7=0 且 bit6 翻转（0x00/0x40 交替）                  r1=0x0 r2=0x40
+PASS  E2. DQ6 忙时轮询完成后扇区=0xFF 且 base 恢复真实内容                                polls=4891612 final=0xff base=0x9f expect=0x9f
+PASS  E3. 日志含 busy done polls>0 与 WARNING store while busy                polls=4891539 warns=1
+PASS  F0. 未解锁 0x98 被忽略（读回原数据且日志/统计计入忽略）                                   read=0x84 expect=0x84 ignore=2
+PASS  F1. 0x98 进入 CFI 查询：偏移 0x10..0x12 读回 Q/R/Y (0x51/0x52/0x59)          QRY=0x51 0x52 0x59
+PASS  F2. CFI 命令集/系统接口值符合 SST39VF6401B Table 7/8                          cmdset=0x2 13=0x0 1B=0x27 1C=0x36 1F=0x3 22=0x5 25=0x1 26=0x1
+PASS  F3. CFI 尺寸/擦除区布局：8MiB、2048x4KB 扇区、128x64KB 块                        size=0x17 if=0x1 regions=0x2 sec=ff07 sz=1000 blk=7f00 bsz=0001
+PASS  F4. CFI 偏移 0x00..0x03 设备 ID 镜像 0x00BF/0x234A（半字/字读取）                mfg=0xbf dev=0x234a word=0xbf234a
+PASS  F5. CFI 表支持半字/字读取（0x10 起 Q/R/Y/02 按大端组合）                            h=0x5152 w=0x51525902
+PASS  F6. CFI 查询模式内写被忽略（不退出、不改表内容）                                        byte10=0x51
+PASS  F7. 0xF0 退出 CFI 后恢复原数据（0x10/base 首 4 字节/0x2000）                     10=0x84 base=9f805000 2000=0x97
+PASS  F8. 0x90/0x70 也可退出 CFI 模式并恢复原数据                                     reenter=0x51 exit90=0x84 exit70=0x84
+PASS  F9. CFI 查询/忽略写不污染 8MB 持久化镜像                                         len=8388608
+PASS  G0. 擦除失败锁存 DQ5=1：base 读 0xA0（DQ7=1,DQ6=0,DQ5=1）且数据未变                base=0xa0 word=0xa0a0a0a0 sector=0x97
+PASS  G1. 0x70 状态读返回 0xA0；状态模式写 0x50 清错后返回 0x80                           status=0xa0 cleared=0x80
+PASS  G2. 0xF0 退出后 base/扇区恢复原数据，失败注入不污染镜像                                 base=0x9f sector=0x97 len=8388608
+PASS  G3. 编程失败锁存 DQ5=1：base/0x70 状态 0xA0 且镜像未变                            base=0xa0 half=0xa0a0 status=0xa0 len=8388608
+PASS  G4. 0xF0 清错：退出后 base 恢复 fw 首字节，再读 0x70=0x80                         base=0x9f status=0x80 expect=0x9f
+PASS  G5. AA 55 50 清状态：擦除失败锁存后 base 恢复原值                                  latched=0xa0 cleared=0x9f expect=0x9f
+PASS  G6. 单周期 0x50 清状态：编程失败锁存后 base 恢复且镜像未污染                              latched=0xa0 cleared=0x9f len=8388608
+PASS  G7. 新擦除命令开始清 DQ5：编程失败锁存→成功擦扇区后 base 恢复且=0xFF                        latched=0xa0 base=0x9f sector=0xff
+PASS  G8. 新编程命令开始清 DQ5：擦除失败锁存→成功编程后 base 恢复                               latched=0xa0 base=0x9f expect=0x9f
+PASS  G9. system_reset 复位清 DQ5 错误锁存（日志可观测）且镜像未污染                          base=0xa0 len=8388608
+PASS  I1. 上 1MB 记录区初始为 0xFF，扇区 0x740000 擦除/半字编程 0x00F0/字节编程 0x5A 生效       orig=0xff erased=0xff prog=0xf0 byte=0x5a
+PASS  I2. 芯片末尾扇区 0x83F000 擦除为 0xFF 且编程 0xBEEF 生效                          erased=0xff prog=0xbeef
+PASS  I3. 上区擦写后 0x70 状态读 base=0x80，0xF0 退出恢复固件首字节且上区数据保持                  status=0x80 restored=0x9f upper=0xf0
+PASS  I4. 8MB 持久化镜像：上 1MB 按预期落盘且低 7MB 固件区不变                               len=8388608 low7_ok=True
+PASS  J1. 旧版 7MB 镜像自动迁移：低 7MB 保留且上 1MB 补 0xFF 可正常读                        read0=0x97 read_upper=0xff read_last=0xff
+PASS  J2. 迁移后 D300_FLASH_IMG 扩容为 8MB 且逐字节等于 7MB 固件 + 1MB 0xFF             len=8388608
+PASS  K1. DQ2 擦除忙时 base 连续读：DQ7=0 且 bit2 翻转（0x00/0x04 交替）                 r1=0x0 r2=0x4 r3=0x0
+PASS  K2. DQ2 擦除轮询完成：polls>0、扇区=0xFF、base 恢复且日志启用 DQ2                     polls=4789716 final=0xff base=0x9f log=True
+PASS  K3. DQ2 编程忙时 base 两读均为 0x00（不翻转），编程仍完成且 base 恢复                     b1=0x0 b2=0x0 final=0xaa half=0xaa55
+PASS  K4. DQ2 擦/写后 8MB 持久化镜像正确（扇区 FF + 0xAA55）                            len=8388608
+PASS  K5. DQ2+DQ6 擦除忙时独立翻转（0x00/0x44 交替，DQ7=0）                            r1=0x0 r2=0x44
+PASS  K6. DQ2+DQ6 编程忙时仅 DQ6 翻转（0x00/0x40），DQ2 恒 0 且编程完成                   p1=0x0 p2=0x40 final=0xaa base=0x9f
+PASS  L1. DQ3 扇区擦除后计时窗内 base 读 DQ3=0（0x00），日志含超时与 busy start              r1=0x0 r2=0x0
+PASS  L2. DQ3 超时后 base 状态读返回 DQ3=1（0x08，DQ7=0）且轮询>0                       polls=655041 status=0x8
+PASS  L3. DQ3 擦除最终完成=0xFF、base 恢复、busy done polls>0 且镜像正确                 tpolls=8692447 final=0xff base=0x9f len=8388608
+PASS  M1. 坏区扇区擦除失败：base=0xA0、扇区原值保留、日志含坏区与范围                              base=0xa0 sector=0x97 expect=0x97
+PASS  M2. 坏区字编程失败：base=0xA0、目标读回旧半字、日志含坏区编程失败                             base=0xa0 half=0x9786 old=0x9786
+PASS  M3. 清错后好扇区 0x2000 正常擦写 0xBEEF，第二个坏区 0x3000 擦除失败                     base=0x9f good_er=0xff good_pr=0xbeef bad2=0xa0 s3=0xd
+PASS  M4. 坏块场景镜像：仅好扇区 0x2000 生效，坏区 0x1000/0x3000 未被污染                     len=8388608
+PASS  M5. 坏区失败计入既有统计（擦除=3、编程=2）且复位清 DQ5                                   擦除=3 编程=2
+PASS  M6. 配置坏区时整片擦除整体失败：base=0xA0 且日志含坏区整片擦除失败                            base=0xa0
+PASS  M7. 整片擦除失败不污染数据/镜像（固件区、上区与 8MB 镜像原样）                                base=0x9f s1=0x97 s2=0x97 upper=0xff len=8388608
+PASS  N1. datasheet profile 擦/写完成：18ms 擦除与 7us 字编程均正确落盘                   epolls=1720502 efinal=0xff ppolls=1259 pfinal=0xaa half=0xaa55
+PASS  N2. 日志含 datasheet 时序明细与 busy start（sector 18000us / prog 7us）       sector_polls=1720442
+PASS  N3. 分项时长日志：明细 custom 4K=10000us/64K=20000us，busy start 与块日志         marker=0xdeadbeef
+PASS  N4. BLOCK64K 擦除 64KB 整块且不越界（边界 0x4FFFF/0x60000 保留），镜像正确             blk0=0xff blklast=0xff prev=0xff next=0xff len=8388608
+PASS  N5. 负对照：DQ2/DQ3/DQ6=0 时忙读仍为 0x00，无翻转位/计时位/明细日志                      r1=0x0 r2=0x0 final=0xff
+PASS  N6. 负对照：仅开 DQ2/DQ3 未开 TIMING 时同步擦写，无忙日志/翻转位                         base=0x9f erase=0xff half=0xaa55
+PASS  O1. Spansion 读 ID：mfg=0001h dev=227Eh/2210h/2201h，32 位 base=0x0001227E  id=0x1227e w0=0x1 w1=0x227e 0e=0x2210 0f=0x2201 w1c=0x22102201
+PASS  O2. Spansion ID 与固件 0x00BF0000 检查不符（高 16 位=0x0001），F0 恢复 ID 字节      base=0x1227e restored=0x9f805000/0x6009b41
+PASS  O3. SST 地址 0x4AAAA/0x45554 别名解锁同样进入 Spansion ID 且 F0 恢复             alias=0x1227e exit=0x9f805000
+PASS  O4. 单周期 0x98@0xAA 进入 CFI：QRY/0002h/ext=0040h/VCC/器件 ID 镜像           10=0x51525902 14=0x400000 1b=0x27 1c=0x36000007 base=0x1227e
+PASS  O5. Spansion CFI 表：超时/8MiB/x8x16/32B 多字写/8x8KB+127x64KB/厂商扩展        20=0x70a0001 24=0x5040017 28=0x2000500 2c=0x2070020 30=0x7e0000 34=0x1 40=0x50524931 44=0x33080201 48=0x1040000 4c=0x1b5c503 50=0x1
+PASS  O6. Spansion CFI 仅 F0 退出；0x90/0x70 写不退出（忽略），退出恢复原数据                 after90=0x51525902 after70=0x51525902 exit10=0x84 exitbase=0x9f805000
+PASS  O7. autoselect 中写单周期 0x98@0xAA 可切入 CFI，F0 退出恢复                      cfi=0x51525902 mirror=0x1227e exit=0x9f805000
+PASS  O8. Spansion 下三周期 AA 55 98 被拒绝并计忽略，不改变数据                            10=0x84 base=0x9f805000 ignore=3
+PASS  O9. Spansion 0x30 扇区擦除按 64KB 对齐（0x10000..0x1FFFF），邻区保留              er=0xff/0xff/0xff prev=0x7d next=0xff
+PASS  O10. Spansion 字编程/NOR 1->0 语义/扇区末字，SST 0xB0/0x50 扩展被拒绝              w=0x1234 blk_rej=0x1234 and=0x30 last=0xabcd b0=0xff
+PASS  O11. R3 top boot：0x7F0000 起 8KB 扇区擦除只擦 8KB，0x7F2000/0x7EFFFE 保留     pre=0x1357/0x2468/0x3579/0x468a post=0xffff/0xffff/0x3579/0x468a
+PASS  O12. Spansion 下 SST 地址别名 0x4AAAA/0x45554 扇区擦除 64KB 同样生效             er=0xff/0xff prev=0xff next=0xff
+PASS  O13. Spansion 下 SST 0x60 整片擦除被拒绝（数据未丢）                              last=0xabcd first=0x30
+PASS  O14. Spansion 场景 8MB 镜像与预期逐字节一致（记录区/固件区边界正确）                        len=8388608
+PASS  O15. Spansion 下 SST 0x60 不触发整片擦除，固件首字节保持                            before=0x9f after60=0x9f
+PASS  O16. Spansion 真实整片擦除 AA 55 80 AA 55 10 擦全 8MB 且镜像全 0xFF             base=0xff 10000=0xff 740000=0xff last=0xff len=8388608
+PASS  O17. TIMING_PROFILE=spansion：明细 0.5s/0.5s/64s/60us 与 busy start 500000us  marker=0xdeadbeef
+PASS  O18. 器件 profile=spansion_gl064a + TIMING=1 未指定 TIMING_PROFILE 自动用 Spansion 值  marker=0xdeadbeef
+PASS  O19. 显式 TIMING_PROFILE=datasheet 覆盖 Spansion 自动值（18000/7us）         marker=0xdeadbeef
+PASS  O20. Spansion 64KB 擦除受 SECTOR_ERASE_US=15000 控制且轮询完成、镜像正确           polls=1487464 final=0xff half=0xaa55 busy_polls=1487379
+PASS  O21. 默认关：ID 仍 0x00BF234A，旧 CFI 表（0x28=01,0x2D=FF），无 Spansion profile 日志  id=0xbf234a cfi28=0x1 cfi2d=0xff
+PASS  O22. 默认关：单周期 0x98@0xAA 不被接受（忽略并计日志），数据不变                            10=0x84
+
+PASS：D300 flash 命令模型全部成立（98 项 PASS）

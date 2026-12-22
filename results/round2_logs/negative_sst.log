@@ -1,0 +1,93 @@
+INFO  共享镜像 /home/poohfch/d300work/natfat32/fw_full_src.img: 存在（只读检查，不修改）
+INFO  临时目录: /home/poohfch/d300work/natfat32/fwneg_4464_e9vmysbt
+  [data] missing_none slots=['0x0'] state=0 path=b'' new_cmds=1 writes=0 d442=c0->e0
+PASS  A1. 无升级文件：0x17A60E 返回 0                                         ret=0x0
+PASS  A1. 无升级文件：状态 0x9F59F8B8 保持 0                                    state=0x0
+PASS  A1. 无升级文件：未拼接 B300 路径                                           b''
+PASS  A1. 无升级文件：未读取升级文件数据区 LBA>=4384 且零写                              new_cmds=[('20', 4192, 64)]
+PASS  A1. 无升级文件：D442 bit5 已由探针 OR 为 1 且预检输入满足                         D442=0xe0
+PASS  A1. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  A1. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  A1. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  A1. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f001e
+PASS  A1. 本探针 QEMU 子进程已退出（无残留）                                        pid=4467 rc=0
+  [data] missing_lower slots=['0x0'] state=0 path=b'A:\\b3000112.BIN' new_cmds=1
+PASS  A2. 小写文件名：0x17A60E 返回 0（大小写敏感）                                  ret=0x0
+PASS  A2. 小写文件名：状态保持 0                                                state=0x0
+PASS  A2. 小写文件名：未读取升级文件数据区且零写                                         new_cmds=[('20', 4192, 64)]
+PASS  A2. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  A2. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  A2. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  A2. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f001e
+PASS  A2. 本探针 QEMU 子进程已退出（无残留）                                        pid=4494 rc=0
+  [data] only_b3000111 slots=['0x1'] state=1 path=b'A:\\B3000111.BIN' ver=b'Ver.1.11 areSignature' new_cmds=5
+PASS  A3. 仅 B3000111.BIN：实测被通配模式接受（0x17A60E=1, state=1）               ret=0x1 state=0x1
+PASS  A3. 仅 B3000111.BIN：路径解析为 A:\B3000111.BIN 且版本可读                  path=b'A:\\B3000111.BIN' ver=b'Ver.1.11 areSignature'
+PASS  A3. 仅 B3000111.BIN：仅扫描未触发写盘（零写、无擦写）                             new_cmds=[('20', 4192, 64), ('20', 5789, 1), ('20', 7478, 1), ('20', 5789, 1), ('20', 7478, 1)]
+PASS  A3. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  A3. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  A3. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  A3. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f001e
+PASS  A3. 本探针 QEMU 子进程已退出（无残留）                                        pid=4510 rc=0
+  [data] bad_crc slots=['0x1', '0x1', '0x879d', '0xa'] state=1 reglog@17ACE0=1 hit r4=0x879d ver=b'Ver.1.14 areSignature' new_cmds=117 writes=0
+PASS  B1. CRC 损坏包：0x17A60E 扫描命中返回 1，状态=1                              scan=0x1 state=0x1
+PASS  B2. 0x17AE04 整包读入成功返回 1                                         read_ret=0x1
+PASS  B3. 0x125A42 返回非 0（CRC 错误）                                      crc_ret=0x879d
+PASS  B4. 状态机内部到达 0x17ACE0 且 CRC 返回值同为非 0                             reglog_hits=1 r4=0x879d
+PASS  B5. 读包后 0x80000000 前 32 字节等于损坏包内容                               stage=9f8050000000c011 expect=9f8050000000c011
+PASS  B6. 版本缓冲读到损坏版本串 Ver.1.14                                        b'Ver.1.14 areSignature'
+PASS  B7. 未进入握手/擦写：零 DMA WRITE 且全为 ATA 读                              new_cmds=117 writes=0
+PASS  B. flash 模型启用且日志无擦除/编程                                          erase_or_prog=False
+PASS  B. D300_FLASH_IMG 逐字节不变 (diff=0)                                diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  B. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                          peer=0 expeed=0
+PASS  B. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                               pc=0x9f7f0060
+PASS  B. 本探针 QEMU 子进程已退出（无残留）                                         pid=4534 rc=0
+  [data] bad_size slots=['0x0'] state=0 path=b'' new_cmds=[('20', 4192, 64)]
+PASS  C1. 目录大小 0x6FFFFF：0x17A60E 返回 0 且状态=0                           ret=0x0 state=0x0
+PASS  C1. 大小校验在 fs_open 前：无升级文件区 ATA（仅根目录扫描）且未拼路径                     cmds=[('20', 4192, 64)] path=b''
+PASS  C1. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  C1. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  C1. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  C1. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f001e
+PASS  C1. 本探针 QEMU 子进程已退出（无残留）                                        pid=4542 rc=0
+  [data] bad_sig slots=['0x0'] state=0 path=b'A:\\B3000112.BIN' ver=b'E300FirmwareSignature' new_cmds=[('20', 4192, 64), ('20', 5789, 1), ('20', 7478, 1)]
+PASS  C2. 签名篡改：0x17A60E 返回 0 且状态=0                                    ret=0x0 state=0x0
+PASS  C2. 签名篡改：拼出路径 A:\B3000112.BIN 并读到 E300FirmwareSignature         path=b'A:\\B3000112.BIN' ver=b'E300FirmwareSignature'
+PASS  C2. 签名篡改：仅头读（读类型 0x20，零写）                                       new_cmds=3
+PASS  C2. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  C2. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  C2. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  C2. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f001e
+PASS  C2. 本探针 QEMU 子进程已退出（无残留）                                        pid=4562 rc=0
+  [data] bad_ver slots=['0x1'] state=1 path=b'A:\\B3000112.BIN' ver=b'Ver.9.99 areSignature' new_cmds=5
+PASS  C3. 版本 Ver.9.99（CRC 已重算）：扫描仍接受返回 1/状态=1                         ret=0x1 state=0x1
+PASS  C3. 版本缓冲读到任意版本串 Ver.9.99（无版本比较/降级拦截）                            b'Ver.9.99 areSignature'
+PASS  C3. 仅扫描不写盘（零写、无擦写）                                              new_cmds=5
+PASS  C3. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  C3. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  C3. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  C3. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f001e
+PASS  C3. 本探针 QEMU 子进程已退出（无残留）                                        pid=4599 rc=0
+  [data] precheck_fail slots=['0x0', '0x0'] state=0 D442=c0->c0 new_cmds=0 writes=0
+PASS  D1. 不 OR bit5：D442 bit5 保持 0（忠实配置）                              before=c0 after=c0
+PASS  D2. 预检 0x17A71A 返回 0                                            ret=0x0
+PASS  D3. 0x17A60E 因预检返回 0，状态保持 0                                     scan=0x0 state=0x0
+PASS  D4. 预检失败：零新增升级 ATA（含根目录/文件读）且零写                                 new_cmds=0
+PASS  D5. 预检失败：未拼出 B300 路径                                            b''
+PASS  D. flash 模型启用且日志无擦除/编程                                          erase_or_prog=False
+PASS  D. D300_FLASH_IMG 逐字节不变 (diff=0)                                diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  D. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                          peer=0 expeed=0
+PASS  D. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                               pc=0x9f7f002e
+PASS  D. 本探针 QEMU 子进程已退出（无残留）                                         pid=4617 rc=0
+  [data] precheck_pos slots=['0x1', '0x1', '0x0'] state=1 D442=c0->e0 new_cmds=61 writes=0
+PASS  D6. OR 0x20 正向对照：D442 bit5=1                                    D442=0xe0
+PASS  D7. 正向对照：0x17A60E=1 / 0x17AE04=1 / 0x125A42=0                   slots=['0x1', '0x1', '0x0']
+PASS  D8. 正向对照：0x80000000 前 32 字节等于合法升级包                              stage=9f8050000000c011
+PASS  D9. 正向对照：读包走 ATA 读且零 DMA WRITE                                  new_cmds=61
+PASS  D+. flash 模型启用且日志无擦除/编程                                         erase_or_prog=False
+PASS  D+. D300_FLASH_IMG 逐字节不变 (diff=0)                               diff=0 sha d4bdb70f7892->d4bdb70f7892
+PASS  D+. 注入后无新增 FR-FWPEER 应答 / FR-EXPEED-B 帧                         peer=0 expeed=0
+PASS  D+. PC 未进入 0x9F58BF88 升级自旋（停在跳板自旋）                              pc=0x9f7f0050
+PASS  D+. 本探针 QEMU 子进程已退出（无残留）                                        pid=4636 rc=0
+
+PASS：80/80 项断言 PASS，用时 62.5s
