@@ -9050,3 +9050,12 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   及 UART socket 对端；`D300_CF_ERR_ON_READ` 读错误注入（`read_cmd_count` 复位清零）；
   `D300_FLASH_ERASE_FAIL_AT/PROG_FAIL_AT/POWEROFF_AT_ERASE` 故障注入；`parity_run.sh`
   支持 `D300_QEMU`。A 段冒烟 11/11 PASS；`gate_all.sh` 42 维全绿。
+
+
+## 153. A-CPU v9 bundle：UART3/vec 0x24 与双 CPU 桥接（2026-12-22）
+
+* 应用 v9 bundle：UART0 `0x60..67`（DR `+7`）、UART1 细节修正、新增 `D300_A_UART3`
+  （`0x90..97`，TDRE/BGR/SCR/ISR）+ `D300_A_UART3_IRQ`（vec `0x24` lvl 1，逐字节 4 次 IRQ）。
+* 工具：`d300_ab_bridge.py` 双 CPU 进程+AF_UNIX 帧总线桥接；`probe_acpu_uarts.py` 7/7 PASS；
+  `probe_fw_update_faults.py` 5/5 PASS（忙时序/擦除中断电 exit 42/单字写失败/首扇区擦除失败/
+  CF 读错误 #3）。`gate_all.sh` 45 维全绿。

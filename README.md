@@ -78,7 +78,7 @@ bash tools/parity_run.sh            # A/B 黄金快照 35/35 逐位比对
 bash tools/parity_checkpoints.sh    # 沿途 13 个检查点回归
 bash tools/parity_mnem.sh           # 指令分布验收（A 45/45, B 55/55）
 bash tools/parity_audit.sh          # 未映射读 / 未实现指令审计
-bash tools/gate_all.sh              # 42 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
+bash tools/gate_all.sh              # 45 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
 ```
 
 ## 机器模型与目录结构
@@ -174,7 +174,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_CF_ERR_ON_WRITE=<n>` | （`RW=1` 时）第 `n` 次写命令注入 `ERR|ABRT`，`+0x103` bit0 置错误，镜像不改 |
 | `D300_CF_ERR_ON_READ=<n>` | 第 `n` 次读命令（0x20/0x21/0xC8）注入 `ERR|ABRT`（状态 0x51）、清 DMAC、置 `+0x103` 错误位；下次读恢复；复位清 `read_cmd_count` |
 | `D300_A_ADC=1` / `D300_A_CLZ=1` / `D300_A_AF=1` | A 段外设模型：`0x00174` ADC（写 bit1 启动→读回 bit6 完成）、`0x003F4` 值 + `0x003FC` `clz`（0→32）、`0x000AF` AF（写 bit1→bit7 完成） |
-| `D300_A_UART=1` / `D300_A_UART_SOCK=<path>` / `D300_A_UART1=1` / `D300_A_UART1_SOCK=<path>` / `D300_A_UART1_IRQ=1` | A 段 UART0（`0x60..65`，DR `+3`）与 UART1（`0x80..8F`，TDR/RDR `+6/+7`）寄存器模型；可选 AF_UNIX 对端收发，UART1 可选 FIFO RX 阈值 IRQ（vec `0x23` lvl 1，默认关） |
+| `D300_A_UART=1` / `D300_A_UART_SOCK=<path>` / `D300_A_UART1=1` / `D300_A_UART1_SOCK=<path>` / `D300_A_UART1_IRQ=1` | A 段 UART0（`0x60..67`，DR `+7`）与 UART1（`0x80..8F`，TDR/RDR `+6/+7`）寄存器模型；可选 AF_UNIX 对端收发，UART1 可选 FIFO RX 阈值 IRQ（vec `0x23` lvl 1，默认关） |
+| `D300_A_UART3=1` / `D300_A_UART3_SOCK=<path>` / `D300_A_UART3_IRQ=1` | A 段 UART3（`0x90..97`）：SSR.TDRE 常 1、BGR `0x0031`、可选 FIFO RX 4 字节逐字节 IRQ（vec `0x24` lvl 1，默认关） |
 | `D300_A_TICK=1` / `D300_TIMER_VEC` / `D300_TIMER_LVL` / `D300_TIMER_MS` / `D300_TIMER_MAX` | A 段周期中断替身（默认 vec `0x18` / lvl `0x12` / 5ms；`MAX=0` 不限次数） |
 | `D300_WATCH=0xADDR`（配 `_LEN`/`_LOG`/`_READ`） | 字节级读写监视器（记录新旧值） |
 | `D300_BOOT_STUB=1` | 跳过 512KB Bootloader 区的启动桩替身 |
@@ -194,7 +195,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `parity_mnem.sh` / `mnem_parity.py` / `mnem_hist.py` | 指令分布直方图验收与统计 |
 | `parity_seq.py` / `parity_pcs.py` / `parity_steps.py` / `parity_stepcmp.sh` | 逐条 PC 序列对齐与二分定位 |
 | `parity_boot.sh` / `parity_audit.sh` / `parity_irq.sh` / `irq_baseline.py` | 启动桩、未映射审计与 12 项中断注入回归 |
-| `gate_all.sh` | 42 维全量验收总入口 |
+| `gate_all.sh` | 45 维全量验收总入口 |
 
 ### 语义差分与覆盖总账
 
@@ -221,6 +222,9 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_natural_fat32.py` | 自然启动 800 tick 挂载 FAT32 CF 镜像断言（64 项：最小必需开关、4GB 只读/可写/`0x20` 负对照、64GB 大容量、原版 B3000111 padding/`free16` 缺陷对照、已初始化卡幂等挂载（日志+镜像逐字节）、关 DISPATCH/SER50 失败对照与 `0x84A2` 非挂载判据反例） |
 | `probe_fw_update_full.py` | 固件升级全流程活体回归（12 项：扫描/7MB 读包/CRC16/握手/ID+擦除+编程/收尾 EXPEED-B 帧/新镜像逐字节/冷复位清 RAM 重启/新镜像 `-bios` 重启/无 `-bios` flash 镜像冷启动；含 D300_FLASH、D300_FLASH_BOOT、D300_COLD_RESET、D300_FW_PEER、D300_FW_DEV、D300_FW_STAGE） |
 | `probe_flash_model.py` | Flash 模型命令/时序回归（25 项：扇区/块/整片擦除、半字/字节编程、NOR 与语义、ID/状态读、未知写忽略计数、镜像持久化、写保护、忙时序轮询与恢复；故障注入开关 `ERASE_FAIL_AT/PROG_FAIL_AT/POWEROFF_AT_ERASE` 在 README 环境表） |
+| `probe_acpu_uarts.py` | A-CPU UART0/UART1/UART3 回归（7 项：UART0 无杂散 TX、UART1 `05 00`→`00 00` + vec `0x23` IRQ、UART3 初始 TDRE/BGR/SCR/ISR `0x000AD28E` + 4 字节逐字节 vec `0x24` IRQ） |
+| `probe_fw_update_faults.py` | 升级故障/掉电回归（5 项：忙时序完整升级、擦除中断电 exit 42 且首扇区已擦 0xFF、单字写失败 diff=2B、首扇区擦除失败、CF 读错误 #3 注入不崩溃） |
+| `d300_ab_bridge.py` | 双 CPU（d300-a + d300-b）双进程启动与 AF_UNIX 帧总线桥接骨架（`--uart-a`/`--uart3-a` 挂 UART 到总线） |
 | `probe_reset_cpu.py` | CPU 复位/冷复位独立回归（16 项：默认复位 PC 回 `0x40000` + RAM 哨兵保留；`D300_COLD_RESET=1` 日志清 N 块 RAM + 哨兵清零 + 重新执行） |
 | `probe_reset_devices.py` | 设备复位清理回归（26 项：EXPEED `bus_other`/端口影子清、CPU `call_count`/`call_seq_idx` 清、CF cmd/DMA 异步定时器不跨复位与 taskfile 复位） |
 | `probe_ui266_entry.py` | 屏幕 266（Firmware-Version）菜单入口链回归（102 项：`0x1FB206→0x21C1D8→0x17A60E→0x17A71A`、`DEBB` bit5 置位、`D442` bit5=0 预检阻断/零升级 ATA、CB0 非零像素 25,818 渲染断言、自然 800 tick 忠实配置 cond1..4 通过且 cond5 唯一失败） |

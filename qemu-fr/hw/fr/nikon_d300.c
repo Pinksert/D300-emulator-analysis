@@ -623,6 +623,8 @@ typedef struct D300AUart {
     int rx_head;
     int rx_tail;
     int rx_pending_irq;
+    int tx_since_fcr;
+    int tdre_ready;  /* optional SSR.TDRE (0x02) ready bit (D300_A_UART3=1) */
 } D300AUart;
 
 static int d300_a_uart_rx_count(D300AUart *u)
@@ -649,7 +651,7 @@ static void d300_a_uart_rx_cb(void *opaque)
 {
     D300AUart *u = opaque;
     d300_a_uart_rx_poll(u);
-    if (u->env && (u->regs[0x0f] & 0x01u) && !u->rx_pending_irq) {
+    if (u->env && u->reg_size >= 16 && (u->regs[0x0f] & 0x01u) && !u->rx_pending_irq) {
         int cnt = d300_a_uart_rx_count(u);
         int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
         if (cnt >= thresh) {
@@ -658,9 +660,18 @@ static void d300_a_uart_rx_cb(void *opaque)
                           (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt, thresh);
             fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
         }
+    } else if (u->env && u->reg_size < 16 && (u->regs[0x02] & 0x02u) && !u->rx_pending_irq) {
+        int cnt = d300_a_uart_rx_count(u);
+        if (cnt > 0) {
+            u->rx_pending_irq = 1;
+            u->regs[0] |= 0x04u; /* RDRF */
+            qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u (cnt=%d)\n",
+                          (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt);
+            fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
+        }
     }
     if (u->rx_timer) {
-        timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
+        timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 50000LL);
     }
 }
 
@@ -671,7 +682,18 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
     unsigned i;
     for (i = 0; i < size && (off + i) < u->reg_size; i++) {
         hwaddr a = off + i;
-        if (u->rx_timer && a == 0x0c) {
+        if (a == 0 && u->tdre_ready) {
+            uint8_t ssr = (uint8_t)(u->regs[0] | 0x02u); /* TDRE=1 */
+            if (u->rx_timer && u->reg_size < 16) {
+                d300_a_uart_rx_poll(u);
+                if (d300_a_uart_rx_count(u) > 0) {
+                    ssr |= 0x04u; /* RDRF */
+                }
+            }
+            v = (v << 8) | ssr;
+            continue;
+        }
+        if (u->rx_timer && u->reg_size >= 16 && a == 0x0c) {
             d300_a_uart_rx_poll(u);
             v = (v << 8) | (uint8_t)d300_a_uart_rx_count(u);
             continue;
@@ -682,6 +704,12 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                 if (d300_a_uart_rx_count(u) > 0) {
                     u->regs[a] = u->rx_buf[u->rx_head];
                     u->rx_head = (u->rx_head + 1) % (int)sizeof(u->rx_buf);
+                    if (u->reg_size < 16) {
+                        u->rx_pending_irq = 0;
+                        if (d300_a_uart_rx_count(u) == 0) {
+                            u->regs[0] &= (uint8_t)~0x04u;
+                        }
+                    }
                 }
             } else {
                 uint8_t rx;
@@ -712,26 +740,40 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             } else {
                 u->regs[0] = b;
             }
+            if (u->tdre_ready) {
+                u->regs[0] |= 0x02u;
+            }
         } else {
             u->regs[a] = b;
             if (a == 0x0f && (b & 0x01u) == 0) {
                 u->rx_pending_irq = 0;
             }
+            if (a == 0x0c) {
+                u->tx_since_fcr = 0;
+            }
             if (a == 0x0f && (b & 0x04u)) {
                 u->rx_head = 0;
                 u->rx_tail = 0;
                 u->rx_pending_irq = 0;
+                u->tx_since_fcr = 0;
             }
             if (a == u->dr_off) {
-                qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x\n",
-                              (unsigned long long)u->base, b);
+                qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x (pc=0x%08x)\n",
+                              (unsigned long long)u->base, b, u->env ? u->env->pc : 0);
                 if (u->sock_fd >= 0) {
                     ssize_t ignored = send(u->sock_fd, &b, 1, MSG_DONTWAIT | MSG_NOSIGNAL);
                     (void)ignored;
                 }
-                if (u->rx_timer) {
+                if (u->rx_timer && u->reg_size >= 16) {
+                    int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
+                    u->tx_since_fcr++;
+                    if (u->tx_since_fcr >= thresh) {
+                        u->rx_pending_irq = 0;
+                        timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 10000LL);
+                    }
+                } else if (u->rx_timer && u->reg_size < 16) {
                     u->rx_pending_irq = 0;
-                    timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+                    timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 10000LL);
                 }
             }
         }
@@ -837,11 +879,17 @@ static void d300_a_init(MachineState *machine)
                                             &c->iomem, 2);
     }
     D300AUart *uart1 = NULL;
+    D300AUart *uart3 = NULL;
     if (d300_env_on("D300_A_UART")) {
-        d300_a_uart_add(0x00060, 6, 3, "d300-a.uart60", "D300_A_UART_SOCK");
+        d300_a_uart_add(0x00060, 8, 7, "d300-a.uart60", "D300_A_UART_SOCK");
     }
     if (d300_env_on("D300_A_UART1")) {
         uart1 = d300_a_uart_add(0x00080, 16, 7, "d300-a.uart80", "D300_A_UART1_SOCK");
+    }
+    if (d300_env_on("D300_A_UART3")) {
+        uart3 = d300_a_uart_add(0x00090, 8, 7, "d300-a.uart90", "D300_A_UART3_SOCK");
+        uart3->tdre_ready = 1;
+        uart3->regs[0] |= 0x02u; /* SSR.TDRE=1 */
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);
@@ -863,6 +911,13 @@ static void d300_a_init(MachineState *machine)
         uart1->rx_lvl = 1u;
         uart1->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart1);
         timer_mod(uart1->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
+    }
+    if (uart3 && d300_env_on("D300_A_UART3_IRQ")) {
+        uart3->env = &cpu->env;
+        uart3->rx_vec = 0x24u;
+        uart3->rx_lvl = 1u;
+        uart3->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart3);
+        timer_mod(uart3->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
     }
     if (d300_env_on("D300_A_TICK")) {
         D300ATick *t = g_new0(D300ATick, 1);

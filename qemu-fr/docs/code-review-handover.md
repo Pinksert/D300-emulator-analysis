@@ -2128,3 +2128,17 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   - `parity_run.sh`：`QEMU` 路径支持 `D300_QEMU` 覆盖。
 - 验证：WSL 重建通过；A 段 ADC/CLZ/AF/UART 冒烟 11/11 PASS；`gate_all.sh` **42 维 42 通过，
   0 SKIP，0 失败，`GATE_RC=0`**（所有新开关默认关闭，既有基线不变）。
+
+
+### 9.34 A-CPU v9 bundle：UART3/vec 0x24、UART 布局修正与双 CPU 桥接（2026-12-22）
+
+- 应用 `d300-emulator-fc75b1f-acpu-v9-bundle.zip`（基于 `fc75b1f` 的增量，落在 `89fb635`
+  之上并保留 `d300_cf_reset` 的 `read_cmd_count=0`）：
+  - UART0 改为 `0x60..67` / DR 偏移 `+7`（8 字节窗口）；UART1/3 写 IRQ 触发/清零与阈值重装细节修正。
+  - 新增 `D300_A_UART3=1`（`0x90..97`，TDRE 常 1、BGR `0x0031`、ISR `0x3F078=0x000AD28E`）与
+    `D300_A_UART3_IRQ=1`（FIFO RX 逐字节 vec `0x24` lvl 1；初始注入 `04 00 00 FB` 4 次 IRQ）。
+  - 新增工具：`d300_ab_bridge.py`（双 CPU 双进程 + AF_UNIX 帧总线桥接骨架）、
+    `probe_acpu_uarts.py`（7/7 PASS）、`probe_fw_update_faults.py`（5/5 PASS：忙时序完整升级、
+    擦除中断电 exit 42、单字写失败 diff 2B、首扇区擦除失败、CF 读错误 #3 不崩溃）。
+  - `gate_all.sh` 增加「A-CPU UART 模型」「升级故障/掉电注入」「A/B 双 CPU 桥接」三维，
+    总计 **45 维全绿**；`probe_fw_update_full.py` 12/12、`probe_flash_model.py` 25/25 回归通过。

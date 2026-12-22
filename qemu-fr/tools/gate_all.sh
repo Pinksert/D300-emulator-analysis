@@ -52,6 +52,9 @@ run "复位 CPU/冷复位" python3 tools/probe_reset_cpu.py
 run "设备复位清理" python3 tools/probe_reset_devices.py
 run "UI266 菜单入口" python3 tools/probe_ui266_entry.py
 run "Flash 模型命令/时序" python3 tools/probe_flash_model.py
+run "A-CPU UART 模型" python3 tools/probe_acpu_uarts.py
+run "升级故障/掉电注入" python3 tools/probe_fw_update_faults.py
+run "A/B 双 CPU 桥接" python3 tools/d300_ab_bridge.py --smoke-secs 1.2
 run "门铃器件断言"     bash --norc --noprofile "$PWD/tools/probe_dev5c.sh"
 run "调度器器件断言"   bash --norc --noprofile "$PWD/tools/probe_disp.sh"
 run "记录链门控"       bash --norc --noprofile "$PWD/tools/probe_record_chain.sh"
