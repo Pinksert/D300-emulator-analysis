@@ -1,0 +1,48 @@
+PASS  P0. 固件 Ver.1.12、CRC 重算且修改版 Ver.1.13                                       old=a4a1 new=d3a6
+[sem] 临时目录 /home/poohfch/d300work/d300_sem_2110_jgk9w6bt
+[sem] A：自然启动（D300_DISP_DONE_IRQ=1，挂 FAT32 镜像），收集三块写记录与描述符
+PASS  A.1 自然启动就绪（tick≥800、fs=3、D442 bit5）                                       tick=800 fs=3 D442=0xe0
+PASS  A.2 自然流程内三块辅助状态位均为 0（无自发完成）                                               F=0000 1F=0000 B=0000
+[sem]   auxF: Wa 2 条；(off,val)=+0x00=0x0000, +0x02=0x0000
+[sem]   aux1F: Wa 2 条；(off,val)=+0x00=0x0000, +0x02=0x0000
+[sem]   auxB: Wa 1 条；(off,val)=+0x00=0x0000
+PASS  A.3 启动期零写者留痕：三块 +0x00 均有写 0 记录（0x120CD4 复位序列）                             F=2 1F=2 B=1
+PASS  A.4 描述符 RAM 0x9E6C4900 快照读取成功（非零字 0 条，样例 ）                                nonzero=0
+[sem] B：reglog 0x00150DCE（aux3 链）自然启动命中统计
+[sem]   0x00150DCE 命中 0 次
+INFO  B.1 aux3 链 0x00150DCE 命中已记录（0 命中=流程未触达，见报告边界）                             hits=0
+[sem] B：reglog 0x00150F66（aux3 链）自然启动命中统计
+[sem]   0x00150F66 命中 0 次
+INFO  B.1 aux3 链 0x00150F66 命中已记录（0 命中=流程未触达，见报告边界）                             hits=0
+[sem] B：reglog 0x00158FE6（aux3 链）自然启动命中统计
+[sem]   0x00158FE6 命中 0 次
+INFO  B.1 aux3 链 0x00158FE6 命中已记录（0 命中=流程未触达，见报告边界）                             hits=0
+[sem] B：reglog 0x0015B720（aux3 链）自然启动命中统计
+[sem]   0x0015B720 命中 0 次
+INFO  B.1 aux3 链 0x0015B720 命中已记录（0 命中=流程未触达，见报告边界）                             hits=0
+[sem] B：reglog 0x00142E8C（aux3 链）自然启动命中统计
+[sem]   0x00142E8C 命中 0 次
+INFO  B.1 aux3 链 0x00142E8C 命中已记录（0 命中=流程未触达，见报告边界）                             hits=0
+[sem] B：reglog 0x0013075C（aux1/2 链）自然启动命中统计
+[sem]   0x0013075C 命中 0 次
+INFO  B.1 aux1/2 链 0x0013075C 命中已记录（0 命中=流程未触达，见报告边界）                           hits=0
+[sem] B：reglog 0x00132986（aux1/2 链）自然启动命中统计
+[sem]   0x00132986 命中 0 次
+INFO  B.1 aux1/2 链 0x00132986 命中已记录（0 命中=流程未触达，见报告边界）                           hits=0
+[sem] B：reglog 0x00130E16（aux1/2 链）自然启动命中统计
+[sem]   0x00130E16 命中 0 次
+INFO  B.1 aux1/2 链 0x00130E16 命中已记录（0 命中=流程未触达，见报告边界）                           hits=0
+[sem] B：reglog 0x00131956（aux1/2 链）自然启动命中统计
+[sem]   0x00131956 命中 0 次
+INFO  B.1 aux1/2 链 0x00131956 命中已记录（0 命中=流程未触达，见报告边界）                           hits=0
+[sem] B：reglog 0x00132364（aux1/2 链）自然启动命中统计
+[sem]   0x00132364 命中 0 次
+INFO  B.1 aux1/2 链 0x00132364 命中已记录（0 命中=流程未触达，见报告边界）                           hits=0
+[sem] C：设备级 aux3 影子/命令字语义 + 触发/flag/W1C 一致性
+PASS  C.1 真实序列：+0x06 武装(0x8080)→+0x02 GO(0x4020) 置完成位 0x0080；+0x02 影子留存         shadow2=4020 status=0080
+PASS  [MODEL-STUB +0x00] C.2 写 +0x00 测试入口后 aux3 状态@+0x06=0x0080，其它两块仍 0         B=0080
+PASS  [MODEL-STUB +0x00] C.3 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）           acc=1 pre=00000000 cur=00020000
+PASS  [MODEL-STUB +0x00] C.4 ISR 应答后 aux3 状态 W1C 归零                             st_after=0000
+
+断言：PASS=9 FAIL=0  观测记录(INFO)=10
+PASS：辅助 DMA 语义补全取证完成；未决边界见 aux_dma_semantics.md。

@@ -1,0 +1,28 @@
+PASS  P0. 固件 Ver.1.12、CRC 重算且修改版 Ver.1.13                                       old=a4a1 new=d3a6
+[aux] 临时目录 /home/poohfch/d300work/d300_aux_2477_7hrmgf50
+[aux] A：自然启动（D300_DISP_DONE_IRQ=1），观察辅助块写记录与状态位
+PASS  A.1 自然启动就绪（tick≥800、fs=3、D442 bit5）                                       tick=800 fs=3 D442=0xe0
+PASS  A.2 自然流程内三块辅助状态位均为 0（无自发完成）                                               F=0000 1F=0000 B=0000
+[aux]   auxF: Wa 记录 2 条；(off,val)=+0x00=0x0000, +0x02=0x0000
+[aux]   aux1F: Wa 记录 2 条；(off,val)=+0x00=0x0000, +0x02=0x0000
+[aux]   auxB: Wa 记录 1 条；(off,val)=+0x00=0x0000
+PASS  A.3 启动期零写者留痕：三块 +0x00 均有写 0 记录（0x120CD4 复位序列）                             F=2 1F=2 B=1
+[aux] B：reglog 0x00150DCE（aux3 配置函数）自然启动命中统计
+[aux]   0x00150DCE 命中 0 次
+INFO  B.1 自然启动流程内 aux3 配置函数 0x00150DCE 命中=0（0 命中=流程未触达，见报告边界）                   hits=0
+[aux] C：reglog 0x00150F66（aux3 配置函数）自然启动命中统计
+[aux]   0x00150F66 命中 0 次
+INFO  C.1 自然启动流程内 aux3 配置函数 0x00150F66 命中=0（0 命中=流程未触达，见报告边界）                   hits=0
+[aux] D：设备级 aux3 0x400B0000 真实序列 +0x06=0x8080 -> +0x02=0x4020/0x40A0 -> flag6 -> W1C
+PASS  D.0a 负对照：未武装写 +0x02=0x4020 不触发                                            st=0000
+PASS  D.0b 负对照：武装后写 +0x02=0x0020 不触发                                            st=0000
+PASS  D.1 0x150DCE 序列 +0x06=0x8080->+0x02=0x4020 置 status@+0x06=0x0080          B=0080
+PASS  D.2 真实 vec27 受理 → flag6 新增 0x20000（仅 aux3 位）                              acc=1 pre=00000000 cur=00020000
+PASS  D.3 ISR 应答后 aux3 状态 W1C 归零                                                st_after=0000
+PASS  D.4 0x150F66 序列 +0x06=0x8080->+0x02=0x40A0 经 vec27/flag6/W1C 闭环           B=0080 acc=1->2 f6=00020000 after=0000
+PASS  D.5a 负对照：aux1/aux2 写 +0x02=0x0000 均不触发                                    F0=0000 1F0=0000
+PASS  D.5b aux1 真实序列 +0x02=0x4000 经 vec27/flag4(0x100000)/W1C 闭环                F=8000 acc=2->3 pre_f4=00000000 f4=00100000 after=0000
+PASS  D.5c aux2 真实序列 +0x02=0x4004 经 vec27/flag4(0x200000)/W1C 闭环                1F=8000 acc=3->4 f4=00300000 after=0000
+
+断言：PASS=13 FAIL=0  观测记录(INFO)=2
+PASS：辅助 DMA (aux3 0x400B0000 真实序列 + aux1/2 间接表 0x1BC7FC/0x1BC804 取证) 全部通过。
