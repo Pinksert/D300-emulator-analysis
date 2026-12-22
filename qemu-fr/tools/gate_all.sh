@@ -48,6 +48,7 @@ run "双通道器件断言"   bash --norc --noprofile "$PWD/tools/probe_dual60.s
 run "CF/IDE 控制器断言" python3 tools/probe_cf.py
 run "自然启动 FAT32 挂载" python3 tools/probe_natural_fat32.py
 run "固件升级全流程" python3 tools/probe_fw_update_full.py
+run "Spansion升级全流程" python3 tools/probe_fw_update_full.py --flash-profile spansion_gl064a
 run "复位 CPU/冷复位" python3 tools/probe_reset_cpu.py
 run "设备复位清理" python3 tools/probe_reset_devices.py
 run "UI266 菜单入口" python3 tools/probe_ui266_entry.py
@@ -59,10 +60,13 @@ run "A-CPU 复位生命周期" python3 tools/probe_acpu_reset.py
 run "D442 事件22自然链" python3 tools/probe_d442_event22_chain.py
 run "固件升级负路径" python3 tools/probe_fw_update_negative.py
 run "物理按键输入线" python3 tools/probe_key_matrix.py
+run "物理按键菜单导航" python3 tools/probe_key_nav.py
 run "整体0x17AC50任务上下文" python3 tools/probe_fw_update_ac50.py
+run "Spansion升级(ac50)" python3 tools/probe_fw_update_ac50.py --flash-profile spansion_gl064a
 run "0x17AC50自然入口(vec25)" python3 tools/probe_ac50_vec25.py
 run "屏261回调自然入口" python3 tools/probe_ac50_screen261.py
 run "显示/DMA延迟+辅助通道" python3 tools/probe_vec25_delay_dma.py
+run "辅助DMA写者取证" python3 tools/probe_aux_dma_writers.py
 run "门铃器件断言"     bash --norc --noprofile "$PWD/tools/probe_dev5c.sh"
 run "调度器器件断言"   bash --norc --noprofile "$PWD/tools/probe_disp.sh"
 run "记录链门控"       bash --norc --noprofile "$PWD/tools/probe_record_chain.sh"

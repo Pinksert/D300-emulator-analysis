@@ -7,7 +7,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；校验点 13/13 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **53 维中 53 通过，0 SKIP，0 失败** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **57 维中 57 通过，0 SKIP，0 失败** |
 
 ## 目录
 
@@ -22,7 +22,7 @@
 9. [文档索引](#文档索引)
 10. [合规与延伸阅读](#合规与延伸阅读)
 
-**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（75 篇专题报告 + [屏幕画廊](results/analysis/ui_gallery.html)）· [`docs/`](docs/README.md)（阶段与升级链归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)
+**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [ + [屏幕画廊](results/analysis/ui_gallery.html)）· [`docs/`](docs/README.md)（阶段与升级链归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)
 
 ## 项目定位
 
@@ -49,11 +49,13 @@
 - **整颗 8MB flash 模型**：`d300_flash`（`D300_FLASH=1`）覆盖 `0x40000..0x840000`（低 7MB 固件区 + 上 1MB 记录区共享同一命令状态机）；`D300_FLASH_IMG` 8MB 持久化（旧 7MB 镜像自动迁移补 `0xFF`）；`D300_FLASH_BOOT=1` 不传 `-bios` 直接从 8MB 镜像冷启动。
 - **无替身整体跑通固件升级**（`probe_fw_update_ac50.py` **27/27 PASS**）：在真实 UI 任务 7 上下文整体执行 `0x17AC50`（不修改任何 ROM 代码）；`0x1203CC` 记录区落盘（`0x740000/0x750000` 记录块 + `0x760000/0x770000` `aa55` 索引表）→ `0x14E614` 主升级，停在 `0x9F58BF88`，8MB 镜像低 7MB 逐字节等于修改版源（`Ver.1.13`，CRC `0xd3a6`）。详见 [`fw_update_ac50_context.md`](results/analysis/fw_update_ac50_context.md)。
 - **Spansion S29GL064A90BFIR3 器件 profile（默认关）**（`probe_flash_model.py` **98/98 PASS**，含 O1–O22）：`D300_FLASH_PROFILE=spansion_gl064a` 对齐实板丝印 `GL64A90BFIR3`（R3 top boot）——读 ID `0001/227E/2210/2201`（32 位 `0x0001227E`，固件 `0x00BF0000` 判断为假）、Spansion CFI 表、x16 字地址解锁 `555h/2AAh`（A11+ Don't care，低 11 位掩码 `0x7FF`；SST 字节地址 `0xAAAA/0x5554` 别名等价）、`0x30` 扇区擦除（127×64KB + 顶部 8×8KB boot 扇区按地址对齐）、`0x10` 整片擦除、`0x98` 单周期 CFI / 仅 `0xF0` 退出，SST 扩展（`0xB0/0x50/0x60/0x70`）忽略；`D300_FLASH_TIMING_PROFILE=spansion`（0.5s/0.5s/64s/60us，器件 profile + TIMING 自动选用，显式 `datasheet`/`*_US` 仍覆盖）。详见 [`spansion_flash_alignment.md`](results/analysis/spansion_flash_alignment.md)。
+- **Spansion profile 固件升级实跑**（`probe_fw_update_full.py --flash-profile spansion_gl064a` **15 项 PASS**；`probe_fw_update_ac50.py --flash-profile spansion_gl064a` **28/28 PASS**）：不设 `--flash-profile` 时输出与原 SST 路径逐字不变；既有 flash 模型无需改动——固件读 ID 得 `0x0001227E` 判假后转 `0x40AAA/0x40554` 通用解锁分支（store 来源 PC `0x9F58C196`、`0x9F58C27C/296`），记录区按 4×64KB 擦除、主升级 109×64KB，8MB 镜像低 7MB 逐字节等于修改版源、记录块 A/B 各 24100B、ROM 包装未改写。详见 [`spansion_fw_update_run.md`](results/analysis/spansion_fw_update_run.md)。
 - **升级链路回归**：全流程 12/12、故障/掉电 5/5、负路径 80/80、Flash 模型 98/98（含 DQ2/DQ3、坏块、datasheet 时序 profile、Spansion profile）；D442 事件 22 自然链 28/28（`D300_CF_CIS22=1`）、物理按键输入线与键码表矩阵 84/84、A-CPU 复位 27/27、UART 7/7。相关报告：[`flash_dq2_dq3_badblock.md`](results/analysis/flash_dq2_dq3_badblock.md)、[`fw_update_negative_paths.md`](results/analysis/fw_update_negative_paths.md)、[`d442_event22_chain.md`](results/analysis/d442_event22_chain.md)。
 
 ### 显示、DMA 与升级自然入口
 
 - **vec 0x25/0x27 完成事件自然入口**（`probe_ac50_vec25.py` **33/33 PASS**）：默认关 `D300_DISP_DONE_IRQ=1` 在 `d300_lcd` 建模显示块 `0x40060000` 与 DMA 块 `0x40020000`，真实投递 vec `0x25`（ISR `0x042AD2`）与 vec `0x27`（ISR `0x042C9E`）；UI 动作回调 `0x21CB2C` 自然跑完整条绘制/DMA 链并 call `0x17AC50`，升级停 `0x9F58BF88`，8MB 镜像与记录区落盘。详见 [`ac50_vec25_natural_entry.md`](results/analysis/ac50_vec25_natural_entry.md)。
+- **辅助 DMA 通道写者/读者追踪**（`probe_aux_dma_writers.py` **9 PASS**）：vec 0x27 ISR `0x042C9E` 的读者/W1C 语义与模型一致；启动复位 `0x120CD4` 两轮零写已留痕；定位 aux3 `0x400B0000` 真实配置函数 `0x150DCE`（调用者 `0x158FE6`/`0x15B720`）与 `0x150F66`（`0x141F38←0x142E8C`），序列 `+0x06=0x8080` → `+0x02=0x4020/0x40A0` → `wai_flg(6,0x20000,2)` → 完成后 `+0x02=0x20`；自然启动/升级流程未触达（0 命中、三块状态位均 0），aux1/aux2 kick 站点未在 B3000112 中命中。详见 [`aux_dma_writers.md`](results/analysis/aux_dma_writers.md)。
 - **屏幕 261 路径 + 完成延迟 + 辅助 DMA 通道（默认关）**：`D300_DISP_DONE_DELAY_US` / `D300_DISP_DMA_DELAY_US` 为虚拟时钟延迟（默认 0 = 原零延迟；忙中重装、写 0 停机取消、复位取消定时器）；`d300_lcd` 增三块共享 vec `0x27` 的辅助 DMA 块（`0x400F0000` +0x0A bit0x8000→flag4 0x100000、`0x401F0000` +0x0A bit0x8000→flag4 0x200000、`0x400B0000` +0x06 bit0x80→flag6 0x20000，地址按 ISR `0x042C9E` 反汇编纠正）。
   - `probe_ac50_screen261.py` **29/29 PASS**：屏 261 回调 `0x248D66` 自然 call `0x17AC50`，停 `0x9F58BF88`。
   - `probe_vec25_delay_dma.py` **56/56 PASS**：500us/100us 延迟整链、`wai_flg` 先阻塞后唤醒顺序、四通道 vec27 各自应答、100ms 忙中重装/停机取消/reset。
@@ -61,11 +63,12 @@
 
 ### 按键与外设
 
+- **物理按键菜单导航链路取证**（`probe_key_nav.py` **33 PASS / 0 FAIL**，23 轮自然启动会话）：物理输入线 → 任务 17 主循环 `0x137B12` → `0x138A2C` 打包 → `DEE1/DEA4` 已逐键复算一致（打包 29 次、变化回调 `0x12E6F8` 4 次）；但事件环状态机 `0x137ED4`/`0x1382BE`、入队 `0x138C72`、出队 `0x138CA0`、分派 `0x207FC0`、屏幕外壳 `0x1FB206` 命中均为 0，环 16 槽全 0、`C=0`、FB0 全零 md5 不变——**尚未观察到界面变化**，阻塞点与后续见报告 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)。
 - **完整按键矩阵**：`0x9F5AF810` 键码表来源闭合到 ROM `0x26F56C`（boot `0x403C2` 复制）；7 根输入线 + 2 位 mode2 与事件字逐位映射，去抖/采样时序已还原；未证实键名明确标“未定”。详见 [`key_matrix_full.md`](results/analysis/key_matrix_full.md)。
 
 ### 全量验收
 
-- `qemu-fr/tools/gate_all.sh`：**53 维中 53 通过，0 SKIP，0 失败**。
+- `qemu-fr/tools/gate_all.sh`：**57 维中 57 通过，0 SKIP，0 失败**。
 - 完整记录见 [`docs/cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) §6.8–§6.10、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9.38/§9.39。
 
 ## 快速开始
@@ -118,7 +121,7 @@ bash tools/parity_run.sh            # A/B 黄金快照 35/35 逐位比对
 bash tools/parity_checkpoints.sh    # 沿途 13 个检查点回归
 bash tools/parity_mnem.sh           # 指令分布验收（A 45/45, B 55/55）
 bash tools/parity_audit.sh          # 未映射读 / 未实现指令审计
-bash tools/gate_all.sh              # 53 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
+bash tools/gate_all.sh              # 57 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
 ```
 
 ## 机器模型与目录结构
@@ -161,17 +164,17 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器、Flash 模型 | **进行中**：主要链路均有定向回归（明细见下）；`gate_all.sh` **53 维全绿（0 SKIP）** |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器、Flash 模型 | **进行中**：主要链路均有定向回归（明细见下）；`gate_all.sh` **57 维全绿（0 SKIP）** |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 **阶段 3 外设实测明细**
 
 | 类别 | 断言 / 指标 |
 | --- | --- |
-| 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **53 维全绿（0 SKIP）** |
+| 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **57 维全绿（0 SKIP）** |
 | CF / 存储 | CF/IDE 控制器与 DMAC **52 项**；自然启动挂载 FAT32 CF 卷 **64 项**；固件升级全流程 **12 项**；升级故障/掉电 **5 项**；升级负路径 **80 项**；Flash 模型命令/时序 **98 项** |
-| 升级 / 显示链路 | 整体 `0x17AC50` 任务上下文 **27 项**（8MB 模型下无 ROM 替身）；vec 0x25/0x27 自然入口 **33 项**；屏 261 回调 `0x248D66` 自然入口 **29 项**；显示/DMA 完成延迟 + 辅助 DMA 通道 **56 项**；D442 事件 22 自然链 **28 项** |
-| 按键 / 复位 / 串口 | 物理按键输入线 + 完整按键矩阵 **84 项**；A-CPU 复位 **27 项**；A-CPU UART **7 项** |
+| 升级 / 显示链路 | 整体 `0x17AC50` 任务上下文 **27 项**（8MB 模型下无 ROM 替身）；Spansion 升级全流程 **15 项**、Spansion 下 `0x17AC50` **28 项**；vec 0x25/0x27 自然入口 **33 项**；屏 261 回调 `0x248D66` 自然入口 **29 项**；显示/DMA 完成延迟 + 辅助 DMA 通道 **56 项**；辅助 DMA 写者取证 **9 项**；D442 事件 22 自然链 **28 项** |
+| 按键 / 复位 / 串口 | 物理按键输入线 + 完整按键矩阵 **84 项**；物理按键菜单导航链路取证 **33 项**；A-CPU 复位 **27 项**；A-CPU UART **7 项** |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
 
@@ -277,7 +280,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `parity_mnem.sh` / `mnem_parity.py` / `mnem_hist.py` | 指令分布直方图验收与统计 |
 | `parity_seq.py` / `parity_pcs.py` / `parity_steps.py` / `parity_stepcmp.sh` | 逐条 PC 序列对齐与二分定位 |
 | `parity_boot.sh` / `parity_audit.sh` / `parity_irq.sh` / `irq_baseline.py` | 启动桩、未映射审计与 12 项中断注入回归 |
-| `gate_all.sh` | 53 维全量验收总入口 |
+| `gate_all.sh` | 57 维全量验收总入口 |
 
 ### 语义差分与覆盖总账
 
@@ -308,16 +311,18 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- |
 | `probe_cf.py` | `d300_cf` 单卡槽 CF/IDE 控制器 + 片上 DMAC 断言（gdbstub 52 项：IDENTIFY/PIO 读写/只读写拒绝/软复位/IRQ W1C 与 SER50 事件/写错误注入/DMAC 读写与 TC OK/`+0x117` DMA 完成/默认关闭对照） |
 | `probe_natural_fat32.py` | 自然启动 800 tick 挂载 FAT32 CF 镜像断言（64 项：最小必需开关、4GB 只读/可写/`0x20` 负对照、64GB 大容量、原版 B3000111 padding/`free16` 缺陷对照、已初始化卡幂等挂载（日志+镜像逐字节）、关 DISPATCH/SER50 失败对照与 `0x84A2` 非挂载判据反例） |
-| `probe_fw_update_full.py` | 固件升级全流程活体回归（12 项：扫描/7MB 读包/CRC16/握手/ID+擦除+编程/收尾 EXPEED-B 帧/8MB 新镜像低 7MB 逐字节等于修改版源且上 1MB 全 0xFF/冷复位清 RAM 重启/新镜像 `-bios` 重启/无 `-bios` flash 镜像冷启动；含 D300_FLASH、D300_FLASH_BOOT、D300_COLD_RESET、D300_FW_PEER、D300_FW_DEV、D300_FW_STAGE） |
+| `probe_fw_update_full.py` | 固件升级全流程活体回归（12 项，另 `--flash-profile spansion_gl064a` 增 6s1–6s3 共 15 项：扫描/7MB 读包/CRC16/握手/ID+擦除+编程/收尾 EXPEED-B 帧/8MB 新镜像低 7MB 逐字节等于修改版源且上 1MB 全 0xFF/冷复位清 RAM 重启/新镜像 `-bios` 重启/无 `-bios` flash 镜像冷启动；含 D300_FLASH、D300_FLASH_BOOT、D300_COLD_RESET、D300_FW_PEER、D300_FW_DEV、D300_FW_STAGE） |
 | `probe_flash_model.py` | Flash 模型命令/时序回归（**98 项**：原 54 项（CFI `0x98` 查询表/DQ5 失败锁存/上 1MB 记录区/旧 7MB 镜像迁移）+ DQ2/DQ6 翻转组合 6 项 + DQ3 扇区擦除计时 3 项 + 坏块擦写失败 7 项 + datasheet 时序 profile/分项时长/BLOCK64K 6 项 + **Spansion S29GL064A profile 22 项**（ID/CFI/别名解锁/扇区与 boot 扇区边界/整片擦/时序 profile/默认关负对照）；故障注入开关见环境表） |
 | `probe_fw_update_negative.py` | 固件升级负路径/安全边界回归（**80 项**：缺文件/小写名/仅 B3000111、CRC 错 `0x125A42=0x879d`、大小/签名/版本异常、预检失败+正向对照；全用例 flash 零擦写 diff=0） |
 | `probe_fw_update_faults.py` | 升级故障/掉电回归（5 项：忙时序完整升级、擦除中断电 exit 42 且首扇区已擦 0xFF、单字写失败 diff=2B、首扇区擦除失败、CF 读错误 #3 注入不崩溃） |
-| `probe_fw_update_ac50.py` | 真实 UI 任务 7 上下文整体执行 `0x17AC50`（**27 项**：无任何 ROM 替身，8MB flash 模型自然覆盖上 1MB 记录区；`0x17AC50`/`0x1203CC`/`0x14E614`/`0x14E5F0` 命中、终态 TCB7/真实栈、低 7MB 等于修改版源、记录区 `0x740000`/`0x750000` 各 24100B 与 `0x760000`/`0x770000` aa55 表落盘、擦除/编程日志序列、S1 镜像 `D300_FLASH_BOOT=1` 冷启动持久化复查） |
+| `probe_fw_update_ac50.py` | 真实 UI 任务 7 上下文整体执行 `0x17AC50`（**27 项**；另 `--flash-profile spansion_gl064a` 按 profile 切换期望并增 S1.16 共 **28 项**：无任何 ROM 替身，8MB flash 模型自然覆盖上 1MB 记录区；`0x17AC50`/`0x1203CC`/`0x14E614`/`0x14E5F0` 命中、终态 TCB7/真实栈、低 7MB 等于修改版源、记录区 `0x740000`/`0x750000` 各 24100B 与 `0x760000`/`0x770000` aa55 表落盘、擦除/编程日志序列、S1 镜像 `D300_FLASH_BOOT=1` 冷启动持久化复查） |
 | `probe_ac50_vec25.py` | vec 0x25/0x27 完成事件自然入口（**33 项**：`D300_DISP_DONE_IRQ=1` 显示 16 次/DMA 12 次 kick→受理→W1C 应答全计数；ISR `0x042AD2`/`0x042C9E`、`0x1333AC`/`0x161802`/`0x21CB2C`/`0x1203CC`/`0x14E614`/`0x17AC50`/`0x146710` 命中；停 `0x9F58BF88`，8MB 镜像与记录区落盘；默认关对照仍阻塞 `wai_flg(4,0x20000000)` 且无 vec 0x25/0x27） |
 | `probe_ac50_screen261.py` | 屏 261 回调 `0x248D66` 自然入口（**29 项**：屏上下文 `C=0x9F5BDA50`、任务 7 真实栈进入回调；16 次显示/12 次 DMA kick 全应答；`0x042AD2`/`0x042C9E`/`0x248D66`/`0x248E0C`/`0x1203CC`/`0x14E614` 命中；call `0x17AC50`→停 `0x9F58BF88`、8MB 镜像与记录区落盘；默认关对照阻塞 `wai_flg(4,0x20000000)`） |
 | `probe_vec25_delay_dma.py` | 显示/DMA 完成延迟 + 辅助 DMA 通道（**56 项**：500us/100us 双延迟整链与 `wai_flg` 先阻塞后唤醒顺序、0us 零延迟回归无延迟日志；三块辅助 DMA `0x400F0000`/`0x401F0000`/`0x400B0000`+主通道经真实 vec27 ISR 各自的 flag 位与 W1C 应答；100ms 忙中重装合并/写 0 停机取消/`system_reset` 取消定时器；默认关对照零变化） |
 | `probe_d442_event22_chain.py` | D442 bit5 自然置位链（**28 项**：`D300_CF_CIS22=1` 由 CF 模型 CIS 提供 tuple 0x22（默认关负对照 + 坏 payload 对照）→ `0x1A1B08→0x1A1C16→0x1A1CD8` 写 `0x843E=1` → 自然卡检 `0x15CD3A` 置 D442 bit5 `0x42→0x62` → 屏幕 266 预检 `0x17A71A=1` cond5 通过） |
+| `probe_key_nav.py` | 物理按键事件 → UI 任务/菜单回调链路取证（**33 PASS / 0 FAIL**，23 轮自然启动会话：打包点 `0x138A2C`/`DEE1`/`DEA4` 逐键一致；事件环入队/出队/等待/分派/屏幕外壳命中数与界面状态采样；默认关负对照） |
 | `probe_key_matrix.py` | 物理按键输入线与完整按键矩阵回归（**84 项**：原 23 项默认关负对照/固件 `0x137BE2→0x138A2C`/`D300_WATCH` 证明固件写入 + 61 项逐线位/mode2 组合/多键/键码表 ROM `0x26F56C` 逐项对照/消抖与采样时序/控制口回读） |
+| `probe_aux_dma_writers.py` | 三块辅助 DMA 块写者/读者取证（**9 项**：自然启动零写者 `0x120CD4` 留痕、aux3 配置函数 `0x150DCE`/`0x150F66` reglog 命中、设备级 aux3 触发→状态 0x0080→真实 vec27→flag6 0x20000→W1C 一致） |
 | `probe_ui266_entry.py` | 屏幕 266（Firmware-Version）菜单入口链回归（102 项：`0x1FB206→0x21C1D8→0x17A60E→0x17A71A`、`DEBB` bit5 置位、`D442` bit5=0 预检阻断/零升级 ATA、CB0 非零像素 25,818 渲染断言、自然 800 tick 忠实配置 cond1..4 通过且 cond5 唯一失败） |
 | `probe_acpu_reset.py` | A-CPU 复位生命周期回归（**27 项**：TICK/UART1/UART3 定时器跨 `system_reset` 取消并重武装、寄存器/ FIFO 清理、复位后重新触发 IRQ；`D300_COLD_RESET=1` 清 d300-a 2 块 RAM 哨兵） |
 | `probe_acpu_uarts.py` | A-CPU UART0/UART1/UART3 回归（7 项：UART0 无杂散 TX、UART1 `05 00`→`00 00` + vec `0x23` IRQ、UART3 初始 TDRE/BGR/SCR/ISR `0x000AD28E` + 4 字节逐字节 vec `0x24` IRQ） |
@@ -378,7 +383,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **75 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **78 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

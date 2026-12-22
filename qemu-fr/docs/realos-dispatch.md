@@ -9148,3 +9148,10 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
   复核 flash 98/98、screen261 29/29、delay_dma 56/56、vec25 33/33。
 * 剩余边界：真实 CF CIS 硬件确认、未证实键名/mode2 语义与按键到菜单屏导航、Spansion profile 下
   固件升级实跑、延迟仅时间近似、辅助 DMA 通道语义简化。
+
+## 159. 多智能体第六轮：Spansion 升级实跑、物理按键链路取证、辅助 DMA 写者（2026-12-22）
+
+* Spansion 升级实跑：`probe_fw_update_full.py --flash-profile spansion_gl064a` 15 项 PASS、`probe_fw_update_ac50.py --flash-profile spansion_gl064a` 28/28 PASS；读 ID `0x0001227E` 判假转 `0x40AAA/0x40554` 通用解锁；记录区 4×64KB、主升级 109×64KB、8MB 镜像低 7MB=修改版源；`d300_flash.c` 未改。报告 `results/analysis/spansion_fw_update_run.md`。
+* 物理按键导航取证：`probe_key_nav.py` 33 PASS；输入线→`0x138A2C` 打包逐键复算一致（DEE1/DEA4），事件环入队/出队/分派/外壳命中全 0，界面无变化（C=0、FB0 全零）。报告 `results/analysis/key_physical_nav.md`。
+* 辅助 DMA 写者：`probe_aux_dma_writers.py` 9 PASS；ISR 语义与模型一致；启动零写 `0x120CD4`；aux3 配置函数 `0x150DCE`/`0x150F66`（+0x06=0x8080→+0x02=0x4020/0x40A0→wai_flg(6,0x20000,2)）；自然流程未触达；aux1/2 无 kick 站点。报告 `results/analysis/aux_dma_writers.md`。
+* gate：新增 4 维（57 维）；README 与三份报告索引同步。

@@ -399,3 +399,11 @@ bit5=0**。仅把该字节 OR 0x20 后 `0x0017A60E` 返回 1、`0x9F59F8B8` 变 
   `probe_vec25_delay_dma.py` 56/56、`probe_ac50_vec25.py` 33/33，全量 53 维见 README。
 - **剩余边界**：真实 D300 CF 卡 CIS 硬件确认（本地无法做）、未证实物理键名/mode2 语义与按键到菜单屏的
   物理导航、规范器件 profile 下固件升级实跑、显示/DMA 延迟仅时间近似、辅助 DMA 通道语义简化（未追到写者）。
+
+### 6.11 Spansion profile 固件升级全流程实跑（2026-12-22）
+
+- 之前 §6.10 只做了器件层模型与静态判断；本轮真跑：`probe_fw_update_full.py --flash-profile spansion_gl064a` 15 项 PASS、`probe_fw_update_ac50.py --flash-profile spansion_gl064a` 28/28 PASS（详见 `results/analysis/spansion_fw_update_run.md`）。
+- 固件读 ID 得 `0x0001227E` → `0x9F58F344=0`（判假）→ 擦除/编程走 `0x40AAA/0x40554` 通用解锁分支（store 来源 PC `0x9F58C196`、`0x9F58C27C/296`）；`d300_flash.c/.h` 无需改动。
+- 流程：记录区 `0x740000..0x770000` 4×64KB 擦除 + 记录块 A/B 各 24100B + `aa55` 索引表；主升级 109×64KB；8MB 镜像低 7MB 逐字节=修改版源（Ver.1.13，CRC 0xd3a6）；ROM 包装 `0x14E5F0/0x14E602` 未改写。
+- 默认 SST 回归不变：`probe_fw_update_full.py` PASS、`probe_fw_update_ac50.py` 27/27、`probe_flash_model.py` 98/98、`probe_fw_update.py` 8/8。
+- 边界：Spansion 下未跑 `D300_FLASH_TIMING=1` 整流程；faults/negative 仍按 SST 语义未参数化。
