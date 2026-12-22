@@ -7,7 +7,7 @@ QEMU：`/home/poohfch/qemu-w3/build-fr/qemu-system-fr`（本次重建）
 改动范围：
 - `qemu-fr/hw/fr/d300_lcd.c`：仅补充辅助通道块的静态写者/寄存器用法注释（**无行为变更**）；
   既有 `+0x00` 非零触发入口、状态位/W1C、vec 0x27 共享撤销语义保持不变。
-- 新增探针 `qemu-fr/tools/probe_aux_dma_writers.py`（**9 项**）：自然启动辅助块写记录/状态位
+- 新增探针 `qemu-fr/tools/probe_aux_dma_writers.py`（**7 项断言 + 2 条观测 INFO**）：自然启动辅助块写记录/状态位
   取证、aux3 两个配置函数 reglog 命中统计、设备级 aux3 触发→flag6→W1C 一致性。
 - 静态脚本：`scripts/scan_aux_dma.py`（原始 4 字节常数 + `ldi:32`/`ldi:20` 解码引用扫描）、
   `scripts/callers_aux.py`（call 图反查）、`scripts/callers_chain.py`（向上调用链）、
@@ -44,9 +44,9 @@ QEMU：`/home/poohfch/qemu-w3/build-fr/qemu-system-fr`（本次重建）
    静态 `ldi:32`/`ldi:20` 引用扫描没有命中任何非零配置/武装写。可能本固件版本未使用这两条通道，
    或经间接描述符表（基址在 RAM 中、索引访问）配置，现有静态扫描未覆盖。
 
-5. **运行期取证**：`probe_aux_dma_writers.py` **9/9 PASS**。自然启动/升级流程内三块辅助状态位
+5. **运行期取证**：`probe_aux_dma_writers.py` **7/7 PASS + 2 INFO**。自然启动/升级流程内三块辅助状态位
    均为 0（无自发完成）；aux3 两个配置函数在该流程内 reglog 命中 **0 次**（驱动未被触达，见 §5 边界）；
-   设备级 aux3 触发 → 状态 `0x0080` → 真实 vec27 受理 → flag6 `+0x20000` → W1C 归零，链路一致。
+   设备级 aux3 触发 → 状态 `0x0080` → 真实 vec27 受理 → flag6 `+0x20000` → W1C 归零，链路一致（注：`+0x00` 触发为模型自定入口，仅证模型/ISR/flag/W1C 自洽，非固件自然触发验证）。
 
 6. **回归**：`probe_ac50_vec25.py` **33/33 PASS**、`probe_vec25_delay_dma.py` **56/56 PASS**
    （原断言逐条不变；默认关 `D300_DISP_DONE_IRQ` 路径零变化）。
@@ -189,7 +189,7 @@ aux3 写入偏移与主块重叠 `+0x04/+0x06/+0x08/+0x0A`，属同一类 DMAC �
 
 ---
 
-## 4. 运行期取证（`probe_aux_dma_writers.py`，9 项）
+## 4. 运行期取证（`probe_aux_dma_writers.py`，7 项断言 + 2 条观测 INFO）
 
 | 分组 | 断言 | 结果 |
 |---|---|---|

@@ -2308,8 +2308,8 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 
 - **Spansion profile 固件升级实跑（`probe_fw_update_full.py --flash-profile spansion_gl064a` 15 项 PASS、`probe_fw_update_ac50.py --flash-profile spansion_gl064a` 28/28 PASS）**：
   `probe_fw_update.py` 新增 `--flash-profile`/`D300_FLASH_PROFILE` 支持（默认 sst 不传变量）；`probe_fw_update_full.py` 增 6s1–6s3、`probe_fw_update_ac50.py` 按 profile 切换期望并增 S1.16；`d300_flash.c/.h` 未改（既有模型已覆盖 Spansion 路径：低 11 位字地址别名解锁、`0x30` 64KB 扇区布局、DQ7/DQ5 轮询）。固件读 ID `0x0001227E` 判假 → 转 `0x40AAA/0x40554` 通用解锁；记录区 4×64KB、主升级 109×64KB；8MB 镜像低 7MB=修改版源（Ver.1.13 CRC 0xd3a6）、记录块 A/B 各 24100B、索引表匹配、ROM 未改。SST 默认回归：full PASS、ac50 27/27、flash_model 98/98、fw_update 8/8。边界：未做 Spansion 下 `D300_FLASH_TIMING=1` 整流程实跑；faults/negative 未按 profile 参数化。
-- **物理按键菜单导航取证（`probe_key_nav.py` 33 PASS / 0 FAIL，23 轮自然启动会话；回归 `probe_key_matrix.py` 84/84）**：
+- **物理按键菜单导航取证（`probe_key_nav.py` 18 PASS / 0 FAIL + 15 条观测 INFO，23 轮自然启动会话；回归 `probe_key_matrix.py` 84/84）**：
   7 根输入线经任务 17 主循环 `0x137B12` → `0x138A2C` 打包 → `DEE1/DEA4` 逐键复算一致（打包 29 次、变化回调 `0x12E6F8` 4 次）；但事件环状态机 `0x137ED4`/`0x1382BE`、入队 `0x138C72`、出队 `0x138CA0`、等待 `0x139076`、分派 `0x207FC0`、屏幕外壳 `0x1FB206` 命中均为 0，环 16 槽全 0、`C=0`、FB0 全零 md5 不变——**未观察到界面变化**。边界：事件状态机门控字节调度者、sem14 创建点/等待者、112 TCB 字段偏移待标定。
-- **辅助 DMA 块写者/读者追踪（`probe_aux_dma_writers.py` 9 PASS；回归 `probe_ac50_vec25.py` 33/33、`probe_vec25_delay_dma.py` 56/56）**：
+- **辅助 DMA 块写者/读者追踪（`probe_aux_dma_writers.py` 7 PASS + 2 条观测 INFO；回归 `probe_ac50_vec25.py` 33/33、`probe_vec25_delay_dma.py` 56/56）**：
   `d300_lcd.c` 仅补注释无行为变更；ISR `0x042C9E` 读者/W1C 语义与模型一致；启动复位 `0x120CD4` 两轮零写已留痕；aux3 `0x400B0000` 真实配置函数 `0x150DCE`（调用者 `0x158FE6`/`0x15B720`）与 `0x150F66`（`0x141F38←0x142E8C`），寄存器序列 `+0x06=0x8080` → `+0x02=0x4020/0x40A0` → `wai_flg(6,0x20000,2)` → 完成后 `+0x02=0x20`；运行期自然启动/升级流程未触达（0 命中、三块状态位均 0）；设备级 aux3 触发→状态 0x0080→vec27→flag6 0x20000→W1C 一致。边界：aux1/aux2 kick 站点未追到（可能未使用或经 RAM 描述符间接配置）、aux3 外设身份未定、`+0x02/+0x06` 写未映射为中断触发。
 - **gate/docs**：`gate_all.sh` 新增 4 维（Spansion升级全流程 / 物理按键菜单导航 / Spansion升级(ac50) / 辅助DMA写者取证）→ **57 维**；README、`docs/cf-fw-update-chain.md` §6.11、`realos-dispatch.md` §159、`results/analysis/README.md` 同步。

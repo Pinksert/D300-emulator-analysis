@@ -55,7 +55,7 @@
 ### 显示、DMA 与升级自然入口
 
 - **vec 0x25/0x27 完成事件自然入口**（`probe_ac50_vec25.py` **33/33 PASS**）：默认关 `D300_DISP_DONE_IRQ=1` 在 `d300_lcd` 建模显示块 `0x40060000` 与 DMA 块 `0x40020000`，真实投递 vec `0x25`（ISR `0x042AD2`）与 vec `0x27`（ISR `0x042C9E`）；UI 动作回调 `0x21CB2C` 自然跑完整条绘制/DMA 链并 call `0x17AC50`，升级停 `0x9F58BF88`，8MB 镜像与记录区落盘。详见 [`ac50_vec25_natural_entry.md`](results/analysis/ac50_vec25_natural_entry.md)。
-- **辅助 DMA 通道写者/读者追踪**（`probe_aux_dma_writers.py` **9 PASS**）：vec 0x27 ISR `0x042C9E` 的读者/W1C 语义与模型一致；启动复位 `0x120CD4` 两轮零写已留痕；定位 aux3 `0x400B0000` 真实配置函数 `0x150DCE`（调用者 `0x158FE6`/`0x15B720`）与 `0x150F66`（`0x141F38←0x142E8C`），序列 `+0x06=0x8080` → `+0x02=0x4020/0x40A0` → `wai_flg(6,0x20000,2)` → 完成后 `+0x02=0x20`；自然启动/升级流程未触达（0 命中、三块状态位均 0），aux1/aux2 kick 站点未在 B3000112 中命中。详见 [`aux_dma_writers.md`](results/analysis/aux_dma_writers.md)。
+- **辅助 DMA 通道写者/读者追踪**（`probe_aux_dma_writers.py` **7 PASS / 2 条观测 INFO**；D 段 `+0x00` 触发为模型自定入口，属模型自洽 sanity）：vec 0x27 ISR `0x042C9E` 的读者/W1C 语义与模型一致；启动复位 `0x120CD4` 两轮零写已留痕；定位 aux3 `0x400B0000` 真实配置函数 `0x150DCE`（调用者 `0x158FE6`/`0x15B720`）与 `0x150F66`（`0x141F38←0x142E8C`），序列 `+0x06=0x8080` → `+0x02=0x4020/0x40A0` → `wai_flg(6,0x20000,2)` → 完成后 `+0x02=0x20`；自然启动/升级流程未触达（0 命中、三块状态位均 0），aux1/aux2 kick 站点未在 B3000112 中命中。详见 [`aux_dma_writers.md`](results/analysis/aux_dma_writers.md)。
 - **屏幕 261 路径 + 完成延迟 + 辅助 DMA 通道（默认关）**：`D300_DISP_DONE_DELAY_US` / `D300_DISP_DMA_DELAY_US` 为虚拟时钟延迟（默认 0 = 原零延迟；忙中重装、写 0 停机取消、复位取消定时器）；`d300_lcd` 增三块共享 vec `0x27` 的辅助 DMA 块（`0x400F0000` +0x0A bit0x8000→flag4 0x100000、`0x401F0000` +0x0A bit0x8000→flag4 0x200000、`0x400B0000` +0x06 bit0x80→flag6 0x20000，地址按 ISR `0x042C9E` 反汇编纠正）。
   - `probe_ac50_screen261.py` **29/29 PASS**：屏 261 回调 `0x248D66` 自然 call `0x17AC50`，停 `0x9F58BF88`。
   - `probe_vec25_delay_dma.py` **56/56 PASS**：500us/100us 延迟整链、`wai_flg` 先阻塞后唤醒顺序、四通道 vec27 各自应答、100ms 忙中重装/停机取消/reset。
@@ -63,8 +63,12 @@
 
 ### 按键与外设
 
-- **物理按键菜单导航链路取证**（`probe_key_nav.py` **33 PASS / 0 FAIL**，23 轮自然启动会话）：物理输入线 → 任务 17 主循环 `0x137B12` → `0x138A2C` 打包 → `DEE1/DEA4` 已逐键复算一致（打包 29 次、变化回调 `0x12E6F8` 4 次）；但事件环状态机 `0x137ED4`/`0x1382BE`、入队 `0x138C72`、出队 `0x138CA0`、分派 `0x207FC0`、屏幕外壳 `0x1FB206` 命中均为 0，环 16 槽全 0、`C=0`、FB0 全零 md5 不变——**尚未观察到界面变化**，阻塞点与后续见报告 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)。
+- **物理按键菜单导航链路取证**（`probe_key_nav.py` **18 PASS / 0 FAIL + 15 条观测 INFO**，23 轮自然启动会话）：物理输入线 → 任务 17 主循环 `0x137B12` → `0x138A2C` 打包 → `DEE1/DEA4` 已逐键复算一致（打包 29 次、变化回调 `0x12E6F8` 4 次）；但事件环状态机 `0x137ED4`/`0x1382BE`、入队 `0x138C72`、出队 `0x138CA0`、分派 `0x207FC0`、屏幕外壳 `0x1FB206` 命中均为 0，环 16 槽全 0、`C=0`、FB0 全零 md5 不变——**尚未观察到界面变化**，阻塞点与后续见报告 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)。
 - **完整按键矩阵**：`0x9F5AF810` 键码表来源闭合到 ROM `0x26F56C`（boot `0x403C2` 复制）；7 根输入线 + 2 位 mode2 与事件字逐位映射，去抖/采样时序已还原；未证实键名明确标“未定”。详见 [`key_matrix_full.md`](results/analysis/key_matrix_full.md)。
+
+### 断言诚实性审计（2026-12-22）
+
+- **「射箭画靶子」审计**（报告 [`test_tautology_audit.md`](results/analysis/test_tautology_audit.md)）：`probe_key_nav.py` 原「33 PASS」里 15 条与 `probe_aux_dma_writers.py` 原「9 PASS」里 2 条是 `check(..., True)` 恒真记录，已改为不计入 PASS 的 `INFO` 观测（重跑 18 PASS + 15 INFO / 7 PASS + 2 INFO）。aux DMA 的 `+0x00` 触发为模型自定入口，D/E 段只算模型自洽 sanity，非固件自然触发验证；Oracle↔QEMU 35/35、UI golden 像素计数、`D300_FW_PEER/DEV`、`D300_CF_CIS22`、`D300_DUAL60_STATUS` 等共模契约/回归基线/替身刺激均已在报告与 README 证据边界中限定。新增 `qemu-fr/tools/audit_assertions.py` 静态防线，对改前两探针能报出全部 6 处恒真断言。
 
 ### 全量验收
 
@@ -173,8 +177,8 @@ D300-emulator-analysis/
 | --- | --- |
 | 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **57 维全绿（0 SKIP）** |
 | CF / 存储 | CF/IDE 控制器与 DMAC **52 项**；自然启动挂载 FAT32 CF 卷 **64 项**；固件升级全流程 **12 项**；升级故障/掉电 **5 项**；升级负路径 **80 项**；Flash 模型命令/时序 **98 项** |
-| 升级 / 显示链路 | 整体 `0x17AC50` 任务上下文 **27 项**（8MB 模型下无 ROM 替身）；Spansion 升级全流程 **15 项**、Spansion 下 `0x17AC50` **28 项**；vec 0x25/0x27 自然入口 **33 项**；屏 261 回调 `0x248D66` 自然入口 **29 项**；显示/DMA 完成延迟 + 辅助 DMA 通道 **56 项**；辅助 DMA 写者取证 **9 项**；D442 事件 22 自然链 **28 项** |
-| 按键 / 复位 / 串口 | 物理按键输入线 + 完整按键矩阵 **84 项**；物理按键菜单导航链路取证 **33 项**；A-CPU 复位 **27 项**；A-CPU UART **7 项** |
+| 升级 / 显示链路 | 整体 `0x17AC50` 任务上下文 **27 项**（8MB 模型下无 ROM 替身）；Spansion 升级全流程 **15 项**、Spansion 下 `0x17AC50` **28 项**；vec 0x25/0x27 自然入口 **33 项**；屏 261 回调 `0x248D66` 自然入口 **29 项**；显示/DMA 完成延迟 + 辅助 DMA 通道 **56 项**；辅助 DMA 写者取证 **7 项断言 + 2 条观测 INFO**；D442 事件 22 自然链 **28 项** |
+| 按键 / 复位 / 串口 | 物理按键输入线 + 完整按键矩阵 **84 项**；物理按键菜单导航链路取证 **18 项断言 + 15 条观测**；A-CPU 复位 **27 项**；A-CPU UART **7 项** |
 
 性能参考：关闭 `-d` / `trace-insn` 时，B 段约 **4M 步/秒**（此前文档中的“3–4M 步上限”仅源于日志写盘开销）。
 
@@ -290,6 +294,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
+| `audit_assertions.py` | 探针断言静态审计：AST 扫描恒真条件（`check(..., True)` / `or True` / 恒真 assert），防「射箭画靶子」回归；当前 85 个 Python 工具 PASS |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
 ### 屏显与 Web 控制台
@@ -320,9 +325,9 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_ac50_screen261.py` | 屏 261 回调 `0x248D66` 自然入口（**29 项**：屏上下文 `C=0x9F5BDA50`、任务 7 真实栈进入回调；16 次显示/12 次 DMA kick 全应答；`0x042AD2`/`0x042C9E`/`0x248D66`/`0x248E0C`/`0x1203CC`/`0x14E614` 命中；call `0x17AC50`→停 `0x9F58BF88`、8MB 镜像与记录区落盘；默认关对照阻塞 `wai_flg(4,0x20000000)`） |
 | `probe_vec25_delay_dma.py` | 显示/DMA 完成延迟 + 辅助 DMA 通道（**56 项**：500us/100us 双延迟整链与 `wai_flg` 先阻塞后唤醒顺序、0us 零延迟回归无延迟日志；三块辅助 DMA `0x400F0000`/`0x401F0000`/`0x400B0000`+主通道经真实 vec27 ISR 各自的 flag 位与 W1C 应答；100ms 忙中重装合并/写 0 停机取消/`system_reset` 取消定时器；默认关对照零变化） |
 | `probe_d442_event22_chain.py` | D442 bit5 自然置位链（**28 项**：`D300_CF_CIS22=1` 由 CF 模型 CIS 提供 tuple 0x22（默认关负对照 + 坏 payload 对照）→ `0x1A1B08→0x1A1C16→0x1A1CD8` 写 `0x843E=1` → 自然卡检 `0x15CD3A` 置 D442 bit5 `0x42→0x62` → 屏幕 266 预检 `0x17A71A=1` cond5 通过） |
-| `probe_key_nav.py` | 物理按键事件 → UI 任务/菜单回调链路取证（**33 PASS / 0 FAIL**，23 轮自然启动会话：打包点 `0x138A2C`/`DEE1`/`DEA4` 逐键一致；事件环入队/出队/等待/分派/屏幕外壳命中数与界面状态采样；默认关负对照） |
+| `probe_key_nav.py` | 物理按键事件 → UI 任务/菜单回调链路取证（**18 PASS / 0 FAIL + 15 条观测 INFO**，23 轮自然启动会话：打包点 `0x138A2C`/`DEE1`/`DEA4` 逐键一致；事件环入队/出队/等待/分派/屏幕外壳命中数与界面状态采样；默认关负对照） |
 | `probe_key_matrix.py` | 物理按键输入线与完整按键矩阵回归（**84 项**：原 23 项默认关负对照/固件 `0x137BE2→0x138A2C`/`D300_WATCH` 证明固件写入 + 61 项逐线位/mode2 组合/多键/键码表 ROM `0x26F56C` 逐项对照/消抖与采样时序/控制口回读） |
-| `probe_aux_dma_writers.py` | 三块辅助 DMA 块写者/读者取证（**9 项**：自然启动零写者 `0x120CD4` 留痕、aux3 配置函数 `0x150DCE`/`0x150F66` reglog 命中、设备级 aux3 触发→状态 0x0080→真实 vec27→flag6 0x20000→W1C 一致） |
+| `probe_aux_dma_writers.py` | 三块辅助 DMA 块写者/读者取证（**7 项断言 + 2 条观测 INFO**：自然启动零写者 `0x120CD4` 留痕、aux3 配置函数 `0x150DCE`/`0x150F66` reglog 命中、设备级 aux3 触发→状态 0x0080→真实 vec27→flag6 0x20000→W1C 一致） |
 | `probe_ui266_entry.py` | 屏幕 266（Firmware-Version）菜单入口链回归（102 项：`0x1FB206→0x21C1D8→0x17A60E→0x17A71A`、`DEBB` bit5 置位、`D442` bit5=0 预检阻断/零升级 ATA、CB0 非零像素 25,818 渲染断言、自然 800 tick 忠实配置 cond1..4 通过且 cond5 唯一失败） |
 | `probe_acpu_reset.py` | A-CPU 复位生命周期回归（**27 项**：TICK/UART1/UART3 定时器跨 `system_reset` 取消并重武装、寄存器/ FIFO 清理、复位后重新触发 IRQ；`D300_COLD_RESET=1` 清 d300-a 2 块 RAM 哨兵） |
 | `probe_acpu_uarts.py` | A-CPU UART0/UART1/UART3 回归（7 项：UART0 无杂散 TX、UART1 `05 00`→`00 00` + vec `0x23` IRQ、UART3 初始 TDRE/BGR/SCR/ISR `0x000AD28E` + 4 字节逐字节 vec `0x24` IRQ） |
@@ -383,7 +388,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **78 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **79 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

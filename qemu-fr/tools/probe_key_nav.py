@@ -102,7 +102,7 @@ PC_WAIT = 0x139076             # 事件等待循环
 PC_DISPATCH = 0x207FC0         # 事件消费器
 PC_SHELL = 0x1FB206            # 屏幕外壳
 
-PASS, FAIL = [], []
+PASS, FAIL, INFO = [], [], []
 
 
 def check(name, cond, detail=""):
@@ -110,6 +110,12 @@ def check(name, cond, detail=""):
                            ("  " + detail) if detail else ""), flush=True)
     (PASS if cond else FAIL).append(name)
     return cond
+
+
+def info(name, _cond=None, detail=""):
+    """观测记录：只打印/计数，不计入 PASS/FAIL（条件恒真的取证项不得冒充实断言）。"""
+    print("INFO  %-72s%s" % (name, ("  " + detail) if detail else ""), flush=True)
+    INFO.append(name)
 
 
 def dee1_from_port(port):
@@ -352,7 +358,7 @@ def main():
               u32(ok[DEA4]) == 0x04000000,
               "0x%08x" % u32(ok[DEA4]))
 
-        check("B2. 事件环 tail/head/槽位（实测：推进=%s 含 0x01000000=%s）"
+        info("B2. 事件环 tail/head/槽位（实测：推进=%s 含 0x01000000=%s）"
               % (ring_adv, ring_has_chg), True,
               "base tail=%d head=%d  press tail=%d head=%d ring=%s"
               % (u32(base[RING_TAIL]), u32(base[RING_HEAD]),
@@ -362,20 +368,20 @@ def main():
         tcb = ok[TASK7_TCB]
         tcb_state = u32(tcb[8:12])
         tcb_wait = u32(tcb[0x14:0x18])
-        check("B3. 任务 7 TCB 终态采样（state=0x%08x waitpat=0x%08x）"
+        info("B3. 任务 7 TCB 终态采样（state=0x%08x waitpat=0x%08x）"
               % (tcb_state, tcb_wait), True,
               "cur_tcb=0x%08x ready=0x%08x"
               % (u32(ok[CUR_TCB]), u32(ok[READY])))
 
-        check("B4. 按键前后上下文 C（基线 0x%08x → 按下 0x%08x，变化=%s）"
+        info("B4. 按键前后上下文 C（基线 0x%08x → 按下 0x%08x，变化=%s）"
               % (u32(base[CTX]), u32(ok[CTX]), ctx_changed), True,
               "FB nz=%d md5=%s" % (ok_fb[0], ok_fb[1]))
 
         for tag, n in nav_sites:
-            check("B5-%s. 下游 PC 0x%08x 命中 %d 次" % (tag, n, nav[tag]["hits"]),
+            info("B5-%s. 下游 PC 0x%08x 命中 %d 次" % (tag, n, nav[tag]["hits"]),
                   True, "见 nav 日志")
 
-        check("B6. 按下再松开双边沿：状态机/入队命中=%s 环含 0x01000000=%s"
+        info("B6. 按下再松开双边沿：状态机/入队命中=%s 环含 0x01000000=%s"
               % (tgl_enqueue_hit, tgl_ring_chg), True,
               "tgl_enqueue hits=%d tgl_phaseA hits=%d"
               % (tgl["tgl_enqueue"]["hits"], tgl["tgl_phaseA"]["hits"]))
@@ -386,8 +392,8 @@ def main():
               neg[DEE0][1] == 0xFE and u32(neg[DEA4]) == 0xFE000000,
               "DEE1=0x%02x DEA4=0x%08x" % (neg[DEE0][1], u32(neg[DEA4])))
 
-        print("\n断言：PASS=%d FAIL=%d  耗时 %.1fs" %
-              (len(PASS), len(FAIL), time.time() - t0), flush=True)
+        print("\n断言：PASS=%d FAIL=%d  观测记录(INFO)=%d  耗时 %.1fs" %
+              (len(PASS), len(FAIL), len(INFO), time.time() - t0), flush=True)
         if FAIL:
             for f in FAIL:
                 print("  FAILED: %s" % f, flush=True)

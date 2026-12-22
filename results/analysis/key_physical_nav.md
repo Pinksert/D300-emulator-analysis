@@ -24,7 +24,7 @@ QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`�
 4. **本轮没有硬造 PASS：** 入队/消费侧各条只做状态采样与命中计数，0 命中如实记录；
    既有阻塞（sem14 不可用、自然启动 C=0）引用前序报告证据，本轮 0 命中与之吻合。
 5. **回归：** 未改动任何硬件模型/目标源码；既有 `probe_key_matrix.py` 复跑 **84/84 PASS**，
-   未回退。本探针 **33 PASS / 0 FAIL**。
+   未回退。本探针 **18 PASS / 0 FAIL + 15 条观测记录(INFO)**（B 组除 B1 外的状态取证不设恒真 PASS）。
 
 ### 1.1 一句话回答任务问题
 
@@ -216,7 +216,7 @@ QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`�
 
 ## 7. 断言与回归统计
 
-- 本探针 `probe_key_nav.py`：**33 PASS / 0 FAIL**（A 组 15、B 组 16、C 组 2，含
+- 本探针 `probe_key_nav.py`：**18 PASS / 0 FAIL + 15 INFO**（A 组 15 条硬断言、B 组 1 条硬断言 + 15 条观测、C 组 2 条负对照，含
   状态采样/命中计数类断言；B 组断言只记录实测事实，不以 0 命中判 FAIL）。
 - 回归 `probe_key_matrix.py`：**84 PASS / 0 FAIL**，耗时 65.3s，未回退。
 - 耗时：本轮探针 164.8s（23 轮自然启动会话，含 2 轮双边沿、11 轮 reglog 命中统计）。

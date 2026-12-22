@@ -68,6 +68,7 @@ AUX3_WRITER2 = 0x00150F66
 
 PASSES = []
 FAILS = []
+INFOS = []
 
 
 def log(msg):
@@ -82,6 +83,12 @@ def check(name, cond, detail=""):
     else:
         FAILS.append(name)
     return bool(cond)
+
+
+def info(name, detail=""):
+    """观测记录：只打印/计数，不计入 PASS/FAIL（0 命中=未触达是事实记录，不是断言）。"""
+    print("INFO  %-72s%s" % (name, ("  " + detail) if detail else ""), flush=True)
+    INFOS.append(name)
 
 
 def write16(g, addr, val):
@@ -179,9 +186,9 @@ def main():
         tb = pv.read_text(rb.logf)
         hits = pv.parse_reglog(tb, pc)
         log("  0x%08X 命中 %d 次" % (pc, len(hits)))
-        check("%s.1 自然启动流程内 aux3 配置函数 %s 命中已记录（0 命中=流程未触达，"
-              "见报告边界）" % (tag, "0x%08X" % pc),
-              True, "hits=%d" % len(hits))
+        info("%s.1 自然启动流程内 aux3 配置函数 %s 命中=%d（0 命中=流程未触达，"
+             "见报告边界）" % (tag, "0x%08X" % pc, len(hits)),
+             "hits=%d" % len(hits))
         pv.stop_proc(rb.proc)
         try:
             Path(rb.mon).unlink()
@@ -227,7 +234,7 @@ def main():
     except OSError:
         pass
 
-    print("\n断言：PASS=%d FAIL=%d" % (len(PASSES), len(FAILS)))
+    print("\n断言：PASS=%d FAIL=%d  观测记录(INFO)=%d" % (len(PASSES), len(FAILS), len(INFOS)))
     if FAILS:
         return 1
     print("PASS：辅助 DMA 写者/读者运行期取证完成；静态未追到的 aux1/2 kick 站点"
