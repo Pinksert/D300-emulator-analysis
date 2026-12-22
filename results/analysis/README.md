@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-22） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 84 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 91 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等 | 20 个 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等 | 21 个 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 84 篇报告）
+## 主题索引（全部 91 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -30,6 +30,7 @@
 | [`spansion_flash_alignment.md`](spansion_flash_alignment.md) | Spansion S29GL064A90BFIR3 器件 profile（`D300_FLASH_PROFILE`，默认关） |
 | [spansion_fw_update_run.md](spansion_fw_update_run.md) | Spansion profile 下固件升级全流程实跑（probe_fw_update_full.py 15 项、probe_fw_update_ac50.py 28/28） |
 | [spansion_fw_update_faults.md](spansion_fw_update_faults.md) | Spansion 故障/掉电/CF 读错与升级负路径补全（faults 5/5、negative 80/80，SST 回归不变） |
+| [flash_upgrade_round2.md](flash_upgrade_round2.md) | Flash/升级 Round 2：失败路径无记录/无回拷 6/6、长忙虚拟时钟 13/13、CIS tuple 0x22 边界复核 |
 | [`flash_dq2_dq3_badblock.md`](flash_dq2_dq3_badblock.md) | Flash 模型 DQ2/DQ3、坏块与数据手册擦写时序 |
 | [`ac50_vec25_natural_entry.md`](ac50_vec25_natural_entry.md) | vec 0x25 显示完成事件让 UI 回调 `0x21CB2C` 自然进入 `0x17AC50` |
 | [`vec25_delay_aux_screen261.md`](vec25_delay_aux_screen261.md) | 显示/DMA 完成延迟、vec 0x27 辅助 DMA 通道与屏 261 回调 `0x248D66` 自然入口 |
@@ -48,6 +49,7 @@
 | [`dispobj_writers.md`](dispobj_writers.md) | 显示对象 `0x9F5A0D00` 的 57 处引用逐点读写判定（纯静态） |
 | [aux_dma_writers.md](aux_dma_writers.md) | 三块辅助 DMA 块（0x400F0000/0x401F0000/0x400B0000）写者/读者追踪：aux3 配置函数 0x150DCE/0x150F66、aux1/2 边界 |
 | [aux_dma_semantics.md](aux_dma_semantics.md) | 辅助 DMA 语义补全：aux1/2 间接配置链、aux3 描述符映射、位级语义确证/推断分列（v8 已补 `+0x06/+0x02` 真实序列触发），9 项 + 10 条观测 |
+| [aux_dma_round2.md](aux_dma_round2.md) | 辅助 DMA Round 2：静态可达性（aux3 不可达/aux1/2 经 T2/T4）、事件配方 A/B 自然触发仍 0 命中，5 PASS + 21 INFO |
 | [ctr5c_ipc_byte_mode.md](ctr5c_ipc_byte_mode.md) | B-CPU CTR5C IPC Socket 帧口/逐字节 RX、EVT 字节锁存、aux DMA 真实序列触发与 v8 改进合入（15 项 + 回归 13/9/56/7） |
 | [`screen_table_other_steps.md`](screen_table_other_steps.md) | 屏幕方法表全量解析与其他 step 出图探索（tblD） |
 | [`partial_recovery.md`](partial_recovery.md) | 局部 / 重叠 / 空面板屏幕的恢复试验（fixB） |
@@ -73,6 +75,8 @@
 | [`key_event_injection.md`](key_event_injection.md) | 按键 / 事件注入动态实测 |
 | [key_physical_nav.md](key_physical_nav.md) | 物理按键事件 → UI 任务/菜单回调链路取证（打包点闭合、事件环未推进，界面无变化） |
 | [key_physical_nav_r2.md](key_physical_nav_r2.md) | 按键导航阻塞溯源（sem14 已建无等待者、TCB 字段重标定 waiptn、门控字节置位者未定位，15/15 PASS） |
+| [key_physical_nav_r3.md](key_physical_nav_r3.md) | 按键导航 R3：T19/T22 dormant 闸门、`d300_watch` 多地址+PC 监听四门控字节无非零写、T19 启动器被 `0x9F58D09B & 0x80` 闸挡（5 PASS + 19 INFO） |
+| [boundary_audit_round2.md](boundary_audit_round2.md) | 边界审计 Round 2：audit_assertions 增强 + 负/正对照自测、1850 站点/106 设备变量清点（8 个未文档化夹具）、§1.7/§1.8 核对 |
 | [test_tautology_audit.md](test_tautology_audit.md) | 「射箭画靶子」审计：两探针 17 条恒真记录改 INFO；aux DMA `+0x00` 模型自证限定；共模契约/回归 golden/替身刺激清单与判定口径 |
 
 ### RealOS 调度、任务、标志位与记录链
@@ -108,6 +112,7 @@
 | [`flag7_setter.md`](flag7_setter.md) | flag 7 的 setter 全表 |
 | [`x1f_root.md`](x1f_root.md) | `0x1E0000–0x1FFFFF` 子树的「总开关」：125 个区外 call 站点向上溯源 |
 | [`dev1f_region.md`](dev1f_region.md) | `0x1F0000–0x1FFFFF` 区：中断 / 回调侧入口调查 |
+| [`natural_boot_tasks_round2.md`](natural_boot_tasks_round2.md) | RealOS 自然启动 29 任务逐项取证：18 alive / 11 dormant 溯源、flag6 与显示队列两条模型缺口 |
 
 ### 外设模型（CF / SER50 / dual60 / EXPEED）
 
@@ -118,6 +123,7 @@
 | [`evt6b.md`](evt6b.md) | `0x6B000034` 该由谁写：vec 0x2C 事件字节的来源与模型做法 |
 | [`dual60_auto.md`](dual60_auto.md) | dual60 器件通道「自动完成」：语义选择、最小改动与可达性 |
 | [`expeed_7000.md`](expeed_7000.md) | `0x70000000` 段逆向：访问面、搬运循环、初始化序列 |
+| [`ser50_baud_timing.md`](ser50_baud_timing.md) | SER50 默认关的模型级位时序层：busy/empty 边沿、按位计数、虚拟时钟帧时间戳、停滞看门狗（8/8 PASS） |
 
 ### A/B 双 CPU IPC 与命令表
 
@@ -125,6 +131,7 @@
 | --- | --- |
 | [`ctr5c_ipc_byte_mode.md`](ctr5c_ipc_byte_mode.md) | B-CPU CTR5C IPC Socket 帧口/逐字节 RX、EVT 字节锁存、aux DMA 真实序列触发与 v8 改进合入（15 项 + 回归） |
 | [`d300_ab_ipc_static_audit.md`](d300_ab_ipc_static_audit.md) | A↔B IPC 静态反汇编与命令表核对：A UART3 RX 状态机、A 80 项 vs B 70 项命令表、59/70 一致与 11 项差异边界 |
+| [`d300_ab_ipc_round2.md`](d300_ab_ipc_round2.md) | A↔B IPC Round 2：A 协议任务 `0x0ACC32`/任务 8 TCB 未初始化、RX ISR `wup_tsk(8)` 唤醒链、逐字节 TX 端到端补齐 |
 
 ### 指令语义、差分与工具量具
 
@@ -157,6 +164,7 @@
 | `gate_cf.log` | `qemu-fr/tools/gate_all.sh` 37 维时期的一次全量日志（历史存档） |
 | `other_steps.json`、`partial_recovered.json`、`scan_alt_template.json` | 屏幕方法表其他 step / 局部恢复 / 替代模板扫描的中间数据 |
 | `expeed_7000_initlog.txt` | EXPEED 端口初始化抓包日志 |
+| `boundary_audit_round2.json` | `qemu-fr/tools/audit_boundaries.py`：环境变量/桩入口清点与文档交叉核对明细（18,830 行） |
 
 ## 重新生成屏幕图与画廊
 

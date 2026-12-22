@@ -7,7 +7,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；校验点 13/13 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **63 维中 63 通过，0 SKIP，0 失败**（按 SPEC/PARITY/BASELINE/STUB 分层计数） |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **70 维中 70 通过，0 SKIP，0 失败**（按 SPEC/PARITY/BASELINE/STUB 分层计数）+ 1 维显式 `KNOWN-FLAKY`（Spansion 故障回归已知非确定，不计通过） |
 
 ## 目录
 
@@ -44,6 +44,16 @@
 
 ## 最新进展（2026-12-22）
 
+### Round 2 多路并行推进（2026-12-22 晚）
+
+- **A↔B IPC**（[`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)）：CTR5C 逐字节 TX 端到端断言补齐（`probe_ctr5c_ipc.py` 17/17，含 0x5A/0xA5 正负对照）；A 协议任务 `0x0ACC32` 定位为 ROM 任务 8（TCB `0x4699C`，RX ISR 帧完成 `sys_wup_tsk(8)`），运行时未被创建，上游 `0xACC00` 的 `sys_sta_tsk(8,0)` 调度者未定位；`bridge --byte-mode` 仍诚实 rc=2。
+- **按键导航 R3**（[`key_physical_nav_r3.md`](results/analysis/key_physical_nav_r3.md)）：阻塞收敛到状态机 A 入口 `ref_tsk` 闸（T19/T22 TCB+8=0x10 dormant）；`d300_watch` 支持多地址+PC；四门控字节无非零写，T19 启动器被 `0x9F58D09B & 0x80` 闸挡（`probe_key_nav3.py` 5 PASS + 19 INFO）。
+- **辅助 DMA R2**（[`aux_dma_round2.md`](results/analysis/aux_dma_round2.md)）：aux3 链静态不可达、aux1/2 经任务 2/4 函数级可达，自然路径/事件配方 A/B 仍 0 命中；`probe_aux_dma_round2.py` 5 PASS + 21 INFO。
+- **SER50 位时序**（[`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)）：默认关的模型级位时序层（busy/empty 边沿、按位计数、虚拟时钟帧时间戳、停滞看门狗），`probe_ser50_baud_timing.py` 8/8 PASS；仍非脱离客户机 CLK 的自主逐位波形。
+- **Flash/升级 R2**（[`flash_upgrade_round2.md`](results/analysis/flash_upgrade_round2.md)）：失败路径无记录落盘/无回拷 6/6、长忙虚拟时钟 13/13、CIS tuple 0x22 边界复核。
+- **RealOS 29 任务**（[`natural_boot_tasks_round2.md`](results/analysis/natural_boot_tasks_round2.md)）：11 个 dormant 任务逐项溯源；`probe_natural_boot_tasks.py` 9 PASS/0 FAIL。
+- **边界审计**（[`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)）：`audit_assertions.py` 增强 + 负/正对照自测；`audit_boundaries.py` 清点 106 个 `D300_*` 设备变量（8 个未文档化设备夹具）；`gate_all.sh` 扩到 **70 维 + 1 KNOWN-FLAKY**。
+
 ### 固件升级与 Flash 模型
 
 - **整颗 8MB flash 模型**：`d300_flash`（`D300_FLASH=1`）覆盖 `0x40000..0x840000`（低 7MB 固件区 + 上 1MB 记录区共享同一命令状态机）；`D300_FLASH_IMG` 8MB 持久化（旧 7MB 镜像自动迁移补 `0xFF`）；`D300_FLASH_BOOT=1` 不传 `-bios` 直接从 8MB 镜像冷启动。
@@ -65,22 +75,23 @@
 
 ### A/B 双 CPU IPC 与命令表静态审计
 
-- **B-CPU CTR5C IPC 帧口/逐字节 RX**（`probe_ctr5c_ipc.py` **15/15 PASS**）：`D300_CTR5C_SOCK` 可选 Unix Socket；整帧模式默认 RX 写 `0x9F58D87C`、默认不挂 IRQ；`D300_CTR5C_BYTE_MODE=1`（建议 `D300_EVT=1`）逐字节 RX FIFO 喂 `d300_evt_set_rx_byte()`，默认 vec `0x1B`（`0xEFF90 -> 0x12FDB4`），1ms 虚拟定时器轮询、ISR 写 `+0x00=0` 清 in-flight 后 200us 喂下一字节；EVT 新增独立 RX/TX 锁存（`d300_evt_is_registered`/`set_rx_byte`/`get_tx_byte`）。探针含整帧 TX/RX、负对照、向量表、原生 `0x12FDB4` 状态机 3 例与 byte-mode RX→EVT `0x60/0x61` 3 例；逐字节 TX 端到端与真实 A↔B 固件流量仍未打通（`d300_ab_bridge.py --byte-mode` 返回 rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`，不算通过）。详见 [`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)。
-- **A↔B IPC 静态审计**（[`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)）：A-CPU UART3 RX 状态机 `0x0AD28E..0x0AD460` 与组帧/校验 `(0xFF-sum(body))&0xFF`（`0x0ACFA0`）静态定位；B 表 `0x1BC020` 70 项（`0x00..0x45`，16B/项，止于 `0x1BC480`）与 A 表 `0x0E6908` 80 项（`0x00..0x4F`，12B/项，`0x46..0x4F` 空占位）；方向 B→A 24、A→B 41、空/特殊 5 项；完全匹配 **59/70（84.3%）**，差异/特殊 11 项（`0x0a/0x11/0x1f/0x20/0x22/0x23/0x28/0x3a/0x41/0x42/0x44`）。全程静态反汇编，不含动态帧往返；`0x11/0x22/0x41` 尾部字节语义未证实。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §1.1。
+- **B-CPU CTR5C IPC 帧口/逐字节 RX/TX**（`probe_ctr5c_ipc.py` **17/17 PASS**）：`D300_CTR5C_SOCK` 可选 Unix Socket；整帧模式默认 RX 写 `0x9F58D87C`、默认不挂 IRQ；`D300_CTR5C_BYTE_MODE=1`（建议 `D300_EVT=1`）逐字节 RX FIFO 喂 `d300_evt_set_rx_byte()`，默认 vec `0x1B`（`0xEFF90 -> 0x12FDB4`），1ms 虚拟定时器轮询、ISR 写 `+0x00=0` 清 in-flight 后 200us 喂下一字节；EVT 新增独立 RX/TX 锁存（`d300_evt_is_registered`/`set_rx_byte`/`get_tx_byte`）。探针含整帧 TX/RX、负对照、向量表、原生 `0x12FDB4` 状态机 3 例、byte-mode RX→EVT `0x60/0x61` 3 例、逐字节 TX 端到端两例（guest 写 EVT `0x61=0x5A/0xA5` + kick `+0x00=0x000B` → socket 实收对应字节，正负对照）；真实 A↔B 固件流量仍未打通（`d300_ab_bridge.py --byte-mode` 返回 rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`，不算通过）。详见 [`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)、[`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)。
+- **A↔B IPC 静态审计**（[`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)、[`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)）：A-CPU UART3 RX 状态机 `0x0AD28E..0x0AD460` 与组帧/校验 `(0xFF-sum(body))&0xFF`（`0x0ACFA0`）静态定位；B 表 `0x1BC020` 70 项（`0x00..0x45`，16B/项，止于 `0x1BC480`）与 A 表 `0x0E6908` 80 项（`0x00..0x4F`，12B/项，`0x46..0x4F` 空占位）；方向 B→A 24、A→B 41、空/特殊 5 项；完全匹配 **59/70（84.3%）**，差异/特殊 11 项（`0x0a/0x11/0x1f/0x20/0x22/0x23/0x28/0x3a/0x41/0x42/0x44`）。Round 2 追到 A 协议任务 `0x0ACC32` 为 ROM 任务（表指针 `0xFE0E4`、TCB `0x4699C`），RX ISR 帧完成调 `sys_wup_tsk(8)`；运行时 TCB 全零、任务 8 未被创建（上游 `sys_sta_tsk(8,0)` 在 `0xACC00`，调度者未定位），bridge 仍诚实 rc=2。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §1.1。
 
 ### 按键与外设
 
 - **物理按键菜单导航链路取证**（`probe_key_nav.py` **18 PASS / 0 FAIL + 15 条观测 INFO**，23 轮自然启动会话）：物理输入线 → 任务 17 主循环 `0x137B12` → `0x138A2C` 打包 → `DEE1/DEA4` 已逐键复算一致（打包 29 次、变化回调 `0x12E6F8` 4 次）；但事件环状态机 `0x137ED4`/`0x1382BE`、入队 `0x138C72`、出队 `0x138CA0`、分派 `0x207FC0`、屏幕外壳 `0x1FB206` 命中均为 0，环 16 槽全 0、`C=0`、FB0 全零 md5 不变——**尚未观察到界面变化**，阻塞点与后续见报告 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)。
 - **按键导航阻塞溯源**（`probe_key_nav2.py` **15/15 PASS**）：`sem14` 并非对象缺失——boot 循环 `0x408F4` 已建好对象（`self=0x68000708`、空等待队列、count=0），内核 sem 入口 `0x41978` 8 轮命中 0 次（固件未发退出 sem 调用，旧 -17 是局部暂存值）；任务 7 `TCB+0x14=0xA2A05E1C` 是 flag12 等待掩码（waiptn）而非栈数据；事件状态机前门控字节 `C61C/D4DC/9F595AAE` 只读无直接写站点，置位者未定位；按 OK 仍无环推进/界面变化。详见 [`key_physical_nav_r2.md`](results/analysis/key_physical_nav_r2.md)。
+- **按键导航 R3 门控溯源**（`probe_key_nav3.py` **5 PASS + 19 INFO**）：状态机 A 入口两道 `ref_tsk` 闸 `0x13852A`(T19)/`0x13850C`(T22)，运行时 T19/T22 的 `TCB+8=0x00000010`（dormant，对照等待态 `0x00100004`）挡住状态机 A；`d300_watch` 新增多地址监视与 `pc=` 回调，实测四个门控字节 `C61C/D4DC/5AAE/705A` 启动与按键期间无非零写（仅 boot 清零 `0x40384` 与 C61C 清零站点 `0x127174`）；T19 启动器被 `0x9F58D09B & 0x80` 闸挡，上游置位者未定位。详见 [`key_physical_nav_r3.md`](results/analysis/key_physical_nav_r3.md)。
 - **完整按键矩阵**：`0x9F5AF810` 键码表来源闭合到 ROM `0x26F56C`（boot `0x403C2` 复制）；7 根输入线 + 2 位 mode2 与事件字逐位映射，去抖/采样时序已还原；未证实键名明确标“未定”。详见 [`key_matrix_full.md`](results/analysis/key_matrix_full.md)。
 
 ### 断言诚实性审计（2026-12-22）
 
-- **「射箭画靶子」审计**（报告 [`test_tautology_audit.md`](results/analysis/test_tautology_audit.md)）：`probe_key_nav.py` 原「33 PASS」里 15 条与 `probe_aux_dma_writers.py` 原「9 PASS」里 2 条是 `check(..., True)` 恒真记录，已改为不计入 PASS 的 `INFO` 观测（重跑 18 PASS + 15 INFO / 7 PASS + 2 INFO，v8 后 aux writers 为 13 PASS + 2 INFO）。aux DMA 的 `+0x00` 触发为模型自定入口，D/E 段只算模型自洽 sanity，非固件自然触发验证；Oracle↔QEMU 35/35、UI golden 像素计数、`D300_FW_PEER/DEV`、`D300_CF_CIS22`、`D300_DUAL60_STATUS` 等共模契约/回归基线/替身刺激均已在报告与 README 证据边界中限定。新增 `qemu-fr/tools/audit_assertions.py` 静态防线，对改前两探针能报出全部 6 处恒真断言，并已接入 `gate_all.sh`；R2 新探针初版含 2 处恒真 `check(..., True)`（`probe_aux_dma_semantics.py` B.1 循环 10 次、`probe_key_nav2.py` R2），被审计拦下后已改为 10 条 `INFO` 观测与 `pattern==0x00000001` 硬断言。
+- **「射箭画靶子」审计**（报告 [`test_tautology_audit.md`](results/analysis/test_tautology_audit.md)）：`probe_key_nav.py` 原「33 PASS」里 15 条与 `probe_aux_dma_writers.py` 原「9 PASS」里 2 条是 `check(..., True)` 恒真记录，已改为不计入 PASS 的 `INFO` 观测（重跑 18 PASS + 15 INFO / 7 PASS + 2 INFO，v8 后 aux writers 为 13 PASS + 2 INFO）。aux DMA 的 `+0x00` 触发为模型自定入口，D/E 段只算模型自洽 sanity，非固件自然触发验证；Oracle↔QEMU 35/35、UI golden 像素计数、`D300_FW_PEER/D300_FW_DEV/D300_DEV5C`、`D300_CF_CIS22`、`D300_DUAL60_STATUS` 等共模契约/回归基线/替身刺激均已在报告与 README 证据边界中限定。新增 `qemu-fr/tools/audit_assertions.py` 静态防线，对改前两探针能报出全部 6 处恒真断言，并已接入 `gate_all.sh`；R2 新探针初版含 2 处恒真 `check(..., True)`（`probe_aux_dma_semantics.py` B.1 循环 10 次、`probe_key_nav2.py` R2），被审计拦下后已改为 10 条 `INFO` 观测与 `pattern==0x00000001` 硬断言。
 
 ### 全量验收
 
-- `qemu-fr/tools/gate_all.sh`：**63 维中 63 通过，0 SKIP，0 失败**（含恒真断言审计、R2 新探针、Spansion 故障/负路径与 B-CPU CTR5C IPC 帧口/逐字节 RX）。
+- `qemu-fr/tools/gate_all.sh`：**70 维中 70 通过，0 SKIP，0 失败** + 1 维显式 `KNOWN-FLAKY`（Spansion 故障回归已知非确定，不计通过；含恒真断言审计/自测/夹具边界清点、R2/R3 新探针、负路径、SER50 位时序与 B-CPU CTR5C IPC 帧口/逐字节 RX/TX）。
 - 完整记录见 [`docs/cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) §6.8–§6.10、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9.38/§9.39。
 
 ## 快速开始
@@ -133,7 +144,7 @@ bash tools/parity_run.sh            # A/B 黄金快照 35/35 逐位比对
 bash tools/parity_checkpoints.sh    # 沿途 13 个检查点回归
 bash tools/parity_mnem.sh           # 指令分布验收（A 45/45, B 55/55）
 bash tools/parity_audit.sh          # 未映射读 / 未实现指令审计
-bash tools/gate_all.sh              # 63 维全量验收；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
+bash tools/gate_all.sh              # 70 维全量验收 + 1 KNOWN-FLAKY；任一行 rc!=0 或输出 FAIL 时最后退出非 0（多上下文夹具缺失时显式 SKIP）
 ```
 
 ## 机器模型与目录结构
@@ -176,14 +187,14 @@ D300-emulator-analysis/
 | --- | --- | --- |
 | **1 骨架** | `fr-softmmu` 目标、寄存器模型、三棵 decodetree、`-M d300-a/b` 映射、`-Werror` 编译 | **已完成**（Debian 13 / gcc 14.2.0 / QEMU 8.2.0 零警告） |
 | **2 语义** | 延迟槽、CCR、换栈、EIT 及全部 168 条编码 | **已完成**：A 段 43,445 步、B 段 191,519 步 **35/35 逐位一致**；检查点 **13/13**；指令分布 A **45/45**、B **55/55**；逐条 PC 序列零差异；覆盖总账 **168/168（100.0%）** |
-| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器、Flash 模型 | **进行中**：主要链路均有定向回归（明细见下）；`gate_all.sh` **63 维全绿（0 SKIP）** |
+| **3 外设** | ROM 只读、中断注入、调度器、串口、dual60、CF/IDE 控制器 + FR30 片上 DMAC、EXPEED 位串行、LCD 寄存器、Flash 模型 | **进行中**：主要链路均有定向回归（明细见下）；`gate_all.sh` **70 维全绿（0 SKIP）+ 1 KNOWN-FLAKY** |
 | **4 屏显** | `d300-ui` 菜单重建与帮助表 + `vram` 真帧缓冲镜像 + Web 控制台 + 相机 HUD | **已完成**：6/6 菜单文本与 Oracle 0 差异；79 条固件帮助链接；调用 `0x1FB206` 已渲染并验证 **180 个真实上下文** 640×480 8bpp 屏幕；live-cmd 端到端菜单操作与相机 HUD 回归全绿 |
 
 **阶段 3 外设实测明细**
 
 | 类别 | 断言 / 指标 |
 | --- | --- |
-| 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **63 维全绿（0 SKIP）** |
+| 基础 | 中断注入 **12/12**；未映射读 **0**（A/B）；未实现指令 **0**；自然启动组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；`gate_all.sh` **70 维全绿（0 SKIP）+ 1 KNOWN-FLAKY** |
 | CF / 存储 | CF/IDE 控制器与 DMAC **52 项**；自然启动挂载 FAT32 CF 卷 **64 项**；固件升级全流程 **12 项**；升级故障/掉电 **5 项**；升级负路径 **80 项**；Flash 模型命令/时序 **98 项** |
 | 升级 / 显示链路 | 整体 `0x17AC50` 任务上下文 **27 项**（8MB 模型下无 ROM 替身）；Spansion 升级全流程 **15 项**、Spansion 下 `0x17AC50` **28 项**；vec 0x25/0x27 自然入口 **33 项**；屏 261 回调 `0x248D66` 自然入口 **29 项**；显示/DMA 完成延迟 + 辅助 DMA 通道 **56 项**；辅助 DMA 写者取证 **13 项断言 + 2 条观测 INFO**；辅助 DMA 语义补全 **9 项断言 + 10 条观测**；B-CPU IPC/EVT **15 项**；Spansion 故障/掉电 **5 项**、Spansion 负路径 **80 项**；D442 事件 22 自然链 **28 项** |
 | 按键 / 复位 / 串口 | 物理按键输入线 + 完整按键矩阵 **84 项**；物理按键菜单导航链路取证 **18 项断言 + 15 条观测**；按键导航阻塞溯源 **15 项**；A-CPU 复位 **27 项**；A-CPU UART **7 项** |
@@ -265,6 +276,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_EXPEED_BUS_OTHER=1` | 0x7000000A 除 CLK/DATA 外位也锁存（升级收尾握手用，默认关） |
 | `D300_A_UART=1` / `D300_A_UART_SOCK=<path>` / `D300_A_UART1=1` / `D300_A_UART1_SOCK=<path>` / `D300_A_UART1_IRQ=1` | A 段 UART0（`0x60..67`，DR `+7`）与 UART1（`0x80..8F`，TDR/RDR `+6/+7`）寄存器模型；可选 AF_UNIX 对端收发，UART1 可选 FIFO RX 阈值 IRQ（vec `0x23` lvl 1，默认关） |
 | `D300_A_UART3=1` / `D300_A_UART3_SOCK=<path>` / `D300_A_UART3_IRQ=1` | A 段 UART3（`0x90..97`）：SSR.TDRE 常 1、BGR `0x0031`、可选 FIFO RX 4 字节逐字节 IRQ（vec `0x24` lvl 1，默认关） |
+| `D300_SER50_BAUD=1` / `D300_SER50_BAUD_HZ=<n>` / `D300_SER50_STALL_BITS=<n>` | 默认关：SER50 模型级位时序层（模型 bit 周期、停滞看门狗），记录 busy/empty 边沿、`tx_bits_sent`/`rx_samples`、虚拟时钟帧时间戳；仍非自主逐位波形（见 `results/analysis/ser50_baud_timing.md`） |
 
 #### 按键、复位与其它模型
 
@@ -274,8 +286,9 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_COLD_RESET=1` / `D300_COLD_RESET_LOG=1` | 系统复位时清登记 RAM 区（d300-b 7/8 块；d300-a 2 块 mmio/ram），模拟掉电丢失、flash shadow 保留；配合 FR CPU legacy reset 回调可同进程冷复位重启；A 段 TICK/UART 定时器随复位取消并重武装 |
 | `D300_A_ADC=1` / `D300_A_CLZ=1` / `D300_A_AF=1` | A 段外设模型：`0x00174` ADC（写 bit1 启动→读回 bit6 完成）、`0x003F4` 值 + `0x003FC` `clz`（0→32）、`0x000AF` AF（写 bit1→bit7 完成） |
 | `D300_A_TICK=1` / `D300_TIMER_VEC` / `D300_TIMER_LVL` / `D300_TIMER_MS` / `D300_TIMER_MAX` | A 段周期中断替身（默认 vec `0x18` / lvl `0x12` / 5ms；`MAX=0` 不限次数） |
-| `D300_WATCH=0xADDR`（配 `_LEN`/`_LOG`/`_READ`） | 字节级读写监视器（记录新旧值） |
+| `D300_WATCH=0xADDR`（配 `_LEN`/`_LOG`/`_READ`，支持逗号分隔多地址共享日志并记录 `pc=`） | 字节级读写监视器（记录新旧值/回调 PC） |
 | `D300_BOOT_STUB=1` | 跳过 512KB Bootloader 区的启动桩替身 |
+| `D300_CLK_DEBUG` / `D300_CTR5C_IRQ_LVL` / `D300_DEV5C_CMD` / `D300_DEV5C_STAT0` / `D300_DEV5C_STAT` / `D300_DEV5C_LEVEL` / `D300_EXPEED_B_REPLY` / `D300_EXPEED_TRACE_R` | 观测/夹具调参入口：调试与轨迹日志开关、CTR5C/DEV5C/EXPEED-B 默认值覆盖（`audit_boundaries.py` 清点；均不改基线） |
 
 ## 工具清单（`qemu-fr/tools/`）
 
@@ -292,7 +305,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `parity_mnem.sh` / `mnem_parity.py` / `mnem_hist.py` | 指令分布直方图验收与统计 |
 | `parity_seq.py` / `parity_pcs.py` / `parity_steps.py` / `parity_stepcmp.sh` | 逐条 PC 序列对齐与二分定位 |
 | `parity_boot.sh` / `parity_audit.sh` / `parity_irq.sh` / `irq_baseline.py` | 启动桩、未映射审计与 12 项中断注入回归 |
-| `gate_all.sh` | 63 维全量验收总入口（`TIER=SPEC/PARITY/BASELINE/STUB` 分层，`GATE_STRICT=1` 把 SKIP 判失败） |
+| `gate_all.sh` | 70 维全量验收总入口（+1 `run_known_flaky` 已知非确定维度，不计通过；`TIER=SPEC/PARITY/BASELINE/STUB` 分层，`GATE_STRICT=1` 把 SKIP 判失败） |
 
 ### 语义差分与覆盖总账
 
@@ -302,7 +315,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
-| `audit_assertions.py` | 探针断言静态审计：AST 扫描恒真条件（`check(..., True)` / `or True` / 恒真 assert），防「射箭画靶子」回归；当前 87 个 Python 工具 PASS；已接入 `gate_all.sh` |
+| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | 探针断言静态审计：AST 扫描恒真/伪证据条件（`check(..., True)` / `or True` / 自比较 / `assertTrue(True)` 等）并给宽捕获 WARN，当前 96 个 `.py` 工具 PASS；负对照自测 13 坏/7 好样例；边界清点工具交叉核对 106 个 `D300_*` 设备变量与文档（8 个未文档化设备夹具 exit 0 观察模式，`--strict` 判失败） |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
 ### 屏显与 Web 控制台
@@ -399,7 +412,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **84 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（20 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **91 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（21 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
@@ -408,5 +421,5 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## 合规与延伸阅读
 
 - `data/B3000112.bin` 为 **D300 1.12B 修改版固件**（64GB FAT32 修复 v3，SHA-256 `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61`），发布与下载见 **[D300 1.12b - 64GB FAT32 patch v3 (B3000112)](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)**；文件说明见 [data/README.md](data/README.md)。
-- `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。
+- `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。`data/*.bin`（含 `B3000112` 修改版）仅用于本地 QEMU 探针与回归研究，不提供分发许可保证，合规性由使用者自行判断。
 - 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/README.md](qemu-fr/docs/README.md)（工程专题索引）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/README.md](results/README.md) · [results/analysis/ui_gallery.html](results/analysis/ui_gallery.html)（屏幕画廊）· [results/ptp_probe_report.md](results/ptp_probe_report.md) · [docs/README.md](docs/README.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（历史存档）。

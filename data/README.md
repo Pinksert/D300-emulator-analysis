@@ -12,3 +12,4 @@
 > 本仓库保留该文件用于本地 QEMU 探针与 `gate_all.sh` 回归，发布与更新信息以
 > [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3) 为准。
 > 全量字节差异审计见 [`docs/b3000112-diff-audit.md`](../docs/b3000112-diff-audit.md)。
+> 上述 `data/*.bin`（含 `B3000112` 修改版）仅用于本地 QEMU 探针与回归研究，不提供分发许可保证，合规性由使用者自行判断。
