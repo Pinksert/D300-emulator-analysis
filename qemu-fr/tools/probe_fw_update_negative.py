@@ -65,6 +65,7 @@ HALT_PC = pf.HALT_PC
 TRAMP_BASE = pf.TRAMP_BASE
 SLOT_BASE = pf.SLOT_BASE
 SENTINEL = pf.SENTINEL
+ACTIVE_PROFILE = "sst"      # main() 中按 --flash-profile / D300_FLASH_PROFILE 覆盖
 D442_ADDR = 0x9F58D442
 STATE_ADDR = 0x9F59F8B8
 PATH_ADDR = 0x9F59F90A
@@ -251,6 +252,7 @@ def run_injected(name, img, flash_path, seq, tmpdir, or_d442=False,
         D300_TIMER_MAX="800",
         D300_FW_STAGE="1", D300_FLASH="1", D300_FLASH_LOG="1",
         D300_FLASH_IMG=flash_path,
+        D300_FLASH_PROFILE=pfu.flash_profile_env(ACTIVE_PROFILE),
         D300_FW_PEER="1", D300_FW_PEER_LOG="1",
         D300_FW_DEV="1", D300_EXPEED="1", D300_EXPEED_BUS_OTHER="1",
         D300_COLD_RESET="1", D300_COLD_RESET_LOG="1",
@@ -407,9 +409,16 @@ def flash_facts(rep, prefix, res, before_bytes, after_path):
 
 def main():
     ap = argparse.ArgumentParser(description="D300 固件升级负路径探针")
+    ap.add_argument("--flash-profile", default="",
+                    help="sst（默认，不传 D300_FLASH_PROFILE）| spansion_gl064a")
     ap.add_argument("--only", default="", help="只跑指定用例（逗号分隔）")
     ap.add_argument("--keep", action="store_true", help="保留临时镜像/日志")
     args = ap.parse_args()
+
+    global ACTIVE_PROFILE
+    ACTIVE_PROFILE, _rest = pfu.parse_flash_profile(sys.argv[1:])
+    if ACTIVE_PROFILE != "sst":
+        print("INFO  flash profile = %s" % ACTIVE_PROFILE)
 
     if not os.path.exists(pnf.FW) or not os.path.exists(pnf.QEMU):
         print("缺少固件或 QEMU: FW=%s QEMU=%s" % (pnf.FW, pnf.QEMU))
