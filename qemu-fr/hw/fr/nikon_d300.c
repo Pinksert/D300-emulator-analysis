@@ -984,6 +984,78 @@ static const MemoryRegionOps d300_a_af_ops = {
     .valid = { .min_access_size = 1, .max_access_size = 1 },
 };
 
+
+/* ---- R13：A 侧 0x590-0x59F 事件器件（默认关，D300_A_D592=1）----
+ * 固件 0xA64EA 写 0x592|=3、置 0x595 bit4 后睡 0xA652A；本器件在 0.2ms
+ * 后置 0x595 bit0 并请求 vec 0x1E（lvl 0x10），vec 0x1E ISR 0x080C52
+ * btstl #1 @0x595 门控清 bit0 后 call 槽 0x3F054→wup_tsk(5)。
+ */
+typedef struct D300AD592 {
+    MemoryRegion iomem;
+    uint8_t regs[16];
+    CPUArchState *env;
+    QEMUTimer *timer;
+    int pending;
+} D300AD592;
+
+static void d300_a_d592_timer_cb(void *opaque)
+{
+    D300AD592 *d = opaque;
+    d->pending = 0;
+    d->regs[5] |= 0x01u;
+    if (d->env) {
+        fr_request_irq(d->env, 0x1E, 0x10);
+    }
+    qemu_log_mask(LOG_UNIMP, "FR-A-D592: vec 0x1E raised regs[5]=0x%02x\n", d->regs[5]);
+}
+
+static void d300_a_d592_update(D300AD592 *d)
+{
+    bool trig = ((d->regs[3] & 0x03u) == 0x03u) && (d->regs[5] & 0x10u);
+    if (trig && !d->pending) {
+        d->pending = 1;
+        timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+    } else if (!trig) {
+        if (d->pending) {
+            timer_del(d->timer);
+            d->pending = 0;
+        }
+        if (d->env && !(d->regs[5] & 0x01u)) {
+            fr_cancel_irq(d->env, 0x1E);
+        }
+    }
+}
+
+static uint64_t d300_a_d592_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AD592 *d = opaque;
+    uint64_t v = 0;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | ((off + i < 16) ? d->regs[off + i] : 0);
+    }
+    return v;
+}
+
+static void d300_a_d592_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    D300AD592 *d = opaque;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        if (off + i < 16) {
+            d->regs[off + i] = (uint8_t)(val >> (8 * (size - 1 - i)));
+        }
+    }
+    d300_a_d592_update(d);
+}
+
+static const MemoryRegionOps d300_a_d592_ops = {
+    .read = d300_a_d592_read,
+    .write = d300_a_d592_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+};
+
 static void d300_a_init(MachineState *machine)
 {
     FRCPU *cpu;
@@ -1030,6 +1102,15 @@ static void d300_a_init(MachineState *machine)
                        D300A_ROM_BASE, D300A_ROM_SIZE);
     d300_setup_watch();
     cpu = d300_create_cpu(machine, D300A_TBR, D300A_SSP);
+    if (d300_env_on("D300_A_D592")) {
+        D300AD592 *d = g_new0(D300AD592, 1);
+        d->env = cpu ? &cpu->env : NULL;
+        d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_d592_timer_cb, d);
+        memory_region_init_io(&d->iomem, NULL, &d300_a_d592_ops, d,
+                              "d300-a.d592", 16);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x590,
+                                            &d->iomem, 3);
+    }
     /*
      * 0x44（请求调度）+ 0x3F4/0x3FC（优先级编码器），与 d300_b_init 的
      * D300_DISPATCH=1 共用同一套 d300_disp.c（docs §49）：写 0x44 非 0

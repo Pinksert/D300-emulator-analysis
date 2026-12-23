@@ -1,0 +1,71 @@
+{
+  "round": "15-C",
+  "date": "2026-12-24",
+  "vec": "0x25",
+  "model_changed": false,
+  "model_switch": null,
+  "pass": 10,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "S1 vec 0x25 向量表入口 = 0x080DDA（槽 0x3F07C 派发器）",
+      "ok": true,
+      "detail": "0x80dda"
+    },
+    {
+      "name": "S2 派发器加载槽 0x3F07C，cmp 后 beq 到默认路径，非 0 间接 call",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 258172, 'op2': 11, 'ri': 4} / ld / beq / call / call"
+    },
+    {
+      "name": "S3 槽 0 默认 call 目标 0x081336 仅 ret（空回调，无自然动作）",
+      "ok": true,
+      "detail": "rel12=672 target=0x081336 ret"
+    },
+    {
+      "name": "S4 初始化把回调 0xA93AE 注册到槽 0x3F07C",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 693166, 'op2': 11, 'ri': 0} / ldi:20 {'op1': 9, 'i20': 258172, 'op2': 11, 'ri': 12} / st"
+    },
+    {
+      "name": "S5 回调内 r5=0x560、r7=0x45658（门控地址寄存器为 r5，非 r7）",
+      "ok": true,
+      "detail": "ldi:20 ri=5 i20=0x560 / ldi:20 ri=7 i20=0x45658"
+    },
+    {
+      "name": "S6 门控测 [0x560] bit3（btstl u4=8, ri=5），beq 跳过置位路径",
+      "ok": true,
+      "detail": "ldub rj=5 / stb rj=5 / btstl u4=8 ri=5 / beq / borh u4=8 ri=5"
+    },
+    {
+      "name": "S7 门通过后 set_flg(flag4, 0x400)（svc 0xD0 / int 0x40）",
+      "ok": true,
+      "detail": "ldi:20 i20=0x400 / ldi:8 i8=0xD0 / int u8=0x40"
+    },
+    {
+      "name": "S8 A 段对 B 侧显示/DMA/SER50 高地址前缀引用 = 0 处",
+      "ok": true,
+      "detail": "matches=0"
+    },
+    {
+      "name": "S9 0x45658 仅 3 处立即数引用（0xA6F22 清零循环 / 0xA93BC / 0xA989A）",
+      "ok": true,
+      "detail": "refs=['0xa6f22', '0xa93bc', '0xa989a']"
+    },
+    {
+      "name": "S10 0x560 块立即数引用 5 处（两份初始化 + 三份回调副本）",
+      "ok": true,
+      "detail": "refs=['0xa81a8', '0xa8274', '0xa92f4', '0xa93b8', '0xa9560']"
+    }
+  ],
+  "boundary": {
+    "dispatcher": "0x080DDA",
+    "callback_slot": "0x3F07C",
+    "callback": "0xA93AE",
+    "gate_byte": "0x560",
+    "gate_bit": "bit3 (mask 0x08)",
+    "ram_state_byte": "0x45658",
+    "high_mmio_matches": 0,
+    "conclusion": "固件证据不足：0x560 外设归属/触发源/bit3 置位条件不可由 A 段静态确定，未加自然器件模型，避免伪事件/伪寄存器。"
+  }
+}

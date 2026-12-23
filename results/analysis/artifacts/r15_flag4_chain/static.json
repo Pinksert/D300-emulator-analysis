@@ -1,0 +1,235 @@
+{
+  "static": {
+    "firmware": {
+      "path": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin",
+      "size": 524290,
+      "base": "0x80000",
+      "tbr": "0xFFC00"
+    },
+    "state_byte_45658": {
+      "target": "0x45658",
+      "refs": [
+        {
+          "pc": "0x0A6F22",
+          "imm": "0x45658",
+          "next": "stb"
+        },
+        {
+          "pc": "0x0A93BC",
+          "imm": "0x45658",
+          "next": "ldi:20"
+        },
+        {
+          "pc": "0x0A989A",
+          "imm": "0x45658",
+          "next": "ldi:20"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "固件尺寸 = 0x80002",
+      "ok": true,
+      "detail": "size=0x80002"
+    },
+    {
+      "name": "vec 0x11 -> 派发器 0x0809F0",
+      "ok": true,
+      "detail": "handler=0x0809F0"
+    },
+    {
+      "name": "vec 0x23 -> 派发器 0x080D8A",
+      "ok": true,
+      "detail": "handler=0x080D8A"
+    },
+    {
+      "name": "vec 0x24 -> 派发器 0x080DB2",
+      "ok": true,
+      "detail": "handler=0x080DB2"
+    },
+    {
+      "name": "vec 0x25 -> 派发器 0x080DDA",
+      "ok": true,
+      "detail": "handler=0x080DDA"
+    },
+    {
+      "name": "vec 0x26 -> 派发器 0x080E02",
+      "ok": true,
+      "detail": "handler=0x080E02"
+    },
+    {
+      "name": "vec 0x28 -> 派发器 0x080E2A",
+      "ok": true,
+      "detail": "handler=0x080E2A"
+    },
+    {
+      "name": "派发器 0x080D92 读槽 0x3F074",
+      "ok": true,
+      "detail": "imm=0x3F074"
+    },
+    {
+      "name": "派发器 0x080DBA 读槽 0x3F078",
+      "ok": true,
+      "detail": "imm=0x3F078"
+    },
+    {
+      "name": "派发器 0x080DE2 读槽 0x3F07C",
+      "ok": true,
+      "detail": "imm=0x3F07C"
+    },
+    {
+      "name": "派发器 0x080E0A 读槽 0x3F080",
+      "ok": true,
+      "detail": "imm=0x3F080"
+    },
+    {
+      "name": "派发器 0x080E34 读槽 0x3F084",
+      "ok": true,
+      "detail": "imm=0x3F084"
+    },
+    {
+      "name": "派发器 0x080E38 读槽 0x3F088",
+      "ok": true,
+      "detail": "imm=0x3F088"
+    },
+    {
+      "name": "派发器 0x0809FA 读槽 0x3F020",
+      "ok": true,
+      "detail": "imm=0x3F020"
+    },
+    {
+      "name": "注册 0x3F07C ← 0xA93AE（值）",
+      "ok": true,
+      "detail": "r0=0xA93AE"
+    },
+    {
+      "name": "注册 0x3F07C ← 槽地址",
+      "ok": true,
+      "detail": "r12=0x3F07C"
+    },
+    {
+      "name": "注册 0x3F020 ← 0xA9560（值）",
+      "ok": true,
+      "detail": "r0=0xA9560"
+    },
+    {
+      "name": "注册 0x3F020 ← 槽地址",
+      "ok": true,
+      "detail": "r12=0x3F020"
+    },
+    {
+      "name": "等待点 0xA7FC6 svc = 0xD2（wai_flg）",
+      "ok": true,
+      "detail": "r12=0xD2"
+    },
+    {
+      "name": "等待点 0xA7FC6 flag id = 4",
+      "ok": true,
+      "detail": "r5=4"
+    },
+    {
+      "name": "等待点 0xA7FC6 mask = 0x780",
+      "ok": true,
+      "detail": "r6=0x780"
+    },
+    {
+      "name": "等待点 0xA7FC6 mode = 2（OR 等待）",
+      "ok": true,
+      "detail": "r7=2"
+    },
+    {
+      "name": "set_flg(4, 0x100) @ 0x0A93A6",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x100"
+    },
+    {
+      "name": "set_flg(4, 0x400) @ 0x0A93FA",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x400"
+    },
+    {
+      "name": "set_flg(4, 0x400) @ 0x0A9444",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x400"
+    },
+    {
+      "name": "set_flg(4, 0x80) @ 0x0A9474",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x80"
+    },
+    {
+      "name": "set_flg(4, 0x80) @ 0x0A953E",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x80"
+    },
+    {
+      "name": "set_flg(4, 0x200) @ 0x0A9612",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x200"
+    },
+    {
+      "name": "set_flg(4, 0x200) @ 0x0A9636",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x200"
+    },
+    {
+      "name": "set_flg(4, 0x200) @ 0x0A9652",
+      "ok": true,
+      "detail": "svc=0xD0 id=4 mask=0x200"
+    },
+    {
+      "name": "自切换 0xA9318 r0 = 0xA9616",
+      "ok": true,
+      "detail": "r0=0xA9616"
+    },
+    {
+      "name": "自切换 0xA931C r12 = 0x3F0E4",
+      "ok": true,
+      "detail": "r12=0x3F0E4"
+    },
+    {
+      "name": "0xA9560 回调体内不含 int（不直接置 flag4）",
+      "ok": true,
+      "detail": "ints=0"
+    },
+    {
+      "name": "0x45658 立即数引用共 3 处",
+      "ok": true,
+      "detail": "refs=['0x0A6F22', '0x0A93BC', '0x0A989A']"
+    },
+    {
+      "name": "0x45658 唯一直接写点 = 0xA6F22（清零 stb）",
+      "ok": true,
+      "detail": "imm=0x45658 next=stb"
+    },
+    {
+      "name": "0x45658 无立即数 BITOP 置位写者",
+      "ok": true,
+      "detail": "[{\"pc\": \"0x0A6F22\", \"imm\": \"0x45658\", \"next\": \"stb\"}, {\"pc\": \"0x0A93BC\", \"imm\": \"0x45658\", \"next\": \"ldi:20\"}, {\"pc\": \"0x0A989A\", \"imm\": \"0x45658\", \"next\": \"ldi:20\"}]"
+    },
+    {
+      "name": "0xA93EA btstl #8 测 r5=0x560 的 bit3（R15-C 更正：非 0x45658）",
+      "ok": true,
+      "detail": "mn=btstl u4=8 ri=5 r5=0x560"
+    }
+  ],
+  "infos": [
+    {
+      "topic": "向量表",
+      "msg": "{\"0x11\": 526832, \"0x23\": 527754, \"0x24\": 527794, \"0x25\": 527834, \"0x26\": 527874, \"0x28\": 527914}"
+    },
+    {
+      "topic": "set4 站点",
+      "msg": "[\"0x0A93A6\", \"0x0A93FA\", \"0x0A9444\", \"0x0A9474\", \"0x0A953E\", \"0x0A9612\", \"0x0A9636\", \"0x0A9652\"]"
+    },
+    {
+      "topic": "0x45658 引用",
+      "msg": "[{\"pc\": \"0x0A6F22\", \"imm\": \"0x45658\", \"next\": \"stb\"}, {\"pc\": \"0x0A93BC\", \"imm\": \"0x45658\", \"next\": \"ldi:20\"}, {\"pc\": \"0x0A989A\", \"imm\": \"0x45658\", \"next\": \"ldi:20\"}]"
+    },
+    {
+      "topic": "未闭环",
+      "msg": "0x45658 bit3 的间接置位点未在 A 段立即数扫描中找到；需动态 watchpoint（经描述符/指针写入）闭环。"
+    }
+  ]
+}
