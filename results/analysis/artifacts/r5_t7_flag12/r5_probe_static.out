@@ -1,0 +1,12 @@
+PASS  STATIC T7 任务表入口==0x175192                                                 entry=0x175192
+PASS  STATIC 0x175270 是 twai_flg 站点                                             svc=0x56
+PASS  STATIC twai flag id==12                                                   r5=12
+PASS  STATIC twai 等待掩码==0xA2A05E1C                                              mask=0xA2A05E1C
+PASS  STATIC twai mode==OR(2)                                                   mode=2
+PASS  STATIC flag12 对象==0x68000968                                              obj=0x68000968
+STATIC  flag12 位图地址                                                             0x68000970
+PASS  STATIC bit5 立即数写者==仅 0x1680A6                                             setters=['0x1680a6']
+PASS  STATIC T5 体内不等待 flag12                                                    flag12 site present=False
+
+PENDING：未找到可执行 QEMU 二进制（已查 D300_QEMU/QEMU 与两个默认路径），本轮不跑动态采样。
+静态断言 PASS=8；待 Windows/WSL 侧用快照二进制实跑后补动态项。

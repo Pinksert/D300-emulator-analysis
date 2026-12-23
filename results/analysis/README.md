@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 100 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 105 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 100 篇报告）
+## 主题索引（全部 105 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -129,7 +129,12 @@
 | [`dual60_auto.md`](dual60_auto.md) | dual60 器件通道「自动完成」：语义选择、最小改动与可达性 |
 | [`expeed_7000.md`](expeed_7000.md) | `0x70000000` 段逆向：访问面、搬运循环、初始化序列 |
 | [`ser50_baud_timing.md`](ser50_baud_timing.md) | SER50 默认关的模型级位时序层：busy/empty 边沿、按位计数、虚拟时钟帧时间戳、停滞看门狗（8/8 PASS） |
-| [r4_ser50_edge.md](r4_ser50_edge.md) | SER50 `0x50000104` bit4/5 边沿 → vec 0x1E/0x1F 默认关模型（STUB 一次性定时刺激）：vec 受理、ISR 命中、复位无残留；C61C bit2 置位，bit3 未稳定复现（15 PASS + 22 INFO） |
+| [r4_ser50_edge.md](r4_ser50_edge.md) | SER50 `0x50000104` bit4/5 边沿 → vec 0x1E/0x1F 默认关模型（STUB 一次性定时刺激）：vec 受理、ISR 命中、复位无残留；**R5 校准：C61C C=0x08、D=0x04 已锁存，正文「bit3 未稳定复现」为笔误（见 r5_ser50_bit3.md）**（15 PASS + 22 INFO） |
+| [r5_a_flag3.md](r5_a_flag3.md) | A 侧 flag3 门控 R5（静态对象 `0x45C58`/`set_flg(3)` 仅 Task5 `0x0A63AC/0x0A63E2`；动态 3.0s：Task1→`snd_msg(1)`@`0x08179C`→Task5 `rcv_msg` 收消息→`0x3FE56=0x2000`→进入 `0x0A64BC→0x0A67C2` 处理链，3s 未回到 set_flg；18 PASS + INFO） |
+| [r5_a_vec13.md](r5_a_vec13.md) | A 侧 vec 0x13/0x14/0x19/0x1A 映射与实跑 R5（ROM 槽→跳板→回调槽/端口→回调；6 场景四向量均受理并落默认桩 `0x081336`，回调全 0，终态 idle；29 PASS + 54 INFO） |
+| [r5_aux_dma.md](r5_aux_dma.md) | 辅助 DMA 静态修链 R5（纠正 `0x1A5436` 读 `0x401C0000+0x78`；`0x40180000` 无引用；`d300_lcd.c` 与 vec 0x27 ISR 对齐；aux3 上层静态不可达；5 配方会话已启动但观测未接线；12 PASS + 16 INFO） |
+| [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
+| [r5_t7_flag12.md](r5_t7_flag12.md) | T7 flag12→T19/T22 R5：静态 `twai_flg(12,0xA2A05E1C)`@`0x175270`、bit5 写者 `0x1680A6`、唤醒链至 `sta_tsk(19)`；动态 idle/按 OK 下 T19/T22 TCB+8=0x10、T7 站点全 0、位图 0（12 PASS + 62 INFO） |
 
 ### A/B 双 CPU IPC 与命令表
 
@@ -180,6 +185,11 @@
 | `r4_a_task8/` | `qemu-fr/tools/probe_r4_a_task8.py`：`r4_a_task8.json` + 五场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
 | `r4_t19_chain/` | `qemu-fr/tools/probe_r4_t19_chain.py`：`probe_r4_t19_chain.out` + 静态扫描/反汇编/分类转储与复跑脚本 |
 | `r4_ser50_edge/` | `qemu-fr/tools/probe_r4_ser50_edge.py`：`results.json` + 五案例 `.log`/`.log.err` |
+| `r5_a_flag3/` | `qemu-fr/tools/probe_r5_a_flag3.py`：`r5_a_flag3.json` + 实跑日志 |
+| `r5_a_vec13/` | `qemu-fr/tools/probe_r5_a_vec13.py`：`r5_a_vec13.json` + 静态辅助转储 + 6 场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
+| `r5_aux_dma/` | `qemu-fr/tools/probe_r5_aux_dma.py`：`r5_aux_dma.json`/`.log` + `raw_4018_pool.json` |
+| `r5_ser50_bit3/` | `qemu-fr/tools/probe_r5_ser50_bit3.py`：`results.json`、`README.md`、ISR 反汇编与 A/C/D 三案例 `.log` |
+| `r5_t7_flag12/` | `qemu-fr/tools/probe_r5_t7_flag12.py`：`r5_probe_static.out`/`r5_probe_dynamic.out` + `static_r5_bits.py/.out`、`static_r5_t7.py/.out` |
 
 ## 重新生成屏幕图与画廊
 

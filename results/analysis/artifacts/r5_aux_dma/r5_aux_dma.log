@@ -1,0 +1,32 @@
+PASS  S1 固件版本串为 Ver.1.11/1.12
+PASS  S2 Writer 0x150DCE 站点 0x159384 加载目标 0x150DCE
+PASS  S2 Writer 0x150DCE 站点 0x15C5C4 加载目标 0x150DCE
+PASS  S2 Writer 0x150F66 站点 0x141F3E 加载目标 0x150F66
+INFO  S3 vec27 ISR 映射  0x40021000 +0xffe bit0x8000 → flag4 0x80000 @0x42cd2
+INFO  S3 vec27 ISR 映射  0x400f0000 +0xa bit0x8000 → flag4 0x100000 @0x42cf4
+INFO  S3 vec27 ISR 映射  0x401f0000 +0xa bit0x8000 → flag4 0x200000 @0x42d18
+INFO  S3 vec27 ISR 映射  0x400b0000 +0x6 bit0x80 → flag6 0x20000 @0x42d38
+PASS  S4 0x40180000 段无代码侧 ldi:32 引用
+INFO  S5 0x401C0000 代码侧引用站点数  6
+PASS  S5 0x401C0000 存在代码侧引用（完成块 vec0x29）
+INFO  S6 0x158FE6 原始 u32 指针引用  无
+INFO  S6 0x15B720 原始 u32 指针引用  无
+INFO  S6 0x142E8C 原始 u32 指针引用  0x2003c2
+INFO  S6 0x157C70 原始 u32 指针引用  无
+INFO  S6 0x15B86E 原始 u32 指针引用  0x15b75e
+INFO  S6 0x15C230 原始 u32 指针引用  0x15bf34, 0x15bf46, 0x15bf8a
+PASS  M1 模型含 aux1_F 0x400F0000 窗口
+PASS  M1 模型含 aux2_1F 0x401F0000 窗口
+PASS  M1 模型含 aux3_B 0x400B0000 窗口
+PASS  M1 模型含 main 0x40020000 窗口
+PASS  M2 模型源码未映射 0x40180000
+PASS  M3 d300_done 建模 0x401C0000 完成块
+INFO  动态 R5.1_boot_cf  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.2_evt_400000  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.3_evt_80000  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.4_screen261_dispdone  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.5_natboot_dispdone  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+
+===== 汇总 =====
+PASS=12 FAIL=0 INFO=16
+INFO  JSON 摘要: results/analysis/artifacts/r5_aux_dma/r5_aux_dma.json

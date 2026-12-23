@@ -1,0 +1,38 @@
+0x0AD58E  ldi:20     ri=7 i20=258088 imm=0x3F028
+0x0AD592  cmp        ri=4 u4=1 imm=0x1
+0x0AD594  beq:d      rel9=5 cc=2 ->0xAD5A0
+0x0AD596  cmp        ri=4 u4=2 imm=0x2
+0x0AD598  beq        rel9=27 cc=2 ->0xAD5D0
+0x0AD59A  cmp        ri=4 u4=3 imm=0x3
+0x0AD59C  beq        rel9=31 cc=2 ->0xAD5DC
+0x0AD59E  bra        rel9=36 cc=0 ->0xAD5E8
+0x0AD5A0  cmp        ri=6 u4=0 imm=0x0
+0x0AD5A2  beq        rel9=1 cc=2 ->0xAD5A6
+0x0AD5A4  st         ri=6 rj=7
+0x0AD5A6  ldi:20     ri=0 i20=65 imm=0x41
+0x0AD5AA  bandl      ri=0 u4=7 imm=0x7
+0x0AD5AC  ldi:20     ri=0 i20=67 imm=0x43
+0x0AD5B0  cmp        ri=5 u4=1 imm=0x1
+0x0AD5B2  bne        rel9=2 cc=3 ->0xAD5B8
+0x0AD5B4  borh       ri=0 u4=12 imm=0xC
+0x0AD5B6  bra        rel9=8 cc=0 ->0xAD5C8
+0x0AD5B8  ldub       ri=1 rj=0
+0x0AD5BA  ldi:32     ri=2 i32=4294967103 imm=0xFFFFFF3F
+0x0AD5C0  and        ri=1 rj=2
+0x0AD5C2  ldi:8      ri=2
+0x0AD5C4  or         ri=1 rj=2
+0x0AD5C6  stb        ri=1 rj=0
+0x0AD5C8  ldi:20     ri=0 i20=65 imm=0x41
+0x0AD5CC  borl       ri=0 u4=8 imm=0x8
+0x0AD5CE  bra        rel9=12 cc=0 ->0xAD5E8
+0x0AD5D0  ldi:20     ri=0 i20=65 imm=0x41
+0x0AD5D4  bandl      ri=0 u4=7 imm=0x7
+0x0AD5D6  ldi:8      ri=0
+0x0AD5D8  bra:d      rel9=7 cc=0 ->0xAD5E8
+0x0AD5DA  st         ri=0 rj=7
+0x0AD5DC  cmp        ri=6 u4=0 imm=0x0
+0x0AD5DE  beq        rel9=4 cc=2 ->0xAD5E8
+0x0AD5E0  st         ri=6 rj=7
+0x0AD5E2  ldi:20     ri=0 i20=65 imm=0x41
+0x0AD5E6  borl       ri=0 u4=8 imm=0x8
+0x0AD5E8  ret        

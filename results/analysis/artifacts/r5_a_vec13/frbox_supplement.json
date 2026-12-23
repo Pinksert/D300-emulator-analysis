@@ -1,0 +1,123 @@
+{
+  "baseline_steps": 60000,
+  "baseline_pc": 1041680,
+  "baseline_i": 1,
+  "baseline_ilm": 31,
+  "vecs": {
+    "0x13": {
+      "isr": 526932,
+      "icr": 26,
+      "level": 26,
+      "slots": [
+        258088
+      ],
+      "callbacks": [
+        0
+      ],
+      "table_slot": 258088,
+      "table_val": 0,
+      "stub_expected": 526932,
+      "inject_pre_pc": 1041680,
+      "inject_post_pc": 1041680,
+      "retired_to_pre": true,
+      "hits": {
+        "stub": 1,
+        "default": 1,
+        "other": [
+          526934,
+          526936,
+          526938,
+          526940,
+          526942,
+          526946
+        ]
+      },
+      "i": 1
+    },
+    "0x14": {
+      "isr": 526982,
+      "icr": 31,
+      "level": 31,
+      "slots": [
+        258092
+      ],
+      "callbacks": [
+        0
+      ],
+      "table_slot": 258092,
+      "table_val": 0,
+      "stub_expected": 526982,
+      "inject_pre_pc": 1041680,
+      "inject_post_pc": 1041680,
+      "retired_to_pre": true,
+      "hits": {
+        "stub": 0,
+        "default": 0,
+        "other": [
+          1041680
+        ]
+      },
+      "i": 1
+    },
+    "0x19": {
+      "isr": 527224,
+      "icr": 26,
+      "level": 26,
+      "slots": [
+        258112
+      ],
+      "callbacks": [
+        0
+      ],
+      "table_slot": 258112,
+      "table_val": 0,
+      "stub_expected": 527224,
+      "inject_pre_pc": 1041680,
+      "inject_post_pc": 1041680,
+      "retired_to_pre": true,
+      "hits": {
+        "stub": 1,
+        "default": 1,
+        "other": [
+          527226,
+          527228,
+          527230,
+          527232,
+          527234,
+          527238
+        ]
+      },
+      "i": 1
+    },
+    "0x1A": {
+      "isr": 527270,
+      "icr": 18,
+      "level": 18,
+      "slots": [
+        258116
+      ],
+      "callbacks": [
+        0
+      ],
+      "table_slot": 258116,
+      "table_val": 0,
+      "stub_expected": 527270,
+      "inject_pre_pc": 1041680,
+      "inject_post_pc": 1041680,
+      "retired_to_pre": true,
+      "hits": {
+        "stub": 1,
+        "default": 1,
+        "other": [
+          527272,
+          527274,
+          527276,
+          527278,
+          527280,
+          527284
+        ]
+      },
+      "i": 1
+    }
+  }
+}

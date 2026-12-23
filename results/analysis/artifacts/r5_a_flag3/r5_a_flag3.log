@@ -1,0 +1,25 @@
+INFO flag3 控制块: obj=0x00045C58 pattern=0x00045C60 queue=0x00045C5C backptr=0x00045C64
+INFO set3 站点: [{"pc": "0x0A63AC", "pattern": null, "pattern_kind": "runtime-halfword"}, {"pc": "0x0A63E2", "pattern": null, "pattern_kind": "runtime-halfword"}]
+INFO wait3 站点: [{"pc": "0x081490", "svc": "0xD2", "pattern": 8192, "mode": 2}, {"pc": "0x081DC0", "svc": "0xD2", "pattern": 8192, "mode": 2}, {"pc": "0x08216A", "svc": "0xD2", "pattern": 8192, "mode": 2}, {"pc": "0x089F7A", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x089FE4", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08A060", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08A0F0", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08AADA", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08AB3E", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08AB9E", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08AC06", "svc": "0xD2", "pattern": 32768, "mode": 2}, {"pc": "0x08BF86", "svc": "0xD2", "pattern": 2048, "mode": 2}, {"pc": "0x0DB7D4", "svc": "0xD2", "pattern": 16384, "mode": 2}]
+INFO clr3 站点: [{"pc": "0x081774", "pattern": 4294959103}, {"pc": "0x089F5E", "pattern": 4294934527}, {"pc": "0x089FC8", "pattern": 4294934527}, {"pc": "0x08A044", "pattern": 4294934527}, {"pc": "0x08A0D4", "pattern": 4294934527}, {"pc": "0x08AABA", "pattern": 4294934527}, {"pc": "0x08AB24", "pattern": 4294934527}, {"pc": "0x08AB84", "pattern": 4294934527}, {"pc": "0x08ABEC", "pattern": 4294934527}, {"pc": "0x08BF6A", "pattern": 4294965247}, {"pc": "0x08C31E", "pattern": 4294966271}, {"pc": "0x0DB7B4", "pattern": 4294950911}]
+INFO snd_msg 站点 n=15: [{"pc": "0x08179C", "mbox": 1, "msg": null}, {"pc": "0x089F68", "mbox": 1, "msg": null}, {"pc": "0x089FD2", "mbox": 1, "msg": null}, {"pc": "0x08A04E", "mbox": 1, "msg": null}, {"pc": "0x08A0DE", "mbox": 1, "msg": null}, {"pc": "0x08AAC6", "mbox": 1, "msg": null}, {"pc": "0x08AB2E", "mbox": 1, "msg": null}, {"pc": "0x08AB8E", "mbox": 1, "msg": null}, {"pc": "0x08ABF6", "mbox": 1, "msg": null}, {"pc": "0x08BF74", "mbox": 1, "msg": null}, {"pc": "0x08C328", "mbox": 1, "msg": null}, {"pc": "0x0DB7BE", "mbox": 1, "msg": null}, {"pc": "0x0DB7FE", "mbox": 1, "msg": null}, {"pc": "0x0DB852", "mbox": 1, "msg": null}, {"pc": "0x0DB85A", "mbox": 1, "msg": null}]
+INFO disp_on 阻塞后采样: pattern=0x00000000 obj=['000459FC', '000459FC', '00000000', '000FE1A4'] tcb1=['00045C58', '00045C58', '00100004', '00040002', '00000000', '00002000', '000462B8', 'FFFFFFFF'] mbox=['00000000', '00000000', '80000000', '00C02000', '00000000', '00000000'] pc=0xfe510
+INFO disp_on trace 命中: steps=3999686 hits={'0x0008133A': 1, '0x0008148C': 1, '0x00081490': 1, '0x000A62FE': 1, '0x000A6324': 1, '0x000A6358': 1, '0x000A64BC': 1, '0x000A67C2': 1, '0x0008179C': 1}
+PASS flag 表数量字段 = 10 — count=0xA
+PASS flag 表步长 = 0x10 — stride=0x10
+PASS flag3 条目对象指针 = 0x45C58 — obj=0x00045C58
+PASS flag3 位模式字 = 对象+8 — pattern=0x00045C60 obj+8=0x00045C60
+PASS 等待掩码 0x2000 为单 bit — mask=0x2000
+PASS mode 2 = OR 等待（bit1=1） — mode=2
+PASS 负对照：flag1 对象指针 != flag3 — flag1=0x00045C38
+PASS 负对照：0xDEAD 不在置位点集 — setters=['0x0A63AC', '0x0A63E2']
+PASS 静态至少拆出 2 个 set_flg(3) 站点 — n=2
+PASS disp_on QEMU 实际执行（steps>0 且 PC 有效） — steps=3999686 pc=0xfe510
+PASS disp_on Task1 入口 0x08133A 命中>=1 — hits=1
+PASS disp_on Task1 wai_flg(3,0x2000) 调用点命中>=1 — hits_08148C=1 hits_081490=1
+PASS disp_on set_flg(3) 站点命中==0（bit13 未被置位） — set_hits=0
+PASS disp_on Task1 投递点 0x08179C snd_msg(1) 命中>=1 — hits=1
+PASS disp_on Task5 rcv_msg 0x0A6324 命中>=1 — hits=1
+PASS disp_on 消息缓冲 0x3FE56 半字 == 0x2000 — mbox+0x0C word=0x00C02000 lo16=0x2000
+PASS disp_on Task5 收到消息后进入处理 0x0A64BC 命中>=1 — hits=1
+PASS disp_on 阻塞基线 flag3 bit13 未置位 — pattern=0x00000000

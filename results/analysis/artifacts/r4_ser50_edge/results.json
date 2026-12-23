@@ -4,7 +4,7 @@
       "tag": "A_negcontrol",
       "env": {
         "D300_CF": "1",
-        "D300_CF_IMG": "/tmp/r4_edge_f22k0bl_.img",
+        "D300_CF_IMG": "/tmp/r4_edge_by1xpg1e.img",
         "D300_SER50_IRQ": "1",
         "D300_DISPATCH": "1",
         "D300_TIMER_TICK": "1",
@@ -58,7 +58,7 @@
       "tag": "B_no_stimulus",
       "env": {
         "D300_CF": "1",
-        "D300_CF_IMG": "/tmp/r4_edge_epezq5xe.img",
+        "D300_CF_IMG": "/tmp/r4_edge_x2xpkddq.img",
         "D300_SER50_IRQ": "1",
         "D300_DISPATCH": "1",
         "D300_TIMER_TICK": "1",
@@ -115,7 +115,7 @@
       "tag": "C_bit4_edge",
       "env": {
         "D300_CF": "1",
-        "D300_CF_IMG": "/tmp/r4_edge_hm__qr8v.img",
+        "D300_CF_IMG": "/tmp/r4_edge_bb3p9a9r.img",
         "D300_SER50_IRQ": "1",
         "D300_DISPATCH": "1",
         "D300_TIMER_TICK": "1",
@@ -155,7 +155,7 @@
         },
         {
           "name": "门控字节",
-          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x5F'}"
+          "value": "{'C61C': '0x08', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x5F'}"
         },
         {
           "name": "EDGE 事件条数",
@@ -173,7 +173,7 @@
         "1F": []
       },
       "gates": {
-        "C61C": "0x00",
+        "C61C": "0x08",
         "C747": "0x00",
         "C610": "0x00",
         "STS104": "0x5F"
@@ -186,7 +186,7 @@
       "tag": "D_bit5_edge",
       "env": {
         "D300_CF": "1",
-        "D300_CF_IMG": "/tmp/r4_edge_tmqipnec.img",
+        "D300_CF_IMG": "/tmp/r4_edge_byl5pgec.img",
         "D300_SER50_IRQ": "1",
         "D300_DISPATCH": "1",
         "D300_TIMER_TICK": "1",
@@ -257,7 +257,7 @@
       "tag": "E_reset_residue",
       "env": {
         "D300_CF": "1",
-        "D300_CF_IMG": "/tmp/r4_edge_zuetsu4t.img",
+        "D300_CF_IMG": "/tmp/r4_edge_pwwfuvwm.img",
         "D300_SER50_IRQ": "1",
         "D300_DISPATCH": "1",
         "D300_TIMER_TICK": "1",
@@ -317,7 +317,7 @@
         },
         {
           "name": "门控字节",
-          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x5F'}"
+          "value": "{'C61C': '0x08', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x5F'}"
         },
         {
           "name": "EDGE 事件条数",
@@ -343,7 +343,7 @@
         "1F": []
       },
       "gates": {
-        "C61C": "0x00",
+        "C61C": "0x08",
         "C747": "0x00",
         "C610": "0x00",
         "STS104": "0x5F"

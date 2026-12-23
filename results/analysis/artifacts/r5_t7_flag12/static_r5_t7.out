@@ -1,0 +1,781 @@
+==============================================================================
+反汇编 0x175192 .. 0x175760
+==============================================================================
+0x175192  stm1      reglist-hi-st=240
+0x175194  st        rs2=1
+0x175196  enter     u10=6
+0x175198  ldi:32    i32=2673471080, ri=9
+0x17519E  ldi:32    i32=2673433260, ri=10
+0x1751A4  ldi:32    i32=2673488360, ri=11
+0x1751AA  ldi:8     i8=255, ri=8
+0x1751AC  ldi:8     i8=12, ri=4
+0x1751AE  ldi:32    i32=4286578687, ri=5
+0x1751B4  ldi:8     i8=209, ri=12
+0x1751B6  extsb     ri=12
+0x1751B8  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFF7FFFFF mode=?
+0x1751BA  ldi:20    i20=65471, ri=4
+0x1751BE  ldi:32    i32=1179748, ri=12
+0x1751C4  call      ri=12
+0x1751C6  borl      u4=8, ri=11
+0x1751C8  ldi:32    i32=263326, ri=12
+0x1751CE  call      ri=12
+0x1751D0  ldi:32    i32=2673398796, ri=0
+0x1751D6  btsth     u4=4, ri=0
+0x1751D8  beq:d     cc=2, rel9=10
+0x1751DA  extsb     ri=8
+0x1751DC  mov       rj=10, ri=0
+0x1751DE  add       u4=6, ri=0
+0x1751E0  bandh     u4=14, ri=0
+0x1751E2  bra       cc=0, rel9=5
+0x1751E4  ldi:8     i8=20, ri=4
+0x1751E6  ldi:8     i8=219, ri=12
+0x1751E8  extsb     ri=12
+0x1751EA  int       u8=64  ; svc=tslp_tsk  timeout=0x00000014
+0x1751EC  nop       
+0x1751EE  ldi:32    i32=2673397805, ri=0
+0x1751F4  btstl     u4=2, ri=0
+0x1751F6  beq       cc=2, rel9=246
+0x1751F8  ldi:32    i32=1342177540, ri=0
+0x1751FE  btstl     u4=2, ri=0
+0x175200  beq       cc=2, rel9=4
+0x175202  ldi:32    i32=1183524, ri=12
+0x175208  call      ri=12
+0x17520A  ldi:32    i32=1179648, ri=12
+0x175210  call:d    ri=12
+0x175212  ldi:8     i8=64, ri=4
+0x175214  bandl     u4=7, ri=11
+0x175216  ldi:32    i32=1671172, ri=12
+0x17521C  call      ri=12
+0x17521E  ldi:8     i8=12, ri=4
+0x175220  ldi:32    i32=2147483648, ri=5
+0x175226  ldi:8     i8=208, ri=12
+0x175228  extsb     ri=12
+0x17522A  int       u8=64  ; svc=set_flg  id=0x0000000C pat=0x80000000 mode=?
+0x17522C  mov       rj=10, ri=0
+0x17522E  add       u4=6, ri=0
+0x175230  btsth     u4=1, ri=0
+0x175232  beq       cc=2, rel9=19
+0x175234  call      op5=0, rel12=800
+0x175236  cmp       u4=0, ri=4
+0x175238  beq:d     cc=2, rel9=14
+0x17523A  mov       rj=10, ri=0
+0x17523C  add       u4=4, ri=0
+0x17523E  btstl     u4=1, ri=0
+0x175240  beq       cc=2, rel9=9
+0x175242  ldi:8     i8=14, ri=4
+0x175244  ldi:32    i32=536870912, ri=5
+0x17524A  ldi:8     i8=208, ri=12
+0x17524C  extsb     ri=12
+0x17524E  int       u8=64  ; svc=set_flg  id=0x0000000E pat=0x20000000 mode=?
+0x175250  nop       
+0x175252  bra       cc=0, rel9=3
+0x175254  mov       rj=10, ri=0
+0x175256  add       u4=6, ri=0
+0x175258  bandh     u4=14, ri=0
+0x17525A  mov       rj=14, ri=4
+0x17525C  add2      m4=4, ri=4
+0x17525E  ldi:8     i8=12, ri=5
+0x175260  ldi:32    i32=2728418844, ri=6
+0x175266  ldi:8     i8=2, ri=7
+0x175268  mov       rj=8, ri=13
+0x17526A  ldi:32    i32=4294967126, ri=12
+0x175270  int       u8=64  ; svc=twai_flg  id=0x0000000C pat=0xA2A05E1C mode=0x00000002
+0x175272  nop       
+0x175274  st        rj=4, ri=13
+0x175276  mov       rj=12, ri=4
+0x175278  cmp       u4=0, ri=4
+0x17527A  beq       cc=2, rel9=4
+0x17527C  ldi:32    i32=1529660, ri=12
+0x175282  jmp       ri=12
+0x175284  ld        disp10=253, ri=0
+0x175286  ldi:32    i32=8388608, ri=1
+0x17528C  and       rj=1, ri=0
+0x17528E  beq       cc=2, rel9=109
+0x175290  mov       rj=14, ri=0
+0x175292  add2      m4=8, ri=0
+0x175294  st        disp10=251, ri=0
+0x175296  ld        disp10=251, ri=4
+0x175298  ldi:8     i8=14, ri=5
+0x17529A  ldi:32    i32=268435456, ri=6
+0x1752A0  ldi:8     i8=2, ri=7
+0x1752A2  ldi:8     i8=150, ri=12
+0x1752A4  extsb     ri=12
+0x1752A6  int       u8=64  ; svc=pol_flg  id=0x0000000E pat=0x10000000 mode=0x00000002
+0x1752A8  nop       
+0x1752AA  st        rj=4, ri=13
+0x1752AC  mov       rj=12, ri=4
+0x1752AE  cmp       u4=0, ri=4
+0x1752B0  bne       cc=3, rel9=72
+0x1752B2  ldi:32    i32=4286578687, ri=5
+0x1752B8  ldi:8     i8=209, ri=12
+0x1752BA  ldi:8     i8=12, ri=4
+0x1752BC  extsb     ri=12
+0x1752BE  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFF7FFFFF mode=0x00000002
+0x1752C0  nop       
+0x1752C2  ldi:32    i32=2673479787, ri=12
+0x1752C8  ldub      rj=12, ri=0
+0x1752CA  cmp       u4=2, ri=0
+0x1752CC  beq:d     cc=2, rel9=2
+0x1752CE  ldi:8     i8=1, ri=4
+0x1752D0  ldi:8     i8=0, ri=4
+0x1752D2  mov       rj=10, ri=0
+0x1752D4  extub     ri=4
+0x1752D6  ldi:8     i8=1, ri=13
+0x1752D8  and       rj=4, ri=13
+0x1752DA  beq:d     cc=2, rel9=3
+0x1752DC  add       u4=6, ri=0
+0x1752DE  borh      u4=1, ri=0
+0x1752E0  bra       cc=0, rel9=1
+0x1752E2  bandh     u4=14, ri=0
+0x1752E4  call:d    op5=1, rel12=771
+0x1752E6  ldi:8     i8=255, ri=8
+0x1752E8  ldi:32    i32=1509502, ri=12
+0x1752EE  call:d    ri=12
+0x1752F0  ldi:8     i8=1, ri=4
+0x1752F2  ldi:20    i20=65471, ri=4
+0x1752F6  ldi:32    i32=1179748, ri=12
+0x1752FC  call      ri=12
+0x1752FE  bra:d     cc=0, rel9=6
+0x175300  extsb     ri=8
+0x175302  ldi:8     i8=50, ri=4
+0x175304  ldi:8     i8=219, ri=12
+0x175306  extsb     ri=12
+0x175308  int       u8=64  ; svc=tslp_tsk  timeout=0x00000032
+0x17530A  nop       
+0x17530C  ldi:32    i32=2673397903, ri=12
+0x175312  ldub      rj=12, ri=0
+0x175314  cmp       u4=0, ri=0
+0x175316  bne       cc=3, rel9=245
+0x175318  ldi:32    i32=2673397915, ri=0
+0x17531E  btsth     u4=8, ri=0
+0x175320  bne       cc=3, rel9=240
+0x175322  ldi:32    i32=1179648, ri=12
+0x175328  call:d    ri=12
+0x17532A  ldi:8     i8=64, ri=4
+0x17532C  ldi:8     i8=12, ri=4
+0x17532E  ldi:32    i32=2147483648, ri=5
+0x175334  ldi:8     i8=208, ri=12
+0x175336  extsb     ri=12
+0x175338  int       u8=64  ; svc=set_flg  id=0x0000000C pat=0x80000000 mode=?
+0x17533A  mov       rj=10, ri=0
+0x17533C  add       u4=6, ri=0
+0x17533E  bandh     u4=14, ri=0
+0x175340  bra       cc=0, rel9=140
+0x175342  ldi:8     i8=14, ri=4
+0x175344  ldi:32    i32=8388608, ri=5
+0x17534A  ldi:8     i8=208, ri=12
+0x17534C  extsb     ri=12
+0x17534E  int       u8=64  ; svc=set_flg  id=0x0000000E pat=0x00800000 mode=?
+0x175350  ld        disp10=251, ri=4
+0x175352  ldi:8     i8=14, ri=5
+0x175354  ldi:32    i32=268435456, ri=6
+0x17535A  ldi:8     i8=2, ri=7
+0x17535C  ldi:8     i8=50, ri=13
+0x17535E  ldi:32    i32=4294967126, ri=12
+0x175364  int       u8=64  ; svc=twai_flg  id=0x0000000E pat=0x10000000 mode=0x00000002
+0x175366  nop       
+0x175368  st        rj=4, ri=13
+0x17536A  ld        disp10=253, ri=0
+0x17536C  ldi:32    i32=536870912, ri=1
+0x175372  and       rj=1, ri=0
+0x175374  beq       cc=2, rel9=24
+0x175376  ldi:8     i8=12, ri=4
+0x175378  ldi:32    i32=3758096383, ri=5
+0x17537E  ldi:8     i8=209, ri=12
+0x175380  extsb     ri=12
+0x175382  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xDFFFFFFF mode=0x00000002
+0x175384  nop       
+0x175386  call:d    op5=1, rel12=690
+0x175388  ldi:8     i8=255, ri=8
+0x17538A  extsb     ri=8
+0x17538C  ldi:32    i32=1509502, ri=12
+0x175392  call:d    ri=12
+0x175394  ldi:8     i8=1, ri=4
+0x175396  ldi:8     i8=12, ri=4
+0x175398  ldi:32    i32=2147483648, ri=5
+0x17539E  ldi:8     i8=208, ri=12
+0x1753A0  extsb     ri=12
+0x1753A2  int       u8=64  ; svc=set_flg  id=0x0000000C pat=0x80000000 mode=?
+0x1753A4  nop       
+0x1753A6  ld        disp10=253, ri=0
+0x1753A8  ldi:8     i8=4, ri=1
+0x1753AA  and       rj=1, ri=0
+0x1753AC  beq       cc=2, rel9=39
+0x1753AE  ldi:8     i8=251, ri=5
+0x1753B0  ldi:8     i8=209, ri=12
+0x1753B2  ldi:8     i8=12, ri=4
+0x1753B4  extsb     ri=5
+0x1753B6  extsb     ri=12
+0x1753B8  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0x000000FB mode=?
+0x1753BA  nop       
+0x1753BC  ldi:8     i8=156, ri=13
+0x1753BE  ld        rj=9, ri=0
+0x1753C0  cmp       u4=0, ri=0
+0x1753C2  beq       cc=2, rel9=28
+0x1753C4  call:d    op5=1, rel12=659
+0x1753C6  ldi:8     i8=255, ri=8
+0x1753C8  ldi:32    i32=2673479787, ri=12
+0x1753CE  ldub      rj=12, ri=0
+0x1753D0  extsb     ri=8
+0x1753D2  cmp       u4=2, ri=0
+0x1753D4  bne       cc=3, rel9=6
+0x1753D6  ldi:32    i32=1509502, ri=12
+0x1753DC  call:d    ri=12
+0x1753DE  ldi:8     i8=0, ri=4
+0x1753E0  bra       cc=0, rel9=5
+0x1753E2  ldi:32    i32=1509502, ri=12
+0x1753E8  call:d    ri=12
+0x1753EA  ldi:8     i8=1, ri=4
+0x1753EC  ldi:8     i8=12, ri=4
+0x1753EE  ldi:32    i32=2147483648, ri=5
+0x1753F4  ldi:8     i8=208, ri=12
+0x1753F6  extsb     ri=12
+0x1753F8  int       u8=64  ; svc=set_flg  id=0x0000000C pat=0x80000000 mode=?
+0x1753FA  nop       
+0x1753FC  ld        disp10=253, ri=0
+0x1753FE  ldi:32    i32=2147483648, ri=1
+0x175404  and       rj=1, ri=0
+0x175406  beq       cc=2, rel9=123
+0x175408  ldi:8     i8=12, ri=4
+0x17540A  ldi:32    i32=2147483647, ri=5
+0x175410  ldi:8     i8=209, ri=12
+0x175412  extsb     ri=12
+0x175414  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0x7FFFFFFF mode=?
+0x175416  nop       
+0x175418  call      op5=0, rel12=558
+0x17541A  cmp       u4=0, ri=4
+0x17541C  beq       cc=2, rel9=89
+0x17541E  borl      u4=8, ri=11
+0x175420  ldi:32    i32=2673398911, ri=12
+0x175426  ldub      rj=12, ri=0
+0x175428  ldi:8     i8=15, ri=1
+0x17542A  and       rj=1, ri=0
+0x17542C  cmp       u4=0, ri=0
+0x17542E  ble       cc=12, rel9=20
+0x175430  ldi:32    i32=1188848, ri=12
+0x175436  call      ri=12
+0x175438  ldi:8     i8=20, ri=4
+0x17543A  ldi:8     i8=219, ri=12
+0x17543C  extsb     ri=12
+0x17543E  int       u8=64  ; svc=tslp_tsk  timeout=0x00000014
+0x175440  ldi:8     i8=12, ri=4
+0x175442  ldi:32    i32=2147483648, ri=5
+0x175448  ldi:8     i8=208, ri=12
+0x17544A  extsb     ri=12
+0x17544C  int       u8=64  ; svc=set_flg  id=0x0000000C pat=0x80000000 mode=?
+0x17544E  nop       
+0x175450  ldi:32    i32=1528410, ri=12
+0x175456  jmp       ri=12
+0x175458  ldi:32    i32=2673397910, ri=12
+0x17545E  ldub      rj=12, ri=0
+0x175460  ldi:8     i8=3, ri=1
+0x175462  and       rj=1, ri=0
+0x175464  cmp       u4=3, ri=0
+0x175466  bne       cc=3, rel9=4
+0x175468  ldi:32    i32=2673395248, ri=0
+0x17546E  borh      u4=8, ri=0
+0x175470  call      op5=0, rel12=370
+0x175472  cmp       u4=0, ri=4
+0x175474  beq       cc=2, rel9=29
+0x175476  ldi:32    i32=2673479787, ri=12
+0x17547C  ldub      rj=12, ri=0
+0x17547E  cmp       u4=2, ri=0
+0x175480  bne       cc=3, rel9=6
+0x175482  ldi:32    i32=1508974, ri=12
+0x175488  call:d    ri=12
+0x17548A  ldi:8     i8=0, ri=4
+0x17548C  bra       cc=0, rel9=5
+0x17548E  ldi:32    i32=1508974, ri=12
+0x175494  call:d    ri=12
+0x175496  ldi:8     i8=1, ri=4
+0x175498  ldi:8     i8=14, ri=4
+0x17549A  ldi:32    i32=2147483648, ri=5
+0x1754A0  ldi:8     i8=208, ri=12
+0x1754A2  extsb     ri=12
+0x1754A4  int       u8=64  ; svc=set_flg  id=0x0000000E pat=0x80000000 mode=?
+0x1754A6  nop       
+0x1754A8  call:d    op5=1, rel12=545
+0x1754AA  ldi:8     i8=20, ri=8
+0x1754AC  bandl     u4=7, ri=11
+0x1754AE  bra       cc=0, rel9=39
+0x1754B0  ldi:8     i8=20, ri=4
+0x1754B2  ldi:8     i8=219, ri=12
+0x1754B4  extsb     ri=12
+0x1754B6  int       u8=64  ; svc=tslp_tsk  timeout=0x00000014
+0x1754B8  ldi:8     i8=12, ri=4
+0x1754BA  ldi:32    i32=2147483648, ri=5
+0x1754C0  ldi:8     i8=208, ri=12
+0x1754C2  extsb     ri=12
+0x1754C4  int       u8=64  ; svc=set_flg  id=0x0000000C pat=0x80000000 mode=?
+0x1754C6  nop       
+0x1754C8  ldi:32    i32=1528410, ri=12
+0x1754CE  jmp       ri=12
+0x1754D0  mov       rj=10, ri=0
+0x1754D2  add       u4=6, ri=0
+0x1754D4  bandh     u4=14, ri=0
+0x1754D6  call:d    op5=1, rel12=522
+0x1754D8  ldi:8     i8=255, ri=8
+0x1754DA  ldi:32    i32=1509502, ri=12
+0x1754E0  call:d    ri=12
+0x1754E2  ldi:8     i8=1, ri=4
+0x1754E4  ldi:8     i8=14, ri=4
+0x1754E6  ldi:32    i32=2147483648, ri=5
+0x1754EC  ldi:8     i8=208, ri=12
+0x1754EE  extsb     ri=12
+0x1754F0  int       u8=64  ; svc=set_flg  id=0x0000000E pat=0x80000000 mode=?
+0x1754F2  bandl     u4=7, ri=11
+0x1754F4  ldi:32    i32=1528410, ri=12
+0x1754FA  jmp:d     ri=12
+0x1754FC  extsb     ri=8
+0x1754FE  ld        disp10=253, ri=0
+0x175500  ldi:20    i20=1024, ri=1
+0x175504  and       rj=1, ri=0
+0x175506  beq       cc=2, rel9=16
+0x175508  ldi:32    i32=4294966271, ri=5
+0x17550E  ldi:8     i8=209, ri=12
+0x175510  ldi:8     i8=12, ri=4
+0x175512  extsb     ri=12
+0x175514  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFFFFFBFF mode=?
+0x175516  nop       
+0x175518  ldi:8     i8=179, ri=13
+0x17551A  ldub      rj=9, ri=0
+0x17551C  cmp       u4=0, ri=0
+0x17551E  beq       cc=2, rel9=4
+0x175520  ldi:32    i32=1491636, ri=12
+0x175526  call      ri=12
+0x175528  ld        disp10=253, ri=0
+0x17552A  ldi:20    i20=16384, ri=1
+0x17552E  and       rj=1, ri=0
+0x175530  beq       cc=2, rel9=12
+0x175532  ldi:8     i8=12, ri=4
+0x175534  ldi:32    i32=4294950911, ri=5
+0x17553A  ldi:8     i8=209, ri=12
+0x17553C  extsb     ri=12
+0x17553E  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFFFFBFFF mode=?
+0x175540  nop       
+0x175542  ldi:32    i32=1491920, ri=12
+0x175548  call      ri=12
+0x17554A  ld        disp10=253, ri=0
+0x17554C  ldi:32    i32=33554432, ri=1
+0x175552  and       rj=1, ri=0
+0x175554  beq       cc=2, rel9=12
+0x175556  ldi:8     i8=12, ri=4
+0x175558  ldi:32    i32=4261412863, ri=5
+0x17555E  ldi:8     i8=209, ri=12
+0x175560  extsb     ri=12
+0x175562  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFDFFFFFF mode=?
+0x175564  nop       
+0x175566  ldi:32    i32=1492340, ri=12
+0x17556C  call      ri=12
+0x17556E  ld        disp10=253, ri=0
+0x175570  ldi:8     i8=8, ri=1
+0x175572  and       rj=1, ri=0
+0x175574  beq       cc=2, rel9=11
+0x175576  ldi:8     i8=12, ri=4
+0x175578  ldi:8     i8=247, ri=5
+0x17557A  extsb     ri=5
+0x17557C  ldi:8     i8=209, ri=12
+0x17557E  extsb     ri=12
+0x175580  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0x000000F7 mode=?
+0x175582  nop       
+0x175584  ldi:32    i32=1492474, ri=12
+0x17558A  call      ri=12
+0x17558C  ld        disp10=253, ri=0
+0x17558E  ldi:20    i20=2048, ri=1
+0x175592  and       rj=1, ri=0
+0x175594  beq       cc=2, rel9=16
+0x175596  ldi:8     i8=12, ri=4
+0x175598  ldi:32    i32=4294965247, ri=5
+0x17559E  ldi:8     i8=209, ri=12
+0x1755A0  extsb     ri=12
+0x1755A2  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFFFFF7FF mode=?
+0x1755A4  nop       
+0x1755A6  ldi:32    i32=1493300, ri=12
+0x1755AC  call      ri=12
+0x1755AE  ldi:32    i32=1493084, ri=12
+0x1755B4  call      ri=12
+0x1755B6  ld        disp10=253, ri=0
+0x1755B8  ldi:20    i20=4096, ri=1
+0x1755BC  and       rj=1, ri=0
+0x1755BE  beq       cc=2, rel9=25
+0x1755C0  ldi:32    i32=4294963199, ri=5
+0x1755C6  ldi:8     i8=209, ri=12
+0x1755C8  ldi:8     i8=12, ri=4
+0x1755CA  extsb     ri=12
+0x1755CC  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFFFFEFFF mode=?
+0x1755CE  nop       
+0x1755D0  ldi:8     i8=178, ri=13
+0x1755D2  ldub      rj=9, ri=0
+0x1755D4  cmp       u4=3, ri=0
+0x1755D6  bne       cc=3, rel9=13
+0x1755D8  ldi:8     i8=0, ri=0
+0x1755DA  ldi:32    i32=2673394828, ri=12
+0x1755E0  st        rj=12, ri=0
+0x1755E2  ldi:32    i32=1494124, ri=12
+0x1755E8  call      ri=12
+0x1755EA  ldi:32    i32=1492642, ri=12
+0x1755F0  call      ri=12
+0x1755F2  ld        disp10=253, ri=0
+0x1755F4  ldi:32    i32=2097152, ri=1
+0x1755FA  and       rj=1, ri=0
+0x1755FC  beq       cc=2, rel9=12
+0x1755FE  ldi:8     i8=12, ri=4
+0x175600  ldi:32    i32=4292870143, ri=5
+0x175606  ldi:8     i8=209, ri=12
+0x175608  extsb     ri=12
+0x17560A  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFFDFFFFF mode=?
+0x17560C  nop       
+0x17560E  ldi:32    i32=1493856, ri=12
+0x175614  call      ri=12
+0x175616  ld        disp10=253, ri=0
+0x175618  ldi:20    i20=512, ri=1
+0x17561C  and       rj=1, ri=0
+0x17561E  beq       cc=2, rel9=65
+0x175620  ldi:8     i8=12, ri=4
+0x175622  ldi:32    i32=4294966783, ri=5
+0x175628  ldi:8     i8=209, ri=12
+0x17562A  extsb     ri=12
+0x17562C  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0xFFFFFDFF mode=?
+0x17562E  nop       
+0x175630  ldi:32    i32=1663654, ri=12
+0x175636  call:d    ri=12
+0x175638  ldi:8     i8=2, ri=4
+0x17563A  ldi:32    i32=1493362, ri=12
+0x175640  call      ri=12
+0x175642  ldi:32    i32=1492096, ri=12
+0x175648  call      ri=12
+0x17564A  ldi:32    i32=1492642, ri=12
+0x175650  call      ri=12
+0x175652  ldi:32    i32=1493196, ri=12
+0x175658  call      ri=12
+0x17565A  ldi:8     i8=0, ri=0
+0x17565C  ldi:8     i8=186, ri=13
+0x17565E  stb       rj=9, ri=0
+0x175660  mov       rj=14, ri=4
+0x175662  add2      m4=12, ri=4
+0x175664  ldi:8     i8=12, ri=5
+0x175666  ldi:8     i8=16, ri=6
+0x175668  ldi:8     i8=2, ri=7
+0x17566A  ldi:8     i8=150, ri=12
+0x17566C  extsb     ri=12
+0x17566E  int       u8=64  ; svc=pol_flg  id=0x0000000C pat=0x00000010 mode=0x00000002
+0x175670  nop       
+0x175672  st        rj=4, ri=13
+0x175674  mov       rj=12, ri=4
+0x175676  cmp       u4=0, ri=4
+0x175678  beq       cc=2, rel9=4
+0x17567A  ldi:32    i32=1528410, ri=12
+0x175680  jmp:d     ri=12
+0x175682  ldi:8     i8=12, ri=4
+0x175684  ldi:8     i8=207, ri=5
+0x175686  extsb     ri=5
+0x175688  ldi:8     i8=209, ri=12
+0x17568A  extsb     ri=12
+0x17568C  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0x000000CF mode=0x00000002
+0x17568E  ldi:8     i8=239, ri=4
+0x175690  ldi:32    i32=1205098, ri=12
+0x175696  call:d    ri=12
+0x175698  extsb     ri=4
+0x17569A  ldi:32    i32=1528410, ri=12
+0x1756A0  jmp       ri=12
+0x1756A2  ld        disp10=253, ri=0
+0x1756A4  ldi:8     i8=16, ri=1
+0x1756A6  and       rj=1, ri=0
+0x1756A8  bne       cc=3, rel9=4
+0x1756AA  ldi:32    i32=1528410, ri=12
+0x1756B0  jmp       ri=12
+0x1756B2  ldi:32    i32=1205216, ri=12
+0x1756B8  call:d    ri=12
+0x1756BA  ldi:8     i8=16, ri=4
+0x1756BC  mov       rj=14, ri=0
+0x1756BE  add2      m4=12, ri=0
+0x1756C0  st        disp10=252, ri=0
+0x1756C2  ld        disp10=252, ri=4
+0x1756C4  ldi:8     i8=12, ri=5
+0x1756C6  ldi:32    i32=2155872256, ri=6
+0x1756CC  ldi:8     i8=2, ri=7
+0x1756CE  ldi:20    i20=600, ri=13
+0x1756D2  ldi:32    i32=4294967126, ri=12
+0x1756D8  int       u8=64  ; svc=twai_flg  id=0x0000000C pat=0x80800000 mode=0x00000002
+0x1756DA  nop       
+0x1756DC  ldi:32    i32=1663542, ri=12
+0x1756E2  call:d    ri=12
+0x1756E4  st        rj=4, ri=13
+0x1756E6  cmp       u4=0, ri=4
+0x1756E8  beq       cc=2, rel9=4
+0x1756EA  ldi:32    i32=1528410, ri=12
+0x1756F0  jmp       ri=12
+0x1756F2  ld        disp10=252, ri=4
+0x1756F4  ldi:8     i8=12, ri=5
+0x1756F6  ldi:8     i8=32, ri=6
+0x1756F8  ldi:8     i8=2, ri=7
+0x1756FA  ldi:8     i8=150, ri=12
+0x1756FC  extsb     ri=12
+0x1756FE  int       u8=64  ; svc=pol_flg  id=0x0000000C pat=0x00000020 mode=0x00000002
+0x175700  nop       
+0x175702  st        rj=4, ri=13
+0x175704  mov       rj=12, ri=4
+0x175706  cmp       u4=0, ri=4
+0x175708  bne       cc=3, rel9=5
+0x17570A  ldi:32    i32=1663522, ri=12
+0x175710  call      ri=12
+0x175712  bra       cc=0, rel9=4
+0x175714  ldi:32    i32=1663456, ri=12
+0x17571A  call      ri=12
+0x17571C  ldi:8     i8=12, ri=4
+0x17571E  ldi:8     i8=207, ri=5
+0x175720  extsb     ri=5
+0x175722  ldi:8     i8=209, ri=12
+0x175724  extsb     ri=12
+0x175726  int       u8=64  ; svc=clr_flg  id=0x0000000C pat=0x000000CF mode=?
+0x175728  ldi:8     i8=239, ri=4
+0x17572A  ldi:32    i32=1205098, ri=12
+0x175730  call:d    ri=12
+0x175732  extsb     ri=4
+0x175734  ldi:32    i32=1528410, ri=12
+0x17573A  jmp       ri=12
+0x17573C  ldi:8     i8=171, ri=0
+0x17573E  extsb     ri=0
+0x175740  cmp       rj=0, ri=4
+0x175742  beq       cc=2, rel9=4
+0x175744  ldi:32    i32=1528410, ri=12
+0x17574A  jmp       ri=12
+0x17574C  call      op5=0, rel12=221
+0x17574E  ldi:32    i32=1528410, ri=12
+0x175754  jmp       ri=12
+0x175756  stm1      reglist-hi-st=192
+0x175758  st        rs2=1
+0x17575A  ldi:32    i32=2673398952, ri=4
+
+==============================================================================
+全镜像 flag 12 相关 svc 站点
+==============================================================================
+0x1201E2  set_flg   id=12 pat=0x00800000 mode=?
+0x1203A8  set_flg   id=12 pat=0x80000000 mode=?
+0x1268C6  set_flg   id=12 pat=0x00200000 mode=?
+0x126BE6  set_flg   id=12 pat=0x00000100 mode=?
+0x12EC80  set_flg   id=12 pat=0x00020000 mode=?
+0x12ED80  set_flg   id=12 pat=0x00002000 mode=?
+0x12EDE2  set_flg   id=12 pat=0x00100000 mode=?
+0x12EE62  set_flg   id=12 pat=0x00040000 mode=?
+0x12F06A  set_flg   id=12 pat=0x00080000 mode=?
+0x12F0E0  set_flg   id=12 pat=0x00004000 mode=?
+0x12F1F2  set_flg   id=12 pat=0x00004000 mode=?
+0x12F20E  set_flg   id=12 pat=0x00008000 mode=?
+0x12F282  set_flg   id=12 pat=0x10000000 mode=?
+0x12F292  set_flg   id=12 pat=0x08000000 mode=?
+0x12F2A2  set_flg   id=12 pat=0x04000000 mode=?
+0x12F2F6  set_flg   id=12 pat=0x00000400 mode=?
+0x12F642  set_flg   id=12 pat=0x00000800 mode=?
+0x12F6B2  set_flg   id=12 pat=0x00000040 mode=?
+0x12F738  set_flg   id=12 pat=0x02000000 mode=?
+0x12F774  set_flg   id=12 pat=0x00000008 mode=?
+0x1302E8  set_flg   id=12 pat=0x00001000 mode=?
+0x1354A2  set_flg   id=12 pat=0x00001000 mode=?
+0x15AE4E  set_flg   id=12 pat=0x00400000 mode=?
+0x1680A6  set_flg   id=12 pat=0x00000030 mode=?
+0x1680B2  set_flg   id=12 pat=0x00000010 mode=?
+0x1680C8  set_flg   id=12 pat=0x00000010 mode=?
+0x168572  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x168594  twai_flg  id=12 pat=0x00004000 mode=2
+0x168604  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x169116  clr_flg   id=12 pat=0xFFEFFFFF mode=?
+0x169146  twai_flg  id=12 pat=0x00100000 mode=2
+0x16921A  clr_flg   id=12 pat=0xFFFFEFFF mode=?
+0x16928A  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x1692B2  clr_flg   id=12 pat=0xFFEFFFFF mode=?
+0x1692E0  twai_flg  id=12 pat=0x00100000 mode=2
+0x169546  clr_flg   id=12 pat=0xFDFFFFFF mode=?
+0x169552  clr_flg   id=12 pat=0x000000BF mode=?
+0x169572  twai_flg  id=12 pat=0x00000040 mode=2
+0x169632  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x169790  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x1697A8  twai_flg  id=12 pat=0x00040000 mode=2
+0x1697D2  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16A3D0  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x16A3F2  twai_flg  id=12 pat=0x00004000 mode=2
+0x16A45C  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x16B838  clr_flg   id=12 pat=0x000000F7 mode=?
+0x16B9B2  clr_flg   id=12 pat=0xFDFFFFFF mode=?
+0x16B9CC  twai_flg  id=12 pat=0x02000000 mode=2
+0x16B9EE  clr_flg   id=12 pat=0xFDFFFFFF mode=2
+0x16C006  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16C02A  twai_flg  id=12 pat=0x00040000 mode=2
+0x16C05A  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16C14C  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16C170  twai_flg  id=12 pat=0x00040000 mode=2
+0x16C1A0  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16C1EE  twai_flg  id=12 pat=0x00000080 mode=2
+0x16C2F4  pol_flg   id=12 pat=0x00000100 mode=2
+0x16CAB2  clr_flg   id=12 pat=0xFFFFFEFF mode=?
+0x16CAC0  clr_flg   id=12 pat=0xFFFFFF7F mode=?
+0x16CACE  clr_flg   id=12 pat=0xFFFF7FFF mode=?
+0x16CB0A  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16CB30  twai_flg  id=12 pat=0x00040000 mode=2
+0x16CB4E  clr_flg   id=12 pat=0xFFFBFFFF mode=2
+0x16CB86  clr_flg   id=12 pat=0xFFFF7FFF mode=?
+0x16CBAA  twai_flg  id=12 pat=0x00008000 mode=2
+0x16CBD0  clr_flg   id=12 pat=0xFFFF7FFF mode=2
+0x16CBF4  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x16CC3C  twai_flg  id=12 pat=0x00040000 mode=2
+0x16CC5A  clr_flg   id=12 pat=0xFFFBFFFF mode=2
+0x17037C  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x1703A0  twai_flg  id=12 pat=0x00040000 mode=2
+0x1703D0  clr_flg   id=12 pat=0xFFFBFFFF mode=?
+0x17041E  clr_flg   id=12 pat=0xFFFDFFFF mode=?
+0x170442  twai_flg  id=12 pat=0x00020000 mode=2
+0x170472  clr_flg   id=12 pat=0xFFFDFFFF mode=?
+0x170522  clr_flg   id=12 pat=0xFFF7FFFF mode=?
+0x170546  twai_flg  id=12 pat=0x00080000 mode=2
+0x17056E  clr_flg   id=12 pat=0xFFF7FFFF mode=?
+0x1705AC  clr_flg   id=12 pat=0xFFFDFFFF mode=?
+0x1705D0  twai_flg  id=12 pat=0x00020000 mode=2
+0x170600  clr_flg   id=12 pat=0xFFFDFFFF mode=?
+0x1708D8  wai_flg   id=12 pat=0x01000000 mode=2
+0x170A22  pol_flg   id=12 pat=0x00000010 mode=2
+0x170A38  clr_flg   id=12 pat=0x000000CF mode=2
+0x170A9E  set_flg   id=12 pat=0x01000000 mode=?
+0x170AC2  set_flg   id=12 pat=0x01000000 mode=?
+0x170AE4  clr_flg   id=12 pat=0xFEFFFFFF mode=?
+0x171AEC  set_flg   id=12 pat=0x00000004 mode=?
+0x1751B8  clr_flg   id=12 pat=0xFF7FFFFF mode=?
+0x17522A  set_flg   id=12 pat=0x80000000 mode=?
+0x175270  twai_flg  id=12 pat=0xA2A05E1C mode=2
+0x1752BE  clr_flg   id=12 pat=0xFF7FFFFF mode=2
+0x175338  set_flg   id=12 pat=0x80000000 mode=?
+0x175382  clr_flg   id=12 pat=0xDFFFFFFF mode=2
+0x1753A2  set_flg   id=12 pat=0x80000000 mode=?
+0x1753B8  clr_flg   id=12 pat=0x000000FB mode=?
+0x1753F8  set_flg   id=12 pat=0x80000000 mode=?
+0x175414  clr_flg   id=12 pat=0x7FFFFFFF mode=?
+0x17544C  set_flg   id=12 pat=0x80000000 mode=?
+0x1754C4  set_flg   id=12 pat=0x80000000 mode=?
+0x175514  clr_flg   id=12 pat=0xFFFFFBFF mode=?
+0x17553E  clr_flg   id=12 pat=0xFFFFBFFF mode=?
+0x175562  clr_flg   id=12 pat=0xFDFFFFFF mode=?
+0x175580  clr_flg   id=12 pat=0x000000F7 mode=?
+0x1755A2  clr_flg   id=12 pat=0xFFFFF7FF mode=?
+0x1755CC  clr_flg   id=12 pat=0xFFFFEFFF mode=?
+0x17560A  clr_flg   id=12 pat=0xFFDFFFFF mode=?
+0x17562C  clr_flg   id=12 pat=0xFFFFFDFF mode=?
+0x17566E  pol_flg   id=12 pat=0x00000010 mode=2
+0x17568C  clr_flg   id=12 pat=0x000000CF mode=2
+0x1756D8  twai_flg  id=12 pat=0x80800000 mode=2
+0x1756FE  pol_flg   id=12 pat=0x00000020 mode=2
+0x175726  clr_flg   id=12 pat=0x000000CF mode=?
+0x175870  set_flg   id=12 pat=0x80000000 mode=?
+0x175904  set_flg   id=12 pat=0x00000001 mode=?
+0x17591C  wai_flg   id=12 pat=0x00000001 mode=2
+0x17592C  clr_flg   id=12 pat=0x000000FE mode=2
+0x175962  set_flg   id=12 pat=0x00000001 mode=?
+0x175974  wai_flg   id=12 pat=0x00000001 mode=2
+0x175984  clr_flg   id=12 pat=0x000000FE mode=2
+0x175998  set_flg   id=12 pat=0x00000001 mode=?
+0x1759C0  wai_flg   id=12 pat=0x00000001 mode=2
+0x1759D0  clr_flg   id=12 pat=0x000000FE mode=2
+0x175A12  set_flg   id=12 pat=0x00000001 mode=?
+0x175A34  wai_flg   id=12 pat=0x00000001 mode=2
+0x175A44  clr_flg   id=12 pat=0x000000FE mode=2
+0x175A7C  set_flg   id=12 pat=0x00000001 mode=?
+0x1778E4  clr_flg   id=12 pat=0xFBFFFFFF mode=?
+0x177906  wai_flg   id=12 pat=0x04000000 mode=2
+0x177932  clr_flg   id=12 pat=0xFBFFFFFF mode=?
+0x177950  wai_flg   id=12 pat=0x04000000 mode=2
+0x1790DE  clr_flg   id=12 pat=0xEFFFFFFF mode=?
+0x1790EC  clr_flg   id=12 pat=0xF7FFFFFF mode=?
+0x17910C  wai_flg   id=12 pat=0x10000000 mode=2
+0x179120  wai_flg   id=12 pat=0x08000000 mode=2
+0x17CF62  set_flg   id=12 pat=0x00000200 mode=?
+0x192486  wai_flg   id=12 pat=0x00000002 mode=2
+0x192496  clr_flg   id=12 pat=0x000000FD mode=2
+0x1924A8  set_flg   id=12 pat=0x00000002 mode=?
+0x19254C  wai_flg   id=12 pat=0x00000002 mode=2
+0x19255C  clr_flg   id=12 pat=0x000000FD mode=2
+0x19256E  set_flg   id=12 pat=0x00000002 mode=?
+0x19272C  wai_flg   id=12 pat=0x00000002 mode=2
+0x19273C  clr_flg   id=12 pat=0x000000FD mode=2
+0x192790  set_flg   id=12 pat=0x00000002 mode=?
+0x1927EA  set_flg   id=12 pat=0x00000002 mode=?
+0x19280A  set_flg   id=12 pat=0x00000002 mode=?
+0x19633A  set_flg   id=12 pat=0x20000000 mode=?
+0x199392  set_flg   id=12 pat=0x00000200 mode=?
+
+==============================================================================
+T7 体内 (0x175192..0x175900) svc 全表
+==============================================================================
+0x1751B8  clr_flg   id=0x0000000C pat=0xFF7FFFFF mode=?
+0x1751EA  tslp_tsk  timeout=0x00000014
+0x17522A  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x17524E  set_flg   id=0x0000000E pat=0x20000000 mode=?
+0x175270  twai_flg  id=0x0000000C pat=0xA2A05E1C mode=0x00000002
+0x1752A6  pol_flg   id=0x0000000E pat=0x10000000 mode=0x00000002
+0x1752BE  clr_flg   id=0x0000000C pat=0xFF7FFFFF mode=0x00000002
+0x175308  tslp_tsk  timeout=0x00000032
+0x175338  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x17534E  set_flg   id=0x0000000E pat=0x00800000 mode=?
+0x175364  twai_flg  id=0x0000000E pat=0x10000000 mode=0x00000002
+0x175382  clr_flg   id=0x0000000C pat=0xDFFFFFFF mode=0x00000002
+0x1753A2  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x1753B8  clr_flg   id=0x0000000C pat=0x000000FB mode=?
+0x1753F8  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x175414  clr_flg   id=0x0000000C pat=0x7FFFFFFF mode=?
+0x17543E  tslp_tsk  timeout=0x00000014
+0x17544C  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x1754A4  set_flg   id=0x0000000E pat=0x80000000 mode=?
+0x1754B6  tslp_tsk  timeout=0x00000014
+0x1754C4  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x1754F0  set_flg   id=0x0000000E pat=0x80000000 mode=?
+0x175514  clr_flg   id=0x0000000C pat=0xFFFFFBFF mode=?
+0x17553E  clr_flg   id=0x0000000C pat=0xFFFFBFFF mode=?
+0x175562  clr_flg   id=0x0000000C pat=0xFDFFFFFF mode=?
+0x175580  clr_flg   id=0x0000000C pat=0x000000F7 mode=?
+0x1755A2  clr_flg   id=0x0000000C pat=0xFFFFF7FF mode=?
+0x1755CC  clr_flg   id=0x0000000C pat=0xFFFFEFFF mode=?
+0x17560A  clr_flg   id=0x0000000C pat=0xFFDFFFFF mode=?
+0x17562C  clr_flg   id=0x0000000C pat=0xFFFFFDFF mode=?
+0x17566E  pol_flg   id=0x0000000C pat=0x00000010 mode=0x00000002
+0x17568C  clr_flg   id=0x0000000C pat=0x000000CF mode=0x00000002
+0x1756D8  twai_flg  id=0x0000000C pat=0x80800000 mode=0x00000002
+0x1756FE  pol_flg   id=0x0000000C pat=0x00000020 mode=0x00000002
+0x175726  clr_flg   id=0x0000000C pat=0x000000CF mode=?
+0x175870  set_flg   id=0x0000000C pat=0x80000000 mode=?
+0x17588E  tslp_tsk  timeout=0x0000000A
+
+==============================================================================
+T5 体内 (0x12DFAE..0x12E500) svc 全表
+==============================================================================
+0x12E07E  clr_flg   id=0x00000003 pat=0x000000FD mode=?
+0x12E09E  twai_flg  id=0x00000003 pat=0x00000002 mode=0x00000002
+0x12E0D6  clr_flg   id=0x00000003 pat=0x000000FE mode=?
+0x12E0EC  set_flg   id=0x00000003 pat=0x00000001 mode=?
+0x12E122  wai_flg   id=0x00000003 pat=0x00000001 mode=0x00000002
+0x12E134  clr_flg   id=0x00000003 pat=0x000000F7 mode=0x00000002
+0x12E150  wai_flg   id=0x00000003 pat=0x00000009 mode=0x00000002
+0x12E196  clr_flg   id=0x00000003 pat=0x00000089 mode=?
+0x12E1D2  twai_flg  id=0x00000003 pat=0x00000074 mode=0x00000002
+0x12E24A  wai_sem   sem=0x00000011
+0x12E266  sig_sem   sem=0x00000011
+0x12E34A  clr_flg   id=0x00000003 pat=0x0000008F mode=0x9F58DA86
+0x12E3F6  twai_flg  id=0x00000003 pat=0x00000074 mode=0x00000002
+0x12E4C6  wai_flg   id=0x00000003 pat=0x00000002 mode=0x00000002
+
+==============================================================================
+flag 定义表 0x551B0（obj=0x551B0+4+16*(id-1)，位图=obj+8）
+==============================================================================
+flag  1  @0x0551B4  obj=0x680008B8
+flag  2  @0x0551C4  obj=0x680008C8
+flag  3  @0x0551D4  obj=0x680008D8
+flag  4  @0x0551E4  obj=0x680008E8
+flag  5  @0x0551F4  obj=0x680008F8
+flag  6  @0x055204  obj=0x68000908
+flag  7  @0x055214  obj=0x68000918
+flag  8  @0x055224  obj=0x68000928
+flag  9  @0x055234  obj=0x68000938
+flag 10  @0x055244  obj=0x68000948
+flag 11  @0x055254  obj=0x68000958
+flag 12  @0x055264  obj=0x68000968  <-- flag12 位图=0x68000970
+flag 13  @0x055274  obj=0x68000978
+flag 14  @0x055284  obj=0x68000988
+flag 15  @0x055294  obj=0x68000998
+flag 16  @0x0552A4  obj=0x680009A8
+flag 17  @0x0552B4  obj=0x680009B8

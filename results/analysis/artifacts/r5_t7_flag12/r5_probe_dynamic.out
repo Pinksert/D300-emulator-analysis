@@ -1,0 +1,83 @@
+PASS  STATIC T7 任务表入口==0x175192                                                 entry=0x175192
+PASS  STATIC 0x175270 是 twai_flg 站点                                             svc=0x56
+PASS  STATIC twai flag id==12                                                   r5=12
+PASS  STATIC twai 等待掩码==0xA2A05E1C                                              mask=0xA2A05E1C
+PASS  STATIC twai mode==OR(2)                                                   mode=2
+PASS  STATIC flag12 对象==0x68000968                                              obj=0x68000968
+STATIC  flag12 位图地址                                                             0x68000970
+PASS  STATIC bit5 立即数写者==仅 0x1680A6                                             setters=['0x1680a6']
+PASS  STATIC T5 体内不等待 flag12                                                    flag12 site present=False
+PASS  idle T19 TCB+8==0x10（未被拉起）                                                state=0x00000010
+PASS  idle T22 TCB+8==0x10（未被拉起）                                                state=0x00000010
+PASS  press T19 TCB+8==0x10（未被拉起）                                               state=0x00000010
+PASS  press T22 TCB+8==0x10（未被拉起）                                               state=0x00000010
+
+=== 站点命中表（idle，trace-insn 计数）===
+INFO  idle T7_entry_0x175192                                                    命中=0
+INFO  idle tslp_0x1751EA                                                        命中=0
+INFO  idle twai12_block_0x175270                                                命中=0
+INFO  idle pol14_0x1752A6                                                       命中=0
+INFO  idle pol12_bit4_0x17566E                                                  命中=0
+INFO  idle twai12_0x1756D8                                                      命中=0
+INFO  idle pol12_bit5_0x1756FE                                                  命中=0
+INFO  idle ind_call_0x175714                                                    命中=0
+INFO  idle func_0x1961E0                                                        命中=0
+INFO  idle borh_A0284_0x1961E8                                                  命中=0
+INFO  idle starter_0x19636A                                                     命中=0
+INFO  idle sta_tsk19_0x1963AE                                                   命中=0
+INFO  idle T19_entry_0x1963EC                                                   命中=0
+INFO  idle func2_0x196222                                                       命中=0
+
+=== 站点命中表（press，trace-insn 计数）===
+INFO  press T7_entry_0x175192                                                   命中=0
+INFO  press tslp_0x1751EA                                                       命中=0
+INFO  press twai12_block_0x175270                                               命中=0
+INFO  press pol14_0x1752A6                                                      命中=0
+INFO  press pol12_bit4_0x17566E                                                 命中=0
+INFO  press twai12_0x1756D8                                                     命中=0
+INFO  press pol12_bit5_0x1756FE                                                 命中=0
+INFO  press ind_call_0x175714                                                   命中=0
+INFO  press func_0x1961E0                                                       命中=0
+INFO  press borh_A0284_0x1961E8                                                 命中=0
+INFO  press starter_0x19636A                                                    命中=0
+INFO  press sta_tsk19_0x1963AE                                                  命中=0
+INFO  press T19_entry_0x1963EC                                                  命中=0
+INFO  press func2_0x196222                                                      命中=0
+
+=== 末态采样 ===
+INFO  idle flag12 位图                                                            u32=0x00000000
+INFO  idle D09B                                                                 u8=0x00
+INFO  idle A0284                                                                u8=0x00
+INFO  idle D08F                                                                 u8=0x00
+INFO  idle A106B                                                                u8=0x00
+INFO  idle S05E                                                                 u8=0x00
+INFO  idle S05A                                                                 u8=0x00
+INFO  idle D451                                                                 u8=0x00
+INFO  idle D452                                                                 u8=0x00
+INFO  idle D453                                                                 u8=0x00
+INFO  idle TCB T7                                                               state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000244
+INFO  idle TCB T5                                                               state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680001EC
+INFO  idle TCB T19                                                              state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000454
+INFO  idle TCB T22                                                              state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680004D8
+INFO  press flag12 位图                                                           u32=0x00000000
+INFO  press D09B                                                                u8=0x00
+INFO  press A0284                                                               u8=0x00
+INFO  press D08F                                                                u8=0x00
+INFO  press A106B                                                               u8=0x00
+INFO  press S05E                                                                u8=0x00
+INFO  press S05A                                                                u8=0x00
+INFO  press D451                                                                u8=0x00
+INFO  press D452                                                                u8=0x00
+INFO  press D453                                                                u8=0x00
+INFO  press TCB T7                                                              state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000244
+INFO  press TCB T5                                                              state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680001EC
+INFO  press TCB T19                                                             state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000454
+INFO  press TCB T22                                                             state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680004D8
+INFO  idle flag12 位图写次数（固件源）                                                    n=2
+INFO  idle flag12 位图写                                                           W step=178157 addr=0x68000970 size=1 old=00 new=00 (同值) pc=0x000407F4
+INFO  idle flag12 位图写                                                           W step=190718 addr=0x68000970 size=1 old=00 new=00 (同值) pc=0x00040936
+INFO  press flag12 位图写次数（固件源）                                                   n=2
+INFO  press flag12 位图写                                                          W step=178157 addr=0x68000970 size=1 old=00 new=00 (同值) pc=0x000407F4
+INFO  press flag12 位图写                                                          W step=190718 addr=0x68000970 size=1 old=00 new=00 (同值) pc=0x00040936
+
+断言：PASS=12 FAIL=0  INFO=62  STATIC=1

@@ -1,0 +1,46 @@
+0x0AD67C  ldi:20     ri=6 i20=258112 imm=0x3F040
+0x0AD680  ldi:20     ri=0 i20=87 imm=0x57
+0x0AD684  bandl      ri=0 u4=13 imm=0xD
+0x0AD686  bandl      ri=0 u4=7 imm=0x7
+0x0AD688  ldi:20     ri=0 i20=86 imm=0x56
+0x0AD68C  bandl      ri=0 u4=3 imm=0x3
+0x0AD68E  ldi:20     ri=0 i20=87 imm=0x57
+0x0AD692  bandh      ri=0 u4=14 imm=0xE
+0x0AD694  cmp        ri=5 u4=0 imm=0x0
+0x0AD696  beq        rel9=40 cc=2 ->0xAD6E8
+0x0AD698  cmp        ri=4 u4=0 imm=0x0
+0x0AD69A  beq        rel9=1 cc=2 ->0xAD69E
+0x0AD69C  st         ri=4 rj=6
+0x0AD69E  ldi:20     ri=0 i20=87 imm=0x57
+0x0AD6A2  bandl      ri=0 u4=11 imm=0xB
+0x0AD6A4  cmp        ri=5 u4=1 imm=0x1
+0x0AD6A6  beq        rel9=7 cc=2 ->0xAD6B6
+0x0AD6A8  cmp        ri=5 u4=2 imm=0x2
+0x0AD6AA  beq        rel9=10 cc=2 ->0xAD6C0
+0x0AD6AC  cmp        ri=5 u4=3 imm=0x3
+0x0AD6AE  beq        rel9=13 cc=2 ->0xAD6CA
+0x0AD6B0  cmp        ri=5 u4=4 imm=0x4
+0x0AD6B2  beq        rel9=16 cc=2 ->0xAD6D4
+0x0AD6B4  bra        rel9=19 cc=0 ->0xAD6DC
+0x0AD6B6  ldi:20     ri=0 i20=1249 imm=0x4E1
+0x0AD6BA  mov        ri=13 rj=0
+0x0AD6BC  dmovh      
+0x0AD6BE  bra        rel9=14 cc=0 ->0xAD6DC
+0x0AD6C0  ldi:20     ri=0 i20=6249 imm=0x1869
+0x0AD6C4  mov        ri=13 rj=0
+0x0AD6C6  dmovh      
+0x0AD6C8  bra        rel9=9 cc=0 ->0xAD6DC
+0x0AD6CA  ldi:20     ri=0 i20=24999 imm=0x61A7
+0x0AD6CE  mov        ri=13 rj=0
+0x0AD6D0  dmovh      
+0x0AD6D2  bra        rel9=4 cc=0 ->0xAD6DC
+0x0AD6D4  ldi:20     ri=0 i20=49999 imm=0xC34F
+0x0AD6D8  mov        ri=13 rj=0
+0x0AD6DA  dmovh      
+0x0AD6DC  ldi:20     ri=0 i20=87 imm=0x57
+0x0AD6E0  borl       ri=0 u4=8 imm=0x8
+0x0AD6E2  borl       ri=0 u4=2 imm=0x2
+0x0AD6E4  borl       ri=0 u4=1 imm=0x1
+0x0AD6E6  bra        rel9=2 cc=0 ->0xAD6EC
+0x0AD6E8  ldi:8      ri=0
+0x0AD6EA  st         ri=0 rj=6

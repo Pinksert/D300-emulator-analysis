@@ -1,0 +1,129 @@
+{
+  "static": {
+    "fw": {
+      "path": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin",
+      "size": 7340032
+    },
+    "version": "Ver.1.11 ",
+    "isr_vec27": [
+      {
+        "base": "0x40021000",
+        "off": "0xffe",
+        "bit": "0x8000",
+        "flag": 4,
+        "flag_bit": "0x80000",
+        "isr": "0x42cd2"
+      },
+      {
+        "base": "0x400f0000",
+        "off": "0xa",
+        "bit": "0x8000",
+        "flag": 4,
+        "flag_bit": "0x100000",
+        "isr": "0x42cf4"
+      },
+      {
+        "base": "0x401f0000",
+        "off": "0xa",
+        "bit": "0x8000",
+        "flag": 4,
+        "flag_bit": "0x200000",
+        "isr": "0x42d18"
+      },
+      {
+        "base": "0x400b0000",
+        "off": "0x6",
+        "bit": "0x80",
+        "flag": 6,
+        "flag_bit": "0x20000",
+        "isr": "0x42d38"
+      }
+    ],
+    "refs_4018": [],
+    "refs_401C": [
+      {
+        "site": "0x1a4f74",
+        "imm": "0x401c0000"
+      },
+      {
+        "site": "0x1a4fc4",
+        "imm": "0x401c0000"
+      },
+      {
+        "site": "0x1a521c",
+        "imm": "0x401c0000"
+      },
+      {
+        "site": "0x1a531a",
+        "imm": "0x401c0000"
+      },
+      {
+        "site": "0x1a53f0",
+        "imm": "0x401c0000"
+      },
+      {
+        "site": "0x1a5436",
+        "imm": "0x401c0000"
+      }
+    ],
+    "model": {
+      "lcd_aux_windows": [
+        "0x40020000",
+        "0x400F0000",
+        "0x401F0000",
+        "0x400B0000"
+      ],
+      "unmapped": [
+        "0x40180000"
+      ],
+      "done_block": "0x401C0000"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "R5.1_boot_cf",
+      "desc": "自然启动 + CF 挂载（基线 18 任务就绪）",
+      "event": null,
+      "status": "RUN_PLACEHOLDER",
+      "observations": {}
+    },
+    {
+      "id": "R5.2_evt_400000",
+      "desc": "事件 0x00400000 切播放菜单（round2 配方 A）",
+      "event": "0x00400000",
+      "status": "RUN_PLACEHOLDER",
+      "observations": {}
+    },
+    {
+      "id": "R5.3_evt_80000",
+      "desc": "事件 0x00080000 动作块（round2 配方 B）",
+      "event": "0x00080000",
+      "status": "RUN_PLACEHOLDER",
+      "observations": {}
+    },
+    {
+      "id": "R5.4_screen261_dispdone",
+      "desc": "D300_DISP_DONE_IRQ=1 屏 261 回调 0x248D66 / probe_vec25 路径",
+      "event": "screen261",
+      "status": "RUN_PLACEHOLDER",
+      "observations": {}
+    },
+    {
+      "id": "R5.5_natboot_dispdone",
+      "desc": "自然启动 + D300_DISP_DONE_IRQ=1 对照",
+      "event": null,
+      "status": "RUN_PLACEHOLDER",
+      "observations": {}
+    }
+  ],
+  "env": {
+    "repo": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis",
+    "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+    "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin"
+  },
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "info": 16
+  }
+}

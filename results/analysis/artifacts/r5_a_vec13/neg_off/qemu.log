@@ -1,0 +1,2 @@
+D300: 固件 /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin 已装载到 0x00080000（524290 字节，直接写入 RAM 区）
+FR-A-UART[0x00060]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=no)

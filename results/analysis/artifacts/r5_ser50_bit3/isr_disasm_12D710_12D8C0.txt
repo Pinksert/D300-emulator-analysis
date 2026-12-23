@@ -1,0 +1,185 @@
+# B3000111.bin 基址 0x40000；文件偏移 = VA-0x40000
+# vec 0x1E ISR 0x12D710 ; vec 0x1F ISR 0x12D7E6
+
+== 0x12D710 (vec 0x1E, bit4) ==
+0012D710  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}
+0012D712  8f8c           stm1     {r10,r11,r15}
+0012D714  1784           st       dr4
+0012D716  1785           st       dr5
+0012D718  1781           st       dr1
+0012D71A  9f869f58c61c   ldi:32   #0x9F58C61C, r6
+0012D720  9b040038       ldi:20   #0x38, r4
+0012D724  9f8550000000   ldi:32   #0x50000000, r5
+0012D72A  9b07003a       ldi:20   #0x3A, r7
+0012D72E  9f889f58c747   ldi:32   #0x9F58C747, r8
+0012D734  cfe0           ldi:8    #0xFE, r0
+0012D736  1640           stb      r4, r0
+0012D738  8886           btstl    #0x8, r6
+0012D73A  e322           bne      cc=3, *68
+0012D73C  9b0c0104       ldi:20   #0x104, r12
+0012D740  a6c5           add      r12, r5
+0012D742  8915           btsth    #0x1, r5
+0012D744  e24a           beq      cc=2, *148
+0012D746  9086           borl     #0x8, r6
+0012D748  c030           ldi:8    #0x3, r0
+0012D74A  9507           orh      r0, r7
+0012D74C  cfe0           ldi:8    #0xFE, r0
+0012D74E  1640           stb      r4, r0
+0012D750  c054           ldi:8    #0x5, r4
+0012D752  c045           ldi:8    #0x4, r5
+0012D754  cd0c           ldi:8    #0xD0, r12
+0012D756  978c           extsb    r12
+0012D758  1f40           int      #0x40
+0012D75A  8926           btsth    #0x2, r6
+0012D75C  e20a           beq      cc=2, *20
+0012D75E  0680           ldub     r8, r0
+0012D760  a800           cmp      #0x0, r0
+0012D762  e207           beq      cc=2, *14
+0012D764  c064           ldi:8    #0x6, r4
+0012D766  9b054000       ldi:20   #0x4000, r5
+0012D76A  cd0c           ldi:8    #0xD0, r12
+0012D76C  978c           extsb    r12
+0012D76E  1f40           int      #0x40
+0012D770  9fa0           nop      
+0012D772  8986           btsth    #0x8, r6
+0012D774  e232           beq      cc=2, *100
+0012D776  9f8c0012929c   ldi:32   #0x12929C, r12
+0012D77C  971c           call     r12
+0012D77E  e02d           bra      cc=0, *90
+0012D780  9b0c0104       ldi:20   #0x104, r12
+0012D784  a6c5           add      r12, r5
+0012D786  8915           btsth    #0x1, r5
+0012D788  e328           bne      cc=3, *80
+0012D78A  0570           lduh     r7, r0
+0012D78C  cfc1           ldi:8    #0xFC, r1
+0012D78E  9781           extsb    r1
+0012D790  8210           and      r1, r0
+0012D792  c021           ldi:8    #0x2, r1
+0012D794  9210           or       r1, r0
+0012D796  1570           sth      r7, r0
+0012D798  cfe0           ldi:8    #0xFE, r0
+0012D79A  1640           stb      r4, r0
+0012D79C  8076           bandl    #0x7, r6
+0012D79E  8926           btsth    #0x2, r6
+0012D7A0  e216           beq      cc=2, *44
+0012D7A2  0680           ldub     r8, r0
+0012D7A4  a800           cmp      #0x0, r0
+0012D7A6  e208           beq      cc=2, *16
+0012D7A8  c054           ldi:8    #0x5, r4
+0012D7AA  9b050400       ldi:20   #0x400, r5
+0012D7AE  cd0c           ldi:8    #0xD0, r12
+0012D7B0  978c           extsb    r12
+0012D7B2  1f40           int      #0x40
+0012D7B4  9fa0           nop      
+0012D7B6  e011           bra      cc=0, *34
+0012D7B8  9f807000000c   ldi:32   #0x7000000C, r0
+0012D7BE  8070           bandl    #0x7, r0
+0012D7C0  c054           ldi:8    #0x5, r4
+0012D7C2  c045           ldi:8    #0x4, r5
+0012D7C4  cd0c           ldi:8    #0xD0, r12
+0012D7C6  978c           extsb    r12
+0012D7C8  1f40           int      #0x40
+0012D7CA  9fa0           nop      
+0012D7CC  e006           bra      cc=0, *12
+0012D7CE  c054           ldi:8    #0x5, r4
+0012D7D0  c045           ldi:8    #0x4, r5
+0012D7D2  cd0c           ldi:8    #0xD0, r12
+0012D7D4  978c           extsb    r12
+0012D7D6  1f40           int      #0x40
+0012D7D8  9fa0           nop      
+0012D7DA  0781           ld       dr1
+0012D7DC  0785           ld       dr5
+0012D7DE  0784           ld       dr4
+0012D7E0  8d31           ldm1     {r8,r12,r13}
+0012D7E2  8cff           ldm0     {r0,r1,r2,r3,r4,r5,r6,r7}
+0012D7E4  9730           reti     
+
+== 0x12D7E6 (vec 0x1F, bit5) ==
+0012D7E6  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}
+0012D7E8  8fec           stm1     {r10,r11,r13,r14,r15}
+0012D7EA  1784           st       dr4
+0012D7EC  1785           st       dr5
+0012D7EE  1781           st       dr1
+0012D7F0  9f889f58c61c   ldi:32   #0x9F58C61C, r8
+0012D7F6  9f899f58c747   ldi:32   #0x9F58C747, r9
+0012D7FC  9f8450000000   ldi:32   #0x50000000, r4
+0012D802  9b050038       ldi:20   #0x38, r5
+0012D806  9f8a9f58c610   ldi:32   #0x9F58C610, r10
+0012D80C  9b06003a       ldi:20   #0x3A, r6
+0012D810  cfd0           ldi:8    #0xFD, r0
+0012D812  1650           stb      r5, r0
+0012D814  8848           btstl    #0x4, r8
+0012D816  e337           bne      cc=3, *110
+0012D818  9b0c0104       ldi:20   #0x104, r12
+0012D81C  a6c4           add      r12, r4
+0012D81E  8924           btsth    #0x2, r4
+0012D820  e256           beq      cc=2, *172
+0012D822  8928           btsth    #0x2, r8
+0012D824  e20c           beq      cc=2, *24
+0012D826  0690           ldub     r9, r0
+0012D828  a800           cmp      #0x0, r0
+0012D82A  e309           bne      cc=3, *18
+0012D82C  c054           ldi:8    #0x5, r4
+0012D82E  9b050200       ldi:20   #0x200, r5
+0012D832  cd0c           ldi:8    #0xD0, r12
+0012D834  978c           extsb    r12
+0012D836  1f40           int      #0x40
+0012D838  c010           ldi:8    #0x1, r0
+0012D83A  f049           bra:d    cc=0, *146
+0012D83C  1690           stb      r9, r0
+0012D83E  9048           borl     #0x4, r8
+0012D840  c0c0           ldi:8    #0xC, r0
+0012D842  9506           orh      r0, r6
+0012D844  cfd0           ldi:8    #0xFD, r0
+0012D846  1650           stb      r5, r0
+0012D848  04a0           ld       r10, r0
+0012D84A  a410           add      #0x1, r0
+0012D84C  9f8c00040492   ldi:32   #0x40492, r12
+0012D852  9f1c           call:d   r12
+0012D854  14a0           st       r10, r0
+0012D856  9f8c9f58c614   ldi:32   #0x9F58C614, r12
+0012D85C  14c4           st       r12, r4
+0012D85E  c054           ldi:8    #0x5, r4
+0012D860  c025           ldi:8    #0x2, r5
+0012D862  cd0c           ldi:8    #0xD0, r12
+0012D864  978c           extsb    r12
+0012D866  1f40           int      #0x40
+0012D868  8988           btsth    #0x8, r8
+0012D86A  e20a           beq      cc=2, *20
+0012D86C  04a0           ld       r10, r0
+0012D86E  a810           cmp      #0x1, r0
+0012D870  e307           bne      cc=3, *14
+0012D872  c064           ldi:8    #0x6, r4
+0012D874  9b054000       ldi:20   #0x4000, r5
+0012D878  cd0c           ldi:8    #0xD0, r12
+0012D87A  978c           extsb    r12
+0012D87C  1f40           int      #0x40
+0012D87E  9fa0           nop      
+0012D880  c000           ldi:8    #0x0, r0
+0012D882  f025           bra:d    cc=0, *74
+0012D884  1690           stb      r9, r0
+0012D886  9b000104       ldi:20   #0x104, r0
+0012D88A  a640           add      r4, r0
+0012D88C  8920           btsth    #0x2, r0
+0012D88E  e31f           bne      cc=3, *62
+0012D890  80b8           bandl    #0xB, r8
+0012D892  0560           lduh     r6, r0
+0012D894  cf31           ldi:8    #0xF3, r1
+0012D896  9781           extsb    r1
+0012D898  8210           and      r1, r0
+0012D89A  c081           ldi:8    #0x8, r1
+0012D89C  9210           or       r1, r0
+0012D89E  1560           sth      r6, r0
+0012D8A0  cfd0           ldi:8    #0xFD, r0
+0012D8A2  1650           stb      r5, r0
+0012D8A4  9b0c0107       ldi:20   #0x107, r12
+0012D8A8  a6c4           add      r12, r4
+0012D8AA  8984           btsth    #0x8, r4
+0012D8AC  e30a           bne      cc=3, *20
+0012D8AE  0690           ldub     r9, r0
+0012D8B0  a800           cmp      #0x0, r0
+0012D8B2  e30d           bne      cc=3, *26
+0012D8B4  8988           btsth    #0x8, r8
+0012D8B6  e30b           bne      cc=3, *22
+0012D8B8  9f8c00127288   ldi:32   #0x127288, r12
+0012D8BE  971c           call     r12

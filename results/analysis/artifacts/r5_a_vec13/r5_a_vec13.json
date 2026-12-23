@@ -1,0 +1,264 @@
+{
+  "static": {
+    "rom_slots": {
+      "0x13": {
+        "slot": 1048496,
+        "entry": 526932,
+        "expected": 526932
+      },
+      "0x14": {
+        "slot": 1048492,
+        "entry": 526982,
+        "expected": 526982
+      },
+      "0x19": {
+        "slot": 1048472,
+        "entry": 527224,
+        "expected": 527224
+      },
+      "0x1A": {
+        "slot": 1048468,
+        "entry": 527270,
+        "expected": 527270
+      }
+    },
+    "ram_slots": {
+      "0x13": {
+        "slot": 258088,
+        "value": null
+      },
+      "0x14": {
+        "slot": 258092,
+        "value": null
+      },
+      "0x19": {
+        "slot": 258112,
+        "value": null
+      },
+      "0x1A": {
+        "slot": 258116,
+        "value": null
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "tag": "neg_off",
+      "diagnostic": false,
+      "timer_vec": 43,
+      "tick_on": false,
+      "steps": 1999996,
+      "tb": 825,
+      "accepted": {},
+      "tick_vec": {},
+      "stub_hits": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "default_hits": 0,
+      "cb_hits": {
+        "cb_acbda": 0,
+        "cb_acafe": 0
+      },
+      "slot_vals": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "regs": {
+        "pc": 1041680,
+        "ps": 2031664,
+        "ssp": 287084
+      },
+      "runaway_ram": false
+    },
+    {
+      "tag": "nat_2b",
+      "diagnostic": false,
+      "timer_vec": 43,
+      "tick_on": true,
+      "steps": 1999752,
+      "tb": 2678,
+      "accepted": {
+        "0x2B": 1275
+      },
+      "tick_vec": {
+        "0x2B": 1304
+      },
+      "stub_hits": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "default_hits": 0,
+      "cb_hits": {
+        "cb_acbda": 0,
+        "cb_acafe": 0
+      },
+      "slot_vals": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "regs": {
+        "pc": 1041680,
+        "ps": 2031664,
+        "ssp": 287084
+      },
+      "runaway_ram": false
+    },
+    {
+      "tag": "diag_13",
+      "diagnostic": true,
+      "timer_vec": 19,
+      "tick_on": true,
+      "steps": 1999752,
+      "tb": 845,
+      "accepted": {
+        "0x13": 1298
+      },
+      "tick_vec": {
+        "0x13": 1330
+      },
+      "stub_hits": {
+        "0x13": 219,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "default_hits": 219,
+      "cb_hits": {
+        "cb_acbda": 0,
+        "cb_acafe": 0
+      },
+      "slot_vals": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "regs": {
+        "pc": 1041680,
+        "ps": 2031664,
+        "ssp": 287084
+      },
+      "runaway_ram": false
+    },
+    {
+      "tag": "diag_14",
+      "diagnostic": true,
+      "timer_vec": 20,
+      "tick_on": true,
+      "steps": 1999752,
+      "tb": 845,
+      "accepted": {
+        "0x14": 1301
+      },
+      "tick_vec": {
+        "0x14": 1328
+      },
+      "stub_hits": {
+        "0x13": 0,
+        "0x14": 220,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "default_hits": 220,
+      "cb_hits": {
+        "cb_acbda": 0,
+        "cb_acafe": 0
+      },
+      "slot_vals": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "regs": {
+        "pc": 1041680,
+        "ps": 2031664,
+        "ssp": 287084
+      },
+      "runaway_ram": false
+    },
+    {
+      "tag": "diag_19",
+      "diagnostic": true,
+      "timer_vec": 25,
+      "tick_on": true,
+      "steps": 1999752,
+      "tb": 844,
+      "accepted": {
+        "0x19": 1290
+      },
+      "tick_vec": {
+        "0x19": 1321
+      },
+      "stub_hits": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 223,
+        "0x1A": 0
+      },
+      "default_hits": 223,
+      "cb_hits": {
+        "cb_acbda": 0,
+        "cb_acafe": 0
+      },
+      "slot_vals": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "regs": {
+        "pc": 1041680,
+        "ps": 2031664,
+        "ssp": 287084
+      },
+      "runaway_ram": false
+    },
+    {
+      "tag": "diag_1A",
+      "diagnostic": true,
+      "timer_vec": 26,
+      "tick_on": true,
+      "steps": 1999752,
+      "tb": 844,
+      "accepted": {
+        "0x1A": 1306
+      },
+      "tick_vec": {
+        "0x1A": 1330
+      },
+      "stub_hits": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 225
+      },
+      "default_hits": 225,
+      "cb_hits": {
+        "cb_acbda": 0,
+        "cb_acafe": 0
+      },
+      "slot_vals": {
+        "0x13": 0,
+        "0x14": 0,
+        "0x19": 0,
+        "0x1A": 0
+      },
+      "regs": {
+        "pc": 1041680,
+        "ps": 2031664,
+        "ssp": 287084
+      },
+      "runaway_ram": false
+    }
+  ]
+}

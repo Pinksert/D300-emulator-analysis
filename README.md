@@ -52,6 +52,17 @@
 - **SER50 0x50000104 bit4/bit5 边沿中断模型**（[`r4_ser50_edge.md`](results/analysis/r4_ser50_edge.md)）：`d300_ser50.c/.h` 新增默认关闭的 `D300_SER50_STS104_IRQ=1`（配 `D300_SER50_STS104_EDGE_BIT=0x10/0x20`、`D300_SER50_STS104_EDGE_MS=<ms>`、`D300_SER50_STS104_LVL=0x08`）：一次性虚拟时钟 STUB 翻转 bit4/bit5 → 上升沿请求 vec `0x1E/0x1F`、下降沿撤销，reset 清电平/挂起/计数并撤销两向量；实测 bit4 → vec 0x1E 受理 1 次、ISR `0x12D710` 命中；bit5 → vec 0x1F 受理 1 次、ISR `0x12D7E6` 命中、`0x9F58C61C=0x04`（bit2）；复位后无残留 IRQ，默认关基线不变（`probe_r4_ser50_edge.py` 15 PASS + 22 INFO）。**边界**：`0x1E` 路径 `C61C` bit3 未稳定复现（INFO），C61C bit5/7/C747/C610 仍未由器件写出，不声称 flag6 置位；STUB 不是自然事件。
 - **全量闸门**：Round 4 合入后复跑 `gate_all.sh` **71 维 71 通过、0 SKIP、0 失败、0 KNOWN-FLAKY**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；本机含 `ctx_*.raw` 夹具，`多上下文真实屏幕` 实测通过）；`audit_assertions.py` PASS（105 个探针文件无恒真断言，58 条既有 WARN 不阻断）。
 
+### Round 5 多路并行推进（2026-12-23 晚）
+
+> 动态验证统一在本地 Windows 的 WSL 用既有构建 `/home/poohfch/qemu/build-fr/qemu-system-fr` 实跑，**未重新下载或从零编译 QEMU**；QEMU 模型代码未改（仍为 Round 4 构建）。
+- **A 侧 flag3 门控下移**（[`r5_a_flag3.md`](results/analysis/r5_a_flag3.md)，`probe_r5_a_flag3.py` **18 PASS + INFO**）：静态定位 flag3 对象 `0x45C58`、位模式字 `0x45C60`、`set_flg(3,…)` 全镜像仅 `0x0A63AC/0x0A63E2`（Task 5 循环体，写运行时半字 `[0x3FE56]`）。动态 3.0s/约 4.0M 步（`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1`）：Task1 入口 `0x08133A` 命中 1 → 投递点 `0x08179C snd_msg(1)` 命中 1 → `wai_flg(3,0x2000)` 阻塞；Task5 入口 `0x0A62FE` 命中 1 → `rcv_msg` `0x0A6324` 阻塞后收到消息唤醒 → 缓冲 `0x3FE56=0x2000` → 越过 `0x0A6358 wai_flg(2,0x4000)` 进入处理链 `0x0A64BC→0x0A67C2`（svc 0xD8）。**新卡点**：该处理链 3s 内未返回，`set_flg(3)` 命中 0、`0x45C60` 终态 0、Task1 TCB 仍 WAITING（链内是否再等其它 flag/sem/外设留待下一轮）。
+- **A 侧 vec 0x13/0x14/0x19/0x1A 映射与实跑**（[`r5_a_vec13.md`](results/analysis/r5_a_vec13.md)，`probe_r5_a_vec13.py` **29 PASS + 54 INFO**）：静态全链 ROM 槽→跳板（`0x080A54/0x080A86/0x080B78/0x080BA6`）→回调槽 `0x3F028/2C/40/44`→助手 `0x0AD58E/0x0AD67C`→端口 `0x41/0x43/0x56/0x57`→回调 `0x0ACBDA/0x0ACAFE`，ICR `0x443/0x444/0x449/0x44A`；模型 `D300_TIMER_VEC` 无白名单但端口未映射。动态（`D300_A_TICK=1` + `D300_TIMER_VEC=0x13/0x14/0x19/0x1A`，1.5s）：四向量均受理约 1290~1306 次、跳板命中 219~225 次、均落默认桩 `0x081336` 同次数，回调/槽全 0，终态回 idle；`neg_off`/`nat_2b` 目标 0。`0x14` 在 QEMU 侧亦受理（与 frbox 模型 ICR `0x1F` 屏蔽口径不同，待核对）。
+- **T7 flag12→T19/T22 追源**（[`r5_t7_flag12.md`](results/analysis/r5_t7_flag12.md)，`probe_r5_t7_flag12.py` **12 PASS + 62 INFO**）：静态 `twai_flg(12,0xA2A05E1C,OR=2)` @`0x175270`，flag12 对象 `0x68000968`/位图 `0x68000970`；bit5 唯一立即数写者 `0x1680A6 set_flg(12,0x30)`（命令 `0x100C` 处理器 `0x167EC0`）；T5 不等 flag12；唤醒链 `flag12→T7→0x1756FE→0x175714→0x1961E0→starter 0x19636A→sta_tsk(19)@0x1963AE→0x1963EC`，T22 launcher `0x242B8A` 8 调用者。动态 idle/按 OK：T19/T22 TCB+8 均 `0x10`，T7 入口及全站点命中 0、位图 0、watch 仅内核初始化同值写；R4 转引的 TCB `0x00100004`/位图 1 本场景未复现（已记录差异）。
+- **SER50 C61C bit3 校准（结论翻转）**（[`r5_ser50_bit3.md`](results/analysis/r5_ser50_bit3.md)，`probe_r5_ser50_bit3.py` **9 PASS + 15 INFO**）：核对 R4 归档 `artifacts/r4_ser50_edge/results.json` 本为 C=`0x08`、D=`0x04`，R4 正文「bit3 未置位」系笔误；在既有 `build-fr` 复跑 `probe_r4_ser50_edge.py` 仍 15 PASS。`EDGE_MS=151`（避开 `D300_TIMER_MS=2` tick 整点）下 C：vec 0x1E×1、ISR `0x12D710`、`STS104=0x5F`、`C61C=0x08`；D：vec 0x1F×1、ISR `0x12D7E6`、`STS104=0x6F`、`C61C=0x04`；A 负对照不受理。`EDGE_MS=150` 会出现 tick 同级抢占导致的偶发假阴性。保留边界：STUB 刺激、`C61C` bit5/7/C747/C610 未由器件写出、不声称 flag6 已置位或任务已唤醒。**模型未改**。
+- **辅助 DMA 静态修链**（[`r5_aux_dma.md`](results/analysis/r5_aux_dma.md)，`probe_r5_aux_dma.py` **12 PASS + 16 INFO**）：纠正 R3 口径——`0x1A5436` 实际读 `0x401C0000+0x78`（vec 0x29 ISR）而非 `0x40180000`；`0x40180000..+0x1000` 无引用未映射；`d300_lcd.c` 与 vec 0x27 ISR 位/flag 对齐；aux3 上层链静态仍不可达。动态 5 场景在 Windows WSL 已拉起会话，但观测回填位尚未接线（如实标注，不计入动态证据；报告记 INFO，探针自身 12 PASS 为静态/自洽项）。
+- **全量闸门与审计**：`audit_assertions.py qemu-fr/tools` **PASS**（110 个探针文件无恒真断言，58 条既有 WARN）。`gate_all.sh`（`gate_r5.log`）**71 维中 70 通过、1 失败、0 SKIP**：唯一失败为 `B-CPU IPC帧口/逐字节RX`（`probe_ctr5c_ipc.py` 默认 `QEMU=qemu-system-fr`，本次后台启动未导出 `QEMU` 而报 `FileNotFoundError`）；按正确环境 `QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr` 单独复跑该探针 **17 PASS 0 FAIL**，属环境变量问题非回归。`gate_all.sh` 71 维口径不含 5 个 R5 新探针（其动态结果见各报告）。
+- **文档**：`KNOWN_ISSUES.md` §一.1/§一.2/§一.3/§一.6 与 §四已追加 Round 5 结论与校准，报告索引升至 **105 篇**。
+
 ### Round 3 多路并行推进（2026-12-23 上午）
 
 - **A 侧调度请求建模**（[`r3_a_dispatch.md`](results/analysis/r3_a_dispatch.md)）：`d300_a_init` 新增默认关闭的 `D300_A_DISPATCH=1`（0x44 请求 + 0x3F4/0x3FC 优先级编码器，与 B 侧共用 `d300_disp.c`）；自然运行下 vec 0x3F 受理 0→7 次、Task 1 入口 `0x08133A` 首次命中（R4 宽窗口已纠正：并非 11 条指令即返回，而是运行约 2 千步后在 `wai_flg(flag3,0x2000)` 阻塞，见 Round 4），但 `0x082334`/`sta_tsk`/Task 8 `0x0ACC32` 仍 0 命中、Task 1 TCB 仍 WAITING、无跑飞；诊断注入 `0x3F40C=0x02 + 0x045A04=0x10` 只到目标槽位，不冒充自然启动（`probe_r3_a_dispatch.py` 13 PASS + 46 INFO）。
@@ -386,6 +397,11 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_r4_a_task8.py` | A 侧任务 8 创建链 Round 4 探针（**20 PASS + 90 INFO**：5 场景 9 个链上 PC 命中、位图/TCB、vec 受理、跑飞判定、负对照） |
 | `probe_r4_t19_chain.py` | T19/T22 阻塞链 Round 4 探针（**10 PASS + 130 INFO**：idle/按 OK 两轮 25 站点命中、T5/T7 状态字、门控字节快照） |
 | `probe_r4_ser50_edge.py` | SER50 0x104 bit4/5 边沿中断 Round 4 探针（**15 PASS + 22 INFO**：开/关/无刺激/bit4/bit5/复位五案例 vec 受理、ISR 入口、C61C/读回、残留判定） |
+| `probe_r5_a_flag3.py` | A 侧 flag3 门控 Round 5 探针（**18 PASS + INFO**：flag3 对象/位模式字/set_flg 站点、Task1→Task5 信箱链命中、缓冲 `0x3FE56=0x2000`、TCB/终态；Windows WSL 既有 `build-fr` 实跑） |
+| `probe_r5_a_vec13.py` | A 侧 vec 0x13/0x14/0x19/0x1A Round 5 探针（**29 PASS + 54 INFO**：6 场景 负对照/自然 vec0x2B/四向量注入，受理、跳板、默认桩、回调/槽、终态） |
+| `probe_r5_aux_dma.py` | 辅助 DMA Round 5 探针（**12 PASS + 16 INFO**：静态链/调用者、`0x401C0000+0x78` 纠正、5 自然配方会话已启动但观测未接线） |
+| `probe_r5_ser50_bit3.py` | SER50 C61C bit3 校准 Round 5 探针（**9 PASS + 15 INFO**：`EDGE_MS=151` 下 A 负对照、C=0x08/ISR `0x12D710`/STS104 0x5F、D=0x04/ISR `0x12D7E6`/0x6F） |
+| `probe_r5_t7_flag12.py` | T7 flag12 Round 5 探针（**12 PASS + 62 INFO**：静态等待位/置位站点、idle/按 OK 下 T19/T22 TCB、站点命中、位图/watch） |
 
 <details>
 <summary><b>展开全部外设与逆向探针脚本</b></summary>
@@ -440,7 +456,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **100 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **105 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
