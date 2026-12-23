@@ -17,11 +17,11 @@
 |---|---|---|
 | 唯一运行时 | QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）；`emu/frbox` 仅作只读 Oracle | [`README.md`](README.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：70 通过、1 SKIP（`多上下文真实屏幕`，缺 `ctx_*.raw`）、0 失败、0 `KNOWN-FLAKY`**（`BIOS=data/B3000112.bin`，原 Spansion 故障回归已转硬断言并实测通过） | `gate_all.sh` 2026-12-23 实测、[`results/analysis/ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md) |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（Round 3 后复跑，本机存在 `$HOME/d300work/ctx_*.raw` 故 `多上下文真实屏幕` 实测通过；缺该夹具时该维 SKIP，为 70 通过 + 1 SKIP。`BIOS=data/B3000112.bin`，原 Spansion 故障回归已转硬断言并实测通过） | `gate_all.sh` 2026-12-23 实测（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`）、[`results/analysis/ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md) |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **84 篇**（`results/analysis/*.md`，不含该目录 README） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 专题报告 | **96 篇**（`results/analysis/*.md`，不含该目录 README） | [`results/analysis/README.md`](results/analysis/README.md) |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -165,6 +165,28 @@
   `0x084034`/`0x0840EC` 所在函数入口为 **`0x083B78`**（紧接 `0x083A72` 函数末尾 `0x083B76 ret`；
   `0x083A72` 由 Task 1 `0x0813E8` 直接调用，而 `0x083B78` 全镜像无直接 `call:d`/`bxx`/`ldi:20`/`u32` 引用，
   应经相对偏移/跳转表或间接状态机进入）。
+- **2026-12-23 Round 3：A 侧 0x44 请求调度建模与 Task 1 入口静态闭环**（详见
+  [`r3_a_dispatch.md`](results/analysis/r3_a_dispatch.md)、[`r3_a_task1_entry.md`](results/analysis/r3_a_task1_entry.md)）：
+  - `nikon_d300.c` 的 `d300_a_init` 新增默认关闭的 **`D300_A_DISPATCH=1`**（`d300_create_cpu()` 之后
+    调 `d300_add_disp(machine,&cpu->env)`，与 B 侧 `D300_DISPATCH=1` 共用同一套 0x44/0x3F4/0x3FC 模型；
+    disp 自带 reset 清 latch/bmp 并撤销 vec 0x3F，不挂定时器）。`info mtree` 核验：关时无 disp 窗口，
+    开时精确出现 `0x44 d300.disp.req` 与 `0x3F4..0x3FF d300.disp.prio`。
+  - 自然运行（`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1`，1.5s）：
+    vec 0x3F 受理 0→**7 次**、FR-DISP 24 条（9 请求/7 撤销/7 优先级查询）；Task 1 入口 `0x08133A` 命中 0→**1 次**
+    （11 条指令后回到 vec 0x2B 调度器）。但 `0x082334`/`0x082380`/`0x0823B4`/Task 8 `0x0ACC32` 仍全 0 命中，
+    `curr_tcb` 仍 idle `0x45C0C`，Task 1 TCB 状态 `0x100004`（WAITING），相邻块 `0x045A28` 仍 `0x10`（DORMANT），
+    Task 8 TCB `0x4699C` 全 0，协议块 `0x41844..0x4184F`/`0x41A56..0x41A64` 全 0；三场景均无跑飞
+    （RAM 数据区 PC 0 行、trace 无 `0x459A0`/`0xFE8EC`，终态 `PC=0xFE510/SSP=0x4616C/PS=0x1F0030`）。
+  - 诊断注入（dispatch 开 + 0.6s 后 gdbstub 写 `0x3F40C=0x02`、`0x045A04=0x10`，仅诊断、不冒充自然启动）：
+    注入读回一致，tskstat 被内核自身改回 `0x100004`、`0x3F8CC=0x04` 出现；Task 1 触发点/sta_tsk/Task 8 仍全 0，
+    仍无跑飞；vec 0x3F 受理 20 次。
+  - 静态入口闭环（INFO，全镜像扫描）：`0x083B78` 唯一静态入口是 **`0x083ABE` rel12 `call`**（所在函数 `0x083A72`），
+    可达链 `Task 1 0x08133A → 0x0813E8 call @r12 → 0x083A72 → 0x083ABE → 0x083B78`；全镜像无 rel9 分支、
+    无 `ldi:20/32`、无 u32 指针表引用，校准旧记「0x083B78 无直接调用」；`0x3F40C` bit1 静态确认 4 处写者
+    `0x083A6A/0x084240/0x085D84` 及新补 `0x0819E2`（函数 `0x08199A`，解码为 `borl #2` 置位，与旧记「清零」
+    不符，待动态复核）；`0x3F8C6..0x3F8CF` 共 79 处引用，按后续指令分为 42 处 RMW 写 / 27 处读测 / 10 处其他，
+    聚成 14 个函数簇，最靠近启动的候选为 `0x09DC94`（cmd `0x03`，由 `0x081400` 的 `0x0816E2` 直调），
+    但首位置位的真正外部触发源静态未闭环。
 - **下一步**：定位进入 `0x083B78` 的跳转表/分发表以及 `0x455D4`/`0x40010` 触发条件，（从而经 `vec 0x2B → 0x08083A → 0x082334` 拉起 Task 1 与 `0x0AD144`），并追踪 10B 待发命令位图 `0x3F8C6..0x3F8CF`
   （全镜像 79 处 `ldi:20` 引用）在何种外设/状态条件下被置位，使任务 8 在自然启动/真实外设事件下被创建，
   再用真实双固件帧验证 70 项命令表与 11 项差异；保留 `--byte-mode` 未完成时 rc=2 的诚实口径。
@@ -203,6 +225,24 @@
     T19/T22 上游唤醒事件仍未定位（`0x9F58C61C` bit0..3 锁存及 bit5/7 未见直接写入点已并入 §1.6 核验），
     现有证据不足以点名具体外设寄存器/中断/状态位漏建；41 条外部设备 ISR 全程未受理（`isr_runtime.md`），已受理向量仅
   `0x18/0x2C/0x3F`。新探针 `probe_key_nav3.py` 5 PASS + 19 INFO。
+- **2026-12-23 Round 3 门控补证**（详见 [`r3_key_gate.md`](results/analysis/r3_key_gate.md)，
+  `probe_r3_key_gate.py` **6 PASS + 67 INFO**，idle / 按 OK 两轮）：
+  - **极性校准**：`0x137EB0` 实测 `btsth #0x8`（掩码 0x80 = bit7）+ `e304 bne → 0x137EC2`，
+    即 **`0x9F5A0284` bit7=1 才跳 launcher `0x242B8A`**，bit7=0 走 `0x13832C`（旧记「bit7=0 才调」方向写反；
+    本轮只改文档，真机帧仍待复核）。
+  - T22 唯一启动封装 `0x242B8A` 的 8 处调用者已逐一拆出前置条件（报告 §三表）：`0x137EC4`(r4=5，本地帧≠0 且 A0284 bit7=1)、
+    `0x138096`(B)、`0x138114`(2，DEEA≠0/DEE8=0/D453 bit6=0)、`0x13816A`(0，r8=0x20000000)、`0x13818E`(1，r8=0x40000000)、
+    `0x1381BE`(4，r9 bit5=0 且 D451 bit5=0)、`0x13826A`(5，本地帧≠0 且 705A=0)、`0x19620E`(6，先置 A0284 bit7 且 A106B≠2)。
+    两轮实测 launcher/入口 `0x242DA0` 命中 0，T22 TCB `0x680004D8`+8 = `0x10`。
+  - T19：闸门 `0x120322`（任务 2，`btsth #0x8, 0x9F58D09B`）之后是 `wai_sem(0x13)/sig_sem(0x13)` 对，**不是启动任务**；
+    全镜像 14 个 `sta_tsk` 站点 tid 为 5,9,10,11,17,16,1,27,28,7,25,23,23,22，无 0x13，也未定位 tid 0x13 的 `wup_tsk`；
+    T19 的直接启动站点仍未闭环。
+  - `0x9F58D09B` 8 处直接引用（7 test + 1 LD）、**0 处直写**，写监听两轮 0 次；`0x9F5A0284` bit7 唯一直接置位 RMW 在
+    **`0x1961E8`**（`borh #0x8, r4`，函数 `0x1961E0`，调用者 `0x175714`），该站点 trace 命中 0；同一函数内先置 A0284 bit7
+    （`0x1961E8`）后测 D09B bit7（`0x196268`），两者是并列上游闸门。
+  - 反事实：cmd 0x31 帧到达 B 时 handler `0x12ECE2` 仅清 `0x9F58D08F`、置 flag3 bit22（`0x400000`）并翻开 D09B bit7，
+    **不触碰 A0284 → 拉不起 T22**；T19 闸门会开，但直接启动站点未定位，不能判定被拉起。handler `0x12ECE2`、
+    分发器 `0x12E26C`/`0x12E200` 两轮命中均为 0。
 - 仅 `keys` bit1（`0x02 -> DEE1 0x04 -> 事件 0x04000000`）有 OK/确认/动作证据；其余物理键名
   与 mode2 语义未定；见 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)、
   [`key_physical_nav_r2.md`](results/analysis/key_physical_nav_r2.md)、
@@ -354,6 +394,28 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
   `0x9F595AB3` 或置 `sys_set_flg(0x11, 0x08)`）、**`T25`=`0x19600A`**（前序置
   `sys_set_flg(0x0B, 0xF0000000)`）；其余 `T8/T12..T15/T18/T19/T24` 未在短窗口命中字面量 `r4`，
   可能经表驱动/变量传参启动。
+- **2026-12-23 Round 3 flag6 门控补证**（详见 [`r3_b_flag6.md`](results/analysis/r3_b_flag6.md)，
+  `probe_r3_b_flag6.py` **3 PASS + 15 INFO**，自然启动 800 tick）：
+  - 等待侧 7 个任务全部阻塞在 flag6（T4 `0x4000`、T6 `0x2000`、T9 `0x20`、T10 `0x40`、T11 `0x80`、T27 `0x100`、
+    T28 `0x200`，状态字均 `0x100004`）；生产侧 `vec 0x1E/0x1F/0x27` 自然启动受理均为 0。
+  - `0x9F58C61C` bit5(`0x20`)/bit7(`0x80`) 在 ROM 内**无写点**：24 处直接引用全在代码段；唯一直接写是 `0x127174`
+    整字节清 0；状态机只翻转 bit0–3；基址+偏移扫描 `0x9F58C600..0x9F58C760` 的写入只落在 `C630/C631/C632/C633/C746/C747`；
+    位串行 `0x12507A/0x1250B0` 只操作 `0x50000106` CLK/DATA。⇒ 这两位由模型尚未建模的外部应答通道置位（INFO）。
+  - **模型缺口**：ROM 向量槽 `0xEFF84→0x12D710`（vec 0x1E）、`0xEFF80→0x12D7E6`（vec 0x1F）已就位，
+    不是向量表未注册；`d300_ser50.c` 的 `fr_request_irq` 只走 `irq_vec`（默认 `0x2C`），`0x50000104` bit4/5 仅由
+    `D300_SER50_STS104` 静态镜像提供，**无边沿检测、无 0x1E/0x1F 请求出口**；全 `hw/fr` 树无 0x1E/0x1F 的
+    `fr_request_irq` 调用。vec 0x27 四个 DMA 完成位（`0x40020000` bit15、`0x400B0000`+0x06 bit0x80、
+    `0x401F0000`+0x0A bit15、`0x400B0006` bit0x80）均未置位。
+  - `0x15B4D6`(0x8000)/`0x1A5454`(0x10000) 高位掩码站点门控字节与 `0x40180000` 块模型仍未钉到寄存器级。
+- **2026-12-23 Round 3 dormant 启动站点清单**（详见 [`r3_dormant_sites.md`](results/analysis/r3_dormant_sites.md)，
+  `probe_r3_dormant_sites.py` **4 PASS + 49 INFO**）：11 个 dormant 任务入口命中仍全 0、TCB+8 均 `0x10`；
+  字面量 `sta_tsk` 站点已定位 T8=`0x170866`、T18=`0x17306A`、T19=`0x1963AE`、T22=`0x242B92`、
+  T23=`0x1F4E32/0x1F51FA/0x1F5468`、T24=`0x1985B2`、T25=`0x19600E`（旧记 `0x242B8E/0x1F4E2E/0x1F5464/0x19600A`
+  是其前一条 `ldi r12` PC，复核一致）；T12–T15 由同一表驱动启动器 **`0x130B2C`** 批量拉起
+  （ROM 表 `0x1BD070=[12,13]`、`0x1BD068=[14,15]`，r4 来自表项而非字面量）；T24 唯一入队站点 `0x198B88`
+  位于函数 `0x19894E`，链 `0x198670 → 0x1987F6 → 0x198892 → 0x19894E → 0x198B88`，实测 `0x198670` 进 4 次
+  但 `0x1987F6` 未放行，活动队列头 `0x9F5A0CE0` 自指（空）、空闲池非空，卡在首层门控（`0x9F5A0D51=0`、
+  `0x9F5A106A=0`、`0x9F5A0CBC=0`）；触发事件未钉到寄存器级。
 - 未闭环：各 dormant 任务的具体外设寄存器/就绪位未钉到寄存器级（事件源归类 INFO）；T12–T15
   间接启动路径是否还有其它入口未排除；本轮未做注入式伪唤醒。历史上 V90–V104 的 frbox 任务图谱/
   表驱动启动结论已归档，当前 QEMU 侧仍需逐个用真实外设事件打通；不能用“门控字节可见/探针可达”
@@ -451,8 +513,9 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
 
 `results/` 受版本控制的产物共 536 个：PNG 245、TXT 150、MD 95、JSON 22、LOG 19、SH 2、
 BIN 2、HTML 1；其中 `results/analysis/`
-含 **91 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
-`artifacts/`（21 个 JSON/日志）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
+`results/analysis/`
+含 **96 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
+`artifacts/`（JSON/日志、`r3_a_dispatch/` 等子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
 当前清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
 

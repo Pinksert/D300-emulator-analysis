@@ -1030,6 +1030,21 @@ static void d300_a_init(MachineState *machine)
                        D300A_ROM_BASE, D300A_ROM_SIZE);
     d300_setup_watch();
     cpu = d300_create_cpu(machine, D300A_TBR, D300A_SSP);
+    /*
+     * 0x44（请求调度）+ 0x3F4/0x3FC（优先级编码器），与 d300_b_init 的
+     * D300_DISPATCH=1 共用同一套 d300_disp.c（docs §49）：写 0x44 非 0
+     * → 锁存并请求 vec 0x3F；写 0 → 撤销；0x3F4 写就绪位图、0x3FC 读回
+     * 前导零个数。默认不建：建了会改客户机读 0x3FC 的结果，既有回归必须
+     * 保持不动。
+     *   D300_A_DISPATCH=1 ./qemu-system-fr -M d300-a …
+     *
+     * 复位安全：disp 设备在 d300_add_disp 内部自带 qemu_register_reset
+     * 回调（清 latch/bmp + fr_cancel_irq(vec 0x3F)），本身不挂定时器；
+     * 热/冷复位都不会留下悬挂 IRQ 或残留请求，无需并入 d300_a_reset。
+     */
+    if (d300_env_on("D300_A_DISPATCH") && cpu != NULL) {
+        d300_add_disp(machine, &cpu->env);
+    }
     if (uart1 && d300_env_on("D300_A_UART1_IRQ")) {
         uart1->env = &cpu->env;
         uart1->rx_vec = 0x23u;

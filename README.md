@@ -42,7 +42,16 @@
 
 > **证据边界（避免把“一致”当“正确”）**：Oracle 与 QEMU 并非在所有细节上独立——历史上若干次把两侧一起修到同一手册口径（如 5 处指令语义），个别设备细节也以 Oracle 对齐 QEMU（`PrioEncoder` 的复位值/逐字节实时编码、`dev_serial` 的 SSR 复位 0x00；见 `qemu-fr/docs/device-acceptance.md` §5.5 与 `disp_regs_diff.py` 的 `*` 标记）。这些点的 `35/35` 或差分全绿只能说明“两侧一致”（共模契约），不能当独立规格证据；独立证据以手册定向测试（`oracle_sem_test.py` 等）与带反向对照的器件 gate 为准。黄金快照是回归刻度，不是规格证明；`D300_TIMER_TICK`、`D300_TICK_INJECT`、`evtat-set` 等是仿真测试桩。R2 新探针同样过恒真审计：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计列为观测 INFO、`probe_key_nav2.py` R2 收紧为 `pattern==0x00000001`；`gate_all.sh` 现按 `SPEC/PARITY/BASELINE/STUB` 分层计数并纳入 `audit_assertions.py`。
 
-## 最新进展（2026-12-22）
+## 最新进展（2026-12-23）
+
+### Round 3 多路并行推进（2026-12-23）
+
+- **A 侧调度请求建模**（[`r3_a_dispatch.md`](results/analysis/r3_a_dispatch.md)）：`d300_a_init` 新增默认关闭的 `D300_A_DISPATCH=1`（0x44 请求 + 0x3F4/0x3FC 优先级编码器，与 B 侧共用 `d300_disp.c`）；自然运行下 vec 0x3F 受理 0→7 次、Task 1 入口 `0x08133A` 首次命中（11 条指令后回调度器），但 `0x082334`/`sta_tsk`/Task 8 `0x0ACC32` 仍 0 命中、Task 1 TCB 仍 WAITING、无跑飞；诊断注入 `0x3F40C=0x02 + 0x045A04=0x10` 只到目标槽位，不冒充自然启动（`probe_r3_a_dispatch.py` 13 PASS + 46 INFO）。
+- **A 任务 1 入口静态闭环**（[`r3_a_task1_entry.md`](results/analysis/r3_a_task1_entry.md)）：`0x083B78` 唯一静态入口为 `0x083ABE` rel12 `call`（函数 `0x083A72`），可达链 `0x08133A → 0x0813E8 → 0x083A72 → 0x083ABE → 0x083B78`；`0x3F40C` bit1 静态确认 4 处写者（含新补 `0x0819E2` 待动态复核）；`0x3F8C6..0x3F8CF` 79 处引用分类为 42 RMW 写 / 27 读测 / 10 其他、14 个函数簇，首位写者的外部触发源仍未闭环。
+- **B 侧 flag6 生产端**（[`r3_b_flag6.md`](results/analysis/r3_b_flag6.md)）：7 个等待任务全阻塞在 flag6；`vec 0x1E/0x1F/0x27` 受理为 0；`0x9F58C61C` bit5/bit7 在 ROM 内无写点（外部应答通道未建模）；`d300_ser50.c` 只走默认 `irq_vec 0x2C`、无 `0x50000104` bit4/5 边沿检测与 vec 0x1E/0x1F 请求出口（`probe_r3_b_flag6.py` 3 PASS + 15 INFO）。
+- **按键 T19/T22 门控**（[`r3_key_gate.md`](results/analysis/r3_key_gate.md)）：校准 `0x137EB0` 极性为 `bne`（A0284 bit7=1 才进 launcher）；T22 8 处调用者条件逐一拆出且全部未走到；T19 的 `0x120322` 后是 `wai_sem/sig_sem(0x13)` 对而非启动站点，tid 0x13 的直接 `sta_tsk/wup_tsk` 未定位；cmd 0x31 到达 B 也只能翻 D09B/置 flag3 bit22、翻不动 A0284（`probe_r3_key_gate.py` 6 PASS + 67 INFO）。
+- **B 侧 dormant 启动站点清单**（[`r3_dormant_sites.md`](results/analysis/r3_dormant_sites.md)）：11 个 dormant 仍全 0x10；补全 T8/T18/T19/T22/T23/T24/T25 的字面量 `sta_tsk` 站点；T12–T15 由表驱动启动器 `0x130B2C`（ROM 表 `0x1BD070=[12,13]`、`0x1BD068=[14,15]`）批量拉起；T24 入队链 `0x198670→0x1987F6→0x198892→0x19894E→0x198B88` 卡在首层门控（`probe_r3_dormant_sites.py` 4 PASS + 49 INFO）。
+- **全量闸门**：Round 3 合入后复跑 `gate_all.sh` **71 维 71 通过、0 SKIP、0 失败、0 KNOWN-FLAKY**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；本机含 `ctx_*.raw` 夹具，`多上下文真实屏幕` 实测通过）；`audit_assertions.py` PASS（101 个探针文件无恒真断言，58 条既有 WARN 不阻断）。
 
 ### Round 2 多路并行推进（2026-12-22 晚）
 
@@ -250,7 +259,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_DISP_DONE_IRQ=1` / `D300_DISP_DONE_LOG=1` / `D300_DISP_DONE_VEC`/`_LVL` / `D300_DISP_DMA_VEC`/`_LVL` | 默认关：显示完成块 `0x40060000` + DMA 完成块 `0x40020000`，经 `fr_request_irq` 真实投递 vec `0x25`（默认级 `0x17`，ISR `0x042AD2` → `set_flg(4,0x20000000)`）与 vec `0x27`（默认级 `0x17`，ISR `0x042C9E` → `set_flg(4,0x80000)`）；与 `D300_LCD`/`D300_EXPEED_TRACE` 互斥 |
 | `D300_DISP_DONE_DELAY_US=<n>` / `D300_DISP_DMA_DELAY_US=<n>` | 默认 0（写命令即完成）：显示块/DMA 主块完成延迟（虚拟时钟 us；`QEMU_CLOCK_VIRTUAL` 定时器，忙中重写命令合并 pending 并重装，写 0 停机取消 pending，复位取消定时器）。`D300_DISP_DONE_IRQ=1` 时同时建模三块共享 vec `0x27` 的辅助 DMA 块：`0x400F0000` +0x0A bit0x8000→flag4 0x100000、`0x401F0000` +0x0A bit0x8000→flag4 0x200000、`0x400B0000` +0x06 bit0x80→flag6 0x20000（写 +0x00 非 0 触发，状态支持读回与 W1C） |
 | `D300_AUX_DESC_RAM=1` | 默认关：§1.3 辅助 DMA 描述符缓冲取证观测窗口，映射 `0x9E6C4000+0x24000`、`0x91F56000+0x10000`、`0x977E8000+0x20000`（覆盖 `0x9E6C4900..+0x22100` 及 `0x91F56B00/0x977E8900/0x97801B00`；非已确认硬件 SDRAM 边界） |
-| `D300_DISPATCH=1` | 调度器替身（`0x044` 请求 + `0x3F4/0x3FC` 优先级编码器） |
+| `D300_DISPATCH=1` / `D300_A_DISPATCH=1` | 调度器替身（`0x044` 请求 + `0x3F4/0x3FC` 优先级编码器）；B 侧 / A 侧各自默认关，A 侧由 `d300_a_init` 在 `d300_create_cpu()` 后接入 |
 | `D300_EVT=1` / `D300_DONE=1` | 事件应答 / 完成应答 |
 
 #### CF 卡、DMAC 与卡检
@@ -359,6 +368,11 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_reset_devices.py` | 设备复位清理回归（26 项：EXPEED `bus_other`/端口影子清、CPU `call_count`/`call_seq_idx` 清、CF cmd/DMA 异步定时器不跨复位与 taskfile 复位） |
 | `d300_ab_bridge.py` | 双 CPU（d300-a + d300-b）双进程启动与 AF_UNIX 帧总线桥接骨架（`--uart-a`/`--uart3-a` 挂 UART 到总线；默认 smoke 验证 `0x0ACFA0` 帧编解码/坏校验负对照；`--byte-mode` 无真实流量时返回 rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`） |
 | `probe_ctr5c_ipc.py` | B-CPU CTR5C IPC 帧口/逐字节 RX 回归（**15 项**：socket 整帧 TX/RX、负对照、日志、B3000111 向量表 vec 0x1B/0x20/0x2D、原生 `0x12FDB4` 状态机 3 例、byte-mode RX `0x5a`→EVT `0x60/0x61` 读回 3 例） |
+| `probe_r3_a_dispatch.py` | A 侧 0x44 请求调度 Round 3 探针（**13 PASS + 46 INFO**：`D300_A_DISPATCH` 开/关 mtree、vec 0x3F/FR-DISP 计数、Task 1 `0x08133A` 首命中、TCB/curr_tcb/跑飞判定、诊断注入对照） |
+| `probe_r3_key_gate.py` | 按键 T19/T22 门控 Round 3 探针（**6 PASS + 67 INFO**：idle/按 OK 两轮 D09B/A0284/TCB 采样、8 处 T22 调用者与 T19 闸门命中） |
+| `probe_r3_b_flag6.py` | B 侧 flag6 等待位/门控 Round 3 探针（**3 PASS + 15 INFO**：7 任务 waiptn 快照、vec 0x1E/0x1F/0x27 受理计数、C61C 位状态） |
+| `probe_r3_dormant_sites.py` | 11 个 dormant 任务启动站点 Round 3 探针（**4 PASS + 49 INFO**：TCB 状态、候选 sta_tsk/入队站点命中统计） |
+| `analyze_r3_a_entry.py` | A 任务 1 入口/位图静态扫描工具（`refs`/`callers`/`bitmap`/`table`/`disasm`，复用 `emu/fr_emu.py` 解码） |
 
 <details>
 <summary><b>展开全部外设与逆向探针脚本</b></summary>
@@ -413,7 +427,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **91 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（21 个 JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **96 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
