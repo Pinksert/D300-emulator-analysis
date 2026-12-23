@@ -1,0 +1,61 @@
+{
+  "pass": 11,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "S1 0xA638C 为 btsth u4=8（mask 0x80=bit7）",
+      "ok": true,
+      "detail": "btsth {'op1': 8, 'op2': 9, 'u4': 8, 'ri': 9}"
+    },
+    {
+      "name": "S2 0xA6308 加载 0x3FF99 到 r9（门对象）",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 262041, 'op2': 11, 'ri': 9}"
+    },
+    {
+      "name": "S3 0xA64E2 为 borh u4=8（置 0x3FF99 bit7）",
+      "ok": true,
+      "detail": "borh {'op1': 9, 'op2': 1, 'u4': 8, 'ri': 0}"
+    },
+    {
+      "name": "S4 0xA64E2 目标寄存器 ri=0（r0=0x3FF99）",
+      "ok": true,
+      "detail": "borh {'op1': 9, 'op2': 1, 'u4': 8, 'ri': 0}"
+    },
+    {
+      "name": "S5 0xA64C8 为 btstl u4=1（mask 0x01=bit0）",
+      "ok": true,
+      "detail": "btstl {'op1': 8, 'op2': 8, 'u4': 1, 'ri': 9}"
+    },
+    {
+      "name": "S6 0xA64C0 加载 0x3FF98 到 r9",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 262040, 'op2': 11, 'ri': 9}"
+    },
+    {
+      "name": "S7 0xA6946 加载 0x3FF98 到 r12",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 262040, 'op2': 11, 'ri': 12}"
+    },
+    {
+      "name": "S8 0xA694A 为 stb 到 [r12]（写 0x3FF98）",
+      "ok": true,
+      "detail": "stb {'op1': 1, 'op2': 6, 'rj': 12, 'ri': 0}"
+    },
+    {
+      "name": "S9 0xA6700 为 borh u4=2（mask 0x20=bit5，对应观测 0x20）",
+      "ok": true,
+      "detail": "borh {'op1': 9, 'op2': 1, 'u4': 2, 'ri': 0}"
+    },
+    {
+      "name": "S10 0xA6978 为 borh u4=4（mask 0x40=bit6）",
+      "ok": true,
+      "detail": "borh {'op1': 9, 'op2': 1, 'u4': 4, 'ri': 0}"
+    },
+    {
+      "name": "S11 0xA6452 为 btstl u4=12（mask 0x0C）",
+      "ok": true,
+      "detail": "btstl {'op1': 8, 'op2': 8, 'u4': 12, 'ri': 0}"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# d300-watch base=0x3ff98 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)
+# d300-watch base=0x3ff99 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)
+W step=11273 addr=0x3ff98 size=1 old=00 new=00 (同值) pc=0x00080518
+W step=42007 addr=0x3ff99 size=1 old=00 new=00 (同值) pc=0x000A636E
+W step=1536107207 addr=0x3ff98 size=1 old=00 new=aa pc=0x000A694A
+W step=1536107870 addr=0x3ff99 size=1 old=00 new=20 pc=0x000A6700

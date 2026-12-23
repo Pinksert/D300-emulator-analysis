@@ -104,6 +104,9 @@ def main():
                 m = re.search(r"PC=([0-9a-fA-F]+)", rr)
                 pc = int(m.group(1), 16) if m else None
                 hits.append(pc); hpcs.append("0x%X" % pc if pc else str(pc))
+                m13 = re.search(r"r13=([0-9a-fA-F]+)", rr)
+                if m13:
+                    hpcs[-1] += "/r13=0x" + m13.group(1).lower()
                 if pc == 0x080D8A:
                     slot_at_isr = struct.unpack(">I", g.read(0x3F074, 4))[0]
                     g.read(0x3FF90, 16)

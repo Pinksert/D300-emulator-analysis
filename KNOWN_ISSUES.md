@@ -21,7 +21,7 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **108 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 专题报告 | **109 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`、R9 `r9_task5_gate.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -215,6 +215,11 @@
   - Task5 在 `0x0A6810` 执行 `svc 0xDA = slp_tsk` 睡眠（不是路径超 4M 步）；TCB `0x45AAC`=`00045990 … 00010004 00020000 FFFF0000 … 00046680 …`，栈 `0x46680=0x0A6812`（返回点）、`0x4667C=0x0A64C8`（调用者）；1.5/3/5/8s 采样 TCB 逐字不变。
   - A 镜像 `wup_tsk(5)` 静态仅 6 站点：`0x0A68AC/0x0A690E/0x0A6960/0x0A698E/0x0A69D0/0x0A6A2C`，2.6M 步 trace 命中全 0；Task6（入口 `0x0A6A30`，TCB `0x45AD8`）命中 1 次后自身 WAITING（`0x00100004`，等待引用 `+0x14=0x780`），Task1 仍等 flag3 `0x2000`、`0x45C60=0`、终态 PC `0xFE510`。`set_flg(3)` 两站点命中 0。
   - **下一步**：追 `wup_tsk(5)` 六站点调用者与 Task6 `wai_flg(0x780)` 上游置位者；A vec 0x13/14/19/1A 空槽、T7 flag12、辅助 DMA 回填、SER50 口径维持 R5 结论，无新伪结论。
+- **2026-12-23 Round 9：Task5 正常完成门 `0x3FF98` bit0 → `0x3FF99` bit7 → `set_flg(3)`**（详见 [`r9_task5_gate.md`](results/analysis/r9_task5_gate.md)，`probe_r9_task5_gate.py` **11 PASS / 0 FAIL** + `r9_watch.log` 动态写记录）：
+  - `set_flg(3)` 门：Task5 `0xA6308` 载 `r9=0x3FF99`，`0xA638C btsth u4=8`（mask `0x80`=bit7）；bit7=0 → `beq 0xA63B4` 跳过 `set_flg(3)`；bit7=1 → `0xA63A0 set_flg(2,0x4000)`、`0xA63AC set_flg(3,0x2000)`、`0xA63B2 ext_tsk`。
+  - 置 bit7 唯一点 `0xA64E2 borh u4=8`（`r0=0x3FF99` 由 `0xA64DE` 载入），但前有 `0x3FF98` bit0 硬门：`0xA64C0` 载 `r9=0x3FF98`，`0xA64C8 btstl u4=1`（mask `0x01`）测 bit0，bit0=0 时 `beq 0xA64D2`→`0xA64DC blt 0xA64E4` return，**不置 bit7**。
+  - 动态 `D300_WATCH`：`0x3FF98` 在 `pc=0xA694A`（`0xA6938` handler，`0xA6946 stb`）`00→AA`；`0x3FF99` 在 `pc=0xA6700`（`borh u4=2`，mask `0x20`）`00→20`；全程无 `0xA64E2` 写。`0xAA` bit0=0 ⇒ `0x3FF99` bit7 恒 0 ⇒ `0xA638C` 门恒跳过 ⇒ `set_flg(3)` 在现有 UART1 回调路径下结构性不可达，Task5 唤醒后回环再等待。其它写者：`0xA6700`→bit5、`0xA6978 borh u4=4`→bit6；读点 `0xA6452 btstl u4=12`（mask `0x0C`）。
+  - **下一步**：追 `0x3FF98` bit0 正常置位源（`0xAA` 各 bit 语义）；Task6 `set_flg(4)` 其余站点槽位/调用者（已确认 `0x3F07C=0x0A93AE` 含 `0xA93FA set_flg(4,0x400)`）。A vec 槽/T7/aux DMA/SER50 维持 R5~R8 口径。
 - **2026-12-23 Round 7：Task6 `wai_flg(4,0x780)` 等待点 + `wup_tsk(5)` 回调槽 `0x3F074` 定位**（详见 [`r7_task6_callback.md`](results/analysis/r7_task6_callback.md)，`probe_r7_task6_callback.py` **9 PASS + 1 INFO**）：
   - Task6 在 `0x0A7FC6 wai_flg(flag=4, mask=0x780, mode=2)`；flag4 对象 `0x45C68` 模式字 0、等待队列指向 TCB `0x45AD8`。覆盖 0x780 的 `set_flg(4)` 站点（`0xA9474/0xA953E` bit7、`0xA93A6` bit8、`0xA9612/0xA9636/0xA9652` bit9、`0xA93FA/0xA9444` bit10）1.2M 步 trace 命中全 0。
   - `wup_tsk(5)` 六站点位于共享回调处理函数 `0xA687A/0xA6964` 等；函数指针写入回调槽 `0x3F074`（Task5 路径 `0xA66CC→0xA66D4` 写 `0x000A687A`，相邻 `0x3F07C=0x0A93AE` 是 `set_flg(4,0x400)` 所在函数）。vec 0x23（UART1 RX）ISR `0x080D8A` 读取槽 `0x3F074` 非 0 即 call；动态 `D300_A_UART1=1 D300_A_UART1_IRQ=1` 注入 9 字节后 vec 0x23 被受理进 `0x080D8A`，但 T5/T6/T1 仍 WAITING、flag3/flag4=0、槽仍 `0x0A687A`（`0xA687A` 内 `btstl` 事件位未满足，候选状态字节 `0x3FF99` bit7，待断点确认）。
@@ -606,7 +611,7 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
 
 `results/` 受版本控制的产物（Round 4 时为 536 个，R5 新增 5 探针 + 5 报告 + `r5_*` artifacts，最新清单以 `results/analysis/README.md` 为准）：PNG 245、TXT 150、MD 95、JSON 22、LOG 19、SH 2、
 BIN 2、HTML 1；其中 `results/analysis/`
-含 **108 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
+含 **109 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
 `artifacts/`（JSON/日志、`r3_a_dispatch/`、`r4_a_task1_chain/`、`r4_a_task8/`、`r4_t19_chain/`、`r4_ser50_edge/`、`r5_a_flag3/`、`r5_a_vec13/`、`r5_aux_dma/`、`r5_ser50_bit3/`、`r5_t7_flag12/` 等子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
 当前清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。

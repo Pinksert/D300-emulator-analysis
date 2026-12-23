@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 108 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 109 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 108 篇报告）
+## 主题索引（全部 109 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -134,6 +134,7 @@
 | [r5_a_vec13.md](r5_a_vec13.md) | A 侧 vec 0x13/0x14/0x19/0x1A 映射与实跑 R5（ROM 槽→跳板→回调槽/端口→回调；6 场景四向量均受理并落默认桩 `0x081336`，回调全 0，终态 idle；29 PASS + 54 INFO） |
 | [r5_aux_dma.md](r5_aux_dma.md) | 辅助 DMA 静态修链 R5（纠正 `0x1A5436` 读 `0x401C0000+0x78`；`0x40180000` 无引用；`d300_lcd.c` 与 vec 0x27 ISR 对齐；aux3 上层静态不可达；5 配方会话已启动但观测未接线；12 PASS + 16 INFO） |
 | [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
+| [r9_task5_gate.md](r9_task5_gate.md) | R9 Task5 完成门：`0x3FF99` bit7（`0xA638C btsth#8`）→`set_flg(3)`；置位点 `0xA64E2 borh#8` 需 `0x3FF98` bit0=1（`0xA64C8 btstl#1`）；watch 实证 `0x3FF98=AA@0xA694A`、`0x3FF99=20@0xA6700`（11 PASS） |
 | [r8_wup_bp.md](r8_wup_bp.md) | R8 断点实证 vec 0x23 ISR→回调槽 `0x3F074=0xA6938`→`wup_tsk(5)@0xA6960`；Task5 唤醒后经 `0xA64C8` 检查 `0x3FF98` bit0 回环，`set_flg(3)` 仍未达（9 PASS + 2 INFO；修正 R7 槽值假设） |
 | [r7_task6_callback.md](r7_task6_callback.md) | R7 Task6 等待上游 + `wup_tsk(5)` 回调槽 `0x3F074`（vec 0x23 ISR `0x080D8A` 调用；UART1 RX IRQ 实跑受理后 T5/T6/T1 仍 WAITING，flag3/4=0；9 PASS + 1 INFO） |
 | [r6_task5_slp.md](r6_task5_slp.md) | R6 Task5 处理链卡点定性：`0x0A6810 svc 0xDA slp_tsk` 睡眠（非路径超 4M 步），栈保存 PC `0x0A6812`、返回 `0x0A64C8`；`wup_tsk(5)` 六站点 trace 0 命中；Task6 `wai_flg(0x780)` 也 WAITING；含 gate QEMU 路径修复（10 PASS + 2 INFO） |
@@ -191,6 +192,7 @@
 | `r5_a_flag3/` | `qemu-fr/tools/probe_r5_a_flag3.py`：`r5_a_flag3.json` + 实跑日志 |
 | `r5_a_vec13/` | `qemu-fr/tools/probe_r5_a_vec13.py`：`r5_a_vec13.json` + 静态辅助转储 + 6 场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
 | `r5_aux_dma/` | `qemu-fr/tools/probe_r5_aux_dma.py`：`r5_aux_dma.json`/`.log` + `raw_4018_pool.json` |
+| `r9_gate/` | `qemu-fr/tools/probe_r9_task5_gate.py`：`r9_task5_gate.json` + `D300_WATCH` 写记录 `r9_watch.log` |
 | `r8_wup_bp/` | `qemu-fr/tools/probe_r8_wup_bp.py`：`r8_wup_bp.json` + 实跑日志 |
 | `r7_task6_callback/` | `qemu-fr/tools/probe_r7_task6_callback.py`：`r7_task6_callback.json` + 实跑日志 |
 | `r6_task5_wait/` | `qemu-fr/tools/probe_r6_task5_wait.py`：`r6_task5_wait.json` + 实跑日志 |

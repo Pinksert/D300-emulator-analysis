@@ -2,8 +2,8 @@
   "pass": 9,
   "fail": 0,
   "hits": [
-    "0x80D8A",
-    "0xA6960"
+    "0x80D8A/r13=0x00000000",
+    "0xA6960/r13=0x00000000"
   ],
   "slot_at_isr": 682296,
   "pc_final": 1041680,
@@ -50,7 +50,7 @@
   "infos": [
     [
       "bp",
-      "hits(hex)=['0x80D8A', '0xA6960'] slot_at_isr=0x000A6938"
+      "hits(hex)=['0x80D8A/r13=0x00000000', '0xA6960/r13=0x00000000'] slot_at_isr=0x000A6938"
     ],
     [
       "final",
