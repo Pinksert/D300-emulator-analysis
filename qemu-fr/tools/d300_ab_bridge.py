@@ -304,7 +304,9 @@ def main():
         if args.uart_a or enable_uart3_a:
             env_a = {
                 "D300_A_TICK": "1",
-                "D300_TIMER_VEC": "0x3f",
+                # vec 0x3F (0x0FE776) 在未具备合法切换帧时会经 reti 跑飞至 RAM 数据表 0x0459A0；
+                # 改用事件分发器 vec 0x2B (0x080588)，配合下方 D300_A_ADC=1 避免 0x09C97A 死等。
+                "D300_TIMER_VEC": "0x2b",
                 "D300_TIMER_LVL": "1",
                 "D300_TIMER_MS": "2",
                 # 默认不限拍：MAX=50 在 100ms 虚拟时间后停拍，A-CPU 协议任务不再被

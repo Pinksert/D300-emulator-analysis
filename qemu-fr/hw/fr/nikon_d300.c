@@ -1068,6 +1068,30 @@ static void d300_a_init(MachineState *machine)
                         D300_A_TICK_MAX);
         }
     }
+    if (d300_env_on("D300_A_TICK2")) {
+        D300ATick *t = g_new0(D300ATick, 1);
+        const char *vs = getenv("D300_TIMER2_VEC");
+        const char *ls = getenv("D300_TIMER2_LVL");
+        const char *ms = getenv("D300_TIMER2_MS");
+        const char *mx = getenv("D300_TIMER2_MAX");
+        int64_t ms_v = (ms && ms[0]) ? strtoll(ms, NULL, 0) : 10;
+        if (ms_v < 1) {
+            ms_v = 1;
+        }
+        t->env = &cpu->env;
+        t->vec = (vs && vs[0]) ? (unsigned)strtoul(vs, NULL, 0) : 0x3fu;
+        t->lvl = (ls && ls[0]) ? (unsigned)strtoul(ls, NULL, 0) : 0x12u;
+        t->ns = ms_v * 1000000LL;
+        t->max = (mx && mx[0]) ? (int)strtol(mx, NULL, 0) : 0;
+        t->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_tick_cb, t);
+        timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + t->ns);
+        if (d300_a_tick_n < D300_A_TICK_MAX) {
+            d300_a_ticks[d300_a_tick_n++] = t;
+        } else {
+            warn_report("D300: A 段 TICK 数量超过复位登记上限 %d",
+                        D300_A_TICK_MAX);
+        }
+    }
     if (!d300_a_reset_registered &&
         (d300_a_tick_n > 0 || d300_a_uart_n > 0)) {
         qemu_register_reset(d300_a_reset, NULL);
