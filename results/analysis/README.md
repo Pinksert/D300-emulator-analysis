@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 113 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 114 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 113 篇报告）
+## 主题索引（全部 114 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -134,6 +134,7 @@
 | [r5_a_vec13.md](r5_a_vec13.md) | A 侧 vec 0x13/0x14/0x19/0x1A 映射与实跑 R5（ROM 槽→跳板→回调槽/端口→回调；6 场景四向量均受理并落默认桩 `0x081336`，回调全 0，终态 idle；29 PASS + 54 INFO） |
 | [r5_aux_dma.md](r5_aux_dma.md) | 辅助 DMA 静态修链 R5（纠正 `0x1A5436` 读 `0x401C0000+0x78`；`0x40180000` 无引用；`d300_lcd.c` 与 vec 0x27 ISR 对齐；aux3 上层静态不可达；5 配方会话已启动但观测未接线；12 PASS + 16 INFO） |
 | [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
+| [r13_d592_natural.md](r14_flag4_sites.md) | R14：Task6 flag4 置位站点与 vec 0x25 槽 0x3F07C→0xA93AE 静态定位（10 PASS）；边界：未改模型、Task6 仍 WAITING |
 | [r13_d592_natural.md](r13_d592_natural.md) | R13：A 侧 `0x592/0x595` 器件（`D300_A_D592=1` 默认关）自然 vec 0x1E 闭环：7 对 UART1 字节→7 次真实 RX IRQ + 7 次器件事件→`0x3FF99=0x80`、`set_flg(3,0x2000)`、Task1 唤醒（8 PASS）；边界：Task6 仍 WAITING flag4 `0x780` |
 | [r12_uart_cycle7.md](r12_uart_cycle7.md) | R12 七轮闭环：UART1 RX ISR 写 0x8f=0 关使能；Task5 `0xA67C2` 写 0x8f=0x0c 清 FIFO/清 pending、阈值 2、borl #1/#2 重武装；bit0=1 需 `0xA64EA`→`0xA652A` 等 vec 0x1E（ISR `0x080C52` 以 0x595 bit0 门控槽 0x3F054→`0xA6A1A` wup_tsk(5)）才 r8++；受控替身 7 轮打通 `set_flg(3)` 与 T5/T1/T6 链（11+18+6 PASS；边界：模型缺 0x592/0x595 设备） |
 | [r11_uart86_rx_byte.md](r11_uart86_rx_byte.md) | R11 更正：`0x86` 是 UART1 MMIO 寄存器(+6/+7)，`0x3FF98`=UART1 接收字节；全 0x55 流 bit0=1 仍不足 7 轮唤醒（3 PASS + 3 PASS） |

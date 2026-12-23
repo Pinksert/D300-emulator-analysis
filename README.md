@@ -52,6 +52,12 @@
 - **SER50 0x50000104 bit4/bit5 边沿中断模型**（[`r4_ser50_edge.md`](results/analysis/r4_ser50_edge.md)）：`d300_ser50.c/.h` 新增默认关闭的 `D300_SER50_STS104_IRQ=1`（配 `D300_SER50_STS104_EDGE_BIT=0x10/0x20`、`D300_SER50_STS104_EDGE_MS=<ms>`、`D300_SER50_STS104_LVL=0x08`）：一次性虚拟时钟 STUB 翻转 bit4/bit5 → 上升沿请求 vec `0x1E/0x1F`、下降沿撤销，reset 清电平/挂起/计数并撤销两向量；实测 bit4 → vec 0x1E 受理 1 次、ISR `0x12D710` 命中；bit5 → vec 0x1F 受理 1 次、ISR `0x12D7E6` 命中、`0x9F58C61C=0x04`（bit2）；复位后无残留 IRQ，默认关基线不变（`probe_r4_ser50_edge.py` 15 PASS + 22 INFO）。**边界**：`0x1E` 路径 `C61C` bit3 未稳定复现（INFO），C61C bit5/7/C747/C610 仍未由器件写出，不声称 flag6 置位；STUB 不是自然事件。
 - **全量闸门**：Round 4 合入后复跑 `gate_all.sh` **71 维 71 通过、0 SKIP、0 失败、0 KNOWN-FLAKY**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；本机含 `ctx_*.raw` 夹具，`多上下文真实屏幕` 实测通过）；`audit_assertions.py` PASS（105 个探针文件无恒真断言，58 条既有 WARN 不阻断）。
 
+### Round 14（2026-12-23 夜）
+
+- **Task6 `flag4=0x780` 置位站点与 vec 0x25 槽 `0x3F07C` 静态定位**（[`r14_flag4_sites.md`](results/analysis/r14_flag4_sites.md)，`probe_r14_flag4_sites.py` **10 PASS**）：A 侧 `vec 0x25 → 0x080DDA` 读取回调槽 `0x3F07C`；该槽注册为 `0xA93AE`（`0xA8218..0xA8220`），函数在 `0x45658` bit3 成立时执行 `set_flg(4,0x400)`（`0xA93FA`，svc 0xD0），开头还会清槽 `0x3F0E4`。同块初始化写槽 `0x3F020=0xA9560`；`0x3F0E4` 状态机由 `0xA92E8` 自切换到 `0xA9616`（含 `0x100` 分支）。Task6 在 `0xA7FC6` 执行 `wai_flg`（AND 掩码 `0x780=0x080|0x100|0x200|0x400`），单站 `0x400` 不足；R13 自然链只置 `flag3`，`flag4=0`，Task6 仍 WAITING。
+- **边界**：本轮未改 QEMU 模型，仅静态解码断言；A 侧 vec 0x25 自然事件源与 `0x45658` bit3 置位条件待 Round 15。
+- **审计**：`audit_assertions.py qemu-fr/tools` **PASS**（124 个探针文件，75 条 WARN 不阻断）。
+
 ### Round 13（2026-12-23 夜）
 
 - **A 侧 `0x592/0x595` 事件器件 + 自然 vec `0x1E` 闭环**（[`r13_d592_natural.md`](results/analysis/r13_d592_natural.md)，`probe_r13_d592_natural.py` **8 PASS**）：`hw/fr/nikon_d300.c` 新增默认关 `D300_A_D592=1` 小器件（`0x590..0x59F` priority 3），固件写 `0x592|=3` 且置 `0x595` bit4 后 0.2ms 置 `0x595` bit0 并请求 vec `0x1E`（lvl 0x10），清 bit0 撤销。无断点/无 GDB 改写/无 `D300_A_TICK2`，仅 0.2s 间隔送 7 对 UART1 字节：7 次真实 RX IRQ、7 次 vec `0x1E` 受理、7 次重武装（`0x8f=0x0c` 8 次、`0x0f` 7 次）、`0x3FF99=0x80`、`0xA63E2 set_flg(3,0x2000)`、`flag3=0x2000`、Task1 脱离等待（state 0）；Task5 随后回主循环等待（`0x00400004`）。边界：Task6 仍 WAITING flag4 `0x780`（flag4 触发源未由本链产生）。
@@ -524,7 +530,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **113 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **114 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
