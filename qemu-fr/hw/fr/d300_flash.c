@@ -428,15 +428,30 @@ static void flash_apply_status_ram(D300Flash *s)
     s->ram[3] = st;
 }
 
-/* busy 期间把 base 前 4 字节与被操作区间在 RAM 中显示为 0（DQ7=0） */
+/* busy 期间按 JEDEC Data# Polling 呈现忙态：
+ * - 擦除终值为 0xFF (DQ7=1)，忙期置 0x00 (DQ7#=0)。
+ * - 字编程 (FLASH_BUSY_PROG) 忙期目标字节呈现 DQ7 取反值 (~target & 0x80)，
+ *   避免目标 bit7==0 时固件轮询提前误判完成而丢字节/竞态。 */
 static void flash_busy_apply(D300Flash *s)
 {
+    uint32_t i;
+
     if (!s->busy) {
         return;
     }
-    memset(s->ram, 0, 4);
-    if (s->busy_len != 0) {
-        memset(s->ram + s->busy_off, 0, s->busy_len);
+    if (s->busy_op == FLASH_BUSY_PROG && s->busy_len != 0) {
+        for (i = 0; i < s->busy_len; i++) {
+            uint8_t tv = s->shadow[s->busy_off + i];
+            s->ram[s->busy_off + i] = (uint8_t)((~tv) & FLASH_STATUS_DQ7);
+        }
+        if (s->busy_off >= 4) {
+            memset(s->ram, 0, 4);
+        }
+    } else {
+        memset(s->ram, 0, 4);
+        if (s->busy_len != 0) {
+            memset(s->ram + s->busy_off, 0, s->busy_len);
+        }
     }
 }
 
@@ -478,6 +493,10 @@ static bool flash_busy_start(D300Flash *s, uint32_t off, uint32_t len,
     }
     if (ns > (uint64_t)INT64_MAX / 2) {
         ns = (uint64_t)INT64_MAX / 2;
+    }
+    if (s->busy) {
+        /* 防止上一笔 busy 未到期时被覆盖而导致 RAM 残留忙态字节 */
+        flash_busy_restore(s);
     }
     s->busy = true;
     s->busy_op = op;

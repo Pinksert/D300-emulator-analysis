@@ -602,8 +602,13 @@ def web(host, port, http_port, seconds=0, open_browser=True, op=None):
                     down = (down_s == "1")
                     if op is None or not op.on_key(ks, down):
                         vnc.key(ks, down)
-                except Exception:             # noqa: BLE001
-                    pass
+                except ValueError:
+                    self._send(400, "text/plain", b"bad key payload")
+                    return
+                except Exception as exc:      # noqa: BLE001
+                    self._send(502, "text/plain",
+                               ("key error: %s" % exc).encode("utf-8", "replace"))
+                    return
                 self._send(200, "text/plain", b"ok")
             elif path == "/ui":
                 # 原始 QEMU UI 按键（绕过 live-cmd keymap）：相机模拟 HUD 用
@@ -611,8 +616,13 @@ def web(host, port, http_port, seconds=0, open_browser=True, op=None):
                 try:
                     ks_s, down_s = body.split(",")
                     vnc.key(int(ks_s), down_s == "1")
-                except Exception:             # noqa: BLE001
-                    pass
+                except ValueError:
+                    self._send(400, "text/plain", b"bad key payload")
+                    return
+                except Exception as exc:      # noqa: BLE001
+                    self._send(502, "text/plain",
+                               ("key error: %s" % exc).encode("utf-8", "replace"))
+                    return
                 self._send(200, "text/plain", b"ok")
             elif path == "/op":
                 if op is None:

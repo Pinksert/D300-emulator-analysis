@@ -572,10 +572,6 @@ def main():
         print("[ac50] 环境错误：固件或 QEMU 不存在: FW=%s QEMU=%s" %
               (FW_PATH, QEMU_PATH))
         return 2
-    try:
-        import argparse  # noqa: F401
-    except Exception:
-        pass
 
     fw = FW_PATH.read_bytes()
     if not check("P0. 原始固件版本串为 Ver.1.12 ",

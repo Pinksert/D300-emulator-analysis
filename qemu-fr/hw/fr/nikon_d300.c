@@ -1125,6 +1125,15 @@ static void d300_b_init(MachineState *machine)
     d300_map_ram(machine, "d300-b.vram", D300B_VRAM_BASE, D300B_VRAM_SIZE);
     d300_map_ram(machine, "d300-b.sdram", D300B_SDRAM_BASE, D300B_SDRAM_SIZE);
     /*
+     * 默认关：§1.3 辅助 DMA 描述符缓冲观测窗口（取证用，非已确认硬件 SDRAM 边界）。
+     * 覆盖 aux3 0x9E6C4900..+0x22100 与 aux1/2 0x91F56B00/0x977E8900/0x97801B00。
+     */
+    if (d300_env_on("D300_AUX_DESC_RAM")) {
+        d300_map_ram(machine, "d300-b.auxdesc-3",  0x9E6C4000, 0x00024000);
+        d300_map_ram(machine, "d300-b.auxdesc-1a", 0x91F56000, 0x00010000);
+        d300_map_ram(machine, "d300-b.auxdesc-1b", 0x977E8000, 0x00020000);
+    }
+    /*
      * 0x50000000 三通道位串行口。QEMU 早先完全没有这块地址，固件的每一笔写
      * 都落到 unassigned（Invalid write ... rejected），读回恒 0；而 oracle
      * 侧有 dev_ctrl50，读回是"写入值 + 状态位"。补上之后两边口径一致，

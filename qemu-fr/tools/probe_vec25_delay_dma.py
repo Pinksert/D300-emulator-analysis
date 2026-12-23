@@ -753,10 +753,13 @@ def main():
                 lambda: "FR-DISPDONE: reset（定时器取消" in
                 tail_of(rg.logf, base4), timeout=1.0)
             # 恢复运行让未取消的定时器有机会到期（若无 reset 取消则应出现完成）
+            cont_ok = False
+            cont_err = ""
             try:
                 g.cont()
-            except Exception:
-                pass
+                cont_ok = True
+            except Exception as exc:
+                cont_err = repr(exc)
             time.sleep(0.32)
             try:
                 g.interrupt()
@@ -766,14 +769,15 @@ def main():
             t4 = tail_of(rg.logf, base4)
             check("G.4 system_reset 触发 reset 钩子取消两定时器并清状态，"
                   "32 万 ns 内无延迟完成（display/DMA）",
-                  reset_seen and
+                  cont_ok and reset_seen and
                   "撤销 vec 0x25/0x27" in t4 and
                   len(parse_delay_cmds(tpre)) == 1 and
                   len(parse_dma_delay_cmds(tpre)) == 1 and
                   not parse_delay_dones(t4) and
                   not parse_dma_delay_dones(t4),
-                  "reset_seen=%s disp_pending=%d dma_pending=%d done=%d/%d hmp=%r" %
-                  (reset_seen, len(parse_delay_cmds(tpre)),
+                  "cont_ok=%s%s reset_seen=%s disp_pending=%d dma_pending=%d done=%d/%d hmp=%r" %
+                  (cont_ok, (" cont_err=" + cont_err) if cont_err else "",
+                   reset_seen, len(parse_delay_cmds(tpre)),
                    len(parse_dma_delay_cmds(tpre)),
                    len(parse_delay_dones(t4)),
                    len(parse_dma_delay_dones(t4)), hout[-60:]))

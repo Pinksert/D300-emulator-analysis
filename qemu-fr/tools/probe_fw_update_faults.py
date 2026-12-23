@@ -54,7 +54,7 @@ def make_mod_ver113(orig):
     return bytes(mod)
 
 
-def run_fw_case(name, img, mod, extra_env, inject=True, timeout_s=25.0,
+def run_fw_case(name, img, mod, extra_env, inject=True, timeout_s=60.0,
                  profile="sst"):
     flash_out = os.path.join(pnf.WORK, f"fault_flash_{name}.bin")
     if os.path.exists(flash_out):

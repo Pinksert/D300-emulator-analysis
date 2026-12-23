@@ -80,7 +80,7 @@ run "Flash 模型命令/时序" python3 tools/probe_flash_model.py
 TIER=STUB run "A-CPU UART 模型" python3 tools/probe_acpu_uarts.py
 TIER=STUB run "SER50 位时序模型" python3 tools/probe_ser50_baud_timing.py
 run "升级故障/掉电注入" python3 tools/probe_fw_update_faults.py
-run_known_flaky "Spansion升级故障(已知非确定)" python3 tools/probe_fw_update_faults.py --flash-profile spansion_gl064a
+run "Spansion升级故障/掉电注入" python3 tools/probe_fw_update_faults.py --flash-profile spansion_gl064a
 TIER=STUB run "Flash失败路径无回滚" python3 tools/probe_fw_failure_rollback.py
 TIER=STUB run "Flash长忙虚拟时序" python3 tools/probe_flash_longbusy.py
 TIER=STUB run "A/B 双 CPU 桥接" python3 tools/d300_ab_bridge.py --smoke-secs 1.2
