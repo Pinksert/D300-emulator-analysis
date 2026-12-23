@@ -1,0 +1,23 @@
+{
+  "b98": 87,
+  "b99": 128,
+  "flag3": "00002000",
+  "flag4": "00000000",
+  "t5_state": "00400004",
+  "t1_state": "00000000",
+  "t6_state": "00100004",
+  "rx_raises": 7,
+  "d592_events": 7,
+  "vec1e_accepts": 7,
+  "wr8f_0c": 8,
+  "wr8f_0f": 7,
+  "d592_log": [
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11",
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11",
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11",
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11",
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11",
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11",
+    "FR-A-D592: vec 0x1E raised regs[5]=0x11"
+  ]
+}

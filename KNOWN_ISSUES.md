@@ -21,7 +21,7 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **112 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`、R9 `r9_task5_gate.md`、R10 `r10_status_shadow.md`、R11 `r11_uart86_rx_byte.md`、R12 `r12_uart_cycle7.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 专题报告 | **113 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`、R9 `r9_task5_gate.md`、R10 `r10_status_shadow.md`、R11 `r11_uart86_rx_byte.md`、R12 `r12_uart_cycle7.md`、R13 `r13_d592_natural.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -215,6 +215,10 @@
   - Task5 在 `0x0A6810` 执行 `svc 0xDA = slp_tsk` 睡眠（不是路径超 4M 步）；TCB `0x45AAC`=`00045990 … 00010004 00020000 FFFF0000 … 00046680 …`，栈 `0x46680=0x0A6812`（返回点）、`0x4667C=0x0A64C8`（调用者）；1.5/3/5/8s 采样 TCB 逐字不变。
   - A 镜像 `wup_tsk(5)` 静态仅 6 站点：`0x0A68AC/0x0A690E/0x0A6960/0x0A698E/0x0A69D0/0x0A6A2C`，2.6M 步 trace 命中全 0；Task6（入口 `0x0A6A30`，TCB `0x45AD8`）命中 1 次后自身 WAITING（`0x00100004`，等待引用 `+0x14=0x780`），Task1 仍等 flag3 `0x2000`、`0x45C60=0`、终态 PC `0xFE510`。`set_flg(3)` 两站点命中 0。
   - **下一步**：追 `wup_tsk(5)` 六站点调用者与 Task6 `wai_flg(0x780)` 上游置位者；A vec 0x13/14/19/1A 空槽、T7 flag12、辅助 DMA 回填、SER50 口径维持 R5 结论，无新伪结论。
+- **2026-12-23 Round 13：A 侧 `0x592/0x595` 器件建模（`D300_A_D592=1` 默认关）+ 自然 vec `0x1E` 打通 Task5→flag3→Task1**（详见 [`r13_d592_natural.md`](results/analysis/r13_d592_natural.md)，`probe_r13_d592_natural.py` **8 PASS**）：
+  - 模型：`hw/fr/nikon_d300.c` 增加默认关器件 `d300-a.d592`（`0x590..0x59F` priority 3）；固件 `0x592|=3` 且置 `0x595` bit4 后 0.2ms 置 `0x595` bit0 并 `fr_request_irq(env,0x1E,0x10)`；写清 bit0 时 `fr_cancel_irq`。`0x595` bit0 门控正好对齐 vec `0x1E` ISR `0x080C52` 的 `btstl #1`。
+  - 无断点/无 GDB 改写/无 `D300_A_TICK2` 的自然实测：7 对 UART1 字节（0.2s 间隔）→ **7 次真实 RX IRQ + 7 次器件 vec `0x1E` 受理** → 7 次 `0xA652A` 第二等待 → `0xA64E2` 置 `0x3FF99=0x80` → `0xA63E2 set_flg(3,0x2000)` → `flag3=0x2000`、Task1 脱离等待（state 0）。UART1 `0x8f` 重武装 `0x0c` 8 次 / `0x0f` 7 次；Task5 完成后回主循环等待（state `0x00400004`）。
+  - **边界**：Task6 仍 WAITING（`0x00100004`，wait `0x780`，`flag4=0`）；本轮链只到 Task5→flag3→Task1，Task6 `set_flg(4)` 触发源仍是下一步重点。
 - **2026-12-23 Round 12：Task5 七轮状态机闭环——UART1 重武装在 Task5 侧；`bit0=1` 需第二等待 `0xA64EA`/vec 0x1E；受控替身已打通 `set_flg(3)` 与 T5/T1/T6 链**（详见 [`r12_uart_cycle7.md`](results/analysis/r12_uart_cycle7.md)，`probe_r12_uart_rearm.py` **11 PASS**、`probe_r12_cycle7.py` **18 PASS**、`probe_r12_rx_stall.py` **6 PASS**）：
   - UART1 重武装路径：RX ISR `0xA6938` 末尾 `0xA6958 dmovb @0x8f` 写 `0`（关 RX 使能并使模型 `rx_pending_irq=0`）；Task5 下一次 `0xA67C2` 在 `0xA67C6` 写 `0x8f=0x0c`（bit2 FCR reset 清 FIFO/pending，bit0=0），`0xA67E8` 设阈值 `0x8c=2`，`0xA67EE/0xA67F0` 对 `0x8f` 执行 `borl #1/#2` 重新使能 RX/IRQ。**重武装不在 RX ISR 内**，所以单靠串口灌字节只会产生 1 次 RX IRQ。
   - 关键新发现：`0x3FF98` bit0=1 时 `0xA64CC` 调用 `0xA64EA`（不是直接 `r8++` 回环）；`0xA64EA` 写回调槽 `0x3F054=0xA6A1A`、置 `0x595` bit4、写 `0x592 |= 3`，末尾 `0xA652A` `svc 0xDA slp_tsk` 睡第二等待。需 vec `0x1E` 事件：A 向量表 vec `0x1E -> 0x080C52`，ISR 以 `btstl #1 @0x595` 门控、清 bit0 后 call 槽 `0xA6A1A`，其 `svc 0xD9` 调 `wup_tsk(5)`；Task5 回到 `0xA64CE` 才 `r8++`，再回 `0xA64C6` 调 `0xA67C2` 重武装并睡 `0xA6810`。
