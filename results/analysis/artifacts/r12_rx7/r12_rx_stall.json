@@ -1,0 +1,17 @@
+{
+  "b98": 87,
+  "b99": 0,
+  "flag3": "00000000",
+  "flag4": "00000000",
+  "t5_state": "00010004",
+  "t1_state": "00100004",
+  "t6_state": "00100004",
+  "raise_count": 1,
+  "wr8f_tail": [
+    "FR-A-UART[0x00080]: wr 0x0008f = 0x0c",
+    "FR-A-UART[0x00080]: wr 0x0008f = 0x0c",
+    "FR-A-UART[0x00080]: wr 0x0008f = 0x0d",
+    "FR-A-UART[0x00080]: wr 0x0008f = 0x0f",
+    "FR-A-UART[0x00080]: wr 0x0008f = 0x00"
+  ]
+}

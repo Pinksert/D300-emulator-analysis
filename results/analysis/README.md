@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 111 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 112 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 111 篇报告）
+## 主题索引（全部 112 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -134,6 +134,7 @@
 | [r5_a_vec13.md](r5_a_vec13.md) | A 侧 vec 0x13/0x14/0x19/0x1A 映射与实跑 R5（ROM 槽→跳板→回调槽/端口→回调；6 场景四向量均受理并落默认桩 `0x081336`，回调全 0，终态 idle；29 PASS + 54 INFO） |
 | [r5_aux_dma.md](r5_aux_dma.md) | 辅助 DMA 静态修链 R5（纠正 `0x1A5436` 读 `0x401C0000+0x78`；`0x40180000` 无引用；`d300_lcd.c` 与 vec 0x27 ISR 对齐；aux3 上层静态不可达；5 配方会话已启动但观测未接线；12 PASS + 16 INFO） |
 | [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
+| [r12_uart_cycle7.md](r12_uart_cycle7.md) | R12 七轮闭环：UART1 RX ISR 写 0x8f=0 关使能；Task5 `0xA67C2` 写 0x8f=0x0c 清 FIFO/清 pending、阈值 2、borl #1/#2 重武装；bit0=1 需 `0xA64EA`→`0xA652A` 等 vec 0x1E（ISR `0x080C52` 以 0x595 bit0 门控槽 0x3F054→`0xA6A1A` wup_tsk(5)）才 r8++；受控替身 7 轮打通 `set_flg(3)` 与 T5/T1/T6 链（11+18+6 PASS；边界：模型缺 0x592/0x595 设备） |
 | [r11_uart86_rx_byte.md](r11_uart86_rx_byte.md) | R11 更正：`0x86` 是 UART1 MMIO 寄存器(+6/+7)，`0x3FF98`=UART1 接收字节；全 0x55 流 bit0=1 仍不足 7 轮唤醒（3 PASS + 3 PASS） |
 | [r10_status_shadow.md](r10_status_shadow.md) | R10：`0x3FF98` = 直接页 `0x86` 低字节影子（handler `0xA6938` 还原）；`0x86` A 侧 0 写但异步变化；bit0 需连续 7 次为 1 才置 `0x3FF99` bit7（7 PASS + watch PASS）；Task6 `set_flg(4)` 函数/槽位映射 |
 | [r9_task5_gate.md](r9_task5_gate.md) | R9 Task5 完成门：`0x3FF99` bit7（`0xA638C btsth#8`）→`set_flg(3)`；置位点 `0xA64E2 borh#8` 需 `0x3FF98` bit0=1（`0xA64C8 btstl#1`）；watch 实证 `0x3FF98=AA@0xA694A`、`0x3FF99=20@0xA6700`（11 PASS） |
@@ -194,6 +195,7 @@
 | `r5_a_flag3/` | `qemu-fr/tools/probe_r5_a_flag3.py`：`r5_a_flag3.json` + 实跑日志 |
 | `r5_a_vec13/` | `qemu-fr/tools/probe_r5_a_vec13.py`：`r5_a_vec13.json` + 静态辅助转储 + 6 场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
 | `r5_aux_dma/` | `qemu-fr/tools/probe_r5_aux_dma.py`：`r5_aux_dma.json`/`.log` + `raw_4018_pool.json` |
+| `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |
 | `r10_bp/` | `probe_r10_handler_bp.py`：`r10_handler_bp.json`；`probe_r10_watch_src.py`：`r10_watch_0x86.{log,json}` |
 | `r9_gate/` | `qemu-fr/tools/probe_r9_task5_gate.py`：`r9_task5_gate.json` + `D300_WATCH` 写记录 `r9_watch.log` |
