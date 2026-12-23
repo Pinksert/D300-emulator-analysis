@@ -52,6 +52,12 @@
 - **SER50 0x50000104 bit4/bit5 边沿中断模型**（[`r4_ser50_edge.md`](results/analysis/r4_ser50_edge.md)）：`d300_ser50.c/.h` 新增默认关闭的 `D300_SER50_STS104_IRQ=1`（配 `D300_SER50_STS104_EDGE_BIT=0x10/0x20`、`D300_SER50_STS104_EDGE_MS=<ms>`、`D300_SER50_STS104_LVL=0x08`）：一次性虚拟时钟 STUB 翻转 bit4/bit5 → 上升沿请求 vec `0x1E/0x1F`、下降沿撤销，reset 清电平/挂起/计数并撤销两向量；实测 bit4 → vec 0x1E 受理 1 次、ISR `0x12D710` 命中；bit5 → vec 0x1F 受理 1 次、ISR `0x12D7E6` 命中、`0x9F58C61C=0x04`（bit2）；复位后无残留 IRQ，默认关基线不变（`probe_r4_ser50_edge.py` 15 PASS + 22 INFO）。**边界**：`0x1E` 路径 `C61C` bit3 未稳定复现（INFO），C61C bit5/7/C747/C610 仍未由器件写出，不声称 flag6 置位；STUB 不是自然事件。
 - **全量闸门**：Round 4 合入后复跑 `gate_all.sh` **71 维 71 通过、0 SKIP、0 失败、0 KNOWN-FLAKY**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；本机含 `ctx_*.raw` 夹具，`多上下文真实屏幕` 实测通过）；`audit_assertions.py` PASS（105 个探针文件无恒真断言，58 条既有 WARN 不阻断）。
 
+### Round 11（2026-12-23 晚）
+
+- **更正 R10：`0x86` 是 UART1 MMIO 寄存器（+6/+7），不是共享 RAM；`0x3FF98` = UART1 接收字节**（[`r11_uart86_rx_byte.md`](results/analysis/r11_uart86_rx_byte.md)，`probe_r11_uart86_writers.py` **3 PASS** + `probe_r11_odd_state.py` **3 PASS**）：`dmovh @0x86` 读 `regs[6]` 与 RDR `regs[7]`，读 RDR 弹出 rx_buf 下一字节；R10 的 `AA/11/22` 即注入序列字节，GDB 读 0x86 自身也弹出字节。`D300_WATCH=0x86` 0 写是 UART MemoryRegion(priority 2) 遮挡 watch(0)；断点实证 `0xA6804` 写 5（半字 0x0005）、`0xA680A` 写 0。
+- 全 `0x55` 流下 `0x3FF98=0x55`、`0x3FE64=0x0055`（bit0=1），但 `0x3FF99=0`、flag3=0：`0xA64D8 blt rel9=246` 按 `sx(..,8)=-10` 跳回 `0xA64C6`（再次等待），需同一 `0xA64BC` 调用内 7 次唤醒且每次 bit0=1 才置 bit7；单次 UART 注入只发 1 次 RX IRQ（`rx_pending_irq` 未重武装），故不足 7 轮。
+- Task6 `set_flg(4)` 槽位（`0x3F0E4` 共享槽 `A92E8↔A9616`、`0x3F07C=A93AE`、`0x3F020=A9560`）与其他开放项维持 R5~R10 口径；未改模型/闸门脚本。
+
 ### Round 10（2026-12-23 晚）
 
 - **`0x3FF98` 是直接页 `0x86` 的状态影子；`0xA6938` 只做还原**（[`r10_status_shadow.md`](results/analysis/r10_status_shadow.md)，`probe_r10_handler_bp.py` **7 PASS** + `probe_r10_watch_src.py` **PASS**）：handler `dmovh @0x86→r13`，两次 `mov→r0` 后 `0xA694A stb` 把低字节写入 `0x3FF98`；断点见入口 `0x86=0x00AA`，写入源 `r0==r13`，门现场 `0x3FF98` 可为 `0xAA`(bit0=0) 或 `0x11`(bit0=1)。`D300_WATCH=0x86` 在 A 侧 boot+UART1 **0 写**，但停点间值变化（AA→22→33）→ `0x86` 由异步/另一 CPU(B) 共享状态更新，写者待追。
@@ -437,6 +443,9 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_r5_a_vec13.py` | A 侧 vec 0x13/0x14/0x19/0x1A Round 5 探针（**29 PASS + 54 INFO**：6 场景 负对照/自然 vec0x2B/四向量注入，受理、跳板、默认桩、回调/槽、终态） |
 | `probe_r5_aux_dma.py` | 辅助 DMA Round 5 探针（**12 PASS + 16 INFO**：静态链/调用者、`0x401C0000+0x78` 纠正、5 自然配方会话已启动但观测未接线） |
 | `probe_r5_ser50_bit3.py` | SER50 C61C bit3 校准 Round 5 探针（**9 PASS + 15 INFO**：`EDGE_MS=151` 下 A 负对照、C=0x08/ISR `0x12D710`/STS104 0x5F、D=0x04/ISR `0x12D7E6`/0x6F） |
+| `probe_r11_uart86_writers.py` | R11 断点探针（**3 PASS**：`0xA6804` 写 5、`0xA680A` 写 0、读回 0x0005，证明 0x86 是 UART1 +6/+7） |
+| `probe_r11_odd_state.py` | R11 全 0x55 流探针（**3 PASS**：`0x3FF98=0x55`、`0x3FE64=0x0055`、flag3/bit7 未置） |
+| `probe_r11_odd_rx.py` | R11 奇数流注入辅助（24×0x55 日志） |
 | `probe_r10_handler_bp.py` | R10 断点探针（**7 PASS**：`0xA6938` 读 `0x86`→`0xA694A` 写 `0x3FF98`，`r0==r13`；门 `0xA64C8` 现场采样；不进 `0xA64E2`） |
 | `probe_r10_watch_src.py` | R10 `D300_WATCH=0x86` 探针（PASS：A 侧 boot+UART1 对 `0x86` 0 写；`0x86` 为共享/异步状态） |
 | `probe_r9_task5_gate.py` | R9 Task5 门静态探针（**11 PASS**：`0xA638C btsth#8`、`0xA64E2 borh#8`、`0xA64C8 btstl#1`、`0xA694A stb`、`0xA6700 borh#2`、`0xA6978 borh#4`、`0xA6452 btstl#12`） |
@@ -498,7 +507,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **110 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **111 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

@@ -1,3 +1,5 @@
+> **R11 更正**：`0x86` 实为 UART1 MMIO 寄存器（基址 0x80 的 +6/+7 RDR），不是共享 RAM；`0x3FF98` 是 UART1 接收字节。R10 的「共享/异步状态字」机制判断撤回，详见 `r11_uart86_rx_byte.md`。
+
 # Round 10：`0x3FF98` 状态影子 `0x86` 与「连续 7 次 bit0=1」门
 
 日期：2026-12-23 ｜ 探针：`probe_r10_handler_bp.py`（**7 PASS**，Z0 断点）、`probe_r10_watch_src.py`（**PASS**，`D300_WATCH=0x86`）
