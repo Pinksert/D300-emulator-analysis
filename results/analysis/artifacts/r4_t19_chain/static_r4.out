@@ -1,0 +1,1120 @@
+########## A. 分发器 / handler 静态引用 ##########
+== 引用 0x12E1EC 分发器函数入口 ==
+  rel  0x12DFD0  call     func≈0x12D9FE
+
+== 引用 0x12E200 分发器内部指令 ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+== 引用 0x12E26C TX 组包分发器 ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+== 引用 0x12ECE2 cmd 0x31 handler ==
+  u32  0x1BC33C  指针字
+
+== 引用 0x12E45E D08C 拷贝路径 ==
+  rel  0x12E432  bra      func≈0x12E412
+
+== 引用 0x12E326 D083 第二读取者 ==
+  rel  0x12DFE0  call     func≈0x12D9FE
+
+== 引用 0x12F6BA D083/D87C 写入者函数 ==
+  u32  0x1BC40C  指针字
+
+== 引用 0x1790A4 PTP 镜像写 D08D ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+== 引用 0x175B28 PTP 镜像路径 ==
+  ldi  0x1770F4  ldi:32   func≈0x177080
+  ldi  0x1771A6  ldi:32   func≈0x17711C
+  ldi  0x177236  ldi:32   func≈0x1771CA
+  ldi  0x1772E6  ldi:32   func≈0x17725E
+  ldi  0x177398  ldi:32   func≈0x17730E
+  ldi  0x177412  ldi:32   func≈0x1773C0
+  ldi  0x1774B2  ldi:32   func≈0x177452
+  ldi  0x1775BE  ldi:32   func≈0x177572
+  ldi  0x177670  ldi:32   func≈0x177612
+  ldi  0x177726  ldi:32   func≈0x1776E2
+  ldi  0x1777CA  ldi:32   func≈0x177778
+  ldi  0x17781C  ldi:32   func≈0x1777F2
+  ldi  0x17788E  ldi:32   func≈0x177854
+  ldi  0x1779A4  ldi:32   func≈0x177976
+  ldi  0x177B2C  ldi:32   func≈0x177A5E
+  ldi  0x177CA2  ldi:32   func≈0x177BEC
+  ldi  0x177D38  ldi:32   func≈0x177CCA
+  ldi  0x177EE4  ldi:32   func≈0x177E92
+  ldi  0x17812E  ldi:32   func≈0x1780F6
+  ldi  0x1782E0  ldi:32   func≈0x17827A
+  ldi  0x178CF0  ldi:32   func≈0x178C96
+  ldi  0x178D7E  ldi:32   func≈0x178D18
+  ldi  0x178F94  ldi:32   func≈0x178D18
+  ldi  0x179038  ldi:32   func≈0x178FD2
+  ldi  0x1790A4  ldi:32   func≈0x17905E
+  ldi  0x179186  ldi:32   func≈0x17913E
+  u32  0x1770F6  指针字
+  u32  0x1771A8  指针字
+  u32  0x177238  指针字
+  u32  0x1772E8  指针字
+  u32  0x17739A  指针字
+  u32  0x177414  指针字
+  u32  0x1774B4  指针字
+  u32  0x1775C0  指针字
+  u32  0x177672  指针字
+  u32  0x177728  指针字
+  u32  0x1777CC  指针字
+  u32  0x17781E  指针字
+  u32  0x177890  指针字
+  u32  0x1779A6  指针字
+  u32  0x177B2E  指针字
+  u32  0x177CA4  指针字
+  u32  0x177D3A  指针字
+  u32  0x177EE6  指针字
+  u32  0x178130  指针字
+  u32  0x1782E2  指针字
+  u32  0x178CF2  指针字
+  u32  0x178D80  指针字
+  u32  0x178F96  指针字
+  u32  0x17903A  指针字
+  u32  0x1790A6  指针字
+  u32  0x179188  指针字
+
+== 引用 0x178FE6 12B 描述符表引用 ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+== 引用 0x16F358 BA20 通道 a ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+== 引用 0x16F488 BA20 通道 b ==
+  ldi  0x167F04  ldi:32   func≈0x167EC0
+  ldi  0x167F7A  ldi:32   func≈0x167EC0
+  ldi  0x168182  ldi:32   func≈0x1680F6
+  ldi  0x1687EE  ldi:32   func≈0x168660
+  ldi  0x16A0EE  ldi:32   func≈0x169FFC
+  ldi  0x16A856  ldi:32   func≈0x16A7F6
+  ldi  0x16A8EE  ldi:32   func≈0x16A7F6
+  ldi  0x16BBC4  ldi:32   func≈0x16B85C
+  ldi  0x175B38  ldi:32   func≈0x175AE0
+  ldi  0x17BB2C  ldi:32   func≈0x17BB1C
+  ldi  0x17D852  ldi:32   func≈0x17D7F6
+  ldi  0x17DC00  ldi:32   func≈0x17DBA8
+  ldi  0x17DE6C  ldi:32   func≈0x17DE14
+  ldi  0x17E162  ldi:32   func≈0x17E09C
+  ldi  0x17EB64  ldi:32   func≈0x17EB12
+  ldi  0x17EE42  ldi:32   func≈0x17EDD8
+  ldi  0x17F372  ldi:32   func≈0x17F2AA
+  ldi  0x17FC04  ldi:32   func≈0x17FBB2
+  ldi  0x17FED2  ldi:32   func≈0x17FE7A
+  ldi  0x1802CC  ldi:32   func≈0x180206
+  ldi  0x180688  ldi:32   func≈0x180618
+  ldi  0x180ADE  ldi:32   func≈0x180A8C
+  ldi  0x180DD0  ldi:32   func≈0x180D80
+  ldi  0x180E98  ldi:32   func≈0x180E46
+  ldi  0x18136A  ldi:32   func≈0x181312
+  ldi  0x181522  ldi:32   func≈0x1814B2
+  ldi  0x1816D4  ldi:32   func≈0x181664
+  ldi  0x18188E  ldi:32   func≈0x18181E
+  ldi  0x181A48  ldi:32   func≈0x1819D8
+  ldi  0x181BE4  ldi:32   func≈0x181B92
+  ldi  0x181CC2  ldi:32   func≈0x181C5E
+  ldi  0x181EFC  ldi:32   func≈0x181EA6
+  ldi  0x1821CE  ldi:32   func≈0x182178
+  ldi  0x1824D6  ldi:32   func≈0x182480
+  ldi  0x1827DC  ldi:32   func≈0x182786
+  ldi  0x182AE4  ldi:32   func≈0x182A8E
+  ldi  0x182DEA  ldi:32   func≈0x182D94
+  ldi  0x1830F2  ldi:32   func≈0x18309C
+  ldi  0x183406  ldi:32   func≈0x1833A2
+  ldi  0x1835CE  ldi:32   func≈0x183576
+  ldi  0x183768  ldi:32   func≈0x1836F8
+  ldi  0x18391A  ldi:32   func≈0x1838AA
+  ldi  0x183AD0  ldi:32   func≈0x183A60
+  ldi  0x183C86  ldi:32   func≈0x183C16
+  ldi  0x183E3C  ldi:32   func≈0x183DCC
+  ldi  0x1841A8  ldi:32   func≈0x184158
+  ldi  0x18432E  ldi:32   func≈0x1842DE
+  ldi  0x1844B8  ldi:32   func≈0x184460
+  ldi  0x18464E  ldi:32   func≈0x1845D8
+  ldi  0x18477A  ldi:32   func≈0x184722
+  ldi  0x1848F6  ldi:32   func≈0x184886
+  ldi  0x184AA8  ldi:32   func≈0x184A38
+  ldi  0x184C62  ldi:32   func≈0x184BF2
+  ldi  0x184E1C  ldi:32   func≈0x184DAC
+  ldi  0x184FB2  ldi:32   func≈0x184F66
+  ldi  0x185062  ldi:32   func≈0x18500A
+  ldi  0x1851AA  ldi:32   func≈0x18515A
+  ldi  0x1852D2  ldi:32   func≈0x185282
+  ldi  0x1853F6  ldi:32   func≈0x1853A6
+  ldi  0x18551E  ldi:32   func≈0x1854CE
+  ldi  0x18566A  ldi:32   func≈0x18561A
+  ldi  0x18579E  ldi:32   func≈0x185746
+  ldi  0x1858B6  ldi:32   func≈0x18585E
+  ldi  0x185A32  ldi:32   func≈0x1859E2
+  ldi  0x185B6C  ldi:32   func≈0x185B1C
+  ldi  0x185CE8  ldi:32   func≈0x185C98
+  ldi  0x185E34  ldi:32   func≈0x185DE4
+  ldi  0x185F60  ldi:32   func≈0x185F10
+  ldi  0x18608A  ldi:32   func≈0x18603A
+  ldi  0x1861C0  ldi:32   func≈0x186170
+  ldi  0x1862F8  ldi:32   func≈0x1862A8
+  ldi  0x186430  ldi:32   func≈0x1863E0
+  ldi  0x186558  ldi:32   func≈0x186508
+  ldi  0x1867C2  ldi:32   func≈0x186772
+  ldi  0x1868EE  ldi:32   func≈0x18689E
+  ldi  0x186A1A  ldi:32   func≈0x1869CA
+  ldi  0x186C1C  ldi:32   func≈0x186AF6
+  ldi  0x186E10  ldi:32   func≈0x186DC0
+  ldi  0x186F36  ldi:32   func≈0x186EE6
+  ldi  0x187068  ldi:32   func≈0x187010
+  ldi  0x1871FA  ldi:32   func≈0x187182
+  ldi  0x187368  ldi:32   func≈0x187318
+  ldi  0x187498  ldi:32   func≈0x187440
+  ldi  0x1875FE  ldi:32   func≈0x1875C2
+  ldi  0x187846  ldi:32   func≈0x18780A
+  ldi  0x187A10  ldi:32   func≈0x1879C0
+  ldi  0x187B7C  ldi:32   func≈0x187B2C
+  ldi  0x187CC8  ldi:32   func≈0x187C78
+  ldi  0x187DF0  ldi:32   func≈0x187DA0
+  ldi  0x187F5A  ldi:32   func≈0x187F0A
+  ldi  0x188086  ldi:32   func≈0x188036
+  ldi  0x1881AE  ldi:32   func≈0x18815E
+  ldi  0x1882FA  ldi:32   func≈0x1882AA
+  ldi  0x188426  ldi:32   func≈0x1883D6
+  ldi  0x188552  ldi:32   func≈0x188502
+  ldi  0x18867A  ldi:32   func≈0x18862A
+  ldi  0x1888E4  ldi:32   func≈0x188894
+  ldi  0x188A08  ldi:32   func≈0x1889B8
+  ldi  0x188B30  ldi:32   func≈0x188AE0
+  ldi  0x188C68  ldi:32   func≈0x188C18
+  ldi  0x188D90  ldi:32   func≈0x188D40
+  ldi  0x188EB8  ldi:32   func≈0x188E68
+  ldi  0x188FFE  ldi:32   func≈0x188FAE
+  ldi  0x18914C  ldi:32   func≈0x1890FC
+  ldi  0x1893C6  ldi:32   func≈0x189376
+  ldi  0x189524  ldi:32   func≈0x1894AC
+  ldi  0x18973A  ldi:32   func≈0x1896E2
+  ldi  0x1898B6  ldi:32   func≈0x18985E
+  ldi  0x1899CE  ldi:32   func≈0x189976
+  ldi  0x189C06  ldi:32   func≈0x189BAE
+  ldi  0x189D24  ldi:32   func≈0x189CC4
+  ldi  0x189EF4  ldi:32   func≈0x189EA4
+  ldi  0x189FF6  ldi:32   func≈0x189F9E
+  ldi  0x18A22C  ldi:32   func≈0x18A1CE
+  ldi  0x18A426  ldi:32   func≈0x18A3D6
+  ldi  0x18A634  ldi:32   func≈0x18A5E2
+  ldi  0x18A9A4  ldi:32   func≈0x18A954
+  ldi  0x18AC06  ldi:32   func≈0x18ABB6
+  ldi  0x18AE28  ldi:32   func≈0x18ADD8
+  ldi  0x18B468  ldi:32   func≈0x18B3A0
+  ldi  0x18C01C  ldi:32   func≈0x18BFCC
+  ldi  0x18C42A  ldi:32   func≈0x18C3DA
+  ldi  0x18C82A  ldi:32   func≈0x18C7DA
+  ldi  0x18CF6E  ldi:32   func≈0x18CF1E
+  ldi  0x18D488  ldi:32   func≈0x18D430
+  ldi  0x18D5FC  ldi:32   func≈0x18D5A4
+  ldi  0x18D794  ldi:32   func≈0x18D73C
+  ldi  0x18D91E  ldi:32   func≈0x18D8C0
+  ldi  0x18DD4E  ldi:32   func≈0x18DCF8
+  ldi  0x18DFE2  ldi:32   func≈0x18DF8C
+  ldi  0x18E276  ldi:32   func≈0x18E220
+  ldi  0x18E50A  ldi:32   func≈0x18E4B4
+  ldi  0x18E79E  ldi:32   func≈0x18E748
+  ldi  0x18EA2C  ldi:32   func≈0x18E9DC
+  ldi  0x18EB54  ldi:32   func≈0x18EB04
+  ldi  0x18EC84  ldi:32   func≈0x18EC2C
+  ldi  0x18EDFA  ldi:32   func≈0x18EDAA
+  ldi  0x18EF26  ldi:32   func≈0x18EED6
+  ldi  0x18F180  ldi:32   func≈0x18F130
+  ldi  0x18F2A8  ldi:32   func≈0x18F258
+  ldi  0x18F436  ldi:32   func≈0x18F3E6
+  ldi  0x18F55E  ldi:32   func≈0x18F50E
+  ldi  0x18F690  ldi:32   func≈0x18F638
+  ldi  0x18F800  ldi:32   func≈0x18F7B0
+  ldi  0x18F932  ldi:32   func≈0x18F8DA
+  ldi  0x18FABA  ldi:32   func≈0x18FA6A
+  ldi  0x18FD1E  ldi:32   func≈0x18FCCE
+  ldi  0x18FF92  ldi:32   func≈0x18FF42
+  ldi  0x190210  ldi:32   func≈0x1901C0
+  ldi  0x190338  ldi:32   func≈0x1902E8
+  ldi  0x190470  ldi:32   func≈0x190410
+  ldi  0x19060A  ldi:32   func≈0x1905B2
+  ldi  0x1907E6  ldi:32   func≈0x190786
+  ldi  0x190E18  ldi:32   func≈0x190DC8
+  ldi  0x190F48  ldi:32   func≈0x190EF8
+  ldi  0x1911D6  ldi:32   func≈0x191186
+  ldi  0x191300  ldi:32   func≈0x1912B0
+  ldi  0x19142C  ldi:32   func≈0x1913DC
+  ldi  0x191556  ldi:32   func≈0x191506
+  ldi  0x191682  ldi:32   func≈0x191632
+  ldi  0x1917AC  ldi:32   func≈0x19175C
+  ldi  0x1918D8  ldi:32   func≈0x191888
+  ldi  0x191A04  ldi:32   func≈0x1919B4
+  ldi  0x191B2E  ldi:32   func≈0x191ADE
+  ldi  0x191C5A  ldi:32   func≈0x191C0A
+  ldi  0x191D86  ldi:32   func≈0x191D36
+  ldi  0x191EC0  ldi:32   func≈0x191E60
+  ldi  0x192290  ldi:32   func≈0x192258
+  ldi  0x19265E  ldi:32   func≈0x192622
+  ldi  0x19269E  ldi:32   func≈0x192622
+  u32  0x167F06  指针字
+  u32  0x167F7C  指针字
+  u32  0x168184  指针字
+  u32  0x1687F0  指针字
+  u32  0x16A0F0  指针字
+  u32  0x16A858  指针字
+  u32  0x16A8F0  指针字
+  u32  0x16BBC6  指针字
+  u32  0x175B3A  指针字
+  u32  0x17BB2E  指针字
+  u32  0x17D854  指针字
+  u32  0x17DC02  指针字
+  u32  0x17DE6E  指针字
+  u32  0x17E164  指针字
+  u32  0x17EB66  指针字
+  u32  0x17EE44  指针字
+  u32  0x17F374  指针字
+  u32  0x17FC06  指针字
+  u32  0x17FED4  指针字
+  u32  0x1802CE  指针字
+  u32  0x18068A  指针字
+  u32  0x180AE0  指针字
+  u32  0x180DD2  指针字
+  u32  0x180E9A  指针字
+  u32  0x18136C  指针字
+  u32  0x181524  指针字
+  u32  0x1816D6  指针字
+  u32  0x181890  指针字
+  u32  0x181A4A  指针字
+  u32  0x181BE6  指针字
+  u32  0x181CC4  指针字
+  u32  0x181EFE  指针字
+  u32  0x1821D0  指针字
+  u32  0x1824D8  指针字
+  u32  0x1827DE  指针字
+  u32  0x182AE6  指针字
+  u32  0x182DEC  指针字
+  u32  0x1830F4  指针字
+  u32  0x183408  指针字
+  u32  0x1835D0  指针字
+  u32  0x18376A  指针字
+  u32  0x18391C  指针字
+  u32  0x183AD2  指针字
+  u32  0x183C88  指针字
+  u32  0x183E3E  指针字
+  u32  0x1841AA  指针字
+  u32  0x184330  指针字
+  u32  0x1844BA  指针字
+  u32  0x184650  指针字
+  u32  0x18477C  指针字
+  u32  0x1848F8  指针字
+  u32  0x184AAA  指针字
+  u32  0x184C64  指针字
+  u32  0x184E1E  指针字
+  u32  0x184FB4  指针字
+  u32  0x185064  指针字
+  u32  0x1851AC  指针字
+  u32  0x1852D4  指针字
+  u32  0x1853F8  指针字
+  u32  0x185520  指针字
+  u32  0x18566C  指针字
+  u32  0x1857A0  指针字
+  u32  0x1858B8  指针字
+  u32  0x185A34  指针字
+  u32  0x185B6E  指针字
+  u32  0x185CEA  指针字
+  u32  0x185E36  指针字
+  u32  0x185F62  指针字
+  u32  0x18608C  指针字
+  u32  0x1861C2  指针字
+  u32  0x1862FA  指针字
+  u32  0x186432  指针字
+  u32  0x18655A  指针字
+  u32  0x1867C4  指针字
+  u32  0x1868F0  指针字
+  u32  0x186A1C  指针字
+  u32  0x186C1E  指针字
+  u32  0x186E12  指针字
+  u32  0x186F38  指针字
+  u32  0x18706A  指针字
+  u32  0x1871FC  指针字
+  u32  0x18736A  指针字
+  u32  0x18749A  指针字
+  u32  0x187600  指针字
+  u32  0x187848  指针字
+  u32  0x187A12  指针字
+  u32  0x187B7E  指针字
+  u32  0x187CCA  指针字
+  u32  0x187DF2  指针字
+  u32  0x187F5C  指针字
+  u32  0x188088  指针字
+  u32  0x1881B0  指针字
+  u32  0x1882FC  指针字
+  u32  0x188428  指针字
+  u32  0x188554  指针字
+  u32  0x18867C  指针字
+  u32  0x1888E6  指针字
+  u32  0x188A0A  指针字
+  u32  0x188B32  指针字
+  u32  0x188C6A  指针字
+  u32  0x188D92  指针字
+  u32  0x188EBA  指针字
+  u32  0x189000  指针字
+  u32  0x18914E  指针字
+  u32  0x1893C8  指针字
+  u32  0x189526  指针字
+  u32  0x18973C  指针字
+  u32  0x1898B8  指针字
+  u32  0x1899D0  指针字
+  u32  0x189C08  指针字
+  u32  0x189D26  指针字
+  u32  0x189EF6  指针字
+  u32  0x189FF8  指针字
+  u32  0x18A22E  指针字
+  u32  0x18A428  指针字
+  u32  0x18A636  指针字
+  u32  0x18A9A6  指针字
+  u32  0x18AC08  指针字
+  u32  0x18AE2A  指针字
+  u32  0x18B46A  指针字
+  u32  0x18C01E  指针字
+  u32  0x18C42C  指针字
+  u32  0x18C82C  指针字
+  u32  0x18CF70  指针字
+  u32  0x18D48A  指针字
+  u32  0x18D5FE  指针字
+  u32  0x18D796  指针字
+  u32  0x18D920  指针字
+  u32  0x18DD50  指针字
+  u32  0x18DFE4  指针字
+  u32  0x18E278  指针字
+  u32  0x18E50C  指针字
+  u32  0x18E7A0  指针字
+  u32  0x18EA2E  指针字
+  u32  0x18EB56  指针字
+  u32  0x18EC86  指针字
+  u32  0x18EDFC  指针字
+  u32  0x18EF28  指针字
+  u32  0x18F182  指针字
+  u32  0x18F2AA  指针字
+  u32  0x18F438  指针字
+  u32  0x18F560  指针字
+  u32  0x18F692  指针字
+  u32  0x18F802  指针字
+  u32  0x18F934  指针字
+  u32  0x18FABC  指针字
+  u32  0x18FD20  指针字
+  u32  0x18FF94  指针字
+  u32  0x190212  指针字
+  u32  0x19033A  指针字
+  u32  0x190472  指针字
+  u32  0x19060C  指针字
+  u32  0x1907E8  指针字
+  u32  0x190E1A  指针字
+  u32  0x190F4A  指针字
+  u32  0x1911D8  指针字
+  u32  0x191302  指针字
+  u32  0x19142E  指针字
+  u32  0x191558  指针字
+  u32  0x191684  指针字
+  u32  0x1917AE  指针字
+  u32  0x1918DA  指针字
+  u32  0x191A06  指针字
+  u32  0x191B30  指针字
+  u32  0x191C5C  指针字
+  u32  0x191D88  指针字
+  u32  0x191EC2  指针字
+  u32  0x192292  指针字
+  u32  0x192660  指针字
+  u32  0x1926A0  指针字
+
+== 引用 0x16F518 BA20 通道 c ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+== 引用 0x16FA3E BA20 通道 d ==
+  （无任何静态引用：rel12/rel9、ldi:20/32、u32 指针字均未命中）
+
+########## B. 向量表 TBR=0xEFC00 ##########
+真实 handler 向量 48 个；检查是否落入 0x12E200..0x12E300 / 0x12ECE2 区：
+  无向量指向 0x12E200/0x12E26C/0x12ECE2。
+
+已记录的关键向量（KNOWN_ISSUES §一.6 复核）：
+  vec 0x18 -> 0x0004046E
+  vec 0x1B -> 0x0012FDB4
+  vec 0x1E -> 0x0012D710
+  vec 0x1F -> 0x0012D7E6
+  vec 0x27 -> 0x00042C9E
+  vec 0x2B -> 0x00042E1C
+  vec 0x2C -> 0x00042E72
+  vec 0x37 -> 0x00172E9E
+  vec 0x38 -> 0x00172F2A
+  vec 0x3F -> 0x00040D32
+
+########## C. RX 锚点引用分类 ##########
+-- D083 0x9F58DA83：3 处引用 --
+  0x12E20C  ldub     READ   func≈0x12E1EC
+  0x12E364  ldub     READ   func≈0x12E326
+  0x12F77A  stb      WRITE  func≈0x12F6BA
+
+-- BA20 0x9F56BA20：6 处引用 --
+  0x16F360  add      other mask=0x0C  func≈0x16F358
+  0x16F492  mov      other  func≈0x16F488
+  0x16F524  st       WRITE  func≈0x16F518
+  0x16F616  add      other  func≈0x16F518
+  0x16F660  add      other  func≈0x16F518
+  0x16FA4C  ldi:32   other  func≈0x16FA3E
+
+-- D87C 0x9F58D87C：4 处引用 --
+  0x12E312  ldi:32   other  func≈0x12E1EC
+  0x12E424  cmp      other mask=0x00  func≈0x12E412
+  0x12FBE0  add      other  func≈0x12F6BA
+  0x12FD10  add      other  func≈0x12F6BA
+
+-- D082 0x9F58DA82：4 处引用 --
+  0x12E1EE  ldi:32   other  func≈0x12E1EC
+  0x12E35A  cmp      other mask=0x02  func≈0x12E326
+  0x12E45E  ldub     READ   func≈0x12E412
+  0x12E676  st       WRITE  func≈0x12E674
+
+-- D97C 0x9F58D97C：1 处引用 --
+  0x12E206  ldi:32   other  func≈0x12E1EC
+
+-- D08C 0x9F58D08C：1 处引用 --
+  0x12E46E  stb      WRITE  func≈0x12E412
+
+-- D08D 0x9F58D08D：2 处引用 --
+  0x12E214  cmp      other mask=0x00  func≈0x12E1EC
+  0x1790B2  stb      WRITE  func≈0x17905E
+
+-- D08F 0x9F58D08F：19 处引用 --
+  0x120170  ldub     READ   func≈0x1200AC
+  0x120778  ldub     READ   func≈0x120472
+  0x12247E  ldub     READ   func≈0x12244A
+  0x12ECEE  stb      WRITE  func≈0x12EC98
+  0x12F17A  stb      WRITE  func≈0x12F06E
+  0x138700  ldub     READ   func≈0x138634
+  0x138872  ldub     READ   func≈0x138844
+  0x1389EE  ldub     READ   func≈0x1388F6
+  0x16C374  ldub     READ   func≈0x16C2B4
+  0x17530C  ldub     READ   func≈0x175192
+  0x196258  ldub     READ   func≈0x1961E0
+  0x1986C8  ldub     READ   func≈0x198670
+  0x198E9C  ldub     READ   func≈0x198CFC
+  0x198ED2  ldub     READ   func≈0x198CFC
+  0x198F74  ldub     READ   func≈0x198F3E
+  0x19A082  ldub     READ   func≈0x199E38
+  0x19A1A4  ldub     READ   func≈0x19A0E2
+  0x19A252  ldub     READ   func≈0x19A1CC
+  0x19B9EC  ldub     READ   func≈0x19B8F0
+
+########## D. T19（tid 0x13，entry 0x1963EC，TCB 0x68000454）##########
+== 引用 0x1963EC T19 入口 ==
+  u32  0x054E08  指针字
+
+== 引用 0x68000454 T19 TCB ==
+  u32  0x054DF8  指针字
+
+== T19 函数体（236 条，到 ret）==
+  0x1963EC  stm1     reglist-hi-st=192
+  0x1963EE  st       rs2=1
+  0x1963F0  enter    u10=2
+  0x1963F2  ldi:32   i32=2673476228, ri=9
+  0x1963F8  call     op5=0, rel12=160
+  0x1963FA  mov      rj=14, ri=8
+  0x1963FC  ldi:32   i32=2281701376, ri=6
+  0x196402  ldi:8    i8=5, ri=0
+  0x196404  ldi:8    i8=12, ri=13
+  0x196406  add2     m4=12, ri=8
+  0x196408  ldi:8    i8=210, ri=12
+  0x19640A  st       rj=9, ri=0
+  0x19640C  mov      rj=8, ri=4
+  0x19640E  ldi:8    i8=16, ri=5
+  0x196410  ldi:8    i8=2, ri=7
+  0x196412  extsb    ri=12
+  0x196414  int      u8=64
+  0x196416  ldi:32   i32=4291821567, ri=5
+  0x19641C  st       rj=4, ri=13
+  0x19641E  ldi:8    i8=209, ri=12
+  0x196420  ldi:8    i8=16, ri=4
+  0x196422  extsb    ri=12
+  0x196424  int      u8=64
+  0x196426  ld       disp10=255, ri=0
+  0x196428  ldi:32   i32=134217728, ri=1
+  0x19642E  and      rj=1, ri=0
+  0x196430  beq      cc=2, rel9=58
+  0x196432  ldi:32   i32=4160749567, ri=5
+  0x196438  ldi:8    i8=209, ri=12
+  0x19643A  ldi:8    i8=16, ri=4
+  0x19643C  extsb    ri=12
+  0x19643E  int      u8=64
+  0x196440  ldi:32   i32=35651584, ri=6
+  0x196446  ldi:8    i8=210, ri=12
+  0x196448  mov      rj=8, ri=4
+  0x19644A  ldi:8    i8=16, ri=5
+  0x19644C  ldi:8    i8=2, ri=7
+  0x19644E  extsb    ri=12
+  0x196450  int      u8=64
+  0x196452  ldi:32   i32=4258267135, ri=5
+  0x196458  st       rj=4, ri=13
+  0x19645A  ldi:8    i8=209, ri=12
+  0x19645C  ldi:8    i8=16, ri=4
+  0x19645E  extsb    ri=12
+  0x196460  int      u8=64
+  0x196462  ld       disp10=255, ri=0
+  0x196464  ldi:32   i32=33554432, ri=1
+  0x19646A  and      rj=1, ri=0
+  0x19646C  beq      cc=2, rel9=28
+  0x19646E  ldi:8    i8=16, ri=4
+  0x196470  ldi:32   i32=3218079743, ri=5
+  0x196476  ldi:8    i8=209, ri=12
+  0x196478  extsb    ri=12
+  0x19647A  int      u8=64
+  0x19647C  nop      
+  0x19647E  ldi:32   i32=1502004, ri=12
+  0x196484  call:d   ri=12
+  0x196486  ldi:8    i8=1, ri=4
+  0x196488  ldi:32   i32=1520700, ri=12
+  0x19648E  call     ri=12
+  0x196490  mov      rj=8, ri=4
+  0x196492  ldi:8    i8=16, ri=5
+  0x196494  ldi:32   i32=1076887552, ri=6
+  0x19649A  ldi:8    i8=2, ri=7
+  0x19649C  ldi:8    i8=210, ri=12
+  0x19649E  extsb    ri=12
+  0x1964A0  int      u8=64
+  0x1964A2  nop      
+  0x1964A4  st       rj=4, ri=13
+  0x1964A6  ld       disp10=255, ri=0
+  0x1964A8  ldi:32   i32=2147483648, ri=1
+  0x1964AE  and      rj=1, ri=0
+  0x1964B0  beq      cc=2, rel9=164
+  0x1964B2  ldi:32   i32=2147483647, ri=5
+  0x1964B8  ldi:8    i8=209, ri=12
+  0x1964BA  ldi:8    i8=16, ri=4
+  0x1964BC  extsb    ri=12
+  0x1964BE  int      u8=64
+  0x1964C0  ldi:8    i8=6, ri=0
+  0x1964C2  ldi:8    i8=12, ri=13
+  0x1964C4  st       rj=9, ri=0
+  0x1964C6  ldi:8    i8=180, ri=13
+  0x1964C8  ld       rj=9, ri=4
+  0x1964CA  cmp      u4=0, ri=4
+  0x1964CC  beq      cc=2, rel9=42
+  0x1964CE  call     ri=4
+  0x1964D0  cmp      u4=0, ri=4
+  0x1964D2  bne      cc=3, rel9=39
+  0x1964D4  ldi:32   i32=1502004, ri=12
+  0x1964DA  call:d   ri=12
+  0x1964DC  ldi:8    i8=1, ri=4
+  0x1964DE  ldi:32   i32=1520700, ri=12
+  0x1964E4  call     ri=12
+  0x1964E6  mov      rj=8, ri=4
+  0x1964E8  ldi:8    i8=16, ri=5
+  0x1964EA  ldi:32   i32=69206016, ri=6
+  0x1964F0  ldi:8    i8=2, ri=7
+  0x1964F2  ldi:8    i8=210, ri=12
+  0x1964F4  extsb    ri=12
+  0x1964F6  int      u8=64
+  0x1964F8  nop      
+  0x1964FA  st       rj=4, ri=13
+  0x1964FC  ldi:8    i8=16, ri=4
+  0x1964FE  ldi:32   i32=4160749567, ri=5
+  0x196504  ldi:8    i8=209, ri=12
+  0x196506  extsb    ri=12
+  0x196508  int      u8=64
+  0x19650A  ldi:8    i8=16, ri=4
+  0x19650C  ldi:32   i32=536870912, ri=5
+  0x196512  ldi:8    i8=208, ri=12
+  0x196514  extsb    ri=12
+  0x196516  int      u8=64
+  0x196518  nop      
+  0x19651A  ldi:32   i32=1663994, ri=12
+  0x196520  jmp      ri=12
+  0x196522  ldi:8    i8=16, ri=4
+  0x196524  ldi:32   i32=268435456, ri=5
+  0x19652A  ldi:8    i8=208, ri=12
+  0x19652C  extsb    ri=12
+  0x19652E  int      u8=64
+  0x196530  nop      
+  0x196532  ldi:32   i32=1663994, ri=12
+  0x196538  jmp      ri=12
+  0x19653A  ldi:32   i32=2673476228, ri=4
+  0x196540  ldi:32   i32=2675573180, ri=0
+  0x196546  ldi:8    i8=168, ri=13
+  0x196548  st       rj=4, ri=0
+  0x19654A  ldi:32   i32=2675540412, ri=0
+  0x196550  ldi:8    i8=152, ri=13
+  0x196552  ret:d    
+  0x196554  st       rj=4, ri=0
+  0x196556  stm1     reglist-hi-st=48
+  0x196558  enter    u10=2
+  0x19655A  ldi:32   i32=2673476228, ri=10
+  0x196560  mov      rj=6, ri=11
+  0x196562  ldi:32   i32=1896888, ri=6
+  0x196568  ldi:8    i8=4, ri=13
+  0x19656A  ld       rj=6, ri=0
+  0x19656C  mov      rj=4, ri=2
+  0x19656E  cmp      u4=0, ri=0
+  0x196570  beq      cc=2, rel9=18
+  0x196572  ld       rj=2, ri=0
+  0x196574  ld       rj=6, ri=1
+  0x196576  cmp      rj=1, ri=0
+  0x196578  bne:d    cc=3, rel9=9
+  0x19657A  ldi:8    i8=136, ri=13
+  0x19657C  st       rj=10, ri=4
+  0x19657E  ldi:8    i8=132, ri=13
+  0x196580  st       rj=10, ri=5
+  0x196582  ldi:8    i8=4, ri=13
+  0x196584  ld       rj=6, ri=0
+  0x196586  ldi:8    i8=180, ri=13
+  0x196588  bra:d    cc=0, rel9=6
+  0x19658A  st       rj=10, ri=0
+  0x19658C  ldi:8    i8=4, ri=13
+  0x19658E  add      u4=8, ri=6
+  0x196590  ld       rj=6, ri=0
+  0x196592  cmp      u4=0, ri=0
+  0x196594  bne      cc=3, rel9=238
+  0x196596  ldi:8    i8=4, ri=13
+  0x196598  ld       rj=6, ri=0
+  0x19659A  cmp      u4=0, ri=0
+  0x19659C  bne:d    cc=3, rel9=6
+  0x19659E  ldi:8    i8=4, ri=13
+  0x1965A0  ldi:32   i32=268632064, ri=0
+  0x1965A6  bra:d    cc=0, rel9=85
+  0x1965A8  st       rj=2, ri=0
+  0x1965AA  ldi:8    i8=0, ri=0
+  0x1965AC  st       rj=2, ri=0
+  0x1965AE  ld       rj=2, ri=3
+  0x1965B0  ldi:8    i8=16, ri=4
+  0x1965B2  ldi:32   i32=3687841791, ri=5
+  0x1965B8  ldi:8    i8=209, ri=12
+  0x1965BA  extsb    ri=12
+  0x1965BC  int      u8=64
+  0x1965BE  ldi:8    i8=16, ri=4
+  0x1965C0  ldi:32   i32=2147483648, ri=5
+  0x1965C6  ldi:8    i8=208, ri=12
+  0x1965C8  extsb    ri=12
+  0x1965CA  int      u8=64
+  0x1965CC  mov      rj=14, ri=4
+  0x1965CE  add2     m4=12, ri=4
+  0x1965D0  ldi:8    i8=16, ri=5
+  0x1965D2  ldi:32   i32=805306368, ri=6
+  0x1965D8  ldi:8    i8=2, ri=7
+  0x1965DA  mov      rj=11, ri=13
+  0x1965DC  ldi:32   i32=4294967126, ri=12
+  0x1965E2  int      u8=64
+  0x1965E4  nop      
+  0x1965E6  st       rj=4, ri=13
+  0x1965E8  mov      rj=12, ri=4
+  0x1965EA  cmp      u4=0, ri=4
+  0x1965EC  bne      cc=3, rel9=6
+  0x1965EE  ld       disp10=255, ri=0
+  0x1965F0  ldi:32   i32=268435456, ri=1
+  0x1965F6  and      rj=1, ri=0
+  0x1965F8  beq      cc=2, rel9=18
+  0x1965FA  ldi:8    i8=171, ri=0
+  0x1965FC  extsb    ri=0
+  0x1965FE  cmp      rj=0, ri=4
+  0x196600  bne      cc=3, rel9=8
+  0x196602  cmp      u4=0, ri=11
+  0x196604  beq      cc=2, rel9=6
+  0x196606  add      u4=1, ri=10
+  0x196608  borh     u4=8, ri=10
+  0x19660A  ldi:32   i32=2673401534, ri=0
+  0x196610  borl     u4=8, ri=0
+  0x196612  ldi:32   i32=268632064, ri=0
+  0x196618  ldi:8    i8=4, ri=13
+  0x19661A  bra:d    cc=0, rel9=27
+  0x19661C  st       rj=2, ri=0
+  0x19661E  ldi:32   i32=1896824, ri=4
+  0x196624  ld       rj=4, ri=0
+  0x196626  cmp2     m4=15, ri=0
+  0x196628  beq:d    cc=2, rel9=8
+  0x19662A  ld       rj=4, ri=0
+  0x19662C  cmp      rj=0, ri=3
+  0x19662E  beq      cc=2, rel9=4
+  0x196630  add      u4=8, ri=4
+  0x196632  ld       rj=4, ri=0
+  0x196634  cmp2     m4=15, ri=0
+  0x196636  bne:d    cc=3, rel9=250
+  0x196638  ld       rj=4, ri=0
+  0x19663A  cmp2     m4=15, ri=0
+  0x19663C  beq      cc=2, rel9=5
+  0x19663E  ldi:8    i8=4, ri=13
+  0x196640  ld       rj=4, ri=0
+  0x196642  ld       rj=2, ri=1
+  0x196644  cmp      rj=1, ri=0
+  0x196646  beq      cc=2, rel9=5
+  0x196648  ldi:32   i32=268632064, ri=0
+  0x19664E  ldi:8    i8=4, ri=13
+  0x196650  st       rj=2, ri=0
+  0x196652  leave    
+  0x196654  ldm1     reglist-hi-ld=12
+  0x196656  ret      
+
+== 全镜像 r4=0x13 的 svc 站点（sta_tsk 0xE9 / wup_tsk 0xD9 / wai_sem 0xCB / sig_sem 0xC9 / ref_tsk 0xEC）==
+
+== 任务表 ROM 0x54C00（步长 0x1C）==
+  tid= 1  TCB=0x6800013C  entry=0x00150D1A
+  tid= 2  TCB=0x68000168  entry=0x001200AC
+  tid= 3  TCB=0x68000194  entry=0x0012CE7C
+  tid= 4  TCB=0x680001C0  entry=0x00126454
+  tid= 5  TCB=0x680001EC  entry=0x0012DFAE
+  tid= 6  TCB=0x68000218  entry=0x00126DCC
+  tid= 7  TCB=0x68000244  entry=0x00175192
+  tid= 8  TCB=0x68000270  entry=0x00170A64
+  tid= 9  TCB=0x6800029C  entry=0x001352EA
+  tid=10  TCB=0x680002C8  entry=0x001301E4
+  tid=11  TCB=0x680002F4  entry=0x001301F2
+  tid=12  TCB=0x68000320  entry=0x0013054A
+  tid=13  TCB=0x6800034C  entry=0x00130558
+  tid=14  TCB=0x68000378  entry=0x00130A14
+  tid=15  TCB=0x680003A4  entry=0x00130A22
+  tid=16  TCB=0x680003D0  entry=0x0014B776
+  tid=17  TCB=0x680003FC  entry=0x00137B12
+  tid=18  TCB=0x68000428  entry=0x0017307C
+  tid=19  TCB=0x68000454  entry=0x001963EC  ★T19
+  tid=20  TCB=0x68000480  entry=0x00198062
+  tid=21  TCB=0x680004AC  entry=0x0015C89A
+  tid=22  TCB=0x680004D8  entry=0x00242DA0
+  tid=23  TCB=0x68000504  entry=0x001F592A
+  tid=24  TCB=0x68000530  entry=0x001985BE
+  tid=25  TCB=0x6800055C  entry=0x001960C8
+  tid=26  TCB=0x68000588  entry=0x0012FEC8
+  tid=27  TCB=0x680005B4  entry=0x0015B23C
+  tid=28  TCB=0x680005E0  entry=0x0015B288
+  tid= 0  TCB=0x6800060C  entry=0x000407DC
+
+########## E. A0284 上游 0x1961E0 / 0x175714 ##########
+== 函数 0x1961E0 函数体（23 条，到 ret）==
+  0x1961E0  ldi:32   i32=2673476228, ri=4
+  0x1961E6  st       rs2=1
+  0x1961E8  borh     u4=8, ri=4
+  0x1961EA  bandl    u4=13, ri=4
+  0x1961EC  call     op5=0, rel12=190
+  0x1961EE  ldi:32   i32=2673479787, ri=12
+  0x1961F4  ldub     rj=12, ri=0
+  0x1961F6  cmp      u4=2, ri=0
+  0x1961F8  bne      cc=3, rel9=5
+  0x1961FA  ldi:32   i32=2673401534, ri=0
+  0x196200  borl     u4=8, ri=0
+  0x196202  bra      cc=0, rel9=9
+  0x196204  ldi:32   i32=2370454, ri=12
+  0x19620A  call     ri=12
+  0x19620C  ldi:32   i32=2370442, ri=12
+  0x196212  call:d   ri=12
+  0x196214  ldi:8    i8=6, ri=4
+  0x196216  ldi:8    i8=219, ri=12
+  0x196218  ldi:8    i8=5, ri=4
+  0x19621A  extsb    ri=12
+  0x19621C  int      u8=64
+  0x19621E  ld       rs2=1
+  0x196220  ret      
+
+== 引用 0x1961E0 0x1961E0 调用者 ==
+  rel  0x196230  call     func≈0x1961E0
+  ldi  0x175714  ldi:32   func≈0x175192
+  u32  0x175716  指针字
+
+== 0x175714 所属函数 ≈ 0x175192 ==
+函数体 300 条（到 ret），含 0x175714 段：
+  0x175192  stm1     reglist-hi-st=240
+  0x175194  st       rs2=1
+  0x175196  enter    u10=6
+  0x175198  ldi:32   i32=2673471080, ri=9
+  0x17519E  ldi:32   i32=2673433260, ri=10
+  0x1751A4  ldi:32   i32=2673488360, ri=11
+  0x1751AA  ldi:8    i8=255, ri=8
+  0x1751AC  ldi:8    i8=12, ri=4
+  0x1751AE  ldi:32   i32=4286578687, ri=5
+  0x1751B4  ldi:8    i8=209, ri=12
+  0x1751B6  extsb    ri=12
+  0x1751B8  int      u8=64
+  0x1751BA  ldi:20   i20=65471, ri=4
+  0x1751BE  ldi:32   i32=1179748, ri=12
+  0x1751C4  call     ri=12
+  0x1751C6  borl     u4=8, ri=11
+  0x1751C8  ldi:32   i32=263326, ri=12
+  0x1751CE  call     ri=12
+  0x1751D0  ldi:32   i32=2673398796, ri=0
+  0x1751D6  btsth    u4=4, ri=0
+  0x1751D8  beq:d    cc=2, rel9=10
+  0x1751DA  extsb    ri=8
+  0x1751DC  mov      rj=10, ri=0
+  0x1751DE  add      u4=6, ri=0
+  0x1751E0  bandh    u4=14, ri=0
+  0x1751E2  bra      cc=0, rel9=5
+  0x1751E4  ldi:8    i8=20, ri=4
+  0x1751E6  ldi:8    i8=219, ri=12
+  0x1751E8  extsb    ri=12
+  0x1751EA  int      u8=64
+  0x1751EC  nop      
+  0x1751EE  ldi:32   i32=2673397805, ri=0
+  0x1751F4  btstl    u4=2, ri=0
+  0x1751F6  beq      cc=2, rel9=246
+  0x1751F8  ldi:32   i32=1342177540, ri=0
+  0x1751FE  btstl    u4=2, ri=0
+  0x175200  beq      cc=2, rel9=4
+  0x175202  ldi:32   i32=1183524, ri=12
+  0x175208  call     ri=12
+  0x17520A  ldi:32   i32=1179648, ri=12
+  0x175210  call:d   ri=12
+  0x175212  ldi:8    i8=64, ri=4
+  0x175214  bandl    u4=7, ri=11
+  0x175216  ldi:32   i32=1671172, ri=12
+  0x17521C  call     ri=12
+  0x17521E  ldi:8    i8=12, ri=4
+  0x175220  ldi:32   i32=2147483648, ri=5
+  0x175226  ldi:8    i8=208, ri=12
+  0x175228  extsb    ri=12
+  0x17522A  int      u8=64
+  0x17522C  mov      rj=10, ri=0
+  0x17522E  add      u4=6, ri=0
+  0x175230  btsth    u4=1, ri=0
+  0x175232  beq      cc=2, rel9=19
+  0x175234  call     op5=0, rel12=800
+  0x175236  cmp      u4=0, ri=4
+  0x175238  beq:d    cc=2, rel9=14
+  0x17523A  mov      rj=10, ri=0
+  0x17523C  add      u4=4, ri=0
+  0x17523E  btstl    u4=1, ri=0
+  0x175240  beq      cc=2, rel9=9
+  0x175242  ldi:8    i8=14, ri=4
+  0x175244  ldi:32   i32=536870912, ri=5
+  0x17524A  ldi:8    i8=208, ri=12
+  0x17524C  extsb    ri=12
+  0x17524E  int      u8=64
+  0x175250  nop      
+  0x175252  bra      cc=0, rel9=3
+  0x175254  mov      rj=10, ri=0
+  0x175256  add      u4=6, ri=0
+  0x175258  bandh    u4=14, ri=0
+  0x17525A  mov      rj=14, ri=4
+  0x17525C  add2     m4=4, ri=4
+  0x17525E  ldi:8    i8=12, ri=5
+  0x175260  ldi:32   i32=2728418844, ri=6
+  0x175266  ldi:8    i8=2, ri=7
+  0x175268  mov      rj=8, ri=13
+  0x17526A  ldi:32   i32=4294967126, ri=12
+  0x175270  int      u8=64
+  0x175272  nop      
+  0x175274  st       rj=4, ri=13
+  0x175276  mov      rj=12, ri=4
+  0x175278  cmp      u4=0, ri=4
+  0x17527A  beq      cc=2, rel9=4
+  0x17527C  ldi:32   i32=1529660, ri=12
+  0x175282  jmp      ri=12
+  0x175284  ld       disp10=253, ri=0
+  0x175286  ldi:32   i32=8388608, ri=1
+  0x17528C  and      rj=1, ri=0
+  0x17528E  beq      cc=2, rel9=109
+  0x175290  mov      rj=14, ri=0
+  0x175292  add2     m4=8, ri=0
+  0x175294  st       disp10=251, ri=0
+  0x175296  ld       disp10=251, ri=4
+  0x175298  ldi:8    i8=14, ri=5
+  0x17529A  ldi:32   i32=268435456, ri=6
+  0x1752A0  ldi:8    i8=2, ri=7
+  0x1752A2  ldi:8    i8=150, ri=12
+  0x1752A4  extsb    ri=12
+  0x1752A6  int      u8=64
+  0x1752A8  nop      
+  0x1752AA  st       rj=4, ri=13
+  0x1752AC  mov      rj=12, ri=4
+  0x1752AE  cmp      u4=0, ri=4
+  0x1752B0  bne      cc=3, rel9=72
+  0x1752B2  ldi:32   i32=4286578687, ri=5
+  0x1752B8  ldi:8    i8=209, ri=12
+  0x1752BA  ldi:8    i8=12, ri=4
+  0x1752BC  extsb    ri=12
+  0x1752BE  int      u8=64
+  0x1752C0  nop      
+  0x1752C2  ldi:32   i32=2673479787, ri=12
+  0x1752C8  ldub     rj=12, ri=0
+  0x1752CA  cmp      u4=2, ri=0
+  0x1752CC  beq:d    cc=2, rel9=2
+  0x1752CE  ldi:8    i8=1, ri=4
+  0x1752D0  ldi:8    i8=0, ri=4
+  0x1752D2  mov      rj=10, ri=0
+  0x1752D4  extub    ri=4
+  0x1752D6  ldi:8    i8=1, ri=13
+  0x1752D8  and      rj=4, ri=13
+  0x1752DA  beq:d    cc=2, rel9=3
+  0x1752DC  add      u4=6, ri=0
+  0x1752DE  borh     u4=1, ri=0
+  0x1752E0  bra      cc=0, rel9=1
+  0x1752E2  bandh    u4=14, ri=0
+  0x1752E4  call:d   op5=1, rel12=771
+  0x1752E6  ldi:8    i8=255, ri=8
+  0x1752E8  ldi:32   i32=1509502, ri=12
+  0x1752EE  call:d   ri=12
+  0x1752F0  ldi:8    i8=1, ri=4
+  0x1752F2  ldi:20   i20=65471, ri=4
+  0x1752F6  ldi:32   i32=1179748, ri=12
+  0x1752FC  call     ri=12
+  0x1752FE  bra:d    cc=0, rel9=6
+  0x175300  extsb    ri=8
+  0x175302  ldi:8    i8=50, ri=4
+  0x175304  ldi:8    i8=219, ri=12
+  0x175306  extsb    ri=12
+  0x175308  int      u8=64
+  0x17530A  nop      
+  0x17530C  ldi:32   i32=2673397903, ri=12
+  0x175312  ldub     rj=12, ri=0
+  0x175314  cmp      u4=0, ri=0
+  0x175316  bne      cc=3, rel9=245
+  0x175318  ldi:32   i32=2673397915, ri=0
+  0x17531E  btsth    u4=8, ri=0
+  0x175320  bne      cc=3, rel9=240
+  0x175322  ldi:32   i32=1179648, ri=12
+  0x175328  call:d   ri=12
+  0x17532A  ldi:8    i8=64, ri=4
+  0x17532C  ldi:8    i8=12, ri=4
+  0x17532E  ldi:32   i32=2147483648, ri=5
+  0x175334  ldi:8    i8=208, ri=12
+  0x175336  extsb    ri=12
+  0x175338  int      u8=64
+  0x17533A  mov      rj=10, ri=0
+  0x17533C  add      u4=6, ri=0
+  0x17533E  bandh    u4=14, ri=0
+  0x175340  bra      cc=0, rel9=140
+  0x175342  ldi:8    i8=14, ri=4
+  0x175344  ldi:32   i32=8388608, ri=5
+  0x17534A  ldi:8    i8=208, ri=12
+  0x17534C  extsb    ri=12
+  0x17534E  int      u8=64
+  0x175350  ld       disp10=251, ri=4
+  0x175352  ldi:8    i8=14, ri=5
+  0x175354  ldi:32   i32=268435456, ri=6
+  0x17535A  ldi:8    i8=2, ri=7
+  0x17535C  ldi:8    i8=50, ri=13
+  0x17535E  ldi:32   i32=4294967126, ri=12
+  0x175364  int      u8=64
+  0x175366  nop      
+  0x175368  st       rj=4, ri=13
+  0x17536A  ld       disp10=253, ri=0
+  0x17536C  ldi:32   i32=536870912, ri=1
+  0x175372  and      rj=1, ri=0
+  0x175374  beq      cc=2, rel9=24
+  0x175376  ldi:8    i8=12, ri=4
+  0x175378  ldi:32   i32=3758096383, ri=5
+  0x17537E  ldi:8    i8=209, ri=12
+  0x175380  extsb    ri=12
+  0x175382  int      u8=64
+  0x175384  nop      
+  0x175386  call:d   op5=1, rel12=690
+  0x175388  ldi:8    i8=255, ri=8
+  0x17538A  extsb    ri=8
+  0x17538C  ldi:32   i32=1509502, ri=12
+  0x175392  call:d   ri=12
+  0x175394  ldi:8    i8=1, ri=4
+  0x175396  ldi:8    i8=12, ri=4
+  0x175398  ldi:32   i32=2147483648, ri=5
+  0x17539E  ldi:8    i8=208, ri=12
+  0x1753A0  extsb    ri=12
+  0x1753A2  int      u8=64
+  0x1753A4  nop      
+  0x1753A6  ld       disp10=253, ri=0
+  0x1753A8  ldi:8    i8=4, ri=1
+  0x1753AA  and      rj=1, ri=0
+  0x1753AC  beq      cc=2, rel9=39
+  0x1753AE  ldi:8    i8=251, ri=5
+  0x1753B0  ldi:8    i8=209, ri=12
+  0x1753B2  ldi:8    i8=12, ri=4
+  0x1753B4  extsb    ri=5
+  0x1753B6  extsb    ri=12
+  0x1753B8  int      u8=64
+  0x1753BA  nop      
+  0x1753BC  ldi:8    i8=156, ri=13
+  0x1753BE  ld       rj=9, ri=0
+  0x1753C0  cmp      u4=0, ri=0
+  0x1753C2  beq      cc=2, rel9=28
+  0x1753C4  call:d   op5=1, rel12=659
+  0x1753C6  ldi:8    i8=255, ri=8
+  0x1753C8  ldi:32   i32=2673479787, ri=12
+  0x1753CE  ldub     rj=12, ri=0
+  0x1753D0  extsb    ri=8
+  0x1753D2  cmp      u4=2, ri=0
+  0x1753D4  bne      cc=3, rel9=6
+  0x1753D6  ldi:32   i32=1509502, ri=12
+  0x1753DC  call:d   ri=12
+  0x1753DE  ldi:8    i8=0, ri=4
+  0x1753E0  bra      cc=0, rel9=5
+  0x1753E2  ldi:32   i32=1509502, ri=12
+  0x1753E8  call:d   ri=12
+  0x1753EA  ldi:8    i8=1, ri=4
+  0x1753EC  ldi:8    i8=12, ri=4
+  0x1753EE  ldi:32   i32=2147483648, ri=5
+  0x1753F4  ldi:8    i8=208, ri=12
+  0x1753F6  extsb    ri=12
+  0x1753F8  int      u8=64
+  0x1753FA  nop      
+  0x1753FC  ld       disp10=253, ri=0
+  0x1753FE  ldi:32   i32=2147483648, ri=1
+  0x175404  and      rj=1, ri=0
+  0x175406  beq      cc=2, rel9=123
+  0x175408  ldi:8    i8=12, ri=4
+  0x17540A  ldi:32   i32=2147483647, ri=5
+  0x175410  ldi:8    i8=209, ri=12
+  0x175412  extsb    ri=12
+  0x175414  int      u8=64
+  0x175416  nop      
+  0x175418  call     op5=0, rel12=558
+  0x17541A  cmp      u4=0, ri=4
+  0x17541C  beq      cc=2, rel9=89
+  0x17541E  borl     u4=8, ri=11
+  0x175420  ldi:32   i32=2673398911, ri=12
+  0x175426  ldub     rj=12, ri=0
+  0x175428  ldi:8    i8=15, ri=1
+  0x17542A  and      rj=1, ri=0
+  0x17542C  cmp      u4=0, ri=0
+  0x17542E  ble      cc=12, rel9=20
+  0x175430  ldi:32   i32=1188848, ri=12
+  0x175436  call     ri=12
+  0x175438  ldi:8    i8=20, ri=4
+  0x17543A  ldi:8    i8=219, ri=12
+  0x17543C  extsb    ri=12
+  0x17543E  int      u8=64
+  0x175440  ldi:8    i8=12, ri=4
+  0x175442  ldi:32   i32=2147483648, ri=5
+  0x175448  ldi:8    i8=208, ri=12
+  0x17544A  extsb    ri=12
+  0x17544C  int      u8=64
+  0x17544E  nop      
+  0x175450  ldi:32   i32=1528410, ri=12
+  0x175456  jmp      ri=12
+  0x175458  ldi:32   i32=2673397910, ri=12
+  0x17545E  ldub     rj=12, ri=0
+  0x175460  ldi:8    i8=3, ri=1
+  0x175462  and      rj=1, ri=0
+  0x175464  cmp      u4=3, ri=0
+  0x175466  bne      cc=3, rel9=4
+  0x175468  ldi:32   i32=2673395248, ri=0
+  0x17546E  borh     u4=8, ri=0
+  0x175470  call     op5=0, rel12=370
+  0x175472  cmp      u4=0, ri=4
+  0x175474  beq      cc=2, rel9=29
+  0x175476  ldi:32   i32=2673479787, ri=12
+  0x17547C  ldub     rj=12, ri=0
+  0x17547E  cmp      u4=2, ri=0
+  0x175480  bne      cc=3, rel9=6
+  0x175482  ldi:32   i32=1508974, ri=12
+  0x175488  call:d   ri=12
+  0x17548A  ldi:8    i8=0, ri=4
+  0x17548C  bra      cc=0, rel9=5
+  0x17548E  ldi:32   i32=1508974, ri=12
+  0x175494  call:d   ri=12
+  0x175496  ldi:8    i8=1, ri=4
+  0x175498  ldi:8    i8=14, ri=4
+  0x17549A  ldi:32   i32=2147483648, ri=5
+  0x1754A0  ldi:8    i8=208, ri=12
+  0x1754A2  extsb    ri=12
+  0x1754A4  int      u8=64
+  0x1754A6  nop      
+  0x1754A8  call:d   op5=1, rel12=545
+  0x1754AA  ldi:8    i8=20, ri=8
+  0x1754AC  bandl    u4=7, ri=11
+  0x1754AE  bra      cc=0, rel9=39
+  0x1754B0  ldi:8    i8=20, ri=4
+  0x1754B2  ldi:8    i8=219, ri=12
+  0x1754B4  extsb    ri=12
+== 引用 0x175192 0x175714 所属函数的调用者 ==
+  u32  0x054CB8  指针字
+

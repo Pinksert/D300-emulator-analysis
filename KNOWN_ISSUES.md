@@ -21,7 +21,7 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **96 篇**（`results/analysis/*.md`，不含该目录 README） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 专题报告 | **100 篇**（`results/analysis/*.md`，不含该目录 README） | [`results/analysis/README.md`](results/analysis/README.md) |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -173,7 +173,7 @@
     开时精确出现 `0x44 d300.disp.req` 与 `0x3F4..0x3FF d300.disp.prio`。
   - 自然运行（`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1`，1.5s）：
     vec 0x3F 受理 0→**7 次**、FR-DISP 24 条（9 请求/7 撤销/7 优先级查询）；Task 1 入口 `0x08133A` 命中 0→**1 次**
-    （11 条指令后回到 vec 0x2B 调度器）。但 `0x082334`/`0x082380`/`0x0823B4`/Task 8 `0x0ACC32` 仍全 0 命中，
+    （R3 截断口径记为“11 条指令后回到 vec 0x2B 调度器”，R4 宽窗口纠正：实为运行约 2 千步后在 `wai_flg(flag3,0x2000)` 阻塞，见 §一.6 Round 4）。但 `0x082334`/`0x082380`/`0x0823B4`/Task 8 `0x0ACC32` 仍全 0 命中，
     `curr_tcb` 仍 idle `0x45C0C`，Task 1 TCB 状态 `0x100004`（WAITING），相邻块 `0x045A28` 仍 `0x10`（DORMANT），
     Task 8 TCB `0x4699C` 全 0，协议块 `0x41844..0x4184F`/`0x41A56..0x41A64` 全 0；三场景均无跑飞
     （RAM 数据区 PC 0 行、trace 无 `0x459A0`/`0xFE8EC`，终态 `PC=0xFE510/SSP=0x4616C/PS=0x1F0030`）。
@@ -187,6 +187,23 @@
     不符，待动态复核）；`0x3F8C6..0x3F8CF` 共 79 处引用，按后续指令分为 42 处 RMW 写 / 27 处读测 / 10 处其他，
     聚成 14 个函数簇，最靠近启动的候选为 `0x09DC94`（cmd `0x03`，由 `0x081400` 的 `0x0816E2` 直调），
     但首位置位的真正外部触发源静态未闭环。
+- **2026-12-23 Round 4：A 协议任务 8 创建/唤醒链定位**（详见 [`r4_a_task8.md`](results/analysis/r4_a_task8.md)，
+  `probe_r4_a_task8.py` **20 PASS + 90 INFO**，5 场景各 1.5s 只读快照）：
+  - 动态：`nat_base`（TICK+UART+ADC）、`nat_dispatch`（+DISPATCH）、`nat_tick2`（+TICK2）、
+    `nat_full`（DISPATCH+TICK2）、`diag_uart3`（+UART3 IRQ 无对端帧）五场景中 9 个链上 PC
+    `0x0ACAFE/0x0ACBDA/0x0ACB28/0x0ACC12/0x0AD1F2/0x0AD4CC/0x0AD4F2/0x0AD28E/0x0ACC32` 命中**全 0**；
+    `0x41A57=0x00`、`0x41A5F=0x00`、位图 `0x3F8C6..0x3F8CF` 10B 全 0、Task 8 TCB `0x4699C` 6 字全 0。
+  负对照：无帧时 RX ISR/Task8 入口 0 命中、TCB 全 0。`D300_A_TICK2=1` 单独（+TICK+UART+ADC）触发 143 次
+    vec 0x3F 仅受理 1 次并复现坏槽跑飞（`0x459FC`、`PS=0x40120`），是既有不稳定替身路径，不接近任务 8 链。
+  - 静态：`0x0ACBDA` 注册进回调表 `0x3F028/0x3F02C`，由 **vec `0x13/0x14`** 跳板 `0x080A54/0x080A86` 分发
+    （注册助手 `0x0AD58E`，门控端口 `0x41/0x43`）；`0x0ACAFE` 进表 `0x3F040/0x3F044`，由 **vec `0x19/0x1A`**
+    跳板 `0x080B78/0x080BA6` 分发（注册助手 `0x0AD67C`，门控端口 `0x56/0x57`）；RX ISR `0x0AD28E` 进表
+    `0x3F078`，由 vec `0x24` 跳板 `0x080DB2` 分发（端口 `0x90..0x93`）。
+  - **模型缺口**：现有 A 侧模型只驱动 vec `0x2B`(TICK)、`0x3F`(TICK2/DISPATCH)、`0x23`(UART1)、`0x24`(UART3)，
+    **没有任何旋钮请求 vec `0x13/0x14/0x19/0x1A`**，端口 `0x41/0x43`、`0x56/0x57` 落在 `0x0000..0x0FFF` 但未被
+    映射（读回 0）。且回调表要等 Task 8 体/初始化链（`0x081400→0x0AD144`，依赖 Task 1 被调度）运行后才填充，
+    空表上直接提 vec 0x13/0x19 只会落默认桩 `0x081336`。⇒ 先解 Task 1 准入（见 §一.6 Round 4），再补
+    vec `0x13/0x14/0x19/0x1A` 通道 ISR 建模。端口真实外设身份与表槽位↔通道号映射仍未闭环（INFO）。
 - **下一步**：定位进入 `0x083B78` 的跳转表/分发表以及 `0x455D4`/`0x40010` 触发条件，（从而经 `vec 0x2B → 0x08083A → 0x082334` 拉起 Task 1 与 `0x0AD144`），并追踪 10B 待发命令位图 `0x3F8C6..0x3F8CF`
   （全镜像 79 处 `ldi:20` 引用）在何种外设/状态条件下被置位，使任务 8 在自然启动/真实外设事件下被创建，
   再用真实双固件帧验证 70 项命令表与 11 项差异；保留 `--byte-mode` 未完成时 rc=2 的诚实口径。
@@ -243,6 +260,24 @@
   - 反事实：cmd 0x31 帧到达 B 时 handler `0x12ECE2` 仅清 `0x9F58D08F`、置 flag3 bit22（`0x400000`）并翻开 D09B bit7，
     **不触碰 A0284 → 拉不起 T22**；T19 闸门会开，但直接启动站点未定位，不能判定被拉起。handler `0x12ECE2`、
     分发器 `0x12E26C`/`0x12E200` 两轮命中均为 0。
+- **2026-12-23 Round 4：T19/T22 阻塞链上游定位**（详见 [`r4_t19_chain.md`](results/analysis/r4_t19_chain.md)，
+  `probe_r4_t19_chain.py` **10 PASS + 130 INFO**，idle / 按 OK 两轮）：
+  - **分发器入口 = 任务表驱动，非 ISR/向量**：`0x12E200/0x12E26C` 属于函数 `0x12E1EC`，唯一静态调用者 `0x12DFD0`
+    在 **T5 任务入口 `0x12DFAE`**（TCB `0x680001EC`）；TBR=0xEFC00 的 48 个真实 handler 无一指向分发器或 `0x12ECE2`；
+    vec 0x1B→`0x12FDB4` 只 ack 硬件/置 flag。
+  - **RX 回填**：D083 cmd 字节唯一直接写者 `0x12F77A`（函数 `0x12F6BA`，主表项 `0x1BC40C`：buf `0x9F58CE64`、len 0x20、
+    dir 0），从 D87C 环（相邻 `0x9F58D8FC`）取帧拼装；D09B bit7 仍无固件直接 stb/RMW 置位站点，由通用 IPC/PTP
+    拷贝路径按对端帧回填，handler `0x12ECE2` 只是消费者。
+  - **T19 激活路径**：entry `0x1963EC` 仅被任务表 `0x54E08` 引用；函数体 14 条 svc 全挂 **flag 16**（`wai_flg/clr_flg/set_flg`），
+    **不含 wai/sig_sem(0x13)、sta_tsk、wup_tsk**；全镜像无 `wup_tsk` 站点；唯一静态启动链
+    `T7 0x175192 → 0x175714 → 0x1961E0 → starter 0x19636A（clr_flg(16,0)+sta_tsk(19)@0x1963AE）→ 0x1963EC`。
+  - **A0284 上游**：唯一 bit7 置位 RMW `0x1961E8`（`borh #0x8`）；`0x1961E0` 先 `st r8→A0284`、置 bit7、清 bit1，
+    `A106B==2` 才 RMW `S05E` bit3，再 `tslp_tsk(5)`；调用者 `0x175714` 在 T7 循环（前置判据含
+    `pol_flg(12, bit5, OR)`）。两轮实测 T5/T7 入口各命中 1 次后 WAITING（TCB `0x00100004`），
+    T19/T22 TCB+8=`0x10` 保持，D09B/A0284/D08F/A106B/S05E/S05A/D451-453 全 0，D87C/BA20 缓冲全 0。
+  - 未闭环（INFO）：T7 阻塞在 flag12 等待、置位事件源未拆；T5 等待的来源未拆；ISR `0x12FDB4` 自然启动未触发；
+    8 处 `sta_tsk(22)` 调用者所在大函数边界未定位；本轮固件直读的 vec 0x1B/0x37/0x38 映射（`0x12FDB4`/`0x172E9E`/`0x172F2A`）
+    与 r3 记录的序号口径未 reconcile。
 - 仅 `keys` bit1（`0x02 -> DEE1 0x04 -> 事件 0x04000000`）有 OK/确认/动作证据；其余物理键名
   与 mode2 语义未定；见 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)、
   [`key_physical_nav_r2.md`](results/analysis/key_physical_nav_r2.md)、
@@ -416,6 +451,30 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
   位于函数 `0x19894E`，链 `0x198670 → 0x1987F6 → 0x198892 → 0x19894E → 0x198B88`，实测 `0x198670` 进 4 次
   但 `0x1987F6` 未放行，活动队列头 `0x9F5A0CE0` 自指（空）、空闲池非空，卡在首层门控（`0x9F5A0D51=0`、
   `0x9F5A106A=0`、`0x9F5A0CBC=0`）；触发事件未钉到寄存器级。
+- **2026-12-23 Round 4：A 侧 Task 1 真正阻塞点（纠正 Round 3 口径）**（详见
+  [`r4_a_task1_chain.md`](results/analysis/r4_a_task1_chain.md)，`probe_r4_a_task1_chain.py` **17 PASS + 90 INFO**）：
+  - 宽窗口 trace（±120 步）显示 Task 1 并非“11 条指令即返回”：`0xFE8D0 reti` → `0x08133A` → `0x081302` →
+    初始化函数 `0x081400`，任务体运行约 2 千步后在 **`sys_wai_flg(flag 3, 掩码 0x2000, mode 2)`**（svc 0xD2，
+    调用点 `0x08148C`）阻塞，内核保存上下文回 idle。
+  - TCB 状态字 `0x100004` 的内核写者 PC = **`0xFEFE0`**（`st #8,r8`，r8 于 `0xFEE32` 装入），属阻塞入队/保存路径
+    `0xFEE24..0xFEFE4`；同路径：`0xFEE2C` 等待掩码、`0xFEE2E` 等待引用、`0xFEFE2/FEFE4` 保存区指针。
+    TCB `0x0459FC` 字段对齐：`+0x00/+0x04` 保存区指针（`0x459A0`→`0x45C58`）、`+0x08` 状态字 0x00100004、
+    `+0x0C` 优先级、`+0x10` 等待掩码、`+0x14` 等待引用 0x2000、`+0x18` 栈顶 `0x462B8`、`+0x1C` 哨兵。
+  - 3.0s/4M 步长观测 Task 1 仍只进入 1 次，下游 `0x082334`/`0x082380`/`0x0823B4`/`0x0ACC32` 全 0；阻塞根因：
+    模型内没有外设/中断把 flag 3 的 `0x2000` 置位（dispatcher 事件标志 `0x3F402/404/407/40E` 实测全 0）。
+    Task 1 未走到回调注册 `0x0AD144`，Task 8 的 `sta_tsk(8,0)` 自然无从发起。未闭环：flag3 的 RAM 控制块与置位 ISR 未拆出。
+- **2026-12-23 Round 4：SER50 `0x50000104` bit4/bit5 边沿中断模型（默认关）**（详见
+  [`r4_ser50_edge.md`](results/analysis/r4_ser50_edge.md)，`probe_r4_ser50_edge.py` **15 PASS + 22 INFO**）：
+  - `d300_ser50.c/.h` 新增默认关闭的 `D300_SER50_STS104_IRQ=1`（配 `D300_SER50_STS104_EDGE_BIT=0x10/0x20`、
+    `D300_SER50_STS104_EDGE_MS=<ms>` 一次性虚拟时钟 STUB、`D300_SER50_STS104_LVL=0x08`）：bit4/bit5 发生 0→1 时
+    `fr_request_irq(vec 0x1E/0x1F)`、1→0 时 `fr_cancel_irq`，读回 bit4/5 取模型电平；reset 清电平/挂起/计数并撤销
+    两向量；默认关时基线逐位不变（A/B 负对照实证）。
+  - 实测：C（bit4）vec 0x1E 受理 1 次、ISR `0x12D710` 命中；D（bit5）vec 0x1F 受理 1 次、ISR `0x12D7E6` 命中、
+    `0x9F58C61C=0x04`（bit2 观察到置位）；E 复位后 PC=`0x40000`、`0x104 & 0x30==0`、`0x1E/0x1F` 增量 0。
+  - **边界/未闭环**：`0x1E` 路径 `0x9F58C61C` bit3(`0x08`) 本轮未稳定复现（多次快照 0x00，与 0x1F 路径不对称，
+    未写成 check，记 INFO）；C61C bit5/7、`0x9F58C747`、`0x9F58C610` 仍未由器件侧写出；**不声称 flag6 已置位或任务已唤醒**；
+    边沿是 STUB 定时刺激、不是自然事件（gdbstub/helper 的 MMIO 写不回调设备 ops->write，无法用 poke 触发）。
+  - 既有回归复核：`probe_ser50_baud_timing.py` 8/8、`probe_ctr5c_ipc.py` 17/17、`probe_r3_b_flag6.py` 3 PASS + 15 INFO。
 - 未闭环：各 dormant 任务的具体外设寄存器/就绪位未钉到寄存器级（事件源归类 INFO）；T12–T15
   间接启动路径是否还有其它入口未排除；本轮未做注入式伪唤醒。历史上 V90–V104 的 frbox 任务图谱/
   表驱动启动结论已归档，当前 QEMU 侧仍需逐个用真实外设事件打通；不能用“门控字节可见/探针可达”
@@ -513,9 +572,8 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
 
 `results/` 受版本控制的产物共 536 个：PNG 245、TXT 150、MD 95、JSON 22、LOG 19、SH 2、
 BIN 2、HTML 1；其中 `results/analysis/`
-`results/analysis/`
-含 **96 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
-`artifacts/`（JSON/日志、`r3_a_dispatch/` 等子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
+含 **100 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
+`artifacts/`（JSON/日志、`r3_a_dispatch/`、`r4_a_task1_chain/`、`r4_a_task8/`、`r4_t19_chain/`、`r4_ser50_edge/` 等子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
 当前清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
 

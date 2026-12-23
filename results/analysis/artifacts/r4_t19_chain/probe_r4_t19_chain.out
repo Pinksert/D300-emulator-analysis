@@ -1,0 +1,152 @@
+PASS  idle T19 TCB+8==0x10                                                      state=0x00000010
+PASS  idle T22 TCB+8==0x10                                                      state=0x00000010
+PASS  press T19 TCB+8==0x10                                                     state=0x00000010
+PASS  press T22 TCB+8==0x10                                                     state=0x00000010
+PASS  idle D09B 末态非零写                                                           byte=0x00
+PASS  idle A0284 末态非零写                                                          byte=0x00
+PASS  idle D08F 末态非零写                                                           byte=0x00
+PASS  press D09B 末态非零写                                                          byte=0x00
+PASS  press A0284 末态非零写                                                         byte=0x00
+PASS  press D08F 末态非零写                                                          byte=0x00
+
+=== 站点命中表（idle，trace-insn 计数）===
+站点                         命中        
+--------------------------------------
+INFO  idle T5_entry_0x12DFAE                                                    命中=1
+INFO  idle disp_0x12E1EC                                                        命中=0
+INFO  idle reader2_0x12E326                                                     命中=0
+INFO  idle hndl_0x12ECE2                                                        命中=0
+INFO  idle rxasm_0x12F6BA                                                       命中=0
+INFO  idle copy_D08C_0x12E412                                                   命中=0
+INFO  idle hndl_0x12F740                                                        命中=0
+INFO  idle hndl_0x12F76C                                                        命中=0
+INFO  idle T7_entry_0x175192                                                    命中=1
+INFO  idle ind_call_0x175714                                                    命中=0
+INFO  idle func_0x1961E0                                                        命中=0
+INFO  idle borh_A0284_0x1961E8                                                  命中=0
+INFO  idle starter_0x19636A                                                     命中=0
+INFO  idle sta_tsk19_0x1963AE                                                   命中=0
+INFO  idle T19_entry_0x1963EC                                                   命中=0
+INFO  idle func2_0x196222                                                       命中=0
+INFO  idle gate_T22_0x137EB0                                                    命中=0
+INFO  idle caller_0x137EC4                                                      命中=0
+INFO  idle caller_0x138096                                                      命中=0
+INFO  idle caller_0x138114                                                      命中=0
+INFO  idle caller_0x13816A                                                      命中=0
+INFO  idle caller_0x13818E                                                      命中=0
+INFO  idle caller_0x1381BE                                                      命中=0
+INFO  idle caller_0x13826A                                                      命中=0
+INFO  idle caller_0x19620E                                                      命中=0
+INFO  idle launcher_0x242B8A                                                    命中=0
+
+=== 站点命中表（press，trace-insn 计数）===
+站点                         命中        
+--------------------------------------
+INFO  press T5_entry_0x12DFAE                                                   命中=1
+INFO  press disp_0x12E1EC                                                       命中=0
+INFO  press reader2_0x12E326                                                    命中=0
+INFO  press hndl_0x12ECE2                                                       命中=0
+INFO  press rxasm_0x12F6BA                                                      命中=0
+INFO  press copy_D08C_0x12E412                                                  命中=0
+INFO  press hndl_0x12F740                                                       命中=0
+INFO  press hndl_0x12F76C                                                       命中=0
+INFO  press T7_entry_0x175192                                                   命中=1
+INFO  press ind_call_0x175714                                                   命中=0
+INFO  press func_0x1961E0                                                       命中=0
+INFO  press borh_A0284_0x1961E8                                                 命中=0
+INFO  press starter_0x19636A                                                    命中=0
+INFO  press sta_tsk19_0x1963AE                                                  命中=0
+INFO  press T19_entry_0x1963EC                                                  命中=0
+INFO  press func2_0x196222                                                      命中=0
+INFO  press gate_T22_0x137EB0                                                   命中=0
+INFO  press caller_0x137EC4                                                     命中=0
+INFO  press caller_0x138096                                                     命中=0
+INFO  press caller_0x138114                                                     命中=0
+INFO  press caller_0x13816A                                                     命中=0
+INFO  press caller_0x13818E                                                     命中=0
+INFO  press caller_0x1381BE                                                     命中=0
+INFO  press caller_0x13826A                                                     命中=0
+INFO  press caller_0x19620E                                                     命中=0
+INFO  press launcher_0x242B8A                                                   命中=0
+
+=== 末态采样 ===
+INFO  idle D09B                                                                 u8=0x00
+INFO  idle A0284                                                                u8=0x00
+INFO  idle D08F                                                                 u8=0x00
+INFO  idle D083                                                                 u8=0x00
+INFO  idle D082                                                                 u8=0x00
+INFO  idle D97C                                                                 u8=0x00
+INFO  idle D08D                                                                 u8=0x00
+INFO  idle D08C                                                                 u8=0x00
+INFO  idle A106B                                                                u8=0x00
+INFO  idle S05E                                                                 u8=0x00
+INFO  idle S05A                                                                 u8=0x00
+INFO  idle D451                                                                 u8=0x00
+INFO  idle D452                                                                 u8=0x00
+INFO  idle D453                                                                 u8=0x00
+INFO  idle D078                                                                 u8=0xA0
+INFO  idle D098                                                                 u8=0x00
+INFO  idle D87C                                                                 hex=00000000000000000000000000000000
+INFO  idle BA20                                                                 hex=000000000000000000000000
+INFO  idle TCB T19                                                              state=0x00000010
+INFO  idle TCB T22                                                              state=0x00000010
+INFO  idle TCB T7                                                               state=0x00100004
+INFO  idle TCB T5                                                               state=0x00100004
+INFO  idle flag12                                                               u32=0x00000001
+INFO  idle ready/cur                                                            ready=0x00000000 cur=0x6800060C
+INFO  press D09B                                                                u8=0x00
+INFO  press A0284                                                               u8=0x00
+INFO  press D08F                                                                u8=0x00
+INFO  press D083                                                                u8=0x00
+INFO  press D082                                                                u8=0x00
+INFO  press D97C                                                                u8=0x00
+INFO  press D08D                                                                u8=0x00
+INFO  press D08C                                                                u8=0x00
+INFO  press A106B                                                               u8=0x00
+INFO  press S05E                                                                u8=0x00
+INFO  press S05A                                                                u8=0x00
+INFO  press D451                                                                u8=0x00
+INFO  press D452                                                                u8=0x00
+INFO  press D453                                                                u8=0x00
+INFO  press D078                                                                u8=0xA0
+INFO  press D098                                                                u8=0x00
+INFO  press D87C                                                                hex=00000000000000000000000000000000
+INFO  press BA20                                                                hex=000000000000000000000000
+INFO  press TCB T19                                                             state=0x00000010
+INFO  press TCB T22                                                             state=0x00000010
+INFO  press TCB T7                                                              state=0x00100004
+INFO  press TCB T5                                                              state=0x00100004
+INFO  press flag12                                                              u32=0x00000001
+INFO  press ready/cur                                                           ready=0x00000000 cur=0x6800060C
+INFO  idle watch 0x9F58D078                                                     step=106115 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D078                                                     step=257450 pc=0x1204D0 old=00 new=a0
+INFO  idle watch 0x9F58D083                                                     step=106109 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D08C                                                     step=106100 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D098                                                     step=106091 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D451                                                     step=105377 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D453                                                     step=105377 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D97C                                                     step=104384 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58DA82                                                     step=104189 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59705A                                                     step=75419 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59705E                                                     step=75416 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A0284                                                     step=47354 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=44687 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=446365 pc=0x198038 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=1959615 pc=0x170A52 old=00 new=00
+INFO  press watch 0x9F58D078                                                    step=106115 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D078                                                    step=257502 pc=0x1204D0 old=00 new=a0
+INFO  press watch 0x9F58D083                                                    step=106109 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D08C                                                    step=106100 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D098                                                    step=106091 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D451                                                    step=105377 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D453                                                    step=105377 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D97C                                                    step=104384 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58DA82                                                    step=104189 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59705A                                                    step=75419 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59705E                                                    step=75416 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F5A0284                                                    step=47354 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F5A106B                                                    step=44687 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F5A106B                                                    step=446469 pc=0x198038 old=00 new=00
+INFO  press watch 0x9F5A106B                                                    step=1920420 pc=0x170A52 old=00 new=00
+
+断言：PASS=10 FAIL=0  INFO=130

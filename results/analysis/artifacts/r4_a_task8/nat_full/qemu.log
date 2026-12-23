@@ -1,0 +1,1994 @@
+D300: 固件 /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin 已装载到 0x00080000（524290 字节，直接写入 RAM 区）
+FR-DISP: 0x044（请求调度）+ 0x3f4（优先级编码器）已建模
+FR-A-TICK: reset (vec=0x2B lvl=18 max=0 count=0 next=2ms)
+FR-A-TICK: reset (vec=0x3F lvl=18 max=0 count=0 next=10ms)
+FR-A-UART[0x00060]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=no)
+FR-A-TICK: vec=0x2B lvl=18 (#1)
+FR-A-TICK: vec=0x2B lvl=18 (#2)
+FR-A-TICK: vec=0x2B lvl=18 (#3)
+FR-A-TICK: vec=0x2B lvl=18 (#4)
+FR-A-TICK: vec=0x3F lvl=18 (#1)
+FR-A-TICK: vec=0x2B lvl=18 (#5)
+FR-A-TICK: vec=0x2B lvl=18 (#6)
+FR-A-TICK: vec=0x2B lvl=18 (#7)
+FR-A-TICK: vec=0x2B lvl=18 (#8)
+FR-A-TICK: vec=0x2B lvl=18 (#9)
+FR-A-TICK: vec=0x3F lvl=18 (#2)
+FR-A-TICK: vec=0x2B lvl=18 (#10)
+FR-A-TICK: vec=0x2B lvl=18 (#11)
+FR-A-TICK: vec=0x2B lvl=18 (#12)
+FR-DISP: 请求调度 #1（写 0x44=1）
+FR-DISP: 请求调度 #2（写 0x44=1）
+FR-DISP: 请求调度 #3（写 0x44=1）
+FR-A-TICK: vec=0x2B lvl=18 (#13)
+FR-A-TICK: vec=0x2B lvl=18 (#14)
+FR-A-TICK: vec=0x3F lvl=18 (#3)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=43447）
+FR-A-TICK: vec=0x2B lvl=18 (#15)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=43747）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=44336）
+FR-DISP: 优先级查询 #1：位图 0x50800000 → 1
+FR-DISP: 撤销调度请求
+FR-DISP: 请求调度 #4（写 0x44=1）
+FR: 受理中断 vec=0x3F lvl=30 ret=0x000a6326 -> 0x000fe776（steps=44544）
+FR-DISP: 优先级查询 #2：位图 0x10800000 → 3
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#16)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x00081352 -> 0x00080588（steps=44635）
+FR-DISP: 请求调度 #5（写 0x44=1）
+FR: 受理中断 vec=0x3F lvl=30 ret=0x0008179e -> 0x000fe776（steps=45650）
+FR-DISP: 优先级查询 #3：位图 0x50800000 → 1
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#17)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000a67f2 -> 0x00080588（steps=46065）
+FR-DISP: 请求调度 #6（写 0x44=1）
+FR: 受理中断 vec=0x3F lvl=30 ret=0x000a6812 -> 0x000fe776（steps=46739）
+FR-DISP: 优先级查询 #4：位图 0x10800000 → 3
+FR-DISP: 撤销调度请求
+FR-DISP: 请求调度 #7（写 0x44=1）
+FR: 受理中断 vec=0x3F lvl=30 ret=0x00081492 -> 0x000fe776（steps=46955）
+FR-DISP: 优先级查询 #5：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#18)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=59859）
+FR-A-TICK: vec=0x2B lvl=18 (#19)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=69110）
+FR-A-TICK: vec=0x3F lvl=18 (#4)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=75300）
+FR-DISP: 优先级查询 #6：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#20)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=85198）
+FR-A-TICK: vec=0x2B lvl=18 (#21)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=102214）
+FR-A-TICK: vec=0x2B lvl=18 (#22)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=119210）
+FR-A-TICK: vec=0x2B lvl=18 (#23)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=129323）
+FR-A-TICK: vec=0x2B lvl=18 (#24)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=146263）
+FR-A-TICK: vec=0x3F lvl=18 (#5)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=148737）
+FR-DISP: 优先级查询 #7：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#25)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=155929）
+FR-A-TICK: vec=0x2B lvl=18 (#26)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=173200）
+FR-A-TICK: vec=0x2B lvl=18 (#27)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=189667）
+FR-A-TICK: vec=0x2B lvl=18 (#28)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=206307）
+FR-A-TICK: vec=0x2B lvl=18 (#29)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=220696）
+FR-A-TICK: vec=0x3F lvl=18 (#6)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=221270）
+FR-DISP: 优先级查询 #8：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#30)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=232540）
+FR-A-TICK: vec=0x2B lvl=18 (#31)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=244572）
+FR-A-TICK: vec=0x2B lvl=18 (#32)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=258370）
+FR-A-TICK: vec=0x2B lvl=18 (#33)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=275854）
+FR-A-TICK: vec=0x3F lvl=18 (#7)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=286639）
+FR-DISP: 优先级查询 #9：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#34)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=290713）
+FR-A-TICK: vec=0x2B lvl=18 (#35)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=307391）
+FR-A-TICK: vec=0x2B lvl=18 (#36)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=324721）
+FR-A-TICK: vec=0x2B lvl=18 (#37)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=341089）
+FR-A-TICK: vec=0x2B lvl=18 (#38)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=354101）
+FR-A-TICK: vec=0x3F lvl=18 (#8)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=362073）
+FR-DISP: 优先级查询 #10：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#39)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=369697）
+FR-A-TICK: vec=0x2B lvl=18 (#40)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=381563）
+FR-A-TICK: vec=0x2B lvl=18 (#41)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=398662）
+FR-A-TICK: vec=0x2B lvl=18 (#42)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=415861）
+FR-A-TICK: vec=0x2B lvl=18 (#43)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=433244）
+FR-A-TICK: vec=0x3F lvl=18 (#9)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=440060）
+FR-DISP: 优先级查询 #11：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#44)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=448941）
+FR-A-TICK: vec=0x2B lvl=18 (#45)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=464964）
+FR-A-TICK: vec=0x2B lvl=18 (#46)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=481562）
+FR-A-TICK: vec=0x2B lvl=18 (#47)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=498262）
+FR-A-TICK: vec=0x2B lvl=18 (#48)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=515180）
+FR-A-TICK: vec=0x3F lvl=18 (#10)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=519020）
+FR-DISP: 优先级查询 #12：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#49)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=532140）
+FR-A-TICK: vec=0x2B lvl=18 (#50)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=548880）
+FR-A-TICK: vec=0x2B lvl=18 (#51)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=564337）
+FR-A-TICK: vec=0x2B lvl=18 (#52)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=581312）
+FR-A-TICK: vec=0x2B lvl=18 (#53)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=599163）
+FR-A-TICK: vec=0x3F lvl=18 (#11)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=601083）
+FR-DISP: 优先级查询 #13：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#54)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=615823）
+FR-A-TICK: vec=0x2B lvl=18 (#55)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=632493）
+FR-A-TICK: vec=0x2B lvl=18 (#56)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=649387）
+FR-A-TICK: vec=0x2B lvl=18 (#57)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=663694）
+FR-A-TICK: vec=0x2B lvl=18 (#58)
+FR-A-TICK: vec=0x3F lvl=18 (#12)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=679408）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=680053）
+FR-DISP: 优先级查询 #14：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#59)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=696404）
+FR-A-TICK: vec=0x2B lvl=18 (#60)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=711005）
+FR-A-TICK: vec=0x2B lvl=18 (#61)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=727721）
+FR-A-TICK: vec=0x2B lvl=18 (#62)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=745311）
+FR-A-TICK: vec=0x3F lvl=18 (#13)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=758698）
+FR-DISP: 优先级查询 #15：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#63)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=760924）
+FR-A-TICK: vec=0x2B lvl=18 (#64)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=777796）
+FR-A-TICK: vec=0x2B lvl=18 (#65)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=793070）
+FR-A-TICK: vec=0x2B lvl=18 (#66)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=808440）
+FR-A-TICK: vec=0x2B lvl=18 (#67)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=824720）
+FR-A-TICK: vec=0x3F lvl=18 (#14)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=836198）
+FR-DISP: 优先级查询 #16：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#68)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=841282）
+FR-A-TICK: vec=0x2B lvl=18 (#69)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=858140）
+FR-A-TICK: vec=0x2B lvl=18 (#70)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=873922）
+FR-A-TICK: vec=0x2B lvl=18 (#71)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=889930）
+FR-A-TICK: vec=0x2B lvl=18 (#72)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=906388）
+FR-A-TICK: vec=0x3F lvl=18 (#15)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=916336）
+FR-DISP: 优先级查询 #17：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#73)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=922482）
+FR-A-TICK: vec=0x2B lvl=18 (#74)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=939026）
+FR-A-TICK: vec=0x2B lvl=18 (#75)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=954613）
+FR-DISP: 请求调度 #8（写 0x44=1）
+FR: 受理中断 vec=0x3F lvl=30 ret=0x000fe510 -> 0x000fe776（steps=955324）
+FR-DISP: 优先级查询 #18：位图 0x10800000 → 3
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#76)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000a81e0 -> 0x00080588（steps=956710）
+FR-DISP: 请求调度 #9（写 0x44=1）
+FR: 受理中断 vec=0x3F lvl=30 ret=0x000a7fc8 -> 0x000fe776（steps=957618）
+FR-DISP: 优先级查询 #19：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#77)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=964107）
+FR-A-TICK: vec=0x3F lvl=18 (#16)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=973280）
+FR-DISP: 优先级查询 #20：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#78)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=980036）
+FR-A-TICK: vec=0x2B lvl=18 (#79)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=993419）
+FR-A-TICK: vec=0x2B lvl=18 (#80)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1010403）
+FR-A-TICK: vec=0x2B lvl=18 (#81)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1027096）
+FR-A-TICK: vec=0x2B lvl=18 (#82)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1041870）
+FR-A-TICK: vec=0x3F lvl=18 (#17)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1050251）
+FR-DISP: 优先级查询 #21：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#83)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1057935）
+FR-A-TICK: vec=0x2B lvl=18 (#84)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1075287）
+FR-A-TICK: vec=0x2B lvl=18 (#85)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1091445）
+FR-A-TICK: vec=0x2B lvl=18 (#86)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1108335）
+FR-A-TICK: vec=0x2B lvl=18 (#87)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1124613）
+FR-A-TICK: vec=0x3F lvl=18 (#18)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1131951）
+FR-DISP: 优先级查询 #22：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#88)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1141821）
+FR-A-TICK: vec=0x2B lvl=18 (#89)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1157703）
+FR-A-TICK: vec=0x2B lvl=18 (#90)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1173369）
+FR-A-TICK: vec=0x2B lvl=18 (#91)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1189658）
+FR-A-TICK: vec=0x2B lvl=18 (#92)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1207930）
+FR-A-TICK: vec=0x3F lvl=18 (#19)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1212114）
+FR-DISP: 优先级查询 #23：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#93)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1225643）
+FR-A-TICK: vec=0x2B lvl=18 (#94)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1243938）
+FR-A-TICK: vec=0x2B lvl=18 (#95)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1260087）
+FR-A-TICK: vec=0x2B lvl=18 (#96)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1276630）
+FR-A-TICK: vec=0x3F lvl=18 (#20)
+FR-A-TICK: vec=0x2B lvl=18 (#97)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1292881）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1293455）
+FR-DISP: 优先级查询 #24：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#98)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1309675）
+FR-A-TICK: vec=0x2B lvl=18 (#99)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1327216）
+FR-A-TICK: vec=0x2B lvl=18 (#100)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1344130）
+FR-A-TICK: vec=0x2B lvl=18 (#101)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1361235）
+FR-A-TICK: vec=0x3F lvl=18 (#21)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1374894）
+FR-DISP: 优先级查询 #25：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#102)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1376317）
+FR-A-TICK: vec=0x2B lvl=18 (#103)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1392841）
+FR-A-TICK: vec=0x2B lvl=18 (#104)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1409396）
+FR-A-TICK: vec=0x2B lvl=18 (#105)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1426435）
+FR-A-TICK: vec=0x2B lvl=18 (#106)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1442646）
+FR-A-TICK: vec=0x3F lvl=18 (#22)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1455065）
+FR-DISP: 优先级查询 #26：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#107)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1459753）
+FR-A-TICK: vec=0x2B lvl=18 (#108)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1475404）
+FR-A-TICK: vec=0x2B lvl=18 (#109)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1492120）
+FR-A-TICK: vec=0x2B lvl=18 (#110)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1508964）
+FR-A-TICK: vec=0x2B lvl=18 (#111)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1525103）
+FR-A-TICK: vec=0x3F lvl=18 (#23)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1535432）
+FR-DISP: 优先级查询 #27：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#112)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1541970）
+FR-A-TICK: vec=0x2B lvl=18 (#113)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1559254）
+FR-A-TICK: vec=0x2B lvl=18 (#114)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1575411）
+FR-A-TICK: vec=0x2B lvl=18 (#115)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1589994）
+FR-A-TICK: vec=0x2B lvl=18 (#116)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1605382）
+FR-A-TICK: vec=0x3F lvl=18 (#24)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1613861）
+FR-DISP: 优先级查询 #28：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#117)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1621728）
+FR-A-TICK: vec=0x2B lvl=18 (#118)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1637182）
+FR-A-TICK: vec=0x2B lvl=18 (#119)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1653773）
+FR-A-TICK: vec=0x2B lvl=18 (#120)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1670754）
+FR-A-TICK: vec=0x2B lvl=18 (#121)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1687892）
+FR-A-TICK: vec=0x3F lvl=18 (#25)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1694772）
+FR-DISP: 优先级查询 #29：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#122)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1705436）
+FR-A-TICK: vec=0x2B lvl=18 (#123)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1723291）
+FR-A-TICK: vec=0x2B lvl=18 (#124)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1740135）
+FR-A-TICK: vec=0x2B lvl=18 (#125)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1757545）
+FR-A-TICK: vec=0x2B lvl=18 (#126)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1774414）
+FR-A-TICK: vec=0x3F lvl=18 (#26)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1777705）
+FR-DISP: 优先级查询 #30：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#127)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1791587）
+FR-A-TICK: vec=0x2B lvl=18 (#128)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1805412）
+FR-A-TICK: vec=0x2B lvl=18 (#129)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1822984）
+FR-A-TICK: vec=0x2B lvl=18 (#130)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1840147）
+FR-A-TICK: vec=0x2B lvl=18 (#131)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1857215）
+FR-A-TICK: vec=0x3F lvl=18 (#27)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1858357）
+FR-DISP: 优先级查询 #31：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#132)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1874642）
+FR-A-TICK: vec=0x2B lvl=18 (#133)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1891744）
+FR-A-TICK: vec=0x2B lvl=18 (#134)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1908128）
+FR-A-TICK: vec=0x2B lvl=18 (#135)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1925239）
+FR-A-TICK: vec=0x3F lvl=18 (#28)
+FR-A-TICK: vec=0x2B lvl=18 (#136)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1941301）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=1941599）
+FR-DISP: 优先级查询 #32：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#137)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1958368）
+FR-A-TICK: vec=0x2B lvl=18 (#138)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1975082）
+FR-A-TICK: vec=0x2B lvl=18 (#139)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=1992858）
+FR-A-TICK: vec=0x2B lvl=18 (#140)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=2962495）
+FR-A-TICK: vec=0x3F lvl=18 (#29)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=4355711）
+FR-DISP: 优先级查询 #33：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#141)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=4744423）
+FR-A-TICK: vec=0x2B lvl=18 (#142)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=6541188）
+FR-A-TICK: vec=0x2B lvl=18 (#143)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=8131128）
+FR-A-TICK: vec=0x2B lvl=18 (#144)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=9934899）
+FR-A-TICK: vec=0x2B lvl=18 (#145)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=11730472）
+FR-A-TICK: vec=0x3F lvl=18 (#30)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=12844271）
+FR-DISP: 优先级查询 #34：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#146)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=13511274）
+FR-A-TICK: vec=0x2B lvl=18 (#147)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=15251066）
+FR-A-TICK: vec=0x2B lvl=18 (#148)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=16921500）
+FR-A-TICK: vec=0x2B lvl=18 (#149)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=18776764）
+FR-A-TICK: vec=0x2B lvl=18 (#150)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=20525165）
+FR-A-TICK: vec=0x3F lvl=18 (#31)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=21112901）
+FR-DISP: 优先级查询 #35：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#151)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=22260757）
+FR-A-TICK: vec=0x2B lvl=18 (#152)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=23946830）
+FR-A-TICK: vec=0x2B lvl=18 (#153)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=25615953）
+FR-A-TICK: vec=0x2B lvl=18 (#154)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=27427154）
+FR-A-TICK: vec=0x2B lvl=18 (#155)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=29211997）
+FR-A-TICK: vec=0x3F lvl=18 (#32)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=29479349）
+FR-DISP: 优先级查询 #36：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#156)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=30944299）
+FR-A-TICK: vec=0x2B lvl=18 (#157)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=32805969）
+FR-A-TICK: vec=0x2B lvl=18 (#158)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=34583491）
+FR-A-TICK: vec=0x2B lvl=18 (#159)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=36355678）
+FR-A-TICK: vec=0x3F lvl=18 (#33)
+FR-A-TICK: vec=0x2B lvl=18 (#160)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=38095870）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=38096168）
+FR-DISP: 优先级查询 #37：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#161)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=40017314）
+FR-A-TICK: vec=0x2B lvl=18 (#162)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=41730045）
+FR-A-TICK: vec=0x2B lvl=18 (#163)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=43140980）
+FR-A-TICK: vec=0x2B lvl=18 (#164)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=45050259）
+FR-A-TICK: vec=0x3F lvl=18 (#34)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=46179375）
+FR-DISP: 优先级查询 #38：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#165)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=46555189）
+FR-A-TICK: vec=0x2B lvl=18 (#166)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=48207122）
+FR-A-TICK: vec=0x2B lvl=18 (#167)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=49937438）
+FR-A-TICK: vec=0x2B lvl=18 (#168)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=51471637）
+FR-A-TICK: vec=0x2B lvl=18 (#169)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=53385947）
+FR-A-TICK: vec=0x3F lvl=18 (#35)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=54398415）
+FR-DISP: 优先级查询 #39：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#170)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=55212594）
+FR-A-TICK: vec=0x2B lvl=18 (#171)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=56962643）
+FR-A-TICK: vec=0x2B lvl=18 (#172)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=58582852）
+FR-A-TICK: vec=0x2B lvl=18 (#173)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=60225149）
+FR-A-TICK: vec=0x2B lvl=18 (#174)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=61989389）
+FR-A-TICK: vec=0x3F lvl=18 (#36)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=62712975）
+FR-DISP: 优先级查询 #40：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#175)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=63702685）
+FR-A-TICK: vec=0x2B lvl=18 (#176)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=65472741）
+FR-A-TICK: vec=0x2B lvl=18 (#177)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=67308043）
+FR-A-TICK: vec=0x2B lvl=18 (#178)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=68956039）
+FR-A-TICK: vec=0x2B lvl=18 (#179)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=70547069）
+FR-A-TICK: vec=0x3F lvl=18 (#37)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=70919210）
+FR-DISP: 优先级查询 #41：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#180)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=72274339）
+FR-A-TICK: vec=0x2B lvl=18 (#181)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=73934870）
+FR-A-TICK: vec=0x2B lvl=18 (#182)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=75682778）
+FR-A-TICK: vec=0x2B lvl=18 (#183)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=77360565）
+FR-A-TICK: vec=0x2B lvl=18 (#184)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=79131121）
+FR-A-TICK: vec=0x3F lvl=18 (#38)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=79393493）
+FR-DISP: 优先级查询 #42：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#185)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=80710526）
+FR-A-TICK: vec=0x2B lvl=18 (#186)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=82408553）
+FR-A-TICK: vec=0x2B lvl=18 (#187)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=84219961）
+FR-A-TICK: vec=0x2B lvl=18 (#188)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=85833641）
+FR-A-TICK: vec=0x3F lvl=18 (#39)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=87510013）
+FR-DISP: 优先级查询 #43：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#189)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=87528921）
+FR-A-TICK: vec=0x2B lvl=18 (#190)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=89283439）
+FR-A-TICK: vec=0x2B lvl=18 (#191)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=90977037）
+FR-A-TICK: vec=0x2B lvl=18 (#192)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=92646735）
+FR-A-TICK: vec=0x2B lvl=18 (#193)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=94317050）
+FR-A-TICK: vec=0x3F lvl=18 (#40)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=95732659）
+FR-DISP: 优先级查询 #44：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#194)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=95975315）
+FR-A-TICK: vec=0x2B lvl=18 (#195)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=97545637）
+FR-A-TICK: vec=0x2B lvl=18 (#196)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=99298361）
+FR-A-TICK: vec=0x2B lvl=18 (#197)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=101100648）
+FR-A-TICK: vec=0x2B lvl=18 (#198)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=102695949）
+FR-A-TICK: vec=0x3F lvl=18 (#41)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=103891399）
+FR-DISP: 优先级查询 #45：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#199)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=104316612）
+FR-A-TICK: vec=0x2B lvl=18 (#200)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=106047422）
+FR-A-TICK: vec=0x2B lvl=18 (#201)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=107618464）
+FR-A-TICK: vec=0x2B lvl=18 (#202)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=109342704）
+FR-A-TICK: vec=0x2B lvl=18 (#203)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=111096062）
+FR-A-TICK: vec=0x3F lvl=18 (#42)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=112049411）
+FR-DISP: 优先级查询 #46：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#204)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=112714096）
+FR-A-TICK: vec=0x2B lvl=18 (#205)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=114376362）
+FR-A-TICK: vec=0x2B lvl=18 (#206)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=116083230）
+FR-A-TICK: vec=0x2B lvl=18 (#207)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=117842786）
+FR-A-TICK: vec=0x2B lvl=18 (#208)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=119585883）
+FR-A-TICK: vec=0x3F lvl=18 (#43)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=120378000）
+FR-DISP: 优先级查询 #47：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#209)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=121181821）
+FR-A-TICK: vec=0x2B lvl=18 (#210)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=122824365）
+FR-A-TICK: vec=0x2B lvl=18 (#211)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=124232330）
+FR-A-TICK: vec=0x2B lvl=18 (#212)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=125908764）
+FR-A-TICK: vec=0x2B lvl=18 (#213)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=127640040）
+FR-A-TICK: vec=0x3F lvl=18 (#44)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=128188740）
+FR-DISP: 优先级查询 #48：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#214)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=129357577）
+FR-A-TICK: vec=0x2B lvl=18 (#215)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=130940967）
+FR-A-TICK: vec=0x2B lvl=18 (#216)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=132491032）
+FR-A-TICK: vec=0x2B lvl=18 (#217)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=134112765）
+FR-A-TICK: vec=0x2B lvl=18 (#218)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=135837931）
+FR-A-TICK: vec=0x3F lvl=18 (#45)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=136147750）
+FR-DISP: 优先级查询 #49：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#219)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=137429512）
+FR-A-TICK: vec=0x2B lvl=18 (#220)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=139107072）
+FR-A-TICK: vec=0x2B lvl=18 (#221)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=140835851）
+FR-A-TICK: vec=0x2B lvl=18 (#222)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=142596566）
+FR-A-TICK: vec=0x2B lvl=18 (#223)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=144230039）
+FR-A-TICK: vec=0x3F lvl=18 (#46)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=144397514）
+FR-DISP: 优先级查询 #50：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#224)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=145787876）
+FR-A-TICK: vec=0x2B lvl=18 (#225)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=147401531）
+FR-A-TICK: vec=0x2B lvl=18 (#226)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=149117436）
+FR-A-TICK: vec=0x2B lvl=18 (#227)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=150677914）
+FR-A-TICK: vec=0x3F lvl=18 (#47)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=152369331）
+FR-DISP: 优先级查询 #51：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#228)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=152432198）
+FR-A-TICK: vec=0x2B lvl=18 (#229)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=154144381）
+FR-A-TICK: vec=0x2B lvl=18 (#230)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=155827994）
+FR-A-TICK: vec=0x2B lvl=18 (#231)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=157530432）
+FR-A-TICK: vec=0x2B lvl=18 (#232)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=159065234）
+FR-A-TICK: vec=0x3F lvl=18 (#48)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=160499997）
+FR-DISP: 优先级查询 #52：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#233)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=160752571）
+FR-A-TICK: vec=0x2B lvl=18 (#234)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=162495403）
+FR-A-TICK: vec=0x2B lvl=18 (#235)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=164181816）
+FR-A-TICK: vec=0x2B lvl=18 (#236)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=165723188）
+FR-A-TICK: vec=0x2B lvl=18 (#237)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=167326916）
+FR-A-TICK: vec=0x3F lvl=18 (#49)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=168610325）
+FR-DISP: 优先级查询 #53：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#238)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=168958365）
+FR-A-TICK: vec=0x2B lvl=18 (#239)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=170654815）
+FR-A-TICK: vec=0x2B lvl=18 (#240)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=172315586）
+FR-A-TICK: vec=0x2B lvl=18 (#241)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=174058878）
+FR-A-TICK: vec=0x2B lvl=18 (#242)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=175817159）
+FR-A-TICK: vec=0x3F lvl=18 (#50)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=176859994）
+FR-DISP: 优先级查询 #54：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#243)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=177397561）
+FR-A-TICK: vec=0x2B lvl=18 (#244)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=179108940）
+FR-A-TICK: vec=0x2B lvl=18 (#245)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=180751315）
+FR-A-TICK: vec=0x2B lvl=18 (#246)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=182372283）
+FR-A-TICK: vec=0x2B lvl=18 (#247)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=183969708）
+FR-A-TICK: vec=0x3F lvl=18 (#51)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=184845048）
+FR-DISP: 优先级查询 #55：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#248)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=185630453）
+FR-A-TICK: vec=0x2B lvl=18 (#249)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=187310899）
+FR-A-TICK: vec=0x2B lvl=18 (#250)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=188941847）
+FR-A-TICK: vec=0x2B lvl=18 (#251)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=190617158）
+FR-A-TICK: vec=0x2B lvl=18 (#252)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=192325114）
+FR-A-TICK: vec=0x3F lvl=18 (#52)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=193009215）
+FR-DISP: 优先级查询 #56：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#253)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=194032759）
+FR-A-TICK: vec=0x2B lvl=18 (#254)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=195814467）
+FR-A-TICK: vec=0x2B lvl=18 (#255)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=197546389）
+FR-A-TICK: vec=0x2B lvl=18 (#256)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=199159799）
+FR-A-TICK: vec=0x2B lvl=18 (#257)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=200527235）
+FR-A-TICK: vec=0x3F lvl=18 (#53)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=200978480）
+FR-DISP: 优先级查询 #57：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#258)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=202175677）
+FR-A-TICK: vec=0x2B lvl=18 (#259)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=203562758）
+FR-A-TICK: vec=0x2B lvl=18 (#260)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=205288874）
+FR-A-TICK: vec=0x2B lvl=18 (#261)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=207059681）
+FR-A-TICK: vec=0x2B lvl=18 (#262)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=208694976）
+FR-A-TICK: vec=0x3F lvl=18 (#54)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=208873464）
+FR-DISP: 优先级查询 #58：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#263)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=210327268）
+FR-A-TICK: vec=0x2B lvl=18 (#264)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=211999005）
+FR-A-TICK: vec=0x2B lvl=18 (#265)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=213618659）
+FR-A-TICK: vec=0x2B lvl=18 (#266)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=215256518）
+FR-A-TICK: vec=0x2B lvl=18 (#267)
+FR-A-TICK: vec=0x3F lvl=18 (#55)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=216978889）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=216979451）
+FR-DISP: 优先级查询 #59：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#268)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=218571528）
+FR-A-TICK: vec=0x2B lvl=18 (#269)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=220160881）
+FR-A-TICK: vec=0x2B lvl=18 (#270)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=221893827）
+FR-A-TICK: vec=0x2B lvl=18 (#271)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=223466426）
+FR-A-TICK: vec=0x3F lvl=18 (#56)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=224977925）
+FR-DISP: 优先级查询 #60：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#272)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=225140802）
+FR-A-TICK: vec=0x2B lvl=18 (#273)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=226910624）
+FR-A-TICK: vec=0x2B lvl=18 (#274)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=228679097）
+FR-A-TICK: vec=0x2B lvl=18 (#275)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=230044021）
+FR-A-TICK: vec=0x2B lvl=18 (#276)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=231710791）
+FR-A-TICK: vec=0x3F lvl=18 (#57)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=232900911）
+FR-DISP: 优先级查询 #61：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#277)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=233458926）
+FR-A-TICK: vec=0x2B lvl=18 (#278)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=235178862）
+FR-A-TICK: vec=0x2B lvl=18 (#279)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=236901642）
+FR-A-TICK: vec=0x2B lvl=18 (#280)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=238658396）
+FR-A-TICK: vec=0x2B lvl=18 (#281)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=240494244）
+FR-A-TICK: vec=0x3F lvl=18 (#58)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=241243630）
+FR-DISP: 优先级查询 #62：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#282)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=241987744）
+FR-A-TICK: vec=0x2B lvl=18 (#283)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=243723651）
+FR-A-TICK: vec=0x2B lvl=18 (#284)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=245438764）
+FR-A-TICK: vec=0x2B lvl=18 (#285)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=247168848）
+FR-A-TICK: vec=0x2B lvl=18 (#286)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=248947234）
+FR-A-TICK: vec=0x3F lvl=18 (#59)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=249541697）
+FR-DISP: 优先级查询 #63：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#287)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=250637284）
+FR-A-TICK: vec=0x2B lvl=18 (#288)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=252388750）
+FR-A-TICK: vec=0x2B lvl=18 (#289)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=253978458）
+FR-A-TICK: vec=0x2B lvl=18 (#290)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=255714085）
+FR-A-TICK: vec=0x2B lvl=18 (#291)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=257300878）
+FR-A-TICK: vec=0x3F lvl=18 (#60)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=257499261）
+FR-DISP: 优先级查询 #64：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#292)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=258962091）
+FR-A-TICK: vec=0x2B lvl=18 (#293)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=260747149）
+FR-A-TICK: vec=0x2B lvl=18 (#294)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=262086823）
+FR-A-TICK: vec=0x2B lvl=18 (#295)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=263692659）
+FR-A-TICK: vec=0x2B lvl=18 (#296)
+FR-A-TICK: vec=0x3F lvl=18 (#61)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=265380481）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=265380779）
+FR-DISP: 优先级查询 #65：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#297)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=267039015）
+FR-A-TICK: vec=0x2B lvl=18 (#298)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=268777153）
+FR-A-TICK: vec=0x2B lvl=18 (#299)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=270381716）
+FR-A-TICK: vec=0x2B lvl=18 (#300)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=272099652）
+FR-A-TICK: vec=0x3F lvl=18 (#62)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=273586504）
+FR-DISP: 优先级查询 #66：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#301)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=273630831）
+FR-A-TICK: vec=0x2B lvl=18 (#302)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=275256873）
+FR-A-TICK: vec=0x2B lvl=18 (#303)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=276966699）
+FR-A-TICK: vec=0x2B lvl=18 (#304)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=278695077）
+FR-A-TICK: vec=0x2B lvl=18 (#305)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=280458446）
+FR-A-TICK: vec=0x3F lvl=18 (#63)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=281924730）
+FR-DISP: 优先级查询 #67：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#306)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=282114899）
+FR-A-TICK: vec=0x2B lvl=18 (#307)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=283704304）
+FR-A-TICK: vec=0x2B lvl=18 (#308)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=285186295）
+FR-A-TICK: vec=0x2B lvl=18 (#309)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=286849003）
+FR-A-TICK: vec=0x2B lvl=18 (#310)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=288732888）
+FR-A-TICK: vec=0x3F lvl=18 (#64)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=289894812）
+FR-DISP: 优先级查询 #68：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#311)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=290466891）
+FR-A-TICK: vec=0x2B lvl=18 (#312)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=292300014）
+FR-A-TICK: vec=0x2B lvl=18 (#313)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=293962999）
+FR-A-TICK: vec=0x2B lvl=18 (#314)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=295617774）
+FR-A-TICK: vec=0x2B lvl=18 (#315)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=297356000）
+FR-A-TICK: vec=0x3F lvl=18 (#65)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=298013246）
+FR-DISP: 优先级查询 #69：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#316)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=299012155）
+FR-A-TICK: vec=0x2B lvl=18 (#317)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=300735657）
+FR-A-TICK: vec=0x2B lvl=18 (#318)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=302457434）
+FR-A-TICK: vec=0x2B lvl=18 (#319)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=304156862）
+FR-A-TICK: vec=0x2B lvl=18 (#320)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=305917643）
+FR-A-TICK: vec=0x3F lvl=18 (#66)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=306331770）
+FR-DISP: 优先级查询 #70：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#321)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=307597195）
+FR-A-TICK: vec=0x2B lvl=18 (#322)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=309144643）
+FR-A-TICK: vec=0x2B lvl=18 (#323)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=310812354）
+FR-A-TICK: vec=0x2B lvl=18 (#324)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=312528970）
+FR-A-TICK: vec=0x2B lvl=18 (#325)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=314284252）
+FR-A-TICK: vec=0x3F lvl=18 (#67)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=314618979）
+FR-DISP: 优先级查询 #71：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#326)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=315976640）
+FR-A-TICK: vec=0x2B lvl=18 (#327)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=317570708）
+FR-A-TICK: vec=0x2B lvl=18 (#328)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=319204667）
+FR-A-TICK: vec=0x2B lvl=18 (#329)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=320879304）
+FR-A-TICK: vec=0x2B lvl=18 (#330)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=322440632）
+FR-A-TICK: vec=0x3F lvl=18 (#68)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=322441277）
+FR-DISP: 优先级查询 #72：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#331)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=323982188）
+FR-A-TICK: vec=0x2B lvl=18 (#332)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=325582567）
+FR-A-TICK: vec=0x2B lvl=18 (#333)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=327122689）
+FR-A-TICK: vec=0x2B lvl=18 (#334)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=328639414）
+FR-A-TICK: vec=0x3F lvl=18 (#69)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=330190350）
+FR-DISP: 优先级查询 #73：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#335)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=330231049）
+FR-A-TICK: vec=0x2B lvl=18 (#336)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=331879188）
+FR-A-TICK: vec=0x2B lvl=18 (#337)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=333418737）
+FR-A-TICK: vec=0x2B lvl=18 (#338)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=335017690）
+FR-A-TICK: vec=0x2B lvl=18 (#339)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=336674434）
+FR-A-TICK: vec=0x3F lvl=18 (#70)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=338013048）
+FR-DISP: 优先级查询 #74：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#340)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=338195833）
+FR-A-TICK: vec=0x2B lvl=18 (#341)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=339767436）
+FR-A-TICK: vec=0x2B lvl=18 (#342)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=341356676）
+FR-A-TICK: vec=0x2B lvl=18 (#343)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=342709780）
+FR-A-TICK: vec=0x2B lvl=18 (#344)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=344240183）
+FR-A-TICK: vec=0x3F lvl=18 (#71)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=345537885）
+FR-DISP: 优先级查询 #75：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#345)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=345776853）
+FR-A-TICK: vec=0x2B lvl=18 (#346)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=347443020）
+FR-A-TICK: vec=0x2B lvl=18 (#347)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=349099312）
+FR-A-TICK: vec=0x2B lvl=18 (#348)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=350784129）
+FR-A-TICK: vec=0x2B lvl=18 (#349)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=352404026）
+FR-A-TICK: vec=0x3F lvl=18 (#72)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=353501094）
+FR-DISP: 优先级查询 #76：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#350)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=354062226）
+FR-A-TICK: vec=0x2B lvl=18 (#351)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=355737265）
+FR-A-TICK: vec=0x2B lvl=18 (#352)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=357468548）
+FR-A-TICK: vec=0x2B lvl=18 (#353)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=359063370）
+FR-A-TICK: vec=0x2B lvl=18 (#354)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=360815273）
+FR-A-TICK: vec=0x3F lvl=18 (#73)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=361762595）
+FR-DISP: 优先级查询 #77：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#355)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=362530715）
+FR-A-TICK: vec=0x2B lvl=18 (#356)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=364250834）
+FR-A-TICK: vec=0x2B lvl=18 (#357)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=366014874）
+FR-A-TICK: vec=0x2B lvl=18 (#358)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=367741634）
+FR-A-TICK: vec=0x2B lvl=18 (#359)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=369215549）
+FR-A-TICK: vec=0x3F lvl=18 (#74)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=369888508）
+FR-DISP: 优先级查询 #78：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#360)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=370836057）
+FR-A-TICK: vec=0x2B lvl=18 (#361)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=372556897）
+FR-A-TICK: vec=0x2B lvl=18 (#362)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=374071953）
+FR-A-TICK: vec=0x2B lvl=18 (#363)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=375817143）
+FR-A-TICK: vec=0x2B lvl=18 (#364)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=377588200）
+FR-A-TICK: vec=0x3F lvl=18 (#75)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=378202887）
+FR-DISP: 优先级查询 #79：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#365)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=379285057）
+FR-A-TICK: vec=0x2B lvl=18 (#366)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=380900245）
+FR-A-TICK: vec=0x2B lvl=18 (#367)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=382464291）
+FR-A-TICK: vec=0x2B lvl=18 (#368)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=384111243）
+FR-A-TICK: vec=0x2B lvl=18 (#369)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=385819755）
+FR-A-TICK: vec=0x3F lvl=18 (#76)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=386121335）
+FR-DISP: 优先级查询 #80：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#370)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=387445950）
+FR-A-TICK: vec=0x2B lvl=18 (#371)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=389198298）
+FR-A-TICK: vec=0x2B lvl=18 (#372)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=390770784）
+FR-A-TICK: vec=0x2B lvl=18 (#373)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=392361894）
+FR-A-TICK: vec=0x2B lvl=18 (#374)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=394067695）
+FR-A-TICK: vec=0x3F lvl=18 (#77)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=394210025）
+FR-DISP: 优先级查询 #81：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#375)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=395626471）
+FR-A-TICK: vec=0x2B lvl=18 (#376)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=397230487）
+FR-A-TICK: vec=0x2B lvl=18 (#377)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=399069241）
+FR-A-TICK: vec=0x2B lvl=18 (#378)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=400681131）
+FR-A-TICK: vec=0x3F lvl=18 (#78)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=402020713）
+FR-DISP: 优先级查询 #82：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#379)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=402251707）
+FR-A-TICK: vec=0x2B lvl=18 (#380)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=404018255）
+FR-A-TICK: vec=0x2B lvl=18 (#381)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=405728681）
+FR-A-TICK: vec=0x2B lvl=18 (#382)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=407456156）
+FR-A-TICK: vec=0x2B lvl=18 (#383)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=409128997）
+FR-A-TICK: vec=0x3F lvl=18 (#79)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=410250653）
+FR-DISP: 优先级查询 #83：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#384)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=410810975）
+FR-A-TICK: vec=0x2B lvl=18 (#385)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=412459845）
+FR-A-TICK: vec=0x2B lvl=18 (#386)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=414163044）
+FR-A-TICK: vec=0x2B lvl=18 (#387)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=415768613）
+FR-A-TICK: vec=0x2B lvl=18 (#388)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=417503633）
+FR-A-TICK: vec=0x3F lvl=18 (#80)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=418496753）
+FR-DISP: 优先级查询 #84：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#389)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=419234618）
+FR-A-TICK: vec=0x2B lvl=18 (#390)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=420864524）
+FR-A-TICK: vec=0x2B lvl=18 (#391)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=422535018）
+FR-A-TICK: vec=0x2B lvl=18 (#392)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=423966538）
+FR-A-TICK: vec=0x2B lvl=18 (#393)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=425666947）
+FR-A-TICK: vec=0x3F lvl=18 (#81)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=426371549）
+FR-DISP: 优先级查询 #85：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#394)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=427359471）
+FR-A-TICK: vec=0x2B lvl=18 (#395)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=429083345）
+FR-A-TICK: vec=0x2B lvl=18 (#396)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=430743192）
+FR-A-TICK: vec=0x2B lvl=18 (#397)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=432513750）
+FR-A-TICK: vec=0x2B lvl=18 (#398)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=433445372）
+FR-A-TICK: vec=0x3F lvl=18 (#82)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=433835806）
+FR-DISP: 优先级查询 #86：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#399)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=435047156）
+FR-A-TICK: vec=0x2B lvl=18 (#400)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=436685388）
+FR-A-TICK: vec=0x2B lvl=18 (#401)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=438408757）
+FR-A-TICK: vec=0x2B lvl=18 (#402)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=440145535）
+FR-A-TICK: vec=0x2B lvl=18 (#403)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=441853611）
+FR-A-TICK: vec=0x3F lvl=18 (#83)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=442084212）
+FR-DISP: 优先级查询 #87：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#404)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=443435276）
+FR-A-TICK: vec=0x2B lvl=18 (#405)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=444928821）
+FR-A-TICK: vec=0x2B lvl=18 (#406)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=446529650）
+FR-A-TICK: vec=0x2B lvl=18 (#407)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=448192202）
+FR-A-TICK: vec=0x2B lvl=18 (#408)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=449931725）
+FR-A-TICK: vec=0x3F lvl=18 (#84)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=450009272）
+FR-DISP: 优先级查询 #88：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#409)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=451674237）
+FR-A-TICK: vec=0x2B lvl=18 (#410)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=453306138）
+FR-A-TICK: vec=0x2B lvl=18 (#411)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=454871073）
+FR-A-TICK: vec=0x2B lvl=18 (#412)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=456266583）
+FR-A-TICK: vec=0x3F lvl=18 (#85)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=457799717）
+FR-DISP: 优先级查询 #89：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#413)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=457828818）
+FR-A-TICK: vec=0x2B lvl=18 (#414)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=459479821）
+FR-A-TICK: vec=0x2B lvl=18 (#415)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=460967667）
+FR-A-TICK: vec=0x2B lvl=18 (#416)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=462577426）
+FR-A-TICK: vec=0x2B lvl=18 (#417)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=464225879）
+FR-A-TICK: vec=0x3F lvl=18 (#86)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=465604810）
+FR-DISP: 优先级查询 #90：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#418)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=465814692）
+FR-A-TICK: vec=0x2B lvl=18 (#419)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=467406930）
+FR-A-TICK: vec=0x2B lvl=18 (#420)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=469054547）
+FR-A-TICK: vec=0x2B lvl=18 (#421)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=470632672）
+FR-A-TICK: vec=0x2B lvl=18 (#422)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=472241349）
+FR-A-TICK: vec=0x3F lvl=18 (#87)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=473407881）
+FR-DISP: 优先级查询 #91：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#423)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=473820906）
+FR-A-TICK: vec=0x2B lvl=18 (#424)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=475288192）
+FR-A-TICK: vec=0x2B lvl=18 (#425)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=476739048）
+FR-A-TICK: vec=0x2B lvl=18 (#426)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=478412763）
+FR-A-TICK: vec=0x2B lvl=18 (#427)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=480064712）
+FR-A-TICK: vec=0x3F lvl=18 (#88)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=481184497）
+FR-DISP: 优先级查询 #92：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#428)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=481764054）
+FR-A-TICK: vec=0x2B lvl=18 (#429)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=483457195）
+FR-A-TICK: vec=0x2B lvl=18 (#430)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=485111977）
+FR-A-TICK: vec=0x2B lvl=18 (#431)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=486671669）
+FR-A-TICK: vec=0x2B lvl=18 (#432)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=488390328）
+FR-A-TICK: vec=0x3F lvl=18 (#89)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=489099399）
+FR-DISP: 优先级查询 #93：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#433)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=489915434）
+FR-A-TICK: vec=0x2B lvl=18 (#434)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=491633586）
+FR-A-TICK: vec=0x2B lvl=18 (#435)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=493367419）
+FR-A-TICK: vec=0x2B lvl=18 (#436)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=495135683）
+FR-A-TICK: vec=0x2B lvl=18 (#437)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=495945035）
+FR-A-TICK: vec=0x3F lvl=18 (#90)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=496543414）
+FR-DISP: 优先级查询 #94：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#438)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=497539766）
+FR-A-TICK: vec=0x2B lvl=18 (#439)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=499139313）
+FR-A-TICK: vec=0x2B lvl=18 (#440)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=500535455）
+FR-A-TICK: vec=0x2B lvl=18 (#441)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=502187946）
+FR-A-TICK: vec=0x2B lvl=18 (#442)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=503826435）
+FR-A-TICK: vec=0x3F lvl=18 (#91)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=504247654）
+FR-DISP: 优先级查询 #95：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#443)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=505473375）
+FR-A-TICK: vec=0x2B lvl=18 (#444)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=507087380）
+FR-A-TICK: vec=0x2B lvl=18 (#445)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=508707649）
+FR-A-TICK: vec=0x2B lvl=18 (#446)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=510374561）
+FR-A-TICK: vec=0x2B lvl=18 (#447)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=512051340）
+FR-A-TICK: vec=0x3F lvl=18 (#92)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=512147225）
+FR-DISP: 优先级查询 #96：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#448)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=513764253）
+FR-A-TICK: vec=0x2B lvl=18 (#449)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=515484961）
+FR-A-TICK: vec=0x2B lvl=18 (#450)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=517100068）
+FR-A-TICK: vec=0x2B lvl=18 (#451)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=518707619）
+FR-A-TICK: vec=0x3F lvl=18 (#93)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=520242031）
+FR-DISP: 优先级查询 #97：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#452)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=520285703）
+FR-A-TICK: vec=0x2B lvl=18 (#453)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=521984583）
+FR-A-TICK: vec=0x2B lvl=18 (#454)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=523632630）
+FR-A-TICK: vec=0x2B lvl=18 (#455)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=525276737）
+FR-A-TICK: vec=0x2B lvl=18 (#456)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=526870583）
+FR-A-TICK: vec=0x3F lvl=18 (#94)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=528174738）
+FR-DISP: 优先级查询 #98：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#457)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=528472203）
+FR-A-TICK: vec=0x2B lvl=18 (#458)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=530131678）
+FR-A-TICK: vec=0x2B lvl=18 (#459)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=531783510）
+FR-A-TICK: vec=0x2B lvl=18 (#460)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=533426796）
+FR-A-TICK: vec=0x2B lvl=18 (#461)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=535114238）
+FR-A-TICK: vec=0x3F lvl=18 (#95)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=536120468）
+FR-DISP: 优先级查询 #99：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#462)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=536806818）
+FR-A-TICK: vec=0x2B lvl=18 (#463)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=538455866）
+FR-A-TICK: vec=0x2B lvl=18 (#464)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=540211836）
+FR-A-TICK: vec=0x2B lvl=18 (#465)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=541834530）
+FR-A-TICK: vec=0x2B lvl=18 (#466)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=543491592）
+FR-A-TICK: vec=0x3F lvl=18 (#96)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=544112725）
+FR-DISP: 优先级查询 #100：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#467)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=545093617）
+FR-A-TICK: vec=0x2B lvl=18 (#468)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=546801293）
+FR-A-TICK: vec=0x2B lvl=18 (#469)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=548447299）
+FR-A-TICK: vec=0x2B lvl=18 (#470)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=550139702）
+FR-A-TICK: vec=0x2B lvl=18 (#471)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=551802714）
+FR-A-TICK: vec=0x3F lvl=18 (#97)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=552299589）
+FR-DISP: 优先级查询 #101：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#472)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=553527728）
+FR-A-TICK: vec=0x2B lvl=18 (#473)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=555315718）
+FR-A-TICK: vec=0x2B lvl=18 (#474)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=556906329）
+FR-A-TICK: vec=0x2B lvl=18 (#475)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=558609275）
+FR-A-TICK: vec=0x2B lvl=18 (#476)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=559982899）
+FR-A-TICK: vec=0x3F lvl=18 (#98)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=560168833）
+FR-DISP: 优先级查询 #102：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#477)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=561668366）
+FR-A-TICK: vec=0x2B lvl=18 (#478)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=563440061）
+FR-A-TICK: vec=0x2B lvl=18 (#479)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=565210488）
+FR-A-TICK: vec=0x2B lvl=18 (#480)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=566906034）
+FR-A-TICK: vec=0x3F lvl=18 (#99)
+FR-A-TICK: vec=0x2B lvl=18 (#481)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=568497838）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=568498400）
+FR-DISP: 优先级查询 #103：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#482)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=570012248）
+FR-A-TICK: vec=0x2B lvl=18 (#483)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=571576309）
+FR-A-TICK: vec=0x2B lvl=18 (#484)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=573297084）
+FR-A-TICK: vec=0x2B lvl=18 (#485)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=575075786）
+FR-A-TICK: vec=0x3F lvl=18 (#100)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=576685802）
+FR-DISP: 优先级查询 #104：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#486)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=576803176）
+FR-A-TICK: vec=0x2B lvl=18 (#487)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=578513944）
+FR-A-TICK: vec=0x2B lvl=18 (#488)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=579941733）
+FR-A-TICK: vec=0x2B lvl=18 (#489)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=581642963）
+FR-A-TICK: vec=0x2B lvl=18 (#490)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=583389366）
+FR-A-TICK: vec=0x3F lvl=18 (#101)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=584702538）
+FR-DISP: 优先级查询 #105：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#491)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=585079088）
+FR-A-TICK: vec=0x2B lvl=18 (#492)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=586828070）
+FR-A-TICK: vec=0x2B lvl=18 (#493)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=588498152）
+FR-A-TICK: vec=0x2B lvl=18 (#494)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=590209837）
+FR-A-TICK: vec=0x2B lvl=18 (#495)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=591843641）
+FR-A-TICK: vec=0x3F lvl=18 (#102)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=593125446）
+FR-DISP: 优先级查询 #106：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#496)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=593521078）
+FR-A-TICK: vec=0x2B lvl=18 (#497)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=595214467）
+FR-A-TICK: vec=0x2B lvl=18 (#498)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=596915334）
+FR-A-TICK: vec=0x2B lvl=18 (#499)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=598650393）
+FR-A-TICK: vec=0x2B lvl=18 (#500)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=600395833）
+FR-A-TICK: vec=0x3F lvl=18 (#103)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=601520756）
+FR-DISP: 优先级查询 #107：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#501)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=602085041）
+FR-A-TICK: vec=0x2B lvl=18 (#502)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=603736429）
+FR-A-TICK: vec=0x2B lvl=18 (#503)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=605379744）
+FR-A-TICK: vec=0x2B lvl=18 (#504)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=607040725）
+FR-A-TICK: vec=0x2B lvl=18 (#505)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=608730835）
+FR-A-TICK: vec=0x3F lvl=18 (#104)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=609458003）
+FR-DISP: 优先级查询 #108：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#506)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=610221752）
+FR-A-TICK: vec=0x2B lvl=18 (#507)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=611827139）
+FR-A-TICK: vec=0x2B lvl=18 (#508)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=613530195）
+FR-A-TICK: vec=0x2B lvl=18 (#509)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=615133399）
+FR-A-TICK: vec=0x2B lvl=18 (#510)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=616810590）
+FR-A-TICK: vec=0x3F lvl=18 (#105)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=617232536）
+FR-DISP: 优先级查询 #109：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#511)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=618452358）
+FR-A-TICK: vec=0x2B lvl=18 (#512)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=620140931）
+FR-A-TICK: vec=0x2B lvl=18 (#513)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=622039279）
+FR-A-TICK: vec=0x2B lvl=18 (#514)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=623665100）
+FR-A-TICK: vec=0x2B lvl=18 (#515)
+FR-A-TICK: vec=0x3F lvl=18 (#106)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=625425030）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=625425592）
+FR-DISP: 优先级查询 #110：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#516)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=627180831）
+FR-A-TICK: vec=0x2B lvl=18 (#517)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=629063387）
+FR-A-TICK: vec=0x2B lvl=18 (#518)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=630747613）
+FR-A-TICK: vec=0x2B lvl=18 (#519)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=632487347）
+FR-A-TICK: vec=0x3F lvl=18 (#107)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=633827933）
+FR-DISP: 优先级查询 #111：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#520)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=634222279）
+FR-A-TICK: vec=0x2B lvl=18 (#521)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=636115191）
+FR-A-TICK: vec=0x2B lvl=18 (#522)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=637892141）
+FR-A-TICK: vec=0x2B lvl=18 (#523)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=639638330）
+FR-A-TICK: vec=0x2B lvl=18 (#524)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=641584362）
+FR-A-TICK: vec=0x3F lvl=18 (#108)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=642282723）
+FR-DISP: 优先级查询 #112：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#525)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=643320117）
+FR-A-TICK: vec=0x2B lvl=18 (#526)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=644921117）
+FR-A-TICK: vec=0x2B lvl=18 (#527)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=646582862）
+FR-A-TICK: vec=0x2B lvl=18 (#528)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=648288124）
+FR-A-TICK: vec=0x2B lvl=18 (#529)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=650060736）
+FR-A-TICK: vec=0x3F lvl=18 (#109)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=650565270）
+FR-DISP: 优先级查询 #113：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#530)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=651787257）
+FR-A-TICK: vec=0x2B lvl=18 (#531)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=653527447）
+FR-A-TICK: vec=0x2B lvl=18 (#532)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=655220711）
+FR-A-TICK: vec=0x2B lvl=18 (#533)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=656871870）
+FR-A-TICK: vec=0x2B lvl=18 (#534)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=658548657）
+FR-A-TICK: vec=0x3F lvl=18 (#110)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=658683266）
+FR-DISP: 优先级查询 #114：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#535)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=660199170）
+FR-A-TICK: vec=0x2B lvl=18 (#536)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=661630320）
+FR-A-TICK: vec=0x2B lvl=18 (#537)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=663132352）
+FR-A-TICK: vec=0x2B lvl=18 (#538)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=664749483）
+FR-A-TICK: vec=0x2B lvl=18 (#539)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=666473726）
+FR-A-TICK: vec=0x3F lvl=18 (#111)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=666492682）
+FR-DISP: 优先级查询 #115：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#540)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=668137360）
+FR-A-TICK: vec=0x2B lvl=18 (#541)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=669865548）
+FR-A-TICK: vec=0x2B lvl=18 (#542)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=671547544）
+FR-A-TICK: vec=0x2B lvl=18 (#543)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=673286860）
+FR-A-TICK: vec=0x3F lvl=18 (#112)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=674831671）
+FR-DISP: 优先级查询 #116：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#544)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=674954884）
+FR-A-TICK: vec=0x2B lvl=18 (#545)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=676693600）
+FR-A-TICK: vec=0x2B lvl=18 (#546)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=678361294）
+FR-A-TICK: vec=0x2B lvl=18 (#547)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=679757946）
+FR-A-TICK: vec=0x2B lvl=18 (#548)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=681369500）
+FR-A-TICK: vec=0x3F lvl=18 (#113)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=682635727）
+FR-DISP: 优先级查询 #117：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#549)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=682992371）
+FR-A-TICK: vec=0x2B lvl=18 (#550)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=684589575）
+FR-A-TICK: vec=0x2B lvl=18 (#551)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=686218277）
+FR-A-TICK: vec=0x2B lvl=18 (#552)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=687827347）
+FR-A-TICK: vec=0x2B lvl=18 (#553)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=689455293）
+FR-A-TICK: vec=0x3F lvl=18 (#114)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=690585579）
+FR-DISP: 优先级查询 #118：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#554)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=691077791）
+FR-A-TICK: vec=0x2B lvl=18 (#555)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=692673508）
+FR-A-TICK: vec=0x2B lvl=18 (#556)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=694319147）
+FR-A-TICK: vec=0x2B lvl=18 (#557)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=695890091）
+FR-A-TICK: vec=0x2B lvl=18 (#558)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=697392744）
+FR-A-TICK: vec=0x3F lvl=18 (#115)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=698321407）
+FR-DISP: 优先级查询 #119：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#559)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=698971271）
+FR-A-TICK: vec=0x2B lvl=18 (#560)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=700572748）
+FR-A-TICK: vec=0x2B lvl=18 (#561)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=702230072）
+FR-A-TICK: vec=0x2B lvl=18 (#562)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=703830603）
+FR-A-TICK: vec=0x2B lvl=18 (#563)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=705583382）
+FR-A-TICK: vec=0x3F lvl=18 (#116)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=706432701）
+FR-DISP: 优先级查询 #120：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#564)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=707413810）
+FR-A-TICK: vec=0x2B lvl=18 (#565)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=709032870）
+FR-A-TICK: vec=0x2B lvl=18 (#566)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=710516411）
+FR-A-TICK: vec=0x2B lvl=18 (#567)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=712220587）
+FR-A-TICK: vec=0x2B lvl=18 (#568)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=713766688）
+FR-A-TICK: vec=0x3F lvl=18 (#117)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=714304906）
+FR-DISP: 优先级查询 #121：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#569)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=715444124）
+FR-A-TICK: vec=0x2B lvl=18 (#570)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=716824503）
+FR-A-TICK: vec=0x2B lvl=18 (#571)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=718295392）
+FR-A-TICK: vec=0x2B lvl=18 (#572)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=719873286）
+FR-A-TICK: vec=0x2B lvl=18 (#573)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=721379736）
+FR-A-TICK: vec=0x3F lvl=18 (#118)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=721816370）
+FR-DISP: 优先级查询 #122：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#574)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=723026961）
+FR-A-TICK: vec=0x2B lvl=18 (#575)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=724757028）
+FR-A-TICK: vec=0x2B lvl=18 (#576)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=726522396）
+FR-A-TICK: vec=0x2B lvl=18 (#577)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=728271365）
+FR-A-TICK: vec=0x2B lvl=18 (#578)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=729847314）
+FR-A-TICK: vec=0x3F lvl=18 (#119)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=730077638）
+FR-DISP: 优先级查询 #123：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#579)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=731434197）
+FR-A-TICK: vec=0x2B lvl=18 (#580)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=733156289）
+FR-A-TICK: vec=0x2B lvl=18 (#581)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=734891375）
+FR-A-TICK: vec=0x2B lvl=18 (#582)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=736637112）
+FR-A-TICK: vec=0x2B lvl=18 (#583)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=738365914）
+FR-A-TICK: vec=0x3F lvl=18 (#120)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=738444030）
+FR-DISP: 优先级查询 #124：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#584)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=740044536）
+FR-A-TICK: vec=0x2B lvl=18 (#585)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=741414365）
+FR-A-TICK: vec=0x2B lvl=18 (#586)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=743114572）
+FR-A-TICK: vec=0x2B lvl=18 (#587)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=744880761）
+FR-A-TICK: vec=0x3F lvl=18 (#121)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=746486724）
+FR-DISP: 优先级查询 #125：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#588)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=746492154）
+FR-A-TICK: vec=0x2B lvl=18 (#589)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=748223591）
+FR-A-TICK: vec=0x2B lvl=18 (#590)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=749947467）
+FR-A-TICK: vec=0x2B lvl=18 (#591)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=751621217）
+FR-A-TICK: vec=0x2B lvl=18 (#592)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=753414111）
+FR-A-TICK: vec=0x3F lvl=18 (#122)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=754876920）
+FR-DISP: 优先级查询 #126：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#593)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=755096332）
+FR-A-TICK: vec=0x2B lvl=18 (#594)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=756907862）
+FR-A-TICK: vec=0x2B lvl=18 (#595)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=758650829）
+FR-A-TICK: vec=0x2B lvl=18 (#596)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=760354745）
+FR-A-TICK: vec=0x2B lvl=18 (#597)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=762017157）
+FR-A-TICK: vec=0x3F lvl=18 (#123)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=763120621）
+FR-DISP: 优先级查询 #127：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#598)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=763689911）
+FR-A-TICK: vec=0x2B lvl=18 (#599)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=765390305）
+FR-A-TICK: vec=0x2B lvl=18 (#600)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=767087043）
+FR-A-TICK: vec=0x2B lvl=18 (#601)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=768642595）
+FR-A-TICK: vec=0x2B lvl=18 (#602)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=770361157）
+FR-A-TICK: vec=0x3F lvl=18 (#124)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=771194323）
+FR-DISP: 优先级查询 #128：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#603)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=771912944）
+FR-A-TICK: vec=0x2B lvl=18 (#604)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=773466081）
+FR-A-TICK: vec=0x2B lvl=18 (#605)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=774994843）
+FR-A-TICK: vec=0x2B lvl=18 (#606)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=776297278）
+FR-A-TICK: vec=0x2B lvl=18 (#607)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=777798733）
+FR-A-TICK: vec=0x3F lvl=18 (#125)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=778383487）
+FR-DISP: 优先级查询 #129：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#608)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=779211507）
+FR-A-TICK: vec=0x2B lvl=18 (#609)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=780814341）
+FR-A-TICK: vec=0x2B lvl=18 (#610)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=782442243）
+FR-A-TICK: vec=0x2B lvl=18 (#611)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=783926558）
+FR-A-TICK: vec=0x2B lvl=18 (#612)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=785493823）
+FR-A-TICK: vec=0x3F lvl=18 (#126)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=786100744）
+FR-DISP: 优先级查询 #130：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#613)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=786971724）
+FR-A-TICK: vec=0x2B lvl=18 (#614)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=788593795）
+FR-A-TICK: vec=0x2B lvl=18 (#615)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=790315374）
+FR-A-TICK: vec=0x2B lvl=18 (#616)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=792088982）
+FR-A-TICK: vec=0x2B lvl=18 (#617)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=793777107）
+FR-A-TICK: vec=0x3F lvl=18 (#127)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=794056456）
+FR-DISP: 优先级查询 #131：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#618)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=795504844）
+FR-A-TICK: vec=0x2B lvl=18 (#619)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=797225497）
+FR-A-TICK: vec=0x2B lvl=18 (#620)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=799009515）
+FR-A-TICK: vec=0x2B lvl=18 (#621)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=800801410）
+FR-A-TICK: vec=0x2B lvl=18 (#622)
+FR-A-TICK: vec=0x3F lvl=18 (#128)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=802603796）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=802604099）
+FR-DISP: 优先级查询 #132：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#623)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=804260122）
+FR-A-TICK: vec=0x2B lvl=18 (#624)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=805828719）
+FR-A-TICK: vec=0x2B lvl=18 (#625)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=807577306）
+FR-A-TICK: vec=0x2B lvl=18 (#626)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=809286610）
+FR-A-TICK: vec=0x3F lvl=18 (#129)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=810676671）
+FR-DISP: 优先级查询 #133：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#627)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=810999788）
+FR-A-TICK: vec=0x2B lvl=18 (#628)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=812729610）
+FR-A-TICK: vec=0x2B lvl=18 (#629)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=814362070）
+FR-A-TICK: vec=0x2B lvl=18 (#630)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=815917074）
+FR-A-TICK: vec=0x2B lvl=18 (#631)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=817454449）
+FR-A-TICK: vec=0x3F lvl=18 (#130)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=818601787）
+FR-DISP: 优先级查询 #134：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#632)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=819096608）
+FR-A-TICK: vec=0x2B lvl=18 (#633)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=820702949）
+FR-A-TICK: vec=0x2B lvl=18 (#634)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=822417912）
+FR-A-TICK: vec=0x2B lvl=18 (#635)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=824157732）
+FR-A-TICK: vec=0x2B lvl=18 (#636)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=825815659）
+FR-A-TICK: vec=0x3F lvl=18 (#131)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=826795712）
+FR-DISP: 优先级查询 #135：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#637)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=827517542）
+FR-A-TICK: vec=0x2B lvl=18 (#638)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=829101586）
+FR-A-TICK: vec=0x2B lvl=18 (#639)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=830755119）
+FR-A-TICK: vec=0x2B lvl=18 (#640)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=832207334）
+FR-A-TICK: vec=0x2B lvl=18 (#641)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=833848718）
+FR-A-TICK: vec=0x3F lvl=18 (#132)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=834609380）
+FR-DISP: 优先级查询 #136：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#642)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=835520673）
+FR-A-TICK: vec=0x2B lvl=18 (#643)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=837162090）
+FR-A-TICK: vec=0x2B lvl=18 (#644)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=838809378）
+FR-A-TICK: vec=0x2B lvl=18 (#645)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=840582656）
+FR-A-TICK: vec=0x2B lvl=18 (#646)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=842104572）
+FR-A-TICK: vec=0x3F lvl=18 (#133)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=842480068）
+FR-DISP: 优先级查询 #137：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#647)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=843759631）
+FR-A-TICK: vec=0x2B lvl=18 (#648)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=845434070）
+FR-A-TICK: vec=0x2B lvl=18 (#649)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=846967641）
+FR-A-TICK: vec=0x2B lvl=18 (#650)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=848436486）
+FR-A-TICK: vec=0x2B lvl=18 (#651)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=849986889）
+FR-A-TICK: vec=0x3F lvl=18 (#134)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=850122594）
+FR-DISP: 优先级查询 #138：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#652)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=851563245）
+FR-A-TICK: vec=0x2B lvl=18 (#653)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=853220700）
+FR-A-TICK: vec=0x2B lvl=18 (#654)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=854784159）
+FR-A-TICK: vec=0x2B lvl=18 (#655)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=856472390）
+FR-A-TICK: vec=0x3F lvl=18 (#135)
+FR-A-TICK: vec=0x2B lvl=18 (#656)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=858078696）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=858078994）
+FR-DISP: 优先级查询 #139：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#657)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=859617987）
+FR-A-TICK: vec=0x2B lvl=18 (#658)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=861273527）
+FR-A-TICK: vec=0x2B lvl=18 (#659)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=863007226）
+FR-A-TICK: vec=0x2B lvl=18 (#660)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=864733097）
+FR-A-TICK: vec=0x3F lvl=18 (#136)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=866259018）
+FR-DISP: 优先级查询 #140：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#661)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=866385567）
+FR-A-TICK: vec=0x2B lvl=18 (#662)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=868113039）
+FR-A-TICK: vec=0x2B lvl=18 (#663)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=869747332）
+FR-A-TICK: vec=0x2B lvl=18 (#664)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=871302235）
+FR-A-TICK: vec=0x2B lvl=18 (#665)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=872648112）
+FR-A-TICK: vec=0x3F lvl=18 (#137)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=873930432）
+FR-DISP: 优先级查询 #141：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#666)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=874203725）
+FR-A-TICK: vec=0x2B lvl=18 (#667)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=875918088）
+FR-A-TICK: vec=0x2B lvl=18 (#668)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=877519735）
+FR-A-TICK: vec=0x2B lvl=18 (#669)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=879336753）
+FR-A-TICK: vec=0x2B lvl=18 (#670)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=881012062）
+FR-A-TICK: vec=0x3F lvl=18 (#138)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=882092235）
+FR-DISP: 优先级查询 #142：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#671)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=882621394）
+FR-A-TICK: vec=0x2B lvl=18 (#672)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=884358164）
+FR-A-TICK: vec=0x2B lvl=18 (#673)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=886156591）
+FR-A-TICK: vec=0x2B lvl=18 (#674)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=887796836）
+FR-A-TICK: vec=0x2B lvl=18 (#675)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=889295442）
+FR-A-TICK: vec=0x3F lvl=18 (#139)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=889972807）
+FR-DISP: 优先级查询 #143：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#676)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=890767156）
+FR-A-TICK: vec=0x2B lvl=18 (#677)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=892361690）
+FR-A-TICK: vec=0x2B lvl=18 (#678)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=893869302）
+FR-A-TICK: vec=0x2B lvl=18 (#679)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=895561207）
+FR-A-TICK: vec=0x2B lvl=18 (#680)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=897301115）
+FR-A-TICK: vec=0x3F lvl=18 (#140)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=897971559）
+FR-DISP: 优先级查询 #144：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#681)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=898906174）
+FR-A-TICK: vec=0x2B lvl=18 (#682)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=900554578）
+FR-A-TICK: vec=0x2B lvl=18 (#683)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=902146675）
+FR-A-TICK: vec=0x2B lvl=18 (#684)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=903846890）
+FR-A-TICK: vec=0x2B lvl=18 (#685)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=905482637）
+FR-A-TICK: vec=0x3F lvl=18 (#141)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=905906941）
+FR-DISP: 优先级查询 #145：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#686)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=907154017）
+FR-A-TICK: vec=0x2B lvl=18 (#687)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=908951846）
+FR-A-TICK: vec=0x2B lvl=18 (#688)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=910670425）
+FR-A-TICK: vec=0x2B lvl=18 (#689)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=912385140）
+FR-A-TICK: vec=0x2B lvl=18 (#690)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=914127277）
+FR-A-TICK: vec=0x3F lvl=18 (#142)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=914202598）
+FR-DISP: 优先级查询 #146：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#691)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=915637932）
+FR-A-TICK: vec=0x2B lvl=18 (#692)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=917201197）
+FR-A-TICK: vec=0x2B lvl=18 (#693)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=918749183）
+FR-A-TICK: vec=0x2B lvl=18 (#694)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=920398335）
+FR-A-TICK: vec=0x3F lvl=18 (#143)
+FR-A-TICK: vec=0x2B lvl=18 (#695)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=921922102）
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=921922664）
+FR-DISP: 优先级查询 #147：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#696)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=923372021）
+FR-A-TICK: vec=0x2B lvl=18 (#697)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=924962867）
+FR-A-TICK: vec=0x2B lvl=18 (#698)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=926697401）
+FR-A-TICK: vec=0x2B lvl=18 (#699)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=928216409）
+FR-A-TICK: vec=0x3F lvl=18 (#144)
+FR: 受理中断 vec=0x3F lvl=18 ret=0x000fe510 -> 0x000fe776（steps=929707283）
+FR-DISP: 优先级查询 #148：位图 0x00800000 → 8
+FR-DISP: 撤销调度请求
+FR-A-TICK: vec=0x2B lvl=18 (#700)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=929767443）
+FR-A-TICK: vec=0x2B lvl=18 (#701)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=931439136）
+FR-A-TICK: vec=0x2B lvl=18 (#702)
+FR: 受理中断 vec=0x2B lvl=18 ret=0x000fe510 -> 0x00080588（steps=933098842）
+FR-A-TICK: vec=0x2B lvl=18 (#703)

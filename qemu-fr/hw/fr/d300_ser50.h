@@ -156,6 +156,30 @@ typedef struct D300Ser50State {
     uint64_t frame_edges[D300_SER50_CHANNELS];
     int64_t  last_edge_ns[D300_SER50_CHANNELS];
     uint64_t last_edge_period_ns[D300_SER50_CHANNELS];
+
+    /*
+     * ---- 0x50000104 bit4/bit5 边沿 → vec 0x1E/0x1F（默认关，STUB 刺激）----
+     *
+     * 固件事实（results/analysis/r3_b_flag6.md §2.1/§2.2，KNOWN_ISSUES §一.6）：
+     *   vec 0x1E → ISR 0x12D710：跟踪 0x104 bit4(0x10)，上升沿锁存
+     *     0x9F58C61C bit3(0x08)，sys_set_flg(5,0x04)；
+     *   vec 0x1F → ISR 0x12D7E6：跟踪 0x104 bit5(0x20)，上升沿累加
+     *     0x9F58C610，sys_set_flg(5,0x02)。
+     *
+     * 真机上把这两位拉起的外部智能体（EXPEED 应答 / 前端状态线）在模型内未
+     * 建模；本模型唯一的边沿刺激是 env 武装的 QEMU 虚拟时钟定时器（STUB），
+     * **不是自然启动事件**。默认关时下面所有字段不参与读回/中断，基线逐位不变。
+     */
+    bool edge_irq_on;            /* D300_SER50_STS104_IRQ=1 */
+    uint8_t edge_level;          /* 模型侧电平：bit4=0x10 / bit5=0x20，基线 0 */
+    uint8_t edge_bit;            /* 定时器翻转的位（掩码 0x30；0 = 不翻转） */
+    uint8_t edge_lvl;            /* vec 0x1E/0x1F 中断级别，默认 0x08 */
+    uint64_t edge_period_ns;      /* 定时器周期；0 = 不武装定时器 */
+    QEMUTimer *edge_timer;
+    bool edge_pend_1e;           /* vec 0x1E 当前挂起（未撤销） */
+    bool edge_pend_1f;           /* vec 0x1F 当前挂起（未撤销） */
+    uint32_t edge_irq_count_1e;  /* 0→1 已请求 vec 0x1E 次数 */
+    uint32_t edge_irq_count_1f;  /* 0→1 已请求 vec 0x1F 次数 */
 } D300Ser50State;
 
 struct D300Ser50Timing {

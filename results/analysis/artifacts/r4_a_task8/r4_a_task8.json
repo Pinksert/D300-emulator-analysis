@@ -1,0 +1,327 @@
+[
+  {
+    "tag": "nat_base",
+    "diagnostic": false,
+    "dispatch": false,
+    "tick2": false,
+    "uart3irq": false,
+    "steps": 1999753,
+    "tb": 2678,
+    "hits": {
+      "cb_acafe": 0,
+      "cb_acbda": 0,
+      "sta_tsk_a": 0,
+      "sta_tsk_b": 0,
+      "reg_acbda_ad112": 0,
+      "func_ad4cc": 0,
+      "ad4f2": 0,
+      "rx_isr_ad28e": 0,
+      "task8_entry": 0
+    },
+    "ram": {
+      "reg_41A57": [
+        0
+      ],
+      "reg_41A5F": [
+        0
+      ],
+      "bitmap_3F8C6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tcbs": {
+      "task8_tcb_4699C": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "regs": {
+      "pc": 1041680,
+      "ps": 2031664,
+      "ssp": 287084
+    },
+    "runaway_ram": false,
+    "accepted_vec": {
+      "0x2B": 676
+    },
+    "tick_vec": {
+      "0x2B": 690
+    },
+    "mtree_req": 0,
+    "mtree_prio": 0
+  },
+  {
+    "tag": "nat_dispatch",
+    "diagnostic": false,
+    "dispatch": true,
+    "tick2": false,
+    "uart3irq": false,
+    "steps": 1999753,
+    "tb": 3867,
+    "hits": {
+      "cb_acafe": 0,
+      "cb_acbda": 0,
+      "sta_tsk_a": 0,
+      "sta_tsk_b": 0,
+      "reg_acbda_ad112": 0,
+      "func_ad4cc": 0,
+      "ad4f2": 0,
+      "rx_isr_ad28e": 0,
+      "task8_entry": 0
+    },
+    "ram": {
+      "reg_41A57": [
+        0
+      ],
+      "reg_41A5F": [
+        0
+      ],
+      "bitmap_3F8C6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tcbs": {
+      "task8_tcb_4699C": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "regs": {
+      "pc": 1041680,
+      "ps": 2031664,
+      "ssp": 287084
+    },
+    "runaway_ram": false,
+    "accepted_vec": {
+      "0x2B": 674,
+      "0x3F": 7
+    },
+    "tick_vec": {
+      "0x2B": 688
+    },
+    "mtree_req": 1,
+    "mtree_prio": 1
+  },
+  {
+    "tag": "nat_tick2",
+    "diagnostic": false,
+    "dispatch": false,
+    "tick2": true,
+    "uart3irq": false,
+    "steps": 1999996,
+    "tb": 1783,
+    "hits": {
+      "cb_acafe": 0,
+      "cb_acbda": 0,
+      "sta_tsk_a": 0,
+      "sta_tsk_b": 0,
+      "reg_acbda_ad112": 0,
+      "func_ad4cc": 0,
+      "ad4f2": 0,
+      "rx_isr_ad28e": 0,
+      "task8_entry": 0
+    },
+    "ram": {
+      "reg_41A57": [
+        0
+      ],
+      "reg_41A5F": [
+        0
+      ],
+      "bitmap_3F8C6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tcbs": {
+      "task8_tcb_4699C": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "regs": {
+      "pc": 285180,
+      "ps": 262432,
+      "ssp": 287084
+    },
+    "runaway_ram": true,
+    "accepted_vec": {
+      "0x2B": 2,
+      "0x3F": 1
+    },
+    "tick_vec": {
+      "0x2B": 688,
+      "0x3F": 143
+    },
+    "mtree_req": 0,
+    "mtree_prio": 0
+  },
+  {
+    "tag": "nat_full",
+    "diagnostic": false,
+    "dispatch": true,
+    "tick2": true,
+    "uart3irq": false,
+    "steps": 1999753,
+    "tb": 3868,
+    "hits": {
+      "cb_acafe": 0,
+      "cb_acbda": 0,
+      "sta_tsk_a": 0,
+      "sta_tsk_b": 0,
+      "reg_acbda_ad112": 0,
+      "func_ad4cc": 0,
+      "ad4f2": 0,
+      "rx_isr_ad28e": 0,
+      "task8_entry": 0
+    },
+    "ram": {
+      "reg_41A57": [
+        0
+      ],
+      "reg_41A5F": [
+        0
+      ],
+      "bitmap_3F8C6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tcbs": {
+      "task8_tcb_4699C": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "regs": {
+      "pc": 1041680,
+      "ps": 2031664,
+      "ssp": 287084
+    },
+    "runaway_ram": false,
+    "accepted_vec": {
+      "0x2B": 689,
+      "0x3F": 148
+    },
+    "tick_vec": {
+      "0x2B": 703,
+      "0x3F": 144
+    },
+    "mtree_req": 1,
+    "mtree_prio": 1
+  },
+  {
+    "tag": "diag_uart3",
+    "diagnostic": true,
+    "dispatch": false,
+    "tick2": false,
+    "uart3irq": true,
+    "steps": 1999753,
+    "tb": 2623,
+    "hits": {
+      "cb_acafe": 0,
+      "cb_acbda": 0,
+      "sta_tsk_a": 0,
+      "sta_tsk_b": 0,
+      "reg_acbda_ad112": 0,
+      "func_ad4cc": 0,
+      "ad4f2": 0,
+      "rx_isr_ad28e": 0,
+      "task8_entry": 0
+    },
+    "ram": {
+      "reg_41A57": [
+        0
+      ],
+      "reg_41A5F": [
+        0
+      ],
+      "bitmap_3F8C6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tcbs": {
+      "task8_tcb_4699C": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "regs": {
+      "pc": 1041680,
+      "ps": 2031664,
+      "ssp": 287084
+    },
+    "runaway_ram": false,
+    "accepted_vec": {
+      "0x2B": 706
+    },
+    "tick_vec": {
+      "0x2B": 720
+    },
+    "mtree_req": 0,
+    "mtree_prio": 0
+  }
+]

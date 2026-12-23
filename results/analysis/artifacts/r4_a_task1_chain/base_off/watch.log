@@ -1,0 +1,84 @@
+# d300-watch base=0x459fc len=36 (write 记录；步数=已执行指令数，写指令 = 步数+1)
+# d300-watch base=0x3f8c6 len=36 (write 记录；步数=已执行指令数，写指令 = 步数+1)
+W step=4655 addr=0x45a1f size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4658 addr=0x45a1e size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4661 addr=0x45a1d size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4664 addr=0x45a1c size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4667 addr=0x45a1b size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4670 addr=0x45a1a size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4673 addr=0x45a19 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4676 addr=0x45a18 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4679 addr=0x45a17 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4682 addr=0x45a16 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4685 addr=0x45a15 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4688 addr=0x45a14 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4691 addr=0x45a13 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4694 addr=0x45a12 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4697 addr=0x45a11 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4700 addr=0x45a10 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4703 addr=0x45a0f size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4706 addr=0x45a0e size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4709 addr=0x45a0d size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4712 addr=0x45a0c size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4715 addr=0x45a0b size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4718 addr=0x45a0a size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4721 addr=0x45a09 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4724 addr=0x45a08 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4727 addr=0x45a07 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4730 addr=0x45a06 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4733 addr=0x45a05 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4736 addr=0x45a04 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4739 addr=0x45a03 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4742 addr=0x45a02 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4745 addr=0x45a01 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4748 addr=0x45a00 size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4751 addr=0x459ff size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4754 addr=0x459fe size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4757 addr=0x459fd size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=4760 addr=0x459fc size=1 old=00 new=00 (同值) pc=0x000FE528
+W step=8985 addr=0x459fc size=1 old=00 new=00 (同值) pc=0x000FEADE
+W step=8985 addr=0x459fd size=1 old=00 new=04 pc=0x000FEADE
+W step=8985 addr=0x459fe size=1 old=00 new=59 pc=0x000FEADE
+W step=8985 addr=0x459ff size=1 old=00 new=fc pc=0x000FEADE
+W step=8986 addr=0x45a00 size=1 old=00 new=00 (同值) pc=0x000FEAE0
+W step=8986 addr=0x45a01 size=1 old=00 new=04 pc=0x000FEAE0
+W step=8986 addr=0x45a02 size=1 old=00 new=59 pc=0x000FEAE0
+W step=8986 addr=0x45a03 size=1 old=00 new=fc pc=0x000FEAE0
+W step=8987 addr=0x45a04 size=1 old=00 new=00 (同值) pc=0x000FEAE2
+W step=8987 addr=0x45a05 size=1 old=00 new=00 (同值) pc=0x000FEAE2
+W step=8987 addr=0x45a06 size=1 old=00 new=00 (同值) pc=0x000FEAE2
+W step=8987 addr=0x45a07 size=1 old=00 new=10 pc=0x000FEAE2
+W step=8988 addr=0x45a08 size=1 old=00 new=00 (同值) pc=0x000FEAE4
+W step=8988 addr=0x45a09 size=1 old=00 new=04 pc=0x000FEAE4
+W step=8990 addr=0x45a1e size=1 old=00 new=00 (同值) pc=0x000FEAE8
+W step=8990 addr=0x45a1f size=1 old=00 new=00 (同值) pc=0x000FEAE8
+W step=8991 addr=0x45a0c size=1 old=00 new=00 (同值) pc=0x000FEAEA
+W step=8991 addr=0x45a0d size=1 old=00 new=00 (同值) pc=0x000FEAEA
+W step=8992 addr=0x45a0e size=1 old=00 new=00 (同值) pc=0x000FEAEC
+W step=8992 addr=0x45a0f size=1 old=00 new=00 (同值) pc=0x000FEAEC
+W step=8995 addr=0x45a10 size=1 old=00 new=ff pc=0x000FEAF2
+W step=8995 addr=0x45a11 size=1 old=00 new=ff pc=0x000FEAF2
+W step=8995 addr=0x45a12 size=1 old=00 new=ff pc=0x000FEAF2
+W step=8995 addr=0x45a13 size=1 old=00 new=ff pc=0x000FEAF2
+W step=8996 addr=0x45a18 size=1 old=00 new=ff pc=0x000FEAF4
+W step=8996 addr=0x45a19 size=1 old=00 new=ff pc=0x000FEAF4
+W step=8996 addr=0x45a1a size=1 old=00 new=ff pc=0x000FEAF4
+W step=8996 addr=0x45a1b size=1 old=00 new=ff pc=0x000FEAF4
+W step=9010 addr=0x45a04 size=1 old=00 new=00 (同值) pc=0x000FEA94
+W step=9010 addr=0x45a05 size=1 old=00 new=00 (同值) pc=0x000FEA94
+W step=9010 addr=0x45a06 size=1 old=00 new=00 (同值) pc=0x000FEA94
+W step=9010 addr=0x45a07 size=1 old=10 new=00 pc=0x000FEA94
+W step=9012 addr=0x45a14 size=1 old=00 new=00 (同值) pc=0x000FEA98
+W step=9012 addr=0x45a15 size=1 old=00 new=04 pc=0x000FEA98
+W step=9012 addr=0x45a16 size=1 old=00 new=62 pc=0x000FEA98
+W step=9012 addr=0x45a17 size=1 old=00 new=ec pc=0x000FEA98
+W step=9022 addr=0x459fc size=1 old=00 new=00 (同值) pc=0x000FECAC
+W step=9022 addr=0x459fd size=1 old=04 new=04 (同值) pc=0x000FECAC
+W step=9022 addr=0x459fe size=1 old=59 new=59 (同值) pc=0x000FECAC
+W step=9022 addr=0x459ff size=1 old=fc new=a0 pc=0x000FECAC
+W step=9023 addr=0x45a00 size=1 old=00 new=00 (同值) pc=0x000FECAE
+W step=9023 addr=0x45a01 size=1 old=04 new=04 (同值) pc=0x000FECAE
+W step=9023 addr=0x45a02 size=1 old=59 new=59 (同值) pc=0x000FECAE
+W step=9023 addr=0x45a03 size=1 old=fc new=a0 pc=0x000FECAE
+W step=12527 addr=0x3f8c6 size=1 old=00 new=00 (同值) pc=0x00080518
+W step=12527 addr=0x3f8c7 size=1 old=00 new=00 (同值) pc=0x00080518

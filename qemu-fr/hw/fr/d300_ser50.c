@@ -105,6 +105,30 @@
  */
 #define SER50_EVT_LVL  0x08
 
+/*
+ * ---- 0x50000104 bit4/bit5 边沿 → vec 0x1E/0x1F（默认关，STUB 刺激）----
+ *
+ * 固件事实（results/analysis/r3_b_flag6.md §2.1/§2.2，KNOWN_ISSUES §一.6）：
+ *   vec 0x1E → ISR 0x12D710：跟踪 0x104 bit4(0x10)，上升沿锁存
+ *     0x9F58C61C bit3(0x08)，sys_set_flg(5,0x04)；
+ *   vec 0x1F → ISR 0x12D7E6：跟踪 0x104 bit5(0x20)，上升沿累加
+ *     0x9F58C610，sys_set_flg(5,0x02)。
+ *
+ * 真机上把这两位拉起的外部智能体（EXPEED 应答 / 前端状态线）在模型内未建模；
+ * 本模型唯一的边沿刺激是 env 武装的 QEMU 虚拟时钟定时器（STUB），不是自然
+ * 启动事件。默认关时下面这套字段不参与读回/中断，基线逐位不变。
+ *
+ * 边界（本轮实测确认）：gdbstub/helper 对 MMIO 的写走 address_space_write_rom，
+ * 只取访问宽度、**不回调设备 ops->write**，所以 poke/guest 写 0x104 触发不了
+ * 本设备；边沿只能由模型内定时器翻转。ISR 次级判据（C61C bit5/bit7、C747、
+ * C610 等）仍未由器件侧写出来，本轮不声称 flag6 已被置位/任务已被唤醒。
+ */
+#define SER50_STS104_BIT4 0x10
+#define SER50_STS104_BIT5 0x20
+#define SER50_EDGE_VEC_1E 0x1E
+#define SER50_EDGE_VEC_1F 0x1F
+#define SER50_EDGE_LVL    0x08
+
 static uint8_t ser50_env_u8(const char *name, uint8_t dflt)
 {
     const char *v = getenv(name);
@@ -318,6 +342,94 @@ static void ser50_post_event(D300Ser50State *s, int ch)
 }
 
 /*
+ * 0x50000104 bit4/bit5 边沿 → vec 0x1E/0x1F。
+ *
+ * 0→1（上升沿）：fr_request_irq 对应向量；1→0（下降沿）：fr_cancel_irq 撤销。
+ * 与 ser50_post_event 同一口径：fr_request_irq 本身按向量锁存，重复请求只会让
+ * ISR 在每次 reti 后重跑；这里只在电平变化的那一次动作。
+ *
+ * s->edge_irq_on 为假时只记录模型电平，不碰 CPUState、不发中断 —— 默认基线不变。
+ */
+static void ser50_edge_update(D300Ser50State *s, uint8_t new_level)
+{
+    uint8_t mask = SER50_STS104_BIT4 | SER50_STS104_BIT5;
+    uint8_t old = s->edge_level;
+    uint8_t changed = old ^ (new_level & mask);
+
+    if (!changed) {
+        return;
+    }
+    s->edge_level = new_level & mask;
+
+    if (!s->edge_irq_on) {
+        return;
+    }
+
+    if (changed & SER50_STS104_BIT4) {
+        bool rising = !!(s->edge_level & SER50_STS104_BIT4);
+
+        if (rising) {
+            s->edge_pend_1e = true;
+            s->edge_irq_count_1e++;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-SER50-EDGE: bit4(0x10) 0→1 → 请求 vec 0x%02X "
+                          "级 0x%02X（第 %u 次）\n",
+                          SER50_EDGE_VEC_1E, s->edge_lvl, s->edge_irq_count_1e);
+            if (s->env) {
+                fr_request_irq(s->env, SER50_EDGE_VEC_1E, s->edge_lvl);
+            }
+        } else {
+            s->edge_pend_1e = false;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-SER50-EDGE: bit4(0x10) 1→0 → 撤销 vec 0x%02X\n",
+                          SER50_EDGE_VEC_1E);
+            if (s->env) {
+                fr_cancel_irq(s->env, SER50_EDGE_VEC_1E);
+            }
+        }
+    }
+
+    if (changed & SER50_STS104_BIT5) {
+        bool rising = !!(s->edge_level & SER50_STS104_BIT5);
+
+        if (rising) {
+            s->edge_pend_1f = true;
+            s->edge_irq_count_1f++;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-SER50-EDGE: bit5(0x20) 0→1 → 请求 vec 0x%02X "
+                          "级 0x%02X（第 %u 次）\n",
+                          SER50_EDGE_VEC_1F, s->edge_lvl, s->edge_irq_count_1f);
+            if (s->env) {
+                fr_request_irq(s->env, SER50_EDGE_VEC_1F, s->edge_lvl);
+            }
+        } else {
+            s->edge_pend_1f = false;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-SER50-EDGE: bit5(0x20) 1→0 → 撤销 vec 0x%02X\n",
+                          SER50_EDGE_VEC_1F);
+            if (s->env) {
+                fr_cancel_irq(s->env, SER50_EDGE_VEC_1F);
+            }
+        }
+    }
+}
+
+/*
+ * 模型边沿定时器（STUB 刺激源）：一次性触发 —— 到点把 edge_bit 选定位翻转一次，
+ * 由 ser50_edge_update 判 0→1 / 1→0；回调里**不**自我重装。真机侧的事件源未
+ * 建模，见文件头注释边界。一个 boot 只给一次刺激，不模拟周期性外部事件。
+ */
+static void ser50_edge_timer_cb(void *opaque)
+{
+    D300Ser50State *s = opaque;
+
+    if (!s->edge_period_ns || !s->edge_bit) {
+        return;
+    }
+    ser50_edge_update(s, s->edge_level ^ s->edge_bit);
+}
+
+/*
  * 时钟上升沿做两件事：
  *   1. 把应答字当前位摆到数据输入线（+05 bit1）—— CPU 拉高 CLK 之后立刻读它，
  *      所以必须在这里先摆好；
@@ -511,6 +623,27 @@ static uint64_t ser50_read_byte(D300Ser50State *s, hwaddr off)
     }
     if (ch >= 0 && local == R_STS4 && s->sts104) {
         return (s->regs[off] & ~s->sts104) | s->sts104;
+    }
+    /*
+     * 边沿模型打开时：bit4/bit5 读回取自模型电平（edge_level），其余位维持
+     * regs 影子 + sts104 / fw_dev 既有口径。edge_irq_on 默认 false，走不到这里。
+     */
+    if (ch >= 0 && local == R_STS4 && s->edge_irq_on) {
+        uint8_t r = (s->regs[off] & ~s->sts104) | s->sts104;
+
+        if (s->fw_dev) {
+            uint8_t gpio = address_space_ldub(&address_space_memory,
+                                              0x7000000Au,
+                                              MEMTXATTRS_UNSPECIFIED, NULL);
+            if (!(gpio & 0x10)) {
+                r |= 0x40;
+            } else {
+                r &= (uint8_t)~0x40;
+            }
+        }
+        r = (r & ~(SER50_STS104_BIT4 | SER50_STS104_BIT5)) |
+            (s->edge_level & (SER50_STS104_BIT4 | SER50_STS104_BIT5));
+        return r;
     }
     /*
      * §85：通道 +0x00 的"器件就绪位"。任务 21 的 0x1A36DA(ch) 判
@@ -765,6 +898,21 @@ static void d300_ser50_reset(void *opaque)
     if (s->irq_on && s->env) {
         fr_cancel_irq(s->env, s->irq_vec);
     }
+    /*
+     * 边沿模型复位清理：清模型电平/挂起位/计数，撤销 vec 0x1E/0x1F，不留残留
+     * IRQ。STUB 定时器是一次性的（回调不自我重装），reset 这里不 timer_del 也
+     * 不重装：构造时武装的那一拍到点即触发一次，复位后不会再产生新边沿。默认
+     * 关时 edge_irq_on 为假，cancel 不触发，基线不变。
+     */
+    s->edge_level = 0;
+    s->edge_pend_1e = false;
+    s->edge_pend_1f = false;
+    s->edge_irq_count_1e = 0;
+    s->edge_irq_count_1f = 0;
+    if (s->edge_irq_on && s->env) {
+        fr_cancel_irq(s->env, SER50_EDGE_VEC_1E);
+        fr_cancel_irq(s->env, SER50_EDGE_VEC_1F);
+    }
 }
 
 D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
@@ -778,6 +926,33 @@ D300Ser50State *d300_add_serial50(MachineState *machine, hwaddr base)
         const char *v = getenv("D300_SER50_STS104");
 
         s->sts104 = v ? (uint8_t)strtoul(v, NULL, 0) : 0;
+    }
+    /*
+     * 0x50000104 bit4/bit5 边沿 → vec 0x1E/0x1F（默认关，STUB 刺激）。
+     *
+     *   D300_SER50_STS104_IRQ=1           打开边沿→中断模型
+     *   D300_SER50_STS104_EDGE_BIT=0x10  定时器翻转 bit4（0x20 = bit5）；0 = 不翻转
+     *   D300_SER50_STS104_EDGE_MS=<ms>    虚拟时钟翻转周期；0 = 不武装定时器
+     *   D300_SER50_STS104_LVL=0x08        vec 0x1E/0x1F 中断级别（默认 0x08）
+     *
+     * 真机上把这两位拉起的外部智能体未建模；这里的翻转是模型刺激（STUB），
+     * 不代表自然启动事件。默认关时下面这套字段不参与读回/中断。
+     */
+    s->edge_irq_on = d300_env_on("D300_SER50_STS104_IRQ");
+    s->edge_bit = ser50_env_u8("D300_SER50_STS104_EDGE_BIT", 0) &
+                  (SER50_STS104_BIT4 | SER50_STS104_BIT5);
+    s->edge_lvl = ser50_env_u8("D300_SER50_STS104_LVL", SER50_EDGE_LVL);
+    {
+        const char *ms = getenv("D300_SER50_STS104_EDGE_MS");
+        uint64_t period_ms = (ms && *ms) ? strtoull(ms, NULL, 0) : 0;
+
+        s->edge_period_ns = period_ms ? period_ms * 1000000ULL : 0;
+    }
+    if (s->edge_period_ns && s->edge_bit) {
+        s->edge_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, ser50_edge_timer_cb, s);
+        timer_mod(s->edge_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
+                  (int64_t)s->edge_period_ns);
     }
     s->fw_dev = d300_env_on("D300_FW_DEV");
     /*

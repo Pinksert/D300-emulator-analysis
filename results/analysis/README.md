@@ -4,12 +4,12 @@
 
 ## 目录结构
 
-| 路径 | 内容 | 当前数量（2026-12-22） |
+| 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 96 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 100 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等 | 21 个 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 96 篇报告）
+## 主题索引（全部 100 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -77,6 +77,7 @@
 | [key_physical_nav_r2.md](key_physical_nav_r2.md) | 按键导航阻塞溯源（sem14 已建无等待者、TCB 字段重标定 waiptn、门控字节置位者未定位，15/15 PASS） |
 | [key_physical_nav_r3.md](key_physical_nav_r3.md) | 按键导航 R3：T19/T22 dormant 闸门、`d300_watch` 多地址+PC 监听四门控字节无非零写、T19 启动器被 `0x9F58D09B & 0x80` 闸挡（5 PASS + 19 INFO） |
 | [r3_key_gate.md](r3_key_gate.md) | 按键 T19/T22 门控 R3：`0x137EB0` 极性校准（bne，A0284 bit7=1 进 launcher）、T22 8 处调用者条件、`0x1961E8` 唯一 A0284 bit7 置位、cmd 0x31 反事实（6 PASS + 67 INFO） |
+| [r4_t19_chain.md](r4_t19_chain.md) | T19/T22 阻塞链 R4：分发器 = T5 任务体 `0x12E1EC`（非 ISR）、RX 组装 `0x12F6BA`、T19 等 flag16 且唯一启动链 `T7→0x1961E0→starter 0x19636A`、T7 被 flag12 阻塞（10 PASS + 130 INFO） |
 | [boundary_audit_round2.md](boundary_audit_round2.md) | 边界审计 Round 2：audit_assertions 增强 + 负/正对照自测、1850 站点/106 设备变量清点（8 个未文档化夹具）、§1.7/§1.8 核对 |
 | [test_tautology_audit.md](test_tautology_audit.md) | 「射箭画靶子」审计：两探针 17 条恒真记录改 INFO；aux DMA `+0x00` 模型自证限定；共模契约/回归 golden/替身刺激清单与判定口径 |
 
@@ -116,6 +117,7 @@
 | [`natural_boot_tasks_round2.md`](natural_boot_tasks_round2.md) | RealOS 自然启动 29 任务逐项取证：18 alive / 11 dormant 溯源、flag6 与显示队列两条模型缺口 |
 | [r3_dormant_sites.md](r3_dormant_sites.md) | dormant 任务启动站点 R3：T8/T18/T19/T22/T23/T24/T25 字面量 `sta_tsk` 站点、T12–T15 表驱动 `0x130B2C`、T24 入队链卡首层门控（4 PASS + 49 INFO） |
 | [r3_b_flag6.md](r3_b_flag6.md) | flag6 生产端 R3：7 任务等待位快照、vec 0x1E/0x1F/0x27 0 受理、`0x9F58C61C` bit5/7 ROM 无写点、ser50 无 vec 0x1E/0x1F 请求出口（3 PASS + 15 INFO） |
+| [r4_a_task1_chain.md](r4_a_task1_chain.md) | A 侧 Task 1 真正阻塞点 R4：纠正 R3 截断口径（运行约 2 千步后 `wai_flg(flag3,0x2000)`@`0x08148C`）、TCB 写者 `0xFEFE0`、TCB 字段对齐、3.0s 不再进入（17 PASS + 90 INFO） |
 
 ### 外设模型（CF / SER50 / dual60 / EXPEED）
 
@@ -127,6 +129,7 @@
 | [`dual60_auto.md`](dual60_auto.md) | dual60 器件通道「自动完成」：语义选择、最小改动与可达性 |
 | [`expeed_7000.md`](expeed_7000.md) | `0x70000000` 段逆向：访问面、搬运循环、初始化序列 |
 | [`ser50_baud_timing.md`](ser50_baud_timing.md) | SER50 默认关的模型级位时序层：busy/empty 边沿、按位计数、虚拟时钟帧时间戳、停滞看门狗（8/8 PASS） |
+| [r4_ser50_edge.md](r4_ser50_edge.md) | SER50 `0x50000104` bit4/5 边沿 → vec 0x1E/0x1F 默认关模型（STUB 一次性定时刺激）：vec 受理、ISR 命中、复位无残留；C61C bit2 置位，bit3 未稳定复现（15 PASS + 22 INFO） |
 
 ### A/B 双 CPU IPC 与命令表
 
@@ -137,6 +140,7 @@
 | [`d300_ab_ipc_round2.md`](d300_ab_ipc_round2.md) | A↔B IPC Round 2：A 协议任务 `0x0ACC32`/任务 8 TCB 未初始化、RX ISR `wup_tsk(8)` 唤醒链、逐字节 TX 端到端补齐 |
 | [r3_a_dispatch.md](r3_a_dispatch.md) | A-CPU 0x44 请求调度建模：`D300_A_DISPATCH=1`、vec 0x3F 受理 7 次、Task 1 `0x08133A` 首命中、Task 8 未进、无跑飞（13 PASS + 46 INFO） |
 | [r3_a_task1_entry.md](r3_a_task1_entry.md) | A 任务 1 入口静态：`0x083B78` 唯一入口 `0x083ABE` rel12 call、`0x3F40C` bit1 4 写者、`0x3F8C6` 位图 79 引用分类（纯静态 INFO） |
+| [r4_a_task8.md](r4_a_task8.md) | A 协议任务 8 链 R4：5 场景链上 9 PC 全 0、回调表 `0x3F028/0x3F040` 经 vec `0x13/0x14/0x19/0x1A`、模型无这些 vec 旋钮、`D300_A_TICK2` 单独跑飞（20 PASS + 90 INFO） |
 
 ### 指令语义、差分与工具量具
 
@@ -172,6 +176,10 @@
 | `boundary_audit_round2.json` | `qemu-fr/tools/audit_boundaries.py`：环境变量/桩入口清点与文档交叉核对明细（18,830 行） |
 | `r3_a_dispatch/` | `qemu-fr/tools/probe_r3_a_dispatch.py`：`r3_a_dispatch.json` + 三场景 `qemu.log` + 开/关 mtree（大体积 `trace.tr` 已剔除，可由探针重生成） |
 | `r3_a_bitmap_dump.txt`、`r3_a_b78_refs.txt` | `qemu-fr/tools/analyze_r3_a_entry.py`：A 段 `0x3F8C6` 位图 79 处引用明细、`0x083B78` 引用扫描转储 |
+| `r4_a_task1_chain/` | `qemu-fr/tools/probe_r4_a_task1_chain.py`：`r4_a_task1_chain.json` + 三场景 `watch.log`/`qemu.log` + `disp_on_long/block_sequence.txt` |
+| `r4_a_task8/` | `qemu-fr/tools/probe_r4_a_task8.py`：`r4_a_task8.json` + 五场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
+| `r4_t19_chain/` | `qemu-fr/tools/probe_r4_t19_chain.py`：`probe_r4_t19_chain.out` + 静态扫描/反汇编/分类转储与复跑脚本 |
+| `r4_ser50_edge/` | `qemu-fr/tools/probe_r4_ser50_edge.py`：`results.json` + 五案例 `.log`/`.log.err` |
 
 ## 重新生成屏幕图与画廊
 

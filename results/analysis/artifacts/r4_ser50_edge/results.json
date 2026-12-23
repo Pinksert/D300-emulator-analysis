@@ -1,0 +1,375 @@
+{
+  "cases": [
+    {
+      "tag": "A_negcontrol",
+      "env": {
+        "D300_CF": "1",
+        "D300_CF_IMG": "/tmp/r4_edge_f22k0bl_.img",
+        "D300_SER50_IRQ": "1",
+        "D300_DISPATCH": "1",
+        "D300_TIMER_TICK": "1",
+        "D300_TIMER_MS": "2",
+        "D300_TIMER_MAX": "400",
+        "D300_CF_LOG": "1",
+        "D300_CF_RW": "1"
+      },
+      "checks": [
+        {
+          "name": "A_negcontrol 无 vec 0x1E/0x1F 受理",
+          "ok": true,
+          "detail": "counts={'1E': 0, '1F': 0}"
+        }
+      ],
+      "infos": [
+        {
+          "name": "vec 受理次数",
+          "value": "{'1E': 0, '1F': 0}"
+        },
+        {
+          "name": "ISR 入口 PC",
+          "value": "{'1E': [], '1F': []}"
+        },
+        {
+          "name": "门控字节",
+          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x3D'}"
+        },
+        {
+          "name": "EDGE 事件条数",
+          "value": "0"
+        }
+      ],
+      "counts": {
+        "1E": 0,
+        "1F": 0
+      },
+      "isr_pcs": {
+        "1E": [],
+        "1F": []
+      },
+      "gates": {
+        "C61C": "0x00",
+        "C747": "0x00",
+        "C610": "0x00",
+        "STS104": "0x3D"
+      },
+      "edge_events": []
+    },
+    {
+      "tag": "B_no_stimulus",
+      "env": {
+        "D300_CF": "1",
+        "D300_CF_IMG": "/tmp/r4_edge_epezq5xe.img",
+        "D300_SER50_IRQ": "1",
+        "D300_DISPATCH": "1",
+        "D300_TIMER_TICK": "1",
+        "D300_TIMER_MS": "2",
+        "D300_TIMER_MAX": "400",
+        "D300_CF_LOG": "1",
+        "D300_CF_RW": "1",
+        "D300_SER50_STS104_IRQ": "1",
+        "D300_SER50_STS104_EDGE_BIT": "0",
+        "D300_SER50_STS104_EDGE_MS": "0"
+      },
+      "checks": [
+        {
+          "name": "B_no_stimulus 无 vec 0x1E/0x1F 受理",
+          "ok": true,
+          "detail": "counts={'1E': 0, '1F': 0}"
+        }
+      ],
+      "infos": [
+        {
+          "name": "vec 受理次数",
+          "value": "{'1E': 0, '1F': 0}"
+        },
+        {
+          "name": "ISR 入口 PC",
+          "value": "{'1E': [], '1F': []}"
+        },
+        {
+          "name": "门控字节",
+          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x4F'}"
+        },
+        {
+          "name": "EDGE 事件条数",
+          "value": "0"
+        }
+      ],
+      "counts": {
+        "1E": 0,
+        "1F": 0
+      },
+      "isr_pcs": {
+        "1E": [],
+        "1F": []
+      },
+      "gates": {
+        "C61C": "0x00",
+        "C747": "0x00",
+        "C610": "0x00",
+        "STS104": "0x4F"
+      },
+      "edge_events": []
+    },
+    {
+      "tag": "C_bit4_edge",
+      "env": {
+        "D300_CF": "1",
+        "D300_CF_IMG": "/tmp/r4_edge_hm__qr8v.img",
+        "D300_SER50_IRQ": "1",
+        "D300_DISPATCH": "1",
+        "D300_TIMER_TICK": "1",
+        "D300_TIMER_MS": "2",
+        "D300_TIMER_MAX": "400",
+        "D300_CF_LOG": "1",
+        "D300_CF_RW": "1",
+        "D300_SER50_STS104_IRQ": "1",
+        "D300_SER50_STS104_EDGE_BIT": "0x10",
+        "D300_SER50_STS104_EDGE_MS": "150"
+      },
+      "checks": [
+        {
+          "name": "C_bit4_edge 目标 vec 0x1E 受理 ≥1",
+          "ok": true,
+          "detail": "counts[1E]=1"
+        },
+        {
+          "name": "C_bit4_edge 另一向量 0x1F 未被误触发",
+          "ok": true,
+          "detail": "counts[1F]=0"
+        },
+        {
+          "name": "C_bit4_edge ISR 入口 0x12D710 命中",
+          "ok": true,
+          "detail": "pcs=['0x0012D710']"
+        }
+      ],
+      "infos": [
+        {
+          "name": "vec 受理次数",
+          "value": "{'1E': 1, '1F': 0}"
+        },
+        {
+          "name": "ISR 入口 PC",
+          "value": "{'1E': ['0x0012D710'], '1F': []}"
+        },
+        {
+          "name": "门控字节",
+          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x5F'}"
+        },
+        {
+          "name": "EDGE 事件条数",
+          "value": "1"
+        }
+      ],
+      "counts": {
+        "1E": 1,
+        "1F": 0
+      },
+      "isr_pcs": {
+        "1E": [
+          "0x0012D710"
+        ],
+        "1F": []
+      },
+      "gates": {
+        "C61C": "0x00",
+        "C747": "0x00",
+        "C610": "0x00",
+        "STS104": "0x5F"
+      },
+      "edge_events": [
+        "FR-SER50-EDGE: bit4(0x10) 0→1 → 请求 vec 0x1E 级 0x08（第 1 次）"
+      ]
+    },
+    {
+      "tag": "D_bit5_edge",
+      "env": {
+        "D300_CF": "1",
+        "D300_CF_IMG": "/tmp/r4_edge_tmqipnec.img",
+        "D300_SER50_IRQ": "1",
+        "D300_DISPATCH": "1",
+        "D300_TIMER_TICK": "1",
+        "D300_TIMER_MS": "2",
+        "D300_TIMER_MAX": "400",
+        "D300_CF_LOG": "1",
+        "D300_CF_RW": "1",
+        "D300_SER50_STS104_IRQ": "1",
+        "D300_SER50_STS104_EDGE_BIT": "0x20",
+        "D300_SER50_STS104_EDGE_MS": "150"
+      },
+      "checks": [
+        {
+          "name": "D_bit5_edge 目标 vec 0x1F 受理 ≥1",
+          "ok": true,
+          "detail": "counts[1F]=1"
+        },
+        {
+          "name": "D_bit5_edge 另一向量 0x1E 未被误触发",
+          "ok": true,
+          "detail": "counts[1E]=0"
+        },
+        {
+          "name": "D_bit5_edge ISR 入口 0x12D7E6 命中",
+          "ok": true,
+          "detail": "pcs=['0x0012D7E6']"
+        }
+      ],
+      "infos": [
+        {
+          "name": "vec 受理次数",
+          "value": "{'1E': 0, '1F': 1}"
+        },
+        {
+          "name": "ISR 入口 PC",
+          "value": "{'1E': [], '1F': ['0x0012D7E6']}"
+        },
+        {
+          "name": "门控字节",
+          "value": "{'C61C': '0x04', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x6F'}"
+        },
+        {
+          "name": "EDGE 事件条数",
+          "value": "1"
+        }
+      ],
+      "counts": {
+        "1E": 0,
+        "1F": 1
+      },
+      "isr_pcs": {
+        "1E": [],
+        "1F": [
+          "0x0012D7E6"
+        ]
+      },
+      "gates": {
+        "C61C": "0x04",
+        "C747": "0x00",
+        "C610": "0x00",
+        "STS104": "0x6F"
+      },
+      "edge_events": [
+        "FR-SER50-EDGE: bit5(0x20) 0→1 → 请求 vec 0x1F 级 0x08（第 1 次）"
+      ]
+    },
+    {
+      "tag": "E_reset_residue",
+      "env": {
+        "D300_CF": "1",
+        "D300_CF_IMG": "/tmp/r4_edge_zuetsu4t.img",
+        "D300_SER50_IRQ": "1",
+        "D300_DISPATCH": "1",
+        "D300_TIMER_TICK": "1",
+        "D300_TIMER_MS": "2",
+        "D300_TIMER_MAX": "400",
+        "D300_CF_LOG": "1",
+        "D300_CF_RW": "1",
+        "D300_SER50_STS104_IRQ": "1",
+        "D300_SER50_STS104_EDGE_BIT": "0x10",
+        "D300_SER50_STS104_EDGE_MS": "150"
+      },
+      "checks": [
+        {
+          "name": "E_reset_residue 目标 vec 0x1E 受理 ≥1",
+          "ok": true,
+          "detail": "counts[1E]=1"
+        },
+        {
+          "name": "E_reset_residue 另一向量 0x1F 未被误触发",
+          "ok": true,
+          "detail": "counts[1F]=0"
+        },
+        {
+          "name": "E_reset_residue ISR 入口 0x12D710 命中",
+          "ok": true,
+          "detail": "pcs=['0x0012D710']"
+        },
+        {
+          "name": "E_reset_residue 复位前 vec 0x1E 已挂起",
+          "ok": true,
+          "detail": "counts[1E]=1"
+        },
+        {
+          "name": "E_reset_residue system_reset 后 PC 回到 0x40000",
+          "ok": true,
+          "detail": "pc=0x40000"
+        },
+        {
+          "name": "E_reset_residue 复位后 0x104 bit4/bit5 清 0",
+          "ok": true,
+          "detail": "STS104=0x4F"
+        },
+        {
+          "name": "E_reset_residue 复位后无残留 IRQ 再入（0x1E/0x1F 增量=0）",
+          "ok": true,
+          "detail": "Δ1E=0 Δ1F=0"
+        }
+      ],
+      "infos": [
+        {
+          "name": "vec 受理次数",
+          "value": "{'1E': 1, '1F': 0}"
+        },
+        {
+          "name": "ISR 入口 PC",
+          "value": "{'1E': ['0x0012D710'], '1F': []}"
+        },
+        {
+          "name": "门控字节",
+          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x5F'}"
+        },
+        {
+          "name": "EDGE 事件条数",
+          "value": "1"
+        },
+        {
+          "name": "复位后门控字节",
+          "value": "{'C61C': '0x00', 'C747': '0x00', 'C610': '0x00', 'STS104': '0x4F'}"
+        },
+        {
+          "name": "复位后受理累计",
+          "value": "{'1E': 1, '1F': 0}"
+        }
+      ],
+      "counts": {
+        "1E": 1,
+        "1F": 0
+      },
+      "isr_pcs": {
+        "1E": [
+          "0x0012D710"
+        ],
+        "1F": []
+      },
+      "gates": {
+        "C61C": "0x00",
+        "C747": "0x00",
+        "C610": "0x00",
+        "STS104": "0x5F"
+      },
+      "edge_events": [
+        "FR-SER50-EDGE: bit4(0x10) 0→1 → 请求 vec 0x1E 级 0x08（第 1 次）"
+      ],
+      "gates_after_reset": {
+        "C61C": "0x00",
+        "C747": "0x00",
+        "C610": "0x00",
+        "STS104": "0x4F"
+      },
+      "counts_after_reset": {
+        "1E": 1,
+        "1F": 0
+      }
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "info": 22
+  },
+  "probe": "probe_r4_ser50_edge.py",
+  "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin",
+  "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+  "ticks": 400
+}
