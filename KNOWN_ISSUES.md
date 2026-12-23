@@ -21,7 +21,7 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **109 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`、R9 `r9_task5_gate.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 专题报告 | **110 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`、R9 `r9_task5_gate.md`、R10 `r10_status_shadow.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -215,6 +215,13 @@
   - Task5 在 `0x0A6810` 执行 `svc 0xDA = slp_tsk` 睡眠（不是路径超 4M 步）；TCB `0x45AAC`=`00045990 … 00010004 00020000 FFFF0000 … 00046680 …`，栈 `0x46680=0x0A6812`（返回点）、`0x4667C=0x0A64C8`（调用者）；1.5/3/5/8s 采样 TCB 逐字不变。
   - A 镜像 `wup_tsk(5)` 静态仅 6 站点：`0x0A68AC/0x0A690E/0x0A6960/0x0A698E/0x0A69D0/0x0A6A2C`，2.6M 步 trace 命中全 0；Task6（入口 `0x0A6A30`，TCB `0x45AD8`）命中 1 次后自身 WAITING（`0x00100004`，等待引用 `+0x14=0x780`），Task1 仍等 flag3 `0x2000`、`0x45C60=0`、终态 PC `0xFE510`。`set_flg(3)` 两站点命中 0。
   - **下一步**：追 `wup_tsk(5)` 六站点调用者与 Task6 `wai_flg(0x780)` 上游置位者；A vec 0x13/14/19/1A 空槽、T7 flag12、辅助 DMA 回填、SER50 口径维持 R5 结论，无新伪结论。
+- **2026-12-23 Round 10：`0x3FF98` 是直接页 `0x86` 状态影子；`0xA6938` 写入源 = `*(u16*)0x86` 低字节；门需 bit0 连续 7 次为 1 才置 `0x3FF99` bit7**（详见 [`r10_status_shadow.md`](results/analysis/r10_status_shadow.md)，`probe_r10_handler_bp.py` **7 PASS**、`probe_r10_watch_src.py` **PASS**）：
+  - 反汇编 `0xA6938`：`dmovh @0x86→r13`、两次 `mov→r0` 后 `0xA694A stb` 把低字节写入 `0x3FF98`。**`0x3FF98` 不是 handler 计算的状态，而是直接页 `0x86` 低字节的还原/影子**。
+  - 断点实证：入口 `0xA6938` 时 `0x86=0x00AA`；`0xA694A` 处 `r0==r13`（采样 0xAA，另一次 0x11/0x22）；`0xA64C8` 门现场 `0x3FF98` 可为 `0xAA`(bit0=0) 或 `0x11`(bit0=1)。停点间 `0x86` 读值出现 `AA→22→33` 变化，而 A 侧 `D300_WATCH=0x86` 全程 **0 写**：`0x86` 由异步/另一 CPU(B) 共享状态更新，不是 A 侧 UART1 ISR 写入；具体写者待追。
+  - 门逻辑修正：`0xA64C8 btstl#1` bit0=1 时 `call 0xA64EA` 并 `r8++`；`0xA64D6 cmp r8,7; blt rel9=246 → 0xA64C8` 回环，仅当 **bit0 连续 7 次为 1（r8>=7）** 才落到 `0xA64E2 borh#8` 置 `0x3FF99` bit7。本次 bit0=1 时 r8=1 仍不够，最终 flags=0、T5 WAITING。
+  - `0x3FF98↔0x86` 是保存/还原对：`0xA6530` 在 `0xA658E` 写 1 到 `0x86`，`0xA6590/94` 再把 `*(u8*)0x3FF98` 存回 `0x86`；`0x86` 其余写者 `0xA68C0/6/CC/E6/0xA699C/0xA69EA/0xA6A06/0x0F875C` 均在 Task5/状态机代码。
+  - Task6 `set_flg(4)` 站点函数/槽位：`0xA93A6`→`0xA92E8`@`0x3F0E4`（`0xA7F82`）；`0xA9636`→`0xA9616`@`0x3F0E4`（`0xA80F0`，`0xA9320` 自切换）；`0xA9652`→`0xA963A`（`0xA8108`+r11）；`0xA9612`→`0xA95F2`（`0xA8F72`）；`0xA93FA`→`0xA93AE`@`0x3F07C`（`0xA8220`）；`0xA9474/0xA953E`→`0xA944C`；`0xA9444`→`0xA9402`；`0xA9560`→`0x3F020`（`0xA8222`）。
+  - **下一步**：追 `0x86` 异步/B 侧写者与 bit0=1 持续 7 轮的条件；沿 `0x3F0E4`/`0x3F07C` 状态机找 `set_flg(4)` 触发者；A vec 槽/T7/aux DMA/SER50 维持 R5~R9 口径。
 - **2026-12-23 Round 9：Task5 正常完成门 `0x3FF98` bit0 → `0x3FF99` bit7 → `set_flg(3)`**（详见 [`r9_task5_gate.md`](results/analysis/r9_task5_gate.md)，`probe_r9_task5_gate.py` **11 PASS / 0 FAIL** + `r9_watch.log` 动态写记录）：
   - `set_flg(3)` 门：Task5 `0xA6308` 载 `r9=0x3FF99`，`0xA638C btsth u4=8`（mask `0x80`=bit7）；bit7=0 → `beq 0xA63B4` 跳过 `set_flg(3)`；bit7=1 → `0xA63A0 set_flg(2,0x4000)`、`0xA63AC set_flg(3,0x2000)`、`0xA63B2 ext_tsk`。
   - 置 bit7 唯一点 `0xA64E2 borh u4=8`（`r0=0x3FF99` 由 `0xA64DE` 载入），但前有 `0x3FF98` bit0 硬门：`0xA64C0` 载 `r9=0x3FF98`，`0xA64C8 btstl u4=1`（mask `0x01`）测 bit0，bit0=0 时 `beq 0xA64D2`→`0xA64DC blt 0xA64E4` return，**不置 bit7**。
@@ -611,7 +618,7 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
 
 `results/` 受版本控制的产物（Round 4 时为 536 个，R5 新增 5 探针 + 5 报告 + `r5_*` artifacts，最新清单以 `results/analysis/README.md` 为准）：PNG 245、TXT 150、MD 95、JSON 22、LOG 19、SH 2、
 BIN 2、HTML 1；其中 `results/analysis/`
-含 **109 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
+含 **110 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
 `artifacts/`（JSON/日志、`r3_a_dispatch/`、`r4_a_task1_chain/`、`r4_a_task8/`、`r4_t19_chain/`、`r4_ser50_edge/`、`r5_a_flag3/`、`r5_a_vec13/`、`r5_aux_dma/`、`r5_ser50_bit3/`、`r5_t7_flag12/` 等子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
 当前清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
