@@ -21,7 +21,7 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **105 篇**（`results/analysis/*.md`，不含该目录 README；R5 新增 5 篇 `r5_*.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 专题报告 | **106 篇**（`results/analysis/*.md`，不含该目录 README；R5 新增 5 篇 `r5_*.md`，R6 新增 `r6_task5_slp.md`） | [`results/analysis/README.md`](results/analysis/README.md) |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -211,6 +211,10 @@
 - **2026-12-23 Round 5：A 侧 vec 0x13/0x14/0x19/0x1A 四向量映射与 QEMU 实跑**（详见 [`r5_a_vec13.md`](results/analysis/r5_a_vec13.md)，`probe_r5_a_vec13.py` **29 PASS + 54 INFO**）：
   - 静态：vec 0x13=ROM 槽 `0x0FFFB0`→跳板 `0x080A54`→槽 `0x3F028`→助手 `0x0AD58E`→端口 `0x41/0x43`→回调 `0x0ACBDA`→ICR `0x443`；0x14=`0x0FFFAC`→`0x080A86`→`0x3F02C`→同助手→ICR `0x444`；0x19=`0x0FFF98`→`0x080B78`→`0x3F040`→助手 `0x0AD67C`→端口 `0x56/0x57`→回调 `0x0ACAFE`→ICR `0x449`；0x1A=`0x0FFF94`→`0x080BA6`→`0x3F044`→ICR `0x44A`。模型 `D300_TIMER_VEC` 无白名单（`irq_pend[256]`），现有模型只驱动 `0x2B/0x3F/0x23/0x24`，`0x41/0x43/0x56/0x57` 未映射。
   - 动态（`D300_A_TICK=1` + `D300_TIMER_VEC=0x13/0x14/0x19/0x1A`，1.5s）：四向量均被受理（各自 ~1300 次）、跳板各命中 219~225 次、均落默认桩 `0x081336` 同次数，终态回 idle `0xfe510`；`neg_off`/`nat_2b` 目标受理 0；业务回调 `0x0ACBDA/0x0ACAFE` 与四回调槽均 0（槽空）。`0x14` 在 QEMU 侧也受理（与 frbox Python 模型的 ICR `0x1F` 屏蔽态不同口径，待核对仲裁级别来源）。
+- **2026-12-23 Round 6：Task5 处理链卡点定性——`0xA6810 slp_tsk`，`wup_tsk(5)` 六站点未命中**（详见 [`r6_task5_slp.md`](results/analysis/r6_task5_slp.md)，`probe_r6_task5_wait.py` **10 PASS + 2 INFO**，Windows WSL `build-fr` 实跑；同时修复 `gate_all.sh`/`probe_ctr5c_ipc.py` 的 QEMU 路径自动解析，`env -u QEMU` 单跑 `probe_ctr5c_ipc.py` **17 PASS**）：
+  - Task5 在 `0x0A6810` 执行 `svc 0xDA = slp_tsk` 睡眠（不是路径超 4M 步）；TCB `0x45AAC`=`00045990 … 00010004 00020000 FFFF0000 … 00046680 …`，栈 `0x46680=0x0A6812`（返回点）、`0x4667C=0x0A64C8`（调用者）；1.5/3/5/8s 采样 TCB 逐字不变。
+  - A 镜像 `wup_tsk(5)` 静态仅 6 站点：`0x0A68AC/0x0A690E/0x0A6960/0x0A698E/0x0A69D0/0x0A6A2C`，2.6M 步 trace 命中全 0；Task6（入口 `0x0A6A30`，TCB `0x45AD8`）命中 1 次后自身 WAITING（`0x00100004`，等待引用 `+0x14=0x780`），Task1 仍等 flag3 `0x2000`、`0x45C60=0`、终态 PC `0xFE510`。`set_flg(3)` 两站点命中 0。
+  - **下一步**：追 `wup_tsk(5)` 六站点调用者与 Task6 `wai_flg(0x780)` 上游置位者；A vec 0x13/14/19/1A 空槽、T7 flag12、辅助 DMA 回填、SER50 口径维持 R5 结论，无新伪结论。
 - **下一步**：定位进入 `0x083B78` 的跳转表/分发表以及 `0x455D4`/`0x40010` 触发条件，（从而经 `vec 0x2B → 0x08083A → 0x082334` 拉起 Task 1 与 `0x0AD144`），并追踪 10B 待发命令位图 `0x3F8C6..0x3F8CF`
   （全镜像 79 处 `ldi:20` 引用）在何种外设/状态条件下被置位，使任务 8 在自然启动/真实外设事件下被创建，
   再用真实双固件帧验证 70 项命令表与 11 项差异；保留 `--byte-mode` 未完成时 rc=2 的诚实口径。
@@ -594,7 +598,7 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
 
 `results/` 受版本控制的产物（Round 4 时为 536 个，R5 新增 5 探针 + 5 报告 + `r5_*` artifacts，最新清单以 `results/analysis/README.md` 为准）：PNG 245、TXT 150、MD 95、JSON 22、LOG 19、SH 2、
 BIN 2、HTML 1；其中 `results/analysis/`
-含 **105 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
+含 **106 篇专题报告** + `ui_gallery.html`（180 条屏幕索引）+ `screens/`（243 张 PNG）+
 `artifacts/`（JSON/日志、`r3_a_dispatch/`、`r4_a_task1_chain/`、`r4_a_task8/`、`r4_t19_chain/`、`r4_ser50_edge/`、`r5_a_flag3/`、`r5_a_vec13/`、`r5_aux_dma/`、`r5_ser50_bit3/`、`r5_t7_flag12/` 等子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。
 当前清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。

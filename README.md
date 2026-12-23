@@ -52,6 +52,13 @@
 - **SER50 0x50000104 bit4/bit5 边沿中断模型**（[`r4_ser50_edge.md`](results/analysis/r4_ser50_edge.md)）：`d300_ser50.c/.h` 新增默认关闭的 `D300_SER50_STS104_IRQ=1`（配 `D300_SER50_STS104_EDGE_BIT=0x10/0x20`、`D300_SER50_STS104_EDGE_MS=<ms>`、`D300_SER50_STS104_LVL=0x08`）：一次性虚拟时钟 STUB 翻转 bit4/bit5 → 上升沿请求 vec `0x1E/0x1F`、下降沿撤销，reset 清电平/挂起/计数并撤销两向量；实测 bit4 → vec 0x1E 受理 1 次、ISR `0x12D710` 命中；bit5 → vec 0x1F 受理 1 次、ISR `0x12D7E6` 命中、`0x9F58C61C=0x04`（bit2）；复位后无残留 IRQ，默认关基线不变（`probe_r4_ser50_edge.py` 15 PASS + 22 INFO）。**边界**：`0x1E` 路径 `C61C` bit3 未稳定复现（INFO），C61C bit5/7/C747/C610 仍未由器件写出，不声称 flag6 置位；STUB 不是自然事件。
 - **全量闸门**：Round 4 合入后复跑 `gate_all.sh` **71 维 71 通过、0 SKIP、0 失败、0 KNOWN-FLAKY**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；本机含 `ctx_*.raw` 夹具，`多上下文真实屏幕` 实测通过）；`audit_assertions.py` PASS（105 个探针文件无恒真断言，58 条既有 WARN 不阻断）。
 
+### Round 6（2026-12-23 晚）
+
+- **闸门 QEMU 环境依赖修复**：`qemu-fr/tools/gate_all.sh` 入口自动解析 `QEMU`（显式 `$QEMU` → 仓库/源码树 `build-fr/qemu-system-fr` → PATH）并 `export`；`probe_ctr5c_ipc.py` 新增同口径 `_resolve_qemu()` 回退。`env -u QEMU python3 tools/probe_ctr5c_ipc.py` 实跑 **17 PASS 0 FAIL**，不再因缺 `QEMU=qemu-system-fr` 在 PATH 报 FileNotFoundError。
+- **Task5 处理链卡点定性**（[`r6_task5_slp.md`](results/analysis/r6_task5_slp.md)，`probe_r6_task5_wait.py` **10 PASS + 2 INFO**）：Task5 在 `0x0A6810` 执行 `svc 0xDA slp_tsk` 睡眠（推翻 R5「路径超 4M 步」猜测）；TCB `0x45AAC` 状态 `0x00010004`，栈保存 PC `0x0A6812`、返回 `0x0A64C8`；A 镜像 `wup_tsk(5)` 仅 6 站点 `0x0A68AC/0x0A690E/0x0A6960/0x0A698E/0x0A69D0/0x0A6A2C` 且 trace 命中全 0；Task6（入口 `0x0A6A30`，TCB `0x45AD8`）运行 1 次后阻塞于 `wai_flg` 掩码 `0x780`；Task1 仍等 flag3 `0x2000`、`0x45C60=0`、终态 idle `0xFE510`。未改 QEMU 源码。
+- **其它开放项**：A 侧 vec 0x13/14/19/1A 空槽（注册依赖 Task8/Task1 准入）、T7 flag12→T19/T22、辅助 DMA 观测回填（P3）、SER50 `EDGE_MS` 竞态边界均维持 R5 实证口径，R6 无新伪结论。
+- **闸门/审计**：`env -u QEMU bash tools/gate_all.sh` 实跑 **71 维中 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，日志 `~/d300work/gate_r6.log`，含 `B-CPU IPC帧口/逐字节RX` 正常通过）；`audit_assertions.py qemu-fr/tools` **PASS**（111 个探针文件无恒真断言，58 条既有 WARN）。
+
 ### Round 5 多路并行推进（2026-12-23 晚）
 
 > 动态验证统一在本地 Windows 的 WSL 用既有构建 `/home/poohfch/qemu/build-fr/qemu-system-fr` 实跑，**未重新下载或从零编译 QEMU**；QEMU 模型代码未改（仍为 Round 4 构建）。
@@ -401,6 +408,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_r5_a_vec13.py` | A 侧 vec 0x13/0x14/0x19/0x1A Round 5 探针（**29 PASS + 54 INFO**：6 场景 负对照/自然 vec0x2B/四向量注入，受理、跳板、默认桩、回调/槽、终态） |
 | `probe_r5_aux_dma.py` | 辅助 DMA Round 5 探针（**12 PASS + 16 INFO**：静态链/调用者、`0x401C0000+0x78` 纠正、5 自然配方会话已启动但观测未接线） |
 | `probe_r5_ser50_bit3.py` | SER50 C61C bit3 校准 Round 5 探针（**9 PASS + 15 INFO**：`EDGE_MS=151` 下 A 负对照、C=0x08/ISR `0x12D710`/STS104 0x5F、D=0x04/ISR `0x12D7E6`/0x6F） |
+| `probe_r6_task5_wait.py` | R6 Task5 处理链卡点探针（**10 PASS + 2 INFO**：`0xA6810 slp_tsk` 命中、栈保存 PC `0x0A6812`、`wup_tsk(5)` 六站点 0 命中、T5/T6 TCB 状态与 Task6 等待掩码 `0x780`、终态 idle） |
 | `probe_r5_t7_flag12.py` | T7 flag12 Round 5 探针（**12 PASS + 62 INFO**：静态等待位/置位站点、idle/按 OK 下 T19/T22 TCB、站点命中、位图/watch） |
 
 <details>
@@ -456,7 +464,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文 | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **105 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **106 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

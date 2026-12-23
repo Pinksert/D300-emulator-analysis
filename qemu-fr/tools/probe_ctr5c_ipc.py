@@ -311,8 +311,29 @@ def run_native_isr_case(qemu: str, fwb: str, rx_bytes: bytes):
             srv.close()
 
 
+def _resolve_qemu() -> str:
+    env = os.environ.get("QEMU")
+    if env and os.access(env, os.X_OK):
+        return env
+    here = Path(__file__).resolve()
+    repo = here.parents[2]
+    cands = [repo / "build-fr/qemu-system-fr", repo / "../build-fr/qemu-system-fr",
+             repo / "../qemu/build-fr/qemu-system-fr",
+             repo / "../../qemu/build-fr/qemu-system-fr",
+             Path("/home/poohfch/qemu/build-fr/qemu-system-fr")]
+    for c in cands:
+        try:
+            if c.is_file() and os.access(c, os.X_OK):
+                return str(c)
+        except OSError:
+            pass
+    import shutil as _sh
+    w = _sh.which("qemu-system-fr")
+    return w or (env or "qemu-system-fr")
+
+
 def main() -> int:
-    qemu = os.environ.get("QEMU", "qemu-system-fr")
+    qemu = _resolve_qemu()
     fwb = os.environ.get("FWB")
     if not fwb:
         for cand in (Path("data/B3000111.bin"),

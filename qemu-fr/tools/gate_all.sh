@@ -4,6 +4,27 @@
 #   SKIP_SLOW=1 bash tools/gate_all.sh  # 跳过 insn_diff(8s)+parity_mnem(40s) 之类
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+# ---- QEMU 二进制解析（不依赖交互 shell 的 PATH/环境变量）----
+# 优先级：显式 QEMU → 本仓库并列 build-fr → 常见源码树 build-fr → PATH。
+if [ -z "${QEMU:-}" ] || [ ! -x "${QEMU:-}" ]; then
+    QEMU=""
+    for _cand in "$PWD/build-fr/qemu-system-fr" \
+                 "$PWD/../build-fr/qemu-system-fr" \
+                 "$PWD/../qemu/build-fr/qemu-system-fr" \
+                 "$PWD/../../qemu/build-fr/qemu-system-fr" \
+                 "/home/poohfch/qemu/build-fr/qemu-system-fr"; do
+        if [ -x "$_cand" ]; then QEMU="$_cand"; break; fi
+    done
+    if [ -z "$QEMU" ]; then
+        QEMU=$(command -v qemu-system-fr 2>/dev/null || true)
+    fi
+    if [ -n "$QEMU" ]; then
+        export QEMU
+        echo "[gate_all] QEMU=$QEMU"
+    else
+        echo "[gate_all] 警告：未找到 qemu-system-fr（显式 QEMU=/path 或构建 build-fr）"
+    fi
+fi
 TOTAL=0
 FAILED=0
 SKIPPED=0
