@@ -1,0 +1,352 @@
+{
+  "round": "R16-C",
+  "date": "2026-12-24",
+  "scope": "Task6 wai_flg(4,0x780) trigger source: slots 0x3F07C/0x3F020 + [0x560] bit3 gate",
+  "model_changed": false,
+  "git": "none",
+  "static": {
+    "slot_3F07C": {
+      "writers": [
+        "0xa8220",
+        "0xa82c2"
+      ],
+      "readers": [
+        "0x80de2"
+      ],
+      "dead": []
+    },
+    "slot_3F020": {
+      "writers": [
+        "0xa7ffa",
+        "0xa822a",
+        "0xa82b0",
+        "0xa9416",
+        "0xa958a",
+        "0xa9646"
+      ],
+      "readers": [
+        "0x809fa"
+      ],
+      "dead": [
+        "0xa802e"
+      ]
+    },
+    "ref560": [
+      "0xa81a8",
+      "0xa8274",
+      "0xa92f4",
+      "0xa93b8",
+      "0xa9560"
+    ],
+    "rmw_on_560": [
+      "000A8242 borh u4=8",
+      "000A93EE borh u4=8",
+      "000A95C4 borl u4=1"
+    ]
+  },
+  "dynamic": {
+    "bp_hits": {
+      "disp_vec25": 0,
+      "disp_vec11": 0,
+      "cb_vec25": 0,
+      "cb_vec11": 0,
+      "site_set400_A": 0,
+      "site_set400_B": 0,
+      "site_set100": 0
+    },
+    "trace_steps": 9999241,
+    "trace_truncated": false,
+    "accepts_by_vec": {
+      "2B": 3224,
+      "3F": 36,
+      "23": 7,
+      "1E": 7
+    },
+    "final_pc": "0x0DCD32",
+    "mem": {
+      "b0560": "0x80",
+      "b45658": "0x00",
+      "slot_3F07C": "0x0A93AE",
+      "slot_3F020": "0x0A9560",
+      "slot_3F0E4": "0x0A92E8",
+      "fl4": [
+        "00045AD8",
+        "00045AD8",
+        "00000000",
+        "000FE1B4",
+        "00045C78",
+        "00045C78"
+      ],
+      "t6": [
+        "00045C68",
+        "00045C68",
+        "00100004",
+        "00040002",
+        "00000000",
+        "00000780"
+      ]
+    }
+  },
+  "pass": 48,
+  "fail": 0,
+  "infos": [
+    [
+      "560_rmw",
+      "0x560 基址 RMW：['000A8242 borh u4=8', '000A93EE borh u4=8', '000A95C4 borl u4=1']"
+    ],
+    [
+      "model_vec",
+      "A 侧已建模请求源：timer 0x18/0x3F/0x2B、D592 0x1E、UART1 RX 0x23、UART3 RX 0x24、ADC 0x174"
+    ],
+    [
+      "final",
+      "PC=0xdcd32 accepts={'2B': 3224, '3F': 36, '23': 7, '1E': 7}"
+    ],
+    [
+      "snapshot",
+      "0x560=0x80 0x45658=0x00 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8"
+    ]
+  ],
+  "checks": [
+    {
+      "name": "S1 vec 0x11 向量表入口 = 0x0809F0（槽 0x3F020 派发器）",
+      "ok": true,
+      "detail": "0x0809F0"
+    },
+    {
+      "name": "S1b vec 0x25 向量表入口 = 0x080DDA（槽 0x3F07C 派发器）",
+      "ok": true,
+      "detail": "0x080DDA"
+    },
+    {
+      "name": "S2 槽 0x3F07C 写入者恰为注册 0xA8220 + 清槽 0xA82C2",
+      "ok": true,
+      "detail": "writers=['0xa8220', '0xa82c2']"
+    },
+    {
+      "name": "S2b 槽 0x3F07C 读槽派发器 PC = 0x080DE2",
+      "ok": true,
+      "detail": "readers=['0x80de2']"
+    },
+    {
+      "name": "S3 槽 0x3F020 写入者 = 注册/重注册/自注销/清槽 6 处",
+      "ok": true,
+      "detail": "writers=['0xa7ffa', '0xa822a', '0xa82b0', '0xa9416', '0xa958a', '0xa9646']"
+    },
+    {
+      "name": "S3b 槽 0x3F020 读槽派发器 PC = 0x0809FA",
+      "ok": true,
+      "detail": "readers=['0x809fa']"
+    },
+    {
+      "name": "S3c 槽 0x3F020 死引用仅 0xA802E（寄存器 r11 后续未做存取）",
+      "ok": true,
+      "detail": "dead=['0xa802e']"
+    },
+    {
+      "name": "S3d 0xA802E 的 r11 在函数内无任何写槽（排除误判为注册点）",
+      "ok": true,
+      "detail": "stores_rj11=[]"
+    },
+    {
+      "name": "S4a 0xA8218 载入回调 0xA93AE",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 693166, 'op2': 11, 'ri': 0}"
+    },
+    {
+      "name": "S4b 0xA821C 载入槽 0x3F07C",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 258172, 'op2': 11, 'ri': 12}"
+    },
+    {
+      "name": "S4c 0xA8220 st 注册 0xA93AE→0x3F07C",
+      "ok": true,
+      "detail": "st {'op1': 1, 'op2': 4, 'rj': 12, 'ri': 0}"
+    },
+    {
+      "name": "S4d 0xA8222 载入回调 0xA9560",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 693600, 'op2': 11, 'ri': 0}"
+    },
+    {
+      "name": "S4e 0xA8226 载入槽 0x3F020",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 258080, 'op2': 11, 'ri': 12}"
+    },
+    {
+      "name": "S4f 0xA822A st 注册 0xA9560→0x3F020",
+      "ok": true,
+      "detail": "st {'op1': 1, 'op2': 4, 'rj': 12, 'ri': 0}"
+    },
+    {
+      "name": "S5a routine A(0xA81A6) 唯一直接调用者 = 0xA7F52（Task6 等待链体内）",
+      "ok": true,
+      "detail": "callers=['0xa7f52']"
+    },
+    {
+      "name": "S5b routine B(0xA8270) 唯一直接调用者 = 0xA8010（Task6 等待链体内）",
+      "ok": true,
+      "detail": "callers=['0xa8010']"
+    },
+    {
+      "name": "S6a 0xA93B8 r5=0x560（门控低 MMIO 块）",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 1376, 'op2': 11, 'ri': 5}"
+    },
+    {
+      "name": "S6b 0xA93E2 ldub [r5=0x560]",
+      "ok": true,
+      "detail": "ldub {'op1': 0, 'op2': 2, 'rj': 5, 'ri': 0}"
+    },
+    {
+      "name": "S6c 0xA93E8 stb 清低 nibble 回写 [0x560]",
+      "ok": true,
+      "detail": "stb {'op1': 1, 'op2': 2, 'rj': 5, 'ri': 0}"
+    },
+    {
+      "name": "S6d 0xA93EA btstl u4=8 测 [0x560] bit3（ri=5）",
+      "ok": true,
+      "detail": "btstl {'op1': 8, 'op2': 8, 'u4': 8, 'ri': 5}"
+    },
+    {
+      "name": "S6e 0xA93EC beq 门控不通过跳 fallback 0xA9402",
+      "ok": true,
+      "detail": "beq {'op1': 14, 'cc': 2, 'rel9': 10}"
+    },
+    {
+      "name": "S6f 0xA93EE borh u4=8 ri=5（门通过后置回标志位）",
+      "ok": true,
+      "detail": "borh {'op1': 9, 'op2': 1, 'u4': 8, 'ri': 5}"
+    },
+    {
+      "name": "S7a 0xA93F0 r4=4（flag4）",
+      "ok": true,
+      "detail": "ldi:8 {'op1': 12, 'i8': 4, 'ri': 4}"
+    },
+    {
+      "name": "S7b 0xA93F2 r5=0x400（掩码）",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 1024, 'op2': 11, 'ri': 5}"
+    },
+    {
+      "name": "S7c 0xA93F6 r12=0xD0（set_flg svc）",
+      "ok": true,
+      "detail": "ldi:8 {'op1': 12, 'i8': 208, 'ri': 12}"
+    },
+    {
+      "name": "S7d 0xA93FA int 0x40 = set_flg(4,0x400)（bit3=1 路径）",
+      "ok": true,
+      "detail": "int {'op1': 1, 'op2': 15, 'u8': 64}"
+    },
+    {
+      "name": "S8a 0xA9402 = bit3=0 fallback 分支入口",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 284189, 'op2': 11, 'ri': 12}"
+    },
+    {
+      "name": "S8b 0xA943A r4=4",
+      "ok": true,
+      "detail": "ldi:8 {'op1': 12, 'i8': 4, 'ri': 4}"
+    },
+    {
+      "name": "S8c 0xA943C r5=0x400",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 1024, 'op2': 11, 'ri': 5}"
+    },
+    {
+      "name": "S8d 0xA9444 int 0x40 = set_flg(4,0x400)（fallback RAM 门控）",
+      "ok": true,
+      "detail": "int {'op1': 1, 'op2': 15, 'u8': 64}"
+    },
+    {
+      "name": "S8e 0xA9444 无独立直接调用者（回调 0xA93AE 内部分支站点）",
+      "ok": true,
+      "detail": "callers=[]"
+    },
+    {
+      "name": "S9a 0xA939E r5=0x100",
+      "ok": true,
+      "detail": "ldi:20 {'op1': 9, 'i20': 256, 'op2': 11, 'ri': 5}"
+    },
+    {
+      "name": "S9b 0xA93A6 int 0x40 = set_flg(4,0x100)",
+      "ok": true,
+      "detail": "int {'op1': 1, 'op2': 15, 'u8': 64}"
+    },
+    {
+      "name": "S10a cb 0xA9560 体内 int 数 = 0（清理/状态迁移回调，不直接置 flag4）",
+      "ok": true,
+      "detail": "ints=[]"
+    },
+    {
+      "name": "S10b 0xA957C st 清共享槽 0x3F0E4",
+      "ok": true,
+      "detail": "st {'op1': 1, 'op2': 4, 'rj': 12, 'ri': 0}"
+    },
+    {
+      "name": "S10c 0xA958A st 自注销槽 0x3F020",
+      "ok": true,
+      "detail": "st {'op1': 1, 'op2': 4, 'rj': 12, 'ri': 0}"
+    },
+    {
+      "name": "S11 0x560 块 ldi:20 直接引用恰为 5 处",
+      "ok": true,
+      "detail": "refs=['0xa81a8', '0xa8274', '0xa92f4', '0xa93b8', '0xa9560']"
+    },
+    {
+      "name": "S12a 回调 0xA93AE 无直接 call 调用者（仅经 0x3F07C 间接调用）",
+      "ok": true,
+      "detail": "callers=[]"
+    },
+    {
+      "name": "S12b 回调 0xA9560 无直接 call 调用者（仅经 0x3F020 间接调用）",
+      "ok": true,
+      "detail": "callers=[]"
+    },
+    {
+      "name": "S13 0x560 基址低字节置位 RMW 无 u4=8（门控 bit3 0x08 无固件写者）",
+      "ok": true,
+      "detail": "low_set_u4=[1] high_set_u4=[8]"
+    },
+    {
+      "name": "S14 模型 A 侧无 fr_request_irq(vec=0x11) 器件",
+      "ok": true,
+      "detail": "hits=0"
+    },
+    {
+      "name": "S14b 模型 A 侧无 fr_request_irq(vec=0x25) 器件",
+      "ok": true,
+      "detail": "hits=0"
+    },
+    {
+      "name": "B1 边界：vec 0x25 受理次数 = 0（A 侧显示/DMA 中断未建模）",
+      "ok": true,
+      "detail": "accepts25=0"
+    },
+    {
+      "name": "B2 边界：vec 0x11 受理次数 = 0（设备源未建模）",
+      "ok": true,
+      "detail": "accepts11=0"
+    },
+    {
+      "name": "B3 边界：派发器 0x080DDA / 0x0809F0 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "B4 边界：回调 0xA93AE / 0xA9560 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "B5 边界：set_flg(4,0x400) 两站点 0xA93FA/0xA9444 命中 0",
+      "ok": true,
+      "detail": "A=0 B=0"
+    },
+    {
+      "name": "B6 边界：Task6 仍 WAITING(flag4 0x780)，flag4 0x780 位仍为 0",
+      "ok": true,
+      "detail": "t6=00100004 wait=00000780 flag4=00000000"
+    }
+  ]
+}

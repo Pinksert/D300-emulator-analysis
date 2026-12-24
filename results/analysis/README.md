@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 117 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 120 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 117 篇报告）
+## 主题索引（全部 120 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -135,6 +135,9 @@
 | [r5_aux_dma.md](r5_aux_dma.md) | 辅助 DMA 静态修链 R5（纠正 `0x1A5436` 读 `0x401C0000+0x78`；`0x40180000` 无引用；`d300_lcd.c` 与 vec 0x27 ISR 对齐；aux3 上层静态不可达；5 配方会话已启动但观测未接线；12 PASS + 16 INFO） |
 | [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
 | [r14_flag4_sites.md](r14_flag4_sites.md) | R14：Task6 flag4 置位站点与 vec 0x25 槽 0x3F07C→0xA93AE 静态定位（10 PASS）；R15-C 更正门控为 `[0x560]` bit3 |
+| [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
+| [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
+| [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
 | [r15_task1_ipc.md](r15_task1_ipc.md) | R15-B：R13 自然链复测 + 延长 4s 观测——Task1 唤醒后未续跑（0x081492/0x081516/0x0AD144/0x0ACB28/0x0ACC12/0x0ACC32 全 0）；Task8 TCB/协议块/位图全 0；trace 显示 wai_flg→内核→idle；18 PASS |
 | [r15_flag4_chain.md](r15_flag4_chain.md) | R15-A：Task6 flag4 静态链补全——四 bit set_flg 站点/槽/向量映射（vec 0x11→0x3F020→0xA9560 无 int 自注销；0x3F0E4 状态机 0xA92E8→0xA9616；0x80/0x100/0x200/0x400 站点）；37 PASS |
 | [r15_a_vec25.md](r15_a_vec25.md) | R15-C：A 侧 vec 0x25 事件源边界——门控复核为 `[0x560]` bit3（非 0x45658），默认路径 0x081336 仅 ret，A 段无高地址 MMIO；证据不足不加器件模型（10 PASS） |
