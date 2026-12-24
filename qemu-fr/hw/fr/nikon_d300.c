@@ -364,6 +364,242 @@ static void d300_add_clk(MachineState *machine)
 }
 
 /*
+ * ---- A 侧 0x0050..0x0057 16 位重载定时器最小模型（RLT50，vec 0x19，默认关） ----
+ *
+ * 静态证据（data/A3000111.bin，TBR 0xFFC00）：
+ *   - 0x0AD67C（按 subtype 选重装值）在 0x0AD6B6/0x0AD6C0/0x0AD6CA/0x0AD6D4
+ *     对 0x04E1/0x1869/0x61A7/0xC34F 执行 dmovh @0x0050；0x0050 即 TMRLR，
+ *     四个常数 1:5:20:40（1,250/6,250/25,000/50,000 拍）。
+ *   - 0x0AD684..0x0AD6E4 对 0x0056/0x0057（TMCSR）做 RMW：清 CNTE(0x02)、
+ *     清 bit2，再依次 borl #8/#2/#1 → INTE(0x08)|CNTE(0x02)|TRG(0x01)=0x0B。
+ *   - init 尾部 0x0AD1F8/0x0AD1FC/0x0AD20A 注册回调 0x0ACBDA（vec 0x13）与
+ *     0x0ACAFE（vec 0x19）；0x0ACAFE 命中 0x41A56 bit7=0 分支后经 0x0AD67C
+ *     subtype=2 按 0x1869 重新武装（6,250,000ns ≈ 6.25ms）。注册槽：
+ *     0x0AD58E（vec 0x13）用 0x3F028，0x0AD67C（vec 0x19）用 0x3F040。
+ *
+ * 模型口径（替身，非真机周期精确建模）：
+ *   - 0x0050..0x0057 8 字节窗口：TMRLR=0x0050..0x0051，TMCSR=0x0056..0x0057；
+ *     大端影子字节供 RMW 回读。默认关（D300_A_RLT50 未开）时不建窗口，
+ *     保持既有 mmio RAM 语义（逐位不变）。
+ *   - 按 FR30 重载定时器手册：写 TRG(bit0)=1 且 CNTE(bit1)=1 时武装一次
+ *     （单次到期，不自动重载）；TRG 写 1 后自清（regs[7] &= ~0x01），避免
+ *     固件重装前 bandl #0xD 清 CNTE 后 TRG 仍为 1、borl #1 无法再触发。
+ *     到期时若 INTE(0x08)=1 则请求 vec/lvl；CNTE 清 0 则取消。
+ *   - 默认 cycle_ns=(TMRLR+1)*1000（1 拍 = 1µs；0x1869 → 6,250,000ns）；
+ *     D300_A_RLT50_DELAY_US>0 时用固定微秒数覆盖（诊断加速用）。
+ *   - D300_A_RLT50_VEC 默认 0x19，D300_A_RLT50_LVL 默认 0x10；
+ *     D300_A_RLT50_LOG=1 记录每次读写；武装/触发事件始终记 LOG_UNIMP。
+ */
+#define D300_A_RLT50_BASE 0x0050
+#define D300_A_RLT50_SIZE 8
+
+typedef struct D300ARlt50 {
+    MemoryRegion iomem;
+    CPUArchState *env;
+    uint8_t regs[D300_A_RLT50_SIZE];
+    uint8_t vec;
+    uint8_t level;
+    int64_t forced_ns;        /* >0：固定周期覆盖（_DELAY_US） */
+    QEMUTimer *timer;
+    bool pending;
+    bool log_all;
+    uint32_t reads;
+    uint32_t writes;
+    uint32_t arms;
+    uint32_t fires;
+} D300ARlt50;
+
+static uint16_t d300_a_rlt50_tmrlr(const D300ARlt50 *s)
+{
+    return (uint16_t)(((uint16_t)s->regs[0] << 8) | s->regs[1]);
+}
+
+static uint16_t d300_a_rlt50_tmcsr(const D300ARlt50 *s)
+{
+    return (uint16_t)(((uint16_t)s->regs[6] << 8) | s->regs[7]);
+}
+
+static void d300_a_rlt50_set_tmcsr(D300ARlt50 *s, uint16_t v)
+{
+    s->regs[6] = (uint8_t)(v >> 8);
+    s->regs[7] = (uint8_t)(v & 0xFF);
+}
+
+static void d300_a_rlt50_timer_cb(void *opaque)
+{
+    D300ARlt50 *s = opaque;
+    uint16_t cs;
+
+    s->pending = false;
+    cs = d300_a_rlt50_tmcsr(s);
+    if (!(cs & 0x0002u)) {
+        return;
+    }
+    s->fires++;
+    if (cs & 0x0008u) {
+        if (s->env) {
+            fr_request_irq(s->env, s->vec, s->level);
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-RLT50: TMRLR=0x%04x fire #%u → vec=0x%02x lvl=0x%02x\n",
+                      d300_a_rlt50_tmrlr(s), s->fires, s->vec, s->level);
+    } else {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-RLT50: TMRLR=0x%04x underflow #%u (INTE=0, no IRQ)\n",
+                      d300_a_rlt50_tmrlr(s), s->fires);
+    }
+}
+
+static uint64_t d300_a_rlt50_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300ARlt50 *s = opaque;
+    uint64_t v = 0;
+    unsigned i;
+
+    if (off >= D300_A_RLT50_SIZE) {
+        return 0;
+    }
+    if (off + size > D300_A_RLT50_SIZE) {
+        size = (unsigned)(D300_A_RLT50_SIZE - off);
+    }
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | s->regs[off + i];
+    }
+    s->reads++;
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-RLT50: rd 0x%04llx = 0x%0*llx (size=%u)\n",
+                      (unsigned long long)(D300_A_RLT50_BASE + off),
+                      (int)(size * 2), (unsigned long long)v, size);
+    }
+    return v;
+}
+
+static void d300_a_rlt50_write(void *opaque, hwaddr off, uint64_t val,
+                               unsigned size)
+{
+    D300ARlt50 *s = opaque;
+    unsigned i;
+    bool touched_tmrlr = false;
+    bool touched_tmcsr = false;
+
+    if (off >= D300_A_RLT50_SIZE) {
+        return;
+    }
+    if (off + size > D300_A_RLT50_SIZE) {
+        size = (unsigned)(D300_A_RLT50_SIZE - off);
+    }
+    for (i = 0; i < size; i++) {
+        uint8_t b = (uint8_t)(val >> (8 * (size - 1 - i)));
+        s->regs[off + i] = b;
+        if (off + i <= 1) {
+            touched_tmrlr = true;
+        }
+        if (off + i >= 6) {
+            touched_tmcsr = true;
+        }
+    }
+    s->writes++;
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-RLT50: wr 0x%04llx size=%u → TMRLR=0x%04x "
+                      "TMCSR=0x%04x\n",
+                      (unsigned long long)(D300_A_RLT50_BASE + off), size,
+                      d300_a_rlt50_tmrlr(s), d300_a_rlt50_tmcsr(s));
+    }
+    if (touched_tmrlr) {
+        qemu_log_mask(LOG_UNIMP, "FR-A-RLT50: TMRLR <- 0x%04x\n",
+                      d300_a_rlt50_tmrlr(s));
+    }
+    if (touched_tmcsr) {
+        uint16_t cs = d300_a_rlt50_tmcsr(s);
+
+        if (cs & 0x0001u) {
+            /* TRG 写 1 自清：保证每次重装都能重新武装 */
+            cs &= (uint16_t)~0x0001u;
+            d300_a_rlt50_set_tmcsr(s, cs);
+            if (cs & 0x0002u) {
+                int64_t ns = s->forced_ns > 0
+                    ? s->forced_ns
+                    : ((int64_t)d300_a_rlt50_tmrlr(s) + 1) * 1000LL;
+                timer_mod(s->timer,
+                          qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
+                s->pending = true;
+                s->arms++;
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-RLT50: arm %lldns → vec=0x%02x lvl=0x%02x "
+                              "(#%u)\n",
+                              (long long)ns, s->vec, s->level, s->arms);
+            } else {
+                if (s->pending) {
+                    timer_del(s->timer);
+                    s->pending = false;
+                }
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-RLT50: TRG with CNTE=0 → stop\n");
+            }
+        } else if (!(cs & 0x0002u) && s->pending) {
+            timer_del(s->timer);
+            s->pending = false;
+            qemu_log_mask(LOG_UNIMP, "FR-A-RLT50: CNTE cleared → disarm\n");
+        }
+    }
+}
+
+static const MemoryRegionOps d300_a_rlt50_ops = {
+    .read = d300_a_rlt50_read,
+    .write = d300_a_rlt50_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+    .impl = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static void d300_a_rlt50_reset(void *opaque)
+{
+    D300ARlt50 *s = opaque;
+
+    if (s->timer) {
+        timer_del(s->timer);
+    }
+    if (s->pending && s->env) {
+        fr_cancel_irq(s->env, s->vec);
+    }
+    memset(s->regs, 0, sizeof(s->regs));
+    s->pending = false;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-RLT50: reset (vec=0x%02x lvl=0x%02x)\n",
+                  s->vec, s->level);
+}
+
+static void d300_add_a_rlt50(MachineState *machine, CPUArchState *env)
+{
+    D300ARlt50 *s = g_new0(D300ARlt50, 1);
+    const char *vs = getenv("D300_A_RLT50_VEC");
+    const char *ls = getenv("D300_A_RLT50_LVL");
+    const char *ds = getenv("D300_A_RLT50_DELAY_US");
+
+    (void)machine;
+    s->env = env;
+    s->vec = (vs && vs[0]) ? (uint8_t)strtoul(vs, NULL, 0) : 0x19u;
+    s->level = (ls && ls[0]) ? (uint8_t)strtoul(ls, NULL, 0) : 0x10u;
+    s->forced_ns = (ds && ds[0]) ? strtoll(ds, NULL, 0) * 1000LL : 0;
+    if (s->forced_ns < 0) {
+        s->forced_ns = 0;
+    }
+    s->log_all = d300_env_on("D300_A_RLT50_LOG");
+    s->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_rlt50_timer_cb, s);
+    memory_region_init_io(&s->iomem, NULL, &d300_a_rlt50_ops, s,
+                          "d300-a.rlt50", D300_A_RLT50_SIZE);
+    memory_region_add_subregion_overlap(get_system_memory(), D300_A_RLT50_BASE,
+                                        &s->iomem, 2);
+    qemu_register_reset(d300_a_rlt50_reset, s);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-RLT50: 0x0050..0x0057 TMRLR/TMCSR 已建模 "
+                  "(vec=0x%02x lvl=0x%02x delay=%lldns log=%d)\n",
+                  s->vec, s->level, (long long)s->forced_ns, (int)s->log_all);
+}
+
+/*
  * ---- 0x40070000 B 侧外设（vec 0x37 / 0x38）最小替身（默认关） ----
  *
  * 静态证据（data/B3000112.bin，TBR 0xEFC00）：
@@ -1371,6 +1607,9 @@ static void d300_a_init(MachineState *machine)
                               "d300-a.d592", 16);
         memory_region_add_subregion_overlap(get_system_memory(), 0x590,
                                             &d->iomem, 3);
+    }
+    if (d300_env_on("D300_A_RLT50")) {
+        d300_add_a_rlt50(machine, cpu ? &cpu->env : NULL);
     }
     /*
      * 0x44（请求调度）+ 0x3F4/0x3FC（优先级编码器），与 d300_b_init 的

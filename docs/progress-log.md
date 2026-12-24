@@ -1,9 +1,10 @@
-# 进展日志（Round 2–Round 23）
+# 进展日志（Round 2–Round 24）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
 ## 目录
 
+1. [Round 24（2026-12-24）](#round-242026-12-24)
 1. [Round 23（2026-12-24）](#round-232026-12-24)
 1. [Round 22（2026-12-24）](#round-222026-12-24)
 1. [Round 21（2026-12-24）](#round-212026-12-24)
@@ -33,6 +34,11 @@
 22. [按键与外设](#按键与外设)
 23. [断言诚实性审计（2026-12-22）](#断言诚实性审计2026-12-22)
 24. [全量验收](#全量验收)
+
+## Round 24（2026-12-24）
+
+- **A 侧 RLT50 默认关最小模型与 Task8 诊断链路（R24）**（[`r24_rlt50.md`](../results/analysis/r24_rlt50.md)，`probe_r24_rlt50.py` **71 PASS / 0 FAIL / 22 INFO**）：按交接文档 §三 在 `qemu-fr/hw/fr/nikon_d300.c` 新增默认关 `D300_A_RLT50`（仅 `D300_A_RLT50=1` 时挂载 `0x0050..0x0057` 8B 影子窗口：TMRLR `0x50..0x51`、TMCSR `0x56..0x57`；默认 vec `0x19`/lvl `0x10`，`delay=(TMRLR+1)*1000ns`，写 `TRG` bit0=1 且 `CNTE`=1 单次武装、`TRG` 写 1 自清修复固件重装后无法周期重触发；旋钮 `D300_A_RLT50_VEC/_LVL/_DELAY_US/_LOG`），`bash qemu-fr/tools/rebuild.sh` 增量编译通过。静态复核：Task8 状态机 `0x0ACAFE..0x0AD558` 内对 `0x0AD58E`/`0x0AD67C` 的直接 `call` 目标各 9/7 处、`ldi:20` 载入点 5/6 处；init 尾部 `0x0AD1F8/0x0AD1FC/0x0AD20A` 三 call 与 `0x0AD6B6/6C0/6CA/6D4` 四重装常量（`0x04E1/0x1869/0x61A7/0xC34F`）复核一致；B 侧 `0x0404A2 btstl #2` + `0x0404A4 bne→0x0404AA` 极性更正（bit1=1 早退分支，跳过后续 `0x40070012=0xC0` 写块；R23-B 原记相反）。动态：默认关 RLT50 日志 0 行、`0x50..0x57=186900000000000b`、Task8 TCB `state=0x10`/SP=0/栈全 0，自然 17.2M 步未截断 `cb_a/cb_b/entry8/slp_int/u3_isr/wup8` 全 0、UART1 7 对仍 7×vec 0x23 + 7×vec 0x1E；仅开 RLT50（3.2s）157 arm/156 fire/156 次 vec 0x19 受理、CB_A 156 命中、`TMCSR` 末态 `0x0A`（TRG 自清），Task8 仍休眠；`_VEC=0x1A/_LVL=0x11/_DELAY_US=300/_LOG=1` 旋钮生效（banner `vec=0x1a lvl=0x11 delay=300000ns log=1`、wr=11/rd=12、vec 0x1A 受理 1 次）；RLT50 + `D300_A_TICK2=1`（vec 0x13，2400ms）在 `0x0ACE84 int #0x40` 只读观测 `0x45980=0x45B30`、TCB+8 `0x10→0`、TCB+24 SP `0→0x4699C`、终态 `state=0x00010004`/栈 29/64 非零；UART3 vec 0x24 喂 `01 00 FE` 后 `u3_isr=3/wup8=3/ret8=1/t8_rx=5/t8_tmr=5`，Task1 侧 `0x08231A/0x0815C8/0x0815E0/0x081622` 各 1 命中、flag9 值 `0x00048704`（bit15=0x8000 置位）、`0x0AD112/0x082572` 仍 0 命中。**边界**：所有动态结论均来自 QEMU 诊断激励（RLT50 替身 + TICK2 + 手工 UART 帧），不等同真实 D300 硬件或自然启动；`D300_A_RLT50` 非硅级周期精确模型；交接文档中的 858 行/21-64/15-13 数值与本轮实测口径差异已在报告如实注明。
+- **验证**：本轮修改 `qemu-fr/hw/fr/nikon_d300.c`（新增默认关 `D300_A_RLT50`，+239 行 = 模型块 236 行 + `d300_a_init` 挂接 3 行，未新增文件/未改 meson）+ `bash qemu-fr/tools/rebuild.sh` 增量重编通过；新增 `probe_r24_rlt50.py`、报告 `r24_rlt50.md`、产物目录 `r24_rlt50/`；`audit_assertions.py qemu-fr/tools` **PASS（154 个工具 0 FAIL / 75 条既有 WARN）**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r24.log`）。
 
 ## Round 23（2026-12-24）
 

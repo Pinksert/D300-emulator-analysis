@@ -1,0 +1,988 @@
+{
+ "meta": {
+  "probe": "probe_r24_rlt50.py",
+  "round": 24,
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr": 1047552,
+  "keep_trace": false,
+  "note": "诊断激励下的 QEMU 仿真结论；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr": 1047552,
+  "vectors": {
+   "0x13": {
+    "slot": "0x0FFFB0",
+    "tramp": "0x080A54",
+    "exp": "0x080A54",
+    "match": true
+   },
+   "0x14": {
+    "slot": "0x0FFFAC",
+    "tramp": "0x080A86",
+    "exp": "0x080A86",
+    "match": true
+   },
+   "0x19": {
+    "slot": "0x0FFF98",
+    "tramp": "0x080B78",
+    "exp": "0x080B78",
+    "match": true
+   },
+   "0x1A": {
+    "slot": "0x0FFF94",
+    "tramp": "0x080BA6",
+    "exp": "0x080BA6",
+    "match": true
+   }
+  },
+  "range": "0x0ACAFE..0x0AD558",
+  "registrars": {
+   "reg1314": {
+    "entry": "0x0AD58E",
+    "direct_calls": [
+     "0x0AD020",
+     "0x0AD1F8",
+     "0x0AD232",
+     "0x0AD392",
+     "0x0AD3BE",
+     "0x0AD3DC",
+     "0x0AD3F2",
+     "0x0AD450",
+     "0x0AD502"
+    ],
+    "ldi_sites": [
+     "0x0ACBF6",
+     "0x0ACCBA",
+     "0x0ACD24",
+     "0x0ACD48",
+     "0x0ACD5E"
+    ]
+   },
+   "reg191A": {
+    "entry": "0x0AD67C",
+    "direct_calls": [
+     "0x0AD20A",
+     "0x0AD41C",
+     "0x0AD428",
+     "0x0AD4E0",
+     "0x0AD4EC",
+     "0x0AD53E",
+     "0x0AD548"
+    ],
+    "ldi_sites": [
+     "0x0ACB34",
+     "0x0ACBBC",
+     "0x0ACBCA",
+     "0x0ACCF8",
+     "0x0ACD06",
+     "0x0ACD36"
+    ]
+   }
+  },
+  "init_tail_calls": [
+   {
+    "pc": "0x0AD1F8",
+    "mn": "call:d",
+    "target": "0x0AD58E"
+   },
+   {
+    "pc": "0x0AD1FC",
+    "mn": "call:d",
+    "target": "0x0AD56C"
+   },
+   {
+    "pc": "0x0AD20A",
+    "mn": "call:d",
+    "target": "0x0AD67C"
+   }
+  ],
+  "rlt_consts": [
+   {
+    "pc": "0x0AD6B6",
+    "mn": "ldi:20",
+    "imm": "0x04E1"
+   },
+   {
+    "pc": "0x0AD6C0",
+    "mn": "ldi:20",
+    "imm": "0x1869"
+   },
+   {
+    "pc": "0x0AD6CA",
+    "mn": "ldi:20",
+    "imm": "0x61A7"
+   },
+   {
+    "pc": "0x0AD6D4",
+    "mn": "ldi:20",
+    "imm": "0xC34F"
+   }
+  ],
+  "b_gate": {
+   "file": "B3000112.bin",
+   "decode": {
+    "0x04049E": {
+     "mn": "ldi:20",
+     "imm": "0x4F",
+     "target": null
+    },
+    "0x0404A2": {
+     "mn": "btstl",
+     "imm": "0x2",
+     "target": null
+    },
+    "0x0404A4": {
+     "mn": "bne",
+     "imm": null,
+     "target": "0x0404AA"
+    },
+    "0x0404B0": {
+     "mn": "ldi:32",
+     "imm": "0x40070012",
+     "target": null
+    },
+    "0x0404B6": {
+     "mn": "ldi:8",
+     "imm": "0xC0",
+     "target": null
+    },
+    "0x0404B8": {
+     "mn": "sth",
+     "imm": null,
+     "target": null
+    }
+   }
+  }
+ },
+ "cases": {
+  "off": {
+   "tag": "off",
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1"
+   },
+   "trace_limit": 20000000,
+   "mem": {
+    "curr_tcb": "0x000459FC",
+    "data50": "186900000000000b",
+    "tcb8": [
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "00",
+     "00",
+     "10",
+     "00",
+     "04",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "0F",
+     "E0",
+     "D4",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "5C",
+     "38"
+    ],
+    "tcb8_state": "0x00000010",
+    "tcb8_sp": "0x00000000",
+    "stack8_nonzero": 0,
+    "flag4": "00045ad800045ad800000000000fe1b4",
+    "flag9": "00045cb800045cb800040704000fe204",
+    "flag9_value": "0x00040704",
+    "slot_13": "0x000ACBDA",
+    "slot_19": "0x000ACAFE",
+    "slot_1a": "0x00000000",
+    "pc_final": "0x0CE136",
+    "ssp": "0x04616C"
+   },
+   "stopped_by": "duration",
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "trace": {
+    "total_steps": 17200030,
+    "truncated": false,
+    "counts": {
+     "init": 1,
+     "reg1314": 1,
+     "t8_tmr": 1,
+     "reg191A": 1
+    },
+    "first": {
+     "init": 14450220,
+     "reg1314": 14450885,
+     "t8_tmr": 14450905,
+     "reg191A": 14450920
+    }
+   },
+   "log": {
+    "lines": 3472,
+    "rlt_lines": 0,
+    "arms": 0,
+    "fires": 0,
+    "writes": 0,
+    "reads": 0,
+    "tmrlr_writes": 0,
+    "first_arm": null,
+    "first_fire": null,
+    "first_write": null,
+    "first_read": null,
+    "banner": null,
+    "accepts": {
+     "2B": 1547,
+     "3F": 45,
+     "23": 7,
+     "1E": 7
+    },
+    "obs": null,
+    "dumps": 0,
+    "dump0_state": null,
+    "dump0_sp": null,
+    "dump0_head": null
+   }
+  },
+  "rlt_only": {
+   "tag": "rlt_only",
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_RLT50": "1"
+   },
+   "trace_limit": 20000000,
+   "mem": {
+    "curr_tcb": "0x000459FC",
+    "data50": "186900000000000a",
+    "tcb8": [
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "00",
+     "00",
+     "10",
+     "00",
+     "04",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "0F",
+     "E0",
+     "D4",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "5C",
+     "38"
+    ],
+    "tcb8_state": "0x00000010",
+    "tcb8_sp": "0x00000000",
+    "stack8_nonzero": 0,
+    "flag4": "00045ad800045ad800000000000fe1b4",
+    "flag9": "00045cb800045cb800040704000fe204",
+    "flag9_value": "0x00040704",
+    "slot_13": "0x000ACBDA",
+    "slot_19": "0x000ACAFE",
+    "slot_1a": "0x00000000",
+    "pc_final": "0x0CE136",
+    "ssp": "0x04616C"
+   },
+   "stopped_by": "duration",
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "trace": {
+    "total_steps": 18288088,
+    "truncated": false,
+    "counts": {
+     "init": 1,
+     "reg1314": 1,
+     "t8_tmr": 1,
+     "reg191A": 157,
+     "cb_a": 156
+    },
+    "first": {
+     "init": 15488898,
+     "reg1314": 15489001,
+     "t8_tmr": 15489021,
+     "reg191A": 15489036,
+     "cb_a": 15494969
+    }
+   },
+   "log": {
+    "lines": 4100,
+    "rlt_lines": 473,
+    "arms": 157,
+    "fires": 156,
+    "writes": 0,
+    "reads": 0,
+    "tmrlr_writes": 158,
+    "first_arm": "FR-A-RLT50: arm 6250000ns → vec=0x19 lvl=0x10 (#1)",
+    "first_fire": "FR-A-RLT50: TMRLR=0x1869 fire #1 → vec=0x19 lvl=0x10",
+    "first_write": null,
+    "first_read": null,
+    "banner": {
+     "vec": 25,
+     "lvl": 16,
+     "delay_ns": 0,
+     "log": 0
+    },
+    "accepts": {
+     "2B": 1544,
+     "3F": 45,
+     "23": 7,
+     "1E": 7,
+     "19": 156
+    },
+    "obs": null,
+    "dumps": 0,
+    "dump0_state": null,
+    "dump0_sp": null,
+    "dump0_head": null
+   }
+  },
+  "knob": {
+   "tag": "knob",
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_RLT50": "1",
+    "D300_A_RLT50_VEC": "0x1A",
+    "D300_A_RLT50_LVL": "0x11",
+    "D300_A_RLT50_DELAY_US": "300",
+    "D300_A_RLT50_LOG": "1"
+   },
+   "trace_limit": 20000000,
+   "mem": {
+    "curr_tcb": "0x000459FC",
+    "data50": "186900000000000a",
+    "tcb8": [
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "00",
+     "00",
+     "10",
+     "00",
+     "04",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "0F",
+     "E0",
+     "D4",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "5C",
+     "38"
+    ],
+    "tcb8_state": "0x00000010",
+    "tcb8_sp": "0x00000000",
+    "stack8_nonzero": 0,
+    "flag4": "00045ad800045ad800000000000fe1b4",
+    "flag9": "00045cb800045cb800040704000fe204",
+    "flag9_value": "0x00040704",
+    "slot_13": "0x000ACBDA",
+    "slot_19": "0x000ACAFE",
+    "slot_1a": "0x00000000",
+    "pc_final": "0x0CE136",
+    "ssp": "0x04616C"
+   },
+   "stopped_by": "duration",
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "trace": {
+    "total_steps": 17801005,
+    "truncated": false,
+    "counts": {
+     "init": 1,
+     "reg1314": 1,
+     "t8_tmr": 1,
+     "reg191A": 1
+    },
+    "first": {
+     "init": 14855953,
+     "reg1314": 14856056,
+     "t8_tmr": 14856076,
+     "reg191A": 14856389
+    }
+   },
+   "log": {
+    "lines": 3497,
+    "rlt_lines": 29,
+    "arms": 1,
+    "fires": 1,
+    "writes": 11,
+    "reads": 12,
+    "tmrlr_writes": 2,
+    "first_arm": "FR-A-RLT50: arm 300000ns → vec=0x1a lvl=0x11 (#1)",
+    "first_fire": "FR-A-RLT50: TMRLR=0x1869 fire #1 → vec=0x1a lvl=0x11",
+    "first_write": "FR-A-RLT50: wr 0x0056 size=2 → TMRLR=0x0000 TMCSR=0x0000",
+    "first_read": "FR-A-RLT50: rd 0x0057 = 0x00 (size=1)",
+    "banner": {
+     "vec": 26,
+     "lvl": 17,
+     "delay_ns": 300000,
+     "log": 1
+    },
+    "accepts": {
+     "2B": 1541,
+     "3F": 45,
+     "23": 7,
+     "1E": 7,
+     "1A": 1
+    },
+    "obs": null,
+    "dumps": 0,
+    "dump0_state": null,
+    "dump0_sp": null,
+    "dump0_head": null
+   }
+  },
+  "task8": {
+   "tag": "task8",
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_UART3": "1",
+    "D300_A_UART3_IRQ": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1",
+    "D300_A_RLT50": "1",
+    "D300_A_TICK2": "1",
+    "D300_TIMER2_VEC": "0x13",
+    "D300_TIMER2_MS": "2400"
+   },
+   "trace_limit": 20000000,
+   "mem": {
+    "curr_tcb": "0x00045B88",
+    "data50": "1869000000000000",
+    "tcb8": [
+     "00",
+     "04",
+     "59",
+     "A0",
+     "00",
+     "04",
+     "59",
+     "A0",
+     "00",
+     "01",
+     "00",
+     "04",
+     "00",
+     "04",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "69",
+     "74",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "DA",
+     "00",
+     "00",
+     "00",
+     "0F",
+     "E0",
+     "D4",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "5C",
+     "C8"
+    ],
+    "tcb8_state": "0x00010004",
+    "tcb8_sp": "0x00046974",
+    "stack8_nonzero": 29,
+    "flag4": "00045ad8000459fc00000000000fe1b4",
+    "flag9": "00045cb800045cb800048704000fe204",
+    "flag9_value": "0x00048704",
+    "slot_13": "0x00000000",
+    "slot_19": "0x00000000",
+    "slot_1a": "0x00000000",
+    "pc_final": "0x0CA902",
+    "ssp": "0x04616C"
+   },
+   "stopped_by": "pc",
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "trace": {
+    "total_steps": 19998282,
+    "truncated": false,
+    "counts": {
+     "init": 1,
+     "reg1314": 2,
+     "t8_tmr": 3,
+     "reg191A": 40,
+     "cb_a": 40,
+     "cb_b": 1,
+     "sta_a": 1,
+     "entry8": 1,
+     "slp_fn": 1,
+     "slp_int": 1
+    },
+    "first": {
+     "init": 14485817,
+     "reg1314": 14485920,
+     "t8_tmr": 14485940,
+     "reg191A": 14485955,
+     "cb_a": 14491057,
+     "cb_b": 15681082,
+     "sta_a": 15706156,
+     "entry8": 15706360,
+     "slp_fn": 15706655,
+     "slp_int": 15706770
+    }
+   },
+   "log": {
+    "lines": 9391,
+    "rlt_lines": 123,
+    "arms": 40,
+    "fires": 40,
+    "writes": 0,
+    "reads": 0,
+    "tmrlr_writes": 41,
+    "first_arm": "FR-A-RLT50: arm 6250000ns → vec=0x19 lvl=0x10 (#1)",
+    "first_fire": "FR-A-RLT50: TMRLR=0x1869 fire #1 → vec=0x19 lvl=0x10",
+    "first_write": null,
+    "first_read": null,
+    "banner": {
+     "vec": 25,
+     "lvl": 16,
+     "delay_ns": 0,
+     "log": 0
+    },
+    "accepts": {
+     "2B": 4247,
+     "3F": 57,
+     "23": 7,
+     "1E": 7,
+     "19": 40,
+     "13": 3
+    },
+    "obs": {
+     "addr": 285056,
+     "value": 285488,
+     "pc": 708228,
+     "step": 15706770
+    },
+    "dumps": 1,
+    "dump0_state": 0,
+    "dump0_sp": 289180,
+    "dump0_head": "000459A0000459A0000000000004000000000000FFFFFFFF0004699CFFFFFFFF00000000000FE0D4FFFFFFFF00045C38"
+   }
+  },
+  "full": {
+   "tag": "full",
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_UART3": "1",
+    "D300_A_UART3_IRQ": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1",
+    "D300_A_RLT50": "1",
+    "D300_A_TICK2": "1",
+    "D300_TIMER2_VEC": "0x13",
+    "D300_TIMER2_MS": "2400"
+   },
+   "trace_limit": 36000000,
+   "mem": {
+    "curr_tcb": "0x00045B88",
+    "data50": "1869000000000000",
+    "tcb8": [
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "04",
+     "5B",
+     "30",
+     "00",
+     "00",
+     "00",
+     "10",
+     "00",
+     "04",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "69",
+     "7C",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "DA",
+     "00",
+     "00",
+     "00",
+     "0F",
+     "E0",
+     "D4",
+     "FF",
+     "FF",
+     "FF",
+     "FF",
+     "00",
+     "04",
+     "5C",
+     "C8"
+    ],
+    "tcb8_state": "0x00000010",
+    "tcb8_sp": "0x0004697C",
+    "stack8_nonzero": 32,
+    "flag4": "00045ad8000459fc00000000000fe1b4",
+    "flag9": "00045cb800045cb800048704000fe204",
+    "flag9_value": "0x00048704",
+    "slot_13": "0x00000000",
+    "slot_19": "0x00000000",
+    "slot_1a": "0x00000000",
+    "pc_final": "0x0CAAD6",
+    "ssp": "0x04616C"
+   },
+   "stopped_by": "pc",
+   "sent": {
+    "u1": 7,
+    "u3": 1
+   },
+   "trace": {
+    "total_steps": 35996347,
+    "truncated": false,
+    "counts": {
+     "init": 1,
+     "reg1314": 10,
+     "t8_tmr": 5,
+     "reg191A": 263,
+     "cb_a": 255,
+     "cb_b": 1,
+     "sta_a": 1,
+     "entry8": 1,
+     "slp_fn": 1,
+     "slp_int": 1,
+     "u3_isr": 3,
+     "t8_rx": 5,
+     "wup8": 3,
+     "ret8": 1,
+     "t1_setflg": 1,
+     "t1_ret_a": 1,
+     "t1_ret_b": 1,
+     "t1_wai": 1
+    },
+    "first": {
+     "init": 14406088,
+     "reg1314": 14406191,
+     "t8_tmr": 14406211,
+     "reg191A": 14406226,
+     "cb_a": 14411670,
+     "cb_b": 15174804,
+     "sta_a": 15193792,
+     "entry8": 15194309,
+     "slp_fn": 15194604,
+     "slp_int": 15194719,
+     "u3_isr": 15991108,
+     "t8_rx": 15991152,
+     "wup8": 15991194,
+     "ret8": 15992230,
+     "t1_setflg": 23222502,
+     "t1_ret_a": 23222758,
+     "t1_ret_b": 23222768,
+     "t1_wai": 23222777
+    }
+   },
+   "log": {
+    "lines": 14315,
+    "rlt_lines": 777,
+    "arms": 258,
+    "fires": 257,
+    "writes": 0,
+    "reads": 0,
+    "tmrlr_writes": 259,
+    "first_arm": "FR-A-RLT50: arm 6250000ns → vec=0x19 lvl=0x10 (#1)",
+    "first_fire": "FR-A-RLT50: TMRLR=0x1869 fire #1 → vec=0x19 lvl=0x10",
+    "first_write": null,
+    "first_read": null,
+    "banner": {
+     "vec": 25,
+     "lvl": 16,
+     "delay_ns": 0,
+     "log": 0
+    },
+    "accepts": {
+     "2B": 6248,
+     "3F": 65,
+     "23": 7,
+     "1E": 7,
+     "19": 257,
+     "13": 5,
+     "24": 3
+    },
+    "obs": {
+     "addr": 285056,
+     "value": 285488,
+     "pc": 708228,
+     "step": 15194719
+    },
+    "dumps": 1,
+    "dump0_state": 0,
+    "dump0_sp": 289180,
+    "dump0_head": "000459A0000459A0000000000004000000000000FFFFFFFF0004699CFFFFFFFF00000000000FE0D4FFFFFFFF00045C38"
+   }
+  }
+ },
+ "counts": {
+  "passed": 71,
+  "failed": 0,
+  "info": 22
+ },
+ "infos": [
+  [
+   "static",
+   "0x0AD58E 调用点：直接 call=['0x0AD020', '0x0AD1F8', '0x0AD232', '0x0AD392', '0x0AD3BE', '0x0AD3DC', '0x0AD3F2', '0x0AD450', '0x0AD502']；ldi=['0x0ACBF6', '0x0ACCBA', '0x0ACD24', '0x0ACD48', '0x0ACD5E']"
+  ],
+  [
+   "static",
+   "0x0AD67C 调用点：直接 call=['0x0AD20A', '0x0AD41C', '0x0AD428', '0x0AD4E0', '0x0AD4EC', '0x0AD53E', '0x0AD548']；ldi=['0x0ACB34', '0x0ACBBC', '0x0ACBCA', '0x0ACCF8', '0x0ACD06', '0x0ACD36']"
+  ],
+  [
+   "static",
+   "B 侧门控极性：0x0404A4 bne→0x0404AA（bit1=1 早退分支，跳过后续 0x40070012=0xC0 写块）；bit1=0 沿 0x0404A6.. 路径"
+  ],
+  [
+   "case_off",
+   "stop=duration sent=u1=7/u3=0 steps=17200030 truncated=False accepts={'2B': 1547, '3F': 45, '23': 7, '1E': 7}"
+  ],
+  [
+   "case_off",
+   "mem curr_tcb=0x000459FC tcb_state=0x00000010 sp=0x00000000 stack_nz=0 data50=186900000000000b slots=0x000ACBDA/0x000ACAFE"
+  ],
+  [
+   "case_off",
+   "rlt lines=0 arms=0 fires=0 wr=0 rd=0 banner=None obs=None dump_state=None dump_sp=None"
+  ],
+  [
+   "case_rlt_only",
+   "stop=duration sent=u1=7/u3=0 steps=18288088 truncated=False accepts={'2B': 1544, '3F': 45, '23': 7, '1E': 7, '19': 156}"
+  ],
+  [
+   "case_rlt_only",
+   "mem curr_tcb=0x000459FC tcb_state=0x00000010 sp=0x00000000 stack_nz=0 data50=186900000000000a slots=0x000ACBDA/0x000ACAFE"
+  ],
+  [
+   "case_rlt_only",
+   "rlt lines=473 arms=157 fires=156 wr=0 rd=0 banner={'vec': 25, 'lvl': 16, 'delay_ns': 0, 'log': 0} obs=None dump_state=None dump_sp=None"
+  ],
+  [
+   "case_knob",
+   "stop=duration sent=u1=7/u3=0 steps=17801005 truncated=False accepts={'2B': 1541, '3F': 45, '23': 7, '1E': 7, '1A': 1}"
+  ],
+  [
+   "case_knob",
+   "mem curr_tcb=0x000459FC tcb_state=0x00000010 sp=0x00000000 stack_nz=0 data50=186900000000000a slots=0x000ACBDA/0x000ACAFE"
+  ],
+  [
+   "case_knob",
+   "rlt lines=29 arms=1 fires=1 wr=11 rd=12 banner={'vec': 26, 'lvl': 17, 'delay_ns': 300000, 'log': 1} obs=None dump_state=None dump_sp=None"
+  ],
+  [
+   "case_task8",
+   "stop=pc sent=u1=7/u3=0 steps=19998282 truncated=False accepts={'2B': 4247, '3F': 57, '23': 7, '1E': 7, '19': 40, '13': 3}"
+  ],
+  [
+   "case_task8",
+   "mem curr_tcb=0x00045B88 tcb_state=0x00010004 sp=0x00046974 stack_nz=29 data50=1869000000000000 slots=0x00000000/0x00000000"
+  ],
+  [
+   "case_task8",
+   "rlt lines=123 arms=40 fires=40 wr=0 rd=0 banner={'vec': 25, 'lvl': 16, 'delay_ns': 0, 'log': 0} obs={'addr': 285056, 'value': 285488, 'pc': 708228, 'step': 15706770} dump_state=0 dump_sp=289180"
+  ],
+  [
+   "case_full",
+   "stop=pc sent=u1=7/u3=1 steps=35996347 truncated=False accepts={'2B': 6248, '3F': 65, '23': 7, '1E': 7, '19': 257, '13': 5, '24': 3}"
+  ],
+  [
+   "case_full",
+   "mem curr_tcb=0x00045B88 tcb_state=0x00000010 sp=0x0004697C stack_nz=32 data50=1869000000000000 slots=0x00000000/0x00000000"
+  ],
+  [
+   "case_full",
+   "rlt lines=777 arms=258 fires=257 wr=0 rd=0 banner={'vec': 25, 'lvl': 16, 'delay_ns': 0, 'log': 0} obs={'addr': 285056, 'value': 285488, 'pc': 708228, 'step': 15194719} dump_state=0 dump_sp=289180"
+  ],
+  [
+   "task8",
+   "dump0 head=000459A0000459A0000000000004000000000000FFFFFFFF0004699CFFFFFFFF00000000000FE0D4FFFFFFFF00045C38 stack_final_nz=29/64"
+  ],
+  [
+   "full",
+   "trace key counts={\"ad144\": 0, \"cb_a\": 255, \"cb_b\": 1, \"entry8\": 1, \"slp_fn\": 1, \"slp_int\": 1, \"t8_rx\": 5, \"t8_tmr\": 5, \"u3_isr\": 3, \"wup8\": 3, \"ret8\": 1, \"disp\": 0, \"cmd1\": 0, \"t1_setflg\": 1, \"t1_ret_a\": 1, \"t1_ret_b\": 1, \"t1_wai\": 1}"
+  ],
+  [
+   "full",
+   "mem flag4=00045ad8000459fc00000000000fe1b4 flag9=00045cb800045cb800048704000fe204 slots=0x00000000/0x00000000 samples(0x3F028/0x3F040)"
+  ],
+  [
+   "boundary",
+   "所有动态结论均来自 QEMU 诊断激励（D300_A_RLT50=1、D300_A_TICK2=1 与手工 UART1/UART3 帧），不等同真实 D300 硬件或自然启动"
+  ]
+ ]
+}
