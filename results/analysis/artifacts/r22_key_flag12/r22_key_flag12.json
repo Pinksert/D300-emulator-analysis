@@ -1,0 +1,170 @@
+{
+  "round": "R22-B",
+  "date": "2026-12-24",
+  "scope": "T7 收帧源头：tid8 激活链 / EE68 置位者 / A106B=2 路径 / vec37-38 外设身份",
+  "model_changed": false,
+  "static": {
+    "task_table": {
+      "tcb": "0x68000270",
+      "tid": 8,
+      "entry": "0x170a64",
+      "stack": "0x9f807aa4"
+    },
+    "sta_tsk8": [
+      "0x170866"
+    ],
+    "wup_tsk8": [],
+    "ter_tsk8": [
+      "0x1708f6"
+    ],
+    "a106b_writes": [
+      {
+        "ldi": "0x170812",
+        "store": "0x170818",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x170832",
+        "store": "0x170838",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x198030",
+        "store": "0x198038",
+        "val": "r0"
+      }
+    ],
+    "a106b_reads": [
+      "0x164600",
+      "0x166be8",
+      "0x168092",
+      "0x168824",
+      "0x16973c",
+      "0x16e990",
+      "0x16f876",
+      "0x16fa02",
+      "0x171058",
+      "0x1730ee",
+      "0x1752c2",
+      "0x1753c8",
+      "0x175476",
+      "0x17a776",
+      "0x1961ee",
+      "0x19bb48",
+      "0x19bf76",
+      "0x216d80",
+      "0x216f08",
+      "0x21701a",
+      "0x217026",
+      "0x217088",
+      "0x218b2c",
+      "0x218f50",
+      "0x219414",
+      "0x219724",
+      "0x21cf48",
+      "0x247c2e",
+      "0x24836e",
+      "0x24860e",
+      "0x248be4",
+      "0x249500",
+      "0x249bea"
+    ],
+    "ee68_writes": [
+      {
+        "ldi": "0x16c28e",
+        "store": "0x16c29a",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x16ce1e",
+        "store": "0x16ce30",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x16ce4e",
+        "store": "0x16ce58",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x16f17c",
+        "store": "0x16f18a",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x173840",
+        "store": "0x173850",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x173996",
+        "store": "0x17399e",
+        "val": "r4"
+      },
+      {
+        "ldi": "0x1739b8",
+        "store": "0x1739c4",
+        "val": "r0"
+      },
+      {
+        "ldi": "0x176f92",
+        "store": "0x176fa0",
+        "val": "r0"
+      }
+    ],
+    "ee68_read_count": 153,
+    "ee68_conditional_writer": {
+      "pc": "0x1706D2",
+      "gate": "0x9F595AB0 bit1",
+      "val": "r4",
+      "note": "bne 延迟槽 r4=1，否则 r4=0"
+    },
+    "vec37": "0x172e9e",
+    "vec38": "0x172f2a",
+    "model_has_4007": false,
+    "model_has_6500": false
+  },
+  "dynamic": {
+    "status": "RUN",
+    "reason": "",
+    "truncated": false,
+    "trace_steps": 14997492,
+    "samples": {
+      "bytes": {
+        "EE68": 0,
+        "EE64": 0,
+        "A106B": 0,
+        "anchor_0x9F59EF50": 0
+      },
+      "tcbs": {
+        "T8": {
+          "backptr": 1744831088,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "hits": {
+        "setup_func_0x170672": 0,
+        "cleanup_func_0x170882": 1,
+        "sta_tsk8_0x170866": 0,
+        "ter_tsk8_0x1708F6": 0,
+        "tid8_entry_0x170A64": 0,
+        "frame_loop_A_0x1641B0": 0,
+        "frame_loop_B_0x17383C": 0,
+        "vec37_isr_0x172E9E": 0,
+        "vec38_isr_0x172F2A": 0,
+        "helper_0x4049E": 1,
+        "retrieval_0x196C2A": 0
+      },
+      "trace_steps": 14997492,
+      "truncated": false,
+      "watch": "# d300-watch base=0x9f59ee68 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a106b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ee64 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef50 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\nW step=44687 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51041 addr=0x9f59ef50 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51215 addr=0x9f59ee68 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51218 addr=0x9f59ee64 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=446313 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00198038\nW step=1584479 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00170A52\n"
+    }
+  },
+  "counts": {
+    "PASS": 23,
+    "FAIL": 0,
+    "INFO": 23,
+    "STATIC": 2
+  }
+}

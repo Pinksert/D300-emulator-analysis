@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-24） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 137 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 140 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r21_*` 子目录） | 23 个 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r22_*` 子目录） | 23 个 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 137 篇报告）
+## 主题索引（全部 140 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -152,6 +152,9 @@
 | [r21_flag4_560.md](r21_flag4_560.md) | R21-B：`0x570..0x57F`（67 处引用）属 vec 0x26 独立簇（`0x45580..0x455F0`、`0x859A0` 槽 `0x3F080`），与 flag4 无交互；更正“高 ROM 另一核”——`0xF37CA/0xF87D6/0xFB7CA/0xF8678` 均为 A 镜像内高块清槽副本；低 4K 候选字节仍无 IO 覆盖；70 PASS + 42 INFO |
 | [r21_key_flag12.md](r21_key_flag12.md) | R21-C：GP 循环归属 tid8 任务入口 `0x170A64`（任务表 `0x54C00` k=7，TCB `0x68000270`）；vec 0x37/0x38 ISR 与 `0x65000000` 32 处引用形态；`A106B` 仅 0/1 直接写者（写 2 路径未定位）；idle 33.91M 步未截断、tid8 dormant、`0x37/0x38=0`；14 PASS + 21 INFO + 4 STATIC |
 | [r21_aux_desc3.md](r21_aux_desc3.md) | R21-D：`0x1C4000` 分派表 `0x1C4360..0x1C4C80` 共 146 条×16B（`+0x04` handler/`+0x08` tag/`+0x0C` argc；tag 整 32 位逐字节相等比较）；`0x1BCE48` 维度字 `(宽<<16)|高`（160×120 等小尺寸 + 576×288 尾项）；`0x13075C` 字段映射与 `0x042C9E` 完成/调度位；aux3 归属仍 INFO；15 PASS + 24 INFO |
+| [r22_task8_create.md](r22_task8_create.md) | R22-A：A 侧任务描述表 `0xFE010`（表头 `0xFE00C`=`0x000C001C`，12 应用任务 + idle，7 字/项）；Task8 记录 `0xFE0D4`：tid 8、入口 `0x0ACC32`、**真实 TCB `0x45B30`**（更正：`0x4699C` 为栈块，TCB 已 boot 初始化且保持 `0x10` 休眠）；创建回调 `0x0ACAFE`（vec 0x19/0x1A 槽）/`0x0ACBDA`（vec 0x13/0x14 槽）门控 `0x41A56` bit7/bit6，启动期槽预填、动态全 0；`0x41/0x43/0x56/0x57` 无模型映射；22 PASS + 8 INFO |
+| [r22_key_flag12.md](r22_key_flag12.md) | R22-B：tid8 任务表 k=7（TCB `0x68000270`、入口 `0x170A64`），ROM 唯一 `sta_tsk(8,0)`@`0x170866`（`0x170672` 内）、无 `wup/rsm_tsk(8)`、`ter_tsk(8)`@`0x1708F6`（`0x170882`）；EE68 唯一条件置 1 `0x1706D2`（门控 `0x9F595AB0` bit1）；A106B 仅 0/1 直接写者且 idle watch 只同值 0（另见 `0x170A52`），值 2 未定位；vec 0x37/0x38 ISR `0x172E9E/0x172F2A` + helper `0x4049E` 写 `0x40070012/0E`，`0x40070000` 为最小模型缺口；WSL idle 14.99M 步未截断，tid8 `0x10`、EE68/A106B/锚块=0、`0x170882`/`0x4049E` 各 1 命中；23 PASS + 23 INFO + 2 STATIC |
+| [r22_flag4_560.md](r22_flag4_560.md) | R22-C：Task6 低 4K 端口/`0x560` 簇外设身份复核——oracle 无低 4K 控制器件（`dev_ctrl40.py` 是 `0x40000000` 高位窗口，与端口 `0x40` 同名巧合；DirectPage 仅 timer/serial），模型 MMIO 无对应覆盖且字面量 IRQ 仅 `0x1E/0x23/0x24/0x3C`，不请求 vec `0x11/0x12/0x25/0x26`；静态 66/66 站点一致；B 固件 0x5xx 引用全 0；动态 vec/回调 0 命中、`[0x560]=0x80`、`0x45C70=0`；证据不足不落默认关器件；27 PASS + 18 INFO |
 | [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
 | [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
 | [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
@@ -237,6 +240,9 @@
 | `r21_flag4_560/` | `qemu-fr/tools/probe_r21_flag4_560.py`：`r21_flag4_560.json`（静态普查 + base/xfer_on/diag_vec25/diag_vec11 四组） |
 | `r21_key_flag12/` | `qemu-fr/tools/probe_r21_key_flag12.py`：`r21_key_flag12.json`、`run.log`（静态解码 + idle 自然基线只读） |
 | `r21_aux_desc3/` | `qemu-fr/tools/probe_r21_aux_desc3.py`：`r21_aux_desc3.json`（146 条分派表 + 10 条维度解码 + 三场景只读） |
+| `r22_task8_create/` | `qemu-fr/tools/probe_r22_task8_create.py`：`r22_task8_create.json`（A 侧任务描述表/Task8 记录/回调槽 `/ 0x41A56` 位 + base/xfer_both 只读动态） |
+| `r22_key_flag12/` | `qemu-fr/tools/probe_r22_key_flag12.py`：`r22_key_flag12.json`（静态反汇编 + WSL idle 只读快照/PC 计数/watch） |
+| `r22_flag4_560/` | `qemu-fr/tools/probe_r22_flag4_560.py`：`r22_flag4_560.json`（oracle/模型普查 + 66 站点复核 + base/xfer_on 只读动态） |
 | `r13_d592/` | `probe_r13_d592_natural.py`：`r13_d592_natural.json` |
 | `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |
