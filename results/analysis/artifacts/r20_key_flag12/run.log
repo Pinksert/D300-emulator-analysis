@@ -1,0 +1,321 @@
+PASS  STATIC 0x16F2F2 调用者=['0x1641F2']                                            got=['0x1641F2']
+PASS  STATIC 0x16F020 调用者=['0x16426A', '0x1643BE']                                got=['0x16426A', '0x1643BE']
+PASS  STATIC 0x16BDA8 调用者=['0x164316']                                            got=['0x164316']
+PASS  STATIC 命令表 0x100C -> 0x167EC0                                               handler=0x167EC0
+PASS  STATIC 命令表 0x1002 -> 0x1646A8                                               handler=0x1646A8
+PASS  STATIC A106B 直接写者仅写 0/1（gate 期望 2 无直接写者）                                    writes=[('0x170818', 0), ('0x170838', 1)]
+PASS  STATIC QUEUE_A 0x9F58D088 无直接 ldi:32 引用                                     refs=0
+PASS  STATIC QUEUE_B 0x9F58D078 启发式写者=0x16503E/0x174BE4                           writes=['0x16503E', '0x174BE4']
+PASS  STATIC IPC 两段不调用 GP 收帧/调度例程                                                 leak=[]
+PASS  STATIC vec 0x37 -> 0x172E9E / vec 0x38 -> 0x172F2A                          0x37=0x172E9E 0x38=0x172F2A
+PASS  STATIC vec 0x1B -> 0x12FDB4（IPC RX 字节 ISR）                                  0x1B=0x12FDB4
+PASS  idle trace 未截断（steps < 40000000）                                            steps=39826424 limit=40000000
+PASS  idle 四个 TCB 读回长度完整                                                          tcbs={'T5': 64, 'T7': 64, 'T19': 64, 'T22': 64}
+PASS  press trace 未截断（steps < 40000000）                                           steps=33134584 limit=40000000
+PASS  press 四个 TCB 读回长度完整                                                         tcbs={'T5': 64, 'T7': 64, 'T19': 64, 'T22': 64}
+PASS  stub_frame trace 未截断（steps < 40000000）                                      steps=34197951 limit=40000000
+PASS  stub_frame 四个 TCB 读回长度完整                                                    tcbs={'T5': 64, 'T7': 64, 'T19': 64, 'T22': 64}
+PASS  stub_byte trace 未截断（steps < 40000000）                                       steps=35825542 limit=40000000
+PASS  stub_byte 四个 TCB 读回长度完整                                                     tcbs={'T5': 64, 'T7': 64, 'T19': 64, 'T22': 64}
+PASS  idle T7 状态==0x100004 WAITING（自然基线）                                          state=0x00100004
+PASS  idle T19 状态==0x10 dormant（自然基线）                                             state=0x00000010
+PASS  idle T22 状态==0x10 dormant（自然基线）                                             state=0x00000010
+PASS  idle flag12 位图保持 0x1（仅 bit0，自然基线）                                           end=0x00000001
+PASS  idle GP 命令码 u16==0（自然基线无投递）                                                 cmd=0x0000
+PASS  idle 收帧/调度链全部 0 命中（自然基线）                                                    counts={}
+PASS  idle IPC 状态机 0 命中（自然基线无 socket）                                             counts={'ipc_sm_0x1BC490': 0, 'ipc_dispatch_0x1BC480': 0, 'ipc_isr_0x12FDB4': 0, 'ipc_consumer_0x12E312': 0, 'ipc_consumer_0x12E424': 0, 'ipc_consumer_0x12FBE0': 0, 'ipc_consumer_0x12FD10': 0}
+PASS  press T7 状态==0x100004 WAITING（自然基线）                                         state=0x00100004
+PASS  press T19 状态==0x10 dormant（自然基线）                                            state=0x00000010
+PASS  press T22 状态==0x10 dormant（自然基线）                                            state=0x00000010
+PASS  press flag12 位图保持 0x1（仅 bit0，自然基线）                                          end=0x00000001
+PASS  press GP 命令码 u16==0（自然基线无投递）                                                cmd=0x0000
+PASS  press 收帧/调度链全部 0 命中（自然基线）                                                   counts={}
+PASS  press IPC 状态机 0 命中（自然基线无 socket）                                            counts={'ipc_sm_0x1BC490': 0, 'ipc_dispatch_0x1BC480': 0, 'ipc_isr_0x12FDB4': 0, 'ipc_consumer_0x12E312': 0, 'ipc_consumer_0x12E424': 0, 'ipc_consumer_0x12FBE0': 0, 'ipc_consumer_0x12FD10': 0}
+PASS  stub_frame CTR5C socket 已连接（1 客户端）                                          clients=1
+PASS  stub_frame [STUB] 整帧写入 IPC RX 缓冲 0x9F58D87C 精确匹配                            got=100000000000100c00000000 exp=100000000000100c00000000
+PASS  stub_frame GP 命令码仍==0（帧未进 GP 块）                                             cmd=0x0000
+PASS  stub_frame 收帧/调度链仍全部 0 命中（入口与 GP 路径断开）                                      counts={}
+PASS  stub_byte CTR5C socket 已连接（1 客户端）                                           clients=1
+PASS  stub_byte [STUB] 模型日志记录 IPC RX 字节                                           logs=['D300-CTR5C: IPC RX byte=0x10 (total=1 remain=0) -> vec 0x1b', 'D300-CTR5C: IPC RX byte=0x00 (total=2 remain=0) -> vec 0x1b', 'D300-CTR5C: IPC RX byte=0x00 (total=3 remain=0) -> vec 0x1b']
+PASS  stub_byte [STUB] vec 0x1B ISR 0x12FDB4 按字节被投递 12 次                          hits=12
+PASS  stub_byte GP 命令码仍==0（字节未进 GP 块）                                             cmd=0x0000
+PASS  stub_byte 收帧/调度链仍全部 0 命中（入口与 GP 路径断开）                                       counts={}
+
+=== 站点命中表（idle，trace-insn 计数）===
+INFO  idle recv_call_0x1641F2                                                   命中=0 首达=None
+INFO  idle recv_stack_0x16F2F2                                                  命中=0 首达=None
+INFO  idle copy_call_0x16426A                                                   命中=0 首达=None
+INFO  idle copy_routine_0x16F020                                                命中=0 首达=None
+INFO  idle disp_call_0x164316                                                   命中=0 首达=None
+INFO  idle dispatcher_0x16BDA8                                                  命中=0 首达=None
+INFO  idle tbl_lookup_0x16BD86                                                  命中=0 首达=None
+INFO  idle ind_call_0x16BE1C                                                    命中=0 首达=None
+INFO  idle handler_0x167EC0                                                     命中=0 首达=None
+INFO  idle setflg_0x1680A6                                                      命中=0 首达=None
+INFO  idle handler_0x1646A8                                                     命中=0 首达=None
+INFO  idle setflg_b4_0x1680B2                                                   命中=0 首达=None
+INFO  idle T7_entry_0x175192                                                    命中=1 首达=384447
+INFO  idle twai12_0x175270                                                      命中=2 首达=446702
+INFO  idle pol12_0x1756FE                                                       命中=0 首达=None
+INFO  idle ind_call_0x175714                                                    命中=0 首达=None
+INFO  idle starter_T19_0x1963AE                                                 命中=0 首达=None
+INFO  idle starter_T22_0x242B92                                                 命中=0 首达=None
+INFO  idle T19_entry_0x1963EC                                                   命中=0 首达=None
+INFO  idle T22_entry_0x242DA0                                                   命中=0 首达=None
+INFO  idle ipc_sm_0x1BC490                                                      命中=0 首达=None
+INFO  idle ipc_dispatch_0x1BC480                                                命中=0 首达=None
+INFO  idle ipc_isr_0x12FDB4                                                     命中=0 首达=None
+INFO  idle ipc_consumer_0x12E312                                                命中=0 首达=None
+INFO  idle ipc_consumer_0x12E424                                                命中=0 首达=None
+INFO  idle ipc_consumer_0x12FBE0                                                命中=0 首达=None
+INFO  idle ipc_consumer_0x12FD10                                                命中=0 首达=None
+
+=== 站点命中表（press，trace-insn 计数）===
+INFO  press recv_call_0x1641F2                                                  命中=0 首达=None
+INFO  press recv_stack_0x16F2F2                                                 命中=0 首达=None
+INFO  press copy_call_0x16426A                                                  命中=0 首达=None
+INFO  press copy_routine_0x16F020                                               命中=0 首达=None
+INFO  press disp_call_0x164316                                                  命中=0 首达=None
+INFO  press dispatcher_0x16BDA8                                                 命中=0 首达=None
+INFO  press tbl_lookup_0x16BD86                                                 命中=0 首达=None
+INFO  press ind_call_0x16BE1C                                                   命中=0 首达=None
+INFO  press handler_0x167EC0                                                    命中=0 首达=None
+INFO  press setflg_0x1680A6                                                     命中=0 首达=None
+INFO  press handler_0x1646A8                                                    命中=0 首达=None
+INFO  press setflg_b4_0x1680B2                                                  命中=0 首达=None
+INFO  press T7_entry_0x175192                                                   命中=1 首达=384447
+INFO  press twai12_0x175270                                                     命中=2 首达=446702
+INFO  press pol12_0x1756FE                                                      命中=0 首达=None
+INFO  press ind_call_0x175714                                                   命中=0 首达=None
+INFO  press starter_T19_0x1963AE                                                命中=0 首达=None
+INFO  press starter_T22_0x242B92                                                命中=0 首达=None
+INFO  press T19_entry_0x1963EC                                                  命中=0 首达=None
+INFO  press T22_entry_0x242DA0                                                  命中=0 首达=None
+INFO  press ipc_sm_0x1BC490                                                     命中=0 首达=None
+INFO  press ipc_dispatch_0x1BC480                                               命中=0 首达=None
+INFO  press ipc_isr_0x12FDB4                                                    命中=0 首达=None
+INFO  press ipc_consumer_0x12E312                                               命中=0 首达=None
+INFO  press ipc_consumer_0x12E424                                               命中=0 首达=None
+INFO  press ipc_consumer_0x12FBE0                                               命中=0 首达=None
+INFO  press ipc_consumer_0x12FD10                                               命中=0 首达=None
+
+=== 站点命中表（stub_frame，trace-insn 计数）===
+INFO  stub_frame recv_call_0x1641F2                                             命中=0 首达=None
+INFO  stub_frame recv_stack_0x16F2F2                                            命中=0 首达=None
+INFO  stub_frame copy_call_0x16426A                                             命中=0 首达=None
+INFO  stub_frame copy_routine_0x16F020                                          命中=0 首达=None
+INFO  stub_frame disp_call_0x164316                                             命中=0 首达=None
+INFO  stub_frame dispatcher_0x16BDA8                                            命中=0 首达=None
+INFO  stub_frame tbl_lookup_0x16BD86                                            命中=0 首达=None
+INFO  stub_frame ind_call_0x16BE1C                                              命中=0 首达=None
+INFO  stub_frame handler_0x167EC0                                               命中=0 首达=None
+INFO  stub_frame setflg_0x1680A6                                                命中=0 首达=None
+INFO  stub_frame handler_0x1646A8                                               命中=0 首达=None
+INFO  stub_frame setflg_b4_0x1680B2                                             命中=0 首达=None
+INFO  stub_frame T7_entry_0x175192                                              命中=1 首达=384447
+INFO  stub_frame twai12_0x175270                                                命中=2 首达=446702
+INFO  stub_frame pol12_0x1756FE                                                 命中=0 首达=None
+INFO  stub_frame ind_call_0x175714                                              命中=0 首达=None
+INFO  stub_frame starter_T19_0x1963AE                                           命中=0 首达=None
+INFO  stub_frame starter_T22_0x242B92                                           命中=0 首达=None
+INFO  stub_frame T19_entry_0x1963EC                                             命中=0 首达=None
+INFO  stub_frame T22_entry_0x242DA0                                             命中=0 首达=None
+INFO  stub_frame ipc_sm_0x1BC490                                                命中=0 首达=None
+INFO  stub_frame ipc_dispatch_0x1BC480                                          命中=0 首达=None
+INFO  stub_frame ipc_isr_0x12FDB4                                               命中=0 首达=None
+INFO  stub_frame ipc_consumer_0x12E312                                          命中=0 首达=None
+INFO  stub_frame ipc_consumer_0x12E424                                          命中=0 首达=None
+INFO  stub_frame ipc_consumer_0x12FBE0                                          命中=0 首达=None
+INFO  stub_frame ipc_consumer_0x12FD10                                          命中=0 首达=None
+
+=== 站点命中表（stub_byte，trace-insn 计数）===
+INFO  stub_byte recv_call_0x1641F2                                              命中=0 首达=None
+INFO  stub_byte recv_stack_0x16F2F2                                             命中=0 首达=None
+INFO  stub_byte copy_call_0x16426A                                              命中=0 首达=None
+INFO  stub_byte copy_routine_0x16F020                                           命中=0 首达=None
+INFO  stub_byte disp_call_0x164316                                              命中=0 首达=None
+INFO  stub_byte dispatcher_0x16BDA8                                             命中=0 首达=None
+INFO  stub_byte tbl_lookup_0x16BD86                                             命中=0 首达=None
+INFO  stub_byte ind_call_0x16BE1C                                               命中=0 首达=None
+INFO  stub_byte handler_0x167EC0                                                命中=0 首达=None
+INFO  stub_byte setflg_0x1680A6                                                 命中=0 首达=None
+INFO  stub_byte handler_0x1646A8                                                命中=0 首达=None
+INFO  stub_byte setflg_b4_0x1680B2                                              命中=0 首达=None
+INFO  stub_byte T7_entry_0x175192                                               命中=1 首达=384447
+INFO  stub_byte twai12_0x175270                                                 命中=2 首达=446702
+INFO  stub_byte pol12_0x1756FE                                                  命中=0 首达=None
+INFO  stub_byte ind_call_0x175714                                               命中=0 首达=None
+INFO  stub_byte starter_T19_0x1963AE                                            命中=0 首达=None
+INFO  stub_byte starter_T22_0x242B92                                            命中=0 首达=None
+INFO  stub_byte T19_entry_0x1963EC                                              命中=0 首达=None
+INFO  stub_byte T22_entry_0x242DA0                                              命中=0 首达=None
+INFO  stub_byte ipc_sm_0x1BC490                                                 命中=0 首达=None
+INFO  stub_byte ipc_dispatch_0x1BC480                                           命中=0 首达=None
+INFO  stub_byte ipc_isr_0x12FDB4                                                命中=12 首达=8579920
+INFO  stub_byte ipc_consumer_0x12E312                                           命中=4 首达=8580504
+INFO  stub_byte ipc_consumer_0x12E424                                           命中=0 首达=None
+INFO  stub_byte ipc_consumer_0x12FBE0                                           命中=0 首达=None
+INFO  stub_byte ipc_consumer_0x12FD10                                           命中=0 首达=None
+
+=== 末态快照（idle）===
+INFO  idle flag12 位图                                                            base=0x00000001 end=0x00000001 增量: 无 末态置位: b0
+INFO  idle D09B                                                                 u8=0x00
+INFO  idle A0284                                                                u8=0x00
+INFO  idle D08F                                                                 u8=0x00
+INFO  idle A106B                                                                u8=0x00
+INFO  idle S05E                                                                 u8=0x00
+INFO  idle S05A                                                                 u8=0x00
+INFO  idle D451                                                                 u8=0x00
+INFO  idle D452                                                                 u8=0x00
+INFO  idle D453                                                                 u8=0x00
+INFO  idle D078                                                                 u8=0xA0
+INFO  idle D098                                                                 u8=0x00
+INFO  idle TCB T5                                                               state=0x00100004 wfmode=0x0002 waiptn=0x00000074 backptr=0x680003FC
+INFO  idle TCB T7                                                               state=0x00100004 wfmode=0x0002 waiptn=0xA2A05E1C backptr=0x68000968
+INFO  idle TCB T19                                                              state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000454
+INFO  idle TCB T22                                                              state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680004D8
+INFO  idle GP 记录块                                                               blob=0000000000000000000000000000000000000000 cmd=0x0000 d64=0x00000000 ptr9C=0x00000000 chkA4=0x00000000
+INFO  idle IPC RX 缓冲                                                            0x9F58D87C=000000000000000000000000
+INFO  idle ready/cur                                                            ready=0x00000000 cur=0x6800060C finalPC=0x0407DC
+INFO  idle 外设/受理                                                                disp=3844 ser_word=True ser_evt=True d60_sts=True evt_rx=False accepts={'18': 3955, '3F': 1854, '2C': 1}
+INFO  idle [STUB] socket                                                        clients=0 ipc_log=[]
+
+=== 末态快照（press）===
+INFO  press flag12 位图                                                           base=0x00000001 end=0x00000001 增量: 无 末态置位: b0
+INFO  press D09B                                                                u8=0x00
+INFO  press A0284                                                               u8=0x00
+INFO  press D08F                                                                u8=0x00
+INFO  press A106B                                                               u8=0x00
+INFO  press S05E                                                                u8=0x00
+INFO  press S05A                                                                u8=0x00
+INFO  press D451                                                                u8=0x00
+INFO  press D452                                                                u8=0x00
+INFO  press D453                                                                u8=0x00
+INFO  press D078                                                                u8=0xA0
+INFO  press D098                                                                u8=0x00
+INFO  press TCB T5                                                              state=0x00100004 wfmode=0x0002 waiptn=0x00000074 backptr=0x680003FC
+INFO  press TCB T7                                                              state=0x00100004 wfmode=0x0002 waiptn=0xA2A05E1C backptr=0x68000968
+INFO  press TCB T19                                                             state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000454
+INFO  press TCB T22                                                             state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680004D8
+INFO  press GP 记录块                                                              blob=0000000000000000000000000000000000000000 cmd=0x0000 d64=0x00000000 ptr9C=0x00000000 chkA4=0x00000000
+INFO  press IPC RX 缓冲                                                           0x9F58D87C=000000000000000000000000
+INFO  press ready/cur                                                           ready=0x00000000 cur=0x6800060C finalPC=0x0407DC
+INFO  press 外设/受理                                                               disp=3235 ser_word=True ser_evt=True d60_sts=True evt_rx=False accepts={'18': 3286, '3F': 1557, '2C': 1}
+INFO  press [STUB] socket                                                       clients=0 ipc_log=[]
+
+=== 末态快照（stub_frame）===
+INFO  stub_frame flag12 位图                                                      base=0x00000001 end=0x00000001 增量: 无 末态置位: b0
+INFO  stub_frame D09B                                                           u8=0x00
+INFO  stub_frame A0284                                                          u8=0x00
+INFO  stub_frame D08F                                                           u8=0x00
+INFO  stub_frame A106B                                                          u8=0x00
+INFO  stub_frame S05E                                                           u8=0x00
+INFO  stub_frame S05A                                                           u8=0x00
+INFO  stub_frame D451                                                           u8=0x00
+INFO  stub_frame D452                                                           u8=0x00
+INFO  stub_frame D453                                                           u8=0x00
+INFO  stub_frame D078                                                           u8=0xA0
+INFO  stub_frame D098                                                           u8=0x00
+INFO  stub_frame TCB T5                                                         state=0x00100004 wfmode=0x0002 waiptn=0x00000074 backptr=0x680003FC
+INFO  stub_frame TCB T7                                                         state=0x00100004 wfmode=0x0002 waiptn=0xA2A05E1C backptr=0x68000968
+INFO  stub_frame TCB T19                                                        state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000454
+INFO  stub_frame TCB T22                                                        state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680004D8
+INFO  stub_frame GP 记录块                                                         blob=0000000000000000000000000000000000000000 cmd=0x0000 d64=0x00000000 ptr9C=0x00000000 chkA4=0x00000000
+INFO  stub_frame IPC RX 缓冲                                                      0x9F58D87C=100000000000100c00000000
+INFO  stub_frame ready/cur                                                      ready=0x00000000 cur=0x6800060C finalPC=0x0407DC
+INFO  stub_frame 外设/受理                                                          disp=3336 ser_word=True ser_evt=True d60_sts=True evt_rx=False accepts={'18': 3393, '3F': 1606, '2C': 1}
+INFO  stub_frame [STUB] socket                                                  clients=1 ipc_log=['D300-CTR5C: IPC RX 12 B -> 0x9f58d87c (total=12)']
+
+=== 末态快照（stub_byte）===
+INFO  stub_byte flag12 位图                                                       base=0x00000001 end=0x00000001 增量: 无 末态置位: b0
+INFO  stub_byte D09B                                                            u8=0x00
+INFO  stub_byte A0284                                                           u8=0x00
+INFO  stub_byte D08F                                                            u8=0x00
+INFO  stub_byte A106B                                                           u8=0x00
+INFO  stub_byte S05E                                                            u8=0x00
+INFO  stub_byte S05A                                                            u8=0x00
+INFO  stub_byte D451                                                            u8=0x00
+INFO  stub_byte D452                                                            u8=0x00
+INFO  stub_byte D453                                                            u8=0x00
+INFO  stub_byte D078                                                            u8=0xA0
+INFO  stub_byte D098                                                            u8=0x00
+INFO  stub_byte TCB T5                                                          state=0x00100004 wfmode=0x0002 waiptn=0x00000074 backptr=0x680003FC
+INFO  stub_byte TCB T7                                                          state=0x00100004 wfmode=0x0002 waiptn=0xA2A05E1C backptr=0x68000968
+INFO  stub_byte TCB T19                                                         state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000454
+INFO  stub_byte TCB T22                                                         state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x680004D8
+INFO  stub_byte GP 记录块                                                          blob=0000000000000000000000000000000000000000 cmd=0x0000 d64=0x00000000 ptr9C=0x00000000 chkA4=0x00000000
+INFO  stub_byte IPC RX 缓冲                                                       0x9F58D87C=000000000000000000000000
+INFO  stub_byte ready/cur                                                       ready=0x00000000 cur=0x6800060C finalPC=0x0407DC
+INFO  stub_byte 外设/受理                                                           disp=3494 ser_word=True ser_evt=True d60_sts=True evt_rx=True accepts={'18': 3555, '3F': 1682, '2C': 1, '1B': 12}
+INFO  stub_byte [STUB] socket                                                   clients=1 ipc_log=['D300-CTR5C: IPC RX byte=0x10 (total=1 remain=0) -> vec 0x1b', 'D300-CTR5C: IPC RX byte=0x00 (total=2 remain=0) -> vec 0x1b', 'D300-CTR5C: IPC RX byte=0x00 (total=3 remain=0) -> vec 0x1b']
+INFO  idle watch 0x9F58D078                                                     step=106115 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D078                                                     step=257294 pc=0x1204D0 old=00 new=a0
+INFO  idle watch 0x9F58D088                                                     step=106103 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D08F                                                     step=106100 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D098                                                     step=106091 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D451                                                     step=105377 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F58D453                                                     step=105377 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59705A                                                     step=75419 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59705E                                                     step=75416 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EECA                                                     step=51143 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EECC                                                     step=51140 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EF04                                                     step=51098 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EF0C                                                     step=51092 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A0284                                                     step=47354 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=44687 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=446313 pc=0x198038 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=1549286 pc=0x170A52 old=00 new=00
+INFO  press watch 0x9F58D078                                                    step=106115 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D078                                                    step=257294 pc=0x1204D0 old=00 new=a0
+INFO  press watch 0x9F58D088                                                    step=106103 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D08F                                                    step=106100 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D098                                                    step=106091 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D451                                                    step=105377 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F58D453                                                    step=105377 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59705A                                                    step=75419 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59705E                                                    step=75416 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59EECA                                                    step=51143 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59EECC                                                    step=51140 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59EF04                                                    step=51098 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F59EF0C                                                    step=51092 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F5A0284                                                    step=47354 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F5A106B                                                    step=44687 pc=0x040384 old=00 new=00
+INFO  press watch 0x9F5A106B                                                    step=446313 pc=0x198038 old=00 new=00
+INFO  press watch 0x9F5A106B                                                    step=1549286 pc=0x170A52 old=00 new=00
+INFO  stub_frame watch 0x9F58D078                                               step=106115 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F58D078                                               step=257294 pc=0x1204D0 old=00 new=a0
+INFO  stub_frame watch 0x9F58D088                                               step=106103 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F58D08F                                               step=106100 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F58D098                                               step=106091 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F58D451                                               step=105377 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F58D453                                               step=105377 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F59705A                                               step=75419 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F59705E                                               step=75416 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F59EECA                                               step=51143 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F59EECC                                               step=51140 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F59EF04                                               step=51098 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F59EF0C                                               step=51092 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F5A0284                                               step=47354 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F5A106B                                               step=44687 pc=0x040384 old=00 new=00
+INFO  stub_frame watch 0x9F5A106B                                               step=446313 pc=0x198038 old=00 new=00
+INFO  stub_frame watch 0x9F5A106B                                               step=1549286 pc=0x170A52 old=00 new=00
+INFO  stub_byte watch 0x9F58D078                                                step=106115 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F58D078                                                step=257294 pc=0x1204D0 old=00 new=a0
+INFO  stub_byte watch 0x9F58D088                                                step=106103 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F58D08F                                                step=106100 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F58D098                                                step=106091 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F58D451                                                step=105377 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F58D453                                                step=105377 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F59705A                                                step=75419 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F59705E                                                step=75416 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F59EECA                                                step=51143 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F59EECC                                                step=51140 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F59EF04                                                step=51098 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F59EF0C                                                step=51092 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F5A0284                                                step=47354 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F5A106B                                                step=44687 pc=0x040384 old=00 new=00
+INFO  stub_byte watch 0x9F5A106B                                                step=446313 pc=0x198038 old=00 new=00
+INFO  stub_byte watch 0x9F5A106B                                                step=1549286 pc=0x170A52 old=00 new=00
+
+INFO  JSON 摘要: /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r20_key_flag12/r20_key_flag12.json
+PASS=42 FAIL=0 INFO=260 STATIC=0

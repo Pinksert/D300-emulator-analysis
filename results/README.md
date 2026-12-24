@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 说明 |
 | --- | --- | --- |
-| [`analysis/`](analysis/README.md) | **主报告目录**：129 篇专题报告 `*.md`（不含目录 README）+ [`ui_gallery.html`](analysis/ui_gallery.html) + `screens/`（243 张 PNG）+ `artifacts/`（含 `r3_*`–`r19_*` 子目录）+ `round2_logs/` | 全部报告的主题索引见 [`analysis/README.md`](analysis/README.md) |
+| [`analysis/`](analysis/README.md) | **主报告目录**：133 篇专题报告 `*.md`（不含目录 README）+ [`ui_gallery.html`](analysis/ui_gallery.html) + `screens/`（243 张 PNG）+ `artifacts/`（含 `r3_*`–`r20_*` 子目录）+ `round2_logs/` | 全部报告的主题索引见 [`analysis/README.md`](analysis/README.md) |
 | [`ptp/`](ptp/ptp_probe_report.md) | 真机 V1.10 USB PTP 探测：报告 `ptp_probe_report.md` + 11 个原始响应/扫描/转储文件（`ptp_sweep_*.txt`、`ptp_probe_*.txt`、`ptp_device_info.txt`、`ptp_*.bin`、`ptp_scan_report.txt`） | 报告入口见 [`ptp/ptp_probe_report.md`](ptp/ptp_probe_report.md) |
 | [`realos/`](realos/alive_report.md) | 自然启动下 RealOS 活跃任务统计：`alive_report.md`（18/29）与长日志 `alive_report.log` | 由 `qemu-fr/tools/alive_report.sh` 生成并覆盖 |
 | [`legacy/`](legacy/expeed_burst_dispatch.txt) | 早期 EXPEED 突发抓包：`expeed_burst_dispatch.{txt,json}`、`expeed_burst_dump.{txt,json}` | 仅作历史对照，见 [`analysis/expeed_7000.md`](analysis/expeed_7000.md) |

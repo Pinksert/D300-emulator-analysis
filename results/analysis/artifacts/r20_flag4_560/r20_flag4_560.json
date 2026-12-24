@@ -1,0 +1,981 @@
+{
+  "pass": 60,
+  "fail": 0,
+  "infos": [
+    {
+      "name": "S8_model_vec",
+      "detail": "A 侧已建模请求源=['0x1e', '0x23', '0x24']"
+    },
+    {
+      "name": "hit",
+      "detail": "base task6_wai 1(first=784215)"
+    },
+    {
+      "name": "accepts",
+      "detail": "base accepts={'2B': 1731, '3F': 45, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "base W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "base PC=0xce136"
+    },
+    {
+      "name": "snapshot",
+      "detail": "base 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 slot12=0x000000 slot26=0x000000 pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on task6_wai 1(first=784503)"
+    },
+    {
+      "name": "accepts",
+      "detail": "xfer_on accepts={'2B': 1740, '3F': 47, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "xfer_on W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "xfer_on PC=0xca916"
+    },
+    {
+      "name": "snapshot",
+      "detail": "xfer_on 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 slot12=0x000000 slot26=0x000000 pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 dispatcher25 5(first=1069863)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 slot25_reader 5(first=1069867)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 cb25 1(first=1069874)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 cb25_fallback 1(first=1069898)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 cb25_bit3_branch 1(first=1069897)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 set400_b 1(first=1069925)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 task6_wai 1(first=792737)"
+    },
+    {
+      "name": "accepts",
+      "detail": "diag_vec25 accepts={'2B': 1743, '3F': 47, '25': 5, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "diag_vec25 W 事件 21 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "diag_vec25 PC=0xaf6c8"
+    },
+    {
+      "name": "snapshot",
+      "detail": "diag_vec25 0x560=0x80 slot25=0x000000 slot11=0x000000 slotSH=0x0A95F2 slot12=0x000000 slot26=0x000000 pat4=0x00000400"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 dispatcher11 5(first=1125711)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 slot11_reader 5(first=1125716)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 cb11 1(first=1125724)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 task6_wai 1(first=832785)"
+    },
+    {
+      "name": "accepts",
+      "detail": "diag_vec11 accepts={'2B': 1744, '3F': 45, '11': 5, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "diag_vec11 W 事件 23 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "diag_vec11 PC=0xce136"
+    },
+    {
+      "name": "snapshot",
+      "detail": "diag_vec11 0x560=0x80 slot25=0x0A93AE slot11=0x000000 slotSH=0x000000 slot12=0x000000 slot26=0x000000 pat4=0x00000000"
+    },
+    {
+      "name": "diag_fallback",
+      "detail": "diag_vec25 fallback 0xA9402=1 bit3 分支 0xA93EC=1"
+    },
+    {
+      "name": "diag_state",
+      "detail": "diag_vec25 T6[2]=00100004 T6[5]=00000200 pat4=0x00000400"
+    },
+    {
+      "name": "diag_fallback",
+      "detail": "diag_vec11 fallback 0xA9402=0 bit3 分支 0xA93EC=0"
+    },
+    {
+      "name": "diag_state",
+      "detail": "diag_vec11 T6[2]=00100004 T6[5]=00000780 pat4=0x00000000"
+    },
+    {
+      "name": "D8_degraded",
+      "detail": "未跑到块初始化的自然组=[]"
+    },
+    {
+      "name": "D8_block",
+      "detail": "已初始化自然组 0x550..0x57F 终态=['00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '80', '00', '80', '43', '00', 'F9', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00']"
+    }
+  ],
+  "static": {
+    "vec_table": {
+      "0x11": {
+        "entry": "0x809f0",
+        "slot": "0x3f020"
+      },
+      "0x12": {
+        "entry": "0x80a22",
+        "slot": "0x3f024"
+      },
+      "0x25": {
+        "entry": "0x80dda",
+        "slot": "0x3f07c"
+      },
+      "0x26": {
+        "entry": "0x80e02",
+        "slot": "0x3f080"
+      }
+    },
+    "slots": {
+      "0x3f020": {
+        "writers": [
+          "0A7FFA=0",
+          "0A822A=0xA9560",
+          "0A82B0=0",
+          "0A9416=0xA9560",
+          "0A958A=0",
+          "0A9646=0"
+        ],
+        "expected": [
+          "0A7FFA=0",
+          "0A822A=0xA9560",
+          "0A82B0=0",
+          "0A9416=0xA9560",
+          "0A958A=0",
+          "0A9646=0"
+        ]
+      },
+      "0x3f07c": {
+        "writers": [
+          "0A8220=0xA93AE",
+          "0A82C2=0"
+        ],
+        "expected": [
+          "0A8220=0xA93AE",
+          "0A82C2=0"
+        ]
+      },
+      "0x3f0e4": {
+        "writers": [
+          "0A7F82=0xA92E8",
+          "0A80F0=0xA9616",
+          "0A813C=0",
+          "0A8188=0",
+          "0A8F7A=0xA95F2",
+          "0A9320=0xA9616",
+          "0A939A=0",
+          "0A957C=0",
+          "0A9606=0",
+          "0A962A=0",
+          "0F37CA=0",
+          "0F87D6=0",
+          "0FB7CA=0"
+        ],
+        "expected": [
+          "0A7F82=0xA92E8",
+          "0A80F0=0xA9616",
+          "0A813C=0",
+          "0A8188=0",
+          "0A8F7A=0xA95F2",
+          "0A9320=0xA9616",
+          "0A939A=0",
+          "0A957C=0",
+          "0A9606=0",
+          "0A962A=0",
+          "0F37CA=0",
+          "0F87D6=0",
+          "0FB7CA=0"
+        ]
+      }
+    },
+    "block_550_57f": {
+      "imm_refs_560": [
+        "0xa81a8",
+        "0xa8274",
+        "0xa92f4",
+        "0xa93b8",
+        "0xa9560"
+      ],
+      "imm_refs_561_56f": {},
+      "dmov_direct": []
+    },
+    "setflg_sites": [
+      {
+        "site": "0xa8158",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "Task 路径 0xA8100"
+      },
+      {
+        "site": "0xa93a6",
+        "present": true,
+        "mask": "0x100",
+        "r4": 4,
+        "r5": 256,
+        "r12": 208,
+        "ok": true,
+        "note": "cb_SH 尾段 0xA9392 状态机"
+      },
+      {
+        "site": "0xa93fa",
+        "present": true,
+        "mask": "0x400",
+        "r4": 4,
+        "r5": 1024,
+        "r12": 208,
+        "ok": true,
+        "note": "vec25 回调 0xA93AE bit3 分支"
+      },
+      {
+        "site": "0xa9444",
+        "present": true,
+        "mask": "0x400",
+        "r4": 4,
+        "r5": 1024,
+        "r12": 208,
+        "ok": true,
+        "note": "回调 0xA93AE fallback RAM 门控"
+      },
+      {
+        "site": "0xa9474",
+        "present": true,
+        "mask": "0x80",
+        "r4": 4,
+        "r5": 128,
+        "r12": 208,
+        "ok": true,
+        "note": "0x3F0E4 状态机分支 A"
+      },
+      {
+        "site": "0xa953e",
+        "present": true,
+        "mask": "0x80",
+        "r4": 4,
+        "r5": 128,
+        "r12": 208,
+        "ok": true,
+        "note": "0x3F0E4 状态机分支 B"
+      },
+      {
+        "site": "0xa9612",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "状态机尾段 0xA95F2"
+      },
+      {
+        "site": "0xa9636",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "状态机分支 0xA963A"
+      },
+      {
+        "site": "0xa9652",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "0xA963A 清槽后置位"
+      }
+    ],
+    "model_regions": {
+      "add_subregion_bases": [
+        "0xaf",
+        "0x174",
+        "0x3f4",
+        "0x524",
+        "0x534",
+        "0x590"
+      ],
+      "overlays_in_550_57f": []
+    },
+    "model_irq": {
+      "literal_vecs": [
+        "0x1e",
+        "0x23",
+        "0x24"
+      ]
+    },
+    "dispatcher": {
+      "default_stub": "0x81336",
+      "stub_mn": "ret"
+    }
+  },
+  "dynamic": [
+    {
+      "case": "base",
+      "diag": false,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {},
+      "final_pc": "0x0CE136",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "slot_3F024": "0x000000",
+        "slot_3F080": "0x000000",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 34,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 0,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1731,
+          "3F": 45,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 17851178,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "cb25": 0,
+          "cb11": 0,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 0,
+          "cb25_bit3_branch": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 784215
+        }
+      }
+    },
+    {
+      "case": "xfer_on",
+      "diag": false,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_XFER524": "1",
+        "D300_A_XFER534": "1"
+      },
+      "final_pc": "0x0CA916",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "slot_3F024": "0x000000",
+        "slot_3F080": "0x000000",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 34,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 0,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1740,
+          "3F": 47,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 20682538,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "cb25": 0,
+          "cb11": 0,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 0,
+          "cb25_bit3_branch": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 784503
+        }
+      }
+    },
+    {
+      "case": "diag_vec25",
+      "diag": true,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_TICK2": "1",
+        "D300_TIMER2_VEC": "0x25",
+        "D300_TIMER2_MS": "200",
+        "D300_TIMER2_MAX": "5"
+      },
+      "final_pc": "0x0AF6C8",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "40",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x000000",
+        "slot_3F020": "0x000000",
+        "slot_3F0E4": "0x0A95F2",
+        "slot_3F024": "0x000000",
+        "slot_3F080": "0x000000",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040000",
+          "00000000",
+          "00000200",
+          "00046780",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000400",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 34,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 0,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1743,
+          "3F": 47,
+          "25": 5,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 21,
+        "by_addr": {
+          "0x562": 10,
+          "0x563": 7,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 18590848,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 5,
+          "slot25_reader": 5,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "cb25": 1,
+          "cb11": 0,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 1,
+          "cb25_bit3_branch": 1,
+          "set400_a": 0,
+          "set400_b": 1,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 792737,
+          "dispatcher25": 1069863,
+          "slot25_reader": 1069867,
+          "cb25": 1069874,
+          "cb25_bit3_branch": 1069897,
+          "cb25_fallback": 1069898,
+          "set400_b": 1069925
+        }
+      }
+    },
+    {
+      "case": "diag_vec11",
+      "diag": true,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_TICK2": "1",
+        "D300_TIMER2_VEC": "0x11",
+        "D300_TIMER2_MS": "200",
+        "D300_TIMER2_MAX": "5"
+      },
+      "final_pc": "0x0CE136",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "93",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "40",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x000000",
+        "slot_3F0E4": "0x000000",
+        "slot_3F024": "0x000000",
+        "slot_3F080": "0x000000",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 0,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 1,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1744,
+          "3F": 45,
+          "11": 5,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 23,
+        "by_addr": {
+          "0x562": 12,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1,
+          "0x566": 1,
+          "0x567": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 18384228,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 5,
+          "slot11_reader": 5,
+          "cb25": 0,
+          "cb11": 1,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 0,
+          "cb25_bit3_branch": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 832785,
+          "dispatcher11": 1125711,
+          "slot11_reader": 1125716,
+          "cb11": 1125724
+        }
+      }
+    }
+  ]
+}

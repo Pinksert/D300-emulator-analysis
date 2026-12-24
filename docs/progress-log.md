@@ -1,9 +1,10 @@
-# 进展日志（Round 2–Round 19）
+# 进展日志（Round 2–Round 20）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
 ## 目录
 
+1. [Round 20（2026-12-24）](#round-202026-12-24)
 1. [Round 19（2026-12-24）](#round-192026-12-24)
 1. [Round 18（2026-12-24）](#round-182026-12-24)
 2. [Round 17（2026-12-24 上午）](#round-172026-12-24-上午)
@@ -29,6 +30,14 @@
 22. [按键与外设](#按键与外设)
 23. [断言诚实性审计（2026-12-22）](#断言诚实性审计2026-12-22)
 24. [全量验收](#全量验收)
+
+## Round 20（2026-12-24）
+
+- **Task1 flag9 0xE000 / `0x3F15C` 处理器表与派发器闭环（R20-A）**（[`r20_task1_flag9.md`](../results/analysis/r20_task1_flag9.md)，`probe_r20_task1_flag9.py` **23 PASS / 0 FAIL / 89 INFO**，base 17.27M / xfer_both 22.09M 步、上限 80M 未截断）：`0x3F15C` 是 25×4B handler 指针表，Task1 init 经 `0x0AD144` 实际装填（20 个非空、idx 0/18/19/20/23 留空），xfer_both 终态快照与静态装填逐项一致；**唯一派发器 `0x0AD112`** 按命令号 `[0x41A5E]`×12 查命令表 `0xE6908`→handler 索引→表项 call，唯一调用者 `0x0ACC9C`（Task8 入口 `0x0ACC32` 内）。`0x0825BA(0x2000)/0x0825D4(0x4000)` 都在表 idx1 handler `0x82572` 内（`0x41A66/67/68==0xAA` 判据），`0x08231A(0x8000)` 在 `0x417F4` 计数回调 `0x822F2` 内（Task1 init `0x081514` 注册、计数 `0x417F8=8`，事件块 `0x0808A4` 递减到 3 未到 0）；`0x41A66` 无直接写者、帧区引用全在不可达 Task8 RX 簇。任务派发器/表 handler 全 0 命中、Task8 TCB 仍全 0；更早等待点 `0x400` 由 `0x082278` 置位（命中 1），`0x40100` 的 `0x10000/0x100` 瞬时来源未闭环。
+- **Task6 `[0x560]` 簇语义与 vec 0x11/0x25 槽位派发复核（R20-B）**（[`r20_flag4_560.md`](../results/analysis/r20_flag4_560.md)，`probe_r20_flag4_560.py` **60 PASS / 0 FAIL / 36 INFO**，base/xfer_on + diag_vec25/diag_vec11 四组最高 20.68M/40M 未截断）：0x560 簇读写集中在 init `0xA81A6/0xA8270` 与回调 `0xA92E8/0xA93AE/0xA9560`，`[0x560]` bit3 仍无固件置位站点；vec 0x11/0x25 为通用槽位派发（槽 0x3F020/0x3F07C，空槽落默认桩 `0x081336`=ret），缺口位 `0x80/0x100/0x200` 站点全在 `0x3F0E4` 状态机 RAM 字节 `0x4561C..0x45627` 门控内、无绕过派发路径；模型无 vec 0x11/0x25 请求源。STUB 诊断（`D300_A_TICK2` 改投 0x25/0x11）打到派发器+已填槽回调（bit3=0 走回退；diag_vec25 的 `0x400` 为未初始化 RAM 比较产物、非自然完成），缺口三位仍全 0；候选低 4K 字节 `0x40/0x41/0x06/0xB0/0xB1/0xBE` 均无 IO 覆盖，无静态依据直接补 MMIO 设备模型。
+- **T7 上游 GP 命令帧收帧链闭合（R20-C）**（[`r20_key_flag12.md`](../results/analysis/r20_key_flag12.md)，`probe_r20_key_flag12.py` **42 PASS / 0 FAIL / 260 INFO**，idle 39.83M / press 33.13M / stub_frame 34.20M / stub_byte 35.83M 均 <40M 未截断）：静态闭合 `0x1641C4→0x1641F2→0x16F2F2→0x16426A→0x16F020→0x1642BC(cmd&0xFF00==0x1000)→0x164316→0x16BDA8→表 0x1CA028`（8B/项 18 项），`0x100C→0x167EC0`、`0x1002→0x1646A8`，帧头+6 u16=命令码 `GP+0x62`。既有模型无入口能自然投递 GP 命令帧（SER50/EXPEED 只有 reply 位、FW_PEER 仅 0xD44B、CTR5C socket 属另一 IPC 簇且静态 xref 与 GP 无交叉调用）；stub_frame/stub_byte 对照实测 GP 链 12 站 0 命中、`GP+0x62=0x0000`。断点：①收帧触发源（vec 0x37/0x38 0 受理、信号量 `0x9F59EFB0` 未唤醒、`0x65000000` 状态块未映射读 0）；②`A106B=0x00`（期望 2；直接写者仅 `0x170818→0`、`0x170838→1`，间接写未定位）。T7 四轮恒 WAITING、T19/T22 dormant。
+- **辅助 DMA 描述符写者/门控/归属复核（R20-D）**（[`r20_aux_desc2.md`](../results/analysis/r20_aux_desc2.md)，`probe_r20_aux_desc2.py` **8 PASS / 0 FAIL / 23 INFO**，三场景 9.29M/7.10M/5.72M 未截断）：aux3 调用者真正入口 `0x158FE4` 登记在 16B 回调描述符表 `0x1C46C4`（`{0x158FE4, tag 0x980007, argc=8, 0}`，同表 0x1C46A4/B4/D4；游走 `0x13EBE6/0x140932`），不在 `0x1CA080` 0x10xx 命令表；`0x15B720` 无指针引用、`0x142E8C` 仅 0x2003C2（未执行区）；`0x04` 位=帧槽 bit24（`0x132AF4` 掩码 `0x1000000`→`0x4004`/`0x4000`）、aux3 写 `+0x02` 后无回读；`0x1BC804=[0x400F0000,0x401F0000,0x9F3E2B20]`、缓冲 `0x91F56B00` 代码引用 5 站点；三缓冲窗口+邻近缓冲非零字全 0、`0x9E6C4900` len `0x22100` watch 0 条 W、vec 0x27 受理 0、T2/T4 各 1、自然组门控 `0x1A1B08→0x1A0E80` 断；aux3 子系统仍未钉死（保持 INFO）。
+- **验证**：本轮未改 QEMU C 源码/未重建（沿用 R18 二进制 34,046,448 B）；新增 4 探针/4 报告/4 产物目录；`audit_assertions.py qemu-fr/tools` **PASS（143 个探针 0 FAIL / 75 条既有 WARN）**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r20.log`）。
 
 ## Round 19（2026-12-24）
 
