@@ -1,0 +1,131 @@
+{
+  "round": "R28-B",
+  "tag": "dev700_state3",
+  "date": "2026-12-25",
+  "scope": "vec37/vec38 ISR 状态字分流静态解码、==3 反事实复现预案、0x172D12 下游与 gate 上游复核",
+  "model_changed": false,
+  "boundary": {
+    "static_only_this_round": true,
+    "dynamic_executed": false,
+    "dynamic_note": "本轮后台动态用例在启动前被中断（时间截止），未产生任何 QEMU 快照/注入/poke 观测；下列动态预案与期望均为静态推断，未实证，不构成自然启动或真机行为证明。",
+    "firmware": "data/B3000112.bin（B 段基址 0x40000，TBR 0xEFC00，大端，只读）；对照段 data/A3000111.bin",
+    "trace_truncation": "动态未跑，无 trace 步数可核；静态结论不依赖 trace 零命中口径。"
+  },
+  "static": {
+    "isr_decode": {
+      "v37_cmp_load": {
+        "pc": "0x172EBC",
+        "mn": "ld",
+        "bs": "0x400",
+        "rj": 8,
+        "ri": 4,
+        "width": "word(4B)，无符号扩展、无掩码，相等比较"
+      },
+      "v37": {
+        "isr": "0x172E9E",
+        "status_word": "0x9F59EF70（r8 由 helper 路径装入；R27 reglog 实测 r8=0x9F59EF70）",
+        "load": "word ld @[r8] → r4（0x172EBC）",
+        "branch": [
+          {"value": 2, "target": "0x172D12（==2 上报）", "site": "0x172ED8 call:d"},
+          {"value": 3, "target": "0x172BEA（共享上报，独立函数入口）", "site": "0x172EF8 call",
+           "precondition": "内层计数字 0x9F59EF74 > 0；否则 0x172EF6 ble 跳过，落默认异常"},
+          {"value": "other", "target": "int 0x40 默认异常（0x172EFC / 0x172F0E）"}
+        ],
+        "inner_gate": {"cmp": "0x172EF4 cmp #0,r0", "skip": "0x172EF6 ble → 0x172EFC",
+                       "count_word": "0x9F59EF74（r13=4 位移，r8=0x9F59EF70；静态推算，未 reglog 实测）"}
+      },
+      "v38": {
+        "isr": "0x172F2A",
+        "status_word": "0x9F59EF70（r9 由 helper 0x4049E 路径装入；0x172F56 ld r0←[r9]）",
+        "load": "word ld @[r9] → r0（0x172F56），无符号扩展、无掩码",
+        "inner_byte": {"addr": "0x9F59EFC4（r13=0x54 位移，r8=0x9F59EF70）",
+                       "field": "(byte>>1)&3：lsl2 #13(amt=29) 后 lsr2 #14(amt=30)，取字节 bit2:1"},
+        "branch": [
+          {"value": "status==3, field==1", "target": "0x172BEA（共享上报）", "site": "0x172F7E call",
+           "precondition": "内层计数字 > 0（0x172F7C ble 跳过）"},
+          {"value": "status==3, field==2", "target": "0x172DAA 上报", "site": "0x172FB2 call:d"},
+          {"value": "other", "target": "int 0x40 默认异常（0x172F82 / 0x172FB8 / 0x172FDC）"}
+        ]
+      },
+      "why_r27_s3_missed": {
+        "outer_compare": "R27 poke 0x9F59EF72:0003 后字=0x00000003，外层 ==3 比较已满足（字宽比较）。",
+        "missed_inner": "vec37 内层计数字 0x9F59EF74 未预置（boot 值 0），0x172EF6 ble 跳过 0x172BEA；vec38 还需内层字节 0x9F59EFC4 字段==1 且计数字>0，R27 均未补。",
+        "note": "R27 旧表述“比较读宽/有符号未闭环”本轮静态闭环：外层为字 ld、无符号扩展；未命中根因是内层计数/字段前置条件未满足，不是读宽或分支极性错误。"
+      }
+    },
+    "report_body": {
+      "D12": {
+        "entry": "0x172D12（vec37 ==2 上报）",
+        "calls": [{"pc": "0x172D26", "insn": "call", "target": "0x172E42"}],
+        "ints": [],
+        "stores": ["0x172D12", "0x172D16", "0x172D2C", "0x172D34", "0x172D3C", "0x172D42",
+                    "0x172D48", "0x172D4E", "0x172D58", "0x172D68", "0x172D74", "0x172D7E",
+                    "0x172D8A", "0x172D94", "0x172D9E"],
+        "note": "函数体唯一调用 0x172E42（帧槽清零），无 int 0x40 内核中断、无间接调用；只填本地帧槽（低块 0xC00+0x120..0x13C），静态未发现通向 0x170672/0x170882 的直接路径。"
+      },
+      "BEA": {
+        "entry": "0x172BEA（独立函数入口，自有 prologue：st r8 / st dr1 / ldi r6…）",
+        "calls": [
+          {"pc": "0x172C76", "insn": "call:d", "target": "0x172DAA"},
+          {"pc": "0x172CDC", "insn": "call:d", "target": "0x172DAA"},
+          {"pc": "0x172CEA", "insn": "call:d", "target": "0x172DAA"}
+        ]
+      }
+    },
+    "gate": {
+      "state_machine": {
+        "entry": "0x17827E（ROM 无相对调用者，沿用 R27 口径；进入路径待运行期回调表定位）",
+        "blocks": {"D4": "0x9F59EED4（0x178292 读）", "D0": "0x9F59EED0（0x178B9C 读）"},
+        "set_path": "兄弟函数 0x178B92：call 0x175AE2 返回 r4==0（否则 0x178BFA 退出）→ r8=[0x9F59EED0] 与 #15 比较，进位 → 0x178BC2 置位路径 → call 0x242B96 → 读 0x9F595AB0 字节、掩 0x87、并入 D0 提取字段 → call 0x21A228 → stb 回写 0x9F595AB0（0x178BE8）"
+      }
+    },
+    "census": {
+      "u32_b": [{"addr": "0x00054CD4", "val": "0x00170A64"}],
+      "u32_a": [],
+      "relative": [],
+      "indirect_total": 24417,
+      "indirect_unrecovered": 24417,
+      "halfword_low16": {"0x00170672": 3, "0x00170882": 5, "0x00170A64": 395},
+      "note": "本轮普查未重做 R27 的“紧邻 ldi:32 回收”流程；24,417 为间接 call/jmp 站点总数。R27 口径：可回收目标无三目标，1,187 站点目标未回收，沿用为边界。半字低16候选为 base+offset 表项，静态不可解码。"
+    }
+  },
+  "dynamic": {
+    "status": "NOT_RUN",
+    "reason": "本轮动态用例在启动前被时间截止中断；QEMU 快照/注入/poke/dumpmem 均未执行。",
+    "planned_cases": [
+      {"tag": "on_stat6500", "kind": "baseline", "env": "D300_B_DEV700=1 D300_B_STAT6500=1，无 inject/poke",
+       "expect": "ISR 0 命中、tid8 dormant、sb00/sb184 全 0（沿用 R27 基线口径，未复核）"},
+      {"tag": "cf37_poke_s2", "kind": "counterfactual", "inject": "vec37 level 0x18 @2,000,000",
+       "poke": "pc=0x172EBA, 9F59EF72:0002", "expect": "0x172D12 / 0x172ECA 命中；下游 0x170672/sta_tsk8/tid8 仍 0（R27 已复现，本轮未重跑）"},
+      {"tag": "cf37_poke_s3", "kind": "counterfactual", "inject": "vec37 level 0x18 @2,000,000",
+       "poke": "pc=0x172EBA, 9F59EF72:0003,9F59EF76:0001",
+       "expect": "补齐计数字 EF74=1 后尝试复现 0x172BEA（静态推断，未实证）"},
+      {"tag": "cf38_poke_s3", "kind": "counterfactual", "inject": "vec38 level 0x18 @2,000,000",
+       "poke": "pc=0x172F54, 9F59EF72:0003,9F59EF76:0001,9F59EFC4:0200",
+       "expect": "补齐字节 EFC4 字段==1 与计数字后尝试复现 0x172BEA（静态推断，未实证）"}
+    ],
+    "results": {}
+  },
+  "counts": {"PASS": 18, "FAIL": 0, "INFO": 0, "STATIC": 9},
+  "pass_names": [
+    "S1 vec37 比较装载为字 ld（bs=0x400 rj=8 ri=4）",
+    "S1 vec37 首路 cmp #2, r4",
+    "S1 vec37 !=2 分支 → 0x172EDE",
+    "S1 vec37 次路 cmp #3, r4",
+    "S1 vec37 !=3 分支 → 0x172F0E（默认 int 0x40）",
+    "S1 vec37 ==2 调用 → 0x172D12",
+    "S1 vec37 ==3 内层计数门控：cmp #0,r0; ble 跳过 0x172BEA",
+    "S1 vec37 ==3 计数>0 调用 → 0x172BEA",
+    "S2 vec38 比较装载为字 ld（bs=0x400 rj=9 ri=0）",
+    "S2 vec38 首路 cmp #3, r0",
+    "S2 vec38 !=3 分支 → 0x172FCA（默认 int 0x40）",
+    "S2 vec38 内层字节装载 ldub（bs=0x200 rj=8 ri=0，地址 0x9F59EFC4）",
+    "S2 vec38 内层字段 cmp #1",
+    "S2 vec38 内层 !=1 分支 → 0x172F9A",
+    "S2 vec38 字段==1 计数>0 调用 → 0x172BEA",
+    "S2 vec38 字段==2 调用 → 0x172DAA",
+    "S3 0x172D12 函数体内唯一调用 = 0x172E42（帧槽清零），无 int 0x40 内核中断",
+    "S5 B/A 段 u32 指针与相对分支仍无 0x170672/0x170882（0x170A64 为 tid8 入口单列）"
+  ],
+  "fail_names": []
+}
