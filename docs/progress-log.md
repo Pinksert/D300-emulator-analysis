@@ -1,9 +1,10 @@
-# 进展日志（Round 2–Round 18）
+# 进展日志（Round 2–Round 19）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
 ## 目录
 
+1. [Round 19（2026-12-24）](#round-192026-12-24)
 1. [Round 18（2026-12-24）](#round-182026-12-24)
 2. [Round 17（2026-12-24 上午）](#round-172026-12-24-上午)
 3. [Round 16（2026-12-24 早间）](#round-162026-12-24-早间)
@@ -28,6 +29,14 @@
 22. [按键与外设](#按键与外设)
 23. [断言诚实性审计（2026-12-22）](#断言诚实性审计2026-12-22)
 24. [全量验收](#全量验收)
+
+## Round 19（2026-12-24）
+
+- **Task1 越过 0x534 后的真正等待点（R19-A）**（[`r19_task1_after534.md`](../results/analysis/r19_task1_after534.md)，`probe_r19_task1_after534.py` **21 PASS / 0 FAIL / 119 INFO**，base/xfer524/xfer_both 三组 trace 20.39M/21.52M/22.43M、上限 80M 均未截断）：校正 `0x0CAA9C` 不是循环/等待点而是通用位域解码小函数 `0x0CAA7C` 内分支；`0x0CA83A`（更正 R18 入口 `0x0CA838` 为延迟槽）内 `0x0CA8F2`（30 字节清数组）与 `0x0CAABC`（4 元素扫描）均为有界 RAM 软件循环。**Task1 进入 `wai_flg(9,0xE000,2)`@`0x0815C6`**（返回点 `0x0815C8` 0 命中，TCB `0x459FC` state `0x00100004`、等待掩码 `0xE000`、哨兵 `0x45CB8`=flag9 对象，ROM 表 `0xFE204`）。`0xE000` 三位写者静态定位 `0x08231A set_flg(9,0x8000)`、`0x0825BA set_flg(9,0x2000)`（`0x41A66`=='0xAA' 成立支）、`0x0825D4 set_flg(9,0x4000)`（不成立支），三组命中全 0、帧缓冲 `0x41A66` 全 0、搬运站点 `0x0A1760` 0 命中；**Task8 创建链 `0x0ACB28/0x0ACC12/0x0ACC32` 仍全 0、TCB `0x4699C` 全 0**。未发现新的外设握手位，未改模型/未重建。
+- **T7 flag12 位源全表 + 长窗口（R19-B）**（[`r19_key_flag12_src.md`](../results/analysis/r19_key_flag12_src.md)，`probe_r19_key_flag12_src.py` **22 PASS / 0 FAIL / 178 INFO**，idle 39.98M / press 32.87M 步均未截断）：24 个 `set_flg(12, 掩码交集)` 站点（17 外部立即数 + 7 T7 自踢 + 1 reg-mode `0x1680B2`）两轮全 0 命中；112 向量 ISR 体内无任何 `set_flg(12,*)`，不存在比 0x100C handler 更早的 ISR 直连置位路径；GP+0x62 命令码 4 处直接地址引用全为读侧（写入走 `0x16F020` 收帧拷贝帧头+6），QUEUE_A `0x9F58D088` 0 直接 `ldi:32`、QUEUE_B `0x9F58D078` 72 处引用（启发式 2 写）；受理 vec 仅 `0x18/0x3F/0x2C`，`0x2B/0x37/0x38` 0 受理；flag12 位图保持 `0x1`、T7 仍 WAITING、T19/T22 dormant，按 OK 状态不变。
+- **Task6 `[0x560]` bit3 与 vec 0x11/0x25 请求源（R19-C）**（[`r19_flag4_560.md`](../results/analysis/r19_flag4_560.md)，`probe_r19_flag4_560.py` **71 PASS / 0 FAIL / 58 INFO**，6 组 trace 11.69M–24.50M 未截断）：`[0x560]` bit3(0x08) 固件/模型均无置位者（固件仅 bit7/bit1 RMW，watch 唯一写 `0xA822E` `00→80`）；模型低 4K `0x000..0xFFF` 为普通零初始化 RAM、`0x550..0x57F` 内 0 个 IO overlay（邻近仅默认关 `0x524/0x534`），`fr_request_irq` 字面量向量仅 `0x1E/0x23/0x24`，**无器件请求 vec 0x11/0x25**；flag4 除 `0x400` 外还缺 `0x100`（`0xA93A6`）与 `0x80/0x200`（`0x3F0E4` 状态机回调）。A 侧向量表基址校正为 `TBR=0xFFC00`（`0xEFC00` 为 B 侧）；6 组 `[0x560]=0x80`、vec 0x11/0x25 受理 0、Task6 仍 WAITING(`0x780`)、flag4 位模式字 0。
+- **辅助 DMA 描述符/命令字静态解码（R19-D）**（[`r19_aux_desc.md`](../results/analysis/r19_aux_desc.md)，`probe_r19_aux_desc.py` **6 PASS / 0 FAIL / 13 INFO**）：aux3 `0x150DCE/0x150F66` 与 aux1/2 `0x132986/0x132B4A` 寄存器写入序列逐槽还原为偏移/位宽/来源表（描述符 `+0x04/+0x18/+0x1C/+0x1E`、缓冲指针 `+0x11000/+0x19800/+0x22000`），但源/目的/长度/计数语义角色未归位；命令字 `0x4000`=GO、`0x8000`=武装（在状态槽 +0x06/+0x0A）有静态+模型支持，`0x20/0x80/0x04` 未证、`0x40` 无取值证据；三场景仅启动零写、无武装/GO、描述符 RAM 非零 0、vec 0x27 受理 0（配方 A/B trace 7.51M/7.71M 未截断）。模型仍是写命令即完成零延迟 stub。
+- **验证**：本轮未改 QEMU C 源码/未重建（沿用 R18 二进制 34,046,448 B）；新增 4 探针/4 报告/4 产物目录；`audit_assertions.py qemu-fr/tools` **PASS（139 个探针 0 FAIL / 75 条既有 WARN）**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r19.log`）。
 
 ## Round 18（2026-12-24）
 

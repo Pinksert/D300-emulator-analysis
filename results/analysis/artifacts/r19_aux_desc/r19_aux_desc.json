@@ -1,0 +1,545 @@
+{
+  "static": {
+    "reach": {
+      "0x150DCE": {
+        "reachable": false,
+        "entry": null,
+        "hops": 0
+      },
+      "0x150F66": {
+        "reachable": false,
+        "entry": null,
+        "hops": 0
+      },
+      "0x158FE6": {
+        "reachable": false,
+        "entry": null,
+        "hops": 0
+      },
+      "0x15B720": {
+        "reachable": false,
+        "entry": null,
+        "hops": 0
+      },
+      "0x142E8C": {
+        "reachable": false,
+        "entry": null,
+        "hops": 0
+      },
+      "0x13075C": {
+        "reachable": true,
+        "entry": "task 2 entry 0x001200AC",
+        "hops": 9
+      },
+      "0x132986": {
+        "reachable": true,
+        "entry": "task 2 entry 0x001200AC",
+        "hops": 10
+      },
+      "0x130E16": {
+        "reachable": true,
+        "entry": "task 2 entry 0x001200AC",
+        "hops": 8
+      },
+      "0x131956": {
+        "reachable": true,
+        "entry": "task 2 entry 0x001200AC",
+        "hops": 10
+      },
+      "0x131C86": {
+        "reachable": true,
+        "entry": "task 2 entry 0x001200AC",
+        "hops": 9
+      },
+      "0x132364": {
+        "reachable": true,
+        "entry": "task 2 entry 0x001200AC",
+        "hops": 11
+      },
+      "0x14DDE6": {
+        "reachable": false,
+        "entry": null,
+        "hops": 0
+      }
+    },
+    "workdir": "/home/poohfch/d300work/d300_r19d_1925_vs77l2s2",
+    "crc": {
+      "old": "0xA4A1",
+      "new": "0xD3A6"
+    }
+  },
+  "cases": [
+    {
+      "case": "r19d_nat",
+      "slots": {
+        "aux1_400F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux2_401F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux3_400B": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        }
+      },
+      "desc_nonzero_sample": [],
+      "desc_nonzero_count": 0,
+      "writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [
+            0
+          ],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 140369,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 140416,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [
+            0
+          ],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 140370,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 140417,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 140371,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "vec27_accepts": 0,
+      "trace": {
+        "enabled": false,
+        "note": "本场景未开 trace-insn；链 PC 命中沿用 R18 自然启动 trace 结论"
+      },
+      "boot": {
+        "tick": 800,
+        "fs": 3,
+        "d442": 224,
+        "g843e": 1,
+        "ok": true
+      }
+    },
+    {
+      "case": "r19d_evt0040",
+      "slots": {
+        "aux1_400F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux2_401F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux3_400B": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        }
+      },
+      "desc_nonzero_sample": [],
+      "desc_nonzero_count": 0,
+      "writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [
+            0
+          ],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191369,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191464,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [
+            0
+          ],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191371,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191466,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191373,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "vec27_accepts": 0,
+      "trace": {
+        "enabled": true,
+        "steps": 7511765,
+        "truncated": false,
+        "pc_hits": {
+          "T2_1200AC": 1,
+          "T4_126454": 1,
+          "ISR_042C9E": 0,
+          "aux3_0x150DCE": 0,
+          "aux3_0x150F66": 0,
+          "aux3_0x158FE6": 0,
+          "aux3_0x15B720": 0,
+          "aux3_0x142E8C": 0,
+          "aux12_0x13075C": 0,
+          "aux12_0x132986": 0,
+          "aux12_0x130E16": 0,
+          "aux12_0x131956": 0,
+          "aux12_0x131C86": 0,
+          "aux12_0x132364": 0,
+          "aux12_0x14DDE6": 0
+        },
+        "first_hit_step": {
+          "T2_1200AC": 191653,
+          "T4_126454": 256659
+        }
+      },
+      "boot": {
+        "tick": 800,
+        "fs": 0,
+        "d442": 0,
+        "ok": true,
+        "note": "配方事件场景：仅观测 tick 就绪与注入钩子触发"
+      }
+    },
+    {
+      "case": "r19d_evt0008",
+      "slots": {
+        "aux1_400F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux2_401F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux3_400B": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        }
+      },
+      "desc_nonzero_sample": [],
+      "desc_nonzero_count": 0,
+      "writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [
+            0
+          ],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191369,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191464,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [
+            0
+          ],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191371,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191466,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "cmd_words": [],
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191373,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "vec27_accepts": 0,
+      "trace": {
+        "enabled": true,
+        "steps": 7714035,
+        "truncated": false,
+        "pc_hits": {
+          "T2_1200AC": 1,
+          "T4_126454": 1,
+          "ISR_042C9E": 0,
+          "aux3_0x150DCE": 0,
+          "aux3_0x150F66": 0,
+          "aux3_0x158FE6": 0,
+          "aux3_0x15B720": 0,
+          "aux3_0x142E8C": 0,
+          "aux12_0x13075C": 0,
+          "aux12_0x132986": 0,
+          "aux12_0x130E16": 0,
+          "aux12_0x131956": 0,
+          "aux12_0x131C86": 0,
+          "aux12_0x132364": 0,
+          "aux12_0x14DDE6": 0
+        },
+        "first_hit_step": {
+          "T2_1200AC": 191653,
+          "T4_126454": 256659
+        }
+      },
+      "boot": {
+        "tick": 800,
+        "fs": 0,
+        "d442": 0,
+        "ok": true,
+        "note": "配方事件场景：仅观测 tick 就绪与注入钩子触发"
+      }
+    }
+  ],
+  "summary": {
+    "pass": 6,
+    "fail": 0,
+    "infos": 13
+  }
+}

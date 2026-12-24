@@ -1,0 +1,2400 @@
+{
+  "round": "R19-B",
+  "date": "2026-12-24",
+  "scene": "natural-boot（D300_DISPATCH/EXPEED_PORTS/SER50_IRQ/DUAL60_DEV=1, DUAL60_STATUS=0x8C, KEY=1, tick-every=10000）",
+  "scope": "T7 flag12 等待掩码上游置位来源；GP 记录块/队列投递者静态归属与动态复查",
+  "params": {
+    "trace_limit": 40000000,
+    "run_step_target": 30000000,
+    "run_wall_sec": 25.0,
+    "pre_sec": 1.2,
+    "machine": "d300-b",
+    "firmware": "data/B3000112.bin",
+    "qemu_src": "/home/poohfch/qemu/build-fr/qemu-system-fr"
+  },
+  "static": {
+    "mask": "0xA2A05E1C",
+    "flag12_sites": [
+      {
+        "pc": "0x168572",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x168604",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x169116",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFEFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16921A",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFEFFF",
+        "inter": "0xA2A04E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16928A",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x1692B2",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFEFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x169546",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFDFFFFFF",
+        "inter": "0xA0A05E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x169552",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000BF",
+        "inter": "0x0000001C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x169632",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x169790",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x1697D2",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16A3D0",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16A45C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16B838",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000F7",
+        "inter": "0x00000014",
+        "func": "0x16B6A2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16C334",
+          "0x16C384",
+          "0x16C396",
+          "0x16C466"
+        ]
+      },
+      {
+        "pc": "0x16B9B2",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFDFFFFFF",
+        "inter": "0xA0A05E1C",
+        "func": "0x16B6A2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16C334",
+          "0x16C384",
+          "0x16C396",
+          "0x16C466"
+        ]
+      },
+      {
+        "pc": "0x16B9EE",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFDFFFFFF",
+        "inter": "0xA0A05E1C",
+        "func": "0x16B6A2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16C334",
+          "0x16C384",
+          "0x16C396",
+          "0x16C466"
+        ]
+      },
+      {
+        "pc": "0x16C006",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16BF72",
+        "in_isr_vec": null,
+        "callers": [
+          "0x164FDA",
+          "0x1654C8",
+          "0x167B86",
+          "0x1683C8",
+          "0x16884C",
+          "0x168F32",
+          "0x1695BA",
+          "0x169920"
+        ]
+      },
+      {
+        "pc": "0x16C05A",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16BF72",
+        "in_isr_vec": null,
+        "callers": [
+          "0x164FDA",
+          "0x1654C8",
+          "0x167B86",
+          "0x1683C8",
+          "0x16884C",
+          "0x168F32",
+          "0x1695BA",
+          "0x169920"
+        ]
+      },
+      {
+        "pc": "0x16C14C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16C078",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1647A6",
+          "0x16500A",
+          "0x1657CA",
+          "0x167E5A",
+          "0x16843A",
+          "0x16847E",
+          "0x1684D6",
+          "0x168512"
+        ]
+      },
+      {
+        "pc": "0x16C1A0",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16C078",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1647A6",
+          "0x16500A",
+          "0x1657CA",
+          "0x167E5A",
+          "0x16843A",
+          "0x16847E",
+          "0x1684D6",
+          "0x168512"
+        ]
+      },
+      {
+        "pc": "0x16CAB2",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFFEFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CA9E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168612",
+          "0x1692C6",
+          "0x169364",
+          "0x16A470",
+          "0x16B52A",
+          "0x16CA72"
+        ]
+      },
+      {
+        "pc": "0x16CAC0",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFFF7F",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CA9E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168612",
+          "0x1692C6",
+          "0x169364",
+          "0x16A470",
+          "0x16B52A",
+          "0x16CA72"
+        ]
+      },
+      {
+        "pc": "0x16CACE",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFF7FFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CA9E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168612",
+          "0x1692C6",
+          "0x169364",
+          "0x16A470",
+          "0x16B52A",
+          "0x16CA72"
+        ]
+      },
+      {
+        "pc": "0x16CB0A",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CAF8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1691C2"
+        ]
+      },
+      {
+        "pc": "0x16CB4E",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CAF8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1691C2"
+        ]
+      },
+      {
+        "pc": "0x16CB86",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFF7FFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CB6A",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16B9A2",
+          "0x16CC0E",
+          "0x16CC1A"
+        ]
+      },
+      {
+        "pc": "0x16CBD0",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFF7FFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CB6A",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16B9A2",
+          "0x16CC0E",
+          "0x16CC1A"
+        ]
+      },
+      {
+        "pc": "0x16CBF4",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CBE2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x169440"
+        ]
+      },
+      {
+        "pc": "0x16CC5A",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x16CBE2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x169440"
+        ]
+      },
+      {
+        "pc": "0x17037C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170354",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168402",
+          "0x168F74",
+          "0x16A2CC",
+          "0x16C9D6"
+        ]
+      },
+      {
+        "pc": "0x1703D0",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFBFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170354",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168402",
+          "0x168F74",
+          "0x16A2CC",
+          "0x16C9D6"
+        ]
+      },
+      {
+        "pc": "0x17041E",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFDFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x17041E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1713D4",
+          "0x17140C"
+        ]
+      },
+      {
+        "pc": "0x170472",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFDFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x17041E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1713D4",
+          "0x17140C"
+        ]
+      },
+      {
+        "pc": "0x170522",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFF7FFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170492",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1695E6",
+          "0x16C4F4",
+          "0x16C9F6",
+          "0x16DBE4"
+        ]
+      },
+      {
+        "pc": "0x17056E",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFF7FFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170492",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1695E6",
+          "0x16C4F4",
+          "0x16C9F6",
+          "0x16DBE4"
+        ]
+      },
+      {
+        "pc": "0x1705AC",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFDFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170580",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1691B4",
+          "0x16CA48"
+        ]
+      },
+      {
+        "pc": "0x170600",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFDFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170580",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1691B4",
+          "0x16CA48"
+        ]
+      },
+      {
+        "pc": "0x170A38",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000CF",
+        "inter": "0x0000000C",
+        "func": "0x17087E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1752EE",
+          "0x175392",
+          "0x1753DC",
+          "0x1753E8",
+          "0x1754E0"
+        ]
+      },
+      {
+        "pc": "0x170AE4",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFEFFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x170AC8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x164796",
+          "0x16498C",
+          "0x164FD2",
+          "0x1654C0",
+          "0x165AAC",
+          "0x1671E4",
+          "0x167810",
+          "0x167B7C"
+        ]
+      },
+      {
+        "pc": "0x1751B8",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFF7FFFFF",
+        "inter": "0xA2205E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1752BE",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFF7FFFFF",
+        "inter": "0xA2205E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175382",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xDFFFFFFF",
+        "inter": "0x82A05E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1753B8",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FB",
+        "inter": "0x00000018",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175414",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x7FFFFFFF",
+        "inter": "0x22A05E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175514",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFFBFF",
+        "inter": "0xA2A05A1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x17553E",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFBFFF",
+        "inter": "0xA2A01E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175562",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFDFFFFFF",
+        "inter": "0xA0A05E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175580",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000F7",
+        "inter": "0x00000014",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1755A2",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFF7FF",
+        "inter": "0xA2A0561C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1755CC",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFEFFF",
+        "inter": "0xA2A04E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x17560A",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFDFFFFF",
+        "inter": "0xA2805E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x17562C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFFFFFDFF",
+        "inter": "0xA2A05C1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x17568C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000CF",
+        "inter": "0x0000000C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175726",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000CF",
+        "inter": "0x0000000C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x17592C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FE",
+        "inter": "0x0000001C",
+        "func": "0x175908",
+        "in_isr_vec": null,
+        "callers": [
+          "0x17574C"
+        ]
+      },
+      {
+        "pc": "0x175984",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FE",
+        "inter": "0x0000001C",
+        "func": "0x175908",
+        "in_isr_vec": null,
+        "callers": [
+          "0x17574C"
+        ]
+      },
+      {
+        "pc": "0x1759D0",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FE",
+        "inter": "0x0000001C",
+        "func": "0x1759A2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168646",
+          "0x169390",
+          "0x169538",
+          "0x169624",
+          "0x16A49C",
+          "0x16B51E",
+          "0x16B82C",
+          "0x16C3AE"
+        ]
+      },
+      {
+        "pc": "0x175A44",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FE",
+        "inter": "0x0000001C",
+        "func": "0x175A1C",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168634",
+          "0x16937E",
+          "0x169526",
+          "0x16958A",
+          "0x169612",
+          "0x16A48A",
+          "0x16B50C",
+          "0x16B81A"
+        ]
+      },
+      {
+        "pc": "0x1778E4",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFBFFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x176F76",
+        "in_isr_vec": null,
+        "callers": [
+          "0x178238"
+        ]
+      },
+      {
+        "pc": "0x177932",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xFBFFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x176F76",
+        "in_isr_vec": null,
+        "callers": [
+          "0x178238"
+        ]
+      },
+      {
+        "pc": "0x1790DE",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xEFFFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x177F76",
+        "in_isr_vec": null,
+        "callers": [
+          "0x17703A"
+        ]
+      },
+      {
+        "pc": "0x1790EC",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0xF7FFFFFF",
+        "inter": "0xA2A05E1C",
+        "func": "0x177F76",
+        "in_isr_vec": null,
+        "callers": [
+          "0x17703A"
+        ]
+      },
+      {
+        "pc": "0x192496",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FD",
+        "inter": "0x0000001C",
+        "func": "0x192444",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16876A"
+        ]
+      },
+      {
+        "pc": "0x19255C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FD",
+        "inter": "0x0000001C",
+        "func": "0x19250A",
+        "in_isr_vec": null,
+        "callers": [
+          "0x168798"
+        ]
+      },
+      {
+        "pc": "0x19273C",
+        "svc": "clr_flg",
+        "fid": 12,
+        "pat": "0x000000FD",
+        "inter": "0x0000001C",
+        "func": "0x1926F8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1697E8"
+        ]
+      },
+      {
+        "pc": "0x170A22",
+        "svc": "pol_flg",
+        "fid": 12,
+        "pat": "0x00000010",
+        "inter": "0x00000010",
+        "func": "0x17087E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1752EE",
+          "0x175392",
+          "0x1753DC",
+          "0x1753E8",
+          "0x1754E0"
+        ]
+      },
+      {
+        "pc": "0x17566E",
+        "svc": "pol_flg",
+        "fid": 12,
+        "pat": "0x00000010",
+        "inter": "0x00000010",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1201E2",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00800000",
+        "inter": "0x00800000",
+        "func": "0x12008E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12717C"
+        ]
+      },
+      {
+        "pc": "0x1203A8",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x12008E",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12717C"
+        ]
+      },
+      {
+        "pc": "0x1268C6",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00200000",
+        "inter": "0x00200000",
+        "func": "0x126608",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12568E",
+          "0x12571E"
+        ]
+      },
+      {
+        "pc": "0x12F0E0",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00004000",
+        "inter": "0x00004000",
+        "func": "0x12F0C8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12FEDE"
+        ]
+      },
+      {
+        "pc": "0x12F1F2",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00004000",
+        "inter": "0x00004000",
+        "func": "0x12F0C8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12FEDE"
+        ]
+      },
+      {
+        "pc": "0x12F2F6",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000400",
+        "inter": "0x00000400",
+        "func": "0x12F200",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1301E8",
+          "0x1301F6"
+        ]
+      },
+      {
+        "pc": "0x12F642",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000800",
+        "inter": "0x00000800",
+        "func": "0x12F566",
+        "in_isr_vec": null,
+        "callers": [
+          "0x13054E",
+          "0x13055C"
+        ]
+      },
+      {
+        "pc": "0x12F738",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x02000000",
+        "inter": "0x02000000",
+        "func": "0x12F566",
+        "in_isr_vec": null,
+        "callers": [
+          "0x13054E",
+          "0x13055C"
+        ]
+      },
+      {
+        "pc": "0x12F774",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000008",
+        "inter": "0x00000008",
+        "func": "0x12F75C",
+        "in_isr_vec": null,
+        "callers": [
+          "0x1305BE",
+          "0x1305D2",
+          "0x13067E",
+          "0x130718"
+        ]
+      },
+      {
+        "pc": "0x1302E8",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00001000",
+        "inter": "0x00001000",
+        "func": "0x1300F2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12FECE"
+        ]
+      },
+      {
+        "pc": "0x1354A2",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00001000",
+        "inter": "0x00001000",
+        "func": "0x1352DE",
+        "in_isr_vec": null,
+        "callers": [
+          "0x120120"
+        ]
+      },
+      {
+        "pc": "0x1680A6",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000030",
+        "inter": "0x00000010",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x1680C8",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000010",
+        "inter": "0x00000010",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x171AEC",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000004",
+        "inter": "0x00000004",
+        "func": "0x1718D8",
+        "in_isr_vec": null,
+        "callers": [
+          "0x171794"
+        ]
+      },
+      {
+        "pc": "0x17522A",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175338",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1753A2",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1753F8",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x17544C",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1754C4",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x175870",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x80000000",
+        "inter": "0x80000000",
+        "func": "0x17584C",
+        "in_isr_vec": null,
+        "callers": [
+          "0x042A42"
+        ]
+      },
+      {
+        "pc": "0x17CF62",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000200",
+        "inter": "0x00000200",
+        "func": "0x17BC10",
+        "in_isr_vec": null,
+        "callers": [
+          "0x17ADEA"
+        ]
+      },
+      {
+        "pc": "0x19633A",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x20000000",
+        "inter": "0x20000000",
+        "func": "0x196316",
+        "in_isr_vec": null,
+        "callers": [
+          "0x137E8C"
+        ]
+      },
+      {
+        "pc": "0x199392",
+        "svc": "set_flg",
+        "fid": 12,
+        "pat": "0x00000200",
+        "inter": "0x00000200",
+        "func": "0x199312",
+        "in_isr_vec": null,
+        "callers": [
+          "0x199076"
+        ]
+      },
+      {
+        "pc": "0x168594",
+        "svc": "twai_flg",
+        "fid": 12,
+        "pat": "0x00004000",
+        "inter": "0x00004000",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16A3F2",
+        "svc": "twai_flg",
+        "fid": 12,
+        "pat": "0x00004000",
+        "inter": "0x00004000",
+        "func": "0x164468",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16436E"
+        ]
+      },
+      {
+        "pc": "0x16B9CC",
+        "svc": "twai_flg",
+        "fid": 12,
+        "pat": "0x02000000",
+        "inter": "0x02000000",
+        "func": "0x16B6A2",
+        "in_isr_vec": null,
+        "callers": [
+          "0x16C334",
+          "0x16C384",
+          "0x16C396",
+          "0x16C466"
+        ]
+      },
+      {
+        "pc": "0x175270",
+        "svc": "twai_flg",
+        "fid": 12,
+        "pat": "0xA2A05E1C",
+        "inter": "0xA2A05E1C",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      },
+      {
+        "pc": "0x1756D8",
+        "svc": "twai_flg",
+        "fid": 12,
+        "pat": "0x80800000",
+        "inter": "0x80800000",
+        "func": "0x175186",
+        "in_isr_vec": null,
+        "callers": [
+          "0x12014A"
+        ]
+      }
+    ],
+    "setter_inter_count": 24,
+    "clr_inter_count": 65,
+    "gp_queue_refs": [
+      {
+        "pc": "0x1204B6",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x120472",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x120728",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x120472",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1221AC",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x12219A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x126886",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x126608",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x126894",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x126608",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x12E766",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x12E6F8",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x137CB4",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x137C72",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x13864E",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x138634",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x13884A",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x138634",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1389DA",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x1389DA",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1646AA",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16480C",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1648E4",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x164BDE",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x164BEC",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16503E",
+        "target": "QUEUE_B",
+        "role": "write",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x165DC0",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x165DCE",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1660AE",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1660BC",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x166DCE",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x167360",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1678AC",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16828E",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16829C",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x168662",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x168870",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x168E50",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1693CE",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x169B18",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16A1F6",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x164468",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16B28E",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x16A4E0",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16C2BA",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x16C2B4",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16F560",
+        "target": "GP_CMD",
+        "role": "read",
+        "func": "0x16F516",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16F574",
+        "target": "GP_D64",
+        "role": "unknown",
+        "func": "0x16F516",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16F8D2",
+        "target": "GP_CMD",
+        "role": "read",
+        "func": "0x16F87E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16F8DE",
+        "target": "GP_D64",
+        "role": "unknown",
+        "func": "0x16F87E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16FA80",
+        "target": "GP_CMD",
+        "role": "read",
+        "func": "0x16F87E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x16FA8C",
+        "target": "GP_D64",
+        "role": "unknown",
+        "func": "0x16FA88",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1732DA",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x1732D2",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x173348",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x173348",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x173440",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x17343C",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17345E",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x17345A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x173478",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x173478",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x174BE4",
+        "target": "QUEUE_B",
+        "role": "write",
+        "func": "0x174A82",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x175772",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x175756",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x1792B0",
+        "target": "GP_CMD",
+        "role": "read",
+        "func": "0x1792AE",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D0F6",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D0F6",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D116",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D116",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D136",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D136",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D15A",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x17D156",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D17E",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x17D17A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D19E",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D19E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D1BE",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D1BE",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D1E2",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x17D1DE",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D202",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D202",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D226",
+        "target": "GP_PTR9C",
+        "role": "read",
+        "func": "0x17D222",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D246",
+        "target": "GP_PTR9C",
+        "role": "write",
+        "func": "0x17D246",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D6FA",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x17D676",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x17D7CC",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x17D676",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x18BD90",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x18BA6E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x18BD9E",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x18BA6E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x190AEE",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x19095C",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x190AFC",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19095C",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19270A",
+        "target": "GP_PTR9C",
+        "role": "unknown",
+        "func": "0x1926F8",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x196236",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x196236",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x198804",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x198670",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x198D02",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x198CBC",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x198F44",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x198F3E",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19A08E",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x19A08C",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19A09E",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19A08C",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19A0E8",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x19A0E2",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19A1F2",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19A1CC",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19B9F8",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x19B8F0",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19BA08",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19B8F0",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19C7BA",
+        "target": "GP_CHK_A4",
+        "role": "read",
+        "func": "0x19C780",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19C82A",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19C818",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19C8D2",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19C818",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19CA08",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19C818",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19D55C",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x19D4BE",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x19D56A",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x19D4BE",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x216CFA",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x216380",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21800C",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x217F00",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x218134",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21812A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21827A",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x218268",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21B5DC",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21B5DC",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21B6A4",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21B5DC",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21B720",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21B5DC",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21B75C",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21B5DC",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21B954",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21B8EE",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21C230",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21C200",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21CA7A",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21C95A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21CA8A",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21C95A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21CA9C",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x21C95A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x21CAAC",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x21C95A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x248556",
+        "target": "QUEUE_B",
+        "role": "read",
+        "func": "0x24820A",
+        "in_isr_vec": null
+      },
+      {
+        "pc": "0x248A24",
+        "target": "QUEUE_B",
+        "role": "unknown",
+        "func": "0x248898",
+        "in_isr_vec": null
+      }
+    ],
+    "register_mode_sites": 175
+  },
+  "cases": {
+    "idle": {
+      "tag": "idle",
+      "keys": 0,
+      "flag12_base": 1,
+      "flag12_objs": {
+        "1": {
+          "obj": "0x680008B8",
+          "bitmap": "0x68010000"
+        },
+        "2": {
+          "obj": "0x680008C8",
+          "bitmap": "0x00000000"
+        },
+        "3": {
+          "obj": "0x680008D8",
+          "bitmap": "0x00000580"
+        },
+        "4": {
+          "obj": "0x680008E8",
+          "bitmap": "0x00000000"
+        },
+        "5": {
+          "obj": "0x680008F8",
+          "bitmap": "0x00000000"
+        },
+        "6": {
+          "obj": "0x68000908",
+          "bitmap": "0x00000000"
+        },
+        "7": {
+          "obj": "0x68000918",
+          "bitmap": "0x00000024"
+        },
+        "8": {
+          "obj": "0x68000928",
+          "bitmap": "0x00000000"
+        },
+        "9": {
+          "obj": "0x68000938",
+          "bitmap": "0x00000000"
+        },
+        "10": {
+          "obj": "0x68000948",
+          "bitmap": "0x00000040"
+        },
+        "11": {
+          "obj": "0x68000958",
+          "bitmap": "0x00000000"
+        },
+        "12": {
+          "obj": "0x68000968",
+          "bitmap": "0x00000001"
+        },
+        "13": {
+          "obj": "0x68000978",
+          "bitmap": "0x00000000"
+        },
+        "14": {
+          "obj": "0x68000988",
+          "bitmap": "0xD0000000"
+        },
+        "15": {
+          "obj": "0x68000998",
+          "bitmap": "0x00000000"
+        },
+        "16": {
+          "obj": "0x680009A8",
+          "bitmap": "0x00000000"
+        },
+        "17": {
+          "obj": "0x680009B8",
+          "bitmap": "0x00000008"
+        },
+        "18": {
+          "obj": "0x0000000C",
+          "bitmap": null
+        },
+        "19": {
+          "obj": "0x00000008",
+          "bitmap": null
+        },
+        "20": {
+          "obj": "0xFFFFFFFF",
+          "bitmap": null
+        }
+      },
+      "bytes": {
+        "D09B": 0,
+        "A0284": 0,
+        "D08F": 0,
+        "A106B": 0,
+        "S05E": 0,
+        "S05A": 0,
+        "D451": 0,
+        "D452": 0,
+        "D453": 0,
+        "D078": 160,
+        "D098": 0
+      },
+      "flag12": 1,
+      "ready": 0,
+      "cur": 1744832012,
+      "gp": {
+        "cmd_u16": 0,
+        "d64": 0,
+        "ptr_9C": 0,
+        "chk_A4": 0
+      },
+      "tcbs": {
+        "T5": {
+          "raw": "680008d868000588001000040004000200000000000000749f803690ffffffff",
+          "backptr": 1744832728,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 116
+        },
+        "T7": {
+          "raw": "6800096868000968001000040006000200000000a2a05e1c9f805a78ffffffff",
+          "backptr": 1744832872,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 2728418844
+        },
+        "T19": {
+          "raw": "680004546800045400000010000a000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831572,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        },
+        "T22": {
+          "raw": "680004d8680004d800000010000c000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831704,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "final_pc": "0x040EAE",
+      "disp": 3856,
+      "ser_word": true,
+      "ser_evt": true,
+      "d60_sts": true,
+      "accepts": {
+        "18": 3971,
+        "3F": 1860,
+        "2C": 1
+      },
+      "watch_txt": "# d300-watch base=0x9f58d09b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a0284 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d08f len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a106b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705e len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705a len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d451 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d452 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d453 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d098 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59eeca len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59eecc len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef04 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef0c len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d088 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\nW step=44687 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00040384\nW step=47354 addr=0x9f5a0284 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51092 addr=0x9f59ef0c size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51098 addr=0x9f59ef04 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51140 addr=0x9f59eecc size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51143 addr=0x9f59eeca size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75416 addr=0x9f59705e size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75419 addr=0x9f59705a size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d451 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d453 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106091 addr=0x9f58d098 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106100 addr=0x9f58d08f size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106103 addr=0x9f58d088 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106115 addr=0x9f58d078 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=257294 addr=0x9f58d078 size=1 old=00 new=a0 pc=0x001204D0\nW step=446313 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00198038\nW step=1549286 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00170A52\n",
+      "trace": {
+        "steps": 39983437,
+        "truncated": false,
+        "counts": {
+          "T5_entry_0x12DFAE": 1,
+          "T7_entry_0x175192": 1,
+          "T19_entry_0x1963EC": 0,
+          "T22_entry_0x242DA0": 0,
+          "twai12_block_0x175270": 2,
+          "pol12_bit5_0x1756FE": 0,
+          "ind_call_0x175714": 0,
+          "func_0x1961E0": 0,
+          "borh_A0284_0x1961E8": 0,
+          "starter_0x19636A": 0,
+          "sta_tsk19_0x1963AE": 0,
+          "func2_0x196222": 0,
+          "gate_T22_0x137EB0": 0,
+          "caller_0x137EC4": 0,
+          "caller_0x138096": 0,
+          "caller_0x138114": 0,
+          "caller_0x13816A": 0,
+          "caller_0x13818E": 0,
+          "caller_0x1381BE": 0,
+          "caller_0x13826A": 0,
+          "caller_0x19620E": 0,
+          "launcher_0x242B8A": 0,
+          "handler_0x1646A8": 0,
+          "sched_0x16BDA8": 0,
+          "tbl_lookup_0x16BD86": 0,
+          "ind_call_0x16BE1C": 0,
+          "handler_0x167EC0": 0,
+          "setflg_bit45_0x1680A6": 0,
+          "set_b2_0x171AEC": 0,
+          "set_b3_0x12F774": 0,
+          "set_b4_0x1680B2": 0,
+          "set_b4_0x1680C8": 0,
+          "set_b14_0x12F0E0": 0,
+          "set_b14_0x12F1F2": 0,
+          "set_b10_0x12F2F6": 0,
+          "set_b11_0x12F642": 0,
+          "set_b12_0x1302E8": 0,
+          "set_b12_0x1354A2": 0,
+          "set_b21_0x1268C6": 0,
+          "set_b23_0x1201E2": 0,
+          "set_b25_0x12F738": 0,
+          "set_b9_0x17CF62": 0,
+          "set_b9_0x199392": 0,
+          "set_b31_0x1203A8": 0,
+          "set_b29_0x19633A": 0,
+          "GP_CMD_ref_0x16F560": 0,
+          "GP_D64_ref_0x16F574": 0,
+          "GP_CMD_ref_0x16F8D2": 0,
+          "GP_D64_ref_0x16F8DE": 0,
+          "GP_CMD_ref_0x16FA80": 0,
+          "GP_D64_ref_0x16FA8C": 0,
+          "GP_CMD_ref_0x1792B0": 0,
+          "GP_CHK_A4_ref_0x19C7BA": 0
+        },
+        "first": {
+          "T5_entry_0x12DFAE": 256461,
+          "T7_entry_0x175192": 384447,
+          "twai12_block_0x175270": 446702
+        }
+      }
+    },
+    "press": {
+      "tag": "press",
+      "keys": 2,
+      "flag12_base": 1,
+      "flag12_objs": {
+        "1": {
+          "obj": "0x680008B8",
+          "bitmap": "0x68010000"
+        },
+        "2": {
+          "obj": "0x680008C8",
+          "bitmap": "0x00000000"
+        },
+        "3": {
+          "obj": "0x680008D8",
+          "bitmap": "0x00000580"
+        },
+        "4": {
+          "obj": "0x680008E8",
+          "bitmap": "0x00000000"
+        },
+        "5": {
+          "obj": "0x680008F8",
+          "bitmap": "0x00000000"
+        },
+        "6": {
+          "obj": "0x68000908",
+          "bitmap": "0x00000000"
+        },
+        "7": {
+          "obj": "0x68000918",
+          "bitmap": "0x00000024"
+        },
+        "8": {
+          "obj": "0x68000928",
+          "bitmap": "0x00000000"
+        },
+        "9": {
+          "obj": "0x68000938",
+          "bitmap": "0x00000000"
+        },
+        "10": {
+          "obj": "0x68000948",
+          "bitmap": "0x00000040"
+        },
+        "11": {
+          "obj": "0x68000958",
+          "bitmap": "0x00000000"
+        },
+        "12": {
+          "obj": "0x68000968",
+          "bitmap": "0x00000001"
+        },
+        "13": {
+          "obj": "0x68000978",
+          "bitmap": "0x00000000"
+        },
+        "14": {
+          "obj": "0x68000988",
+          "bitmap": "0xD0000000"
+        },
+        "15": {
+          "obj": "0x68000998",
+          "bitmap": "0x00000000"
+        },
+        "16": {
+          "obj": "0x680009A8",
+          "bitmap": "0x00000000"
+        },
+        "17": {
+          "obj": "0x680009B8",
+          "bitmap": "0x00000008"
+        },
+        "18": {
+          "obj": "0x0000000C",
+          "bitmap": null
+        },
+        "19": {
+          "obj": "0x00000008",
+          "bitmap": null
+        },
+        "20": {
+          "obj": "0xFFFFFFFF",
+          "bitmap": null
+        }
+      },
+      "bytes": {
+        "D09B": 0,
+        "A0284": 0,
+        "D08F": 0,
+        "A106B": 0,
+        "S05E": 0,
+        "S05A": 0,
+        "D451": 0,
+        "D452": 0,
+        "D453": 0,
+        "D078": 160,
+        "D098": 0
+      },
+      "flag12": 1,
+      "ready": 0,
+      "cur": 1744832012,
+      "gp": {
+        "cmd_u16": 0,
+        "d64": 0,
+        "ptr_9C": 0,
+        "chk_A4": 0
+      },
+      "tcbs": {
+        "T5": {
+          "raw": "680008d868000588001000040004000200000000000000749f803690ffffffff",
+          "backptr": 1744832728,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 116
+        },
+        "T7": {
+          "raw": "6800096868000968001000040006000200000000a2a05e1c9f805a78ffffffff",
+          "backptr": 1744832872,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 2728418844
+        },
+        "T19": {
+          "raw": "680004546800045400000010000a000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831572,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        },
+        "T22": {
+          "raw": "680004d8680004d800000010000c000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831704,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "final_pc": "0x0407DC",
+      "disp": 3220,
+      "ser_word": true,
+      "ser_evt": true,
+      "d60_sts": true,
+      "accepts": {
+        "18": 3260,
+        "3F": 1550,
+        "2C": 1
+      },
+      "watch_txt": "# d300-watch base=0x9f58d09b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a0284 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d08f len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a106b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705e len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705a len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d451 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d452 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d453 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d098 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59eeca len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59eecc len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef04 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef0c len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d088 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\nW step=44687 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00040384\nW step=47354 addr=0x9f5a0284 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51092 addr=0x9f59ef0c size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51098 addr=0x9f59ef04 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51140 addr=0x9f59eecc size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51143 addr=0x9f59eeca size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75416 addr=0x9f59705e size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75419 addr=0x9f59705a size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d451 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d453 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106091 addr=0x9f58d098 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106100 addr=0x9f58d08f size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106103 addr=0x9f58d088 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106115 addr=0x9f58d078 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=257294 addr=0x9f58d078 size=1 old=00 new=a0 pc=0x001204D0\nW step=446313 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00198038\nW step=1549286 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00170A52\n",
+      "trace": {
+        "steps": 32870847,
+        "truncated": false,
+        "counts": {
+          "T5_entry_0x12DFAE": 1,
+          "T7_entry_0x175192": 1,
+          "T19_entry_0x1963EC": 0,
+          "T22_entry_0x242DA0": 0,
+          "twai12_block_0x175270": 2,
+          "pol12_bit5_0x1756FE": 0,
+          "ind_call_0x175714": 0,
+          "func_0x1961E0": 0,
+          "borh_A0284_0x1961E8": 0,
+          "starter_0x19636A": 0,
+          "sta_tsk19_0x1963AE": 0,
+          "func2_0x196222": 0,
+          "gate_T22_0x137EB0": 0,
+          "caller_0x137EC4": 0,
+          "caller_0x138096": 0,
+          "caller_0x138114": 0,
+          "caller_0x13816A": 0,
+          "caller_0x13818E": 0,
+          "caller_0x1381BE": 0,
+          "caller_0x13826A": 0,
+          "caller_0x19620E": 0,
+          "launcher_0x242B8A": 0,
+          "handler_0x1646A8": 0,
+          "sched_0x16BDA8": 0,
+          "tbl_lookup_0x16BD86": 0,
+          "ind_call_0x16BE1C": 0,
+          "handler_0x167EC0": 0,
+          "setflg_bit45_0x1680A6": 0,
+          "set_b2_0x171AEC": 0,
+          "set_b3_0x12F774": 0,
+          "set_b4_0x1680B2": 0,
+          "set_b4_0x1680C8": 0,
+          "set_b14_0x12F0E0": 0,
+          "set_b14_0x12F1F2": 0,
+          "set_b10_0x12F2F6": 0,
+          "set_b11_0x12F642": 0,
+          "set_b12_0x1302E8": 0,
+          "set_b12_0x1354A2": 0,
+          "set_b21_0x1268C6": 0,
+          "set_b23_0x1201E2": 0,
+          "set_b25_0x12F738": 0,
+          "set_b9_0x17CF62": 0,
+          "set_b9_0x199392": 0,
+          "set_b31_0x1203A8": 0,
+          "set_b29_0x19633A": 0,
+          "GP_CMD_ref_0x16F560": 0,
+          "GP_D64_ref_0x16F574": 0,
+          "GP_CMD_ref_0x16F8D2": 0,
+          "GP_D64_ref_0x16F8DE": 0,
+          "GP_CMD_ref_0x16FA80": 0,
+          "GP_D64_ref_0x16FA8C": 0,
+          "GP_CMD_ref_0x1792B0": 0,
+          "GP_CHK_A4_ref_0x19C7BA": 0
+        },
+        "first": {
+          "T5_entry_0x12DFAE": 256461,
+          "T7_entry_0x175192": 384447,
+          "twai12_block_0x175270": 446702
+        }
+      }
+    }
+  },
+  "pass": 22,
+  "fail": [],
+  "infos": 178
+}

@@ -1,0 +1,2144 @@
+{
+  "pass": 71,
+  "fail": 0,
+  "infos": [
+    {
+      "name": "S1_tbr",
+      "detail": "0xEFC00(B 侧 TBR) 读出 0x2021F0B/0x2020B0B 非合法 A 侧入口；A 侧以 D300A_TBR=0xFFC00 为准"
+    },
+    {
+      "name": "S5_560_rmw",
+      "detail": "RMW=['000A8242 borh u4=8', '000A93EE borh u4=8', '000A95C4 borl u4=1']；低位置位 ['0x1']，高位置位 ['0x8']"
+    },
+    {
+      "name": "S8_model_vec",
+      "detail": "A 侧已建模请求源=['0x1e', '0x23', '0x24']"
+    },
+    {
+      "name": "hit",
+      "detail": "base task6_wai 1(first=895760)"
+    },
+    {
+      "name": "hit",
+      "detail": "base routine_A 1(first=894605)"
+    },
+    {
+      "name": "hit",
+      "detail": "base chain_wait 1(first=894576)"
+    },
+    {
+      "name": "hit",
+      "detail": "base ce0d6_entry 1(first=16817355)"
+    },
+    {
+      "name": "hit",
+      "detail": "base poll524_check 1897721(first=16817684)"
+    },
+    {
+      "name": "hit",
+      "detail": "base xfer_loop_b 15(first=359783)"
+    },
+    {
+      "name": "accepts",
+      "detail": "base accepts={'2B': 1741, '3F': 45, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "base W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "base PC=0xce136"
+    },
+    {
+      "name": "snapshot",
+      "detail": "base 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "base_rep task6_wai 1(first=937777)"
+    },
+    {
+      "name": "hit",
+      "detail": "base_rep routine_A 1(first=936969)"
+    },
+    {
+      "name": "hit",
+      "detail": "base_rep chain_wait 1(first=936940)"
+    },
+    {
+      "name": "hit",
+      "detail": "base_rep ce0d6_entry 1(first=16658652)"
+    },
+    {
+      "name": "hit",
+      "detail": "base_rep poll524_check 1868962(first=16658981)"
+    },
+    {
+      "name": "hit",
+      "detail": "base_rep xfer_loop_b 15(first=379460)"
+    },
+    {
+      "name": "accepts",
+      "detail": "base_rep accepts={'2B': 1733, '3F': 45, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "base_rep W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "base_rep PC=0xce136"
+    },
+    {
+      "name": "snapshot",
+      "detail": "base_rep 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on task6_wai 1(first=838049)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on routine_A 1(first=837241)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on chain_wait 1(first=837212)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on ce0d6_entry 1(first=16180147)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on poll524_check 1(first=16180476)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on poll524_exit 1(first=16180478)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on xfer_loop_a 555240(first=16184133)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on xfer_loop_b 55572(first=347544)"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on xfer_final 14815(first=16181276)"
+    },
+    {
+      "name": "accepts",
+      "detail": "xfer_on accepts={'2B': 1739, '3F': 47, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "xfer_on W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "xfer_on PC=0xcaa92"
+    },
+    {
+      "name": "snapshot",
+      "detail": "xfer_on 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "af_off task6_wai 1(first=888824)"
+    },
+    {
+      "name": "hit",
+      "detail": "af_off routine_A 1(first=888016)"
+    },
+    {
+      "name": "hit",
+      "detail": "af_off chain_wait 1(first=887987)"
+    },
+    {
+      "name": "hit",
+      "detail": "af_off xfer_loop_b 12(first=361841)"
+    },
+    {
+      "name": "accepts",
+      "detail": "af_off accepts={'2B': 1737, '3F': 36, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "af_off W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "af_off PC=0xdcd2c"
+    },
+    {
+      "name": "snapshot",
+      "detail": "af_off 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "d592_off task6_wai 1(first=867704)"
+    },
+    {
+      "name": "hit",
+      "detail": "d592_off routine_A 1(first=866896)"
+    },
+    {
+      "name": "hit",
+      "detail": "d592_off chain_wait 1(first=866867)"
+    },
+    {
+      "name": "hit",
+      "detail": "d592_off xfer_loop_b 12(first=351425)"
+    },
+    {
+      "name": "accepts",
+      "detail": "d592_off accepts={'2B': 1743, '3F': 9, '23': 1}"
+    },
+    {
+      "name": "watch",
+      "detail": "d592_off W 事件 16 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "d592_off PC=0xfe510"
+    },
+    {
+      "name": "snapshot",
+      "detail": "d592_off 0x560=0x80 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    },
+    {
+      "name": "accepts",
+      "detail": "adc_off accepts={'2B': 9, '3F': 5}"
+    },
+    {
+      "name": "watch",
+      "detail": "adc_off W 事件 0 笔；0x560 0 笔，写者 PC=[]；bit3 置位笔=0"
+    },
+    {
+      "name": "final",
+      "detail": "adc_off PC=0x9c97a"
+    },
+    {
+      "name": "snapshot",
+      "detail": "adc_off 0x560=0x00 slot25=0x000000 slot11=0x000000 slotSH=0x000000 pat4=0x00000000"
+    },
+    {
+      "name": "D8_degraded",
+      "detail": "未跑到块初始化的组=['adc_off']（watch 0 写，0x560=0x00）"
+    },
+    {
+      "name": "D8_block",
+      "detail": "0x550..0x57F 终态=['00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '80', '00', '80', '43', '00', 'F9', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00']"
+    }
+  ],
+  "static": {
+    "vec_table": {
+      "tbr_a": "0xffc00",
+      "tbr_b_ref": "0xefc00",
+      "vec_11_entry": "0x809f0",
+      "vec_25_entry": "0x80dda",
+      "vec_11_entry_b_tbr": "0x2021f0b",
+      "vec_25_entry_b_tbr": "0x2020b0b"
+    },
+    "slots": {
+      "3F07C": {
+        "writers": [
+          "0xa8220",
+          "0xa82c2"
+        ],
+        "readers": [
+          "0x80de2"
+        ],
+        "dead": []
+      },
+      "3F020": {
+        "writers": [
+          "0xa7ffa",
+          "0xa822a",
+          "0xa82b0",
+          "0xa9416",
+          "0xa958a",
+          "0xa9646"
+        ],
+        "readers": [
+          "0x809fa"
+        ],
+        "dead": [
+          "0xa802e"
+        ]
+      }
+    },
+    "block_550_57f": {
+      "immediate_refs": {
+        "0x550": [
+          {
+            "pc": "0xc14f8",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xcb6a0",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xcbac2",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xce33e",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x560": [
+          {
+            "pc": "0xa81a8",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xa8274",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xa92f4",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xa93b8",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0xa9560",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x570": [
+          {
+            "pc": "0x8546e",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x859b0",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x859c2",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x859ec",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85a3a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85a46",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85abe",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85ad0",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85ff8",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86512",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86524",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8657a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86586",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8660a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8661c",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x571": [
+          {
+            "pc": "0x85476",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86000",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x572": [
+          {
+            "pc": "0x8390c",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8391a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x841ea",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x841f8",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85456",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85466",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8548e",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85646",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8565c",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x856e6",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x856fc",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85780",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85796",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x859bc",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x859e4",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85a24",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85a32",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85a8a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85aa2",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85aca",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85b10",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85e60",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85fe0",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85ff0",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86010",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86158",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86178",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8651e",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86560",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86572",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x865d0",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86616",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8669e",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86daa",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86eda",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x573": [
+          {
+            "pc": "0x8545e",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85fe8",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x574": [
+          {
+            "pc": "0x85480",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8600a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x576": [
+          {
+            "pc": "0x83914",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x841f2",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85656",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x856f6",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85790",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85a0a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x85aee",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86172",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x86542",
+            "mn": "ldi:20",
+            "kind": "i20"
+          },
+          {
+            "pc": "0x8666a",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ],
+        "0x57f": [
+          {
+            "pc": "0x85488",
+            "mn": "ldi:20",
+            "kind": "i20"
+          }
+        ]
+      },
+      "dmov_direct": [],
+      "rmw_560_funcs": {
+        "sites": [
+          "000A8242 borh u4=8",
+          "000A93EE borh u4=8",
+          "000A95C4 borl u4=1"
+        ],
+        "low_set_mask": [
+          "0x1"
+        ],
+        "high_set_mask": [
+          "0x8"
+        ]
+      },
+      "tracker_access": {
+        "0x560": [
+          {
+            "pc": "0xa8216",
+            "mn": "stb"
+          },
+          {
+            "pc": "0xa822e",
+            "mn": "stb"
+          },
+          {
+            "pc": "0xa8234",
+            "mn": "stb"
+          },
+          {
+            "pc": "0xa823e",
+            "mn": "sth"
+          },
+          {
+            "pc": "0xa82b4",
+            "mn": "stb"
+          },
+          {
+            "pc": "0xa9380",
+            "mn": "sth"
+          },
+          {
+            "pc": "0xa93e2",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0xa93e8",
+            "mn": "stb"
+          },
+          {
+            "pc": "0xa93ea",
+            "mn": "btstl"
+          },
+          {
+            "pc": "0xa93ee",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa95ae",
+            "mn": "sth"
+          }
+        ],
+        "0x562": [
+          {
+            "pc": "0xa81cc",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa81d2",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa81d8",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0xa81de",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa81e4",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa8242",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa82ba",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa9368",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa936e",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa9374",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa959c",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa95a2",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa95ba",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa95c0",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa95c4",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa95ee",
+            "mn": "sth"
+          }
+        ],
+        "0x563": [
+          {
+            "pc": "0xa81ea",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0xa81f8",
+            "mn": "stb"
+          },
+          {
+            "pc": "0xa81fe",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa8204",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa820a",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa8210",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa82ca",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0xa82ce",
+            "mn": "bandl"
+          }
+        ],
+        "0x564": [
+          {
+            "pc": "0xa95dc",
+            "mn": "borh"
+          },
+          {
+            "pc": "0xa95e2",
+            "mn": "borl"
+          },
+          {
+            "pc": "0xa95e8",
+            "mn": "borl"
+          }
+        ],
+        "0x570": [
+          {
+            "pc": "0x85472",
+            "mn": "stb"
+          },
+          {
+            "pc": "0x859b4",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0x859c6",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x859f0",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x85a3e",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0x85a4a",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x85ac2",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0x85ad4",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x85ffc",
+            "mn": "stb"
+          },
+          {
+            "pc": "0x86516",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0x86528",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x8657e",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0x8658a",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x8660e",
+            "mn": "ldub"
+          },
+          {
+            "pc": "0x86620",
+            "mn": "borh"
+          }
+        ],
+        "0x571": [
+          {
+            "pc": "0x8547a",
+            "mn": "stb"
+          },
+          {
+            "pc": "0x86004",
+            "mn": "stb"
+          }
+        ],
+        "0x572": [
+          {
+            "pc": "0x83910",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x8391e",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x841ee",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x841fc",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x8545a",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x8546a",
+            "mn": "stb"
+          },
+          {
+            "pc": "0x85492",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x8564a",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x85660",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x856ea",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x85700",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x85784",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x8579a",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x859c0",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x859e8",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x859ea",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85a28",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85a2a",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x85a36",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85a38",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85a8e",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x85aa6",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x85aa8",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x85ace",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x85b14",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85b16",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x85e64",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85e66",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x85e68",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85e6a",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85e6c",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x85fe4",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x85ff4",
+            "mn": "stb"
+          },
+          {
+            "pc": "0x86014",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x8615c",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x8617c",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x86522",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86564",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86566",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x86576",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86578",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x865d4",
+            "mn": "borl"
+          },
+          {
+            "pc": "0x865d6",
+            "mn": "borh"
+          },
+          {
+            "pc": "0x8661a",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x866a2",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x866a4",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x86dae",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86db0",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x86db2",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86db4",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86db6",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86ede",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86ee0",
+            "mn": "bandh"
+          },
+          {
+            "pc": "0x86ee2",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86ee4",
+            "mn": "bandl"
+          },
+          {
+            "pc": "0x86ee6",
+            "mn": "bandl"
+          }
+        ],
+        "0x573": [
+          {
+            "pc": "0x85462",
+            "mn": "stb"
+          },
+          {
+            "pc": "0x85fec",
+            "mn": "stb"
+          }
+        ],
+        "0x574": [
+          {
+            "pc": "0x85484",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x8600e",
+            "mn": "sth"
+          }
+        ],
+        "0x576": [
+          {
+            "pc": "0x83918",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x841f6",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x8565a",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x856fa",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x85794",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x85a0e",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x85af2",
+            "mn": "lduh"
+          },
+          {
+            "pc": "0x86176",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x86546",
+            "mn": "sth"
+          },
+          {
+            "pc": "0x8666e",
+            "mn": "lduh"
+          }
+        ],
+        "0x57f": [
+          {
+            "pc": "0x8548c",
+            "mn": "stb"
+          }
+        ]
+      }
+    },
+    "setflg_sites": [
+      {
+        "site": "0xa8158",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "Task 路径站点"
+      },
+      {
+        "site": "0xa93a6",
+        "present": true,
+        "mask": "0x100",
+        "r4": 4,
+        "r5": 256,
+        "r12": 208,
+        "ok": true,
+        "note": "回调 0xA93AE 共享尾部"
+      },
+      {
+        "site": "0xa93fa",
+        "present": true,
+        "mask": "0x400",
+        "r4": 4,
+        "r5": 1024,
+        "r12": 208,
+        "ok": true,
+        "note": "vec25 回调 0xA93AE 分支后置位"
+      },
+      {
+        "site": "0xa9444",
+        "present": true,
+        "mask": "0x400",
+        "r4": 4,
+        "r5": 1024,
+        "r12": 208,
+        "ok": true,
+        "note": "回调 0xA93AE fallback RAM 门控"
+      },
+      {
+        "site": "0xa9474",
+        "present": true,
+        "mask": "0x80",
+        "r4": 4,
+        "r5": 128,
+        "r12": 208,
+        "ok": true,
+        "note": "0x3F0E4 状态机回调 A"
+      },
+      {
+        "site": "0xa953e",
+        "present": true,
+        "mask": "0x80",
+        "r4": 4,
+        "r5": 128,
+        "r12": 208,
+        "ok": true,
+        "note": "0x3F0E4 状态机回调 B"
+      },
+      {
+        "site": "0xa9612",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "回调 0xA96xx 站点 A"
+      },
+      {
+        "site": "0xa9636",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "回调 0xA96xx 站点 B"
+      },
+      {
+        "site": "0xa9652",
+        "present": true,
+        "mask": "0x200",
+        "r4": 4,
+        "r5": 512,
+        "r12": 208,
+        "ok": true,
+        "note": "回调 0xA96xx 站点 C"
+      }
+    ],
+    "model_regions": {
+      "add_subregion_bases": [
+        "0xaf",
+        "0x174",
+        "0x3f4",
+        "0x524",
+        "0x534",
+        "0x590"
+      ],
+      "overlays_in_550_57f": [],
+      "base_ram": "0x0000..0x0FFF 普通零初始化 RAM (d300-a.mmio)"
+    },
+    "model_irq": {
+      "literal_vecs": [
+        "0x1e",
+        "0x23",
+        "0x24"
+      ]
+    }
+  },
+  "dynamic": [
+    {
+      "case": "base",
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {},
+      "final_pc": "0x0CE136",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000"
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1741,
+          "3F": 45,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 20885522,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "slot25_cb": 0,
+          "slot11_cb": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1,
+          "routine_A": 1,
+          "routine_B": 0,
+          "chain_wait": 1,
+          "ce0d6_entry": 1,
+          "poll524_check": 1897721,
+          "poll524_exit": 0,
+          "xfer_loop_a": 0,
+          "xfer_loop_b": 15,
+          "xfer_final": 0
+        },
+        "first_steps": {
+          "xfer_loop_b": 359783,
+          "chain_wait": 894576,
+          "routine_A": 894605,
+          "task6_wai": 895760,
+          "ce0d6_entry": 16817355,
+          "poll524_check": 16817684
+        }
+      }
+    },
+    {
+      "case": "base_rep",
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {},
+      "final_pc": "0x0CE136",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000"
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1733,
+          "3F": 45,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 20661948,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "slot25_cb": 0,
+          "slot11_cb": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1,
+          "routine_A": 1,
+          "routine_B": 0,
+          "chain_wait": 1,
+          "ce0d6_entry": 1,
+          "poll524_check": 1868962,
+          "poll524_exit": 0,
+          "xfer_loop_a": 0,
+          "xfer_loop_b": 15,
+          "xfer_final": 0
+        },
+        "first_steps": {
+          "xfer_loop_b": 379460,
+          "chain_wait": 936940,
+          "routine_A": 936969,
+          "task6_wai": 937777,
+          "ce0d6_entry": 16658652,
+          "poll524_check": 16658981
+        }
+      }
+    },
+    {
+      "case": "xfer_on",
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_XFER524": "1",
+        "D300_A_XFER534": "1"
+      },
+      "final_pc": "0x0CAA92",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000"
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1739,
+          "3F": 47,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 22880842,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "slot25_cb": 0,
+          "slot11_cb": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1,
+          "routine_A": 1,
+          "routine_B": 0,
+          "chain_wait": 1,
+          "ce0d6_entry": 1,
+          "poll524_check": 1,
+          "poll524_exit": 1,
+          "xfer_loop_a": 555240,
+          "xfer_loop_b": 55572,
+          "xfer_final": 14815
+        },
+        "first_steps": {
+          "xfer_loop_b": 347544,
+          "chain_wait": 837212,
+          "routine_A": 837241,
+          "task6_wai": 838049,
+          "ce0d6_entry": 16180147,
+          "poll524_check": 16180476,
+          "poll524_exit": 16180478,
+          "xfer_final": 16181276,
+          "xfer_loop_a": 16184133
+        }
+      }
+    },
+    {
+      "case": "af_off",
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_AF": "0"
+      },
+      "final_pc": "0x0DCD2C",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000"
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1737,
+          "3F": 36,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 20578549,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "slot25_cb": 0,
+          "slot11_cb": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1,
+          "routine_A": 1,
+          "routine_B": 0,
+          "chain_wait": 1,
+          "ce0d6_entry": 0,
+          "poll524_check": 0,
+          "poll524_exit": 0,
+          "xfer_loop_a": 0,
+          "xfer_loop_b": 12,
+          "xfer_final": 0
+        },
+        "first_steps": {
+          "xfer_loop_b": 361841,
+          "chain_wait": 887987,
+          "routine_A": 888016,
+          "task6_wai": 888824
+        }
+      }
+    },
+    {
+      "case": "d592_off",
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_D592": "0"
+      },
+      "final_pc": "0x0FE510",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slot_3F07C": "0x0A93AE",
+        "slot_3F020": "0x0A9560",
+        "slot_3F0E4": "0x0A92E8",
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000"
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1743,
+          "3F": 9,
+          "23": 1
+        }
+      },
+      "watch": {
+        "writes": 16,
+        "by_addr": {
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 24503882,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "slot25_cb": 0,
+          "slot11_cb": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1,
+          "routine_A": 1,
+          "routine_B": 0,
+          "chain_wait": 1,
+          "ce0d6_entry": 0,
+          "poll524_check": 0,
+          "poll524_exit": 0,
+          "xfer_loop_a": 0,
+          "xfer_loop_b": 12,
+          "xfer_final": 0
+        },
+        "first_steps": {
+          "xfer_loop_b": 351425,
+          "chain_wait": 866867,
+          "routine_A": 866896,
+          "task6_wai": 867704
+        }
+      }
+    },
+    {
+      "case": "adc_off",
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_ADC": "0"
+      },
+      "final_pc": "0x09C97A",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x00",
+        "slot_3F07C": "0x000000",
+        "slot_3F020": "0x000000",
+        "slot_3F0E4": "0x000000",
+        "t6_45AD8": [
+          "00045AD8",
+          "00045AD8",
+          "00000010",
+          "00040000",
+          "00000000",
+          "FFFFFFFF",
+          "00000000",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000"
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 9,
+          "3F": 5
+        }
+      },
+      "watch": {
+        "writes": 0,
+        "by_addr": {},
+        "w560_count": 0,
+        "w560_pcs": [],
+        "w560_bit3_sites": []
+      },
+      "trace": {
+        "steps": 11688998,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "slot25_cb": 0,
+          "slot11_cb": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 0,
+          "routine_A": 0,
+          "routine_B": 0,
+          "chain_wait": 0,
+          "ce0d6_entry": 0,
+          "poll524_check": 0,
+          "poll524_exit": 0,
+          "xfer_loop_a": 0,
+          "xfer_loop_b": 0,
+          "xfer_final": 0
+        },
+        "first_steps": {}
+      }
+    }
+  ]
+}

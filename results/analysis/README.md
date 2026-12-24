@@ -4,9 +4,9 @@
 
 ## 目录结构
 
-| 路径 | 内容 | 当前数量（2026-12-23） |
+| 路径 | 内容 | 当前数量（2026-12-24） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 125 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 129 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 125 篇报告）
+## 主题索引（全部 129 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -140,6 +140,10 @@
 | [r18_flag4_source.md](r18_flag4_source.md) | R18-B：Task6 flag4/vec 0x11/0x25 三组 40M trace 复核（base×2 + xfer_on）：零命中排除了 10M 截断/AF 阻塞伪影，Task1 推进到 `0x0CAA9C` 后 vec 0x11/0x25 仍 0 受理、Task6 仍 WAITING、`[0x560]=0x80`；44 PASS |
 | [r18_key_flag12.md](r18_key_flag12.md) | R18-C：按键链自然启动修正后重跑（idle/press）：T7 进入 `0x175270` 等待（waiptn `0xA2A05E1C`），flag12 位图 `0x1`、bit5 未置位，T19/T22 dormant，`0x1756FE` 及命令链 0 命中；记录内核 RAM 词挂 watch 导致 boot 卡死的根因；23 PASS |
 | [r18_aux_dma.md](r18_aux_dma.md) | R18-D：辅助 DMA 静态可达性维持（aux3 不可达、aux1/2 经 T2/T4 函数级可达）、A 固件零引用；三场景自然链均无武装/GO 写、描述符 RAM 非零 0、vec 0x27 0；命令字位级语义仅部分推断；8 PASS |
+| [r19_task1_after534.md](r19_task1_after534.md) | R19-A：`0x0CAA9C` 非循环/等待点（`0x0CAA7C` 内分支）、`0x0CA83A` 两段循环有界；Task1 进入 `wai_flg(9,0xE000,2)`@`0x0815C6`（哨兵 `0x45CB8`=flag9，返回点 0 命中），三位写者 `0x08231A/0x0825BA/0x0825D4` 全 0 命中、Task8 TCB 仍全 0；三组 80M 上限 trace 未截断；21 PASS |
+| [r19_key_flag12_src.md](r19_key_flag12_src.md) | R19-B：B 侧 24 个 `set_flg(12,*)` 站点/ISR 体内无 flag12 置位；GP+0x62 引用全为读侧、队列锚点投递者归属；长窗口 idle 39.98M/press 32.87M 步仍全 0 命中，flag12 位图 `0x1`、T7 WAITING、T19/T22 dormant、vec 0x2B/0x37/0x38 0 受理；22 PASS |
+| [r19_flag4_560.md](r19_flag4_560.md) | R19-C：`[0x560]` bit3 固件/模型均无置位者，低 4K 为普通 RAM、`0x550..0x57F` 无 IO overlay，模型无 vec 0x11/0x25 请求源；flag4 还缺 `0x100/0x80/0x200`；A 侧 TBR=`0xFFC00` 校正；6 组 trace 未截断、71 PASS |
+| [r19_aux_desc.md](r19_aux_desc.md) | R19-D：aux3 `0x150DCE/0x150F66` 与 aux1/2 `0x132986/0x132B4A` 字段偏移/来源表、命令字位表（`0x4000`=GO、`0x8000`=武装在状态槽；`0x20/0x80/0x04` 未证、`0x40` 无证据）；语义角色未归位、三场景仍 0 命中；6 PASS |
 | [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
 | [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
 | [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
@@ -213,6 +217,10 @@
 | `r18_flag4_source/` | `qemu-fr/tools/probe_r18_flag4_source.py`：`r18_flag4_source.json`（base×2 + xfer_on 三组） |
 | `r18_key_flag12/` | `qemu-fr/tools/probe_r18_key_flag12.py`：`r18_key_flag12.json`（自然启动 idle/press 两组） |
 | `r18_aux_dma/` | `qemu-fr/tools/probe_r18_aux_dma.py`：`r18_aux_dma.json`（A 侧两轮 + B 侧自然启动） |
+| `r19_task1_after534/` | `qemu-fr/tools/probe_r19_task1_after534.py`：`r19_task1_after534.json`（base/xfer524/xfer_both 三组，上限 80M） |
+| `r19_key_flag12_src/` | `qemu-fr/tools/probe_r19_key_flag12_src.py`：`r19_key_flag12_src.json`（静态站点 + 自然启动 idle/press 长窗口） |
+| `r19_flag4_560/` | `qemu-fr/tools/probe_r19_flag4_560.py`：`r19_flag4_560.json`（六组 A 侧对照 + `0x550..0x57F` watch） |
+| `r19_aux_desc/` | `qemu-fr/tools/probe_r19_aux_desc.py`：`r19_aux_desc.json`（字段解码 + 三场景观测） |
 | `r13_d592/` | `probe_r13_d592_natural.py`：`r13_d592_natural.json` |
 | `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |
