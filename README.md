@@ -61,7 +61,7 @@
 
 ### 夜间自动推进总结（2026-12-24 00:00–09:00）
 
-- **轮次与提交**：Round 3 `e5cfd6d` → R4 `bb326f7` → R5 `8b4b807` → R6 `7f19ae3` → R7 `7656ca4` → R8 `93c958e` → R9 `afbb302` → R10 `0a0a792` → R11 `d4608cf` → R12 `8e42f13` → R13 `451cba8` → R14 `dc688ca` → R15 `79f2c4a` → Round 16 本轮 HEAD；全部推送 GitHub `main`。
+- **轮次与提交**：Round 3 `e5cfd6d` → R4 `bb326f7` → R5 `8b4b807` → R6 `7f19ae3` → R7 `7656ca4` → R8 `93c958e` → R9 `afbb302` → R10 `0a0a792` → R11 `d4608cf` → R12 `8e42f13` → R13 `451cba8` → R14 `dc688ca` → R15 `79f2c4a` → Round 16 `41e24e1`；全部推送 GitHub `main`。
 - **最终闸门**：干净环境 `gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**；`audit_assertions.py` 130 个探针 0 FAIL、75 条既有 WARN。
 - **已解决/推进**：Task5 7 轮闭环与 D592 自然 vec 0x1E→set_flg(3)→Task1 唤醒链打通（R12/R13）；Task6 flag4 站点/槽/向量映射与两槽写者普查（R14–R16）；R15-C 更正门控为 `[0x560]` bit3；R16 将 Task1 唤醒后未续跑收敛到内核 set_flg 入队分支未遍历/TCB state=0 候选。
 - **遗留**：Task1 唤醒后入队分支匹配条件与调度器内部选队列路径；TCB state=0 语义与 `0x45980` 字段重校；vec 0x11/0x25 真实外设与 `[0x560]` bit3 置位主体；`0x40000..0x4005F` 位语义/归属；§1.2 物理按键 flag12→T19/T22、§1.3 辅助 DMA、SER50 边沿等仍开放（以 KNOWN_ISSUES 为准）。
