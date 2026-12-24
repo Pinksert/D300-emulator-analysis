@@ -1,0 +1,6114 @@
+{
+  "pass": 70,
+  "fail": 0,
+  "infos": [
+    {
+      "name": "cand_0x40",
+      "detail": "ldi 站点 224，绝对/RMW 站点 49"
+    },
+    {
+      "name": "cand_0x41",
+      "detail": "ldi 站点 76，绝对/RMW 站点 46"
+    },
+    {
+      "name": "cand_0x06",
+      "detail": "ldi 站点 582，绝对/RMW 站点 102"
+    },
+    {
+      "name": "cand_0xB0",
+      "detail": "ldi 站点 32，绝对/RMW 站点 17"
+    },
+    {
+      "name": "cand_0xB1",
+      "detail": "ldi 站点 35，绝对/RMW 站点 28"
+    },
+    {
+      "name": "cand_0xBE",
+      "detail": "ldi 站点 10，绝对/RMW 站点 4"
+    },
+    {
+      "name": "S7_model_vec",
+      "detail": "A 侧已建模请求源=['0x1e', '0x23', '0x24']"
+    },
+    {
+      "name": "hit",
+      "detail": "base task6_wai 1(first=866554)"
+    },
+    {
+      "name": "accepts",
+      "detail": "base accepts={'2B': 1740, '3F': 45, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "base W 事件 149 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0；候选字节写计数={'0x40': 1, '0x41': 4, '0x6': 0, '0xb0': 0, '0xb1': 2, '0xbe': 1}"
+    },
+    {
+      "name": "final",
+      "detail": "base PC=0xce136"
+    },
+    {
+      "name": "snapshot",
+      "detail": "base 0x560=0x80 slots={'3F020': '0x0A9560', '3F024': '0x000000', '3F07C': '0x0A93AE', '3F080': '0x000000', '3F0E4': '0x0A92E8'} pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "xfer_on task6_wai 1(first=812899)"
+    },
+    {
+      "name": "accepts",
+      "detail": "xfer_on accepts={'2B': 1738, '3F': 47, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "xfer_on W 事件 149 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0；候选字节写计数={'0x40': 1, '0x41': 4, '0x6': 0, '0xb0': 0, '0xb1': 2, '0xbe': 1}"
+    },
+    {
+      "name": "final",
+      "detail": "xfer_on PC=0xca8f2"
+    },
+    {
+      "name": "snapshot",
+      "detail": "xfer_on 0x560=0x80 slots={'3F020': '0x0A9560', '3F024': '0x000000', '3F07C': '0x0A93AE', '3F080': '0x000000', '3F0E4': '0x0A92E8'} pat4=0x00000000"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 dispatcher25 5(first=1104627)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 slot25_reader 5(first=1104631)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 cb25 1(first=1104638)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 cb25_fallback 1(first=1104662)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 cb25_bit3_branch 1(first=1104661)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 set400_b 1(first=1104689)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec25 task6_wai 1(first=809084)"
+    },
+    {
+      "name": "accepts",
+      "detail": "diag_vec25 accepts={'2B': 1736, '3F': 47, '25': 5, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "diag_vec25 W 事件 169 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0；候选字节写计数={'0x40': 2, '0x41': 6, '0x6': 0, '0xb0': 0, '0xb1': 12, '0xbe': 1}"
+    },
+    {
+      "name": "final",
+      "detail": "diag_vec25 PC=0x805ec"
+    },
+    {
+      "name": "snapshot",
+      "detail": "diag_vec25 0x560=0x80 slots={'3F020': '0x000000', '3F024': '0x000000', '3F07C': '0x000000', '3F080': '0x000000', '3F0E4': '0x0A95F2'} pat4=0x00000400"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 dispatcher11 5(first=1138724)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 slot11_reader 5(first=1138729)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 cb11 1(first=1138737)"
+    },
+    {
+      "name": "hit",
+      "detail": "diag_vec11 task6_wai 1(first=812590)"
+    },
+    {
+      "name": "accepts",
+      "detail": "diag_vec11 accepts={'2B': 1741, '3F': 45, '11': 5, '23': 7, '1E': 7}"
+    },
+    {
+      "name": "watch",
+      "detail": "diag_vec11 W 事件 164 笔；0x560 1 笔，写者 PC=['0xa822e']；bit3 置位笔=0；候选字节写计数={'0x40': 6, '0x41': 5, '0x6': 0, '0xb0': 0, '0xb1': 4, '0xbe': 1}"
+    },
+    {
+      "name": "final",
+      "detail": "diag_vec11 PC=0xce136"
+    },
+    {
+      "name": "snapshot",
+      "detail": "diag_vec11 0x560=0x80 slots={'3F020': '0x000000', '3F024': '0x000000', '3F07C': '0x0A93AE', '3F080': '0x000000', '3F0E4': '0x000000'} pat4=0x00000000"
+    },
+    {
+      "name": "diag_fallback",
+      "detail": "diag_vec25 fallback 0xA9402=1 bit3 分支 0xA93EC=1"
+    },
+    {
+      "name": "diag_state",
+      "detail": "diag_vec25 T6[2]=00100004 T6[5]=00000200 pat4=0x00000400"
+    },
+    {
+      "name": "diag_fallback",
+      "detail": "diag_vec11 fallback 0xA9402=0 bit3 分支 0xA93EC=0"
+    },
+    {
+      "name": "diag_state",
+      "detail": "diag_vec11 T6[2]=00100004 T6[5]=00000780 pat4=0x00000000"
+    },
+    {
+      "name": "D8_degraded",
+      "detail": "未跑到块初始化的自然组=[]"
+    },
+    {
+      "name": "D8_block",
+      "detail": "已初始化自然组 0x550..0x57F 终态=['00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '80', '00', '80', '43', '00', 'F9', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00', '00']"
+    }
+  ],
+  "static": {
+    "fw": {
+      "size": 524290,
+      "size_hex": "0x80002",
+      "base": "0x80000",
+      "end": "0x100002",
+      "model_rom_base": "0x80000",
+      "model_rom_size": "0x80002",
+      "model_rom_end": "0x100002"
+    },
+    "vec_table": {
+      "0x11": {
+        "entry": "0x809f0",
+        "slot": "0x3f020"
+      },
+      "0x12": {
+        "entry": "0x80a22",
+        "slot": "0x3f024"
+      },
+      "0x25": {
+        "entry": "0x80dda",
+        "slot": "0x3f07c"
+      },
+      "0x26": {
+        "entry": "0x80e02",
+        "slot": "0x3f080"
+      }
+    },
+    "slots": {
+      "0x3f020": {
+        "writers": [
+          "0A7FFA=0",
+          "0A822A=0xA9560",
+          "0A82B0=0",
+          "0A9416=0xA9560",
+          "0A958A=0",
+          "0A9646=0"
+        ],
+        "expected": [
+          "0A7FFA=0",
+          "0A822A=0xA9560",
+          "0A82B0=0",
+          "0A9416=0xA9560",
+          "0A958A=0",
+          "0A9646=0"
+        ]
+      },
+      "0x3f024": {
+        "writers": [
+          "08E7B8=0x8E87E",
+          "08E8FC=0x8E91A",
+          "08E942=0",
+          "0F8678=0"
+        ],
+        "expected": [
+          "08E7B8=0x8E87E",
+          "08E8FC=0x8E91A",
+          "08E942=0",
+          "0F8678=0"
+        ]
+      },
+      "0x3f07c": {
+        "writers": [
+          "0A8220=0xA93AE",
+          "0A82C2=0"
+        ],
+        "expected": [
+          "0A8220=0xA93AE",
+          "0A82C2=0"
+        ]
+      },
+      "0x3f080": {
+        "writers": [
+          "08390A=0x859A0",
+          "0841E8=0x859A0",
+          "085644=0x859A0",
+          "0856E4=0x859A0",
+          "08577E=0x859A0",
+          "085AA0=0x85AAC",
+          "085B1E=0",
+          "086156=0x86508",
+          "08655E=0x8656C",
+          "0865CE=0x865EA",
+          "0866AC=0"
+        ],
+        "expected": [
+          "08390A=0x859A0",
+          "0841E8=0x859A0",
+          "085644=0x859A0",
+          "0856E4=0x859A0",
+          "08577E=0x859A0",
+          "085AA0=0x85AAC",
+          "085B1E=0",
+          "086156=0x86508",
+          "08655E=0x8656C",
+          "0865CE=0x865EA",
+          "0866AC=0"
+        ]
+      },
+      "0x3f0e4": {
+        "writers": [
+          "0A7F82=0xA92E8",
+          "0A80F0=0xA9616",
+          "0A813C=0",
+          "0A8188=0",
+          "0A8F7A=0xA95F2",
+          "0A9320=0xA9616",
+          "0A939A=0",
+          "0A957C=0",
+          "0A9606=0",
+          "0A962A=0",
+          "0F37CA=0",
+          "0F87D6=0",
+          "0FB7CA=0"
+        ],
+        "expected": [
+          "0A7F82=0xA92E8",
+          "0A80F0=0xA9616",
+          "0A813C=0",
+          "0A8188=0",
+          "0A8F7A=0xA95F2",
+          "0A9320=0xA9616",
+          "0A939A=0",
+          "0A957C=0",
+          "0A9606=0",
+          "0A962A=0",
+          "0F37CA=0",
+          "0F87D6=0",
+          "0FB7CA=0"
+        ]
+      }
+    },
+    "refs_57x": {
+      "imm_refs": {
+        "0x570": [
+          "08546E",
+          "0859B0",
+          "0859C2",
+          "0859EC",
+          "085A3A",
+          "085A46",
+          "085ABE",
+          "085AD0",
+          "085FF8",
+          "086512",
+          "086524",
+          "08657A",
+          "086586",
+          "08660A",
+          "08661C"
+        ],
+        "0x571": [
+          "085476",
+          "086000"
+        ],
+        "0x572": [
+          "08390C",
+          "08391A",
+          "0841EA",
+          "0841F8",
+          "085456",
+          "085466",
+          "08548E",
+          "085646",
+          "08565C",
+          "0856E6",
+          "0856FC",
+          "085780",
+          "085796",
+          "0859BC",
+          "0859E4",
+          "085A24",
+          "085A32",
+          "085A8A",
+          "085AA2",
+          "085ACA",
+          "085B10",
+          "085E60",
+          "085FE0",
+          "085FF0",
+          "086010",
+          "086158",
+          "086178",
+          "08651E",
+          "086560",
+          "086572",
+          "0865D0",
+          "086616",
+          "08669E",
+          "086DAA",
+          "086EDA"
+        ],
+        "0x573": [
+          "08545E",
+          "085FE8"
+        ],
+        "0x574": [
+          "085480",
+          "08600A"
+        ],
+        "0x576": [
+          "083914",
+          "0841F2",
+          "085656",
+          "0856F6",
+          "085790",
+          "085A0A",
+          "085AEE",
+          "086172",
+          "086542",
+          "08666A"
+        ],
+        "0x57f": [
+          "085488"
+        ]
+      },
+      "pcs": [
+        "08390C",
+        "083914",
+        "08391A",
+        "0841EA",
+        "0841F2",
+        "0841F8",
+        "085456",
+        "08545E",
+        "085466",
+        "08546E",
+        "085476",
+        "085480",
+        "085488",
+        "08548E",
+        "085646",
+        "085656",
+        "08565C",
+        "0856E6",
+        "0856F6",
+        "0856FC",
+        "085780",
+        "085790",
+        "085796",
+        "0859B0",
+        "0859BC",
+        "0859C2",
+        "0859E4",
+        "0859EC",
+        "085A0A",
+        "085A24",
+        "085A32",
+        "085A3A",
+        "085A46",
+        "085A8A",
+        "085AA2",
+        "085ABE",
+        "085ACA",
+        "085AD0",
+        "085AEE",
+        "085B10",
+        "085E60",
+        "085FE0",
+        "085FE8",
+        "085FF0",
+        "085FF8",
+        "086000",
+        "08600A",
+        "086010",
+        "086158",
+        "086172",
+        "086178",
+        "086512",
+        "08651E",
+        "086524",
+        "086542",
+        "086560",
+        "086572",
+        "08657A",
+        "086586",
+        "0865D0",
+        "08660A",
+        "086616",
+        "08661C",
+        "08666A",
+        "08669E",
+        "086DAA",
+        "086EDA"
+      ],
+      "count": 67,
+      "ram_block_vec26": {
+        "0x8390c": [
+          "0x45580",
+          "0x45582",
+          "0x45583",
+          "0x45584",
+          "0x45589",
+          "0x455cc",
+          "0x455d2",
+          "0x455d3",
+          "0x455d4",
+          "0x455d5",
+          "0x455ec",
+          "0x455ee"
+        ],
+        "0x83914": [
+          "0x45580",
+          "0x45582",
+          "0x45583",
+          "0x45584",
+          "0x45589",
+          "0x455cc",
+          "0x455d2",
+          "0x455d4",
+          "0x455d5",
+          "0x455ec",
+          "0x455ee"
+        ],
+        "0x8391a": [
+          "0x45580",
+          "0x45582",
+          "0x45583",
+          "0x45584",
+          "0x45589",
+          "0x455cc",
+          "0x455d2",
+          "0x455d4",
+          "0x455d5",
+          "0x455ec",
+          "0x455ee"
+        ],
+        "0x841ea": [
+          "0x45580",
+          "0x45582",
+          "0x45586",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x455c0",
+          "0x455c3",
+          "0x455cc",
+          "0x455d4",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x841f2": [
+          "0x45580",
+          "0x45582",
+          "0x45586",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x455c0",
+          "0x455c3",
+          "0x455cc",
+          "0x455d4",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x841f8": [
+          "0x45580",
+          "0x45582",
+          "0x45586",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x455c0",
+          "0x455c3",
+          "0x455cc",
+          "0x455d4",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85456": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ea",
+          "0x455ee"
+        ],
+        "0x8545e": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x85466": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x8546e": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x85476": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x85480": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x85488": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x8548e": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ee"
+        ],
+        "0x85646": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x85656": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x8565c": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x856e6": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x856f6": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x856fc": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x85780": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x85790": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x85796": [
+          "0x45580",
+          "0x45582",
+          "0x45588",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455ee"
+        ],
+        "0x859b0": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x859bc": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x859c2": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x859e4": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x859ec": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85a0a": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85a24": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85a32": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85a3a": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85a46": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85a8a": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85aa2": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85abe": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85aca": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85ad0": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85aee": [
+          "0x45580",
+          "0x45582",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85b10": [
+          "0x45580",
+          "0x45582",
+          "0x45589",
+          "0x4558f",
+          "0x45592",
+          "0x455c0",
+          "0x455cb",
+          "0x455d5",
+          "0x455ee"
+        ],
+        "0x85e60": [
+          "0x45580",
+          "0x45582",
+          "0x45589",
+          "0x4558a",
+          "0x4558f",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x85fe0": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x85fe8": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x85ff0": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x85ff8": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x86000": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x8600a": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x86010": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c0",
+          "0x455cc",
+          "0x455d0",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1",
+          "0x455f9"
+        ],
+        "0x86158": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1"
+        ],
+        "0x86172": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1"
+        ],
+        "0x86178": [
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0",
+          "0x455f1"
+        ],
+        "0x86512": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x8651e": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86524": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86542": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455be",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86560": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86572": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x8657a": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86586": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x865d0": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x8660a": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86616": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x8661c": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x8666a": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x8669e": [
+          "0x4558b",
+          "0x4558c",
+          "0x45592",
+          "0x455bf",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455ee",
+          "0x455ef",
+          "0x455f0"
+        ],
+        "0x86daa": [
+          "0x45584",
+          "0x45586",
+          "0x4558b",
+          "0x4558c",
+          "0x455c1",
+          "0x455c2",
+          "0x455cc",
+          "0x455d8",
+          "0x455ee",
+          "0x455ef"
+        ],
+        "0x86eda": [
+          "0x45584",
+          "0x45586",
+          "0x4558b",
+          "0x455c2",
+          "0x455d8",
+          "0x455ee",
+          "0x455ef"
+        ]
+      }
+    },
+    "census_low4k": {
+      "0x40": {
+        "ldi_sites": 224,
+        "abs_sites": [
+          {
+            "site": "0x8a8b8",
+            "entry": "0x8a89c",
+            "abs_ops": [
+              "08A8DC borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e73c",
+            "entry": "0x8e6f6",
+            "abs_ops": [
+              "08E746 borl rmw mask=0x2",
+              "08E74C borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e7aa",
+            "entry": "0x8e780",
+            "abs_ops": [
+              "08E7AE bandl rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x9352a",
+            "entry": "0x934ec",
+            "abs_ops": [
+              "093546 bandh rmw mask=0xC",
+              "09354C bandh rmw mask=0xC",
+              "093552 bandl rmw mask=0xD",
+              "093558 bandl rmw mask=0xE",
+              "09355E bandl rmw mask=0xE",
+              "093564 borl rmw mask=0x8",
+              "09356A bandl rmw mask=0x7",
+              "093570 borl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x93ccc",
+            "entry": "0x93ca8",
+            "abs_ops": [
+              "093D06 ldub ld-abs mask=",
+              "093D5A lduh ld-abs mask=",
+              "093E58 ldub ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x93ef8",
+            "entry": "0x93e78",
+            "abs_ops": [
+              "093F0E ldub ld-abs mask=",
+              "093F18 ldub ld-abs mask=",
+              "094050 ldub ld-abs mask=",
+              "09405A ldub ld-abs mask=",
+              "094064 ldub ld-abs mask=",
+              "0940FC ldub ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x99902",
+            "entry": "0x998c4",
+            "abs_ops": [
+              "099944 bandl rmw mask=0xB",
+              "099952 bandl rmw mask=0xB",
+              "09995C btstl rmw mask=0x4",
+              "099986 btstl rmw mask=0x4",
+              "099A46 bandh rmw mask=0x7",
+              "099A4C borh rmw mask=0x8",
+              "099A60 borl rmw mask=0x1",
+              "099A8A btstl rmw mask=0x8",
+              "099A92 btstl rmw mask=0x8",
+              "099A9A borl rmw mask=0x1",
+              "099AA0 btsth rmw mask=0x2",
+              "099AA8 btsth rmw mask=0x2",
+              "099AB8 borh rmw mask=0x2",
+              "099ABC bandh rmw mask=0xD",
+              "099AD2 btsth rmw mask=0x4",
+              "099AEC borl rmw mask=0x1",
+              "099AF2 btsth rmw mask=0x4",
+              "099B4E borl rmw mask=0x1",
+              "099BC8 btstl rmw mask=0x1",
+              "099BD0 btstl rmw mask=0xF",
+              "099BEA borl rmw mask=0x2",
+              "099BF0 ldub ld-abs mask=",
+              "099C02 stb st-abs mask=",
+              "099C86 btsth rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa7fee",
+            "entry": "0xa7f14",
+            "abs_ops": [
+              "0A7FF2 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa810e",
+            "entry": "0xa8028",
+            "abs_ops": [
+              "0A8112 bandl rmw mask=0xD",
+              "0A8118 borl rmw mask=0x2",
+              "0A811E btstl rmw mask=0x2",
+              "0A8128 bandh rmw mask=0x7",
+              "0A812E bandh rmw mask=0xD",
+              "0A8134 bandl rmw mask=0xD",
+              "0A8142 bandl rmw mask=0xD",
+              "0A8148 bandl rmw mask=0xD",
+              "0A8176 bandh rmw mask=0x7",
+              "0A817C bandh rmw mask=0xD",
+              "0A818E bandl rmw mask=0xD",
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa8144",
+            "entry": "0xa80fc",
+            "abs_ops": [
+              "0A8148 bandl rmw mask=0xD",
+              "0A8176 bandh rmw mask=0x7",
+              "0A817C bandh rmw mask=0xD",
+              "0A818E bandl rmw mask=0xD",
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa8190",
+            "entry": "0xa814c",
+            "abs_ops": [
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa82a4",
+            "entry": "0xa8270",
+            "abs_ops": [
+              "0A82A8 bandl rmw mask=0xD",
+              "0A82BA borh rmw mask=0x8",
+              "0A82CA bandl rmw mask=0xD",
+              "0A82D6 bandl rmw mask=0xB",
+              "0A82DA bandl rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9302",
+            "entry": "0xa92e8",
+            "abs_ops": [
+              "0A9306 bandl rmw mask=0xD",
+              "0A930C bandh rmw mask=0xD",
+              "0A9312 bandl rmw mask=0xD",
+              "0A9330 borh rmw mask=0x2",
+              "0A9336 borl rmw mask=0x2",
+              "0A935A btstl rmw mask=0x2",
+              "0A9362 bandl rmw mask=0xD",
+              "0A9368 borh rmw mask=0x1",
+              "0A936E borl rmw mask=0x2",
+              "0A9374 borl rmw mask=0x1",
+              "0A938E bandh rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xabcc0",
+            "entry": "0xabc96",
+            "abs_ops": [
+              "0ABCC4 bandl rmw mask=0xE",
+              "0ABCD4 borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xabfe0",
+            "entry": "0xabf9c",
+            "abs_ops": [
+              "0ABFE4 bandl rmw mask=0xE",
+              "0AC00A bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac9da",
+            "entry": "0xac930",
+            "abs_ops": [
+              "0AC9DE bandl rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaf37e",
+            "entry": "0xaf2a4",
+            "abs_ops": [
+              "0AF3E0 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaf4f4",
+            "entry": "0xaf4a6",
+            "abs_ops": [
+              "0AF55C bandh rmw mask=0x8",
+              "0AF594 ldub ld-abs mask=",
+              "0AF5A4 stb st-abs mask=",
+              "0AF5AA borl rmw mask=0x8",
+              "0AF5D0 borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd1de2",
+            "entry": "0xd1d9c",
+            "abs_ops": [
+              "0D1DF2 st st-abs mask=",
+              "0D1E10 st st-abs mask=",
+              "0D1EAA ld ld-abs mask=",
+              "0D1EBC ldub ld-abs mask=",
+              "0D1ECE stb st-abs mask=",
+              "0D1EE0 btstl rmw mask=0x4",
+              "0D1F8C ldub ld-abs mask=",
+              "0D1F98 stb st-abs mask=",
+              "0D2058 stb st-abs mask=",
+              "0D2084 stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd247a",
+            "entry": "0xd2434",
+            "abs_ops": [
+              "0D248A st st-abs mask=",
+              "0D24A8 st st-abs mask=",
+              "0D2542 ld ld-abs mask=",
+              "0D255C btstl rmw mask=0x4",
+              "0D25E0 ldub ld-abs mask=",
+              "0D25EC stb st-abs mask=",
+              "0D26AC stb st-abs mask=",
+              "0D26D8 stb st-abs mask=",
+              "0D270E bandh rmw mask=0x9",
+              "0D2744 btsth rmw mask=0x8",
+              "0D2768 borh rmw mask=0x8",
+              "0D27A0 btstl rmw mask=0x1",
+              "0D27BA btstl rmw mask=0x2",
+              "0D27C4 borh rmw mask=0x6",
+              "0D27CA btstl rmw mask=0x4",
+              "0D27D2 btstl rmw mask=0x2",
+              "0D2828 borh rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd69c8",
+            "entry": "0xd692e",
+            "abs_ops": [
+              "0D69D0 borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdb564",
+            "entry": "0xdb51a",
+            "abs_ops": [
+              "0DB57A borl rmw mask=0x2",
+              "0DB586 btstl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdc354",
+            "entry": "0xdc312",
+            "abs_ops": [
+              "0DC358 bandh rmw mask=0xD",
+              "0DC368 borh rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdd370",
+            "entry": "0xdd32a",
+            "abs_ops": [
+              "0DD374 bandh rmw mask=0xB",
+              "0DD384 borh rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xde8e0",
+            "entry": "0xde892",
+            "abs_ops": [
+              "0DE8EA borh rmw mask=0x2",
+              "0DE8EE bandh rmw mask=0xD",
+              "0DE8F4 borl rmw mask=0x8",
+              "0DE8F6 borl rmw mask=0x8",
+              "0DE8F8 bandl rmw mask=0x7",
+              "0DE904 borh rmw mask=0x2",
+              "0DE908 bandh rmw mask=0xD",
+              "0DE90E borl rmw mask=0x8",
+              "0DE910 borl rmw mask=0x8",
+              "0DE912 bandl rmw mask=0x7",
+              "0DE91E borh rmw mask=0x2",
+              "0DE922 bandh rmw mask=0xD",
+              "0DE928 borl rmw mask=0x8",
+              "0DE92A borl rmw mask=0x8",
+              "0DE92C bandl rmw mask=0x7",
+              "0DE938 borh rmw mask=0x2",
+              "0DE93C bandh rmw mask=0xD",
+              "0DE942 borl rmw mask=0x8",
+              "0DE944 borl rmw mask=0x8",
+              "0DE946 bandl rmw mask=0x7",
+              "0DE952 borh rmw mask=0x2",
+              "0DE956 bandh rmw mask=0xD",
+              "0DE95C borl rmw mask=0x8",
+              "0DE95E borl rmw mask=0x8",
+              "0DE960 bandl rmw mask=0x7",
+              "0DE96C borh rmw mask=0x2",
+              "0DE970 bandh rmw mask=0xD",
+              "0DE976 borl rmw mask=0x8",
+              "0DE978 borl rmw mask=0x8",
+              "0DE97A bandl rmw mask=0x7",
+              "0DE986 borh rmw mask=0x2",
+              "0DE98A bandh rmw mask=0xD",
+              "0DE990 borl rmw mask=0x8",
+              "0DE992 borl rmw mask=0x8",
+              "0DE994 borh rmw mask=0x2",
+              "0DE99A bandl rmw mask=0x7",
+              "0DE9A0 bandh rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdec38",
+            "entry": "0xdebd2",
+            "abs_ops": [
+              "0DED12 btstl rmw mask=0x2",
+              "0DED1A borl rmw mask=0x1",
+              "0DED66 borh rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdf2da",
+            "entry": "0xdf28a",
+            "abs_ops": [
+              "0DF2E4 borh rmw mask=0x2",
+              "0DF2E8 bandh rmw mask=0xD",
+              "0DF2EE borl rmw mask=0x8",
+              "0DF2F0 borl rmw mask=0x8",
+              "0DF2F2 bandl rmw mask=0x7",
+              "0DF2FE borh rmw mask=0x2",
+              "0DF302 bandh rmw mask=0xD",
+              "0DF308 borl rmw mask=0x8",
+              "0DF30A borl rmw mask=0x8",
+              "0DF30C bandl rmw mask=0x7",
+              "0DF318 borh rmw mask=0x2",
+              "0DF31C bandh rmw mask=0xD",
+              "0DF322 borl rmw mask=0x8",
+              "0DF324 borl rmw mask=0x8",
+              "0DF326 bandl rmw mask=0x7",
+              "0DF328 btsth rmw mask=0x1",
+              "0DF332 borl rmw mask=0x8",
+              "0DF334 borl rmw mask=0x8",
+              "0DF336 bandl rmw mask=0x7",
+              "0DF338 btsth rmw mask=0x1",
+              "0DF346 borl rmw mask=0x8",
+              "0DF348 borl rmw mask=0x8",
+              "0DF34A bandl rmw mask=0x7",
+              "0DF34C btsth rmw mask=0x1",
+              "0DF35A borl rmw mask=0x8",
+              "0DF35C borl rmw mask=0x8",
+              "0DF35E bandl rmw mask=0x7",
+              "0DF360 btsth rmw mask=0x1",
+              "0DF36E borl rmw mask=0x8",
+              "0DF370 borl rmw mask=0x8",
+              "0DF372 borh rmw mask=0x2",
+              "0DF378 bandl rmw mask=0x7",
+              "0DF37E bandh rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf320e",
+            "entry": "0xf31e4",
+            "abs_ops": [
+              "0F323E btstl rmw mask=0x2",
+              "0F324E bandl rmw mask=0xE",
+              "0F3258 btstl rmw mask=0x2",
+              "0F3268 bandl rmw mask=0xE",
+              "0F326E btstl rmw mask=0x1",
+              "0F3284 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf322c",
+            "entry": "0xf31e4",
+            "abs_ops": [
+              "0F323E btstl rmw mask=0x2",
+              "0F324E bandl rmw mask=0xE",
+              "0F3258 btstl rmw mask=0x2",
+              "0F3268 bandl rmw mask=0xE",
+              "0F326E btstl rmw mask=0x1",
+              "0F3284 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3484",
+            "entry": "0xf342e",
+            "abs_ops": [
+              "0F348E ld ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf354e",
+            "entry": "0xf34b6",
+            "abs_ops": [
+              "0F355E sth st-abs mask=",
+              "0F3562 sth st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3690",
+            "entry": "0xf364a",
+            "abs_ops": [
+              "0F36EE bandh rmw mask=0xE",
+              "0F3784 bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf38ac",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F38B0 bandl rmw mask=0x7",
+              "0F38C4 btsth rmw mask=0x8",
+              "0F38D0 btstl rmw mask=0x8",
+              "0F38DC bandl rmw mask=0x7",
+              "0F38E8 borl rmw mask=0x8",
+              "0F38FC bandl rmw mask=0x7",
+              "0F3902 btstl rmw mask=0x8",
+              "0F390A borl rmw mask=0x8",
+              "0F391C btsth rmw mask=0x8",
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf38fe",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F3902 btstl rmw mask=0x8",
+              "0F390A borl rmw mask=0x8",
+              "0F391C btsth rmw mask=0x8",
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf392e",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3942",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf866c",
+            "entry": "0xf8624",
+            "abs_ops": [
+              "0F8670 bandl rmw mask=0xB",
+              "0F867E bandl rmw mask=0xD",
+              "0F8680 bandh rmw mask=0xE",
+              "0F8682 bandl rmw mask=0xE",
+              "0F8684 bandl rmw mask=0x7",
+              "0F868A borl rmw mask=0x4",
+              "0F869E borh rmw mask=0x8",
+              "0F86A4 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf86e6",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F86EA bandl rmw mask=0xB",
+              "0F86F0 borl rmw mask=0x1",
+              "0F8700 btsth rmw mask=0x8",
+              "0F870C btstl rmw mask=0x4",
+              "0F8718 bandl rmw mask=0xE",
+              "0F872A btsth rmw mask=0x8",
+              "0F8736 btstl rmw mask=0x4",
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf8732",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F8736 btstl rmw mask=0x4",
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf8746",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb20e",
+            "entry": "0xfb1e4",
+            "abs_ops": [
+              "0FB23E btstl rmw mask=0x2",
+              "0FB24E bandl rmw mask=0xE",
+              "0FB258 btstl rmw mask=0x2",
+              "0FB268 bandl rmw mask=0xE",
+              "0FB26E btstl rmw mask=0x1",
+              "0FB284 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb22c",
+            "entry": "0xfb1e4",
+            "abs_ops": [
+              "0FB23E btstl rmw mask=0x2",
+              "0FB24E bandl rmw mask=0xE",
+              "0FB258 btstl rmw mask=0x2",
+              "0FB268 bandl rmw mask=0xE",
+              "0FB26E btstl rmw mask=0x1",
+              "0FB284 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb484",
+            "entry": "0xfb42e",
+            "abs_ops": [
+              "0FB48E ld ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb54e",
+            "entry": "0xfb4b6",
+            "abs_ops": [
+              "0FB55E sth st-abs mask=",
+              "0FB562 sth st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb690",
+            "entry": "0xfb64a",
+            "abs_ops": [
+              "0FB6EE bandh rmw mask=0xE",
+              "0FB784 bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb8ac",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB8B0 bandl rmw mask=0x7",
+              "0FB8C4 btsth rmw mask=0x8",
+              "0FB8D0 btstl rmw mask=0x8",
+              "0FB8DC bandl rmw mask=0x7",
+              "0FB8E8 borl rmw mask=0x8",
+              "0FB8FC bandl rmw mask=0x7",
+              "0FB902 btstl rmw mask=0x8",
+              "0FB90A borl rmw mask=0x8",
+              "0FB91C btsth rmw mask=0x8",
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb8fe",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB902 btstl rmw mask=0x8",
+              "0FB90A borl rmw mask=0x8",
+              "0FB91C btsth rmw mask=0x8",
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb92e",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb942",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          }
+        ]
+      },
+      "0x41": {
+        "ldi_sites": 76,
+        "abs_sites": [
+          {
+            "site": "0x88a14",
+            "entry": "0x8894c",
+            "abs_ops": [
+              "088A18 bandl rmw mask=0x7",
+              "088A1E borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e782",
+            "entry": "0x8e780",
+            "abs_ops": [
+              "08E786 bandl rmw mask=0xB",
+              "08E7BA borl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e8a4",
+            "entry": "0x8e87e",
+            "abs_ops": [
+              "08E8A8 bandl rmw mask=0xB",
+              "08E8DE ldub ld-abs mask=",
+              "08E8EA stb st-abs mask=",
+              "08E902 borh rmw mask=0x2",
+              "08E906 ldub ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e936",
+            "entry": "0x8e87e",
+            "abs_ops": [
+              "08E93A bandl rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e9c2",
+            "entry": "0x8e980",
+            "abs_ops": [
+              "08E9C6 borl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e9d6",
+            "entry": "0x8e98e",
+            "abs_ops": [
+              "08EA10 bandl rmw mask=0xB",
+              "08EA32 bandl rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8ea60",
+            "entry": "0x8ea56",
+            "abs_ops": [
+              "08EA94 bandl rmw mask=0xB",
+              "08EAA6 borl rmw mask=0x4",
+              "08EABA bandl rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x91016",
+            "entry": "0x90f5e",
+            "abs_ops": [
+              "09104A btsth rmw mask=0x4",
+              "09106A bandl rmw mask=0xB",
+              "09108E bandh rmw mask=0xD",
+              "09109E bandl rmw mask=0xD",
+              "0910A4 borl rmw mask=0x1",
+              "0910CA btsth rmw mask=0x4",
+              "0910E4 btstl rmw mask=0x1",
+              "0910EC borl rmw mask=0x4",
+              "0910FE btsth rmw mask=0x4",
+              "091114 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x91026",
+            "entry": "0x90f5e",
+            "abs_ops": [
+              "09104A btsth rmw mask=0x4",
+              "09106A bandl rmw mask=0xB",
+              "09108E bandh rmw mask=0xD",
+              "09109E bandl rmw mask=0xD",
+              "0910A4 borl rmw mask=0x1",
+              "0910CA btsth rmw mask=0x4",
+              "0910E4 btstl rmw mask=0x1",
+              "0910EC borl rmw mask=0x4",
+              "0910FE btsth rmw mask=0x4",
+              "091114 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x910ba",
+            "entry": "0x91072",
+            "abs_ops": [
+              "0910CA btsth rmw mask=0x4",
+              "0910E4 btstl rmw mask=0x1",
+              "0910EC borl rmw mask=0x4",
+              "0910FE btsth rmw mask=0x4",
+              "091114 btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa7fe8",
+            "entry": "0xa7f14",
+            "abs_ops": [
+              "0A7FEC bandl rmw mask=0xD",
+              "0A7FF2 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa8114",
+            "entry": "0xa8028",
+            "abs_ops": [
+              "0A8118 borl rmw mask=0x2",
+              "0A811E btstl rmw mask=0x2",
+              "0A8128 bandh rmw mask=0x7",
+              "0A812E bandh rmw mask=0xD",
+              "0A8134 bandl rmw mask=0xD",
+              "0A8142 bandl rmw mask=0xD",
+              "0A8148 bandl rmw mask=0xD",
+              "0A8176 bandh rmw mask=0x7",
+              "0A817C bandh rmw mask=0xD",
+              "0A818E bandl rmw mask=0xD",
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa813e",
+            "entry": "0xa80f8",
+            "abs_ops": [
+              "0A8142 bandl rmw mask=0xD",
+              "0A8148 bandl rmw mask=0xD",
+              "0A8176 bandh rmw mask=0x7",
+              "0A817C bandh rmw mask=0xD",
+              "0A818E bandl rmw mask=0xD",
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa818a",
+            "entry": "0xa8148",
+            "abs_ops": [
+              "0A818E bandl rmw mask=0xD",
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa8244",
+            "entry": "0xa81a6",
+            "abs_ops": [
+              "0A8248 bandl rmw mask=0xD",
+              "0A8262 borl rmw mask=0xC"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa829e",
+            "entry": "0xa8270",
+            "abs_ops": [
+              "0A82A2 bandl rmw mask=0xD",
+              "0A82A8 bandl rmw mask=0xD",
+              "0A82BA borh rmw mask=0x8",
+              "0A82CA bandl rmw mask=0xD",
+              "0A82D6 bandl rmw mask=0xB",
+              "0A82DA bandl rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa92fc",
+            "entry": "0xa92e8",
+            "abs_ops": [
+              "0A9300 bandl rmw mask=0xD",
+              "0A9306 bandl rmw mask=0xD",
+              "0A930C bandh rmw mask=0xD",
+              "0A9312 bandl rmw mask=0xD",
+              "0A9330 borh rmw mask=0x2",
+              "0A9336 borl rmw mask=0x2",
+              "0A935A btstl rmw mask=0x2",
+              "0A9362 bandl rmw mask=0xD",
+              "0A9368 borh rmw mask=0x1",
+              "0A936E borl rmw mask=0x2",
+              "0A9374 borl rmw mask=0x1",
+              "0A938E bandh rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa935e",
+            "entry": "0xa92e8",
+            "abs_ops": [
+              "0A9362 bandl rmw mask=0xD",
+              "0A9368 borh rmw mask=0x1",
+              "0A936E borl rmw mask=0x2",
+              "0A9374 borl rmw mask=0x1",
+              "0A938E bandh rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9418",
+            "entry": "0xa93ae",
+            "abs_ops": [
+              "0A941C borl rmw mask=0x2",
+              "0A9462 bandl rmw mask=0xB",
+              "0A948A borh rmw mask=0x2",
+              "0A94D2 borl rmw mask=0x4",
+              "0A952E borh rmw mask=0x2",
+              "0A9556 borh rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa957e",
+            "entry": "0xa9536",
+            "abs_ops": [
+              "0A9582 bandl rmw mask=0xD",
+              "0A959C bandl rmw mask=0xE",
+              "0A95A2 bandl rmw mask=0xD",
+              "0A95BA borh rmw mask=0x1",
+              "0A95C0 borl rmw mask=0x2",
+              "0A95DC borh rmw mask=0x1",
+              "0A95E2 borl rmw mask=0x1",
+              "0A95E8 borl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa963a",
+            "entry": "0xa95f2",
+            "abs_ops": [
+              "0A963E bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9ac2",
+            "entry": "0xa9a54",
+            "abs_ops": [
+              "0A9AC6 bandl rmw mask=0xE",
+              "0A9AF2 borl rmw mask=0x8",
+              "0A9AFC bandl rmw mask=0xB",
+              "0A9B42 btstl rmw mask=0x4",
+              "0A9B66 borh rmw mask=0x2",
+              "0A9B6C borh rmw mask=0x2",
+              "0A9B7C bandh rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab2da",
+            "entry": "0xab296",
+            "abs_ops": [
+              "0AB2DE bandl rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xabc98",
+            "entry": "0xabc96",
+            "abs_ops": [
+              "0ABC9C bandl rmw mask=0xE",
+              "0ABCB6 borl rmw mask=0x3",
+              "0ABCC4 bandl rmw mask=0xE",
+              "0ABCD4 borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xabcd0",
+            "entry": "0xabc96",
+            "abs_ops": [
+              "0ABCD4 borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xabfda",
+            "entry": "0xabf96",
+            "abs_ops": [
+              "0ABFDE bandl rmw mask=0xE",
+              "0ABFE4 bandl rmw mask=0xE",
+              "0AC00A bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac39a",
+            "entry": "0xac2e2",
+            "abs_ops": [
+              "0AC39E bandl rmw mask=0xE",
+              "0AC3A8 borh rmw mask=0x8",
+              "0AC3AE borh rmw mask=0x8",
+              "0AC3B4 bandl rmw mask=0x7",
+              "0AC3B6 bandl rmw mask=0xD",
+              "0AC428 bandh rmw mask=0xD",
+              "0AC42E borh rmw mask=0x2",
+              "0AC434 borh rmw mask=0x2",
+              "0AC43A bandh rmw mask=0x7",
+              "0AC440 bandh rmw mask=0xB",
+              "0AC4C4 bandl rmw mask=0x7",
+              "0AC4C6 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac9d4",
+            "entry": "0xac930",
+            "abs_ops": [
+              "0AC9D8 bandl rmw mask=0xE",
+              "0AC9DE bandl rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xad5a6",
+            "entry": "0xad4ce",
+            "abs_ops": [
+              "0AD5AA bandl rmw mask=0x7",
+              "0AD5B4 borh rmw mask=0xC",
+              "0AD5B8 ldub ld-abs mask=",
+              "0AD5C6 stb st-abs mask=",
+              "0AD5CC borl rmw mask=0x8",
+              "0AD5D4 bandl rmw mask=0x7",
+              "0AD5E6 borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xad5c8",
+            "entry": "0xad582",
+            "abs_ops": [
+              "0AD5CC borl rmw mask=0x8",
+              "0AD5D4 bandl rmw mask=0x7",
+              "0AD5E6 borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xad5d0",
+            "entry": "0xad588",
+            "abs_ops": [
+              "0AD5D4 bandl rmw mask=0x7",
+              "0AD5E6 borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xad5e2",
+            "entry": "0xad59a",
+            "abs_ops": [
+              "0AD5E6 borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdc34e",
+            "entry": "0xdc30e",
+            "abs_ops": [
+              "0DC352 bandh rmw mask=0xD",
+              "0DC358 bandh rmw mask=0xD",
+              "0DC368 borh rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdc364",
+            "entry": "0xdc31c",
+            "abs_ops": [
+              "0DC368 borh rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdd36a",
+            "entry": "0xdd326",
+            "abs_ops": [
+              "0DD36E bandh rmw mask=0xB",
+              "0DD374 bandh rmw mask=0xB",
+              "0DD384 borh rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdd380",
+            "entry": "0xdd334",
+            "abs_ops": [
+              "0DD384 borh rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdd4ac",
+            "entry": "0xdd468",
+            "abs_ops": [
+              "0DD4B0 bandh rmw mask=0xD",
+              "0DD4BE borl rmw mask=0x2",
+              "0DD4C4 btsth rmw mask=0xC"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdd4e8",
+            "entry": "0xdd49e",
+            "abs_ops": [
+              "0DD4EC bandh rmw mask=0xB",
+              "0DD4FA borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xddd1c",
+            "entry": "0xddcda",
+            "abs_ops": [
+              "0DDD8E ldub ld-abs mask=",
+              "0DDD92 stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf38a0",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F38A4 bandl rmw mask=0x7",
+              "0F38AA borh rmw mask=0xC",
+              "0F38B0 bandl rmw mask=0x7",
+              "0F38C4 btsth rmw mask=0x8",
+              "0F38D0 btstl rmw mask=0x8",
+              "0F38DC bandl rmw mask=0x7",
+              "0F38E8 borl rmw mask=0x8",
+              "0F38FC bandl rmw mask=0x7",
+              "0F3902 btstl rmw mask=0x8",
+              "0F390A borl rmw mask=0x8",
+              "0F391C btsth rmw mask=0x8",
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3936",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf8666",
+            "entry": "0xf861e",
+            "abs_ops": [
+              "0F866A bandl rmw mask=0xB",
+              "0F8670 bandl rmw mask=0xB",
+              "0F867E bandl rmw mask=0xD",
+              "0F8680 bandh rmw mask=0xE",
+              "0F8682 bandl rmw mask=0xE",
+              "0F8684 bandl rmw mask=0x7",
+              "0F868A borl rmw mask=0x4",
+              "0F869E borh rmw mask=0x8",
+              "0F86A4 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf86da",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F86DE bandl rmw mask=0xB",
+              "0F86E4 borh rmw mask=0x3",
+              "0F86EA bandl rmw mask=0xB",
+              "0F86F0 borl rmw mask=0x1",
+              "0F8700 btsth rmw mask=0x8",
+              "0F870C btstl rmw mask=0x4",
+              "0F8718 bandl rmw mask=0xE",
+              "0F872A btsth rmw mask=0x8",
+              "0F8736 btstl rmw mask=0x4",
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf873a",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb8a0",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB8A4 bandl rmw mask=0x7",
+              "0FB8AA borh rmw mask=0xC",
+              "0FB8B0 bandl rmw mask=0x7",
+              "0FB8C4 btsth rmw mask=0x8",
+              "0FB8D0 btstl rmw mask=0x8",
+              "0FB8DC bandl rmw mask=0x7",
+              "0FB8E8 borl rmw mask=0x8",
+              "0FB8FC bandl rmw mask=0x7",
+              "0FB902 btstl rmw mask=0x8",
+              "0FB90A borl rmw mask=0x8",
+              "0FB91C btsth rmw mask=0x8",
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb936",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          }
+        ]
+      },
+      "0x6": {
+        "ldi_sites": 582,
+        "abs_sites": [
+          {
+            "site": "0x81444",
+            "entry": "0x81404",
+            "abs_ops": [
+              "081492 st st-abs mask=",
+              "081584 st st-abs mask=",
+              "0815A0 st st-abs mask=",
+              "0815C8 st st-abs mask=",
+              "081624 st st-abs mask=",
+              "081656 st st-abs mask=",
+              "081682 st st-abs mask=",
+              "081702 st st-abs mask=",
+              "081722 st st-abs mask=",
+              "08173A st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x816ca",
+            "entry": "0x8167e",
+            "abs_ops": [
+              "081702 st st-abs mask=",
+              "081722 st st-abs mask=",
+              "08173A st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8191c",
+            "entry": "0x818c8",
+            "abs_ops": [
+              "081932 st st-abs mask=",
+              "08194E st st-abs mask=",
+              "081960 st st-abs mask=",
+              "081982 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x81aaa",
+            "entry": "0x81a30",
+            "abs_ops": [
+              "081AC4 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x81c76",
+            "entry": "0x81bf8",
+            "abs_ops": [
+              "081C92 st st-abs mask=",
+              "081CA2 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x81f94",
+            "entry": "0x81f3e",
+            "abs_ops": [
+              "081FB2 st st-abs mask=",
+              "081FCE st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x82082",
+            "entry": "0x81fe4",
+            "abs_ops": [
+              "082098 st st-abs mask=",
+              "0820B4 st st-abs mask=",
+              "0820C6 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x82114",
+            "entry": "0x820e2",
+            "abs_ops": [
+              "082132 st st-abs mask=",
+              "082142 st st-abs mask=",
+              "08216C st st-abs mask=",
+              "0821A4 st st-abs mask=",
+              "0821C0 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x82186",
+            "entry": "0x820e2",
+            "abs_ops": [
+              "0821A4 st st-abs mask=",
+              "0821C0 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x821e4",
+            "entry": "0x821da",
+            "abs_ops": [
+              "082206 st st-abs mask=",
+              "082222 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8576e",
+            "entry": "0x85708",
+            "abs_ops": [
+              "085784 borl rmw mask=0x1",
+              "08579A borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x88116",
+            "entry": "0x88102",
+            "abs_ops": [
+              "088134 st st-abs mask=",
+              "08815E st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x88144",
+            "entry": "0x88102",
+            "abs_ops": [
+              "08815E st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x881ae",
+            "entry": "0x88102",
+            "abs_ops": [
+              "0881B2 btstl rmw mask=0x4",
+              "0881D4 btstl rmw mask=0x1",
+              "0881DC bandl rmw mask=0x7",
+              "0881EC btstl rmw mask=0x8",
+              "08820C borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x881e8",
+            "entry": "0x88102",
+            "abs_ops": [
+              "0881EC btstl rmw mask=0x8",
+              "08820C borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x88226",
+            "entry": "0x88218",
+            "abs_ops": [
+              "0882CE ldub ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8875a",
+            "entry": "0x88682",
+            "abs_ops": [
+              "08875E btstl rmw mask=0x8",
+              "088780 borl rmw mask=0x8",
+              "088786 btstl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x88782",
+            "entry": "0x8873e",
+            "abs_ops": [
+              "088786 btstl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8895c",
+            "entry": "0x8894c",
+            "abs_ops": [
+              "088984 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8a848",
+            "entry": "0x8a838",
+            "abs_ops": [
+              "08A866 st st-abs mask=",
+              "08A890 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8a876",
+            "entry": "0x8a838",
+            "abs_ops": [
+              "08A890 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8a8b0",
+            "entry": "0x8a89c",
+            "abs_ops": [
+              "08A8DA st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8b80c",
+            "entry": "0x8b7a6",
+            "abs_ops": [
+              "08B998 btstl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e642",
+            "entry": "0x8e60e",
+            "abs_ops": [
+              "08E646 btstl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e88c",
+            "entry": "0x8e87e",
+            "abs_ops": [
+              "08E890 btstl rmw mask=0x4",
+              "08E898 bandl rmw mask=0xD",
+              "08E89E bandl rmw mask=0xE",
+              "08E8A8 bandl rmw mask=0xB",
+              "08E8DE ldub ld-abs mask=",
+              "08E8EA stb st-abs mask=",
+              "08E902 borh rmw mask=0x2",
+              "08E906 ldub ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x8e91e",
+            "entry": "0x8e87e",
+            "abs_ops": [
+              "08E922 btstl rmw mask=0x4",
+              "08E92A bandl rmw mask=0xD",
+              "08E930 bandl rmw mask=0xE",
+              "08E93A bandl rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0x92c16",
+            "entry": "0x92bd4",
+            "abs_ops": [
+              "092C20 borl rmw mask=0x1",
+              "092C26 borl rmw mask=0x2",
+              "092C3C borh rmw mask=0x2",
+              "092C42 borh rmw mask=0x2",
+              "092C48 btsth rmw mask=0x8",
+              "092C56 borh rmw mask=0x8",
+              "092C5C borh rmw mask=0x8",
+              "092C62 bandh rmw mask=0xB",
+              "092C68 bandh rmw mask=0xB",
+              "092C6E borl rmw mask=0x8",
+              "092C74 borl rmw mask=0x8",
+              "092C7A bandl rmw mask=0xB",
+              "092C80 bandl rmw mask=0xB",
+              "092C86 bandh rmw mask=0xB",
+              "092C8C bandh rmw mask=0xB",
+              "092C92 bandh rmw mask=0x7",
+              "092C98 bandh rmw mask=0x7",
+              "092C9E bandh rmw mask=0xE",
+              "092CA4 bandh rmw mask=0xE",
+              "092CAA bandh rmw mask=0xD",
+              "092CB0 bandh rmw mask=0xD",
+              "092CB6 btsth rmw mask=0x4",
+              "092CCA btstl rmw mask=0x2",
+              "092CEC btstl rmw mask=0x4",
+              "092CFA borl rmw mask=0x2",
+              "092D00 borl rmw mask=0x2",
+              "092D06 borl rmw mask=0x2",
+              "092D0C borl rmw mask=0x2",
+              "092D12 bandh rmw mask=0xB",
+              "092D18 bandh rmw mask=0xB",
+              "092D1E bandh rmw mask=0x7",
+              "092D24 bandh rmw mask=0x7",
+              "092D2A bandh rmw mask=0xE",
+              "092D30 bandh rmw mask=0xE",
+              "092D36 bandh rmw mask=0xD",
+              "092D3C bandh rmw mask=0xD",
+              "092D42 bandh rmw mask=0x7",
+              "092D48 bandh rmw mask=0x7",
+              "092D4E bandh rmw mask=0xB",
+              "092D54 bandh rmw mask=0xB",
+              "092D5A bandl rmw mask=0x7",
+              "092D60 bandl rmw mask=0x7",
+              "092D66 bandl rmw mask=0xB",
+              "092D6C bandl rmw mask=0xB",
+              "092D78 btstl rmw mask=0x8",
+              "092D86 borl rmw mask=0x2",
+              "092D8C borl rmw mask=0x2",
+              "092D92 borl rmw mask=0x2",
+              "092D98 borl rmw mask=0x2",
+              "092D9E bandh rmw mask=0xB",
+              "092DA4 bandh rmw mask=0xB",
+              "092DAA bandh rmw mask=0x7",
+              "092DB0 bandh rmw mask=0x7",
+              "092DB6 bandh rmw mask=0xE",
+              "092DBC bandh rmw mask=0xE",
+              "092DC2 bandh rmw mask=0xD",
+              "092DC8 bandh rmw mask=0xD",
+              "092DCE bandh rmw mask=0x7",
+              "092DD4 bandh rmw mask=0x7",
+              "092DDA bandh rmw mask=0xB",
+              "092DE0 bandh rmw mask=0xB",
+              "092DE6 bandl rmw mask=0x7",
+              "092DEC bandl rmw mask=0x7",
+              "092DF2 bandl rmw mask=0xB",
+              "092DF8 bandl rmw mask=0xB",
+              "092E00 btstl rmw mask=0x2",
+              "092E0E borh rmw mask=0x8",
+              "092E14 borh rmw mask=0x8",
+              "092E1A borl rmw mask=0x2",
+              "092E20 borl rmw mask=0x2",
+              "092E26 borl rmw mask=0x8",
+              "092E2C borl rmw mask=0x8",
+              "092E32 bandh rmw mask=0xB",
+              "092E38 bandh rmw mask=0xB",
+              "092E3E bandh rmw mask=0x7",
+              "092E44 bandh rmw mask=0x7",
+              "092E4A bandh rmw mask=0xE",
+              "092E50 bandh rmw mask=0xE",
+              "092E56 bandh rmw mask=0xD",
+              "092E5C bandh rmw mask=0xD",
+              "092E62 borl rmw mask=0x2",
+              "092E68 borl rmw mask=0x2",
+              "092E6E bandh rmw mask=0xB",
+              "092E74 bandh rmw mask=0xB",
+              "092E7A bandl rmw mask=0xB",
+              "092E80 bandl rmw mask=0xB",
+              "092E88 borl rmw mask=0x2",
+              "092E8E bandl rmw mask=0xD",
+              "092E94 btstl rmw mask=0x3",
+              "092EA2 bandl rmw mask=0xD",
+              "092EA8 bandl rmw mask=0xD",
+              "092EAE bandh rmw mask=0xE",
+              "092EB4 bandh rmw mask=0xE",
+              "092EBA bandh rmw mask=0xD",
+              "092EC0 bandh rmw mask=0xD",
+              "092ECC bandh rmw mask=0x7",
+              "092ED2 bandh rmw mask=0x7",
+              "092ED8 borh rmw mask=0x4",
+              "092EDE borh rmw mask=0x4",
+              "092EE4 bandl rmw mask=0x7",
+              "092EEA bandl rmw mask=0x7",
+              "092EF0 borl rmw mask=0x4",
+              "092EF6 borl rmw mask=0x4",
+              "092F06 btstl rmw mask=0x2",
+              "092F0E btstl rmw mask=0x4",
+              "092F1C borh rmw mask=0x8",
+              "092F22 borh rmw mask=0x8",
+              "092F28 bandh rmw mask=0xB",
+              "092F2E bandh rmw mask=0xB",
+              "092F34 borl rmw mask=0x8",
+              "092F3A borl rmw mask=0x8",
+              "092F40 bandl rmw mask=0xB",
+              "092F46 bandl rmw mask=0xB",
+              "092F4C bandh rmw mask=0xB",
+              "092F52 bandh rmw mask=0xB",
+              "092F58 bandh rmw mask=0x7",
+              "092F5E bandh rmw mask=0x7",
+              "092F64 bandh rmw mask=0xE",
+              "092F6A bandh rmw mask=0xE",
+              "092F70 bandh rmw mask=0xD",
+              "092F76 bandh rmw mask=0xD",
+              "092F7C btsth rmw mask=0x1",
+              "092F8A bandh rmw mask=0x7",
+              "092F90 bandh rmw mask=0x7",
+              "092F96 borh rmw mask=0x4",
+              "092F9C borh rmw mask=0x4",
+              "092FA2 bandl rmw mask=0x7",
+              "092FA8 bandl rmw mask=0x7",
+              "092FAE borl rmw mask=0x4",
+              "092FB4 borl rmw mask=0x4",
+              "092FBA bandh rmw mask=0xB",
+              "092FC0 bandh rmw mask=0xB",
+              "092FC6 bandh rmw mask=0x7",
+              "092FCC bandh rmw mask=0x7",
+              "092FD2 bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa6864",
+            "entry": "0xa681c",
+            "abs_ops": [
+              "0A6874 borl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa6c20",
+            "entry": "0xa6bdc",
+            "abs_ops": [
+              "0A6C24 btstl rmw mask=0x2",
+              "0A6C38 btsth rmw mask=0x1",
+              "0A6C40 borl rmw mask=0x4",
+              "0A6C46 btstl rmw mask=0x1",
+              "0A6C4E borl rmw mask=0x2",
+              "0A6C72 btstl rmw mask=0x4",
+              "0A6C7C btstl rmw mask=0x2",
+              "0A6C84 btstl rmw mask=0x2",
+              "0A6CBE borl rmw mask=0x1",
+              "0A6CCA borl rmw mask=0x2",
+              "0A6CD0 bandl rmw mask=0xE",
+              "0A6CE2 btstl rmw mask=0x8",
+              "0A6CEA btstl rmw mask=0x2",
+              "0A6D1E bandh rmw mask=0xE",
+              "0A6D24 btstl rmw mask=0x1",
+              "0A6D34 btstl rmw mask=0x2",
+              "0A6D3C btstl rmw mask=0x8",
+              "0A6D44 btstl rmw mask=0x2",
+              "0A6D4C btsth rmw mask=0x1",
+              "0A6D86 btstl rmw mask=0x4",
+              "0A6DB2 btsth rmw mask=0x8",
+              "0A6DBE btstl rmw mask=0x2",
+              "0A6DEA btstl rmw mask=0x2",
+              "0A6DF2 btstl rmw mask=0x1",
+              "0A6E0E bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa6c80",
+            "entry": "0xa6c38",
+            "abs_ops": [
+              "0A6C84 btstl rmw mask=0x2",
+              "0A6CBE borl rmw mask=0x1",
+              "0A6CCA borl rmw mask=0x2",
+              "0A6CD0 bandl rmw mask=0xE",
+              "0A6CE2 btstl rmw mask=0x8",
+              "0A6CEA btstl rmw mask=0x2",
+              "0A6D1E bandh rmw mask=0xE",
+              "0A6D24 btstl rmw mask=0x1",
+              "0A6D34 btstl rmw mask=0x2",
+              "0A6D3C btstl rmw mask=0x8",
+              "0A6D44 btstl rmw mask=0x2",
+              "0A6D4C btsth rmw mask=0x1",
+              "0A6D86 btstl rmw mask=0x4",
+              "0A6DB2 btsth rmw mask=0x8",
+              "0A6DBE btstl rmw mask=0x2",
+              "0A6DEA btstl rmw mask=0x2",
+              "0A6DF2 btstl rmw mask=0x1",
+              "0A6E0E bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa6dba",
+            "entry": "0xa6d72",
+            "abs_ops": [
+              "0A6DBE btstl rmw mask=0x2",
+              "0A6DEA btstl rmw mask=0x2",
+              "0A6DF2 btstl rmw mask=0x1",
+              "0A6E0E bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa6de6",
+            "entry": "0xa6d9c",
+            "abs_ops": [
+              "0A6DEA btstl rmw mask=0x2",
+              "0A6DF2 btstl rmw mask=0x1",
+              "0A6E0E bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa72de",
+            "entry": "0xa7296",
+            "abs_ops": [
+              "0A7322 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa754c",
+            "entry": "0xa74e4",
+            "abs_ops": [
+              "0A754E btstl rmw mask=0x4",
+              "0A7556 btstl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa78be",
+            "entry": "0xa7870",
+            "abs_ops": [
+              "0A78E8 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa791a",
+            "entry": "0xa78cc",
+            "abs_ops": [
+              "0A7960 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa7926",
+            "entry": "0xa78da",
+            "abs_ops": [
+              "0A7960 borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa7f1a",
+            "entry": "0xa7f14",
+            "abs_ops": [
+              "0A7F3C btstl rmw mask=0x2",
+              "0A7F54 bandl rmw mask=0xD",
+              "0A7FFE btstl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa811a",
+            "entry": "0xa8028",
+            "abs_ops": [
+              "0A811E btstl rmw mask=0x2",
+              "0A8128 bandh rmw mask=0x7",
+              "0A812E bandh rmw mask=0xD",
+              "0A8134 bandl rmw mask=0xD",
+              "0A8142 bandl rmw mask=0xD",
+              "0A8148 bandl rmw mask=0xD",
+              "0A8176 bandh rmw mask=0x7",
+              "0A817C bandh rmw mask=0xD",
+              "0A818E bandl rmw mask=0xD",
+              "0A8194 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9356",
+            "entry": "0xa92e8",
+            "abs_ops": [
+              "0A935A btstl rmw mask=0x2",
+              "0A9362 bandl rmw mask=0xD",
+              "0A9368 borh rmw mask=0x1",
+              "0A936E borl rmw mask=0x2",
+              "0A9374 borl rmw mask=0x1",
+              "0A938E bandh rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa971a",
+            "entry": "0xa9656",
+            "abs_ops": [
+              "0A971E btstl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9c1a",
+            "entry": "0xa9b92",
+            "abs_ops": [
+              "0A9C4A st st-abs mask=",
+              "0A9C96 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9c66",
+            "entry": "0xa9b92",
+            "abs_ops": [
+              "0A9C96 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9d78",
+            "entry": "0xa9d6a",
+            "abs_ops": [
+              "0A9DA6 st st-abs mask=",
+              "0A9E8A st st-abs mask=",
+              "0A9EC2 st st-abs mask=",
+              "0A9EEE st st-abs mask=",
+              "0A9F20 st st-abs mask=",
+              "0A9F54 st st-abs mask=",
+              "0A9F76 st st-abs mask=",
+              "0A9FAE st st-abs mask=",
+              "0A9FD4 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9dfa",
+            "entry": "0xa9d6a",
+            "abs_ops": [
+              "0A9E8A st st-abs mask=",
+              "0A9EC2 st st-abs mask=",
+              "0A9EEE st st-abs mask=",
+              "0A9F20 st st-abs mask=",
+              "0A9F54 st st-abs mask=",
+              "0A9F76 st st-abs mask=",
+              "0A9FAE st st-abs mask=",
+              "0A9FD4 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9e8c",
+            "entry": "0xa9e3a",
+            "abs_ops": [
+              "0A9EC2 st st-abs mask=",
+              "0A9EEE st st-abs mask=",
+              "0A9F20 st st-abs mask=",
+              "0A9F54 st st-abs mask=",
+              "0A9F76 st st-abs mask=",
+              "0A9FAE st st-abs mask=",
+              "0A9FD4 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9f78",
+            "entry": "0xa9f2a",
+            "abs_ops": [
+              "0A9FAE st st-abs mask=",
+              "0A9FD4 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaa61c",
+            "entry": "0xaa61a",
+            "abs_ops": [
+              "0AA646 st st-abs mask=",
+              "0AA68C st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaa648",
+            "entry": "0xaa61a",
+            "abs_ops": [
+              "0AA68C st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaa65e",
+            "entry": "0xaa61a",
+            "abs_ops": [
+              "0AA68C st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaaf0c",
+            "entry": "0xaaef2",
+            "abs_ops": [
+              "0AAFB2 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab1e8",
+            "entry": "0xab168",
+            "abs_ops": [
+              "0AB22A st st-abs mask=",
+              "0AB2D8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab1f4",
+            "entry": "0xab168",
+            "abs_ops": [
+              "0AB22A st st-abs mask=",
+              "0AB2D8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab206",
+            "entry": "0xab168",
+            "abs_ops": [
+              "0AB22A st st-abs mask=",
+              "0AB2D8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab234",
+            "entry": "0xab168",
+            "abs_ops": [
+              "0AB2D8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab29a",
+            "entry": "0xab250",
+            "abs_ops": [
+              "0AB2D8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xab2b2",
+            "entry": "0xab26c",
+            "abs_ops": [
+              "0AB2D8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xabd12",
+            "entry": "0xabcf4",
+            "abs_ops": [
+              "0ABD40 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac12c",
+            "entry": "0xac0b0",
+            "abs_ops": [
+              "0AC152 st st-abs mask=",
+              "0AC19C st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac160",
+            "entry": "0xac0b0",
+            "abs_ops": [
+              "0AC19C st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac286",
+            "entry": "0xac238",
+            "abs_ops": [
+              "0AC29C borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac31e",
+            "entry": "0xac2e2",
+            "abs_ops": [
+              "0AC37E st st-abs mask=",
+              "0AC3C8 st st-abs mask=",
+              "0AC3EC st st-abs mask=",
+              "0AC410 st st-abs mask=",
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac3d0",
+            "entry": "0xac2e2",
+            "abs_ops": [
+              "0AC3EC st st-abs mask=",
+              "0AC410 st st-abs mask=",
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac3f4",
+            "entry": "0xac3b0",
+            "abs_ops": [
+              "0AC410 st st-abs mask=",
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac418",
+            "entry": "0xac3d6",
+            "abs_ops": [
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac46e",
+            "entry": "0xac42a",
+            "abs_ops": [
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac47a",
+            "entry": "0xac43c",
+            "abs_ops": [
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac486",
+            "entry": "0xac44a",
+            "abs_ops": [
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac494",
+            "entry": "0xac456",
+            "abs_ops": [
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac4a0",
+            "entry": "0xac462",
+            "abs_ops": [
+              "0AC4B8 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xac93e",
+            "entry": "0xac930",
+            "abs_ops": [
+              "0AC962 st st-abs mask=",
+              "0AC998 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xbf524",
+            "entry": "0xbf4de",
+            "abs_ops": [
+              "0BF67E borh rmw mask=0x4",
+              "0BF68A ldub ld-abs mask=",
+              "0BF698 stb st-abs mask=",
+              "0BF69E borh rmw mask=0x8",
+              "0BF6A4 ldub ld-abs mask=",
+              "0BF6B8 stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xc2064",
+            "entry": "0xc2018",
+            "abs_ops": [
+              "0C206E btsth rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xc2ec4",
+            "entry": "0xc2e84",
+            "abs_ops": [
+              "0C2EF4 btstl rmw mask=0x1",
+              "0C304C borh rmw mask=0x8",
+              "0C3052 btsth rmw mask=0x8",
+              "0C3094 btstl rmw mask=0x1",
+              "0C3120 borh rmw mask=0x4",
+              "0C3142 borh rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xc2f3c",
+            "entry": "0xc2e84",
+            "abs_ops": [
+              "0C304C borh rmw mask=0x8",
+              "0C3052 btsth rmw mask=0x8",
+              "0C3094 btstl rmw mask=0x1",
+              "0C3120 borh rmw mask=0x4",
+              "0C3142 borh rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xc8a86",
+            "entry": "0xc8a08",
+            "abs_ops": [
+              "0C8AA4 sth st-abs mask=",
+              "0C8ADE btsth rmw mask=0x1",
+              "0C8AEC btstl rmw mask=0x8",
+              "0C8B1C bandl rmw mask=0x8",
+              "0C8B3E sth st-abs mask=",
+              "0C8B86 btstl rmw mask=0x4",
+              "0C8BCC bandl rmw mask=0xD",
+              "0C8BEC bandl rmw mask=0xD",
+              "0C8C2C btstl rmw mask=0x8",
+              "0C8C34 btstl rmw mask=0x4",
+              "0C8C48 btstl rmw mask=0x4",
+              "0C8C54 btsth rmw mask=0x4",
+              "0C8C86 btstl rmw mask=0x4",
+              "0C8CA6 btstl rmw mask=0x8",
+              "0C8CAE btstl rmw mask=0x4",
+              "0C8CB6 btstl rmw mask=0x4",
+              "0C8CBE btstl rmw mask=0x8",
+              "0C8CC6 btstl rmw mask=0x2",
+              "0C8CEC btsth rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xc8b20",
+            "entry": "0xc8ad2",
+            "abs_ops": [
+              "0C8B3E sth st-abs mask=",
+              "0C8B86 btstl rmw mask=0x4",
+              "0C8BCC bandl rmw mask=0xD",
+              "0C8BEC bandl rmw mask=0xD",
+              "0C8C2C btstl rmw mask=0x8",
+              "0C8C34 btstl rmw mask=0x4",
+              "0C8C48 btstl rmw mask=0x4",
+              "0C8C54 btsth rmw mask=0x4",
+              "0C8C86 btstl rmw mask=0x4",
+              "0C8CA6 btstl rmw mask=0x8",
+              "0C8CAE btstl rmw mask=0x4",
+              "0C8CB6 btstl rmw mask=0x4",
+              "0C8CBE btstl rmw mask=0x8",
+              "0C8CC6 btstl rmw mask=0x2",
+              "0C8CEC btsth rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xc8d72",
+            "entry": "0xc8d0c",
+            "abs_ops": [
+              "0C8D94 lduh ld-abs mask=",
+              "0C8DD8 btsth rmw mask=0x2",
+              "0C8DE0 bandl rmw mask=0xE",
+              "0C8E48 btstl rmw mask=0x1",
+              "0C8E50 btstl rmw mask=0x2",
+              "0C8E58 btstl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xca078",
+            "entry": "0xca038",
+            "abs_ops": [
+              "0CA0A0 sth st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xcc5dc",
+            "entry": "0xcc5a2",
+            "abs_ops": [
+              "0CC610 btstl rmw mask=0x8",
+              "0CC620 btstl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xccf2a",
+            "entry": "0xcceae",
+            "abs_ops": [
+              "0CCF44 btsth rmw mask=0x1",
+              "0CCF52 btstl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd338c",
+            "entry": "0xd3346",
+            "abs_ops": [
+              "0D3400 st st-abs mask=",
+              "0D3410 st st-abs mask=",
+              "0D341E st st-abs mask=",
+              "0D342E st st-abs mask=",
+              "0D3442 st st-abs mask=",
+              "0D3454 st st-abs mask=",
+              "0D3466 st st-abs mask=",
+              "0D3514 ld ld-abs mask=",
+              "0D3528 borh rmw mask=0x1",
+              "0D3534 btstl rmw mask=0x4",
+              "0D353E borh rmw mask=0x8",
+              "0D3612 st st-abs mask=",
+              "0D3622 st st-abs mask=",
+              "0D36DA borh rmw mask=0x1",
+              "0D36FE btstl rmw mask=0x4",
+              "0D3748 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd3b9e",
+            "entry": "0xd3b56",
+            "abs_ops": [
+              "0D3CA8 ld ld-abs mask=",
+              "0D3CBC borh rmw mask=0x1",
+              "0D3CC4 borh rmw mask=0x8",
+              "0D3D38 st st-abs mask=",
+              "0D3DF0 borh rmw mask=0x1",
+              "0D3EDA ld ld-abs mask=",
+              "0D3EE8 bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd3f72",
+            "entry": "0xd3f0c",
+            "abs_ops": [
+              "0D3FAE btstl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdcd4c",
+            "entry": "0xdcce4",
+            "abs_ops": [
+              "0DCD50 btsth rmw mask=0x2",
+              "0DCD58 btsth rmw mask=0x4",
+              "0DCD68 borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdcd54",
+            "entry": "0xdcce4",
+            "abs_ops": [
+              "0DCD58 btsth rmw mask=0x4",
+              "0DCD68 borl rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xde08c",
+            "entry": "0xde04c",
+            "abs_ops": [
+              "0DE0CE btsth rmw mask=0x1",
+              "0DE0D6 btsth rmw mask=0x1",
+              "0DE10E borl rmw mask=0x2",
+              "0DE11C btsth rmw mask=0x1",
+              "0DE130 borl rmw mask=0x2",
+              "0DE138 bandl rmw mask=0xD",
+              "0DE140 bandl rmw mask=0xD",
+              "0DE146 btstl rmw mask=0x8",
+              "0DE14E btsth rmw mask=0x1",
+              "0DE160 btstl rmw mask=0x4",
+              "0DE168 btsth rmw mask=0x8",
+              "0DE190 btstl rmw mask=0x3",
+              "0DE198 btsth rmw mask=0xC"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xde158",
+            "entry": "0xde118",
+            "abs_ops": [
+              "0DE160 btstl rmw mask=0x4",
+              "0DE168 btsth rmw mask=0x8",
+              "0DE190 btstl rmw mask=0x3",
+              "0DE198 btsth rmw mask=0xC"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xde2ee",
+            "entry": "0xde2b8",
+            "abs_ops": [
+              "0DE316 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdec76",
+            "entry": "0xdebd2",
+            "abs_ops": [
+              "0DEC8E st st-abs mask=",
+              "0DECE0 st st-abs mask=",
+              "0DED08 st st-abs mask=",
+              "0DED60 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xdf0c8",
+            "entry": "0xdf096",
+            "abs_ops": [
+              "0DF118 st st-abs mask=",
+              "0DF148 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xe11fe",
+            "entry": "0xe118a",
+            "abs_ops": [
+              "0E120A borl rmw mask=0x2",
+              "0E1224 bandl rmw mask=0xE",
+              "0E1266 ldub ld-abs mask=",
+              "0E1278 stb st-abs mask=",
+              "0E1286 ldub ld-abs mask=",
+              "0E1294 stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xe1304",
+            "entry": "0xe12ba",
+            "abs_ops": [
+              "0E1310 borl rmw mask=0x2",
+              "0E132A bandl rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xe2020",
+            "entry": "0xe1f84",
+            "abs_ops": [
+              "0E2044 btstl rmw mask=0x1",
+              "0E20A6 btstl rmw mask=0x1",
+              "0E20CA btsth rmw mask=0x1",
+              "0E20D2 btstl rmw mask=0x2",
+              "0E20DA btstl rmw mask=0x8",
+              "0E20E4 btsth rmw mask=0x2",
+              "0E20F2 btstl rmw mask=0x1",
+              "0E2112 btsth rmw mask=0x4",
+              "0E2122 btstl rmw mask=0x1",
+              "0E215E btstl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf35a6",
+            "entry": "0xf356e",
+            "abs_ops": [
+              "0F35AA btstl rmw mask=0x4",
+              "0F35D6 bandl rmw mask=0x7",
+              "0F35E4 btstl rmw mask=0x8",
+              "0F3604 borl rmw mask=0x1",
+              "0F361A btsth rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf35e0",
+            "entry": "0xf356e",
+            "abs_ops": [
+              "0F35E4 btstl rmw mask=0x8",
+              "0F3604 borl rmw mask=0x1",
+              "0F361A btsth rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf38cc",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F38D0 btstl rmw mask=0x8",
+              "0F38DC bandl rmw mask=0x7",
+              "0F38E8 borl rmw mask=0x8",
+              "0F38FC bandl rmw mask=0x7",
+              "0F3902 btstl rmw mask=0x8",
+              "0F390A borl rmw mask=0x8",
+              "0F391C btsth rmw mask=0x8",
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf8708",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F870C btstl rmw mask=0x4",
+              "0F8718 bandl rmw mask=0xE",
+              "0F872A btsth rmw mask=0x8",
+              "0F8736 btstl rmw mask=0x4",
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf87a6",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb5a6",
+            "entry": "0xfb56e",
+            "abs_ops": [
+              "0FB5AA btstl rmw mask=0x4",
+              "0FB5D6 bandl rmw mask=0x7",
+              "0FB5E4 btstl rmw mask=0x8",
+              "0FB604 borl rmw mask=0x1",
+              "0FB61A btsth rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb5e0",
+            "entry": "0xfb56e",
+            "abs_ops": [
+              "0FB5E4 btstl rmw mask=0x8",
+              "0FB604 borl rmw mask=0x1",
+              "0FB61A btsth rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb8cc",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB8D0 btstl rmw mask=0x8",
+              "0FB8DC bandl rmw mask=0x7",
+              "0FB8E8 borl rmw mask=0x8",
+              "0FB8FC bandl rmw mask=0x7",
+              "0FB902 btstl rmw mask=0x8",
+              "0FB90A borl rmw mask=0x8",
+              "0FB91C btsth rmw mask=0x8",
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          }
+        ]
+      },
+      "0xb0": {
+        "ldi_sites": 32,
+        "abs_sites": [
+          {
+            "site": "0x9bb82",
+            "entry": "0x9bb3c",
+            "abs_ops": [
+              "09BB90 btstl rmw mask=0x1",
+              "09BB98 btstl rmw mask=0x2",
+              "09BBA0 btsth rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa7f22",
+            "entry": "0xa7f14",
+            "abs_ops": [
+              "0A7FAC borl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa802a",
+            "entry": "0xa8028",
+            "abs_ops": [
+              "0A8180 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa8278",
+            "entry": "0xa8270",
+            "abs_ops": [
+              "0A829A bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa8f5c",
+            "entry": "0xa8f58",
+            "abs_ops": [
+              "0A8FAC borl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa92f0",
+            "entry": "0xa92e8",
+            "abs_ops": [
+              "0A9392 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa93b4",
+            "entry": "0xa93ae",
+            "abs_ops": [
+              "0A948E borl rmw mask=0x2",
+              "0A9532 borl rmw mask=0x2",
+              "0A955A borl rmw mask=0x2"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9568",
+            "entry": "0xa9522",
+            "abs_ops": [
+              "0A9574 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa95f2",
+            "entry": "0xa95b2",
+            "abs_ops": [
+              "0A95FE bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xa9616",
+            "entry": "0xa95d4",
+            "abs_ops": [
+              "0A9622 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd1448",
+            "entry": "0xd1400",
+            "abs_ops": [
+              "0D1454 ldub ld-abs mask=",
+              "0D145E stb st-abs mask=",
+              "0D14C2 st st-abs mask=",
+              "0D14D4 st st-abs mask=",
+              "0D14E0 ld ld-abs mask=",
+              "0D154A st st-abs mask=",
+              "0D155C st st-abs mask=",
+              "0D1568 ld ld-abs mask=",
+              "0D1594 ldub ld-abs mask=",
+              "0D15AA stb st-abs mask=",
+              "0D15FE st st-abs mask=",
+              "0D1610 st st-abs mask=",
+              "0D161C ld ld-abs mask=",
+              "0D1648 bandl rmw mask=0xB",
+              "0D167E btsth rmw mask=0x1",
+              "0D16BE btstl rmw mask=0x4",
+              "0D16C8 borh rmw mask=0x8",
+              "0D16E4 bandl rmw mask=0xB",
+              "0D16EC btstl rmw mask=0x1",
+              "0D16F6 ldub ld-abs mask=",
+              "0D1702 ldub ld-abs mask=",
+              "0D170E stb st-abs mask=",
+              "0D1716 borh rmw mask=0x1",
+              "0D1726 borh rmw mask=0x1",
+              "0D172C btstl rmw mask=0x4"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd19fa",
+            "entry": "0xd19ae",
+            "abs_ops": [
+              "0D1D00 st st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd1ffe",
+            "entry": "0xd1fac",
+            "abs_ops": [
+              "0D2064 stb st-abs mask=",
+              "0D206C stb st-abs mask=",
+              "0D2074 stb st-abs mask=",
+              "0D207C stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd2652",
+            "entry": "0xd2600",
+            "abs_ops": [
+              "0D26B8 stb st-abs mask=",
+              "0D26C0 stb st-abs mask=",
+              "0D26C8 stb st-abs mask=",
+              "0D26D0 stb st-abs mask=",
+              "0D2788 borh rmw mask=0x1",
+              "0D278C bandh rmw mask=0xE",
+              "0D2812 borh rmw mask=0x1",
+              "0D2816 bandh rmw mask=0xE"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd2d60",
+            "entry": "0xd2d1c",
+            "abs_ops": [
+              "0D2E02 st st-abs mask=",
+              "0D2E14 st st-abs mask=",
+              "0D2E24 st st-abs mask=",
+              "0D2E34 st st-abs mask=",
+              "0D2E8C ld ld-abs mask=",
+              "0D2F18 btsth rmw mask=0xC",
+              "0D2F48 stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd2d8e",
+            "entry": "0xd2d50",
+            "abs_ops": [
+              "0D2E02 st st-abs mask=",
+              "0D2E14 st st-abs mask=",
+              "0D2E24 st st-abs mask=",
+              "0D2E34 st st-abs mask=",
+              "0D2E8C ld ld-abs mask=",
+              "0D2F18 btsth rmw mask=0xC",
+              "0D2F48 stb st-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xd4056",
+            "entry": "0xd4032",
+            "abs_ops": [
+              "0D406A ldub ld-abs mask=",
+              "0D4082 stb st-abs mask=",
+              "0D40D4 ldub ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          }
+        ]
+      },
+      "0xb1": {
+        "ldi_sites": 35,
+        "abs_sites": [
+          {
+            "site": "0xaf46a",
+            "entry": "0xaf41a",
+            "abs_ops": [
+              "0AF46E bandh rmw mask=0xB",
+              "0AF470 borh rmw mask=0x1",
+              "0AF472 borl rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xaf48c",
+            "entry": "0xaf442",
+            "abs_ops": [
+              "0AF490 bandl rmw mask=0xE",
+              "0AF492 bandh rmw mask=0xE",
+              "0AF494 bandh rmw mask=0xB"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xe1b94",
+            "entry": "0xe1b50",
+            "abs_ops": [
+              "0E1B98 bandh rmw mask=0xE",
+              "0E1B9A bandl rmw mask=0xE",
+              "0E1B9C bandh rmw mask=0xB",
+              "0E1BC6 borl rmw mask=0x1",
+              "0E1BC8 borh rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xe1bc2",
+            "entry": "0xe1b80",
+            "abs_ops": [
+              "0E1BC6 borl rmw mask=0x1",
+              "0E1BC8 borh rmw mask=0x1"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf37ba",
+            "entry": "0xf377c",
+            "abs_ops": [
+              "0F37BE bandh rmw mask=0xD",
+              "0F37C0 bandl rmw mask=0xD",
+              "0F37C2 bandh rmw mask=0x7",
+              "0F37DA borl rmw mask=0x2",
+              "0F37E4 btsth rmw mask=0x8",
+              "0F37EC bandl rmw mask=0xD",
+              "0F37EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf37d6",
+            "entry": "0xf3796",
+            "abs_ops": [
+              "0F37DA borl rmw mask=0x2",
+              "0F37E4 btsth rmw mask=0x8",
+              "0F37EC bandl rmw mask=0xD",
+              "0F37EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf37e0",
+            "entry": "0xf379e",
+            "abs_ops": [
+              "0F37E4 btsth rmw mask=0x8",
+              "0F37EC bandl rmw mask=0xD",
+              "0F37EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf37e8",
+            "entry": "0xf37a4",
+            "abs_ops": [
+              "0F37EC bandl rmw mask=0xD",
+              "0F37EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf38c0",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F38C4 btsth rmw mask=0x8",
+              "0F38D0 btstl rmw mask=0x8",
+              "0F38DC bandl rmw mask=0x7",
+              "0F38E8 borl rmw mask=0x8",
+              "0F38FC bandl rmw mask=0x7",
+              "0F3902 btstl rmw mask=0x8",
+              "0F390A borl rmw mask=0x8",
+              "0F391C btsth rmw mask=0x8",
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3918",
+            "entry": "0xf3880",
+            "abs_ops": [
+              "0F391C btsth rmw mask=0x8",
+              "0F3932 btstl rmw mask=0x8",
+              "0F393A bandl rmw mask=0x7",
+              "0F3940 borh rmw mask=0xC",
+              "0F3946 bandl rmw mask=0x7",
+              "0F3950 btstl rmw mask=0x2",
+              "0F395A ldub ld-abs mask=",
+              "0F3974 btstl rmw mask=0x4",
+              "0F3982 btstl rmw mask=0x8",
+              "0F398E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3cc2",
+            "entry": "0xf3c94",
+            "abs_ops": [
+              "0F3CC6 btsth rmw mask=0x8",
+              "0F3CCE bandl rmw mask=0xD",
+              "0F3CD4 btsth rmw mask=0x8",
+              "0F3CE4 btstl rmw mask=0x8",
+              "0F3CF4 btsth rmw mask=0x1",
+              "0F3D04 btsth rmw mask=0x2",
+              "0F3D1C borh rmw mask=0x8",
+              "0F3D24 btstl rmw mask=0x4",
+              "0F3D34 bandl rmw mask=0xB",
+              "0F3D78 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf3cd0",
+            "entry": "0xf3c94",
+            "abs_ops": [
+              "0F3CD4 btsth rmw mask=0x8",
+              "0F3CE4 btstl rmw mask=0x8",
+              "0F3CF4 btsth rmw mask=0x1",
+              "0F3D04 btsth rmw mask=0x2",
+              "0F3D1C borh rmw mask=0x8",
+              "0F3D24 btstl rmw mask=0x4",
+              "0F3D34 bandl rmw mask=0xB",
+              "0F3D78 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf86fc",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F8700 btsth rmw mask=0x8",
+              "0F870C btstl rmw mask=0x4",
+              "0F8718 bandl rmw mask=0xE",
+              "0F872A btsth rmw mask=0x8",
+              "0F8736 btstl rmw mask=0x4",
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf8726",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F872A btsth rmw mask=0x8",
+              "0F8736 btstl rmw mask=0x4",
+              "0F873E bandl rmw mask=0xB",
+              "0F8744 borh rmw mask=0x3",
+              "0F874A bandl rmw mask=0xB",
+              "0F8754 btstl rmw mask=0x2",
+              "0F8764 btstl rmw mask=0x4",
+              "0F8772 btstl rmw mask=0x8",
+              "0F877E borh rmw mask=0x8",
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf879a",
+            "entry": "0xf86c8",
+            "abs_ops": [
+              "0F879E btsth rmw mask=0x8",
+              "0F87AA btstl rmw mask=0x4",
+              "0F87B2 borl rmw mask=0x1",
+              "0F87B8 bandl rmw mask=0xE",
+              "0F87BA bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf87c6",
+            "entry": "0xf8780",
+            "abs_ops": [
+              "0F87CA bandh rmw mask=0xD",
+              "0F87CC bandl rmw mask=0xD",
+              "0F87CE bandh rmw mask=0x7",
+              "0F87E6 borl rmw mask=0x2",
+              "0F87F0 btsth rmw mask=0x8",
+              "0F87F8 bandl rmw mask=0xD",
+              "0F87FA bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf87e2",
+            "entry": "0xf879a",
+            "abs_ops": [
+              "0F87E6 borl rmw mask=0x2",
+              "0F87F0 btsth rmw mask=0x8",
+              "0F87F8 bandl rmw mask=0xD",
+              "0F87FA bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf87ec",
+            "entry": "0xf87a4",
+            "abs_ops": [
+              "0F87F0 btsth rmw mask=0x8",
+              "0F87F8 bandl rmw mask=0xD",
+              "0F87FA bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf87f4",
+            "entry": "0xf87ac",
+            "abs_ops": [
+              "0F87F8 bandl rmw mask=0xD",
+              "0F87FA bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xf88a4",
+            "entry": "0xf887c",
+            "abs_ops": [
+              "0F88A8 btsth rmw mask=0x8",
+              "0F88B0 bandl rmw mask=0xD",
+              "0F88BC borh rmw mask=0x8",
+              "0F88C4 btstl rmw mask=0x4",
+              "0F88D4 bandl rmw mask=0xB",
+              "0F8908 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb7ba",
+            "entry": "0xfb77c",
+            "abs_ops": [
+              "0FB7BE bandh rmw mask=0xD",
+              "0FB7C0 bandl rmw mask=0xD",
+              "0FB7C2 bandh rmw mask=0x7",
+              "0FB7DA borl rmw mask=0x2",
+              "0FB7E4 btsth rmw mask=0x8",
+              "0FB7EC bandl rmw mask=0xD",
+              "0FB7EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb7d6",
+            "entry": "0xfb796",
+            "abs_ops": [
+              "0FB7DA borl rmw mask=0x2",
+              "0FB7E4 btsth rmw mask=0x8",
+              "0FB7EC bandl rmw mask=0xD",
+              "0FB7EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb7e0",
+            "entry": "0xfb79e",
+            "abs_ops": [
+              "0FB7E4 btsth rmw mask=0x8",
+              "0FB7EC bandl rmw mask=0xD",
+              "0FB7EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb7e8",
+            "entry": "0xfb7a4",
+            "abs_ops": [
+              "0FB7EC bandl rmw mask=0xD",
+              "0FB7EE bandh rmw mask=0x7"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb8c0",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB8C4 btsth rmw mask=0x8",
+              "0FB8D0 btstl rmw mask=0x8",
+              "0FB8DC bandl rmw mask=0x7",
+              "0FB8E8 borl rmw mask=0x8",
+              "0FB8FC bandl rmw mask=0x7",
+              "0FB902 btstl rmw mask=0x8",
+              "0FB90A borl rmw mask=0x8",
+              "0FB91C btsth rmw mask=0x8",
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfb918",
+            "entry": "0xfb880",
+            "abs_ops": [
+              "0FB91C btsth rmw mask=0x8",
+              "0FB932 btstl rmw mask=0x8",
+              "0FB93A bandl rmw mask=0x7",
+              "0FB940 borh rmw mask=0xC",
+              "0FB946 bandl rmw mask=0x7",
+              "0FB950 btstl rmw mask=0x2",
+              "0FB95A ldub ld-abs mask=",
+              "0FB974 btstl rmw mask=0x4",
+              "0FB982 btstl rmw mask=0x8",
+              "0FB98E borh rmw mask=0x8"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfbcc2",
+            "entry": "0xfbc94",
+            "abs_ops": [
+              "0FBCC6 btsth rmw mask=0x8",
+              "0FBCCE bandl rmw mask=0xD",
+              "0FBCD4 btsth rmw mask=0x8",
+              "0FBCE4 btstl rmw mask=0x8",
+              "0FBCF4 btsth rmw mask=0x1",
+              "0FBD04 btsth rmw mask=0x2",
+              "0FBD1C borh rmw mask=0x8",
+              "0FBD24 btstl rmw mask=0x4",
+              "0FBD34 bandl rmw mask=0xB",
+              "0FBD78 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xfbcd0",
+            "entry": "0xfbc94",
+            "abs_ops": [
+              "0FBCD4 btsth rmw mask=0x8",
+              "0FBCE4 btstl rmw mask=0x8",
+              "0FBCF4 btsth rmw mask=0x1",
+              "0FBD04 btsth rmw mask=0x2",
+              "0FBD1C borh rmw mask=0x8",
+              "0FBD24 btstl rmw mask=0x4",
+              "0FBD34 bandl rmw mask=0xB",
+              "0FBD78 bandl rmw mask=0xD"
+            ],
+            "abs_ops_in_stub": 0
+          }
+        ]
+      },
+      "0xbe": {
+        "ldi_sites": 10,
+        "abs_sites": [
+          {
+            "site": "0xa92ec",
+            "entry": "0xa92e8",
+            "abs_ops": [
+              "0A9322 lduh ld-abs mask=",
+              "0A9338 lduh ld-abs mask=",
+              "0A933A lduh ld-abs mask=",
+              "0A9348 lduh ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xba058",
+            "entry": "0xba042",
+            "abs_ops": [
+              "0BA39A borh rmw mask=0x3"
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xcb0ac",
+            "entry": "0xcb09e",
+            "abs_ops": [
+              "0CB0EA lduh ld-abs mask=",
+              "0CB10A lduh ld-abs mask=",
+              "0CB132 lduh ld-abs mask=",
+              "0CB152 lduh ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          },
+          {
+            "site": "0xcdb5a",
+            "entry": "0xcdaf2",
+            "abs_ops": [
+              "0CDB5E lduh ld-abs mask=",
+              "0CDB7E lduh ld-abs mask=",
+              "0CDB80 lduh ld-abs mask=",
+              "0CDB8C lduh ld-abs mask="
+            ],
+            "abs_ops_in_stub": 0
+          }
+        ]
+      }
+    },
+    "state_bytes": {
+      "0x4561c": {
+        "writers": [
+          "0A6BEE(entry~0A6A34) bandh",
+          "0A6C50(entry~0A6A34) bandh",
+          "0A6D58(entry~0A6A34) bandh",
+          "0A6ECC(entry~0A6E72) stb",
+          "0A6ED2(entry~0A6E72) stb",
+          "0A6EDC(entry~0A6E72) stb",
+          "0A6EE2(entry~0A6E72) stb",
+          "0A6EEC(entry~0A6E72) stb",
+          "0A6EF4(entry~0A6E72) stb",
+          "0A6EFA(entry~0A6E72) stb",
+          "0A6F02(entry~0A6E72) stb",
+          "0A6F08(entry~0A6E72) stb",
+          "0A6F40(entry~0A6E72) stb",
+          "0A6FFC(entry~0A6F44) borh",
+          "0A7002(entry~0A6F44) bandh",
+          "0A70D8(entry~0A6F44) borh",
+          "0A70D8(entry~0A7092) borh",
+          "0A7150(entry~0A7110) borh",
+          "0A72B8(entry~0A7278) borh",
+          "0A7322(entry~0A72D4) borh",
+          "0A7360(entry~0A7326) borh",
+          "0A7402(entry~0A7326) borh",
+          "0A7440(entry~0A73F0) borh",
+          "0A7490(entry~0A7440) borh",
+          "0A7730(entry~0A76DE) borh",
+          "0A77DA(entry~0A778E) borh",
+          "0A7854(entry~0A780E) borh",
+          "0A78E8(entry~0A789C) borh",
+          "0A7960(entry~0A7912) borh",
+          "0A79BE(entry~0A796C) borh",
+          "0A7B0C(entry~0A7ACA) borh",
+          "0A7B62(entry~0A7B12) borh",
+          "0A7B68(entry~0A7B12) borh",
+          "0A7C40(entry~0A7C1A) bandh",
+          "0A7E2A(entry~0A7C1A) bandh",
+          "0A7E9A(entry~0A7C1A) bandh",
+          "0A7EA4(entry~0A7C1A) borh",
+          "0A7F40(entry~0A7F14) bandh",
+          "0A7F4C(entry~0A7F14) borh",
+          "0A7F50(entry~0A7F14) bandh",
+          "0A831E(entry~0A82E6) bandh",
+          "0A8AE8(entry~0A8A98) bandl",
+          "0A8B2E(entry~0A8A98) borl",
+          "0A8B3A(entry~0A8A98) bandl",
+          "0A8B46(entry~0A8A98) borl",
+          "0A8B74(entry~0A8A98) borl",
+          "0A8B2E(entry~0A8A98) borl",
+          "0A8B3A(entry~0A8A98) bandl",
+          "0A8B46(entry~0A8A98) borl",
+          "0A8B74(entry~0A8A98) borl",
+          "0A8F20(entry~0A8ED4) bandl",
+          "0A91EC(entry~0A91B0) bandh",
+          "0A9226(entry~0A91B0) bandh",
+          "0A9286(entry~0A9248) bandh",
+          "0A92C4(entry~0A9248) bandh",
+          "0A945C(entry~0A93AE) borh",
+          "0A94C4(entry~0A93AE) bandh",
+          "0A9534(entry~0A93AE) borh"
+        ],
+        "n_writers": 58,
+        "n_readers": 1
+      },
+      "0x4561d": {
+        "writers": [
+          "0A6C32(entry~0A6A34) bandh",
+          "0A6ED4(entry~0A6DDE) bandl",
+          "0A6FF6(entry~0A6F44) bandh",
+          "0A70FC(entry~0A70A4) borh",
+          "0A714A(entry~0A70A4) bandh",
+          "0A7164(entry~0A7120) borh",
+          "0A7290(entry~0A7222) borh",
+          "0A729E(entry~0A7222) borh",
+          "0A73E8(entry~0A7326) bandh",
+          "0A73EE(entry~0A7326) bandl",
+          "0A73F4(entry~0A7326) bandl",
+          "0A73E8(entry~0A7326) bandh",
+          "0A73EE(entry~0A7326) bandl",
+          "0A73F4(entry~0A7326) bandl",
+          "0A829C(entry~0A8270) borh",
+          "0A82C4(entry~0A8270) bandh",
+          "0A836A(entry~0A82E6) borl",
+          "0A836E(entry~0A82E6) bandl",
+          "0A8386(entry~0A82E6) borl",
+          "0A838A(entry~0A82E6) bandl",
+          "0A839A(entry~0A82E6) borl",
+          "0A839E(entry~0A82E6) bandl",
+          "0A83AE(entry~0A82E6) borl",
+          "0A83B2(entry~0A82E6) bandl",
+          "0A83F8(entry~0A82E6) borl",
+          "0A83FC(entry~0A82E6) bandl",
+          "0A840C(entry~0A82E6) borl",
+          "0A8410(entry~0A82E6) bandl",
+          "0A8436(entry~0A82E6) borl",
+          "0A8A08(entry~0A89EE) bandl",
+          "0A8A4C(entry~0A89EE) bandl",
+          "0A8A56(entry~0A89EE) bandl",
+          "0A8C12(entry~0A8B74) borh",
+          "0A8D3A(entry~0A8CF2) bandl",
+          "0A8D40(entry~0A8CF2) borh",
+          "0A8D46(entry~0A8CF2) bandh",
+          "0A8D52(entry~0A8CF2) bandl",
+          "0A8D58(entry~0A8CF2) bandh",
+          "0A8D5E(entry~0A8CF2) bandh",
+          "0A8D6A(entry~0A8CF2) bandl",
+          "0A8D70(entry~0A8CF2) bandh",
+          "0A8D76(entry~0A8CF2) bandh",
+          "0A8DAC(entry~0A8CF2) borl",
+          "0A8DB6(entry~0A8CF2) bandl",
+          "0A8DBC(entry~0A8CF2) borh",
+          "0A8DC2(entry~0A8CF2) bandh",
+          "0A8DD8(entry~0A8CF2) bandl",
+          "0A8DDE(entry~0A8CF2) bandh",
+          "0A8DE4(entry~0A8CF2) bandh",
+          "0A8D52(entry~0A8D0A) bandl",
+          "0A8D58(entry~0A8D0A) bandh",
+          "0A8D5E(entry~0A8D0A) bandh",
+          "0A8D6A(entry~0A8D0A) bandl",
+          "0A8D70(entry~0A8D0A) bandh",
+          "0A8D76(entry~0A8D0A) bandh",
+          "0A8DAC(entry~0A8D0A) borl",
+          "0A8DB6(entry~0A8D0A) bandl",
+          "0A8DBC(entry~0A8D0A) borh",
+          "0A8DC2(entry~0A8D0A) bandh",
+          "0A8DD8(entry~0A8D0A) bandl",
+          "0A8DDE(entry~0A8D0A) bandh",
+          "0A8DE4(entry~0A8D0A) bandh",
+          "0A8D6A(entry~0A8D1E) bandl",
+          "0A8D70(entry~0A8D1E) bandh",
+          "0A8D76(entry~0A8D1E) bandh",
+          "0A8DAC(entry~0A8D1E) borl",
+          "0A8DB6(entry~0A8D1E) bandl",
+          "0A8DBC(entry~0A8D1E) borh",
+          "0A8DC2(entry~0A8D1E) bandh",
+          "0A8DD8(entry~0A8D1E) bandl",
+          "0A8DDE(entry~0A8D1E) bandh",
+          "0A8DE4(entry~0A8D1E) bandh",
+          "0A8DB6(entry~0A8D66) bandl",
+          "0A8DBC(entry~0A8D66) borh",
+          "0A8DC2(entry~0A8D66) bandh",
+          "0A8DD8(entry~0A8D66) bandl",
+          "0A8DDE(entry~0A8D66) bandh",
+          "0A8DE4(entry~0A8D66) bandh",
+          "0A8DD8(entry~0A8D88) bandl",
+          "0A8DDE(entry~0A8D88) bandh",
+          "0A8DE4(entry~0A8D88) bandh",
+          "0A8E68(entry~0A8DF0) bandh",
+          "0A8EA0(entry~0A8DF0) bandh",
+          "0A8EC8(entry~0A8DF0) bandh",
+          "0A8ECC(entry~0A8DF0) bandh",
+          "0A9018(entry~0A8FDC) borh",
+          "0A9020(entry~0A8FDC) borh",
+          "0A9086(entry~0A8FDC) borl",
+          "0A90C4(entry~0A8FDC) bandl",
+          "0A9106(entry~0A90F6) borh",
+          "0A913E(entry~0A90F6) bandh",
+          "0A920A(entry~0A91B0) bandh",
+          "0A92A4(entry~0A9248) bandh",
+          "0A9416(entry~0A93AE) st",
+          "0A94CC(entry~0A93AE) stb",
+          "0A9840(entry~0A97FC) bandh",
+          "0A9846(entry~0A97FC) bandl",
+          "0A984C(entry~0A97FC) bandl",
+          "0A986A(entry~0A97FC) bandl"
+        ],
+        "n_writers": 99,
+        "n_readers": 11
+      },
+      "0x45622": {
+        "writers": [
+          "0A715C(entry~0A711A) stb",
+          "0A7174(entry~0A712C) stb",
+          "0A718E(entry~0A7140) stb",
+          "0A71A8(entry~0A7154) stb",
+          "0A71B4(entry~0A7154) stb",
+          "0A7218(entry~0A71CC) stb",
+          "0A7220(entry~0A71CC) stb",
+          "0A72E0(entry~0A7294) stb",
+          "0A72E8(entry~0A7294) stb",
+          "0A7372(entry~0A7326) stb",
+          "0A737A(entry~0A7326) stb",
+          "0A73C0(entry~0A7326) stb",
+          "0A73C8(entry~0A7326) stb",
+          "0A73C0(entry~0A7326) stb",
+          "0A73C8(entry~0A7326) stb",
+          "0A742A(entry~0A73DA) stb",
+          "0A7432(entry~0A73DA) stb",
+          "0A7466(entry~0A7412) stb",
+          "0A746E(entry~0A7412) stb",
+          "0A74A6(entry~0A7456) stb",
+          "0A74AE(entry~0A7456) stb",
+          "0A77C4(entry~0A76DE) stb",
+          "0A77CC(entry~0A76DE) stb",
+          "0A77EC(entry~0A779C) stb",
+          "0A786E(entry~0A7822) stb",
+          "0A78A6(entry~0A7854) stb",
+          "0A78AE(entry~0A7854) stb",
+          "0A791C(entry~0A78CA) stb",
+          "0A7924(entry~0A78CA) stb",
+          "0A7990(entry~0A793E) stb",
+          "0A7998(entry~0A793E) stb",
+          "0A79D0(entry~0A7980) stb",
+          "0A79EA(entry~0A7998) stb",
+          "0A79F6(entry~0A7998) stb",
+          "0A7A26(entry~0A79D8) stb",
+          "0A7A32(entry~0A79D8) stb",
+          "0A7A82(entry~0A7A38) stb",
+          "0A7A8E(entry~0A7A38) stb",
+          "0A7A96(entry~0A7A38) stb",
+          "0A7AB2(entry~0A7A64) stb",
+          "0A7B48(entry~0A7AFA) stb",
+          "0A7B50(entry~0A7AFA) stb",
+          "0A7B70(entry~0A7AFA) stb",
+          "0A7B8C(entry~0A7B3C) stb",
+          "0A7B94(entry~0A7B3C) stb",
+          "0A7BB0(entry~0A7B62) stb",
+          "0A9030(entry~0A8FDC) stb",
+          "0A9038(entry~0A8FDC) stb",
+          "0A9040(entry~0A8FDC) stb",
+          "0A905E(entry~0A8FDC) stb",
+          "0A90D6(entry~0A8FDC) stb",
+          "0A90DC(entry~0A8FDC) stb",
+          "0A90E2(entry~0A8FDC) stb",
+          "0A90E8(entry~0A8FDC) stb",
+          "0A90EE(entry~0A8FDC) sth",
+          "0A94CC(entry~0A93AE) stb",
+          "0A94CC(entry~0A9486) stb"
+        ],
+        "n_writers": 57,
+        "n_readers": 35
+      },
+      "0x45623": {
+        "writers": [
+          "0A7154(entry~0A709E) stb",
+          "0A71B4(entry~0A715C) stb",
+          "0A7220(entry~0A71D2) stb",
+          "0A72E8(entry~0A729A) stb",
+          "0A737A(entry~0A7326) stb",
+          "0A73C0(entry~0A7326) stb",
+          "0A73C8(entry~0A7326) stb",
+          "0A73C8(entry~0A7326) stb",
+          "0A7432(entry~0A73E0) stb",
+          "0A746E(entry~0A741A) stb",
+          "0A74AE(entry~0A745E) stb",
+          "0A77CC(entry~0A7782) stb",
+          "0A78AE(entry~0A785A) stb",
+          "0A7924(entry~0A78D2) stb",
+          "0A7998(entry~0A7944) stb",
+          "0A79F6(entry~0A79A0) stb",
+          "0A7A32(entry~0A79E0) stb",
+          "0A7A8E(entry~0A7A3E) stb",
+          "0A7A96(entry~0A7A3E) stb",
+          "0A7B50(entry~0A7B00) stb",
+          "0A7B70(entry~0A7B00) stb",
+          "0A7B94(entry~0A7B42) stb",
+          "0A7F64(entry~0A7F14) stb",
+          "0A7F6A(entry~0A7F14) stb",
+          "0A7F82(entry~0A7F14) st",
+          "0A7FFA(entry~0A7F14) st",
+          "0A9038(entry~0A8FDC) stb",
+          "0A9040(entry~0A8FDC) stb",
+          "0A905E(entry~0A8FDC) stb",
+          "0A90D6(entry~0A8FDC) stb",
+          "0A90DC(entry~0A8FDC) stb",
+          "0A90E2(entry~0A8FDC) stb",
+          "0A90E8(entry~0A8FDC) stb",
+          "0A90EE(entry~0A8FDC) sth",
+          "0A94CC(entry~0A93AE) stb",
+          "0A94CC(entry~0A946C) stb"
+        ],
+        "n_writers": 36,
+        "n_readers": 36
+      },
+      "0x45625": {
+        "writers": [
+          "0A7F64(entry~0A7F14) stb",
+          "0A7F6A(entry~0A7F14) stb",
+          "0A7F82(entry~0A7F14) st",
+          "0A7FFA(entry~0A7F14) st",
+          "0A9388(entry~0A92E8) stb",
+          "0A94CC(entry~0A93AE) stb",
+          "0A94CC(entry~0A93AE) stb",
+          "0A95B4(entry~0A9520) stb"
+        ],
+        "n_writers": 8,
+        "n_readers": 21
+      },
+      "0x45626": {
+        "writers": [
+          "0A70FA(entry~0A70A8) stb",
+          "0A715C(entry~0A70A8) stb",
+          "0A7E36(entry~0A7DE8) stb",
+          "0A7E4C(entry~0A7DE8) sth",
+          "0A7E72(entry~0A7DE8) st",
+          "0A7E80(entry~0A7DE8) stb",
+          "0A7E86(entry~0A7DE8) stb",
+          "0A7E8C(entry~0A7DE8) stb",
+          "0A7E92(entry~0A7DE8) sth",
+          "0A7EB6(entry~0A7DE8) sth",
+          "0A7F6A(entry~0A7F14) stb",
+          "0A7F82(entry~0A7F14) st",
+          "0A7FFA(entry~0A7F14) st",
+          "0A80F0(entry~0A8028) st",
+          "0A813C(entry~0A8028) st",
+          "0A8188(entry~0A8028) st",
+          "0A91F4(entry~0A91B0) stb",
+          "0A9212(entry~0A91B0) stb",
+          "0A9220(entry~0A91B0) stb",
+          "0A922E(entry~0A91B0) stb",
+          "0A923A(entry~0A91B0) st",
+          "0A9240(entry~0A91B0) st",
+          "0A94AA(entry~0A93AE) stb",
+          "0A98EE(entry~0A9892) stb",
+          "0A98F8(entry~0A9892) stb",
+          "0A9914(entry~0A9892) stb",
+          "0A98EE(entry~0A9892) stb",
+          "0A98F8(entry~0A9892) stb",
+          "0A9914(entry~0A9892) stb"
+        ],
+        "n_writers": 29,
+        "n_readers": 25
+      },
+      "0x45627": {
+        "writers": [
+          "0A6AC6(entry~0A6A34) stb",
+          "0A6ACC(entry~0A6A34) stb",
+          "0A6AD2(entry~0A6A34) stb",
+          "0A6AD8(entry~0A6A34) stb",
+          "0A6AE0(entry~0A6A34) st",
+          "0A6AE6(entry~0A6A34) st",
+          "0A6B7A(entry~0A6A34) st",
+          "0A6B88(entry~0A6A34) stb",
+          "0A6B8E(entry~0A6A34) stb",
+          "0A6B94(entry~0A6A34) stb",
+          "0A6B9A(entry~0A6A34) stb",
+          "0A6BA2(entry~0A6A34) st",
+          "0A6BA8(entry~0A6A34) st",
+          "0A6BEC(entry~0A6A34) stb",
+          "0A6BFC(entry~0A6A34) stb",
+          "0A6C5E(entry~0A6A34) stb",
+          "0A6C8E(entry~0A6A34) st",
+          "0A6C94(entry~0A6A34) st",
+          "0A6CFA(entry~0A6A34) st",
+          "0A6D00(entry~0A6A34) st",
+          "0A6D2E(entry~0A6A34) stb",
+          "0A6D66(entry~0A6A34) stb",
+          "0A6DA8(entry~0A6A34) stb",
+          "0A6B88(entry~0A6B28) stb",
+          "0A6B8E(entry~0A6B28) stb",
+          "0A6B94(entry~0A6B28) stb",
+          "0A6B9A(entry~0A6B28) stb",
+          "0A6BA2(entry~0A6B28) st",
+          "0A6BA8(entry~0A6B28) st",
+          "0A6BEC(entry~0A6B28) stb",
+          "0A6BFC(entry~0A6B28) stb",
+          "0A6C5E(entry~0A6B28) stb",
+          "0A6C8E(entry~0A6B28) st",
+          "0A6C94(entry~0A6B28) st",
+          "0A6CFA(entry~0A6B28) st",
+          "0A6D00(entry~0A6B28) st",
+          "0A6D2E(entry~0A6B28) stb",
+          "0A6D66(entry~0A6B28) stb",
+          "0A6DA8(entry~0A6B28) stb",
+          "0A6BFC(entry~0A6BB0) stb",
+          "0A6C5E(entry~0A6BB0) stb",
+          "0A6C8E(entry~0A6BB0) st",
+          "0A6C94(entry~0A6BB0) st",
+          "0A6CFA(entry~0A6BB0) st",
+          "0A6D00(entry~0A6BB0) st",
+          "0A6D2E(entry~0A6BB0) stb",
+          "0A6D66(entry~0A6BB0) stb",
+          "0A6DA8(entry~0A6BB0) stb",
+          "0A6C5E(entry~0A6C14) stb",
+          "0A6C8E(entry~0A6C14) st",
+          "0A6C94(entry~0A6C14) st",
+          "0A6CFA(entry~0A6C14) st",
+          "0A6D00(entry~0A6C14) st",
+          "0A6D2E(entry~0A6C14) stb",
+          "0A6D66(entry~0A6C14) stb",
+          "0A6DA8(entry~0A6C14) stb",
+          "0A6D66(entry~0A6D16) stb",
+          "0A6DA8(entry~0A6D16) stb",
+          "0A6DA8(entry~0A6D2A) stb",
+          "0A6DA8(entry~0A6D5A) stb",
+          "0A7DC6(entry~0A7C1A) stb",
+          "0A7F04(entry~0A7C1A) stb",
+          "0A7F3A(entry~0A7F14) stb",
+          "0A7F64(entry~0A7F14) stb",
+          "0A7F6A(entry~0A7F14) stb",
+          "0A7F82(entry~0A7F14) st",
+          "0A7FFA(entry~0A7F14) st",
+          "0A80F0(entry~0A8028) st",
+          "0A813C(entry~0A8028) st",
+          "0A8188(entry~0A8028) st",
+          "0A8A92(entry~0A89EE) stb",
+          "0A8B0C(entry~0A8A98) stb",
+          "0A8B98(entry~0A8A98) stb",
+          "0A8B98(entry~0A8A98) stb",
+          "0A8C2C(entry~0A8BD6) stb",
+          "0A90D6(entry~0A8FDC) stb",
+          "0A90DC(entry~0A8FDC) stb",
+          "0A90E2(entry~0A8FDC) stb",
+          "0A90E8(entry~0A8FDC) stb",
+          "0A90EE(entry~0A8FDC) sth",
+          "0A94CC(entry~0A9474) stb"
+        ],
+        "n_writers": 81,
+        "n_readers": 78
+      },
+      "0x45658": {
+        "writers": [
+          "0A94E0(entry~0A93AE) stb",
+          "0A998C(entry~0A9892) stb"
+        ],
+        "n_writers": 2,
+        "n_readers": 1
+      },
+      "0x4565e": {
+        "writers": [],
+        "n_writers": 0,
+        "n_readers": 0
+      },
+      "0x4562c": {
+        "writers": [
+          "0A712C(entry~0A70A0) stb",
+          "0A7134(entry~0A70A0) stb",
+          "0A713C(entry~0A70A0) stb",
+          "0A7144(entry~0A70A0) stb",
+          "0A716C(entry~0A7126) stb",
+          "0A7174(entry~0A7126) stb",
+          "0A7186(entry~0A713A) stb",
+          "0A718E(entry~0A713A) stb",
+          "0A71A0(entry~0A714C) stb",
+          "0A7210(entry~0A71C0) stb",
+          "0A72D8(entry~0A7280) stb",
+          "0A736A(entry~0A7326) stb",
+          "0A73B8(entry~0A7326) stb",
+          "0A7422(entry~0A7326) stb",
+          "0A745E(entry~0A73F8) stb",
+          "0A749E(entry~0A744C) stb",
+          "0A77BC(entry~0A76DE) stb",
+          "0A77E4(entry~0A7796) stb",
+          "0A77EC(entry~0A7796) stb",
+          "0A7866(entry~0A781C) stb",
+          "0A786E(entry~0A781C) stb",
+          "0A789E(entry~0A7836) stb",
+          "0A7914(entry~0A78AE) stb",
+          "0A7988(entry~0A791E) stb",
+          "0A79C8(entry~0A7978) stb",
+          "0A79D0(entry~0A7978) stb",
+          "0A79E2(entry~0A7990) stb",
+          "0A7A1E(entry~0A79D0) stb",
+          "0A7A7A(entry~0A7A32) stb",
+          "0A7A82(entry~0A7A32) stb",
+          "0A7A8E(entry~0A7A32) stb",
+          "0A7A96(entry~0A7A32) stb",
+          "0A7AAA(entry~0A7A5C) stb",
+          "0A7AB2(entry~0A7A5C) stb",
+          "0A7B40(entry~0A7AE2) stb",
+          "0A7B84(entry~0A7B34) stb",
+          "0A7BA8(entry~0A7B5A) stb",
+          "0A7BB0(entry~0A7B5A) stb",
+          "0A7E2E(entry~0A7C1A) stb",
+          "0A7EBC(entry~0A7C1A) stb",
+          "0A7ECA(entry~0A7C1A) stb",
+          "0A7E2E(entry~0A7C1A) stb",
+          "0A7EBC(entry~0A7C1A) stb",
+          "0A7ECA(entry~0A7C1A) stb",
+          "0A7F3A(entry~0A7F14) stb",
+          "0A7F64(entry~0A7F14) stb",
+          "0A7F6A(entry~0A7F14) stb",
+          "0A7F82(entry~0A7F14) st",
+          "0A7FFA(entry~0A7F14) st",
+          "0A84EE(entry~0A8450) stb",
+          "0A8500(entry~0A8450) stb",
+          "0A9028(entry~0A8FDC) stb",
+          "0A9030(entry~0A8FDC) stb",
+          "0A9038(entry~0A8FDC) stb",
+          "0A9040(entry~0A8FDC) stb",
+          "0A905E(entry~0A8FDC) stb",
+          "0A90D6(entry~0A8FDC) stb",
+          "0A90DC(entry~0A8FDC) stb",
+          "0A90E2(entry~0A8FDC) stb",
+          "0A90E8(entry~0A8FDC) stb",
+          "0A90EE(entry~0A8FDC) sth"
+        ],
+        "n_writers": 61,
+        "n_readers": 13
+      }
+    },
+    "model_regions": {
+      "add_subregion_bases": [
+        "0xaf",
+        "0x174",
+        "0x3f4",
+        "0x524",
+        "0x534",
+        "0x590"
+      ],
+      "overlaps_candidate": []
+    },
+    "model_irq": {
+      "literal_vecs": [
+        "0x1e",
+        "0x23",
+        "0x24"
+      ]
+    },
+    "high_rom": {
+      "sites": {
+        "0xf37ca": true,
+        "0xf87d6": true,
+        "0xfb7ca": true,
+        "0xf8678": true
+      },
+      "decode": {
+        "0xf37ca": {
+          "mn": "st",
+          "v": {
+            "op1": 1,
+            "op2": 4,
+            "rj": 12,
+            "ri": 0
+          }
+        },
+        "0xf87d6": {
+          "mn": "st",
+          "v": {
+            "op1": 1,
+            "op2": 4,
+            "rj": 12,
+            "ri": 0
+          }
+        },
+        "0xfb7ca": {
+          "mn": "st",
+          "v": {
+            "op1": 1,
+            "op2": 4,
+            "rj": 12,
+            "ri": 0
+          }
+        },
+        "0xf8678": {
+          "mn": "st",
+          "v": {
+            "op1": 1,
+            "op2": 4,
+            "rj": 12,
+            "ri": 0
+          }
+        }
+      }
+    }
+  },
+  "dynamic": [
+    {
+      "case": "base",
+      "diag": false,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {},
+      "final_pc": "0x0CE136",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slots": {
+          "3F020": "0x0A9560",
+          "3F024": "0x000000",
+          "3F07C": "0x0A93AE",
+          "3F080": "0x000000",
+          "3F0E4": "0x0A92E8"
+        },
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 34,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 0,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1740,
+          "3F": 45,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 149,
+        "by_addr": {
+          "0x600": 1,
+          "0x601": 1,
+          "0x602": 1,
+          "0x603": 1,
+          "0x604": 1,
+          "0x605": 1,
+          "0x606": 1,
+          "0x607": 1,
+          "0x608": 1,
+          "0x60a": 1,
+          "0x60b": 1,
+          "0x60c": 1,
+          "0x60e": 1,
+          "0x45": 1,
+          "0x41": 4,
+          "0x40": 1,
+          "0x42": 1,
+          "0x43": 3,
+          "0x4e": 1,
+          "0x4f": 1,
+          "0x48": 1,
+          "0x49": 1,
+          "0x56": 2,
+          "0x57": 8,
+          "0x50": 2,
+          "0x51": 2,
+          "0xce": 1,
+          "0xcf": 1,
+          "0xcd": 1,
+          "0xd2": 1,
+          "0xd3": 1,
+          "0xb4": 1,
+          "0xb5": 1,
+          "0xb6": 1,
+          "0xb7": 1,
+          "0xb8": 1,
+          "0xb9": 1,
+          "0xba": 1,
+          "0xbb": 1,
+          "0xbc": 1,
+          "0xbd": 1,
+          "0xbe": 1,
+          "0xbf": 1,
+          "0xc0": 1,
+          "0xc1": 2,
+          "0xc2": 1,
+          "0xc3": 1,
+          "0xc4": 1,
+          "0xc5": 1,
+          "0xc6": 1,
+          "0xc7": 1,
+          "0xc8": 1,
+          "0xc9": 1,
+          "0xca": 1,
+          "0xcb": 1,
+          "0xdf": 3,
+          "0x582": 1,
+          "0x583": 1,
+          "0x585": 1,
+          "0x588": 1,
+          "0x589": 1,
+          "0x5a2": 1,
+          "0x5a3": 1,
+          "0x5a5": 1,
+          "0x5a8": 1,
+          "0x5a9": 1,
+          "0x5aa": 1,
+          "0x5ab": 1,
+          "0x72": 2,
+          "0x73": 1,
+          "0x70": 1,
+          "0x71": 1,
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1,
+          "0xaa": 1,
+          "0xab": 1,
+          "0xb1": 2,
+          "0x92": 8,
+          "0x91": 2,
+          "0x93": 5,
+          "0x94": 1,
+          "0x95": 1,
+          "0x62": 7,
+          "0x63": 1,
+          "0x61": 1,
+          "0x64": 1,
+          "0x65": 1,
+          "0x60": 1,
+          "0xad": 5,
+          "0xa2": 1,
+          "0xa3": 1,
+          "0xa6": 1,
+          "0xa7": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": [],
+        "candidate_writes": {
+          "0x40": 1,
+          "0x41": 4,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 2,
+          "0xbe": 1
+        }
+      },
+      "trace": {
+        "steps": 18856180,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "dispatcher12": 0,
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher26": 0,
+          "cb25": 0,
+          "cb11": 0,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 0,
+          "cb25_bit3_branch": 0,
+          "cb12_a": 0,
+          "cb12_b": 0,
+          "cb26_a": 0,
+          "cb26_b": 0,
+          "cb26_c": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 866554
+        }
+      }
+    },
+    {
+      "case": "xfer_on",
+      "diag": false,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_XFER524": "1",
+        "D300_A_XFER534": "1"
+      },
+      "final_pc": "0x0CA8F2",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slots": {
+          "3F020": "0x0A9560",
+          "3F024": "0x000000",
+          "3F07C": "0x0A93AE",
+          "3F080": "0x000000",
+          "3F0E4": "0x0A92E8"
+        },
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 34,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 0,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1738,
+          "3F": 47,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 149,
+        "by_addr": {
+          "0x600": 1,
+          "0x601": 1,
+          "0x602": 1,
+          "0x603": 1,
+          "0x604": 1,
+          "0x605": 1,
+          "0x606": 1,
+          "0x607": 1,
+          "0x608": 1,
+          "0x60a": 1,
+          "0x60b": 1,
+          "0x60c": 1,
+          "0x60e": 1,
+          "0x45": 1,
+          "0x41": 4,
+          "0x40": 1,
+          "0x42": 1,
+          "0x43": 3,
+          "0x4e": 1,
+          "0x4f": 1,
+          "0x48": 1,
+          "0x49": 1,
+          "0x56": 2,
+          "0x57": 8,
+          "0x50": 2,
+          "0x51": 2,
+          "0xce": 1,
+          "0xcf": 1,
+          "0xcd": 1,
+          "0xd2": 1,
+          "0xd3": 1,
+          "0xb4": 1,
+          "0xb5": 1,
+          "0xb6": 1,
+          "0xb7": 1,
+          "0xb8": 1,
+          "0xb9": 1,
+          "0xba": 1,
+          "0xbb": 1,
+          "0xbc": 1,
+          "0xbd": 1,
+          "0xbe": 1,
+          "0xbf": 1,
+          "0xc0": 1,
+          "0xc1": 2,
+          "0xc2": 1,
+          "0xc3": 1,
+          "0xc4": 1,
+          "0xc5": 1,
+          "0xc6": 1,
+          "0xc7": 1,
+          "0xc8": 1,
+          "0xc9": 1,
+          "0xca": 1,
+          "0xcb": 1,
+          "0xdf": 3,
+          "0x582": 1,
+          "0x583": 1,
+          "0x585": 1,
+          "0x588": 1,
+          "0x589": 1,
+          "0x5a2": 1,
+          "0x5a3": 1,
+          "0x5a5": 1,
+          "0x5a8": 1,
+          "0x5a9": 1,
+          "0x5aa": 1,
+          "0x5ab": 1,
+          "0x72": 2,
+          "0x73": 1,
+          "0x70": 1,
+          "0x71": 1,
+          "0x562": 7,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1,
+          "0xaa": 1,
+          "0xab": 1,
+          "0xb1": 2,
+          "0x92": 8,
+          "0x91": 2,
+          "0x93": 5,
+          "0x94": 1,
+          "0x95": 1,
+          "0x62": 7,
+          "0x63": 1,
+          "0x61": 1,
+          "0x64": 1,
+          "0x65": 1,
+          "0x60": 1,
+          "0xad": 5,
+          "0xa2": 1,
+          "0xa3": 1,
+          "0xa6": 1,
+          "0xa7": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": [],
+        "candidate_writes": {
+          "0x40": 1,
+          "0x41": 4,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 2,
+          "0xbe": 1
+        }
+      },
+      "trace": {
+        "steps": 21151532,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "dispatcher12": 0,
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher26": 0,
+          "cb25": 0,
+          "cb11": 0,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 0,
+          "cb25_bit3_branch": 0,
+          "cb12_a": 0,
+          "cb12_b": 0,
+          "cb26_a": 0,
+          "cb26_b": 0,
+          "cb26_c": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 812899
+        }
+      }
+    },
+    {
+      "case": "diag_vec25",
+      "diag": true,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_TICK2": "1",
+        "D300_TIMER2_VEC": "0x25",
+        "D300_TIMER2_MS": "200",
+        "D300_TIMER2_MAX": "5"
+      },
+      "final_pc": "0x0805EC",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "80",
+          "40",
+          "00",
+          "F9",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slots": {
+          "3F020": "0x000000",
+          "3F024": "0x000000",
+          "3F07C": "0x000000",
+          "3F080": "0x000000",
+          "3F0E4": "0x0A95F2"
+        },
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040000",
+          "00000000",
+          "00000200",
+          "00046780",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000400",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 34,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 0,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1736,
+          "3F": 47,
+          "25": 5,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 169,
+        "by_addr": {
+          "0x600": 1,
+          "0x601": 1,
+          "0x602": 1,
+          "0x603": 1,
+          "0x604": 1,
+          "0x605": 1,
+          "0x606": 1,
+          "0x607": 1,
+          "0x608": 1,
+          "0x60a": 1,
+          "0x60b": 1,
+          "0x60c": 1,
+          "0x60e": 1,
+          "0x45": 1,
+          "0x41": 6,
+          "0x40": 2,
+          "0x42": 1,
+          "0x43": 3,
+          "0x4e": 1,
+          "0x4f": 1,
+          "0x48": 1,
+          "0x49": 1,
+          "0x56": 2,
+          "0x57": 8,
+          "0x50": 2,
+          "0x51": 2,
+          "0xce": 1,
+          "0xcf": 1,
+          "0xcd": 1,
+          "0xd2": 1,
+          "0xd3": 1,
+          "0xb4": 1,
+          "0xb5": 1,
+          "0xb6": 1,
+          "0xb7": 1,
+          "0xb8": 1,
+          "0xb9": 1,
+          "0xba": 1,
+          "0xbb": 1,
+          "0xbc": 1,
+          "0xbd": 1,
+          "0xbe": 1,
+          "0xbf": 1,
+          "0xc0": 1,
+          "0xc1": 2,
+          "0xc2": 1,
+          "0xc3": 1,
+          "0xc4": 1,
+          "0xc5": 1,
+          "0xc6": 1,
+          "0xc7": 1,
+          "0xc8": 1,
+          "0xc9": 1,
+          "0xca": 1,
+          "0xcb": 1,
+          "0xdf": 3,
+          "0x582": 1,
+          "0x583": 1,
+          "0x585": 1,
+          "0x588": 1,
+          "0x589": 1,
+          "0x5a2": 1,
+          "0x5a3": 1,
+          "0x5a5": 1,
+          "0x5a8": 1,
+          "0x5a9": 1,
+          "0x5aa": 1,
+          "0x5ab": 1,
+          "0x72": 2,
+          "0x73": 1,
+          "0x70": 1,
+          "0x71": 1,
+          "0x562": 10,
+          "0x563": 7,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1,
+          "0xaa": 2,
+          "0xab": 2,
+          "0xb1": 12,
+          "0x92": 8,
+          "0x91": 2,
+          "0x93": 5,
+          "0x94": 1,
+          "0x95": 1,
+          "0x62": 7,
+          "0x63": 1,
+          "0x61": 1,
+          "0x64": 1,
+          "0x65": 1,
+          "0x60": 1,
+          "0xad": 5,
+          "0xa2": 1,
+          "0xa3": 1,
+          "0xa6": 1,
+          "0xa7": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": [],
+        "candidate_writes": {
+          "0x40": 2,
+          "0x41": 6,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 12,
+          "0xbe": 1
+        }
+      },
+      "trace": {
+        "steps": 18745018,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher11": 0,
+          "slot11_reader": 0,
+          "dispatcher12": 0,
+          "dispatcher25": 5,
+          "slot25_reader": 5,
+          "dispatcher26": 0,
+          "cb25": 1,
+          "cb11": 0,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 1,
+          "cb25_bit3_branch": 1,
+          "cb12_a": 0,
+          "cb12_b": 0,
+          "cb26_a": 0,
+          "cb26_b": 0,
+          "cb26_c": 0,
+          "set400_a": 0,
+          "set400_b": 1,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 809084,
+          "dispatcher25": 1104627,
+          "slot25_reader": 1104631,
+          "cb25": 1104638,
+          "cb25_bit3_branch": 1104661,
+          "cb25_fallback": 1104662,
+          "set400_b": 1104689
+        }
+      }
+    },
+    {
+      "case": "diag_vec11",
+      "diag": true,
+      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "env_extra": {
+        "D300_A_TICK2": "1",
+        "D300_TIMER2_VEC": "0x11",
+        "D300_TIMER2_MS": "200",
+        "D300_TIMER2_MAX": "5"
+      },
+      "final_pc": "0x0CE136",
+      "mem": {
+        "block_550_57f": [
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "80",
+          "00",
+          "93",
+          "43",
+          "00",
+          "F9",
+          "00",
+          "40",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00",
+          "00"
+        ],
+        "b0560": "0x80",
+        "slots": {
+          "3F020": "0x000000",
+          "3F024": "0x000000",
+          "3F07C": "0x0A93AE",
+          "3F080": "0x000000",
+          "3F0E4": "0x000000"
+        },
+        "t6_45AD8": [
+          "00045C68",
+          "00045C68",
+          "00100004",
+          "00040002",
+          "00000000",
+          "00000780",
+          "0004676C",
+          "FFFFFFFF"
+        ],
+        "flag4_pattern_45C70": "0x00000000",
+        "extra_bytes": {
+          "0x40": 0,
+          "0x41": 8,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 0,
+          "0xbe": 0,
+          "0x4561c": 0,
+          "0x4561d": 0,
+          "0x45622": 1,
+          "0x45623": 7,
+          "0x45625": 1,
+          "0x45626": 0,
+          "0x45627": 64,
+          "0x45658": 0,
+          "0x4565e": 0
+        }
+      },
+      "log": {
+        "accepts_by_vec": {
+          "2B": 1741,
+          "3F": 45,
+          "11": 5,
+          "23": 7,
+          "1E": 7
+        }
+      },
+      "watch": {
+        "writes": 164,
+        "by_addr": {
+          "0x600": 1,
+          "0x601": 1,
+          "0x602": 1,
+          "0x603": 1,
+          "0x604": 1,
+          "0x605": 1,
+          "0x606": 1,
+          "0x607": 1,
+          "0x608": 1,
+          "0x60a": 1,
+          "0x60b": 1,
+          "0x60c": 1,
+          "0x60e": 1,
+          "0x45": 1,
+          "0x41": 5,
+          "0x40": 6,
+          "0x42": 1,
+          "0x43": 3,
+          "0x4e": 1,
+          "0x4f": 1,
+          "0x48": 1,
+          "0x49": 1,
+          "0x56": 2,
+          "0x57": 8,
+          "0x50": 2,
+          "0x51": 2,
+          "0xce": 1,
+          "0xcf": 1,
+          "0xcd": 1,
+          "0xd2": 1,
+          "0xd3": 1,
+          "0xb4": 1,
+          "0xb5": 1,
+          "0xb6": 1,
+          "0xb7": 1,
+          "0xb8": 1,
+          "0xb9": 1,
+          "0xba": 1,
+          "0xbb": 1,
+          "0xbc": 1,
+          "0xbd": 1,
+          "0xbe": 1,
+          "0xbf": 1,
+          "0xc0": 1,
+          "0xc1": 2,
+          "0xc2": 1,
+          "0xc3": 1,
+          "0xc4": 1,
+          "0xc5": 1,
+          "0xc6": 1,
+          "0xc7": 1,
+          "0xc8": 1,
+          "0xc9": 1,
+          "0xca": 1,
+          "0xcb": 1,
+          "0xdf": 3,
+          "0x582": 1,
+          "0x583": 1,
+          "0x585": 1,
+          "0x588": 1,
+          "0x589": 1,
+          "0x5a2": 1,
+          "0x5a3": 1,
+          "0x5a5": 1,
+          "0x5a8": 1,
+          "0x5a9": 1,
+          "0x5aa": 1,
+          "0x5ab": 1,
+          "0x72": 2,
+          "0x73": 1,
+          "0x70": 1,
+          "0x71": 1,
+          "0x562": 12,
+          "0x563": 5,
+          "0x560": 1,
+          "0x561": 1,
+          "0x564": 1,
+          "0x565": 1,
+          "0xaa": 1,
+          "0xab": 1,
+          "0xb1": 4,
+          "0x566": 1,
+          "0x567": 1,
+          "0x92": 8,
+          "0x91": 2,
+          "0x93": 5,
+          "0x94": 1,
+          "0x95": 1,
+          "0x62": 7,
+          "0x63": 1,
+          "0x61": 1,
+          "0x64": 1,
+          "0x65": 1,
+          "0x60": 1,
+          "0xad": 5,
+          "0xa2": 1,
+          "0xa3": 1,
+          "0xa6": 1,
+          "0xa7": 1
+        },
+        "w560_count": 1,
+        "w560_pcs": [
+          "0xa822e"
+        ],
+        "w560_bit3_sites": [],
+        "candidate_writes": {
+          "0x40": 6,
+          "0x41": 5,
+          "0x6": 0,
+          "0xb0": 0,
+          "0xb1": 4,
+          "0xbe": 1
+        }
+      },
+      "trace": {
+        "steps": 19316411,
+        "limit": 40000000,
+        "truncated": false,
+        "counts": {
+          "dispatcher11": 5,
+          "slot11_reader": 5,
+          "dispatcher12": 0,
+          "dispatcher25": 0,
+          "slot25_reader": 0,
+          "dispatcher26": 0,
+          "cb25": 0,
+          "cb11": 1,
+          "cb_SH": 0,
+          "cb_sh_tail": 0,
+          "cb11b": 0,
+          "sm_0xA9616": 0,
+          "cb25_fallback": 0,
+          "cb25_bit3_branch": 0,
+          "cb12_a": 0,
+          "cb12_b": 0,
+          "cb26_a": 0,
+          "cb26_b": 0,
+          "cb26_c": 0,
+          "set400_a": 0,
+          "set400_b": 0,
+          "set100": 0,
+          "set80_a": 0,
+          "set80_b": 0,
+          "set200_a": 0,
+          "set200_b": 0,
+          "set200_c": 0,
+          "set200_task": 0,
+          "task6_wai": 1
+        },
+        "first_steps": {
+          "task6_wai": 812590,
+          "dispatcher11": 1138724,
+          "slot11_reader": 1138729,
+          "cb11": 1138737
+        }
+      }
+    }
+  ]
+}

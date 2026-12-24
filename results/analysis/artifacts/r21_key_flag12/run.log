@@ -1,0 +1,44 @@
+PASS  STATIC vec 0x37 -> 0x172E9E / vec 0x38 -> 0x172F2A                          0x37=0x172E9E 0x38=0x172F2A
+PASS  STATIC 0x1641B0 唯一 ldi:32 引用=0x170A72（tid8 入口内 call）                        refs=[('0x170a72', 'call')]
+PASS  STATIC 0x17383C 备选分支引用=0x170A7C（同一 tid8 入口）                                 refs=[('0x170a7c', 'call')]
+PASS  STATIC 任务表 k=7 入口=0x170A64 / tid=8 / TCB=0x68000270                         entry=0x170A64 tid=8 tcb=0x68000270
+PASS  STATIC 任务表 28 项无入口直接指向 0x1641B0/0x1641C4                                    entries=[]
+PASS  STATIC A106B 直接 stb 写者值仅 0/1（无立即数写 2 的站点）                                   writes=[('0x170818', 0), ('0x170838', 1), ('0x198038', 0)] vals=[0, 1]
+STATIC  A106B 直接写者清单                                                            0x170818->0 0x170838->1 0x198038->0
+PASS  STATIC A106B 邻域无 word/halfword 宽写覆盖 0x6B 字节                                 wide=[]
+STATIC  A106B 邻域存储普查                                                            count=0 details=[]
+STATIC  0x65000000 状态块 ldi:32 普查                                                total=32 read=28 store=0 other=4
+PASS  STATIC 0x65000000 块无立即数直写（写均为寄存器基址相对，V62 口径）                                store_refs=[]
+PASS  STATIC handler 0x167EC0：r4==2(0x16808E) 与 A106B==2(0x16809A) 双门控后 set_flg(0x1680A6)  mn@0x16808E=cmp @0x168090=bne @0x168092=ldi:32 @0x16809A=cmp @0x16809C=bne:d @0x1680A6=int
+STATIC  handler r4 来源                                                           r4 与 0x196C2A 检索（表 0x9F5B62F8，+4 步长，上界 0x18=6 槽）相关；r4==2 门控参数语义本轮未完全反推
+PASS  STATIC 模型 C 源码无 vec 0x37/0x38 字面量 raise                                     raisers=[]
+PASS  idle trace 未截断（steps < 40000000）                                            steps=31681414 limit=40000000
+PASS  idle vec 0x37/0x38 受理均为 0（自然基线无外设触发）                                        accepts={'18': 3141, '3F': 1493, '2C': 1}
+PASS  idle A106B 末态=0x00（期望 2 未出现）                                                a106b=0x00
+PASS  idle GP 命令码 u16==0（自然基线无投递）                                                 cmd=0x0000
+INFO  idle trace tid8_entry_0x170A64                                            命中=0 首达=None
+INFO  idle trace service_func_0x1641B0                                          命中=0 首达=None
+INFO  idle trace service_loop_0x1641C4                                          命中=0 首达=None
+INFO  idle trace alt_path_0x17383C                                              命中=0 首达=None
+INFO  idle trace isr_vec37_0x172E9E                                             命中=0 首达=None
+INFO  idle trace isr_vec38_0x172F2A                                             命中=0 首达=None
+INFO  idle trace handler_0x167EC0                                               命中=0 首达=None
+INFO  idle trace setflg_0x1680A6                                                命中=0 首达=None
+
+=== 末态快照（idle）===
+INFO  idle GP 记录块                                                               gate0=0x00000000 blob=0000000000000000000000000000000000000000 cmd=0x0000 d64=0x00000000 ptr9C=0x00000000 chkA4=0x00000000
+INFO  idle 信号量块                                                                 0x9F59EF70=0x00000000 0x9F59EFB0=0x00000000
+INFO  idle 状态块                                                                  0x65000000=0x00000000 0x65000114=0x00000000 0x65000184=0x00000000 0x6500018C=0x00000000 0x650001C0=0x00000000
+INFO  idle TCB tid8                                                             state=0x00000010 wfmode=0x0000 waiptn=0xFFFFFFFF backptr=0x68000270
+INFO  idle 受理向量                                                                 accepts={'18': 3141, '3F': 1493, '2C': 1}
+INFO  idle ready/cur/finalPC                                                    finalPC=0x0407DC
+INFO  idle watch 0x9F59EECA                                                     step=51143 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EF04                                                     step=51098 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EF70                                                     step=51017 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F59EF90                                                     step=50993 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=44687 pc=0x040384 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=446313 pc=0x198038 old=00 new=00
+INFO  idle watch 0x9F5A106B                                                     step=1549286 pc=0x170A52 old=00 new=00
+
+INFO  JSON 摘要: /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r21_key_flag12/r21_key_flag12.json
+PASS=14 FAIL=0 INFO=21 STATIC=4

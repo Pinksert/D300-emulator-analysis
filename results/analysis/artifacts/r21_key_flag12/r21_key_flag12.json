@@ -1,0 +1,481 @@
+{
+  "round": "R21-C",
+  "date": "2026-12-24",
+  "scene": "自然启动基线只读快照；vec 0x37/0x38、信号量/状态块、A106B 置位者、GP 服务任务入口",
+  "scope": "T7 命令帧收帧触发源静态解码 + 自然基线对照；不改模型",
+  "params": {
+    "trace_limit": 40000000,
+    "run_step_target": 30000000,
+    "run_wall_sec": 25.0,
+    "pre_sec": 1.2,
+    "machine": "d300-b",
+    "firmware": "data/B3000112.bin",
+    "qemu_src": "/home/poohfch/qemu/build-fr/qemu-system-fr"
+  },
+  "static": {
+    "vectors": {
+      "0x37": "0x172E9E",
+      "0x38": "0x172F2A"
+    },
+    "service_refs": {
+      "0x1641B0": [
+        "0x170a72"
+      ],
+      "0x17383C": [
+        "0x170a7c"
+      ]
+    },
+    "task_table": [
+      {
+        "k": 0,
+        "tcb": "0x6800013C",
+        "tid": 1,
+        "entry": "0x150D1A",
+        "stack": "0x9F8002A4"
+      },
+      {
+        "k": 1,
+        "tcb": "0x68000168",
+        "tid": 2,
+        "entry": "0x1200AC",
+        "stack": "0x9F800AA4"
+      },
+      {
+        "k": 2,
+        "tcb": "0x68000194",
+        "tid": 3,
+        "entry": "0x12CE7C",
+        "stack": "0x9F800EA4"
+      },
+      {
+        "k": 3,
+        "tcb": "0x680001C0",
+        "tid": 4,
+        "entry": "0x126454",
+        "stack": "0x9F802EA4"
+      },
+      {
+        "k": 4,
+        "tcb": "0x680001EC",
+        "tid": 5,
+        "entry": "0x12DFAE",
+        "stack": "0x9F8036A4"
+      },
+      {
+        "k": 5,
+        "tcb": "0x68000218",
+        "tid": 6,
+        "entry": "0x126DCC",
+        "stack": "0x9F803AA4"
+      },
+      {
+        "k": 6,
+        "tcb": "0x68000244",
+        "tid": 7,
+        "entry": "0x175192",
+        "stack": "0x9F805AA4"
+      },
+      {
+        "k": 7,
+        "tcb": "0x68000270",
+        "tid": 8,
+        "entry": "0x170A64",
+        "stack": "0x9F807AA4"
+      },
+      {
+        "k": 8,
+        "tcb": "0x6800029C",
+        "tid": 9,
+        "entry": "0x1352EA",
+        "stack": "0x9F809AA4"
+      },
+      {
+        "k": 9,
+        "tcb": "0x680002C8",
+        "tid": 10,
+        "entry": "0x1301E4",
+        "stack": "0x9F80BAA4"
+      },
+      {
+        "k": 10,
+        "tcb": "0x680002F4",
+        "tid": 11,
+        "entry": "0x1301F2",
+        "stack": "0x9F80DAA4"
+      },
+      {
+        "k": 11,
+        "tcb": "0x68000320",
+        "tid": 12,
+        "entry": "0x13054A",
+        "stack": "0x9F80DEA4"
+      },
+      {
+        "k": 12,
+        "tcb": "0x6800034C",
+        "tid": 13,
+        "entry": "0x130558",
+        "stack": "0x9F80E2A4"
+      },
+      {
+        "k": 13,
+        "tcb": "0x68000378",
+        "tid": 14,
+        "entry": "0x130A14",
+        "stack": "0x9F80E6A4"
+      },
+      {
+        "k": 14,
+        "tcb": "0x680003A4",
+        "tid": 15,
+        "entry": "0x130A22",
+        "stack": "0x9F80EAA4"
+      },
+      {
+        "k": 15,
+        "tcb": "0x680003D0",
+        "tid": 16,
+        "entry": "0x14B776",
+        "stack": "0x9F80EEA4"
+      },
+      {
+        "k": 16,
+        "tcb": "0x680003FC",
+        "tid": 17,
+        "entry": "0x137B12",
+        "stack": "0x9F810EA4"
+      },
+      {
+        "k": 17,
+        "tcb": "0x68000428",
+        "tid": 18,
+        "entry": "0x17307C",
+        "stack": "0x9F8112A4"
+      },
+      {
+        "k": 18,
+        "tcb": "0x68000454",
+        "tid": 19,
+        "entry": "0x1963EC",
+        "stack": "0x9F8116A4"
+      },
+      {
+        "k": 19,
+        "tcb": "0x68000480",
+        "tid": 20,
+        "entry": "0x198062",
+        "stack": "0x9F8136A4"
+      },
+      {
+        "k": 20,
+        "tcb": "0x680004AC",
+        "tid": 21,
+        "entry": "0x15C89A",
+        "stack": "0x9F8176A4"
+      },
+      {
+        "k": 21,
+        "tcb": "0x680004D8",
+        "tid": 22,
+        "entry": "0x242DA0",
+        "stack": "0x9F8196A4"
+      },
+      {
+        "k": 22,
+        "tcb": "0x68000504",
+        "tid": 23,
+        "entry": "0x1F592A",
+        "stack": "0x9F819AA4"
+      },
+      {
+        "k": 23,
+        "tcb": "0x68000530",
+        "tid": 24,
+        "entry": "0x1985BE",
+        "stack": "0x9F81BAA4"
+      },
+      {
+        "k": 24,
+        "tcb": "0x6800055C",
+        "tid": 25,
+        "entry": "0x1960C8",
+        "stack": "0x9F81DAA4"
+      },
+      {
+        "k": 25,
+        "tcb": "0x68000588",
+        "tid": 26,
+        "entry": "0x12FEC8",
+        "stack": "0x9F81E2A4"
+      },
+      {
+        "k": 26,
+        "tcb": "0x680005B4",
+        "tid": 27,
+        "entry": "0x15B23C",
+        "stack": "0x9F8202A4"
+      },
+      {
+        "k": 27,
+        "tcb": "0x680005E0",
+        "tid": 28,
+        "entry": "0x15B288",
+        "stack": "0x9F8222A4"
+      }
+    ],
+    "tid8_row": {
+      "k": 7,
+      "tcb": "0x68000270",
+      "tid": 8,
+      "entry": "0x170A64",
+      "stack": "0x9F807AA4"
+    },
+    "a106b_writes": [
+      {
+        "pc": "0x170818",
+        "val": 0
+      },
+      {
+        "pc": "0x170838",
+        "val": 1
+      },
+      {
+        "pc": "0x198038",
+        "val": 0
+      }
+    ],
+    "state_block": {
+      "total": 32,
+      "store": 0,
+      "refs": [
+        {
+          "pc": "0x170AF8",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x170CA6",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x170E46",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x170FEA",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171186",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171420",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x1714F8",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171722",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171836",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x17184C",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171866",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x1718D8",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171AF4",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171BD2",
+          "addr": "0x65000000",
+          "role": "other"
+        },
+        {
+          "pc": "0x171C32",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171D40",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171EFE",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x171FCE",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x17209C",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x1721E8",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x1722C4",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x17233A",
+          "addr": "0x65000000",
+          "role": "other"
+        },
+        {
+          "pc": "0x17268A",
+          "addr": "0x65000000",
+          "role": "other"
+        },
+        {
+          "pc": "0x172798",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x1727DC",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x1728B8",
+          "addr": "0x650001C0",
+          "role": "read"
+        },
+        {
+          "pc": "0x172952",
+          "addr": "0x65000180",
+          "role": "other"
+        },
+        {
+          "pc": "0x1729F0",
+          "addr": "0x6500018C",
+          "role": "read"
+        },
+        {
+          "pc": "0x172AA4",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x172BF4",
+          "addr": "0x65000000",
+          "role": "read"
+        },
+        {
+          "pc": "0x172ECA",
+          "addr": "0x65000184",
+          "role": "read"
+        },
+        {
+          "pc": "0x172FEE",
+          "addr": "0x65000000",
+          "role": "read"
+        }
+      ]
+    },
+    "handler_gate": {
+      "cmp_r4_2": 1474702,
+      "cmp_a106b_2": 1474714,
+      "setflg": 1474726,
+      "lookup": 1666090,
+      "table": "0x9F5B62F8"
+    },
+    "model_raisers_vec37_38": []
+  },
+  "cases": {
+    "idle": {
+      "tag": "idle",
+      "flag12_bitmap": 1,
+      "a106b": 0,
+      "gp": {
+        "gate0": 0,
+        "frame_blob": "0000000000000000000000000000000000000000",
+        "cmd_u16": 0,
+        "d64": 0,
+        "ptr_9C": 0,
+        "chk_A4": 0
+      },
+      "sem": {
+        "0x9F59EF70": 0,
+        "0x9F59EFB0": 0
+      },
+      "state": {
+        "0x65000000": 0,
+        "0x65000114": 0,
+        "0x65000184": 0,
+        "0x6500018C": 0,
+        "0x650001C0": 0
+      },
+      "tid8_tcb": {
+        "raw": "6800027068000270000000100007000000000000ffffffff00000000ffffffff",
+        "backptr": 1744831088,
+        "state": 16,
+        "wfmode": 0,
+        "waiptn": 4294967295
+      },
+      "tid8_row": "6800027000080007000000004000000000170a649f807aa400000000",
+      "final_pc": "0x0407DC",
+      "accepts": {
+        "18": 3141,
+        "3F": 1493,
+        "2C": 1
+      },
+      "watch_txt": "# d300-watch base=0x9f5a106b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59eeca len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef04 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef90 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59ef70 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\nW step=44687 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00040384\nW step=50993 addr=0x9f59ef90 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51017 addr=0x9f59ef70 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51098 addr=0x9f59ef04 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=51143 addr=0x9f59eeca size=1 old=00 new=00 (同值) pc=0x00040384\nW step=446313 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00198038\nW step=1549286 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00170A52\n",
+      "trace": {
+        "steps": 31681414,
+        "truncated": false,
+        "counts": {
+          "tid8_entry_0x170A64": 0,
+          "service_func_0x1641B0": 0,
+          "service_loop_0x1641C4": 0,
+          "alt_path_0x17383C": 0,
+          "isr_vec37_0x172E9E": 0,
+          "isr_vec38_0x172F2A": 0,
+          "handler_0x167EC0": 0,
+          "setflg_0x1680A6": 0
+        },
+        "first": {}
+      }
+    }
+  },
+  "pass": 14,
+  "fail": [],
+  "infos": 21
+}

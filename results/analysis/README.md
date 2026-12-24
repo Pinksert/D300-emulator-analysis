@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-24） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 133 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 137 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r20_*` 子目录） | 23 个 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r21_*` 子目录） | 23 个 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 133 篇报告）
+## 主题索引（全部 137 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -148,6 +148,10 @@
 | [r20_flag4_560.md](r20_flag4_560.md) | R20-B：`0x560` 簇 5 函数（init `0xA81A6/0xA8270`、回调 `0xA92E8/0xA93AE/0xA9560`）读写序列还原、bit3 仍无固件置位者；vec 0x11/0x25 为通用槽位派发（空槽落 `0x081336`）、`0x80/0x100/0x200` 全在 `0x3F0E4` 状态机 RAM 门控内；STUB 诊断打到已填槽但缺口三位仍 0；60 PASS |
 | [r20_key_flag12.md](r20_key_flag12.md) | R20-C：GP 收帧链静态闭合 `0x1641C4→0x16F2F2→0x16F020→0x1642BC→0x16BDA8→表 0x1CA028`（18 项，`0x100C→0x167EC0`/`0x1002→0x1646A8`）；既有模型无 GP 命令帧入口（CTR5C 属另一 IPC 簇，stub 对照 0 命中）；断点 vec 0x37/0x38/信号量 `0x9F59EFB0` 与 `A106B=0x00`（期望 2）；42 PASS |
 | [r20_aux_desc2.md](r20_aux_desc2.md) | R20-D：aux3 调用者入口 `0x158FE4` 登记在回调描述符表 `0x1C46C4`（tag `0x980007`，不在 `0x1CA080` 命令表），`0x15B720` 无指针引用；`0x04` 位=帧槽 bit24（`0x132AF4`→`0x4004/0x4000`）；三缓冲窗口/watch/vec27 仍 0、自然组门控 `0x1A1B08→0x1A0E80` 断；子系统未钉死；8 PASS |
+| [r21_task1_40100.md](r21_task1_40100.md) | R21-A：更正 `0x08159A` 等待掩码为 `0x40000`+`0x100`（非 `0x10000`+`0x100`）；`0x40000`←`0x08298E`、`0x100`←`0x082774`（等待前置位、等待后自清 `0x100`、`0x082AE2` 再置）；`0x41A66` 零写者（仅 4 读、动态 `00 00 00`）；12 PASS + 10 INFO |
+| [r21_flag4_560.md](r21_flag4_560.md) | R21-B：`0x570..0x57F`（67 处引用）属 vec 0x26 独立簇（`0x45580..0x455F0`、`0x859A0` 槽 `0x3F080`），与 flag4 无交互；更正“高 ROM 另一核”——`0xF37CA/0xF87D6/0xFB7CA/0xF8678` 均为 A 镜像内高块清槽副本；低 4K 候选字节仍无 IO 覆盖；70 PASS + 42 INFO |
+| [r21_key_flag12.md](r21_key_flag12.md) | R21-C：GP 循环归属 tid8 任务入口 `0x170A64`（任务表 `0x54C00` k=7，TCB `0x68000270`）；vec 0x37/0x38 ISR 与 `0x65000000` 32 处引用形态；`A106B` 仅 0/1 直接写者（写 2 路径未定位）；idle 33.91M 步未截断、tid8 dormant、`0x37/0x38=0`；14 PASS + 21 INFO + 4 STATIC |
+| [r21_aux_desc3.md](r21_aux_desc3.md) | R21-D：`0x1C4000` 分派表 `0x1C4360..0x1C4C80` 共 146 条×16B（`+0x04` handler/`+0x08` tag/`+0x0C` argc；tag 整 32 位逐字节相等比较）；`0x1BCE48` 维度字 `(宽<<16)|高`（160×120 等小尺寸 + 576×288 尾项）；`0x13075C` 字段映射与 `0x042C9E` 完成/调度位；aux3 归属仍 INFO；15 PASS + 24 INFO |
 | [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
 | [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
 | [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
@@ -229,6 +233,10 @@
 | `r20_flag4_560/` | `qemu-fr/tools/probe_r20_flag4_560.py`：`r20_flag4_560.json`（静态普查 + base/xfer_on + diag_vec25/diag_vec11 四组） |
 | `r20_key_flag12/` | `qemu-fr/tools/probe_r20_key_flag12.py`：`r20_key_flag12.json`、`run.log`、`static_r20.{py,json}`（静态解码 + idle/press/stub_frame/stub_byte 四轮） |
 | `r20_aux_desc2/` | `qemu-fr/tools/probe_r20_aux_desc2.py`：`r20_aux_desc2.json`（描述符缓冲窗口/watch + 三场景观测） |
+| `r21_task1_40100/` | `qemu-fr/tools/probe_r21_task1_40100.py`：`r21_task1_40100.json`（base/xfer_both 两组 `0x40100` 位源与 `0x41A66` 快照，上限 80M） |
+| `r21_flag4_560/` | `qemu-fr/tools/probe_r21_flag4_560.py`：`r21_flag4_560.json`（静态普查 + base/xfer_on/diag_vec25/diag_vec11 四组） |
+| `r21_key_flag12/` | `qemu-fr/tools/probe_r21_key_flag12.py`：`r21_key_flag12.json`、`run.log`（静态解码 + idle 自然基线只读） |
+| `r21_aux_desc3/` | `qemu-fr/tools/probe_r21_aux_desc3.py`：`r21_aux_desc3.json`（146 条分派表 + 10 条维度解码 + 三场景只读） |
 | `r13_d592/` | `probe_r13_d592_natural.py`：`r13_d592_natural.json` |
 | `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |
