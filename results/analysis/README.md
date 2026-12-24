@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-24） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 140 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 143 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r22_*` 子目录） | 23 个 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r23_*` 子目录） | 23 个 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 140 篇报告）
+## 主题索引（全部 143 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -155,6 +155,9 @@
 | [r22_task8_create.md](r22_task8_create.md) | R22-A：A 侧任务描述表 `0xFE010`（表头 `0xFE00C`=`0x000C001C`，12 应用任务 + idle，7 字/项）；Task8 记录 `0xFE0D4`：tid 8、入口 `0x0ACC32`、**真实 TCB `0x45B30`**（更正：`0x4699C` 为栈块，TCB 已 boot 初始化且保持 `0x10` 休眠）；创建回调 `0x0ACAFE`（vec 0x19/0x1A 槽）/`0x0ACBDA`（vec 0x13/0x14 槽）门控 `0x41A56` bit7/bit6，启动期槽预填、动态全 0；`0x41/0x43/0x56/0x57` 无模型映射；22 PASS + 8 INFO |
 | [r22_key_flag12.md](r22_key_flag12.md) | R22-B：tid8 任务表 k=7（TCB `0x68000270`、入口 `0x170A64`），ROM 唯一 `sta_tsk(8,0)`@`0x170866`（`0x170672` 内）、无 `wup/rsm_tsk(8)`、`ter_tsk(8)`@`0x1708F6`（`0x170882`）；EE68 唯一条件置 1 `0x1706D2`（门控 `0x9F595AB0` bit1）；A106B 仅 0/1 直接写者且 idle watch 只同值 0（另见 `0x170A52`），值 2 未定位；vec 0x37/0x38 ISR `0x172E9E/0x172F2A` + helper `0x4049E` 写 `0x40070012/0E`，`0x40070000` 为最小模型缺口；WSL idle 14.99M 步未截断，tid8 `0x10`、EE68/A106B/锚块=0、`0x170882`/`0x4049E` 各 1 命中；23 PASS + 23 INFO + 2 STATIC |
 | [r22_flag4_560.md](r22_flag4_560.md) | R22-C：Task6 低 4K 端口/`0x560` 簇外设身份复核——oracle 无低 4K 控制器件（`dev_ctrl40.py` 是 `0x40000000` 高位窗口，与端口 `0x40` 同名巧合；DirectPage 仅 timer/serial），模型 MMIO 无对应覆盖且字面量 IRQ 仅 `0x1E/0x23/0x24/0x3C`，不请求 vec `0x11/0x12/0x25/0x26`；静态 66/66 站点一致；B 固件 0x5xx 引用全 0；动态 vec/回调 0 命中、`[0x560]=0x80`、`0x45C70=0`；证据不足不落默认关器件；27 PASS + 18 INFO |
+| [r23_dev700.md](r23_dev700.md) | R23-B：B 侧 `0x40070000` 设备（vec 0x37/0x38）默认关最小模型——静态复核向量表/helper `0x4049E`/19 项初始化表/29 站点/`+0x12` bit7(0x80)·bit15(0x8000) 忙位/ICR `0x467/0x468=0x18`；`nikon_d300.c` 新增 `d300_add_dev700`（仅 `D300_B_DEV700=1` 挂 0x40070000/0x100 半字影子窗口，忙位上升沿挂定时器、到期清位并 `fr_request_irq` vec 0x37/0x38 lvl 0x18，旋钮 `VEC/LVL/DELAY/LOG`）；默认关 idle 14,997,492 步与 R22-B 逐位一致；默认开初始化回读吻合但 `0x4F` bit1=0 无忙位触发，ISR→tid8 未闭环；增量重编通过；20 PASS + 48 INFO + 1 STATIC |
+| [r23_a_task8_trigger.md](r23_a_task8_trigger.md) | R23-A：A 侧 Task8 触发通道与低 4K 端口身份——oracle 真实器件只绑 0x18/0x23/0x2B（`dev_bits.py` 为合成桩不是器件证据），QEMU A 侧无 vec 0x13/0x14/0x19/0x1A raise 者；`0x41A56` 为 16 位字（idle `0x41A56=0x00/0x41A57=0x20`，CB_B bit6/CB_A bit7 均 0）；`0x0AD58E` RMW `0x41/0x43`、`0x0AD67C` RMW `0x56/0x57`（末态 0x57=0x0B，比较常量 0x04E1/0x1869/0x61A7/0xC34F）；base/xfer_both 19.998M 步未截断、槽位/TCB/受理 0 命中；证据不足不出器件模型；36 PASS + 11 INFO |
+| [r23_a106b.md](r23_a106b.md) | R23-C：A106B=2 写者全景 taint——静态可解析写者仅 `0x170818←0`/`0x170838←1`/`0x198038←0`（加动态 `0x170A52` 清零），无 word/halfword 宽写覆盖 `0x6B`，同页其它写者偏移不可达；双门控 `0x168092`（`0x167EC0`，`set_flg(12,0x30)`）/`0x1961F6`（T7 链，置位 `0x9F58DEBE` 位 8）；33 消费者 32 判 ==2/1 判 ==1，枚举 0 空闲/1 过渡/2 就绪；idle 与 cf_populated_rw 均未截断、值 2 未出现、间接 store 194,580 条不可定位；12 PASS + 33 INFO + 6 STATIC |
 | [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
 | [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
 | [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
@@ -243,6 +246,9 @@
 | `r22_task8_create/` | `qemu-fr/tools/probe_r22_task8_create.py`：`r22_task8_create.json`（A 侧任务描述表/Task8 记录/回调槽 `/ 0x41A56` 位 + base/xfer_both 只读动态） |
 | `r22_key_flag12/` | `qemu-fr/tools/probe_r22_key_flag12.py`：`r22_key_flag12.json`（静态反汇编 + WSL idle 只读快照/PC 计数/watch） |
 | `r22_flag4_560/` | `qemu-fr/tools/probe_r22_flag4_560.py`：`r22_flag4_560.json`（oracle/模型普查 + 66 站点复核 + base/xfer_on 只读动态） |
+| `r23_dev700/` | `qemu-fr/tools/probe_r23_dev700.py`：`r23_dev700.json`（静态 29 站点 + 默认关/默认开 idle 只读动态与回读对照） |
+| `r23_a_task8_trigger/` | `qemu-fr/tools/probe_r23_a_task8_trigger.py`：`r23_a_task8_trigger.json`（外设身份普查 + 端口 RMW 解码 + base/xfer_both 只读动态） |
+| `r23_a106b/` | `qemu-fr/tools/probe_r23_a106b.py`：`r23_a106b.json`（全景 taint 扫描 + 门控/枚举解码 + idle/cf_populated_rw 只读 watch） |
 | `r13_d592/` | `probe_r13_d592_natural.py`：`r13_d592_natural.json` |
 | `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |

@@ -1,9 +1,10 @@
-# 进展日志（Round 2–Round 22）
+# 进展日志（Round 2–Round 23）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
 ## 目录
 
+1. [Round 23（2026-12-24）](#round-232026-12-24)
 1. [Round 22（2026-12-24）](#round-222026-12-24)
 1. [Round 21（2026-12-24）](#round-212026-12-24)
 1. [Round 20（2026-12-24）](#round-202026-12-24)
@@ -32,6 +33,13 @@
 22. [按键与外设](#按键与外设)
 23. [断言诚实性审计（2026-12-22）](#断言诚实性审计2026-12-22)
 24. [全量验收](#全量验收)
+
+## Round 23（2026-12-24）
+
+- **B 侧 0x40070000 设备（vec 0x37/0x38）默认关最小模型落地（R23-B）**（[`r23_dev700.md`](../results/analysis/r23_dev700.md)，`probe_r23_dev700.py` **20 PASS / 0 FAIL / 48 INFO + 1 STATIC**）：静态复核向量表 `0xEFF20→ISR 0x172E9E`（vec 0x37）/`0xEFF1C→0x172F2A`（vec 0x38）、helper `0x4049E`（前置门控直页 `0x4F` bit1；写 `+0x12=0xC0`、`+0x0E=0x2083`、直页 `0x482=0x23`）、19 项启动半字初始化表（+02=0x25A…+24=0x9078，+0E=0x0083）、29 个 `0x4007xxxx` 站点；`+0x12` bit7(0x80)/bit15(0x8000) 为两路忙/完成位（bit7 轮询站点 `0x136040/0x1A506A/0x1A52AA/0x1A53BA/0x1A540E/0x1A7368/0x1A747C`，bit15 路径 `0x1A50A6/0x1A53EA`），固件置位后轮询到设备清 0；`0x65000000` 状态块由 ISR 后置消费，与本寄存器面无直接写关系；ICR `0x467/0x468=0x18`；外设类型（DMA/传输/传感定时）静态不可证，模型不猜。模型：`qemu-fr/hw/fr/nikon_d300.c` 新增 `d300_add_dev700`（+206 行，未新增文件/未改 meson）：仅 `D300_B_DEV700=1` 挂 `0x40070000/0x100` 半字影子窗口（大端、可回读），`+0x12` 忙位上升沿挂虚拟定时器、到期清位并 `fr_request_irq(vec 0x37/0x38, lvl 0x18)`，诊断旋钮 `D300_B_DEV700_VEC/LVL/DELAY/LOG`；默认关不建窗口、既有行为逐位一致。`bash qemu-fr/tools/rebuild.sh` 增量编译通过。动态：默认关 idle 14,997,492 步未截断，与 R22-B 基线逐位一致（vec 0x37/0x38 受理 0、tid8 `0x10`、EE68/EE64/A106B/锚块 0）；默认开窗口注册成功、启动初始化表写入被影子接收并回读吻合（28/38 字节非零），但 idle 基线内 helper 被 `0x4F` bit1=0 门控、忙位无上升沿、完成中断未发起、ISR 0 命中、tid8 未拉起。近似口径：bit7↔vec 0x37 / bit15↔vec 0x38 绑定、自动清位方式、bit6 含义为近似。既有 `probe_r22_key_flag12.py` 的 S8 断言同步为“`0x4007xxxx` 仅限 `nikon_d300.c` 的 `D300_B_DEV700` 默认关替身”。
+- **A 侧 Task8 触发通道与低 4K 端口身份复核（R23-A）**（[`r23_a_task8_trigger.md`](../results/analysis/r23_a_task8_trigger.md)，`probe_r23_a_task8_trigger.py` **36 PASS / 0 FAIL / 11 INFO**，base/xfer_both 各约 19.998M 步未截断）：**四个目标向量在现有模型中均无已知 raise 者，硅片身份仍未定位**。oracle `emu/frbox/` 真实器件只绑 `0x18`(tick18)/`0x23`(evt)/`0x2B`(irq2b)，`dev_bits.py` 是合成事件桩（自写位图再 raise 0x13/0x19）不构成物理器件证据，0x14/0x1A 无任何桩；QEMU A 侧 `d300_a_init` 字面量向量仅 `0x1E/0x3C/0x23/0x24`，C 静态扫描确认不含 0x13/0x14/0x19/0x1A；低 4K `0x40/0x41/0x43/0x56/0x57` 两侧均未映射（影子 RAM）。端口 RMW：`0x0AD58E`（vec 0x13/0x14 通道）RMW `0x41/0x43`；`0x0AD67C`（vec 0x19/0x1A 通道）RMW `0x56/0x57`，末态 `0x57=0x0B`，按子类型载入 `0x04E1/0x1869/0x61A7/0xC34F` 四个比较常量（形态接近定时器/捕获通道，无旁证）；`0x40` 仅启动清零写 0 一次。**更正位图口径**：`0x41A56` 为 16 位字（低 `0x41A56`/高 `0x41A57`）；自然 idle 快照 `0x41A56=0x00`、`0x41A57=0x20`，CB_B 门控 bit6(0x40)、CB_A 门控 bit7(0x80) 均为 0。动态只读（base/xfer_both）：vec 0x13/14/19/1A 受理 0；entry8/cb_a/cb_b/sta_a/sta_b 0 命中；槽位 `0x3F028=0x0ACBDA`、`0x3F02C=0`、`0x3F040=0x0ACAFE`、`0x3F044=0`；TCB `0x10`、栈块全 0；xfer 开关不改变端口访问形态。**证据不足，不出有规格的器件模型**（仅支持“默认关：不建 MMIO、不 raise 向量”的保守形态）。遗留：0x0AD58E 的 10 个/0x0AD67C 的 7 个调用方需逐个人工复核、端口 bit 真实方向无证据、0x41A56 bit6/7 物理置位事件源未复现、0x57 比较常量落点半字节寄存器未解析。
+- **A106B=2 写者全景 taint 复核（R23-C）**（[`r23_a106b.md`](../results/analysis/r23_a106b.md)，`probe_r23_a106b.py` **12 PASS / 0 FAIL / 33 INFO + 6 STATIC**，idle 14,997,492 步 + cf_populated_rw 14,997,606 步均未截断）：**写者仍未定位**。静态可解析写者仅 `0x170818←0`/`0x170838←1`/`0x198038←0`（加 R22-B 动态 `0x170A52` 清零），`0x106x` 段无 word/halfword 宽写覆盖 `0x6B`，同页其它立即数基址写者偏移不可达 `0x6B`。双门控：`0x168092`（handler `0x167EC0`，先 `cmp#2 r4` 再读 A106B `cmp#2`，通过后 `set_flg(12,0x30)`）；`0x1961F6`（T7 链，先操作 `0x9F5A0284` 再读 A106B `cmp#2`，通过后置位 `0x9F58DEBE` 位 8，否则走 `0x242B96/0x242B8A` 旁路）。枚举语义：33 个消费者 32 个判 `==2`、1 个（`0x21701A`）判 `==1`，无 `==3/4`；`0`=空闲、`1`=过渡/武装、`2`=活跃/就绪。动态：两组 A106B 写各 3 次全 `00`、值=2 写 0；tid8 `0x10` dormant，门控/handler/入口/检索例程 `0x196C2A`/vec 0x37/0x38/GP 循环 0 命中；对照例仅邻居 `0x9F5A106A` 被 `0x199152` 间接置 `01`。缺口：运行时装载结构指针间接 `stb`（194,580 条索引/间接/相对/后增量 store 静态不可定位）、记录/消息队列/快照表整体回填、未触发 ISR/任务回调；需真实上游收帧事件（vec 0x37/0x38 受理、tid8 唤醒、传输完成）才能自然走到写者。
+- **验证**：本轮修改 `qemu-fr/hw/fr/nikon_d300.c`（仅新增默认关器件 `D300_B_DEV700`，+206 行，未新增文件/未改 meson）+ `bash qemu-fr/tools/rebuild.sh` 增量重编通过，同步更新既有 `probe_r22_key_flag12.py` 的 S8 断言；新增 3 探针/3 报告/3 产物目录；收尾复跑 3 支 R23 探针结果一致（`probe_r23_dev700.py` 20 PASS / 0 FAIL / 48 INFO + 1 STATIC、`probe_r23_a_task8_trigger.py` 36 PASS / 0 FAIL / 11 INFO、`probe_r23_a106b.py` 12 PASS / 0 FAIL / 33 INFO + 6 STATIC）及 `probe_r22_key_flag12.py` 23 PASS / 0 FAIL；`audit_assertions.py qemu-fr/tools` **PASS（153 个探针 0 FAIL / 75 条既有 WARN）**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r23.log`）。
 
 ## Round 22（2026-12-24）
 

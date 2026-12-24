@@ -27,6 +27,7 @@
 #include "hw/qdev-properties.h"
 #include "exec/address-spaces.h"
 #include "sysemu/reset.h"
+#include "qemu/timer.h"
 
 #include "d300_ui.h"
 #include "d300_ser50.h"
@@ -360,6 +361,204 @@ static void d300_add_clk(MachineState *machine)
                           D300_CLK_SIZE);
     memory_region_add_subregion(get_system_memory(), D300_CLK_BASE, mr);
     qemu_register_reset(d300_clk_reset, s);
+}
+
+/*
+ * ---- 0x40070000 B 侧外设（vec 0x37 / 0x38）最小替身（默认关） ----
+ *
+ * 静态证据（data/B3000112.bin，TBR 0xEFC00）：
+ *   - 向量表：0xEFF20 → ISR 0x172E9E（vec 0x37），0xEFF1C → ISR 0x172F2A
+ *     （vec 0x38）；两个 ISR 都调共享 helper 0x4049E，再按锚块 0x9F59EF50
+ *     状态 2/3 迁移。
+ *   - helper 0x4049E：前置门控直页 0x4F bit1；通过后写 +0x12=0xC0、
+ *     +0x0E=0x2083、直页 0x482=0x23。
+ *   - 启动期半字初始化表（0x40178..0x4023E）：+02=0x25A、+04=0x400、
+ *     +06=0、+08=0、+0A=0x5052、+0C=0x80、+10=0x6A00、+12=0x0808、
+ *     +14=0x1FFF、+16=0xFFFF、+18=0x8081、+1A=0x554F、+1C=0x7640、
+ *     +1E=0x8888、+20=0x409、+22=0x8888、+24=0x9078、+0E=0x0083。
+ *   - 驱动轮询（0x136030 / 0x1A506A / 0x1A52AA / 0x1A53BA / 0x1A540E /
+ *     0x1A7368 / 0x1A747C）：RMW 置 +0x12 bit7（0x80）或 bit15（0x8000），
+ *     随后轮询该位直到设备自动清 0。
+ *
+ * 模型口径（替身，非真机建模）：
+ *   - 半字寄存器影子，写入值可读回（RMW 需要回读）；
+ *   - +0x12 bit7 上升沿 → 第一路完成，到期清 bit7 并请求 vec 0x37；
+ *     +0x12 bit15 上升沿 → 第二路完成，到期清 bit15 并请求 vec 0x38。
+ *     两路 bit ↔ vec 的对应是静态近似（ISR 结构只证明两路并存，未逐位绑定）；
+ *   - 忙位由设备在完成时自动清（W1C 还是自动清静态不可区分，记为近似）；
+ *   - 完成延迟由 D300_B_DEV700_DELAY（微秒，默认 0=立即）装载虚拟时钟定时器；
+ *   - 外设身份（传输/DMA/传感定时）静态不能定性，本模型不猜。
+ *
+ * 默认关：D300_B_DEV700 未开时不建这块窗口，0x40070000 保持既有
+ * 未映射读 0 / 写被吞掉的行为，与既有基线逐位一致。
+ */
+#define D300_DEV700_BASE   0x40070000
+#define D300_DEV700_SIZE   0x100
+#define D300_DEV700_REG12  0x12
+#define D300_DEV700_CH7    0x0080u   /* +0x12 bit7：第一路忙/启动位 */
+#define D300_DEV700_CH15   0x8000u   /* +0x12 bit15：第二路忙/完成位 */
+
+typedef struct D300Dev700State {
+    MemoryRegion iomem;
+    CPUArchState *env;
+    uint8_t regs[D300_DEV700_SIZE];
+    uint16_t pending;            /* 已武装、等待到期清除的忙位 */
+    uint8_t vec37;
+    uint8_t vec38;
+    uint8_t level;
+    int64_t delay_ns;
+    QEMUTimer *timer;
+    uint32_t reads;
+    uint32_t writes;
+    bool log_all;
+} D300Dev700State;
+
+static uint16_t dev700_reg16(const D300Dev700State *s, hwaddr off)
+{
+    return (uint16_t)((s->regs[off] << 8) | s->regs[off + 1]);
+}
+
+static void dev700_set_reg16(D300Dev700State *s, hwaddr off, uint16_t v)
+{
+    s->regs[off] = (uint8_t)(v >> 8);
+    s->regs[off + 1] = (uint8_t)(v & 0xFF);
+}
+
+static void dev700_timer_cb(void *opaque)
+{
+    D300Dev700State *s = opaque;
+    uint16_t bits = s->pending;
+    uint16_t cur;
+
+    if (!bits) {
+        return;
+    }
+    s->pending = 0;
+    /* 完成：清对应忙位（自动清；W1C/自动清静态不可区分，记为近似） */
+    cur = dev700_reg16(s, D300_DEV700_REG12);
+    cur &= (uint16_t)~bits;
+    dev700_set_reg16(s, D300_DEV700_REG12, cur);
+
+    if ((bits & D300_DEV700_CH7) && s->env) {
+        fr_request_irq(s->env, s->vec37, s->level);
+    }
+    if ((bits & D300_DEV700_CH15) && s->env) {
+        fr_request_irq(s->env, s->vec38, s->level);
+    }
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DEV700: 完成 bits=0x%04X → vec37=0x%02X vec38=0x%02X "
+                      "lvl=0x%02X\n", bits, s->vec37, s->vec38, s->level);
+    }
+}
+
+static uint64_t dev700_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300Dev700State *s = opaque;
+    uint64_t v = 0;
+    unsigned i;
+
+    if (off + size > D300_DEV700_SIZE) {
+        return 0;
+    }
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | s->regs[off + i];
+    }
+    s->reads++;
+    if (s->log_all) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DEV700: 读 off=0x%02X size=%u -> 0x%0*" PRIx64 "\n",
+                      (unsigned)off, size, (int)(size * 2), v);
+    }
+    return v;
+}
+
+static void dev700_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    D300Dev700State *s = opaque;
+    uint16_t old16 = dev700_reg16(s, D300_DEV700_REG12);
+    uint16_t new16, rising;
+    unsigned i;
+
+    if (off + size > D300_DEV700_SIZE) {
+        return;
+    }
+    s->writes++;
+    for (i = 0; i < size; i++) {
+        s->regs[off + i] =
+            (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+    }
+    /* 只对 +0x12 半字的忙位上升沿武装完成定时器 */
+    if (off <= D300_DEV700_REG12 && off + size > D300_DEV700_REG12) {
+        new16 = dev700_reg16(s, D300_DEV700_REG12);
+        rising = (uint16_t)((new16 & ~old16) &
+                            (D300_DEV700_CH7 | D300_DEV700_CH15));
+        if (rising) {
+            s->pending |= rising;
+            timer_mod(s->timer,
+                      qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + s->delay_ns);
+            if (s->log_all) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-DEV700: 武装 bits=0x%04X（+0x12=0x%04X，"
+                              "delay=%" PRId64 "ns）\n",
+                              rising, new16, s->delay_ns);
+            }
+        }
+    }
+}
+
+static const MemoryRegionOps d300_dev700_ops = {
+    .read = dev700_read,
+    .write = dev700_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
+};
+
+static void dev700_reset(void *opaque)
+{
+    D300Dev700State *s = opaque;
+
+    timer_del(s->timer);
+    memset(s->regs, 0, sizeof(s->regs));
+    s->pending = 0;
+    s->reads = 0;
+    s->writes = 0;
+}
+
+static void d300_add_dev700(MachineState *machine, CPUArchState *env)
+{
+    D300Dev700State *s = g_new0(D300Dev700State, 1);
+    const char *v;
+
+    s->env = env;
+    s->vec37 = 0x37;
+    s->vec38 = 0x38;
+    /* 级别取自固件 ICR 0x467/0x468（动态快照实测 0x18），可用 LVL 覆盖 */
+    s->level = 0x18;
+    v = getenv("D300_B_DEV700_VEC");
+    if (v && *v) {
+        s->vec37 = s->vec38 = (uint8_t)strtoul(v, NULL, 0);
+    }
+    v = getenv("D300_B_DEV700_LVL");
+    if (v && *v) {
+        s->level = (uint8_t)strtoul(v, NULL, 0);
+    }
+    v = getenv("D300_B_DEV700_DELAY");
+    s->delay_ns = (v && *v) ? (int64_t)strtoull(v, NULL, 0) * 1000LL : 0;
+    s->log_all = d300_env_on("D300_B_DEV700_LOG");
+    s->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, dev700_timer_cb, s);
+
+    memory_region_init_io(&s->iomem, NULL, &d300_dev700_ops, s,
+                          "d300-b.dev700", D300_DEV700_SIZE);
+    memory_region_add_subregion(get_system_memory(), D300_DEV700_BASE,
+                                &s->iomem);
+    qemu_register_reset(dev700_reset, s);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-DEV700: 0x%08" HWADDR_PRIx " 最小替身已建模 "
+                  "（vec37=0x%02X vec38=0x%02X lvl=0x%02X delay=%" PRId64 "us）\n",
+                  (hwaddr)D300_DEV700_BASE, s->vec37, s->vec38, s->level,
+                  (int64_t)(s->delay_ns / 1000LL));
 }
 
 /*
@@ -1451,6 +1650,13 @@ static void d300_b_init(MachineState *machine)
          */
         if (d300_env_on("D300_DONE")) {
             d300_add_done(machine, D300_DONE_BASE);
+        }
+        /*
+         * 0x40070000 B 侧外设最小替身（vec 0x37/0x38），默认关。
+         * 证据/口径见上方 d300_add_dev700 注释；不开时不建窗口，既有行为不变。
+         */
+        if (d300_env_on("D300_B_DEV700") && cpu != NULL) {
+            d300_add_dev700(machine, &cpu->env);
         }
         /*
          * 0x70000000 端口组（docs §63 + results/analysis/expeed_7000.md）：

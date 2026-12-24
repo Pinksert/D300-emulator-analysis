@@ -7,7 +7,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **150 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **153 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -22,7 +22,7 @@
 9. [文档索引](#文档索引)
 10. [合规与延伸阅读](#合规与延伸阅读)
 
-**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–22 进展日志）
+**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–23 进展日志）
 
 ## 项目定位
 
@@ -44,10 +44,11 @@
 
 ## 当前状态与近期进展
 
-**最新提交**：Round 22（2026-12-24）——A 侧 Task8 创建链（任务描述表 `0xFE010`、记录 `0xFE0D4`、真实 TCB `0x45B30`、回调 `0x0ACAFE`/`0x0ACBDA` 经 vec 0x19/0x1A 与 0x13/0x14 槽、门控 `0x41A56` bit6/7）、T7 tid8 激活链与 `0x40070000` 设备缺口（唯一 `sta_tsk(8)`@`0x170866`、EE68 条件写 `0x1706D2`、A106B=2 仍未定位）、Task6 低 4K 端口/`0x560` 簇外设身份复核（oracle/模型均无器件，证据不足不落模型）；新增 3 支探针、证据与报告（未改 C 源码/未重建）。
+**最新提交**：Round 23（2026-12-24）——B 侧 `0x40070000` 设备（vec 0x37/0x38）默认关最小模型落地（`D300_B_DEV700`，`nikon_d300.c` +206 行，增量重编，默认路径逐位一致）、A 侧 Task8 触发通道与低 4K 端口外设身份复核（无 raise 者，`0x41A56` 16 位字口径更正）、A106B=2 写者全景 taint 复核（仍未定位）；新增 3 支探针、证据与报告。
 
 | 轮次 | 主题 | 主要结果 | 入口 |
 | --- | --- | --- | --- |
+| **R23** | B 侧 `0x40070000` 默认关模型 / A 侧 Task8 触发通道 / A106B=2 写者 | R23-B：静态复核 vec 0x37/0x38（`0x172E9E/0x172F2A`）、helper `0x4049E`、19 项初始化表、29 个 `0x4007xxxx` 站点、`+0x12` bit7/bit15 忙位；`nikon_d300.c` 新增 `d300_add_dev700`：仅 `D300_B_DEV700=1` 挂 `0x40070000/0x100` 半字影子窗口，忙位上升沿挂定时器、到期清位并 `fr_request_irq(vec 0x37/0x38, lvl 0x18)`，旋钮 `VEC/LVL/DELAY/LOG`；默认关 idle 14,997,492 步与 R22-B 逐位一致，默认开初始化表回读吻合但 `0x4F` bit1=0 无忙位触发（ISR→tid8 未闭环）。R23-A：vec 0x13/0x14/0x19/0x1A 在 oracle/QEMU 均无 raise 者（`dev_bits.py` 为合成桩），`0x41A56` 为 16 位字（idle `0x41A56=0x00/0x41A57=0x20`，门控 bit6/7=0），端口 `0x41/0x43/0x56/0x57` RMW 仅还原到掩码层，不出器件模型。R23-C：A106B 写者仅 0/1/0（含动态 `0x170A52` 清零），无值 2；两门控 `0x168092`/`0x1961F6` 与枚举语义（0 空闲/1 过渡/2 就绪）解码，194,580 条间接 store 不可定位；idle 与 cf_populated_rw 两组均未截断、全 0 命中 | [`r23_dev700.md`](results/analysis/r23_dev700.md)、[`r23_a_task8_trigger.md`](results/analysis/r23_a_task8_trigger.md)、[`r23_a106b.md`](results/analysis/r23_a106b.md) |
 | **R22** | A 侧 Task8 创建链 / T7 tid8 激活链与 `0x40070000` 缺口 / Task6 低 4K 外设复核 | A 侧任务描述表 `0xFE010`（表头 `0xFE00C`=`0x000C001C`，12 应用任务 + idle，7 字/项），Task8 记录 `0xFE0D4`（tid 8、入口 `0x0ACC32`、**真实 TCB `0x45B30`**、栈块 `0x4699C`——更正既往把栈块当 TCB）；TCB 已 boot 初始化但保持 `0x10` 休眠，栈块全 0；两创建回调 `0x0ACAFE`（vec 0x19/0x1A 槽 `0x3F040/0x3F044`）/`0x0ACBDA`（vec 0x13/0x14 槽 `0x3F028/0x3F02C`）门控 `0x41A56` bit7/bit6，启动期槽已预填，动态 0 命中；`0x41/0x43/0x56/0x57` 无模型映射。B 侧 tid8 唯一 `sta_tsk(8,0)`@`0x170866`（`0x170672`）、`ter_tsk(8)`@`0x1708F6`（`0x170882`），无 `wup/rsm_tsk(8)`；EE68 唯一条件置 1 站点 `0x1706D2`（门控 `0x9F595AB0` bit1）；A106B 仅 0/1 直接写者且 idle watch 只同值 0（另见 `0x170A52` 清零），值 2 仍未定位；vec 0x37/0x38 ISR `0x172E9E/0x172F2A` + helper `0x4049E` 写 `0x40070012/0E`，模型无对应设备；idle 快照 tid8 `0x10`、EE68/A106B/锚块=0、`0x170882`/`0x4049E` 各 1 命中。Task6：oracle 无低 4K 控制器件（`dev_ctrl40.py` 是 `0x40000000` 高位窗口）、模型无 vec 0x11/0x12/0x25/0x26 请求源、66/66 站点一致，动态全 0，证据不足不落地 | [`r22_task8_create.md`](results/analysis/r22_task8_create.md)、[`r22_key_flag12.md`](results/analysis/r22_key_flag12.md)、[`r22_flag4_560.md`](results/analysis/r22_flag4_560.md) |
 | **R21** | Task1 `0x40100` 位源 / Task6 簇与高块副本 / T7 收帧源 / aux 描述符表 | `0x08159A` 等待实为 `0x40000|0x100`（更正 R20 `0x10000` 误标）：`0x40000`←`0x08298E`、`0x100`←`0x082774`（均在等待前置位，等待后自清 `0x100`、`0x082AE2` 再置）；`0x41A66` 全镜像零写、动态 `00 00 00`；`0x570..0x57F` 属 vec 0x26 独立簇，`0xF37CA/0xF87D6/0xFB7CA/0xF8678` 是 A 镜像内高块清槽副本（更正“另一核”），低 4K 候选字节无模型 IO 覆盖；GP 循环由 tid8 入口 `0x170A64` 拉起（TCB `0x68000270`），vec 0x37/0x38 ISR/`0x65000000` 引用形态与 `A106B` 仅 0/1 直接写者复核；aux `0x1C4000` 表 `0x1C4360..0x1C4C80` 146 条×16B、`0x1BCE48` 维度字 `(宽<<16)|高`（160×120 等） | [`r21_task1_40100.md`](results/analysis/r21_task1_40100.md)、[`r21_flag4_560.md`](results/analysis/r21_flag4_560.md)、[`r21_key_flag12.md`](results/analysis/r21_key_flag12.md)、[`r21_aux_desc3.md`](results/analysis/r21_aux_desc3.md) |
 | **R20** | Task1 处理器表/派发器 / `[0x560]` 簇 / GP 命令帧收帧链 / aux DMA 写者归属 | `0x3F15C` 25 项 handler 表由 `0x0AD144` 实际填表（20 非空）；唯一派发器 `0x0AD112` 仅被 Task8 入口 `0x0ACC32`→`0x0ACC9C` 调用，`0x0825BA/0x0825D4` 在表 idx1 handler `0x82572` 内、`0x08231A` 在 `0x417F4` 计数回调 `0x822F2`（计数 8→3），Task8 TCB 仍全 0；`[0x560]` 簇 5 函数读写表还原、bit3 仍无固件置位者，vec 0x11/0x25 为通用槽位派发、缺口 `0x80/0x100/0x200` 全在 `0x3F0E4` 状态机 RAM 门控内，STUB 诊断打到已填槽但缺口仍 0；GP 收帧链 `0x1641C4→0x16F2F2→0x16F020→0x16BDA8→表 0x1CA028`（18 项，`0x100C→0x167EC0`）闭合，模型无 GP 命令帧入口（CTR5C 属另一 IPC 簇），断点 vec 0x37/0x38 与 `A106B=0x00`（期望 2）；aux3 调用者 `0x158FE4` 登记于回调表 `0x1C46C4`（tag `0x980007`），`0x04` 位=帧槽 bit24，三缓冲窗口/watch/vec27 仍 0 | [`r20_task1_flag9.md`](results/analysis/r20_task1_flag9.md)、[`r20_flag4_560.md`](results/analysis/r20_flag4_560.md)、[`r20_key_flag12.md`](results/analysis/r20_key_flag12.md)、[`r20_aux_desc2.md`](results/analysis/r20_aux_desc2.md) |
@@ -59,7 +60,7 @@
 | **R13–R14** | D592 自然 vec 0x1E 闭环；Task6 flag4 静态定位 | `D300_A_D592=1` 7 次真实 RX IRQ + 7 次 vec 0x1E → `0x3FF99=0x80` → flag3=0x2000；Task6 等待 `wai_flg(4,0x780)`，A vec 0x25 槽 `0x3F07C=0xA93AE` | [`r13_d592_natural.md`](results/analysis/r13_d592_natural.md)、[`r14_flag4_sites.md`](results/analysis/r14_flag4_sites.md) |
 | **R3–R12** | Task1/Task5/Task6 链路与 UART/D592 前序定位 | flag3 对象/位图、Task5 七轮状态机、UART1 `0x86`/`0x3FF98` 影子、`0xA64EA`/vec 0x1E 第二等待等 | [`docs/progress-log.md`](docs/progress-log.md) |
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 为准；当前重点是：A 侧 Task8 已建表（真实 TCB `0x45B30`）但保持休眠，创建回调 `0x0ACAFE`/`0x0ACBDA` 需由能 raise vec `0x13/0x14/0x19/0x1A` 的 A 侧外设通道触发（`0x41/0x43/0x56/0x57`、`0x41A56` bit6/7）；B 侧 tid8 唯一启动点 `0x170866`（`0x170672`），`0x40070000` 设备（vec 0x37/0x38）与 `A106B=2` 写路径仍缺；Task6 `[0x560]` 簇/低 4K 端口仍缺外设身份证据（证据不足不落模型）。
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 为准；当前重点是：A 侧 Task8 已建表（真实 TCB `0x45B30`）但保持休眠，创建回调 `0x0ACAFE`/`0x0ACBDA` 需由能 raise vec `0x13/0x14/0x19/0x1A` 的 A 侧外设通道触发（`0x41/0x43/0x56/0x57`、`0x41A56` bit6/7；R23-A 证实现有 oracle/QEMU 无 raise 者、端口位语义无旁证）；B 侧 tid8 唯一启动点 `0x170866`（`0x170672`），`0x40070000` 设备（vec 0x37/0x38）已落默认关替身 `D300_B_DEV700`（`D300_B_DEV700=1` 开启，idle 下 `0x4F` bit1=0 无法触发忙位，需可置位夹具闭环 ISR→tid8），`A106B=2` 写路径仍未定位；Task6 `[0x560]` 簇/低 4K 端口仍缺外设身份证据（证据不足不落模型）。
 
 ## 快速开始
 
@@ -141,7 +142,7 @@ D300-emulator-analysis/
 ├── data/                    # 固件镜像与资料（data/README.md 说明；1.12B 修改版 B3000112.bin 见 release d300-112b-v3）
 ├── docs/                    # 阶段文档、升级链归档与进展日志（docs/progress-log.md）
 ├── results/                 # 分析报告、屏幕画廊与探测产物
-│   ├── analysis/            # 140 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
+│   ├── analysis/            # 143 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
 │   ├── ptp/                 # 真机 PTP 探测报告与原始响应/扫描数据
 │   ├── realos/              # RealOS 活跃任务统计（alive_report.md/.log）
 │   ├── legacy/              # 早期 EXPEED 突发抓包（历史对照）
@@ -289,7 +290,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
-| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **150 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=121`、`undocumented_device=1`，观察模式，`--strict` 判失败） |
+| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **153 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=121`、`undocumented_device=1`，观察模式，`--strict` 判失败） |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
 ### 屏显与 Web 控制台
@@ -341,6 +342,9 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_r22_task8_create.py` | R22-A A 侧 Task8 创建链（base/xfer_both）：**22 PASS / 0 FAIL / 8 INFO**；任务描述表 `0xFE010`、记录 `0xFE0D4`、真实 TCB `0x45B30`（`0x4699C` 为栈块）、回调槽预填与 `0x41A56` bit6/7 门控；见 [`r22_task8_create.md`](results/analysis/r22_task8_create.md) |
 | `probe_r22_key_flag12.py` | R22-B T7 tid8 激活链/EE68/A106B=2/vec 0x37-0x38（静态 + WSL idle 只读）：**23 PASS / 0 FAIL / 23 INFO + 2 STATIC**；唯一 `sta_tsk(8)`@`0x170866`、EE68 条件写 `0x1706D2`（门控 `0x9F595AB0` bit1）、idle 快照 tid8 `0x10` + 全 0、`0x40070000` 设备缺口；见 [`r22_key_flag12.md`](results/analysis/r22_key_flag12.md) |
 | `probe_r22_flag4_560.py` | R22-C Task6 低 4K 端口/`0x560` 簇外设身份复核（base/xfer_on）：**27 PASS / 0 FAIL / 18 INFO**；oracle 无低 4K 器件、模型无 vec 0x11/0x12/0x25/0x26 请求源、66/66 站点一致、证据不足不落模型；见 [`r22_flag4_560.md`](results/analysis/r22_flag4_560.md) |
+| `probe_r23_dev700.py` | R23-B B 侧 `0x40070000` 设备（vec 0x37/0x38）默认关最小模型：**20 PASS / 0 FAIL / 48 INFO + 1 STATIC**；静态 29 站点 + 19 项初始化表，默认关与 R22-B 逐位一致，`D300_B_DEV700=1` 窗口/回读吻合但 idle `0x4F` bit1=0 无忙位触发；见 [`r23_dev700.md`](results/analysis/r23_dev700.md) |
+| `probe_r23_a_task8_trigger.py` | R23-A A 侧 Task8 触发通道与低 4K 端口：**36 PASS / 0 FAIL / 11 INFO**；vec 0x13/0x14/0x19/0x1A 无 raise 者、`0x41A56` 16 位字（idle `0x00/0x20`）、端口 RMW 掩码与 0x57 比较常量、base/xfer_both 19.998M 步；见 [`r23_a_task8_trigger.md`](results/analysis/r23_a_task8_trigger.md) |
+| `probe_r23_a106b.py` | R23-C A106B=2 写者全景 taint：**12 PASS / 0 FAIL / 33 INFO + 6 STATIC**；写者仅 0/1/0（含 `0x170A52` 清零），双门控 `0x168092`/`0x1961F6` 与枚举语义解码，idle 与 cf_populated_rw 均未截断、值 2 未出现；见 [`r23_a106b.md`](results/analysis/r23_a106b.md) |
 
 > 早期逐轮探针（`probe_r3_*`–`probe_r12_*`、`probe_ctr5c_ipc.py` 以外的历史外设/按键/辅助脚本）保留在 `qemu-fr/tools/`，其用途、断言数与结果见 [`docs/progress-log.md`](docs/progress-log.md) 与各专题报告。
 
@@ -375,8 +379,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–22 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **140 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–23 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
+| [`results/analysis/`](results/analysis/README.md) | **143 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测（[`ptp/`](results/ptp/ptp_probe_report.md)）、RealOS 活跃统计（[`realos/`](results/realos/alive_report.md)）、历史 `frbox/` 存档与早期 `legacy/` 数据 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 当前构建入口 + 早期历史说明 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

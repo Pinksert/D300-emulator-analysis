@@ -1,0 +1,1872 @@
+{
+  "round": "R23-C",
+  "date": "2026-12-24",
+  "scope": "A106B(0x9F5A106B)=2 写者全景：静态 taint/结构还原 + 双 cmp#2 门控解码 + 动态 watch 取证",
+  "model_changed": false,
+  "static": {
+    "region_writers": [
+      {
+        "ldi": "0x170812",
+        "target": "0x9f5a106b",
+        "store": "0x170818",
+        "store_mn": "stb",
+        "store_vals": {
+          "op1": 1,
+          "op2": 6,
+          "rj": 12,
+          "ri": 0
+        }
+      },
+      {
+        "ldi": "0x170832",
+        "target": "0x9f5a106b",
+        "store": "0x170838",
+        "store_mn": "stb",
+        "store_vals": {
+          "op1": 1,
+          "op2": 6,
+          "rj": 12,
+          "ri": 0
+        }
+      },
+      {
+        "ldi": "0x17d050",
+        "target": "0x9f5a10fc",
+        "store": "0x17d05a",
+        "store_mn": "st",
+        "store_vals": {
+          "op1": 1,
+          "op2": 4,
+          "rj": 12,
+          "ri": 0
+        }
+      },
+      {
+        "ldi": "0x198030",
+        "target": "0x9f5a106b",
+        "store": "0x198038",
+        "store_mn": "stb",
+        "store_vals": {
+          "op1": 1,
+          "op2": 6,
+          "rj": 12,
+          "ri": 0
+        }
+      },
+      {
+        "ldi": "0x19948c",
+        "target": "0x9f5a1068",
+        "store": "0x199494",
+        "store_mn": "stb",
+        "store_vals": {
+          "op1": 1,
+          "op2": 6,
+          "rj": 12,
+          "ri": 0
+        }
+      }
+    ],
+    "region_readers": [
+      {
+        "ldi": "0x164600",
+        "target": "0x9f5a106b",
+        "load": "0x164606",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x16460c",
+        "target": "0x9f5a106c",
+        "load": "0x164612",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x166be8",
+        "target": "0x9f5a106b",
+        "load": "0x166bf0",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x168092",
+        "target": "0x9f5a106b",
+        "load": "0x168098",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x168824",
+        "target": "0x9f5a106b",
+        "load": "0x16882a",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x16973c",
+        "target": "0x9f5a106b",
+        "load": "0x169742",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x16e990",
+        "target": "0x9f5a106b",
+        "load": "0x16e99a",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x16f876",
+        "target": "0x9f5a106b",
+        "load": "0x16f882",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x16fa02",
+        "target": "0x9f5a106b",
+        "load": "0x16fa08",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x17075c",
+        "target": "0x9f5a10f0",
+        "load": "0x170762",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x171058",
+        "target": "0x9f5a106b",
+        "load": "0x171062",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x1730ee",
+        "target": "0x9f5a106b",
+        "load": "0x1730f4",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x1752c2",
+        "target": "0x9f5a106b",
+        "load": "0x1752c8",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x1753c8",
+        "target": "0x9f5a106b",
+        "load": "0x1753ce",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x175476",
+        "target": "0x9f5a106b",
+        "load": "0x17547c",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x17a776",
+        "target": "0x9f5a106b",
+        "load": "0x17a77c",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x17cf9c",
+        "target": "0x9f5a10f4",
+        "load": "0x17cfa8",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x17d67e",
+        "target": "0x9f5a1100",
+        "load": "0x17d690",
+        "load_mn": "lduh"
+      },
+      {
+        "ldi": "0x1961ee",
+        "target": "0x9f5a106b",
+        "load": "0x1961f4",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x198586",
+        "target": "0x9f5a106a",
+        "load": "0x19858c",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x198f6a",
+        "target": "0x9f5a1068",
+        "load": "0x198f7a",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x1994a2",
+        "target": "0x9f5a1069",
+        "load": "0x1994aa",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x19972e",
+        "target": "0x9f5a106a",
+        "load": "0x199734",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x199830",
+        "target": "0x9f5a106a",
+        "load": "0x199836",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x199c64",
+        "target": "0x9f5a106a",
+        "load": "0x199c6a",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x199cc2",
+        "target": "0x9f5a106a",
+        "load": "0x199cc8",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x199d2a",
+        "target": "0x9f5a106a",
+        "load": "0x199d32",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x199e6e",
+        "target": "0x9f5a106a",
+        "load": "0x199e74",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x19a078",
+        "target": "0x9f5a1068",
+        "load": "0x19a088",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x19a248",
+        "target": "0x9f5a1068",
+        "load": "0x19a258",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x19aef2",
+        "target": "0x9f5a106a",
+        "load": "0x19aef8",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x19b2ce",
+        "target": "0x9f5a1100",
+        "load": "0x19b2dc",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x19b822",
+        "target": "0x9f5a1100",
+        "load": "0x19b82c",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x19bb48",
+        "target": "0x9f5a106b",
+        "load": "0x19bb4e",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x19bf76",
+        "target": "0x9f5a106b",
+        "load": "0x19bf7c",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x216d80",
+        "target": "0x9f5a106b",
+        "load": "0x216d86",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x216f08",
+        "target": "0x9f5a106b",
+        "load": "0x216f0e",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x21701a",
+        "target": "0x9f5a106b",
+        "load": "0x217020",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x217026",
+        "target": "0x9f5a106b",
+        "load": "0x21702c",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x217032",
+        "target": "0x9f5a10ee",
+        "load": "0x217038",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x217088",
+        "target": "0x9f5a106b",
+        "load": "0x21708e",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x218b2c",
+        "target": "0x9f5a106b",
+        "load": "0x218b32",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x218f50",
+        "target": "0x9f5a106b",
+        "load": "0x218f56",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x219414",
+        "target": "0x9f5a106b",
+        "load": "0x21941a",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x219724",
+        "target": "0x9f5a106b",
+        "load": "0x21972a",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x21cf48",
+        "target": "0x9f5a106b",
+        "load": "0x21cf4e",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x247c2e",
+        "target": "0x9f5a106b",
+        "load": "0x247c34",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x247c3c",
+        "target": "0x9f5a10ee",
+        "load": "0x247c42",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x24836e",
+        "target": "0x9f5a106b",
+        "load": "0x248374",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x24837c",
+        "target": "0x9f5a10ee",
+        "load": "0x248382",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x24860e",
+        "target": "0x9f5a106b",
+        "load": "0x248614",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x24861c",
+        "target": "0x9f5a10ee",
+        "load": "0x248622",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x248be4",
+        "target": "0x9f5a106b",
+        "load": "0x248bea",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x248bf2",
+        "target": "0x9f5a10ee",
+        "load": "0x248bf8",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x248fb6",
+        "target": "0x9f5a10fc",
+        "load": "0x248fbc",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x249092",
+        "target": "0x9f5a10fc",
+        "load": "0x249098",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x24924c",
+        "target": "0x9f5a10fc",
+        "load": "0x249252",
+        "load_mn": "ld"
+      },
+      {
+        "ldi": "0x249500",
+        "target": "0x9f5a106b",
+        "load": "0x249506",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x24950e",
+        "target": "0x9f5a10ee",
+        "load": "0x249514",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x249bea",
+        "target": "0x9f5a106b",
+        "load": "0x249bf0",
+        "load_mn": "ldub"
+      },
+      {
+        "ldi": "0x249bf8",
+        "target": "0x9f5a10ee",
+        "load": "0x249bfe",
+        "load_mn": "ldub"
+      }
+    ],
+    "region_other": [
+      {
+        "ldi": "0x178aac",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x17bba0",
+        "target": "0x9f5a1068"
+      },
+      {
+        "ldi": "0x17bc2a",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x17bc56",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x17bcc0",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x17bdb2",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x17bdd2",
+        "target": "0x9f5a1068"
+      },
+      {
+        "ldi": "0x17c2b6",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x17c2e4",
+        "target": "0x9f5a1068"
+      },
+      {
+        "ldi": "0x17c94c",
+        "target": "0x9f5a1068"
+      },
+      {
+        "ldi": "0x17d266",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x198954",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x19af8e",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x19b3e0",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x19b45a",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x19b5f0",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x19b87a",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x249d3a",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x24a4e8",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x24ad54",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x24aebc",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x24b152",
+        "target": "0x9f5a1100"
+      },
+      {
+        "ldi": "0x24b5b6",
+        "target": "0x9f5a1100"
+      }
+    ],
+    "a106b_direct_writers": [
+      {
+        "store": "0x170818",
+        "src": "r0",
+        "imm": 0,
+        "mn": "stb"
+      },
+      {
+        "store": "0x170838",
+        "src": "r0",
+        "imm": 1,
+        "mn": "stb"
+      },
+      {
+        "store": "0x198038",
+        "src": "r0",
+        "imm": 0,
+        "mn": "stb"
+      }
+    ],
+    "wide_stores": [],
+    "store_census": {
+      "sth/op1=1/op2=5": 4992,
+      "st/op1=1/op2=4": 5114,
+      "stb/op1=1/op2=6": 7002,
+      "st/op1=1/op2=0": 6373,
+      "stb/op1=1/op2=2": 5659,
+      "sth/op1=1/op2=1": 9386,
+      "st/op1=1/op2=7": 5371,
+      "stb/op1=7/op2=None": 111949,
+      "st/op1=1/op2=3": 3577,
+      "sth/op1=5/op2=None": 23424,
+      "st/op1=3/op2=None": 61495
+    },
+    "unresolved_store_total": 194580,
+    "gate1": [
+      {
+        "pc": "0x168086",
+        "mn": "nop",
+        "vals": {
+          "op1": 9,
+          "op2": 15,
+          "op3": 10,
+          "op4": 0
+        }
+      },
+      {
+        "pc": "0x168088",
+        "mn": "bra",
+        "vals": {
+          "op1": 14,
+          "cc": 0,
+          "rel9": 33
+        }
+      },
+      {
+        "pc": "0x16808a",
+        "mn": "btsth",
+        "vals": {
+          "op1": 8,
+          "op2": 9,
+          "u4": 8,
+          "ri": 9
+        }
+      },
+      {
+        "pc": "0x16808c",
+        "mn": "bne",
+        "vals": {
+          "op1": 14,
+          "cc": 3,
+          "rel9": 31
+        }
+      },
+      {
+        "pc": "0x16808e",
+        "mn": "cmp",
+        "vals": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 2,
+          "ri": 4
+        }
+      },
+      {
+        "pc": "0x168090",
+        "mn": "bne",
+        "vals": {
+          "op1": 14,
+          "cc": 3,
+          "rel9": 29
+        }
+      },
+      {
+        "pc": "0x168092",
+        "mn": "ldi:32",
+        "vals": {
+          "op1": 9,
+          "i32": 2673479787,
+          "op2": 15,
+          "op3": 8,
+          "ri": 12
+        }
+      },
+      {
+        "pc": "0x168098",
+        "mn": "ldub",
+        "vals": {
+          "op1": 0,
+          "op2": 6,
+          "rj": 12,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x16809a",
+        "mn": "cmp",
+        "vals": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 2,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x16809c",
+        "mn": "bne:d",
+        "vals": {
+          "op1": 15,
+          "cc": 3,
+          "rel9": 7
+        }
+      },
+      {
+        "pc": "0x16809e",
+        "mn": "ldi:8",
+        "vals": {
+          "op1": 12,
+          "i8": 12,
+          "ri": 4
+        }
+      },
+      {
+        "pc": "0x1680a0",
+        "mn": "ldi:8",
+        "vals": {
+          "op1": 12,
+          "i8": 48,
+          "ri": 5
+        }
+      },
+      {
+        "pc": "0x1680a2",
+        "mn": "ldi:8",
+        "vals": {
+          "op1": 12,
+          "i8": 208,
+          "ri": 12
+        }
+      },
+      {
+        "pc": "0x1680a4",
+        "mn": "extsb",
+        "vals": {
+          "op1": 9,
+          "op2": 7,
+          "op3": 8,
+          "ri": 12
+        }
+      },
+      {
+        "pc": "0x1680a6",
+        "mn": "int",
+        "vals": {
+          "op1": 1,
+          "op2": 15,
+          "u8": 64
+        }
+      },
+      {
+        "pc": "0x1680a8",
+        "mn": "nop",
+        "vals": {
+          "op1": 9,
+          "op2": 15,
+          "op3": 10,
+          "op4": 0
+        }
+      },
+      {
+        "pc": "0x1680aa",
+        "mn": "bra",
+        "vals": {
+          "op1": 14,
+          "cc": 0,
+          "rel9": 16
+        }
+      },
+      {
+        "pc": "0x1680ac",
+        "mn": "ldi:8",
+        "vals": {
+          "op1": 12,
+          "i8": 16,
+          "ri": 5
+        }
+      },
+      {
+        "pc": "0x1680ae",
+        "mn": "ldi:8",
+        "vals": {
+          "op1": 12,
+          "i8": 208,
+          "ri": 12
+        }
+      },
+      {
+        "pc": "0x1680b0",
+        "mn": "extsb",
+        "vals": {
+          "op1": 9,
+          "op2": 7,
+          "op3": 8,
+          "ri": 12
+        }
+      }
+    ],
+    "gate2": [
+      {
+        "pc": "0x1961e0",
+        "mn": "ldi:32",
+        "vals": {
+          "op1": 9,
+          "i32": 2673476228,
+          "op2": 15,
+          "op3": 8,
+          "ri": 4
+        }
+      },
+      {
+        "pc": "0x1961e6",
+        "mn": "st",
+        "vals": {
+          "op1": 1,
+          "op2": 7,
+          "op3": 8,
+          "rs2": 1
+        }
+      },
+      {
+        "pc": "0x1961e8",
+        "mn": "borh",
+        "vals": {
+          "op1": 9,
+          "op2": 1,
+          "u4": 8,
+          "ri": 4
+        }
+      },
+      {
+        "pc": "0x1961ea",
+        "mn": "bandl",
+        "vals": {
+          "op1": 8,
+          "op2": 0,
+          "u4": 13,
+          "ri": 4
+        }
+      },
+      {
+        "pc": "0x1961ec",
+        "mn": "call",
+        "vals": {
+          "op1": 13,
+          "op5": 0,
+          "rel12": 190
+        }
+      },
+      {
+        "pc": "0x1961ee",
+        "mn": "ldi:32",
+        "vals": {
+          "op1": 9,
+          "i32": 2673479787,
+          "op2": 15,
+          "op3": 8,
+          "ri": 12
+        }
+      },
+      {
+        "pc": "0x1961f4",
+        "mn": "ldub",
+        "vals": {
+          "op1": 0,
+          "op2": 6,
+          "rj": 12,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x1961f6",
+        "mn": "cmp",
+        "vals": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 2,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x1961f8",
+        "mn": "bne",
+        "vals": {
+          "op1": 14,
+          "cc": 3,
+          "rel9": 5
+        }
+      },
+      {
+        "pc": "0x1961fa",
+        "mn": "ldi:32",
+        "vals": {
+          "op1": 9,
+          "i32": 2673401534,
+          "op2": 15,
+          "op3": 8,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x196200",
+        "mn": "borl",
+        "vals": {
+          "op1": 9,
+          "op2": 0,
+          "u4": 8,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x196202",
+        "mn": "bra",
+        "vals": {
+          "op1": 14,
+          "cc": 0,
+          "rel9": 9
+        }
+      },
+      {
+        "pc": "0x196204",
+        "mn": "ldi:32",
+        "vals": {
+          "op1": 9,
+          "i32": 2370454,
+          "op2": 15,
+          "op3": 8,
+          "ri": 12
+        }
+      }
+    ],
+    "consumers": [
+      {
+        "ldi": "0x164600",
+        "load": "0x164606",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x166be8",
+        "load": "0x166bf0",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x168092",
+        "load": "0x168098",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x168824",
+        "load": "0x16882a",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x16973c",
+        "load": "0x169742",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x16e990",
+        "load": "0x16e99a",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x16f876",
+        "load": "0x16f882",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x16fa02",
+        "load": "0x16fa08",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x171058",
+        "load": "0x171062",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x1730ee",
+        "load": "0x1730f4",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x1752c2",
+        "load": "0x1752c8",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x1753c8",
+        "load": "0x1753ce",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x175476",
+        "load": "0x17547c",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x17a776",
+        "load": "0x17a77c",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x1961ee",
+        "load": "0x1961f4",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x19bb48",
+        "load": "0x19bb4e",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x19bf76",
+        "load": "0x19bf7c",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x216d80",
+        "load": "0x216d86",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x216f08",
+        "load": "0x216f0e",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x21701a",
+        "load": "0x217020",
+        "cmp": 1
+      },
+      {
+        "ldi": "0x217026",
+        "load": "0x21702c",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x217088",
+        "load": "0x21708e",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x218b2c",
+        "load": "0x218b32",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x218f50",
+        "load": "0x218f56",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x219414",
+        "load": "0x21941a",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x219724",
+        "load": "0x21972a",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x21cf48",
+        "load": "0x21cf4e",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x247c2e",
+        "load": "0x247c34",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x24836e",
+        "load": "0x248374",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x24860e",
+        "load": "0x248614",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x248be4",
+        "load": "0x248bea",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x249500",
+        "load": "0x249506",
+        "cmp": 2
+      },
+      {
+        "ldi": "0x249bea",
+        "load": "0x249bf0",
+        "cmp": 2
+      }
+    ],
+    "retrieval_stores": [
+      {
+        "pc": "0x196c2a",
+        "mn": "stm1",
+        "vals": {
+          "op1": 8,
+          "op2": 15,
+          "reglist-hi-st": 240
+        }
+      },
+      {
+        "pc": "0x196c2c",
+        "mn": "st",
+        "vals": {
+          "op1": 1,
+          "op2": 7,
+          "op3": 8,
+          "rs2": 1
+        }
+      }
+    ],
+    "model_has_a106b_region": false,
+    "model_has_record_table": false
+  },
+  "dynamic": {
+    "status": "RUN",
+    "reason": "",
+    "cases": {
+      "idle": {
+        "status": "RUN",
+        "trace_steps": 14997492,
+        "truncated": false,
+        "window_snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+        "t8_state": "0x10",
+        "hits": {
+          "gate1_handler_0x167EC0": 0,
+          "gate1_site_0x168092": 0,
+          "gate2_site_0x1961F6": 0,
+          "tid8_entry_0x170A64": 0,
+          "setup_func_0x170672": 0,
+          "cleanup_func_0x170882": 1,
+          "retrieval_0x196C2A": 0,
+          "vec37_isr_0x172E9E": 0,
+          "vec38_isr_0x172F2A": 0,
+          "frame_loop_A_0x1641B0": 0
+        },
+        "watch_total": 42,
+        "watch_a106b": [
+          {
+            "step": 44687,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 446313,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1671224
+          },
+          {
+            "step": 1584479,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1509970
+          }
+        ],
+        "watch_a106b_val2": [],
+        "watch_all": [
+          {
+            "step": 44672,
+            "addr": 2673479804,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44672,
+            "addr": 2673479805,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44672,
+            "addr": 2673479806,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44672,
+            "addr": 2673479807,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479800,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479801,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479802,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479803,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479796,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479797,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479798,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479799,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479792,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479793,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479794,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479795,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479788,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479789,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479790,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479791,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479784,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479785,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479786,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479780,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479781,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479782,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479783,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479776,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479777,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479778,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479779,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 445688,
+            "addr": 2673479780,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445688,
+            "addr": 2673479781,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445688,
+            "addr": 2673479782,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445688,
+            "addr": 2673479783,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479776,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479777,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479778,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479779,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 446313,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1671224
+          },
+          {
+            "step": 1584479,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1509970
+          }
+        ]
+      },
+      "cf_populated_rw": {
+        "status": "RUN",
+        "trace_steps": 14997606,
+        "truncated": false,
+        "window_snapshot": "0000000000000000000001000000000000000000000000000000000000000000",
+        "t8_state": "0x10",
+        "hits": {
+          "gate1_handler_0x167EC0": 0,
+          "gate1_site_0x168092": 0,
+          "gate2_site_0x1961F6": 0,
+          "tid8_entry_0x170A64": 0,
+          "setup_func_0x170672": 0,
+          "cleanup_func_0x170882": 1,
+          "retrieval_0x196C2A": 0,
+          "vec37_isr_0x172E9E": 0,
+          "vec38_isr_0x172F2A": 0,
+          "frame_loop_A_0x1641B0": 0
+        },
+        "watch_total": 43,
+        "watch_a106b": [
+          {
+            "step": 44687,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 446313,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1671224
+          },
+          {
+            "step": 1584479,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1509970
+          }
+        ],
+        "watch_a106b_val2": [],
+        "watch_all": [
+          {
+            "step": 44672,
+            "addr": 2673479804,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44672,
+            "addr": 2673479805,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44672,
+            "addr": 2673479806,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44672,
+            "addr": 2673479807,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479800,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479801,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479802,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44675,
+            "addr": 2673479803,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479796,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479797,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479798,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44678,
+            "addr": 2673479799,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479792,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479793,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479794,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44681,
+            "addr": 2673479795,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479788,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479789,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479790,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44684,
+            "addr": 2673479791,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479784,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479785,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479786,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44687,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479780,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479781,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479782,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44690,
+            "addr": 2673479783,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479776,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479777,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479778,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 44693,
+            "addr": 2673479779,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 263044
+          },
+          {
+            "step": 445688,
+            "addr": 2673479780,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445688,
+            "addr": 2673479781,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445688,
+            "addr": 2673479782,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445688,
+            "addr": 2673479783,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479776,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479777,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479778,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 445691,
+            "addr": 2673479779,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1684352
+          },
+          {
+            "step": 446313,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1671224
+          },
+          {
+            "step": 1584479,
+            "addr": 2673479787,
+            "size": 1,
+            "old": "00",
+            "new": "00",
+            "pc": 1509970
+          },
+          {
+            "step": 2821848,
+            "addr": 2673479786,
+            "size": 1,
+            "old": "00",
+            "new": "01",
+            "pc": 1675602
+          }
+        ]
+      }
+    }
+  },
+  "counts": {
+    "PASS": 12,
+    "FAIL": 0,
+    "INFO": 33,
+    "STATIC": 6
+  }
+}
