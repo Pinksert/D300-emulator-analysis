@@ -1,0 +1,408 @@
+{
+  "round": "R25-B",
+  "tag": "dev700_chain",
+  "date": "2026-12-24",
+  "scope": "0x40070000（vec 0x37/0x38）完成中断→helper→锚块→tid8→GP 收帧链阻塞定位",
+  "model_changed": false,
+  "static": {
+    "vec37": "0x172e9e",
+    "vec38": "0x172f2a",
+    "reg12_writers": [
+      "0x401dc",
+      "0x404b8"
+    ],
+    "reg0E_writers": [
+      "0x40246",
+      "0x404c4"
+    ],
+    "dp482_writers": [
+      "0x400ee",
+      "0x404cc"
+    ],
+    "ee68_writers": [
+      "0x15cedc",
+      "0x15d7b4",
+      "0x16be64",
+      "0x16bec8",
+      "0x16bf9e",
+      "0x16c29a",
+      "0x16c29e",
+      "0x16ce30",
+      "0x16ce34",
+      "0x16ce38",
+      "0x16ce3c",
+      "0x16ce40",
+      "0x16ce44",
+      "0x16ce58",
+      "0x16ce6a",
+      "0x16f18a",
+      "0x16f190",
+      "0x16f194",
+      "0x170a90",
+      "0x17338c",
+      "0x1733c2",
+      "0x173850",
+      "0x17399e",
+      "0x1739a6",
+      "0x1739b0",
+      "0x1739c4",
+      "0x1739c8",
+      "0x173a3a",
+      "0x173a42",
+      "0x173a6e",
+      "0x173a76",
+      "0x173aa0",
+      "0x173aa6",
+      "0x176fa0"
+    ],
+    "gate5AB0_writers": [
+      "0x178be8"
+    ],
+    "rel_callers_170672_882": [],
+    "rom_ptr_170672_882": []
+  },
+  "dynamic": {
+    "status": "RUN",
+    "reason": "",
+    "off": {
+      "bytes": {
+        "EE68": 0,
+        "EE64": 0,
+        "A106B": 0,
+        "anchor_0x9F59EF50": 0,
+        "anchor70_0x9F59EF70": 0,
+        "anchorB0_0x9F59EFB0": 0,
+        "gate5AB0": 9,
+        "dp4F": 26,
+        "dp482": 3,
+        "sb00_0x65000000": 0,
+        "sb184_0x65000184": 0
+      },
+      "tcbs": {
+        "T8": {
+          "backptr": 1744831088,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "hits": {
+        "vec37_isr_0x172E9E": 0,
+        "vec38_isr_0x172F2A": 0,
+        "helper_0x4049E": 1,
+        "setup_func_0x170672": 0,
+        "cleanup_func_0x170882": 1,
+        "sta_tsk8_0x170866": 0,
+        "ter_tsk8_0x1708F6": 0,
+        "tid8_entry_0x170A64": 0,
+        "frame_loop_A_0x1641B0": 0,
+        "frame_loop_top_0x1641C4": 0,
+        "frame_loop_B_0x17383C": 0,
+        "isr37_helper_chain_0x172E42": 0,
+        "isr37_report_0x172D12": 0,
+        "isr38_helper_chain_0x172E70": 0
+      },
+      "icr": {
+        "vec37": 24,
+        "vec38": 24
+      },
+      "state_block": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "trace_steps": 14997492,
+      "truncated": false,
+      "state184": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dev700_log": []
+    },
+    "on": {
+      "bytes": {
+        "EE68": 0,
+        "EE64": 0,
+        "A106B": 0,
+        "anchor_0x9F59EF50": 0,
+        "anchor70_0x9F59EF70": 0,
+        "anchorB0_0x9F59EFB0": 0,
+        "gate5AB0": 9,
+        "dp4F": 26,
+        "dp482": 3,
+        "sb00_0x65000000": 0,
+        "sb184_0x65000184": 0
+      },
+      "tcbs": {
+        "T8": {
+          "backptr": 1744831088,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "hits": {
+        "vec37_isr_0x172E9E": 0,
+        "vec38_isr_0x172F2A": 0,
+        "helper_0x4049E": 1,
+        "setup_func_0x170672": 0,
+        "cleanup_func_0x170882": 1,
+        "sta_tsk8_0x170866": 0,
+        "ter_tsk8_0x1708F6": 0,
+        "tid8_entry_0x170A64": 0,
+        "frame_loop_A_0x1641B0": 0,
+        "frame_loop_top_0x1641C4": 0,
+        "frame_loop_B_0x17383C": 0,
+        "isr37_helper_chain_0x172E42": 0,
+        "isr37_report_0x172D12": 0,
+        "isr38_helper_chain_0x172E70": 0
+      },
+      "icr": {
+        "vec37": 24,
+        "vec38": 24
+      },
+      "state_block": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "trace_steps": 14997492,
+      "truncated": false,
+      "state184": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dev700_log": [
+        "FR-DEV700: 0x40070000 最小替身已建模 （vec37=0x37 vec38=0x38 lvl=0x18 delay=0us）"
+      ]
+    },
+    "inj37": {
+      "bytes": {
+        "EE68": 0,
+        "EE64": 0,
+        "A106B": 0,
+        "anchor_0x9F59EF50": 0,
+        "anchor70_0x9F59EF70": 0,
+        "anchorB0_0x9F59EFB0": 0,
+        "gate5AB0": 9,
+        "dp4F": 26,
+        "dp482": 3,
+        "sb00_0x65000000": 0,
+        "sb184_0x65000184": 0
+      },
+      "tcbs": {
+        "T8": {
+          "backptr": 1744831088,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "hits": {
+        "vec37_isr_0x172E9E": 1,
+        "vec38_isr_0x172F2A": 0,
+        "helper_0x4049E": 2,
+        "setup_func_0x170672": 0,
+        "cleanup_func_0x170882": 1,
+        "sta_tsk8_0x170866": 0,
+        "ter_tsk8_0x1708F6": 0,
+        "tid8_entry_0x170A64": 0,
+        "frame_loop_A_0x1641B0": 0,
+        "frame_loop_top_0x1641C4": 0,
+        "frame_loop_B_0x17383C": 0,
+        "isr37_helper_chain_0x172E42": 1,
+        "isr37_report_0x172D12": 0,
+        "isr38_helper_chain_0x172E70": 0
+      },
+      "icr": {
+        "vec37": 24,
+        "vec38": 24
+      },
+      "state_block": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "trace_steps": 14997492,
+      "truncated": false,
+      "state184": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dev700_log": [
+        "FR-DEV700: 0x40070000 最小替身已建模 （vec37=0x37 vec38=0x38 lvl=0x18 delay=0us）"
+      ]
+    },
+    "inj38": {
+      "bytes": {
+        "EE68": 0,
+        "EE64": 0,
+        "A106B": 0,
+        "anchor_0x9F59EF50": 0,
+        "anchor70_0x9F59EF70": 0,
+        "anchorB0_0x9F59EFB0": 0,
+        "gate5AB0": 9,
+        "dp4F": 26,
+        "dp482": 3,
+        "sb00_0x65000000": 0,
+        "sb184_0x65000184": 0
+      },
+      "tcbs": {
+        "T8": {
+          "backptr": 1744831088,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "hits": {
+        "vec37_isr_0x172E9E": 0,
+        "vec38_isr_0x172F2A": 1,
+        "helper_0x4049E": 2,
+        "setup_func_0x170672": 0,
+        "cleanup_func_0x170882": 1,
+        "sta_tsk8_0x170866": 0,
+        "ter_tsk8_0x1708F6": 0,
+        "tid8_entry_0x170A64": 0,
+        "frame_loop_A_0x1641B0": 0,
+        "frame_loop_top_0x1641C4": 0,
+        "frame_loop_B_0x17383C": 0,
+        "isr37_helper_chain_0x172E42": 0,
+        "isr37_report_0x172D12": 0,
+        "isr38_helper_chain_0x172E70": 1
+      },
+      "icr": {
+        "vec37": 24,
+        "vec38": 24
+      },
+      "state_block": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "trace_steps": 14997492,
+      "truncated": false,
+      "state184": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dev700_log": [
+        "FR-DEV700: 0x40070000 最小替身已建模 （vec37=0x37 vec38=0x38 lvl=0x18 delay=0us）"
+      ]
+    }
+  },
+  "counts": {
+    "PASS": 31,
+    "FAIL": 0,
+    "INFO": 122,
+    "STATIC": 1
+  }
+}
