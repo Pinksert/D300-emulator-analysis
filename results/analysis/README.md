@@ -135,6 +135,7 @@
 | [r5_aux_dma.md](r5_aux_dma.md) | 辅助 DMA 静态修链 R5（纠正 `0x1A5436` 读 `0x401C0000+0x78`；`0x40180000` 无引用；`d300_lcd.c` 与 vec 0x27 ISR 对齐；aux3 上层静态不可达；5 配方会话已启动但观测未接线；12 PASS + 16 INFO） |
 | [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
 | [r14_flag4_sites.md](r14_flag4_sites.md) | R14：Task6 flag4 置位站点与 vec 0x25 槽 0x3F07C→0xA93AE 静态定位（10 PASS）；R15-C 更正门控为 `[0x560]` bit3 |
+| [r17_task1_resume.md](r17_task1_resume.md) | R17-A：更正 R16 `10M trace` 截断误判（长 trace 下两组均命中 `0x081492..0x0AD144`）；`0x459A0/0x459A4` 为优先级 3 就绪队列哨兵；定位 `0x0DCD2C` 轮询 `0xAF` bit7（`D300_A_AF=1` 越过）与 `0x0CE134` 轮询 `0x524` bit6；24 PASS |
 | [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
 | [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
 | [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
@@ -203,6 +204,7 @@
 | `r5_a_flag3/` | `qemu-fr/tools/probe_r5_a_flag3.py`：`r5_a_flag3.json` + 实跑日志 |
 | `r5_a_vec13/` | `qemu-fr/tools/probe_r5_a_vec13.py`：`r5_a_vec13.json` + 静态辅助转储 + 6 场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
 | `r5_aux_dma/` | `qemu-fr/tools/probe_r5_aux_dma.py`：`r5_aux_dma.json`/`.log` + `raw_4018_pool.json` |
+| `r17_task1_resume/` | `qemu-fr/tools/probe_r17_task1_resume.py`：`r17_task1_resume.json`（`af_off`/`af_on` 两组 trace 统计/窗口/寄存器快照；大体积 `trace.tr` 已剔除，可由探针重生成） |
 | `r13_d592/` | `probe_r13_d592_natural.py`：`r13_d592_natural.json` |
 | `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |

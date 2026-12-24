@@ -44,6 +44,10 @@
 
 ## 最新进展（2026-12-23）
 
+### Round 17（2026-12-24 上午）
+
+- **更正 R16 Task1 调度误判 + 定位 AF/0x524 两个阻塞点（R17-A）**（[`r17_task1_resume.md`](results/analysis/r17_task1_resume.md)，`probe_r17_task1_resume.py` **24 PASS / 0 FAIL / 32 INFO**，`af_off`/`af_on` 两组只读对照，trace 上限 40M、实跑约 2,173/2,253 万步均未截断）：R16 的 `10M trace` 在返回点前截断，其 `0x081492/0x08149A/0x081516/0x0AD144` 全 0 为伪影；长 trace 下两组均命中并证明 Task1 经 `set_flg(3,0x2000)` 唤醒、入优先级 3 就绪队列（哨兵 `0x459A0/0x459A4` 均指 `0x459FC`，TCB `+0/+4` 回指 `0x459A0`）、调度器 `0xFE830..0xFE844` 选中并返回 `0x081492`。新阻塞 #1：`af_off` 时 Task1 在 `0x0DCD2C/30/32` 轮询 `[0xAF]` bit7（约 152 万次无出口）；开启既有默认关器件 `D300_A_AF=1` 后越过，执行到 `0x081534`。新阻塞 #2：`af_on` 进入 `0x0CE0D6` 后 `0x0CE132 BORL #2,@0x524` 置 bit1、`0x0CE134/136` 轮询 `[0x524]` bit6（约 202 万次、出口 0、`[0x524]=0x02`）；`0x524` 为低 4K 普通 RAM，无器件模型，需查手册/外部完成源，证据不足不造 `D300_A_*` 器件。边界：两组 Task8 TCB `0x4699C` 全 0、`0x0ACB28/0x0ACC12/0x0ACC32` 0 命中。未改 QEMU 模型/未重建。审计：`audit_assertions.py qemu-fr/tools` **131 个探针 0 FAIL / 75 条既有 WARN**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维中 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r17.log`）。
+
 ### Round 4 多路并行推进（2026-12-23 下午）
 
 - **Task 1 调度链纠正与阻塞点**（[`r4_a_task1_chain.md`](results/analysis/r4_a_task1_chain.md)）：宽窗口 trace 纠正 Round 3 的“11 条指令后回调度器”截断口径——Task 1 实际进入初始化函数 `0x081400` 运行约 2 千步后，在 `sys_wai_flg(flag 3, 掩码 0x2000, mode 2)`（调用点 `0x08148C`）阻塞；TCB 状态字写者内核 PC=`0xFEFE0`，TCB `0x0459FC` 字段（`0x459A0`→`0x45C58` 保存区指针、状态字、等待掩码 0x2000 等）逐字对齐；3.0s/4M 步长观测不再二次进入，下游 `0x082334`/`sta_tsk(1,1)`/Task 8 `0x0ACC32` 仍全 0；根因是模型没有任何事件置位 flag 3 的 `0x2000`（`probe_r4_a_task1_chain.py` 17 PASS + 90 INFO）。
