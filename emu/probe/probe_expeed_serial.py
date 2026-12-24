@@ -20,9 +20,9 @@ CS 是否在位、每次突发的时钟数都可复核。
     python probe/probe_expeed_serial.py                        # 跑到 200000 步
     python probe/probe_expeed_serial.py --steps 300000
     python probe/probe_expeed_serial.py --inject-at 191520 --steps 260000
-    python probe/probe_expeed_serial.py --out ../results/expeed_burst_dump.txt
+    python probe/probe_expeed_serial.py --out ../results/legacy/expeed_burst_dump.txt
 
-输出（默认写到 D300-emulator-analysis/results/）：
+输出（默认写到 D300-emulator-analysis/results/legacy/）：
     expeed_burst_dump.txt   人读的帧清单（含 MSB/LSB 两种解释）
     expeed_burst.json       分析脚本的输入（原始帧 + 统计所需的元数据）
 """
@@ -236,7 +236,7 @@ def main():
     if not os.path.exists(fw):
         raise SystemExit("缺固件 %s" % fw)
 
-    out_txt = a.out or os.path.join(EMU, "..", "results", "expeed_burst_dump.txt")
+    out_txt = a.out or os.path.join(EMU, "..", "results", "legacy", "expeed_burst_dump.txt")
     out_json = os.path.splitext(out_txt)[0] + ".json"
 
     m = create(a.machine, dispatch=True) if a.dispatch else create(a.machine)

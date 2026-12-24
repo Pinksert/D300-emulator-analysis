@@ -7,7 +7,7 @@
 #   STEPS=3000000 bash tools/alive_report.sh
 #   ARM=0 MASK=0 bash tools/alive_report.sh # 关掉事件位，做对照
 #
-# 输出（同时写到 results/alive_report.md）：
+# 输出（同时写到 results/realos/alive_report.md）：
 #   - 注入请求 / 受理中断 次数，受理时退回地址的分布
 #   - 5 个等距采样点的 pc / r15 / ps（栈在动就说明真的在跑）
 #   - 是否触发过 PC=0（启动链走到头）
@@ -34,7 +34,7 @@ TIMEOUT="${TIMEOUT:-180}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$(cd "$HERE/.." && pwd)"
 ROOT="$(cd "$SRC/.." && pwd)"
-OUT="$ROOT/results"
+OUT="$ROOT/results/realos"
 mkdir -p "$OUT"
 
 case "$MACH" in

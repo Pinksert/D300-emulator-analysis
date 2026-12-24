@@ -4,11 +4,11 @@
 
     python emu/probe/verify_deviceinfo.py
     python emu/probe/verify_deviceinfo.py --bin data/B3000111.bin \
-        --capture results/ptp_deviceinfo_raw.bin
+        --capture results/ptp/ptp_deviceinfo_raw.bin
 
 ## 为什么需要它
 
-`results/ptp_probe_report.md` 里那份 321 字节 DeviceInfo 是从真机读回来的。
+`results/ptp/ptp_probe_report.md` 里那份 321 字节 DeviceInfo 是从真机读回来的。
 它到底是不是"这版固件能拼出来的那一份"？如果对得上，就说明：
 
   * 真机跑的就是这个镜像（或行为等价的镜像）；
@@ -44,7 +44,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_BIN = os.path.join(ROOT, "data", "B3000111.bin")
-DEFAULT_CAP = os.path.join(ROOT, "results", "ptp_deviceinfo_raw.bin")
+DEFAULT_CAP = os.path.join(ROOT, "results", "ptp", "ptp_deviceinfo_raw.bin")
 
 # 固件里 B 段镜像的装载基址
 LOAD_BASE = 0x40000

@@ -137,8 +137,11 @@ D300-emulator-analysis/
 ├── docs/                    # 阶段文档、升级链归档与进展日志（docs/progress-log.md）
 ├── results/                 # 分析报告、屏幕画廊与探测产物
 │   ├── analysis/            # 121 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
+│   ├── ptp/                 # 真机 PTP 探测报告与原始响应/扫描数据
+│   ├── realos/              # RealOS 活跃任务统计（alive_report.md/.log）
+│   ├── legacy/              # 早期 EXPEED 突发抓包（历史对照）
 │   ├── frbox/               # 历史 frbox 原始输出（存档）
-│   └── ptp_* / alive_report.*  # 真机 PTP 探测与 RealOS 活跃统计原始数据
+│   └── round2_logs/         # Round 2 Flash/升级探针原始日志
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -340,7 +343,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 ### 真机 PTP 探测（Bootloader 边界）
 
-在真实 D300（V1.10）上的全量探测见 [results/ptp_probe_report.md](results/ptp_probe_report.md)：
+在真实 D300（V1.10）上的全量探测见 [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md)：
 
 - 设备使用 PTP 1.0（PIMA 15740:2000）编号，自报 **44 条命令 / 13 个事件 / 21 个属性**（与构造函数 `0x16BC7E` 遍历 `0x1CA028`/`0x1C9F78`/`0x1C9F50` 的结果逐条同序一致）。
 - 静态表 `0x1CADB0`（`0x90E8–0x90F8`，16 条）不在能力表内，真机传输层直接 stall；全空间未发现读内存命令，因此 `0x00000000–0x0003FFFF` Bootloader 无法通过 USB-PTP 读取。
@@ -353,7 +356,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–17 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
 | [`results/analysis/`](results/analysis/README.md) | **121 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
-| [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
+| [`results/`](results/README.md) | 真机 PTP 探测（[`ptp/`](results/ptp/ptp_probe_report.md)）、RealOS 活跃统计（[`realos/`](results/realos/alive_report.md)）、历史 `frbox/` 存档与早期 `legacy/` 数据 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 当前构建入口 + 早期历史说明 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
 > 报告里提到截图/JSON 时使用新路径：`results/analysis/screens/<名字>.png`、`results/analysis/artifacts/<名字>.json`（生成脚本 `ui_gallery_pages.py` / `ui_contact_sheet.py` / `live_op_selftest.py` / `live_ui_selftest.py` / `launcher_selftest.py` / `lang_blocks.py` 的默认输出位置已同步）。
@@ -362,4 +365,4 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 - `data/B3000112.bin` 为 **D300 1.12B 修改版固件**（64GB FAT32 修复 v3，SHA-256 `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61`），发布与下载见 **[D300 1.12b - 64GB FAT32 patch v3 (B3000112)](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)**；文件说明见 [data/README.md](data/README.md)。
 - `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。`data/*.bin`（含 `B3000112` 修改版）仅用于本地 QEMU 探针与回归研究，不提供分发许可保证，合规性由使用者自行判断。
-- 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/README.md](qemu-fr/docs/README.md)（工程专题索引）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/README.md](results/README.md) · [results/analysis/ui_gallery.html](results/analysis/ui_gallery.html)（屏幕画廊）· [results/ptp_probe_report.md](results/ptp_probe_report.md) · [docs/README.md](docs/README.md) · [docs/progress-log.md](docs/progress-log.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（构建入口与历史说明）。
+- 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/README.md](qemu-fr/docs/README.md)（工程专题索引）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/README.md](results/README.md) · [results/analysis/ui_gallery.html](results/analysis/ui_gallery.html)（屏幕画廊）· [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md) · [docs/README.md](docs/README.md) · [docs/progress-log.md](docs/progress-log.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（构建入口与历史说明）。

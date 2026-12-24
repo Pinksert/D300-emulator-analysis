@@ -141,7 +141,7 @@
  * ---- boot stub（替身，**不是**原始 bootloader 字节）----
  *
  * 背景：0x00000000–0x0003FFFF 这段 boot 区拿不到（PTP 探测结论见
- * results/ptp_probe_report.md），所以 QEMU 现在是"跳过 boot、直接把 PC
+ * results/ptp/ptp_probe_report.md），所以 QEMU 现在是"跳过 boot、直接把 PC
  * 设成固件入口"。这样能跑，但复位路径是假的：TBR 一开始就是固件自己的
  * 0xEFC00，等于假设 boot 已经做完了一切。
  *

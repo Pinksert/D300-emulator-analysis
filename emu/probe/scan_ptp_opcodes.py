@@ -3,7 +3,7 @@
 """scan_ptp_opcodes.py —— 在 B3000111.bin 里找 PTP 操作码分发表（并如实报告找不到）。
 
     python probe/scan_ptp_opcodes.py
-    python probe/scan_ptp_opcodes.py --out ../results/ptp_scan_report.txt
+    python probe/scan_ptp_opcodes.py --out ../results/ptp/ptp_scan_report.txt
 
 ## 为什么这个脚本可能"什么也没找到"，而那本身是结论
 
@@ -46,7 +46,7 @@ EMU = os.path.dirname(HERE)
 ROOT = os.path.dirname(EMU)
 
 DEFAULT_BIN = os.path.join(ROOT, "data", "B3000111.bin")
-DEFAULT_OUT = os.path.join(ROOT, "results", "ptp_scan_report.txt")
+DEFAULT_OUT = os.path.join(ROOT, "results", "ptp", "ptp_scan_report.txt")
 
 # 标准 PTP 操作码（PIMA 15740 + 常见扩展）
 STD_OPS = {

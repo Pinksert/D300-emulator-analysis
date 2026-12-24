@@ -1,7 +1,7 @@
 # 权限门 `0x9F59EE68` 追踪 + boot stub 复现
 
 日期：2026-12-06
-前置：[`results/ptp_probe_report.md`](../../results/ptp_probe_report.md)（真机 PTP 探测）
+前置：[`results/ptp/ptp_probe_report.md`](../../results/ptp/ptp_probe_report.md)（真机 PTP 探测）
 工具：`hw/fr/d300_watch.c`（新增）、`tools/parity_boot.sh`（新增）
 
 ---

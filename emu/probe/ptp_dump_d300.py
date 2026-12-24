@@ -55,7 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EMU = os.path.dirname(HERE)
 ROOT = os.path.dirname(EMU)
 LOCAL_B = os.path.join(ROOT, "data", "B3000111.bin")
-OUT_DIR = os.path.join(ROOT, "results")
+OUT_DIR = os.path.join(ROOT, "results", "ptp")
 
 VID_NIKON = 0x04B0
 PID_D300 = 0x041A
@@ -69,7 +69,7 @@ CT_RESPONSE = 3
 # 比 MTP(PTP 1.1) 整体 +1：GetDeviceInfo 在 0x1001 而不是 0x1000，
 # OpenSession 在 0x1002 而不是 0x1001。0x1000 在 PTP 1.0 里是保留码，
 # 真机对它 stall —— 这不是 bug，是规范差异。固件分发表从 0x1001 起
-# （见 results/ptp_scan_report.txt 的 0x1CA028），与此完全一致。
+# （见 results/ptp/ptp_scan_report.txt 的 0x1CA028），与此完全一致。
 OP_GET_DEVICE_INFO = 0x1001
 OP_OPEN_SESSION = 0x1002
 OP_CLOSE_SESSION = 0x1003

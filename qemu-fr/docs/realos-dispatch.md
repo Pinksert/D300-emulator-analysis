@@ -522,7 +522,7 @@ ARM=0 MASK=0 bash tools/alive_report.sh   # 关掉事件位做对照
 ```
 
 它一次给出：注入请求数、受理中断数、是否撞 `PC=0`、受理时退回地址分布、
-5 个等距采样点的 `pc/r15/ps`，并写 `results/alive_report.md`。
+5 个等距采样点的 `pc/r15/ps`，并写 `results/realos/alive_report.md`。
 
 判据写进脚本了：**受理次数 > 0 且没撞 `PC=0`** 才算"事件驱动着在跑"。
 

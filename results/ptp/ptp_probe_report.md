@@ -220,7 +220,7 @@ DSC_7400.NEF … DSC_7438.NEF   38 张，11–15 MB
 | # | 路径 | 可行性 | 说明 |
 |---|---|---|---|
 | 1 | **硬件直读 flash** | 高 | 拆机夹 SPI/NAND 读取，是唯一能拿到 boot 区全量的办法。风险：拆机。 |
-| 2 | ~~服务模式~~ | **已排除** | 2026-12-07 复查（见 [`qemu-fr/docs/gate-and-boot-stub.md`](../qemu-fr/docs/gate-and-boot-stub.md)）：DeviceInfo 的构造函数 `0x16BC7E` 被写死成三张表（`0x1CA028` 19 条 + `0x1C9F78` 21 条 + `0x1C9F50` 4 条 = 44 条），结构上不可能宣告 `0x90E8–0x90F8`。`0x1CADB0` 是死表，USB-PTP 侧没有开关可拨。 |
+| 2 | ~~服务模式~~ | **已排除** | 2026-12-07 复查（见 [`qemu-fr/docs/gate-and-boot-stub.md`](../../qemu-fr/docs/gate-and-boot-stub.md)）：DeviceInfo 的构造函数 `0x16BC7E` 被写死成三张表（`0x1CA028` 19 条 + `0x1C9F78` 21 条 + `0x1C9F50` 4 条 = 44 条），结构上不可能宣告 `0x90E8–0x90F8`。`0x1CADB0` 是死表，USB-PTP 侧没有开关可拨。 |
 | 3 | **仿真器补全** | 高 | Bootloader 的**行为**可以在 QEMU 里用现有 A/B 镜像 + boot stub 复现，不必拿到原始字节。已落地：`D300_BOOT_STUB=1` + `tools/parity_boot.sh`。 |
 | 4 | PTP 漏洞利用 | 低 | `SendObjectInfo` 伪造句柄指向内存属于漏洞利用，越界且不可控，不建议。 |
 
@@ -251,14 +251,14 @@ python emu/probe/verify_deviceinfo.py
 原始输出存档：
 
 ```
-results/ptp_device_info.txt        DeviceInfo 解析结果
-results/ptp_deviceinfo_raw.bin     321 字节原始数据集
-results/ptp_sweep_std.txt          0x1001–0x100F 扫描
-results/ptp_sweep_9000.txt         0x9000–0x90BF 扫描
-results/ptp_sweep_90c0.txt         0x90C0–0x90FF 扫描（含第二轮带参）
-results/ptp_sweep_9100.txt         0x9100–0x91FF 扫描
-results/ptp_probe_9200.txt         0x9200–0x9206 带参探测
-results/ptp_probe_9800.txt         0x9801–0x9805 带参探测
-results/ptp_probe_auto.txt         --probe-list auto（按真机能力表全量探测）
-results/ptp_90ca_blob.bin          0x90CA 返回的 185 个厂商属性码
+results/ptp/ptp_device_info.txt        DeviceInfo 解析结果
+results/ptp/ptp_deviceinfo_raw.bin     321 字节原始数据集
+results/ptp/ptp_sweep_std.txt          0x1001–0x100F 扫描
+results/ptp/ptp_sweep_9000.txt         0x9000–0x90BF 扫描
+results/ptp/ptp_sweep_90c0.txt         0x90C0–0x90FF 扫描（含第二轮带参）
+results/ptp/ptp_sweep_9100.txt         0x9100–0x91FF 扫描
+results/ptp/ptp_probe_9200.txt         0x9200–0x9206 带参探测
+results/ptp/ptp_probe_9800.txt         0x9801–0x9805 带参探测
+results/ptp/ptp_probe_auto.txt         --probe-list auto（按真机能力表全量探测）
+results/ptp/ptp_90ca_blob.bin          0x90CA 返回的 185 个厂商属性码
 ```
