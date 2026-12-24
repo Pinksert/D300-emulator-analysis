@@ -1,6 +1,6 @@
 # Known Issues
 
-> 2026-12-24 整理：本文件只维护**当前**仍开放的已知问题、验证边界与高频方法论陷阱；逐轮取证细节已移入 [`docs/archive/known-issues-round-log.md`](docs/archive/known-issues-round-log.md)（2026-12-24 整理前全文快照，含 Round 1–17），更早的 KI#1–#422 台账见 [`docs/archive/known-issues-history.md`](docs/archive/known-issues-history.md)。旧文档中的 `KNOWN_ISSUES.md` 第 N 条 / `KI#N` / `§一..§六` 均指上述归档文件；当前活跃问题以本文件为准。
+> 2026-12-24 整理：本文件只维护**当前**仍开放的已知问题、验证边界与高频方法论陷阱；逐轮取证细节已移入 [`docs/archive/known-issues-round-log.md`](docs/archive/known-issues-round-log.md)（2026-12-24 整理前全文快照，含 Round 1–17；Round 18 起见 `docs/progress-log.md`），更早的 KI#1–#422 台账见 [`docs/archive/known-issues-history.md`](docs/archive/known-issues-history.md)。旧文档中的 `KNOWN_ISSUES.md` 第 N 条 / `KI#N` / `§一..§六` 均指上述归档文件；当前活跃问题以本文件为准。
 
 状态标记：`[OPEN]` 未解决/未闭环　`[PARTIAL]` 部分修复但仍有边界　`[BOUNDARY]` 模型或证据边界
 `[GOTCHA]` 方法论陷阱　`[WONTFIX]` 范围外/结构性限制　`[FIXED]` 已修复并有回归
@@ -13,13 +13,13 @@
 |---|---|---|
 | 唯一运行时 | QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）；`emu/frbox` 仅作只读 Oracle | [`README.md`](README.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh`，Round 17 复跑 `gate_r17.log`） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：131 个工具 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh`，Round 18 复跑 `gate_r18.log`） | `gate_all.sh`、[`README.md`](README.md) |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：135 个工具 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **121 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | `0fe44b0`（README 整理）；最近技术轮次 `9a1e023`（Round 17，未改 QEMU 模型、未重建） | `git log` |
+| 专题报告 | **125 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 18（2026-12-24，新增默认关 `D300_A_XFER524`/`D300_A_XFER534` 并增量重建） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -53,7 +53,7 @@
   [`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)、
   [`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)。
 
-**A 侧 Task1 启动链：最新阻塞在 `0x524` bit6**
+**A 侧 Task1 启动链：`0x524/0x534` 握手阻塞已按模式近似放行，当前卡在 `0x0CAA9C` 软件循环**
 
 - **任务调度链本身已验证（Round 17 更正 R16）**：40M 逐指令 trace（`af_off`/`af_on` 两组约
   21.7M/22.5M 步，均未截断）证明 Task1 经 `set_flg(3,0x2000)` 唤醒后确实入优先级 3 就绪队列
@@ -62,22 +62,37 @@
   在返回点前截断，其“唤醒后未调度/未入队”结论作废。
 - **阻塞 #1（已越过）**：`0x0DCD2C/30/32` 轮询 `[0xAF]` bit7（约 152 万次无出口）；开启既有
   默认关器件 `D300_A_AF=1`（写 bit1→置 bit7）后经 `0x0DCD34` 执行到 `0x081534`。
-- **阻塞 #2（当前卡点）**：`0x0CE0D6`（由 `0x08157E` 经 Task1 调用）先
-  `0x0CE132 BORL #2,@0x524` 置 bit1，随后 `0x0CE134 BTSTH #4,@0x524`（mask `0x40` = bit6）
-  ↔ `0x0CE136 BEQ 0x0CE134` 自环；实测轮询约 202 万次、出口 `0x0CE138` 0 次、`[0x524]=0x02`。
-  `0x524` 在低 4K `d300-a.mmio` 为普通 RAM，无器件模型。
-- **下一步**：查 FR/MB91F109 外设手册或追 `0x0CE0D6` 调用链与同组寄存器 `0x521/0x526/0x527/0x528`
-  及外部完成源；证据不足前不新增 `D300_A_*` 伪器件。Task1 通过后还需继续追 Task8 创建链
-  `0x0ACB28/0x0ACC12/0x0ACC32` 与 A 侧待发命令位图 `0x3F8C6..0x3F8CF` 的置位条件。
-- **Task6 `flag4=0x780` 仍 WAITING**：等待点 `0x0A7FC6 wai_flg(4,0x780,2)`；A vec 0x25 槽
-  `0x3F07C=0xA93AE` 仅 2 写者（注册 `0xA8220`、清槽 `0xA82C2`），vec 0x11 槽 `0x3F020=0xA9560`
-  6 写者；`[0x560]` bit3 无低字节直接置位写者（固件仅 bit7/bit1 RMW），疑为外设挂起位。
-  vec 0x25 不是 A 侧显示/DMA 完成中断（B 侧 vec 0x25=`0x042AD2` 才是 `D300_DISP_DONE_IRQ`）。
-  证据不足，不造伪事件/伪寄存器。
+- **阻塞 #2/#3（Round 18 已放行，模式近似非硅级确认）**：`0x0CE0D6`（由 `0x08157E` 经 Task1
+  调用）先 `0x0CE132 BORL #2,@0x524` 置 bit1，随后 `0x0CE134 BTSTH #4,@0x524`（mask `0x40`）
+  ↔ `0x0CE136 BEQ 0x0CE134` 自环；放行后同类轮询 `0x0CA89C/9E/A0` 卡 `[0x534]` bit6
+  （R17 实测 0x524 轮询约 202 万次、`[0x524]=0x02`）。oracle `emu/frbox/dev_xfer.py` 已把
+  `0x524`/`0x534` 与 `0xAF`/`0x174` 同列为“启动位 `0x02`→完成位 `0x40/0x80`”握手近似模型。
+  据此在 `nikon_d300.c` 新增两个**默认关**同构器件：`D300_A_XFER524=1`（1 字节映射 `0x000524`）
+  与 `D300_A_XFER534=1`（`0x000534`），写 bit1(`0x02`) 后读回完成位 bit6(`0x40`)，不发中断、
+  不改默认行为；仅作模式近似，不代表已确认硅级外设身份。`probe_r18_task1_xfer.py` 三组对照
+  （**22 PASS / 0 FAIL / 82 INFO**，trace 21.2M/21.1M/25.6M 均未截断）：base 复现 `0x0CE136`
+  轮询 2,027,035 次；`xfer524` 越过 0x524（出口 1，`[0x524]=0x42`）后卡 `0x534` 轮询 2,077,926
+  次；`xfer_both` 越过 0x534（出口 5，`[0x534]=0x42`）并进入 `0x0CA8F2` 清数组循环 /
+  `0x0CAABC` 扫描循环（终态 PC `0x0CAA9C`）。
+- **当前卡点与 Task8**：Task8 创建链 `0x0ACB28/0x0ACC12/0x0ACC32` 三组均 0 命中，Task8 TCB
+  `0x4699C` 前 8 字仍全 0（Task8 尚未创建）。需继续拆 `0x0CA8F2/0x0CAABC/0x0CAA9C` 循环的
+  退出/阻塞条件（等待哪个 flag/消息/外设完成位），再推进 Task8 创建链与 A 侧待发命令位图
+  `0x3F8C6..0x3F8CF` 置位条件。
+- **Task6 `flag4=0x780` 仍 WAITING（Round 18 复核）**：等待点 `0x0A7FC6 wai_flg(4,0x780,2)`；
+  A vec 0x25 槽 `0x3F07C=0xA93AE` 仅 2 写者（注册 `0xA8220`、清槽 `0xA82C2`），vec 0x11 槽
+  `0x3F020=0xA9560` 6 写者；`[0x560]` bit3 无低字节直接置位写者（固件仅 bit7/bit1 RMW），
+  疑为外设挂起位。R18-B 用 R17 完整环境 + `D300_A_AF=1` 与 40M trace 重跑 base 两组
+  （19.60M/19.60M 步）及 xfer_on 组（+`D300_A_XFER524/534`，23.82M 步），三组均未截断：
+  vec 0x25/0x11 受理 0、派发器/回调/`set_flg(4,0x400)` 站点 0 命中、Task6 TCB `0x45AD8`
+  state `0x00100004`/wait `0x780`、flag4 位模式字 `0x45C70=0`、`[0x560]=0x80` 全不变；
+  **零命中已排除 R16 的 10M 截断与 AF 阻塞两个伪影**。B 固件 vec 0x25=`0x042AD2` 是显示完成链，
+  与 A 侧不同处理器无关；模型仍无 vec 0x11/0x25 请求源与 `0x560` 块器件。
 - **低端端口区**：`0x40000..0x4005F` 当前为普通零初始化 RAM、无 MMIO 建模；A 侧 vec
   `0x13/0x14/0x19/0x1A` 槽 `0x3F028/2C/40/44` 依赖端口 `0x41/0x43/0x56/0x57`，模型无对应通道；
   空槽注入只会落默认桩 `0x081336`（R5 实测）。
-- 详见 [`r17_task1_resume.md`](results/analysis/r17_task1_resume.md)、
+- 详见 [`r18_task1_xfer.md`](results/analysis/r18_task1_xfer.md)、
+  [`r18_flag4_source.md`](results/analysis/r18_flag4_source.md)、
+  [`r17_task1_resume.md`](results/analysis/r17_task1_resume.md)、
   [`r16_task1_gates.md`](results/analysis/r16_task1_gates.md)、
   [`r16_flag4_src.md`](results/analysis/r16_flag4_src.md)、
   [`r15_flag4_chain.md`](results/analysis/r15_flag4_chain.md)、
@@ -105,13 +120,26 @@
 - **即时闸门**：状态机 A 入口两道 `ref_tsk` 闸 `0x13852A`(T19)/`0x13850C`(T22)；运行期
   T19(TCB `0x68000454`)、T22(TCB `0x680004D8`) 的 `TCB+8` 均为 `0x00000010`（dormant），
   挡住状态机 A。四个门控字节 `C61C/D4DC/5AAE/705A` 在启动与按键期间无非零写。
-- **上游未闭环**：T7 阻塞在 `0x175270 twai_flg(12,0xA2A05E1C,OR=2)`，bit5 唯一立即数写者
-  `0x1680A6 set_flg(12,0x30)`（命令 `0x100C` 处理器 `0x167EC0`）；启动链静态为
-  `flag12→T7→0x1756FE→0x175714→0x1961E0(A0284 bit7)→starter 0x19636A→0x1963AE(T19)→0x1963EC`，
-  但自然场景 T7 未进入。T22 唯一启动封装 `0x242B8A` 有 8 处调用者；`0x9F5A0284` bit7 唯一直接
-  置位 RMW 在 `0x1961E8`，自然场景命中 0。T19 启动器被 `0x9F58D09B` bit7 门控，而该字节是
-  IPC `cmd 0x31` 缓冲（handler `0x12ECE2` 置 flag3 bit22），需真实 A↔B 帧回填。
-- 详见 [`key_physical_nav.md`](results/analysis/key_physical_nav.md)、
+- **上游未闭环（Round 18 修正自然启动基线）**：按 `probe_natural_boot_tasks.py` 推荐组合
+  （`D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1 D300_DUAL60_DEV=1
+  D300_DUAL60_STATUS=0x8C`、`D300_KEY=1`、`-global fr-cpu.tick-every=10000`，不用
+  `D300_CF`/`D300_TIMER_*`）重跑 idle/press 两轮（12.80M/11.66M 步，均未截断）完整复现自然启动
+  基线：T7 入口 `0x175192` 命中 1（step 384,447），进入 `0x175270 twai_flg(12,0xA2A05E1C,OR=2)`
+  等待（命中 2，首达 446,702）；TCB `0x68000244` state `0x00100004`、waiptn `0xA2A05E1C`、
+  backptr `0x68000968`（flag12 对象）；T5 入口 `0x12DFAE` 1，TCB `0x680001EC` WAITING；
+  T19/T22 TCB 仍 `0x10` dormant，入口 `0x1963EC`/`0x242DA0` 0 命中。**窗口内 T7 未被唤醒**：
+  `0x1756FE`（pol bit5）、`0x175714`、间接 `0x1961E0`、starter `0x19636A`/`0x1963AE`、T22
+  网关/八调用者/launcher、命令调度链 `0x16BDA8`/`0x167EC0`/`0x1680A6`/`0x1646A8` 全部 0 命中。
+  flag12 位图 `0x68000970` 基线=末态 `0x1`（仅 bit0），bit5(0x20) 未置位；按 OK（线 `0x02`）
+  两轮状态完全一致。静态复核：命令表 `0x1CA080→0x167EC0`（0x100C）、`0x1CA030→0x1646A8`
+  （0x1002）；0x100C handler 需 `r4==2` 且 `[0x9F5A106B]==2` 才到 `0x1680A6 set_flg(12,0x30)`；
+  `0x175708 bne` 目标 = `0x175714`，但 `pol_flg` 返回极性仍待 T7 越过 `0x1756FE` 后由 trace 定论；
+  命令 0x100C/0x1002 投递者未定位（GP 块 `0x9F59EE68` 末态全 0，队列锚点无入队写）。
+- **方法学陷阱（R18-C 实证）**：把内核 RAM 词 `0x68000970` 挂进 `D300_WATCH` 的 1 字节影子
+  窗口会截断/重定向早期内核写，B 启动在 ~191k 步 `reti PC=0 → 0xffffff90` 卡死；内核 RAM
+  应改用 GDB 只读快照观测（SDRAM/MMIO 地址可正常挂 watch）。
+- 详见 [`r18_key_flag12.md`](results/analysis/r18_key_flag12.md)、
+  [`key_physical_nav.md`](results/analysis/key_physical_nav.md)、
   [`key_physical_nav_r2.md`](results/analysis/key_physical_nav_r2.md)、
   [`key_physical_nav_r3.md`](results/analysis/key_physical_nav_r3.md)、
   [`r3_key_gate.md`](results/analysis/r3_key_gate.md)、
@@ -131,10 +159,18 @@
 - **自然触发尝试**：boot+CF、配方 A（事件 `0x00400000`）、配方 B（事件 `0x00080000`）三场景，
   辅助块 Wa 日志只有启动期零写者留痕，无武装位/GO 命令写；描述符 RAM
   `0x9E6C4900..+0x22100` 非零字 0 条。
+- **Round 18 复核（`r18_aux_dma.md`，8 PASS / 0 FAIL / 21 INFO，三场景 trace 20.92M/27.14M/11.23M
+  均未截断）**：静态可达性维持 R2（aux3 5 PC 全任务根不可达；aux1/2 6 PC 经 T2 `0x1200AC`/T4 `0x126454`
+  函数级可达；`0x14DDE6` 不可达）；A 固件 `A3000111.bin` 对三块 aux/主 DMA 基址零代码引用，且
+  `d300-a` 不实例化 dispdone/aux 设备（A 侧“0 条”仅窗口未映射口径）；B 自然启动 T2/T4 入口各
+  命中 1 次但下游配置函数分支未走入，aux 块无武装/GO 写、描述符 RAM 非零 0、vec 0x27 受理 0、
+  ISR `0x042C9E` 0 命中。命令字位级仅部分推断：`0x4000`=GO、`0x0020`=完成后保留、`0x0080`=
+  子路径选择；`0x40` 位与源/目的/长度字段归属仍未证。
 - **未闭环**：aux3 与 aux1/2 真实外设身份（成像/预览搬运、USB/MTP-PTP、HDMI 候选）未定；
   描述符字段归属（源/目的/长度）与命令字 `0x20/0x40/0x80` 位级含义未解码；描述符缓冲在模型
   RAM 空洞内，已加默认关 `D300_AUX_DESC_RAM=1` 观测窗口；模型仍是“写命令即完成”的零延迟近似。
-- 详见 [`aux_dma_semantics.md`](results/analysis/aux_dma_semantics.md)、
+- 详见 [`r18_aux_dma.md`](results/analysis/r18_aux_dma.md)、
+  [`aux_dma_semantics.md`](results/analysis/aux_dma_semantics.md)、
   [`aux_dma_round2.md`](results/analysis/aux_dma_round2.md)、
   [`aux_dma_writers.md`](results/analysis/aux_dma_writers.md)、
   [`r5_aux_dma.md`](results/analysis/r5_aux_dma.md)。
@@ -212,22 +248,25 @@
   定向测试与带反向对照的器件 gate 为准。
 - **替身/夹具**：`D300_FW_PEER`/`D300_FW_DEV`/`D300_DEV5C`、`D300_CF_CIS22`、
   `D300_DUAL60_STATUS`、`D300_EVT`、`D300_CTR5C_SOCK`、`D300_DISP_DONE_IRQ`、
-  `D300_DISP_DONE_DELAY_US`、`D300_SER50_BAUD*`、`D300_A_D592`、`D300_A_TICK2` 等均为可配置
-  夹具/模型入口；`evtat-set`、`D300_TIMER_TICK`、`D300_TICK_INJECT` 等是测试桩。完整环境变量/
-  桩入口清点见 `results/analysis/artifacts/boundary_audit_round2.json` 与
+  `D300_DISP_DONE_DELAY_US`、`D300_SER50_BAUD*`、`D300_A_D592`、`D300_A_TICK2`、
+  `D300_A_XFER524`/`D300_A_XFER534` 等均为可配置夹具/模型入口；`evtat-set`、`D300_TIMER_TICK`、
+  `D300_TICK_INJECT` 等是测试桩。完整环境变量/桩入口清点见
+  `results/analysis/artifacts/boundary_audit_round2.json` 与
   [`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)；未文档化项以
-  `tools/audit_boundaries.py` 为准（2026-12-22 实测 `device_vars=106`、
-  `undocumented_device=0`）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
+  `tools/audit_boundaries.py` 为准（Round 18 实测 `device_vars=121`、`undocumented_device=1`，
+  为既有探针 `D300_R5_EXTRA_SCEN`）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
 - **观测替代 PASS**：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计是 INFO；恒真断言
   `check(..., True)`/`or True`/`assert True`/自比较/`assertTrue(True)` 已由
-  `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **131 个 `.py` 工具 PASS，75 条既有 WARN**
+  `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **135 个 `.py` 工具 PASS，75 条既有 WARN**
   为清理/轮询/误报等待复核）；`audit_assertions_selftest.py` 以 13 条坏样例 + 7 条合法样例做
   负/正对照；不得再以恒真记录充数。
 - **屏幕证据**：180 个上下文/画廊像素用于回归与展示，不代表固件全部约 7MB 代码路径已覆盖；
   早期“覆盖率 0.144%”是 frbox 20M 步采样，已作废且不可作为当前度量。
 - **模型自证与替身**：`+0x00` 旧辅助 DMA 触发、CTR5C 整帧/逐字节人工注入帧、
   `d300_ab_bridge.py` 的 `[CODEC/SKELETON]`、`D300_A_TICK2` vec 0x3F 坏槽跑飞路径都不是自然
-  固件往返/自然事件证明；`D300_A_AF=1` 是既有默认关器件，R17 探针显式开启。
+  固件往返/自然事件证明；`D300_A_AF=1` 是既有默认关器件，R17 探针显式开启；
+  `D300_A_XFER524`/`D300_A_XFER534` 是 R18 新增默认关的同构握手**模式近似**器件（非硅级身份
+  确认），须在结论中带条件说明。
 
 ### 8. `[WONTFIX]` 范围外/结构性限制
 
@@ -256,9 +295,10 @@
 | 显示/DMA 自然入口 | vec 0x25/0x27、屏 261 回调、延迟/忙中重装/reset 已回归 | `ac50_vec25_natural_entry.md`、`vec25_delay_aux_screen261.md` |
 | 按键矩阵 | 7 根输入线 + mode2 + ROM 键码表 84/84；R3–R5 收敛到 T19/T22 dormant 与 T7 flag12 闸门，自然导航仍阻塞（见 §1.2） | `key_matrix_full.md`、`key_physical_nav*.md`、`r5_t7_flag12.md` |
 | B-CPU IPC/EVT | CTR5C socket 帧口、逐字节 RX/TX 端到端、EVT `0x60/0x61` 锁存已实现并 17/17 PASS；真实链路未通（见 §1.1） | `ctr5c_ipc_byte_mode.md`、`d300_ab_ipc_static_audit.md`、`d300_ab_ipc_round2.md` |
-| A 侧 Task1 调度链 | R17 40M trace 更正 R16：`set_flg(3,0x2000)` 唤醒后已就绪入队并被调度回 `0x081492`；当前阻塞 `0x524` bit6（见 §1.1） | `r17_task1_resume.md`、`r16_task1_gates.md` |
-| Task6 flag4/回调槽 | vec 0x25 槽 `0x3F07C` 仅 2 写者、vec 0x11 槽 `0x3F020` 6 写者；`[0x560]` bit3 无直接置位写者，flag4 仍 0（见 §1.1） | `r14_flag4_sites.md`、`r15_flag4_chain.md`、`r16_flag4_src.md` |
-| 辅助 DMA | 三块窗口/状态位/W1C/vec27 语义与 aux3/aux1/2 写序列已建模；自然流程 0 命中（见 §1.3） | `aux_dma_writers.md`、`aux_dma_semantics.md`、`aux_dma_round2.md` |
+| A 侧 Task1 调度链 | R18 新增默认关 `D300_A_XFER524/534` 放行 0x524/0x534 后进入 `0x0CA8F2/0x0CAABC` 循环（终态 `0x0CAA9C`），Task8 TCB 仍全 0（见 §1.1） | `r18_task1_xfer.md`、`r17_task1_resume.md`、`r16_task1_gates.md` |
+| Task6 flag4/回调槽 | vec 0x25 槽 `0x3F07C` 仅 2 写者、vec 0x11 槽 `0x3F020` 6 写者；`[0x560]` bit3 无直接置位写者，flag4 仍 0；R18 三组 40M trace 排除截断/AF 伪影（见 §1.1） | `r18_flag4_source.md`、`r14_flag4_sites.md`、`r15_flag4_chain.md`、`r16_flag4_src.md` |
+| 辅助 DMA | 三块窗口/状态位/W1C/vec27 语义与 aux3/aux1/2 写序列已建模；R18 自然流程仍 0 命中（见 §1.3） | `r18_aux_dma.md`、`aux_dma_writers.md`、`aux_dma_semantics.md`、`aux_dma_round2.md` |
+| 物理按键自然基线 | R18 修正场景后 T7 进入 `0x175270` 等待（flag12 位图 `0x1`、bit5 未置位），T19/T22 dormant（见 §1.2） | `r18_key_flag12.md`、`r5_t7_flag12.md` |
 | 串口位时序 | SER50 默认关的模型级位时序层（边沿/计数/虚拟时间戳/停滞锁存），8/8 PASS；非自主逐位波形（见 §1.4） | `ser50_baud_timing.md` |
 | Flash 失败/长忙 | 失败路径无记录落盘/无回拷 6/6、长忙虚拟时钟 13/13、CIS22 边界复核（见 §1.5） | `flash_upgrade_round2.md` |
 | 29 任务状态 | 11 个 dormant 任务逐项溯源（8/12/13/14/15/18/19/22/23/24/25），flag6/显示队列两条模型缺口 | `natural_boot_tasks_round2.md` |
@@ -286,6 +326,9 @@
 11. **硬件/工具代码同源**：Oracle 与 QEMU 共模契约不能当独立规格；核心结论要给独立静态/手册证据。
 12. **trace 窗口不够长会制造假阴性**：R16 用 10M trace 误判 Task1 未续跑，R17 扩到 40M 后推翻；
     报告零命中前必须确认 trace 未截断，并优先用只读长窗口/对照组复核。
+13. **内核 RAM 挂字节 watch 会破坏启动**：把 B 侧内核 RAM 词 `0x68000970` 挂进 `D300_WATCH`
+    的 1 字节影子窗口会截断早期内核写，boot 在 ~191k 步 `reti PC=0` 后卡死（R18-C 单地址
+    bisect 定位）；内核 RAM 用 GDB 只读快照，勿挂 watch。
 
 ---
 
@@ -302,8 +345,8 @@
 | `realos-systemcalls.properties` | 6,102 B | RealOS 系统调用编号表 |
 | `README.md` | 1,305 B | 数据来源与校验说明 |
 
-`results/analysis/` 当前含 **121 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
-（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r17_*`
+`results/analysis/` 当前含 **125 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
+（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r18_*`
 子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。完整清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
 

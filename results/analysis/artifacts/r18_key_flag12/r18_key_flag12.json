@@ -1,0 +1,236 @@
+{
+  "round": "R18-C",
+  "date": "2026-12-24",
+  "scene": "natural-boot（D300_DISPATCH/EXPEED_PORTS/SER50_IRQ/DUAL60_DEV=1, DUAL60_STATUS=0x8C, tick-every=10000）；旧 CF+TIMER_TICK 场景已替换",
+  "scope": "物理按键到菜单导航链：T7 flag12 / T19 / T22 上游复查（KNOWN_ISSUES §1.2）",
+  "params": {
+    "trace_limit": 40000000,
+    "run_step_target": 10000000,
+    "run_wall_sec": 8.0,
+    "pre_sec": 1.2,
+    "machine": "d300-b",
+    "firmware": "data/B3000112.bin",
+    "qemu_src": "/home/poohfch/d300work/r18_key/qemu-system-fr.natural"
+  },
+  "static": {
+    "pass": 11,
+    "fail": []
+  },
+  "cases": {
+    "idle": {
+      "tag": "idle",
+      "keys": 0,
+      "flag12_base": 1,
+      "bytes": {
+        "D09B": 0,
+        "A0284": 0,
+        "D08F": 0,
+        "A106B": 0,
+        "S05E": 0,
+        "S05A": 0,
+        "D451": 0,
+        "D452": 0,
+        "D453": 0,
+        "D078": 160,
+        "D098": 0
+      },
+      "flag12": 1,
+      "ready": 0,
+      "cur": 1744832012,
+      "gp": {
+        "cmd_u16": 0,
+        "ptr_9C": 0,
+        "chk_A4": 0
+      },
+      "tcbs": {
+        "T5": {
+          "raw": "680008d8680003fc001000040004000200000000000000749f803690ffffffff",
+          "backptr": 1744832728,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 116
+        },
+        "T7": {
+          "raw": "6800096868000968001000040006000200000000a2a05e1c9f805a78ffffffff",
+          "backptr": 1744832872,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 2728418844
+        },
+        "T19": {
+          "raw": "680004546800045400000010000a000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831572,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        },
+        "T22": {
+          "raw": "680004d8680004d800000010000c000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831704,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "final_pc": "0x0407DC",
+      "disp": 1396,
+      "ser_word": true,
+      "ser_evt": true,
+      "d60_sts": true,
+      "accepts": {
+        "18": 1256,
+        "3F": 662,
+        "2C": 1
+      },
+      "watch_txt": "# d300-watch base=0x9f58d09b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a0284 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d08f len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a106b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705e len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705a len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d451 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d452 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d453 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d098 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d088 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\nW step=44687 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00040384\nW step=47354 addr=0x9f5a0284 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75416 addr=0x9f59705e size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75419 addr=0x9f59705a size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d451 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d453 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106091 addr=0x9f58d098 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106100 addr=0x9f58d08f size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106103 addr=0x9f58d088 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106115 addr=0x9f58d078 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=257294 addr=0x9f58d078 size=1 old=00 new=a0 pc=0x001204D0\nW step=446313 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00198038\nW step=1549286 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00170A52\n",
+      "trace": {
+        "steps": 12804315,
+        "truncated": false,
+        "counts": {
+          "T5_entry_0x12DFAE": 1,
+          "T7_entry_0x175192": 1,
+          "T19_entry_0x1963EC": 0,
+          "T22_entry_0x242DA0": 0,
+          "twai12_block_0x175270": 2,
+          "pol12_bit5_0x1756FE": 0,
+          "ind_call_0x175714": 0,
+          "func_0x1961E0": 0,
+          "borh_A0284_0x1961E8": 0,
+          "starter_0x19636A": 0,
+          "sta_tsk19_0x1963AE": 0,
+          "func2_0x196222": 0,
+          "gate_T22_0x137EB0": 0,
+          "caller_0x137EC4": 0,
+          "caller_0x138096": 0,
+          "caller_0x138114": 0,
+          "caller_0x13816A": 0,
+          "caller_0x13818E": 0,
+          "caller_0x1381BE": 0,
+          "caller_0x13826A": 0,
+          "caller_0x19620E": 0,
+          "launcher_0x242B8A": 0,
+          "handler_0x1646A8": 0,
+          "sched_0x16BDA8": 0,
+          "tbl_lookup_0x16BD86": 0,
+          "ind_call_0x16BE1C": 0,
+          "handler_0x167EC0": 0,
+          "setflg_bit45_0x1680A6": 0
+        },
+        "first": {
+          "T5_entry_0x12DFAE": 256461,
+          "T7_entry_0x175192": 384447,
+          "twai12_block_0x175270": 446702
+        }
+      }
+    },
+    "press": {
+      "tag": "press",
+      "keys": 2,
+      "flag12_base": 1,
+      "bytes": {
+        "D09B": 0,
+        "A0284": 0,
+        "D08F": 0,
+        "A106B": 0,
+        "S05E": 0,
+        "S05A": 0,
+        "D451": 0,
+        "D452": 0,
+        "D453": 0,
+        "D078": 160,
+        "D098": 0
+      },
+      "flag12": 1,
+      "ready": 0,
+      "cur": 1744832012,
+      "gp": {
+        "cmd_u16": 0,
+        "ptr_9C": 0,
+        "chk_A4": 0
+      },
+      "tcbs": {
+        "T5": {
+          "raw": "680008d8680003fc001000040004000200000000000000749f803690ffffffff",
+          "backptr": 1744832728,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 116
+        },
+        "T7": {
+          "raw": "6800096868000968001000040006000200000000a2a05e1c9f805a78ffffffff",
+          "backptr": 1744832872,
+          "state": 1048580,
+          "wfmode": 2,
+          "waiptn": 2728418844
+        },
+        "T19": {
+          "raw": "680004546800045400000010000a000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831572,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        },
+        "T22": {
+          "raw": "680004d8680004d800000010000c000000000000ffffffff00000000ffffffff",
+          "backptr": 1744831704,
+          "state": 16,
+          "wfmode": 0,
+          "waiptn": 4294967295
+        }
+      },
+      "final_pc": "0x0407DC",
+      "disp": 1290,
+      "ser_word": true,
+      "ser_evt": true,
+      "d60_sts": true,
+      "accepts": {
+        "18": 1141,
+        "3F": 610,
+        "2C": 1
+      },
+      "watch_txt": "# d300-watch base=0x9f58d09b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a0284 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d08f len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f5a106b len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705e len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f59705a len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d451 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d452 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d453 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d098 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d088 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\n# d300-watch base=0x9f58d078 len=1 (write 记录；步数=已执行指令数，写指令 = 步数+1)\nW step=44687 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00040384\nW step=47354 addr=0x9f5a0284 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75416 addr=0x9f59705e size=1 old=00 new=00 (同值) pc=0x00040384\nW step=75419 addr=0x9f59705a size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d451 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=105377 addr=0x9f58d453 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106091 addr=0x9f58d098 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106100 addr=0x9f58d08f size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106103 addr=0x9f58d088 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=106115 addr=0x9f58d078 size=1 old=00 new=00 (同值) pc=0x00040384\nW step=257294 addr=0x9f58d078 size=1 old=00 new=a0 pc=0x001204D0\nW step=446313 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00198038\nW step=1549286 addr=0x9f5a106b size=1 old=00 new=00 (同值) pc=0x00170A52\n",
+      "trace": {
+        "steps": 11659370,
+        "truncated": false,
+        "counts": {
+          "T5_entry_0x12DFAE": 1,
+          "T7_entry_0x175192": 1,
+          "T19_entry_0x1963EC": 0,
+          "T22_entry_0x242DA0": 0,
+          "twai12_block_0x175270": 2,
+          "pol12_bit5_0x1756FE": 0,
+          "ind_call_0x175714": 0,
+          "func_0x1961E0": 0,
+          "borh_A0284_0x1961E8": 0,
+          "starter_0x19636A": 0,
+          "sta_tsk19_0x1963AE": 0,
+          "func2_0x196222": 0,
+          "gate_T22_0x137EB0": 0,
+          "caller_0x137EC4": 0,
+          "caller_0x138096": 0,
+          "caller_0x138114": 0,
+          "caller_0x13816A": 0,
+          "caller_0x13818E": 0,
+          "caller_0x1381BE": 0,
+          "caller_0x13826A": 0,
+          "caller_0x19620E": 0,
+          "launcher_0x242B8A": 0,
+          "handler_0x1646A8": 0,
+          "sched_0x16BDA8": 0,
+          "tbl_lookup_0x16BD86": 0,
+          "ind_call_0x16BE1C": 0,
+          "handler_0x167EC0": 0,
+          "setflg_bit45_0x1680A6": 0
+        },
+        "first": {
+          "T5_entry_0x12DFAE": 256461,
+          "T7_entry_0x175192": 384447,
+          "twai12_block_0x175270": 446702
+        }
+      }
+    }
+  },
+  "pass": 23,
+  "fail": [],
+  "infos": 120
+}

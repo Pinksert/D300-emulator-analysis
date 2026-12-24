@@ -984,6 +984,48 @@ static const MemoryRegionOps d300_a_af_ops = {
     .valid = { .min_access_size = 1, .max_access_size = 1 },
 };
 
+/* ---- R18：A 侧 0x524 / 0x534「启动位→完成位」握手近似模型（默认关）----
+ * 形态与既有 D300_A_AF(0xAF, bit1→bit7)、D300_A_ADC(0x174, bit1→bit6) 同构：
+ * 固件 `BORL #2,@reg` 置命令位 bit1(0x02)，随后 `BTSTH #4,@reg` 轮询完成位
+ * bit6(0x40)；模型在检测到 bit1 写 1 时立即置 bit6 完成位，不造伪中断/伪事件。
+ *
+ * ⚠️ 同构握手模式近似模型，默认关，非硅级身份确认：寄存器名、外设型号与真实
+ *    完成条件（外部器件/DMA/中断）未逆向确认，仅依据「谁被轮询、哪一位被置起
+ *    来启动」建模；对照 emu/frbox/dev_xfer.py（Oracle 同口径假设表）。
+ */
+typedef struct D300AXfer {
+    MemoryRegion iomem;
+    uint8_t reg;
+    uint8_t done_mask;
+} D300AXfer;
+
+static uint64_t d300_a_xfer_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AXfer *a = opaque;
+    (void)off;
+    (void)size;
+    return a->reg;
+}
+
+static void d300_a_xfer_write(void *opaque, hwaddr off, uint64_t val,
+                               unsigned size)
+{
+    D300AXfer *a = opaque;
+    (void)off;
+    (void)size;
+    a->reg = (uint8_t)val;
+    if (a->reg & 0x02) {
+        a->reg |= a->done_mask; /* 命令位 bit1 已置：置完成位（近似，bit6=0x40） */
+    }
+}
+
+static const MemoryRegionOps d300_a_xfer_ops = {
+    .read = d300_a_xfer_read,
+    .write = d300_a_xfer_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 1 },
+};
+
 
 /* ---- R13：A 侧 0x590-0x59F 事件器件（默认关，D300_A_D592=1）----
  * 固件 0xA64EA 写 0x592|=3、置 0x595 bit4 后睡 0xA652A；本器件在 0.2ms
@@ -1093,6 +1135,26 @@ static void d300_a_init(MachineState *machine)
         memory_region_init_io(&a->iomem, NULL, &d300_a_af_ops, a,
                               "d300-a.af00af", 1);
         memory_region_add_subregion_overlap(get_system_memory(), 0x000af,
+                                            &a->iomem, 2);
+    }
+    /* R18：0x000524 握手位（0x0CE132 BORL #2,@r8 / 0x0CE134 BTSTH #4,@r8）。
+     * 默认关；仅探针/明确排查时以 D300_A_XFER524=1 开启。 */
+    if (d300_env_on("D300_A_XFER524")) {
+        D300AXfer *a = g_new0(D300AXfer, 1);
+        a->done_mask = 0x40;
+        memory_region_init_io(&a->iomem, NULL, &d300_a_xfer_ops, a,
+                              "d300-a.xfer524", 1);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x00524,
+                                            &a->iomem, 2);
+    }
+    /* R18：0x000534 握手位（0x0CA89C BORL #2,@r9 / 0x0CA89E BTSTH #4,@r9）。
+     * 默认关；仅在 0x524 放行后确认固件卡到 0x534 轮询时以 D300_A_XFER534=1 开启。 */
+    if (d300_env_on("D300_A_XFER534")) {
+        D300AXfer *a = g_new0(D300AXfer, 1);
+        a->done_mask = 0x40;
+        memory_region_init_io(&a->iomem, NULL, &d300_a_xfer_ops, a,
+                              "d300-a.xfer534", 1);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x00534,
                                             &a->iomem, 2);
     }
     d300_map_ram(machine, "d300-a.ram", FR_RAM_BASE, D300A_RAM_SIZE);

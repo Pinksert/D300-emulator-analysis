@@ -1,0 +1,724 @@
+{
+  "round": "R18-B",
+  "date": "2026-12-24",
+  "scope": "Task6 flag4(0x780) 触发源继续溯源：vec 0x11/0x25、槽 0x3F020/0x3F07C、[0x560] bit3（KNOWN_ISSUES §1.1）",
+  "model_changed": false,
+  "git": "none",
+  "params": {
+    "trace_limit": 40000000,
+    "pairs": 7,
+    "interval": 0.2,
+    "extra_secs": 1.0,
+    "qemu": "/home/poohfch/d300work/r18_flag4/qemu-system-fr",
+    "qemu_new": "/home/poohfch/d300work/r18_flag4/qemu-system-fr.new",
+    "env": "ADC=1 TICK=1 TIMER_VEC=0x2B TIMER_MS=2 DISPATCH=1 UART1=1 UART1_IRQ=1 UART1_SOCK=<sock> D592=1 AF=1",
+    "xfer_on_env": "base env + D300_A_XFER524=1 + D300_A_XFER534=1"
+  },
+  "static": {
+    "slot_3F07C": {
+      "writers": [
+        "0xa8220",
+        "0xa82c2"
+      ],
+      "readers": [
+        "0x80de2"
+      ]
+    },
+    "slot_3F020": {
+      "writers": [
+        "0xa7ffa",
+        "0xa822a",
+        "0xa82b0",
+        "0xa9416",
+        "0xa958a",
+        "0xa9646"
+      ],
+      "readers": [
+        "0x809fa"
+      ],
+      "dead": [
+        "0xa802e"
+      ]
+    },
+    "refs_560_block": {
+      "0x560": [
+        "0xa81a8",
+        "0xa8274",
+        "0xa92f4",
+        "0xa93b8",
+        "0xa9560"
+      ]
+    },
+    "rmw_on_560": [
+      "000A8242 borh u4=8",
+      "000A93EE borh u4=8",
+      "000A95C4 borl u4=1"
+    ],
+    "model_vecs": [
+      "0x1e",
+      "0x23",
+      "0x24"
+    ],
+    "B_xref": {
+      "11": "0x429fe",
+      "25": "0x42ad2",
+      "27": "0x42c9e",
+      "12_11": "0x429fe",
+      "12_25": "0x42ad2"
+    },
+    "flag4": {
+      "entry": "0xfe1b4",
+      "obj": "0x45c68",
+      "pattern": "0x45c70"
+    },
+    "req_lines": [
+      "fr_request_irq(t->env, t->vec, t->lvl);",
+      "fr_request_irq(u->env, u->rx_vec, u->rx_lvl);",
+      "fr_request_irq(u->env, u->rx_vec, u->rx_lvl);",
+      "fr_request_irq(d->env, 0x1E, 0x10);",
+      "* fr_request_irq(env, vec, lvl)（target/fr/helper.c，按向量锁存 +",
+      "* 命令 +0x80 写非 0 → 状态 +0x32 bit 0x20 → 经 fr_request_irq 请求"
+    ]
+  },
+  "dynamic": {
+    "cases": [
+      {
+        "case": "r1",
+        "final_pc": "0x0CE136",
+        "mem": {
+          "b0560": "0x80",
+          "b45658": "0x00",
+          "slot_3F07C": "0x0A93AE",
+          "slot_3F020": "0x0A9560",
+          "slot_3F0E4": "0x0A92E8",
+          "t6_45AD8": [
+            "00045C68",
+            "00045C68",
+            "00100004",
+            "00040002",
+            "00000000",
+            "00000780",
+            "0004676C",
+            "FFFFFFFF"
+          ],
+          "flag4_obj_45C68": [
+            "00045AD8",
+            "00045AD8",
+            "00000000",
+            "000FE1B4",
+            "00045C78",
+            "00045C78"
+          ],
+          "flag4_pattern_45C70": "0x00000000",
+          "state_4561C": [
+            "00000010",
+            "00000107",
+            "04000040",
+            "00000004"
+          ],
+          "state_4562C": [
+            "40",
+            "00",
+            "00",
+            "00"
+          ],
+          "tbl_551B0": "0x00000000"
+        },
+        "log": {
+          "accepts_by_vec": {
+            "2B": 1742,
+            "3F": 45,
+            "23": 7,
+            "1E": 7
+          }
+        },
+        "trace": {
+          "steps": 19600514,
+          "limit": 40000000,
+          "truncated": false,
+          "counts": {
+            "disp_vec25": 0,
+            "disp_vec11": 0,
+            "cb_vec25": 0,
+            "cb_vec11": 0,
+            "set400_A": 0,
+            "set400_B": 0,
+            "set100": 0,
+            "task6_wai": 1,
+            "routine_A": 1,
+            "routine_B": 0,
+            "chain_wait": 1,
+            "ce0d6_entry": 1,
+            "poll524_check": 1764460,
+            "poll524_exit": 0
+          },
+          "first_steps": {
+            "chain_wait": 917044,
+            "routine_A": 917073,
+            "task6_wai": 917881,
+            "ce0d6_entry": 15805165,
+            "poll524_check": 15805494
+          }
+        }
+      },
+      {
+        "case": "r2",
+        "final_pc": "0x0CE136",
+        "mem": {
+          "b0560": "0x80",
+          "b45658": "0x00",
+          "slot_3F07C": "0x0A93AE",
+          "slot_3F020": "0x0A9560",
+          "slot_3F0E4": "0x0A92E8",
+          "t6_45AD8": [
+            "00045C68",
+            "00045C68",
+            "00100004",
+            "00040002",
+            "00000000",
+            "00000780",
+            "0004676C",
+            "FFFFFFFF"
+          ],
+          "flag4_obj_45C68": [
+            "00045AD8",
+            "00045AD8",
+            "00000000",
+            "000FE1B4",
+            "00045C78",
+            "00045C78"
+          ],
+          "flag4_pattern_45C70": "0x00000000",
+          "state_4561C": [
+            "00000010",
+            "00000107",
+            "04000040",
+            "00000004"
+          ],
+          "state_4562C": [
+            "40",
+            "00",
+            "00",
+            "00"
+          ],
+          "tbl_551B0": "0x00000000"
+        },
+        "log": {
+          "accepts_by_vec": {
+            "2B": 1733,
+            "3F": 45,
+            "23": 7,
+            "1E": 7
+          }
+        },
+        "trace": {
+          "steps": 19596305,
+          "limit": 40000000,
+          "truncated": false,
+          "counts": {
+            "disp_vec25": 0,
+            "disp_vec11": 0,
+            "cb_vec25": 0,
+            "cb_vec11": 0,
+            "set400_A": 0,
+            "set400_B": 0,
+            "set100": 0,
+            "task6_wai": 1,
+            "routine_A": 1,
+            "routine_B": 0,
+            "chain_wait": 1,
+            "ce0d6_entry": 1,
+            "poll524_check": 1697025,
+            "poll524_exit": 0
+          },
+          "first_steps": {
+            "chain_wait": 900581,
+            "routine_A": 900610,
+            "task6_wai": 901765,
+            "ce0d6_entry": 15936262,
+            "poll524_check": 15936591
+          }
+        }
+      },
+      {
+        "case": "xfer_on",
+        "qemu": "/home/poohfch/d300work/r18_flag4/qemu-system-fr.new",
+        "env_extra": {
+          "D300_A_XFER524": "1",
+          "D300_A_XFER534": "1"
+        },
+        "final_pc": "0x0CA8F2",
+        "mem": {
+          "b0560": "0x80",
+          "b45658": "0x00",
+          "slot_3F07C": "0x0A93AE",
+          "slot_3F020": "0x0A9560",
+          "slot_3F0E4": "0x0A92E8",
+          "t6_45AD8": [
+            "00045C68",
+            "00045C68",
+            "00100004",
+            "00040002",
+            "00000000",
+            "00000780",
+            "0004676C",
+            "FFFFFFFF"
+          ],
+          "t8_4699C": [
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000"
+          ],
+          "flag4_obj_45C68": [
+            "00045AD8",
+            "00045AD8",
+            "00000000",
+            "000FE1B4",
+            "00045C78",
+            "00045C78"
+          ],
+          "flag4_pattern_45C70": "0x00000000",
+          "state_4561C": [
+            "00000010",
+            "00000107",
+            "04000040",
+            "00000004"
+          ],
+          "state_4562C": [
+            "40",
+            "00",
+            "00",
+            "00"
+          ],
+          "tbl_551B0": "0x00000000"
+        },
+        "log": {
+          "accepts_by_vec": {
+            "2B": 1747,
+            "3F": 47,
+            "23": 7,
+            "1E": 7
+          }
+        },
+        "trace": {
+          "steps": 23819168,
+          "limit": 40000000,
+          "truncated": false,
+          "counts": {
+            "disp_vec25": 0,
+            "disp_vec11": 0,
+            "cb_vec25": 0,
+            "cb_vec11": 0,
+            "set400_A": 0,
+            "set400_B": 0,
+            "set100": 0,
+            "task6_wai": 1,
+            "routine_A": 1,
+            "routine_B": 0,
+            "chain_wait": 1,
+            "ce0d6_entry": 1,
+            "poll524_check": 1,
+            "poll524_exit": 1,
+            "xfer_loop_a": 567046,
+            "xfer_loop_b": 56754,
+            "xfer_final": 15130
+          },
+          "first_steps": {
+            "xfer_loop_b": 398163,
+            "chain_wait": 993106,
+            "routine_A": 993135,
+            "task6_wai": 993943,
+            "ce0d6_entry": 16980093,
+            "poll524_check": 16980422,
+            "poll524_exit": 16980424,
+            "xfer_final": 16981535,
+            "xfer_loop_a": 16984079
+          }
+        }
+      }
+    ]
+  },
+  "pass": 44,
+  "fail": 0,
+  "infos": [
+    [
+      "560_rmw",
+      "0x560 基址 RMW：['000A8242 borh u4=8', '000A93EE borh u4=8', '000A95C4 borl u4=1']"
+    ],
+    [
+      "B_xref",
+      "B11 vec 0x11=0x0429FE 0x25=0x042AD2 0x27=0x042C9E；B12 vec 0x11=0x0429FE 0x25=0x042AD2"
+    ],
+    [
+      "model_vec",
+      "A 侧已建模请求源：['0x1e', '0x23', '0x24']"
+    ],
+    [
+      "model_region",
+      "模型 MMIO 覆盖：0xAF/0x174/0x3F4/0x3FC/0x60/0x80/0x90/0x524/0x534/0x590-0x59F；0x560 块无器件模型"
+    ],
+    [
+      "hit",
+      "r1 task6_wai 1(first=917881)"
+    ],
+    [
+      "hit",
+      "r1 routine_A 1(first=917073)"
+    ],
+    [
+      "hit",
+      "r1 chain_wait 1(first=917044)"
+    ],
+    [
+      "hit",
+      "r1 ce0d6_entry 1(first=15805165)"
+    ],
+    [
+      "hit",
+      "r1 poll524_check 1764460(first=15805494)"
+    ],
+    [
+      "accepts",
+      "r1 accepts={'2B': 1742, '3F': 45, '23': 7, '1E': 7}"
+    ],
+    [
+      "final",
+      "r1 PC=0xce136"
+    ],
+    [
+      "snapshot",
+      "r1 0x560=0x80 0x45658=0x00 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    ],
+    [
+      "hit",
+      "r2 task6_wai 1(first=901765)"
+    ],
+    [
+      "hit",
+      "r2 routine_A 1(first=900610)"
+    ],
+    [
+      "hit",
+      "r2 chain_wait 1(first=900581)"
+    ],
+    [
+      "hit",
+      "r2 ce0d6_entry 1(first=15936262)"
+    ],
+    [
+      "hit",
+      "r2 poll524_check 1697025(first=15936591)"
+    ],
+    [
+      "accepts",
+      "r2 accepts={'2B': 1733, '3F': 45, '23': 7, '1E': 7}"
+    ],
+    [
+      "final",
+      "r2 PC=0xce136"
+    ],
+    [
+      "snapshot",
+      "r2 0x560=0x80 0x45658=0x00 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    ],
+    [
+      "560_rmw",
+      "0x560 基址 RMW：['000A8242 borh u4=8', '000A93EE borh u4=8', '000A95C4 borl u4=1']"
+    ],
+    [
+      "B_xref",
+      "B11 vec 0x11=0x0429FE 0x25=0x042AD2 0x27=0x042C9E；B12 vec 0x11=0x0429FE 0x25=0x042AD2"
+    ],
+    [
+      "model_vec",
+      "A 侧已建模请求源：['0x1e', '0x23', '0x24']"
+    ],
+    [
+      "model_region",
+      "模型 MMIO 覆盖：0xAF/0x174/0x3F4/0x3FC/0x60/0x80/0x90/0x524/0x534/0x590-0x59F；0x560 块无器件模型"
+    ],
+    [
+      "hit",
+      "xfer_on task6_wai 1(first=993943)"
+    ],
+    [
+      "hit",
+      "xfer_on routine_A 1(first=993135)"
+    ],
+    [
+      "hit",
+      "xfer_on chain_wait 1(first=993106)"
+    ],
+    [
+      "hit",
+      "xfer_on ce0d6_entry 1(first=16980093)"
+    ],
+    [
+      "hit",
+      "xfer_on poll524_check 1(first=16980422)"
+    ],
+    [
+      "hit",
+      "xfer_on poll524_exit 1(first=16980424)"
+    ],
+    [
+      "hit",
+      "xfer_on xfer_loop_a 567046(first=16984079)"
+    ],
+    [
+      "hit",
+      "xfer_on xfer_loop_b 56754(first=398163)"
+    ],
+    [
+      "hit",
+      "xfer_on xfer_final 15130(first=16981535)"
+    ],
+    [
+      "accepts",
+      "xfer_on accepts={'2B': 1747, '3F': 47, '23': 7, '1E': 7}"
+    ],
+    [
+      "final",
+      "xfer_on PC=0xca8f2"
+    ],
+    [
+      "snapshot",
+      "xfer_on 0x560=0x80 0x45658=0x00 slot25=0x0A93AE slot11=0x0A9560 slotSH=0x0A92E8 pat4=0x00000000"
+    ],
+    [
+      "t8",
+      "xfer_on Task8 TCB 0x4699C=['00000000', '00000000', '00000000', '00000000', '00000000', '00000000', '00000000', '00000000']"
+    ],
+    [
+      "xfer_loop",
+      "xfer_on 0x0CA8F2=567046 0x0CAABC=56754 0x0CAA9C=15130"
+    ]
+  ],
+  "checks": [
+    {
+      "name": "S1 vec 0x11 向量表入口 = 0x0809F0（槽 0x3F020 派发器）",
+      "ok": true,
+      "detail": "0x0809F0"
+    },
+    {
+      "name": "S1b vec 0x25 向量表入口 = 0x080DDA（槽 0x3F07C 派发器）",
+      "ok": true,
+      "detail": "0x080DDA"
+    },
+    {
+      "name": "S2 槽 0x3F07C 写入者 = 注册 0xA8220 + 清槽 0xA82C2（复核 R16）",
+      "ok": true,
+      "detail": "writers=['0xa8220', '0xa82c2']"
+    },
+    {
+      "name": "S2b 槽 0x3F07C 读槽派发器 = 0x080DE2",
+      "ok": true,
+      "detail": "readers=['0x80de2']"
+    },
+    {
+      "name": "S3 槽 0x3F020 写入者 = 6 处（复核 R16）",
+      "ok": true,
+      "detail": "writers=['0xa7ffa', '0xa822a', '0xa82b0', '0xa9416', '0xa958a', '0xa9646']"
+    },
+    {
+      "name": "S3b 槽 0x3F020 读槽派发器 = 0x0809FA",
+      "ok": true,
+      "detail": "readers=['0x809fa']"
+    },
+    {
+      "name": "S3c 槽 0x3F020 死引用仅 0xA802E",
+      "ok": true,
+      "detail": "dead=['0xa802e']"
+    },
+    {
+      "name": "S3d 0xA802E 的 r11 在函数内无写槽（排除误判注册点）",
+      "ok": true,
+      "detail": "stores_rj11=[]"
+    },
+    {
+      "name": "S4a 0x560 基址立即数引用恰为 5 处（两份初始化 + 三份回调副本）",
+      "ok": true,
+      "detail": "refs=['0xa81a8', '0xa8274', '0xa92f4', '0xa93b8', '0xa9560']"
+    },
+    {
+      "name": "S4b 0x561..0x56F 无任何立即数引用（块内其余偏移不走立即数基址）",
+      "ok": true,
+      "detail": "other={}"
+    },
+    {
+      "name": "S5 0x560 基址低字节置位 RMW 无 u4=8（门控 bit3 0x08 无固件置位写者）",
+      "ok": true,
+      "detail": "low_set=[1] high_set=[8]"
+    },
+    {
+      "name": "S6a B11/B12 的 vec 0x11/0x25 处理器一致（同内核族）",
+      "ok": true,
+      "detail": "11=0429FE/0429FE 25=042AD2/042AD2"
+    },
+    {
+      "name": "S6b A 侧 vec 0x25(0x080DDA) 与 B 侧 vec 0x25(0x042AD2) 不是同一处理器",
+      "ok": true,
+      "detail": "A25=080DDA B25=042AD2 A11=0809F0 B11=0429FE"
+    },
+    {
+      "name": "S6c B 侧 vec 0x25 = 0x042AD2（显示完成 set_flg(4,0x20000000)），与 A 侧无关",
+      "ok": true,
+      "detail": "0x042AD2"
+    },
+    {
+      "name": "S7a 模型无 fr_request_irq(vec=0x11) 器件",
+      "ok": true,
+      "detail": "model_vecs=['0x1e', '0x23', '0x24']"
+    },
+    {
+      "name": "S7b 模型无 fr_request_irq(vec=0x25) 器件",
+      "ok": true,
+      "detail": "model_vecs=['0x1e', '0x23', '0x24']"
+    },
+    {
+      "name": "S8a A flag4 条目 = 0xFE1B4、对象 = 0x45C68",
+      "ok": true,
+      "detail": "entry=0x0FE1B4 obj=0x045C68"
+    },
+    {
+      "name": "S8b flag4 位模式字 = obj+8 = 0x45C70",
+      "ok": true,
+      "detail": "pattern=0x045C70"
+    },
+    {
+      "name": "D1[r1] 轨迹未截断（steps < 40M 且 steps > 0）",
+      "ok": true,
+      "detail": "steps=19600514 truncated=False"
+    },
+    {
+      "name": "D2[r1] 边界：vec 0x25 受理 = 0",
+      "ok": true,
+      "detail": "accepts25=0"
+    },
+    {
+      "name": "D2b[r1] 边界：vec 0x11 受理 = 0",
+      "ok": true,
+      "detail": "accepts11=0"
+    },
+    {
+      "name": "D3[r1] 边界：派发器 0x080DDA/0x0809F0 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "D3b[r1] 边界：回调 0xA93AE/0xA9560 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "D3c[r1] 边界：set_flg(4,0x400) 两站点 0xA93FA/0xA9444 命中 0",
+      "ok": true,
+      "detail": "A=0 B=0"
+    },
+    {
+      "name": "D4[r1] 边界：Task6 仍 WAITING(state&0xF=4, wait=0x780)，flag4 0x780 位为 0",
+      "ok": true,
+      "detail": "t6_state=00100004 wait=00000780 pat4=00000000"
+    },
+    {
+      "name": "D5[r1] 末态 PC 落在 A 固件映射区间",
+      "ok": true,
+      "detail": "PC=0x0CE136"
+    },
+    {
+      "name": "D1[r2] 轨迹未截断（steps < 40M 且 steps > 0）",
+      "ok": true,
+      "detail": "steps=19596305 truncated=False"
+    },
+    {
+      "name": "D2[r2] 边界：vec 0x25 受理 = 0",
+      "ok": true,
+      "detail": "accepts25=0"
+    },
+    {
+      "name": "D2b[r2] 边界：vec 0x11 受理 = 0",
+      "ok": true,
+      "detail": "accepts11=0"
+    },
+    {
+      "name": "D3[r2] 边界：派发器 0x080DDA/0x0809F0 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "D3b[r2] 边界：回调 0xA93AE/0xA9560 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "D3c[r2] 边界：set_flg(4,0x400) 两站点 0xA93FA/0xA9444 命中 0",
+      "ok": true,
+      "detail": "A=0 B=0"
+    },
+    {
+      "name": "D4[r2] 边界：Task6 仍 WAITING(state&0xF=4, wait=0x780)，flag4 0x780 位为 0",
+      "ok": true,
+      "detail": "t6_state=00100004 wait=00000780 pat4=00000000"
+    },
+    {
+      "name": "D5[r2] 末态 PC 落在 A 固件映射区间",
+      "ok": true,
+      "detail": "PC=0x0CE136"
+    },
+    {
+      "name": "D1[xfer_on] 轨迹未截断（steps < 40M 且 steps > 0）",
+      "ok": true,
+      "detail": "steps=23819168 truncated=False"
+    },
+    {
+      "name": "D2[xfer_on] 边界：vec 0x25 受理 = 0",
+      "ok": true,
+      "detail": "accepts25=0"
+    },
+    {
+      "name": "D2b[xfer_on] 边界：vec 0x11 受理 = 0",
+      "ok": true,
+      "detail": "accepts11=0"
+    },
+    {
+      "name": "D3[xfer_on] 边界：派发器 0x080DDA/0x0809F0 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "D3b[xfer_on] 边界：回调 0xA93AE/0xA9560 命中 0",
+      "ok": true,
+      "detail": "25=0 11=0"
+    },
+    {
+      "name": "D3c[xfer_on] 边界：set_flg(4,0x400) 两站点 0xA93FA/0xA9444 命中 0",
+      "ok": true,
+      "detail": "A=0 B=0"
+    },
+    {
+      "name": "D4[xfer_on] 边界：Task6 仍 WAITING(state&0xF=4, wait=0x780)，flag4 0x780 位为 0",
+      "ok": true,
+      "detail": "t6_state=00100004 wait=00000780 pat4=00000000"
+    },
+    {
+      "name": "D5[xfer_on] 末态 PC 落在 A 固件映射区间",
+      "ok": true,
+      "detail": "PC=0x0CA8F2"
+    },
+    {
+      "name": "D6[xfer_on] Task8 TCB 0x4699C 前 8 字仍全 0",
+      "ok": true,
+      "detail": "t8=['00000000', '00000000', '00000000', '00000000', '00000000', '00000000', '00000000', '00000000']"
+    },
+    {
+      "name": "D7[xfer_on] 越过 0x524/0x534 进入新循环（0x0CA8F2/0x0CAABC ≥1）",
+      "ok": true,
+      "detail": "a=567046 b=56754 final=15130"
+    }
+  ]
+}

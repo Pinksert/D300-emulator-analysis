@@ -22,7 +22,7 @@
 9. [文档索引](#文档索引)
 10. [合规与延伸阅读](#合规与延伸阅读)
 
-**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–17 进展日志）
+**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–18 进展日志）
 
 ## 项目定位
 
@@ -44,17 +44,18 @@
 
 ## 当前状态与近期进展
 
-**最新提交**：`9a1e023`（Round 17，2026-12-24）——未改 QEMU 模型、未重建二进制；新增探针、证据、报告与文档。
+**最新提交**：Round 18（2026-12-24）——新增默认关 A 侧同构握手近似器件 `D300_A_XFER524`/`D300_A_XFER534` 并增量重建二进制；新增 4 支探针、证据与报告。
 
 | 轮次 | 主题 | 主要结果 | 入口 |
 | --- | --- | --- | --- |
+| **R18** | `0x524/0x534` 握手放行 / Task6 flag4 复核 / 按键自然基线与辅助 DMA | 新增默认关 `D300_A_XFER524`/`D300_A_XFER534`（写 bit1→bit6，模式近似非硅级确认）：base 卡 `0x0CE136`，开 XFER524 越过 0x524 后卡 `0x534`，全开放行后 Task1 进入 `0x0CA8F2/0x0CAABC` 循环（终态 `0x0CAA9C`），Task8 TCB 仍全 0；R18-B 三组 40M trace 证实 vec 0x11/0x25 仍 0 命中、Task6 仍 WAITING；按键自然启动修正后 T7 已进入 `0x175270` 等待（flag12 位图 `0x1`、bit5 未置位），T19/T22 dormant；辅助 DMA 自然触发仍 0 命中 | [`r18_task1_xfer.md`](results/analysis/r18_task1_xfer.md)、[`r18_flag4_source.md`](results/analysis/r18_flag4_source.md)、[`r18_key_flag12.md`](results/analysis/r18_key_flag12.md)、[`r18_aux_dma.md`](results/analysis/r18_aux_dma.md) |
 | **R17** | Task1 唤醒后续跑更正 + AF/`0x524` 阻塞定位 | 40M trace 证明 Task1 经 `set_flg(3,0x2000)` 唤醒、入优先级 3 就绪队列并被调度返回 `0x081492`（更正 R16 的 10M trace 截断误判）；新阻塞 `0x0DCD2C/30/32` 轮询 `[0xAF]` bit7（`D300_A_AF=1` 可越过），随后 `0x0CE134/136` 轮询 `[0x524]` bit6（无器件模型）；Task8 TCB 仍全 0 | [`r17_task1_resume.md`](results/analysis/r17_task1_resume.md) |
 | **R16** | Task1 返回点门控 / Task6 两回调槽写者 | `0x08148C..0x08151C` 门控链、`0x40000..0x4005F` 引用普查；槽 `0x3F07C`(vec 0x25) 仅 2 写者、`0x3F020`(vec 0x11) 6 写者；`[0x560]` bit3 无低字节置位写者（动态结论已被 R17 更正） | [`r16_task1_gates.md`](results/analysis/r16_task1_gates.md)、[`r16_flag4_src.md`](results/analysis/r16_flag4_src.md) |
 | **R15** | Task1 IPC 边界 / Task6 flag4 静态链 / A vec 0x25 | 自然链下 flag3=0x2000 后 Task1 未续跑（R17 更正）；flag4 四 bit 站点/槽/向量映射；vec 0x25 门控实为低 4K `[0x560]` bit3（更正 R14）；补提交 `D300_A_D592` 源码 | [`r15_task1_ipc.md`](results/analysis/r15_task1_ipc.md)、[`r15_flag4_chain.md`](results/analysis/r15_flag4_chain.md)、[`r15_a_vec25.md`](results/analysis/r15_a_vec25.md) |
 | **R13–R14** | D592 自然 vec 0x1E 闭环；Task6 flag4 静态定位 | `D300_A_D592=1` 7 次真实 RX IRQ + 7 次 vec 0x1E → `0x3FF99=0x80` → flag3=0x2000；Task6 等待 `wai_flg(4,0x780)`，A vec 0x25 槽 `0x3F07C=0xA93AE` | [`r13_d592_natural.md`](results/analysis/r13_d592_natural.md)、[`r14_flag4_sites.md`](results/analysis/r14_flag4_sites.md) |
 | **R3–R12** | Task1/Task5/Task6 链路与 UART/D592 前序定位 | flag3 对象/位图、Task5 七轮状态机、UART1 `0x86`/`0x3FF98` 影子、`0xA64EA`/vec 0x1E 第二等待等 | [`docs/progress-log.md`](docs/progress-log.md) |
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 为准；当前重点是 `0x524` bit6 完成源/外设身份、Task6 vec 0x11/0x25 真实外设与 `[0x560]` bit3 置位主体，以及 Task8 创建链（TCB `0x4699C` 全 0）。
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 为准；当前重点是 `0x0CA8F2/0x0CAABC` 循环的阻塞条件、Task6 vec 0x11/0x25 真实外设与 `[0x560]` bit3 置位主体、T7 flag12 位图写者，以及 Task8 创建链（TCB `0x4699C` 全 0）。
 
 ## 快速开始
 
@@ -136,7 +137,7 @@ D300-emulator-analysis/
 ├── data/                    # 固件镜像与资料（data/README.md 说明；1.12B 修改版 B3000112.bin 见 release d300-112b-v3）
 ├── docs/                    # 阶段文档、升级链归档与进展日志（docs/progress-log.md）
 ├── results/                 # 分析报告、屏幕画廊与探测产物
-│   ├── analysis/            # 121 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
+│   ├── analysis/            # 125 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
 │   ├── ptp/                 # 真机 PTP 探测报告与原始响应/扫描数据
 │   ├── realos/              # RealOS 活跃任务统计（alive_report.md/.log）
 │   ├── legacy/              # 早期 EXPEED 突发抓包（历史对照）
@@ -253,6 +254,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `D300_KEY=1` / `D300_KEY_LOG=1` | 默认关：物理按键输入线模型，覆盖 `0x70000008..09` 7 根低有效输入线与 `0x7000000C` bits7:6；控制口 `0x70000020`（+0 keys/+1 mode2/+2 期望 DEE1/+3 锁存，+4..+7 回读）供测试台驱动引脚，固件自然 `0x137BE2→0x138A2C` 生成 `DEE1`/事件字（键码表 ROM `0x26F56C` 逐位映射详见 `results/analysis/key_matrix_full.md`） |
 | `D300_COLD_RESET=1` / `D300_COLD_RESET_LOG=1` | 系统复位时清登记 RAM 区（d300-b 7/8 块；d300-a 2 块 mmio/ram），模拟掉电丢失、flash shadow 保留；配合 FR CPU legacy reset 回调可同进程冷复位重启；A 段 TICK/UART 定时器随复位取消并重武装 |
 | `D300_A_ADC=1` / `D300_A_CLZ=1` / `D300_A_AF=1` / `D300_A_D592=1` | A 段外设模型：`0x00174` ADC（写 bit1 启动→读回 bit6 完成）、`0x003F4` 值 + `0x003FC` `clz`（0→32）、`0x000AF` AF（写 bit1→bit7 完成）、`0x590..0x59F` D592 小器件（固件写 `0x592|=3` 且置 `0x595` bit4 后 0.2ms 置 `0x595` bit0 并请求 vec `0x1E`；默认关） |
+| `D300_A_XFER524=1` / `D300_A_XFER534=1` | 默认关：A 段同构握手模式近似器件，1 字节映射 `0x000524` / `0x000534`，写 bit1(`0x02`) 后读回完成位 bit6(`0x40`)；沿用 `0xAF/0x174` 轮询模式与 frbox `dev_xfer` 近似，不发中断，非硅级外设身份确认（见 `results/analysis/r18_task1_xfer.md`） |
 | `D300_A_TICK=1` / `D300_TIMER_VEC` / `D300_TIMER_LVL` / `D300_TIMER_MS` / `D300_TIMER_MAX` | A 段周期中断替身（默认 vec `0x18` / lvl `0x12` / 5ms；`MAX=0` 不限次数） |
 | `D300_WATCH=0xADDR`（配 `_LEN`/`_LOG`/`_READ`，支持逗号分隔多地址共享日志并记录 `pc=`） | 字节级读写监视器（记录新旧值/回调 PC） |
 | `D300_BOOT_STUB=1` | 跳过 512KB Bootloader 区的启动桩替身 |
@@ -283,7 +285,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
-| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **131 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（8 个未文档化设备夹具 exit 0 观察模式，`--strict` 判失败） |
+| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **135 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=121`、`undocumented_device=1`，观察模式，`--strict` 判失败） |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
 ### 屏显与 Web 控制台
@@ -320,6 +322,10 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `probe_r15_task1_ipc.py` / `probe_r15_flag4_chain.py` / `probe_r15_a_vec25.py` | R15 Task1 post-flag3 边界 **18 PASS**；flag4 静态链 **37 PASS**；A vec 0x25 与 `[0x560]` bit3 归属 **10 PASS** |
 | `probe_r16_task1_sched.py` / `probe_r16_task1_gates.py` / `probe_r16_flag4_src.py` | R16 Task1 调度快照 **18 PASS**（结论已被 R17 更正）；返回点门控链（静态 37 + 动态 11）；flag4 两槽写者普查 **48 PASS** |
 | `probe_r17_task1_resume.py` | R17 40M trace 长窗口对照组（`af_off`/`af_on`）：**24 PASS / 0 FAIL / 32 INFO**；证据与报告见 [`r17_task1_resume.md`](results/analysis/r17_task1_resume.md) |
+| `probe_r18_task1_xfer.py` | R18 三组对照（base/xfer524/xfer_both）：**22 PASS / 0 FAIL / 82 INFO**；`D300_A_XFER524/534` 放行后 Task1 进入 `0x0CA8F2/0x0CAABC` 循环，Task8 TCB 仍全 0；见 [`r18_task1_xfer.md`](results/analysis/r18_task1_xfer.md) |
+| `probe_r18_flag4_source.py` | R18 Task6 flag4/vec 0x11/0x25 三组复核（base×2 + xfer_on）：**44 PASS / 0 FAIL / 38 INFO**，40M trace 均未截断、零命中不变；见 [`r18_flag4_source.md`](results/analysis/r18_flag4_source.md) |
+| `probe_r18_key_flag12.py` | R18 按键链自然启动基线（idle/press）：**23 PASS / 0 FAIL / 120 INFO**，T7 进入 `0x175270` 等待、flag12 位图 `0x1`、T19/T22 dormant；见 [`r18_key_flag12.md`](results/analysis/r18_key_flag12.md) |
+| `probe_r18_aux_dma.py` | R18 辅助 DMA 三场景再查：**8 PASS / 0 FAIL / 21 INFO**，自然触发仍 0 命中；见 [`r18_aux_dma.md`](results/analysis/r18_aux_dma.md) |
 
 > 早期逐轮探针（`probe_r3_*`–`probe_r12_*`、`probe_ctr5c_ipc.py` 以外的历史外设/按键/辅助脚本）保留在 `qemu-fr/tools/`，其用途、断言数与结果见 [`docs/progress-log.md`](docs/progress-log.md) 与各专题报告。
 
@@ -355,7 +361,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–17 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **121 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **125 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测（[`ptp/`](results/ptp/ptp_probe_report.md)）、RealOS 活跃统计（[`realos/`](results/realos/alive_report.md)）、历史 `frbox/` 存档与早期 `legacy/` 数据 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 当前构建入口 + 早期历史说明 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

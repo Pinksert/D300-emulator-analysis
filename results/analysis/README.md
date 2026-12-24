@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-23） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 120 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 125 篇 |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_a_dispatch/` 子目录） | 23 个 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 120 篇报告）
+## 主题索引（全部 125 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -136,6 +136,10 @@
 | [r5_ser50_bit3.md](r5_ser50_bit3.md) | SER50 C61C bit3 校准 R5：撤回 R4「bit3 未置位」笔误（归档本为 C=0x08/D=0x04），`EDGE_MS=151` 避 tick 整点后 9 PASS + 15 INFO；发现 EDGE_MS=150 tick 竞态，模型未改 |
 | [r14_flag4_sites.md](r14_flag4_sites.md) | R14：Task6 flag4 置位站点与 vec 0x25 槽 0x3F07C→0xA93AE 静态定位（10 PASS）；R15-C 更正门控为 `[0x560]` bit3 |
 | [r17_task1_resume.md](r17_task1_resume.md) | R17-A：更正 R16 `10M trace` 截断误判（长 trace 下两组均命中 `0x081492..0x0AD144`）；`0x459A0/0x459A4` 为优先级 3 就绪队列哨兵；定位 `0x0DCD2C` 轮询 `0xAF` bit7（`D300_A_AF=1` 越过）与 `0x0CE134` 轮询 `0x524` bit6；24 PASS |
+| [r18_task1_xfer.md](r18_task1_xfer.md) | R18-A：新增默认关 `D300_A_XFER524/534` 同构握手近似器件（写 bit1→bit6）；base 复现 `0x0CE136` 轮询，开 XFER524 越过 0x524 后卡 `0x534`，全开会越过并进入 `0x0CA8F2/0x0CAABC` 循环（终态 `0x0CAA9C`）；Task8 TCB 仍全 0；22 PASS |
+| [r18_flag4_source.md](r18_flag4_source.md) | R18-B：Task6 flag4/vec 0x11/0x25 三组 40M trace 复核（base×2 + xfer_on）：零命中排除了 10M 截断/AF 阻塞伪影，Task1 推进到 `0x0CAA9C` 后 vec 0x11/0x25 仍 0 受理、Task6 仍 WAITING、`[0x560]=0x80`；44 PASS |
+| [r18_key_flag12.md](r18_key_flag12.md) | R18-C：按键链自然启动修正后重跑（idle/press）：T7 进入 `0x175270` 等待（waiptn `0xA2A05E1C`），flag12 位图 `0x1`、bit5 未置位，T19/T22 dormant，`0x1756FE` 及命令链 0 命中；记录内核 RAM 词挂 watch 导致 boot 卡死的根因；23 PASS |
+| [r18_aux_dma.md](r18_aux_dma.md) | R18-D：辅助 DMA 静态可达性维持（aux3 不可达、aux1/2 经 T2/T4 函数级可达）、A 固件零引用；三场景自然链均无武装/GO 写、描述符 RAM 非零 0、vec 0x27 0；命令字位级语义仅部分推断；8 PASS |
 | [r16_task1_sched.md](r16_task1_sched.md) | R16-A：Task1 唤醒后未续跑根因收敛——7×vec0x23+7×vec0x1E→flag3 0x2000，但 0x081492 等全 0；set_flg 未走等待者入队分支 0xFED5A..0xFEDAE，链表仍 0x459A0；18 PASS |
 | [r16_task1_gates.md](r16_task1_gates.md) | R16-B：wai_flg 返回点 0x08148C..0x08151C 门控链核实 + A 侧 0x40000..0x4005F 引用普查；静态 37 + 动态 11 断言 |
 | [r16_flag4_src.md](r16_flag4_src.md) | R16-C：槽 0x3F07C(2 写者)/0x3F020(6 写者) 全镜像普查，两回调无直接 call；[0x560] bit3 无固件置位写者；自然链 vec0x25/0x11 0 受理；48 PASS |
@@ -205,6 +209,10 @@
 | `r5_a_vec13/` | `qemu-fr/tools/probe_r5_a_vec13.py`：`r5_a_vec13.json` + 静态辅助转储 + 6 场景 `qemu.log`（大体积 `trace.tr` 未入库，可由探针重生成） |
 | `r5_aux_dma/` | `qemu-fr/tools/probe_r5_aux_dma.py`：`r5_aux_dma.json`/`.log` + `raw_4018_pool.json` |
 | `r17_task1_resume/` | `qemu-fr/tools/probe_r17_task1_resume.py`：`r17_task1_resume.json`（`af_off`/`af_on` 两组 trace 统计/窗口/寄存器快照；大体积 `trace.tr` 已剔除，可由探针重生成） |
+| `r18_task1_xfer/` | `qemu-fr/tools/probe_r18_task1_xfer.py`：`r18_task1_xfer.json`（base/xfer524/xfer_both 三组 trace 统计/窗口/寄存器快照） |
+| `r18_flag4_source/` | `qemu-fr/tools/probe_r18_flag4_source.py`：`r18_flag4_source.json`（base×2 + xfer_on 三组） |
+| `r18_key_flag12/` | `qemu-fr/tools/probe_r18_key_flag12.py`：`r18_key_flag12.json`（自然启动 idle/press 两组） |
+| `r18_aux_dma/` | `qemu-fr/tools/probe_r18_aux_dma.py`：`r18_aux_dma.json`（A 侧两轮 + B 侧自然启动） |
 | `r13_d592/` | `probe_r13_d592_natural.py`：`r13_d592_natural.json` |
 | `r12_rx7/` | `probe_r12_cycle7.py`：`r12_cycle7.json`；`probe_r12_rx_stall.py`：`r12_rx_stall.json`；`probe_r12_uart_rearm.py` 为静态断言无产物 |
 | `r11_uart86/` | `probe_r11_uart86_writers.py`：`r11_uart86_writers.json`；`probe_r11_odd_state.py`：`r11_odd_state.json`；`probe_r11_odd_rx.py`：`r11_odd_rx.log` |

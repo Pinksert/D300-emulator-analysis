@@ -10,7 +10,7 @@
 | [`expeed-blocker.md`](expeed-blocker.md) | EXPEED 串口早期「卡点」复核（第二版，推翻了第一版 `int #0x40` 阻塞结论） | 存档（已被后续模型取代） |
 | [`transition-plan.md`](transition-plan.md) | 从「两套实现」收敛到「一套」的过渡计划：`qemu-fr` 当产品、`emu/frbox` 当量具与试错台 | 存档 |
 | [`03-frbox.md`](03-frbox.md) | 早期纯 Python 全系统模拟器 frbox 0.34.0 的构造长文（540 KB，历史参考） | 存档 |
-| [`progress-log.md`](progress-log.md) | Round 2–17 进展日志：逐轮实证、升级/显示/IPC/按键等子系统摘要（自根目录 README 归档，按时间倒序） | 活跃维护 |
+| [`progress-log.md`](progress-log.md) | Round 2–18 进展日志：逐轮实证、升级/显示/IPC/按键等子系统摘要（自根目录 README 归档，按时间倒序） | 活跃维护 |
 | [`archive/build-historical.md`](archive/build-historical.md) | 根目录 `BUILD.md` 2026-12-24 整理前全文快照：早期 frbox 与 NikonEmulator 环境搭建、驱动与探针手册 | 历史归档 |
 | [`archive/known-issues-round-log.md`](archive/known-issues-round-log.md) | 根目录 `KNOWN_ISSUES.md` 2026-12-24 整理前全文快照（含 Round 1–17 原始长记录与旧基线） | 历史归档 |
 | [`archive/known-issues-history.md`](archive/known-issues-history.md) | 根目录 `KNOWN_ISSUES.md` 整理前完整历史台账（KI#1–#422，NikonEmulator / frbox 时代，旧编号引用目标） | 历史归档 |

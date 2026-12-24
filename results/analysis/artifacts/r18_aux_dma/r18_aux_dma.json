@@ -1,0 +1,1101 @@
+{
+  "static": {
+    "fw": {
+      "B": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000112.bin",
+      "A": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin"
+    },
+    "version_b": "Ver.1.12 ",
+    "b_fw_sites": {
+      "aux1_400F": {
+        "base": "0x400f0000",
+        "raw": [
+          "0x42ca4",
+          "0x120d0c",
+          "0x1bc804",
+          "0x307ddd",
+          "0x326fb2",
+          "0x32749e",
+          "0x3325c9",
+          "0x339eb9",
+          "0x33ff89"
+        ],
+        "ldi32": [
+          "0x42ca2",
+          "0x120d0a"
+        ]
+      },
+      "aux2_401F": {
+        "base": "0x401f0000",
+        "raw": [
+          "0x42caa",
+          "0x120d14",
+          "0x1bc808",
+          "0x2644ae"
+        ],
+        "ldi32": [
+          "0x42ca8",
+          "0x120d12"
+        ]
+      },
+      "aux3_400B": {
+        "base": "0x400b0000",
+        "raw": [
+          "0x42cb6",
+          "0x120d1c",
+          "0x150dd6",
+          "0x150f6e"
+        ],
+        "ldi32": [
+          "0x42cb4",
+          "0x120d1a",
+          "0x150dd4",
+          "0x150f6c"
+        ]
+      },
+      "main0_4002": {
+        "base": "0x40020000",
+        "raw": [
+          "0x120d4a",
+          "0x144b82",
+          "0x144c66",
+          "0x144da0",
+          "0x14671e",
+          "0x1468a0",
+          "0x146a20",
+          "0x1a1274",
+          "0x276510",
+          "0x276520",
+          "0x27e5f0",
+          "0x27e600",
+          "0x2c76f5",
+          "0x2c7761",
+          "0x2cdf99",
+          "0x2d4597",
+          "0x2d6159",
+          "0x2d7499",
+          "0x2dd495"
+        ],
+        "ldi32": [
+          "0x120d48",
+          "0x144b80",
+          "0x144c64",
+          "0x144d9e",
+          "0x14671c",
+          "0x14689e",
+          "0x146a1e",
+          "0x1a1272"
+        ]
+      },
+      "main1_40021": {
+        "base": "0x40021000",
+        "raw": [
+          "0x42cb0",
+          "0x120e5e",
+          "0x144b88",
+          "0x144c6c",
+          "0x144da6",
+          "0x146724",
+          "0x1468a6",
+          "0x146a26",
+          "0x1a127a"
+        ],
+        "ldi32": [
+          "0x42cae",
+          "0x120e5c",
+          "0x144b86",
+          "0x144c6a",
+          "0x144da4",
+          "0x146722",
+          "0x1468a4",
+          "0x146a24",
+          "0x1a1278"
+        ]
+      }
+    },
+    "version_a": "",
+    "a_fw_sites": {
+      "aux1_400F": {
+        "base": "0x400f0000",
+        "raw": [],
+        "ldi32": []
+      },
+      "aux2_401F": {
+        "base": "0x401f0000",
+        "raw": [],
+        "ldi32": []
+      },
+      "aux3_400B": {
+        "base": "0x400b0000",
+        "raw": [],
+        "ldi32": []
+      },
+      "main0_4002": {
+        "base": "0x40020000",
+        "raw": [],
+        "ldi32": []
+      },
+      "main1_40021": {
+        "base": "0x40021000",
+        "raw": [],
+        "ldi32": []
+      }
+    },
+    "reach": {
+      "150DCE": {
+        "root": "aux3",
+        "reachable": false,
+        "chain": []
+      },
+      "150F66": {
+        "root": "aux3",
+        "reachable": false,
+        "chain": []
+      },
+      "158FE6": {
+        "root": "aux3",
+        "reachable": false,
+        "chain": []
+      },
+      "15B720": {
+        "root": "aux3",
+        "reachable": false,
+        "chain": []
+      },
+      "142E8C": {
+        "root": "aux3",
+        "reachable": false,
+        "chain": []
+      },
+      "13075C": {
+        "root": "aux12",
+        "reachable": true,
+        "chain": [
+          "0x001200AC --call@0x001202B6--> 0x001203CC",
+          "0x001203CC --call@0x00120436--> 0x0014FFB0",
+          "0x0014FFB0 --call@0x0015000E--> 0x0014F024",
+          "0x0014F024 --call@0x0014F066--> 0x001A1B08",
+          "0x001A1B08 --call@0x001A1BB2--> 0x001A0E80",
+          "0x001A0E80 --call@0x001A0F1C--> 0x001466CC",
+          "0x001466CC --call@0x001466F8--> 0x00145710",
+          "0x00145710 --call@0x001457B8--> 0x00130E16"
+        ]
+      },
+      "132986": {
+        "root": "aux12",
+        "reachable": true,
+        "chain": [
+          "0x001200AC --call@0x001202B6--> 0x001203CC",
+          "0x001203CC --call@0x00120436--> 0x0014FFB0",
+          "0x0014FFB0 --call@0x0015000E--> 0x0014F024",
+          "0x0014F024 --call@0x0014F066--> 0x001A1B08",
+          "0x001A1B08 --call@0x001A1BB2--> 0x001A0E80",
+          "0x001A0E80 --call@0x001A0F1C--> 0x001466CC",
+          "0x001466CC --call@0x001466F8--> 0x00145710",
+          "0x00145710 --call@0x001457B8--> 0x00130E16"
+        ]
+      },
+      "130E16": {
+        "root": "aux12",
+        "reachable": true,
+        "chain": [
+          "0x001200AC --call@0x001202B6--> 0x001203CC",
+          "0x001203CC --call@0x00120436--> 0x0014FFB0",
+          "0x0014FFB0 --call@0x0015000E--> 0x0014F024",
+          "0x0014F024 --call@0x0014F066--> 0x001A1B08",
+          "0x001A1B08 --call@0x001A1BB2--> 0x001A0E80",
+          "0x001A0E80 --call@0x001A0F1C--> 0x001466CC",
+          "0x001466CC --call@0x001466F8--> 0x00145710",
+          "0x00145710 --call@0x001457B8--> 0x00130E16"
+        ]
+      },
+      "131956": {
+        "root": "aux12",
+        "reachable": true,
+        "chain": [
+          "0x001200AC --call@0x001202B6--> 0x001203CC",
+          "0x001203CC --call@0x00120436--> 0x0014FFB0",
+          "0x0014FFB0 --call@0x0015000E--> 0x0014F024",
+          "0x0014F024 --call@0x0014F066--> 0x001A1B08",
+          "0x001A1B08 --call@0x001A1BB2--> 0x001A0E80",
+          "0x001A0E80 --call@0x001A0F1C--> 0x001466CC",
+          "0x001466CC --call@0x001466F8--> 0x00145710",
+          "0x00145710 --call@0x001457B8--> 0x00130E16"
+        ]
+      },
+      "131C86": {
+        "root": "aux12",
+        "reachable": true,
+        "chain": [
+          "0x001200AC --call@0x001202B6--> 0x001203CC",
+          "0x001203CC --call@0x00120436--> 0x0014FFB0",
+          "0x0014FFB0 --call@0x0015000E--> 0x0014F024",
+          "0x0014F024 --call@0x0014F066--> 0x001A1B08",
+          "0x001A1B08 --call@0x001A1BB2--> 0x001A0E80",
+          "0x001A0E80 --call@0x001A0F1C--> 0x001466CC",
+          "0x001466CC --call@0x001466F8--> 0x00145710",
+          "0x00145710 --call@0x001457B8--> 0x00130E16"
+        ]
+      },
+      "132364": {
+        "root": "aux12",
+        "reachable": true,
+        "chain": [
+          "0x001200AC --call@0x001202B6--> 0x001203CC",
+          "0x001203CC --call@0x00120436--> 0x0014FFB0",
+          "0x0014FFB0 --call@0x0015000E--> 0x0014F024",
+          "0x0014F024 --call@0x0014F066--> 0x001A1B08",
+          "0x001A1B08 --call@0x001A1BE2--> 0x001A139C",
+          "0x001A139C --call@0x001A13F4--> 0x001465F6",
+          "0x001465F6 --call@0x00146646--> 0x00145892",
+          "0x00145892 --call@0x001458A2--> 0x00147260"
+        ]
+      },
+      "14DDE6": {
+        "root": "aux12",
+        "reachable": false,
+        "chain": []
+      }
+    },
+    "model": {
+      "lcd_aux_bases": [
+        "0x400f0000",
+        "0x401f0000",
+        "0x400b0000"
+      ],
+      "oracle_frbox": "无专用 DMA 器件模型（machine.py 仅记 0x4002–0x401F 别名窗口散写）"
+    },
+    "oracle_frbox_hits": []
+  },
+  "cases": [
+    {
+      "case": "A1",
+      "machine": "d300-a",
+      "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin",
+      "extra_secs": 1.0,
+      "status": "RUN",
+      "final_pc": "0x965f4",
+      "snapshot": {
+        "aux1_400F": {
+          "base": "0x400f0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "aux2_401F": {
+          "base": "0x401f0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "aux3_400B": {
+          "base": "0x400b0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "flag4": "0x0",
+        "flag6": "0x0"
+      },
+      "trace": {
+        "steps": 20922955,
+        "truncated": false,
+        "counts": {
+          "t2_entry": 0,
+          "t4_entry": 0,
+          "isr_vec27": 0,
+          "aux3_150DCE": 0,
+          "aux3_150F66": 0,
+          "aux3_158FE6": 0,
+          "aux3_15B720": 0,
+          "aux3_142E8C": 0,
+          "aux12_13075C": 0,
+          "aux12_132986": 0,
+          "aux12_130E16": 0,
+          "aux12_131956": 0,
+          "aux12_131C86": 0,
+          "aux12_132364": 0,
+          "aux12_14DDE6": 0
+        },
+        "first_steps": {},
+        "last_window": [
+          {
+            "step": 1,
+            "pc": "0x0FC000"
+          },
+          {
+            "step": 2,
+            "pc": "0x0FC006"
+          },
+          {
+            "step": 3,
+            "pc": "0x0FC008"
+          },
+          {
+            "step": 4,
+            "pc": "0x0FC00E"
+          },
+          {
+            "step": 5,
+            "pc": "0x0FC010"
+          },
+          {
+            "step": 6,
+            "pc": "0x0FC016"
+          },
+          {
+            "step": 7,
+            "pc": "0x0F8010"
+          },
+          {
+            "step": 8,
+            "pc": "0x0F8012"
+          },
+          {
+            "step": 9,
+            "pc": "0x0F8020"
+          },
+          {
+            "step": 10,
+            "pc": "0x0F8022"
+          },
+          {
+            "step": 11,
+            "pc": "0x0F8024"
+          },
+          {
+            "step": 12,
+            "pc": "0x0F8028"
+          },
+          {
+            "step": 13,
+            "pc": "0x0F802C"
+          },
+          {
+            "step": 14,
+            "pc": "0x0F802E"
+          },
+          {
+            "step": 15,
+            "pc": "0x0F8030"
+          },
+          {
+            "step": 16,
+            "pc": "0x0F8032"
+          },
+          {
+            "step": 17,
+            "pc": "0x0F8034"
+          },
+          {
+            "step": 18,
+            "pc": "0x0F803A"
+          },
+          {
+            "step": 19,
+            "pc": "0x0F803C"
+          },
+          {
+            "step": 20,
+            "pc": "0x0F803E"
+          },
+          {
+            "step": 21,
+            "pc": "0x0F8040"
+          },
+          {
+            "step": 22,
+            "pc": "0x0F8042"
+          },
+          {
+            "step": 23,
+            "pc": "0x0F8044"
+          },
+          {
+            "step": 24,
+            "pc": "0x0F8046"
+          },
+          {
+            "step": 25,
+            "pc": "0x0F8048"
+          },
+          {
+            "step": 26,
+            "pc": "0x0F804A"
+          },
+          {
+            "step": 27,
+            "pc": "0x0F804C"
+          },
+          {
+            "step": 28,
+            "pc": "0x0F804E"
+          },
+          {
+            "step": 29,
+            "pc": "0x0F802E"
+          },
+          {
+            "step": 30,
+            "pc": "0x0F8030"
+          },
+          {
+            "step": 31,
+            "pc": "0x0F8032"
+          },
+          {
+            "step": 32,
+            "pc": "0x0F8034"
+          },
+          {
+            "step": 33,
+            "pc": "0x0F803A"
+          },
+          {
+            "step": 34,
+            "pc": "0x0F803C"
+          },
+          {
+            "step": 35,
+            "pc": "0x0F803E"
+          },
+          {
+            "step": 36,
+            "pc": "0x0F8040"
+          },
+          {
+            "step": 37,
+            "pc": "0x0F8042"
+          },
+          {
+            "step": 38,
+            "pc": "0x0F8044"
+          },
+          {
+            "step": 39,
+            "pc": "0x0F8046"
+          },
+          {
+            "step": 40,
+            "pc": "0x0F8048"
+          }
+        ]
+      },
+      "aux_writes": {
+        "aux1_400F": {
+          "zero": 0,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": []
+        },
+        "aux2_401F": {
+          "zero": 0,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": []
+        },
+        "aux3_400B": {
+          "zero": 0,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": []
+        }
+      },
+      "desc_nonzero": [],
+      "accepts_by_vec": {
+        "2B": 1728,
+        "3F": 45,
+        "23": 7,
+        "1E": 7
+      },
+      "log_lines": {
+        "total": 3833
+      }
+    },
+    {
+      "case": "A3",
+      "machine": "d300-a",
+      "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin",
+      "extra_secs": 3.0,
+      "status": "RUN",
+      "final_pc": "0xce136",
+      "snapshot": {
+        "aux1_400F": {
+          "base": "0x400f0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "aux2_401F": {
+          "base": "0x401f0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "aux3_400B": {
+          "base": "0x400b0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "flag4": "0x0",
+        "flag6": "0x0"
+      },
+      "trace": {
+        "steps": 27138520,
+        "truncated": false,
+        "counts": {
+          "t2_entry": 0,
+          "t4_entry": 0,
+          "isr_vec27": 0,
+          "aux3_150DCE": 0,
+          "aux3_150F66": 0,
+          "aux3_158FE6": 0,
+          "aux3_15B720": 0,
+          "aux3_142E8C": 0,
+          "aux12_13075C": 0,
+          "aux12_132986": 0,
+          "aux12_130E16": 0,
+          "aux12_131956": 0,
+          "aux12_131C86": 0,
+          "aux12_132364": 0,
+          "aux12_14DDE6": 0
+        },
+        "first_steps": {},
+        "last_window": [
+          {
+            "step": 1,
+            "pc": "0x0FC000"
+          },
+          {
+            "step": 2,
+            "pc": "0x0FC006"
+          },
+          {
+            "step": 3,
+            "pc": "0x0FC008"
+          },
+          {
+            "step": 4,
+            "pc": "0x0FC00E"
+          },
+          {
+            "step": 5,
+            "pc": "0x0FC010"
+          },
+          {
+            "step": 6,
+            "pc": "0x0FC016"
+          },
+          {
+            "step": 7,
+            "pc": "0x0F8010"
+          },
+          {
+            "step": 8,
+            "pc": "0x0F8012"
+          },
+          {
+            "step": 9,
+            "pc": "0x0F8020"
+          },
+          {
+            "step": 10,
+            "pc": "0x0F8022"
+          },
+          {
+            "step": 11,
+            "pc": "0x0F8024"
+          },
+          {
+            "step": 12,
+            "pc": "0x0F8028"
+          },
+          {
+            "step": 13,
+            "pc": "0x0F802C"
+          },
+          {
+            "step": 14,
+            "pc": "0x0F802E"
+          },
+          {
+            "step": 15,
+            "pc": "0x0F8030"
+          },
+          {
+            "step": 16,
+            "pc": "0x0F8032"
+          },
+          {
+            "step": 17,
+            "pc": "0x0F8034"
+          },
+          {
+            "step": 18,
+            "pc": "0x0F803A"
+          },
+          {
+            "step": 19,
+            "pc": "0x0F803C"
+          },
+          {
+            "step": 20,
+            "pc": "0x0F803E"
+          },
+          {
+            "step": 21,
+            "pc": "0x0F8040"
+          },
+          {
+            "step": 22,
+            "pc": "0x0F8042"
+          },
+          {
+            "step": 23,
+            "pc": "0x0F8044"
+          },
+          {
+            "step": 24,
+            "pc": "0x0F8046"
+          },
+          {
+            "step": 25,
+            "pc": "0x0F8048"
+          },
+          {
+            "step": 26,
+            "pc": "0x0F804A"
+          },
+          {
+            "step": 27,
+            "pc": "0x0F804C"
+          },
+          {
+            "step": 28,
+            "pc": "0x0F804E"
+          },
+          {
+            "step": 29,
+            "pc": "0x0F802E"
+          },
+          {
+            "step": 30,
+            "pc": "0x0F8030"
+          },
+          {
+            "step": 31,
+            "pc": "0x0F8032"
+          },
+          {
+            "step": 32,
+            "pc": "0x0F8034"
+          },
+          {
+            "step": 33,
+            "pc": "0x0F803A"
+          },
+          {
+            "step": 34,
+            "pc": "0x0F803C"
+          },
+          {
+            "step": 35,
+            "pc": "0x0F803E"
+          },
+          {
+            "step": 36,
+            "pc": "0x0F8040"
+          },
+          {
+            "step": 37,
+            "pc": "0x0F8042"
+          },
+          {
+            "step": 38,
+            "pc": "0x0F8044"
+          },
+          {
+            "step": 39,
+            "pc": "0x0F8046"
+          },
+          {
+            "step": 40,
+            "pc": "0x0F8048"
+          }
+        ]
+      },
+      "aux_writes": {
+        "aux1_400F": {
+          "zero": 0,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": []
+        },
+        "aux2_401F": {
+          "zero": 0,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": []
+        },
+        "aux3_400B": {
+          "zero": 0,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": []
+        }
+      },
+      "desc_nonzero": [],
+      "accepts_by_vec": {
+        "2B": 2699,
+        "3F": 47,
+        "23": 7,
+        "1E": 7
+      },
+      "log_lines": {
+        "total": 5787
+      }
+    },
+    {
+      "case": "B",
+      "machine": "d300-b",
+      "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000112.bin",
+      "status": "RUN",
+      "crc": {
+        "old": "0xa4a1",
+        "new": "0xd3a6"
+      },
+      "boot": {
+        "ok": true,
+        "tick": 800,
+        "fs": 3,
+        "d442": 224
+      },
+      "final_pc": "0x407dc",
+      "snapshot": {
+        "aux1_400F": {
+          "base": "0x400f0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "aux2_401F": {
+          "base": "0x401f0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "aux3_400B": {
+          "base": "0x400b0000",
+          "slots": {
+            "+0x00": 0,
+            "+0x02": 0,
+            "+0x06": 0,
+            "+0x0A": 0
+          }
+        },
+        "flag4": "0x0",
+        "flag6": "0x0"
+      },
+      "trace": {
+        "steps": 11225202,
+        "truncated": false,
+        "counts": {
+          "t2_entry": 1,
+          "t4_entry": 1,
+          "isr_vec27": 0,
+          "aux3_150DCE": 0,
+          "aux3_150F66": 0,
+          "aux3_158FE6": 0,
+          "aux3_15B720": 0,
+          "aux3_142E8C": 0,
+          "aux12_13075C": 0,
+          "aux12_132986": 0,
+          "aux12_130E16": 0,
+          "aux12_131956": 0,
+          "aux12_131C86": 0,
+          "aux12_132364": 0,
+          "aux12_14DDE6": 0
+        },
+        "first_steps": {
+          "t2_entry": 191705,
+          "t4_entry": 256442
+        },
+        "last_window": [
+          {
+            "step": 1,
+            "pc": "0x040000"
+          },
+          {
+            "step": 2,
+            "pc": "0x040006"
+          },
+          {
+            "step": 3,
+            "pc": "0x040008"
+          },
+          {
+            "step": 4,
+            "pc": "0x04000A"
+          },
+          {
+            "step": 5,
+            "pc": "0x04000C"
+          },
+          {
+            "step": 6,
+            "pc": "0x040012"
+          },
+          {
+            "step": 7,
+            "pc": "0x040018"
+          },
+          {
+            "step": 8,
+            "pc": "0x04001A"
+          },
+          {
+            "step": 9,
+            "pc": "0x04001E"
+          },
+          {
+            "step": 10,
+            "pc": "0x040022"
+          },
+          {
+            "step": 11,
+            "pc": "0x040024"
+          },
+          {
+            "step": 12,
+            "pc": "0x040028"
+          },
+          {
+            "step": 13,
+            "pc": "0x04002A"
+          },
+          {
+            "step": 14,
+            "pc": "0x04002C"
+          },
+          {
+            "step": 15,
+            "pc": "0x040030"
+          },
+          {
+            "step": 16,
+            "pc": "0x040036"
+          },
+          {
+            "step": 17,
+            "pc": "0x040038"
+          },
+          {
+            "step": 18,
+            "pc": "0x04003C"
+          },
+          {
+            "step": 19,
+            "pc": "0x040042"
+          },
+          {
+            "step": 20,
+            "pc": "0x040044"
+          },
+          {
+            "step": 21,
+            "pc": "0x040048"
+          },
+          {
+            "step": 22,
+            "pc": "0x04004A"
+          },
+          {
+            "step": 23,
+            "pc": "0x04004C"
+          },
+          {
+            "step": 24,
+            "pc": "0x040050"
+          },
+          {
+            "step": 25,
+            "pc": "0x040056"
+          },
+          {
+            "step": 26,
+            "pc": "0x040058"
+          },
+          {
+            "step": 27,
+            "pc": "0x04005C"
+          },
+          {
+            "step": 28,
+            "pc": "0x040062"
+          },
+          {
+            "step": 29,
+            "pc": "0x040064"
+          },
+          {
+            "step": 30,
+            "pc": "0x040068"
+          },
+          {
+            "step": 31,
+            "pc": "0x04006A"
+          },
+          {
+            "step": 32,
+            "pc": "0x04006C"
+          },
+          {
+            "step": 33,
+            "pc": "0x040070"
+          },
+          {
+            "step": 34,
+            "pc": "0x040076"
+          },
+          {
+            "step": 35,
+            "pc": "0x040078"
+          },
+          {
+            "step": 36,
+            "pc": "0x04007C"
+          },
+          {
+            "step": 37,
+            "pc": "0x040082"
+          },
+          {
+            "step": 38,
+            "pc": "0x040084"
+          },
+          {
+            "step": 39,
+            "pc": "0x040088"
+          },
+          {
+            "step": 40,
+            "pc": "0x04008A"
+          }
+        ]
+      },
+      "aux_writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191421,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191516,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191423,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191518,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191425,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "desc_nonzero": [],
+      "accepts_by_vec": {
+        "18": 770,
+        "3F": 435,
+        "2C": 75,
+        "3C": 37
+      },
+      "zero_trace": {
+        "aux1_400F": true,
+        "aux2_401F": true,
+        "aux3_400B": true
+      }
+    }
+  ],
+  "env": {
+    "qemu": "/home/poohfch/d300work/r18_aux/qemu-system-fr",
+    "trace_limit": 40000000,
+    "workdir": "/home/poohfch/d300work/r18_aux_y8x3bghc"
+  },
+  "summary": {
+    "pass": 8,
+    "fail": 0,
+    "info": 21
+  }
+}
