@@ -297,21 +297,28 @@ def static_checks(data, pcs, mns, vals):
     check("S7 helper 写 0x4007000E=0x2083", ok2, "sth @0x%06X" % (pc2 or 0))
     check("S7 helper 写直页 0x482=0x23", ok3, "stb @0x%06X" % (pc3 or 0))
 
-    # S8. QEMU C 模型：0x4007xxxx 仅允许 Round 23-B 的默认关替身（D300_B_DEV700），
-    #     0x6500xxxx 仍无映射。
+    # S8. QEMU C 模型：0x4007xxxx 仅允许 Round 23-B 的默认关替身（D300_B_DEV700）；
+    #     0x6500xxxx 仅允许 Round 27 的默认关观测窗口（D300_B_STAT6500，普通 RAM，
+    #     非器件语义/不分流中断）。
     hw_dir = REPO / "qemu-fr" / "hw" / "fr"
     c_text = "".join(
         f.read_text(errors="replace") for f in hw_dir.glob("*.[ch]"))
     files_4007 = sorted(f.name for f in hw_dir.glob("*.[ch]")
                         if "0x4007" in f.read_text(errors="replace"))
+    files_6500 = sorted(f.name for f in hw_dir.glob("*.[ch]")
+                        if "0x6500" in f.read_text(errors="replace"))
     dev700_gate = ('d300_env_on("D300_B_DEV700")' in c_text and
                    "static void d300_add_dev700" in c_text)
+    stat6500_gate = ('d300_env_on("D300_B_STAT6500")' in c_text and
+                     'd300-b.stat6500' in c_text)
     no_4007 = "0x4007" not in c_text
     no_6500 = "0x6500" not in c_text
     ok_4007 = (not files_4007) or (files_4007 == ["nikon_d300.c"] and dev700_gate)
+    ok_6500 = (not files_6500) or (files_6500 == ["nikon_d300.c"] and stat6500_gate)
     check("S8 QEMU hw/fr 的 0x4007xxxx 仅限 nikon_d300.c 的 D300_B_DEV700 默认关替身",
           ok_4007, "files=%s gate=%s" % (",".join(files_4007), dev700_gate))
-    check("S8 QEMU hw/fr 无 0x6500xxxx 映射", no_6500)
+    check("S8 QEMU hw/fr 的 0x6500xxxx 仅限 nikon_d300.c 的 D300_B_STAT6500 默认关观测窗口",
+          ok_6500, "files=%s gate=%s" % (",".join(files_6500), stat6500_gate))
 
     # EE68 静态画像
     e_writes, e_reads = classify_base_refs(pcs, mns, vals, EE68)

@@ -1,9 +1,10 @@
-# 进展日志（Round 2–Round 26）
+# 进展日志（Round 2–Round 27）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
 ## 目录
 
+1. [Round 27（2026-12-25）](#round-272026-12-25)
 1. [Round 26（2026-12-25）](#round-262026-12-25)
 1. [Round 25（2026-12-24）](#round-252026-12-24)
 1. [Round 24（2026-12-24）](#round-242026-12-24)
@@ -36,6 +37,13 @@
 22. [按键与外设](#按键与外设)
 23. [断言诚实性审计（2026-12-22）](#断言诚实性审计2026-12-22)
 24. [全量验收](#全量验收)
+
+## Round 27（2026-12-25）
+
+- **A 侧 Task8 cmd1 派发索引与帧头来源（R27-A）**（[`r27_task8_cmd1.md`](../results/analysis/r27_task8_cmd1.md)，`probe_r27_task8_cmd1.py` **42 PASS / 0 FAIL / 55 INFO**，10 例 trace 35.99–39.99M 步均未截断）：**派发器 `0x0AD112` 索引公式闭环**——命令号 `[0x41A5E]`×12 查命令表 `0xE6908`，项内 b3 作 handler 索引×4 查 `0x3F15C`（运行时由 `0x0AD144` 装填；cmd1 槽 `0x082572`，空槽 idx 0/18/19/20/23；静态与 R20 表一致）。**帧头来源闭环**：`0x41A66..68=FE 00 00` 由校验段 `0x0AD030` 内的 `0x0AD0A2 call:d 0x0AD700` 以 `stb@0x0AD716` 自 RX 缓冲 `0x41952` 逐字节拷入（FE 来自 UART3 帧 `01 00 FE`），ISR 不写帧头。**更正 R26**：`0x0825BC` 是成功路径 bra，失败块入口 `0x0825BE`；`0x082572` 三字节 `0xAA` 比较经 r9=`0x41A66`+r13 偏移，失败 `0x0825C4` 清槽+`0x0825D4 set_flg(9,0x4000)`，成功 `0x0825BA set_flg(9,0x2000)`。自然放行例走失败（`flg4000=1`）；live-cmd `W8` 写 `AA AA AA` 的 `cf_aa` 诊断反事实下成功路径命中 `flg2000=1`（仅诊断）。遗留：`0xAA` 自然填入路径未观测。
+- **flag9 `0x8000` 计数回调链（R27-C）**（[`r27_flag9_8000.md`](../results/analysis/r27_flag9_8000.md)，`probe_r27_flag9_8000.py` **13 PASS / 0 FAIL / 24 INFO**，五例 trace 22.7–40.0M 步未截断）：**静态链闭环**——Task1 init `0x081514→0x081858` 写计数 `0x417F8=8`、回调槽 `0x417F4=0x0822F2`、置门控 `0x3F40D` bit2；唯一递减站点 `0x0822D8`；归零经槽 call `0x0822F2`→`0x08231A set_flg(9,0x8000)`。自然/tick 链上游门控事件少、计数停在 3；长窗口 `diag_full_long`（~40M 步）复现归零、`0x08231A` 命中、flag9=`0x00048704`、Task1 `ret_e000=1`；短窗（3.6s 截断）造成的“未置位”表象已归因为观测窗口敏感性。计数 poke 为 1 的反事实下归零置位并唤醒 Task1（诊断激励）。`diag_pregate` 计数=7 已排除读取/写者问题（无第二写者）。
+- **B 侧 DEV700 上游与 `D300_B_STAT6500` 观测窗口（R27-B）**（[`r27_dev700_upstream.md`](../results/analysis/r27_dev700_upstream.md)，`probe_r27_dev700_upstream.py` **45 PASS / 0 FAIL / 510 INFO + 16 STATIC**，off/on/watch 自然 14,997,492 步未截断）：派发者扩大普查仍未定位（已排除 u32 直指针、相对分支、16B/8B 成组表 handler；半字/base+offset 表项、1,187 未回收间接调用、运行期回调表留边界）。`watch 0x4F` 等价性对照通过（步数/命中/快照与无 watch 基线一致）→ 恢复写归因有效：自然 `0x4F` 仅 `00→1B@0x40460`、`1B→1A@0x4047A`，poke 清位后恢复写者 `0x404A8/0x4047A`（**不在**写块 `0x404AC`）。状态块 `0x65000000` 观测窗口落地为 `nikon_d300.c` 默认关 `D300_B_STAT6500`（纯 RAM `0x190`B，无器件语义/中断；覆盖最高常量偏移 `0x184` 与 max disp `0xFF`）；开窗自然启动行为与基线逐位一致（ISR 0 命中、sb 全 0、RAM 可写持久化）；比较状态字实为锚块 `0x9F59EF70`（`0x172EBC ld r4=[r8]`）而非 `0x65000184`；poke `0x9F59EF72:0002`+inject vec37 → `0x172D12`、`0x172ECA` 各 1 命中，但下游 `0x170672/0x170866/0x170A64` 仍 0、TCB 仍 dormant；置 3 未触发 `0x172BEA`（比较读宽/内层 `ldub cmp #1` 门控未闭环）；gate 上游 7 站点自然启动全 0。
+- **验证**：本轮修改 `qemu-fr/hw/fr/nikon_d300.c`（新增默认关 `D300_B_STAT6500` 观测窗口）+ `bash qemu-fr/tools/rebuild.sh` 增量重编通过，同步更新既有 `probe_r22_key_flag12.py` 的 S8 断言（`0x6500xxxx` 仅限默认关观测窗口）；新增 3 探针 / 3 报告 / 3 产物目录；收尾复跑 `probe_r22_key_flag12.py` **23 PASS / 0 FAIL**；`audit_assertions.py qemu-fr/tools` **PASS（163 个工具 0 FAIL / 75 条既有 WARN）**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r27.log`）；临时目录 `/home/poohfch/d300work/r27_dev700_upstream` 残留约 12GB 已清理，`/home/poohfch/d300work` 回到 90M，`B3000112.bin`、`ctx_*.raw`、`gate_*.log` 夹具保留。
 
 ## Round 26（2026-12-25）
 

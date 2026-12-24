@@ -1754,6 +1754,18 @@ static void d300_b_init(MachineState *machine)
         d300_map_ram(machine, "d300-b.auxdesc-1b", 0x977E8000, 0x00020000);
     }
     /*
+     * 默认关：§1.2 0x40070000 链状态块 0x65000000..0x6500018F 观测窗口（取证用，
+     * 非已确认硬件外设）。B 固件 29 处引用该块（0x184 为唯一直接常量偏移，最大
+     * disp 0xFF；见 results/analysis/r27_dev700_upstream.md §2.5/§5.1）；未映射时
+     * 读回恒 0 且 poke 写被 unassigned 丢弃，vec 0x37/0x38 ISR 的状态字分流
+     * （状态==2 → 0x172D12，状态==3 → 0x172BEA）不可观测。只建普通可写 RAM，
+     * 不含任何器件语义/中断/自动写入；默认关时不建窗口、既有行为逐位一致。
+     * 配合 `-global fr-cpu.poke-set=65000184:...` 可作状态字反事实观测（诊断激励）。
+     */
+    if (d300_env_on("D300_B_STAT6500")) {
+        d300_map_ram(machine, "d300-b.stat6500", 0x65000000, 0x00000190);
+    }
+    /*
      * 0x50000000 三通道位串行口。QEMU 早先完全没有这块地址，固件的每一笔写
      * 都落到 unassigned（Invalid write ... rejected），读回恒 0；而 oracle
      * 侧有 dev_ctrl50，读回是"写入值 + 状态位"。补上之后两边口径一致，
