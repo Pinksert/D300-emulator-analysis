@@ -1,9 +1,10 @@
-# 进展日志（Round 2–Round 25）
+# 进展日志（Round 2–Round 26）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
 ## 目录
 
+1. [Round 26（2026-12-25）](#round-262026-12-25)
 1. [Round 25（2026-12-24）](#round-252026-12-24)
 1. [Round 24（2026-12-24）](#round-242026-12-24)
 1. [Round 23（2026-12-24）](#round-232026-12-24)
@@ -35,6 +36,13 @@
 22. [按键与外设](#按键与外设)
 23. [断言诚实性审计（2026-12-22）](#断言诚实性审计2026-12-22)
 24. [全量验收](#全量验收)
+
+## Round 26（2026-12-25）
+
+- **A 侧 gate2 时序修正与反事实放行（R26-A）**（[`r26_task8_gate.md`](../results/analysis/r26_task8_gate.md)，`probe_r26_task8_gate.py` **33 PASS / 0 FAIL / 26 INFO**，baseline / poke_gate2_post / poke_pregate 三例 trace 均未截断）：`fr_tr_translate_insn` 中 `dumpmem/reglog/pslog/splog/poke` 的 `gen_helper_*` 在 `decode_insnN()` 后 append，属**指令执行后**语义——挂 gate2 `0x0ACC8C` 的 poke 在 `btstl` 判定后才清位（负对照：`changed=1`、终态 `0x41A56=0x04`、`path_b=1`），延迟槽 `0x0ACC8A` 的 poke 不触发（`groups=0`），`0x0ACC80/7C` 清得过早被 `0xACEAC` 重置。**修正 R25 口径**：gate1 `0x0ACC72` 现场 `0x41A56=0x20`（bit3=0）并未阻挡，bit3 由两闸门之间 helper `0x0ACEAC` 的 `borl #0xA`（`0x0ACEDA`）重新置位，真正阻挡在 gate2；把清位锚定在 `0x0ACC84`（`ldi:20 r12,0xAD5EA`）后 gate2 现场 `0x41A56=0x24`（bit3=0）、`path_b=0`，**向前链路 `0x0ACC90/fwd_call`、`0x0AD030`、`0x0ACC9A sys_chg_pri`、`0x0ACC9C`、`0x0AD112`、`0x082572 cmd1` 全部逐条命中**。放行例现场帧 `24 20 00 00 00 02 00 01 01 00 00 00 03 FF 00 00 FE 00 00`、命令号 `0x41A5E=0x01`、帧头 `0x41A66..68=FE 00 00`、镜像 `0x3F8FB=000000`；终态命令号清 0，TCB8 state `0x00010004`/SP `0x46974`/`slp_fn=2`/`t8_tmr=350`，校验未过后回睡眠/定时器轮询、无 UART 应答。**放行后第一道新阻塞 = cmd1 读者簇 `0x082572` 的三字节 `0xAA` 帧头校验**（帧头为 `FE 00 00`）；`0xFE` 写入路径全 ROM 无直接 `st` 站点。静态：`0x41A56` bit3 置位者 8 处/清位者 7 处（无宽写）；`0x0AD030` 103 条指令校验 `0x4184A` proto 计数、`0x41A5E` 命令号、`0x41A5B`、`0x41A57` 等，失败走 `0x0AD0A6→0x0AD0B0`；`0x3F8FB/FC/FD` 仅由 `0x0A176A/76/82` 从 `0x41A66..68` 单向拷贝（`0x0A1758` 簇唯一调用者 `0x0A157C call:d`，触发 `0x3F8D0` bit1）；handler 表 `0x3F15C` 索引→handler 映射未闭环。**边界**：全部动态为诊断激励 + 内存反事实（poke 清位），不等同自然启动/真机。
+- **B 侧 `0x40070000` 链更正与派发/门控复核（R26-B）**（[`r26_dev700_dispatch.md`](../results/analysis/r26_dev700_dispatch.md)，`probe_r26_dev700_dispatch.py` **42 PASS / 0 FAIL / 311 INFO + 5 STATIC**，off/on 自然 14,997,492 步未截断）：**更正 helper `0x4049E` 流程**——`0x404A2 btstl #2`（bit1）→ `0x404A4 bne` 早退 `0x404AA ret`；未命中路径 `0x404A6 ldi r13=27 → 0x404A8 dmovh #78 → 0x404AA ret`；写块 `0x404AC`（`+0x12=0xC0`/`+0x0E=0x2083`/`0x482=0x23`）是**独立入口**，无 ROM 相对调用/跳转/32 位指针，R24「bit1=0 落写块」未获解码支持。自然 `0x4F=0x1A` 的 bit1 **已为 1**（R25 “bit1=0”为算术笔误），helper 自然命中 1 次（step 384889）走早退、写块三站点全 0。**更正 gate5AB0 门控位**：`0x1706C4 btstl #1` 掩码 `0x01`=**bit0**（非 bit1），`0x1706C6 bne:d → 0x1706CC` 跳过 `0x1706D2` 写 EE68；唯一 GP 可解析 RMW 写者 `0x178BE8` 位于状态机 `0x17827E`（自身无相对调用者），r8 由 `0x178B96` 从 `0x9F59EED4` 装字、`0x178BE6 call:d→0x21A228`。**派发者仍未定位**：`0x170672/0x170882` 无 ROM 相对调用者/32 位指针，运行期 RAM 只读扫描（`0x68000000..0x68000600`、`0x9F580000..0x9F5A2000`）对 `{0x170672,0x170882,0x170A64,0x1263E0}` 0 命中；tid8 表 k=7 记录 `0x54CC4`（TCB `0x68000270`/入口 `0x170A64`/栈 `0x9F807AA4`）；状态块 `0x65000184` 唯一装载站点 `0x172ECA`（vec37 ISR 内），模型未映射读 0。`0x4F` 扩大普查：位操作/立即数寄存器间接写 0；`dmovb` 写 `0x4F` 5 处（`0x332846/0x524354/0x525A84/0x52BA06/0x53CA8E`）；244,342 条 GP 相对/索引/后增量 store 不可全静态解析。动态反事实：`4F:0200` OR 幂等（仍 `0x1A`）；`4F:!0200` 改 1 组后终态恢复 `0x1A`、写块仍 0；`cfB` poke 挂 `0x1706BE` 因 setup 函数 `0x170672` 不可达未触发（无 `FR: poke` 行、gate 保持 `0x09`、`0x1706D2` 0、EE68=0）；写性对照（自然 PC `0x4049E` 清 gate bit0 持久化 `0x08`）证明 poke 通道/地址可写。**边界**：诊断注入/内存反事实；`0x6500` 状态块、`0x4F` 恢复写者、写块入口与派发表编码待后续。
+- **辅助 DMA 跨机型静态对照（R26-C）**（[`r26_aux_cross.md`](../results/analysis/r26_aux_cross.md)，`probe_r26_aux_cross.py` **33 PASS / 0 FAIL / 22 INFO**，纯静态；外部 D3/D3X/D300S/D700 固件只读未入库）：五个 B 模块六项目标全部**确证同构**——① 通道基址表邻接序列 `[0x400F0000,0x401F0000]`+第三项 RAM 描述符（表址 d300 `0x1BC804`/d3 `0x1C950C`/d3x `0x1CBEB0`/d300s `0x1EF7A0`/d700 `0x1C0604`）；② 16B 分派表四锚点条目（tag `0x960007/0x970007/0x980007/0x990003`，argc 4/8/8/2，handler 落代码区）；③ 维度表打包字（160×96/160×120/80×120 三缓冲 + 尾项 576×288/570×375/285×375）；④ 640×480 分辨率对；⑤ 覆盖三块 aux 基址的 ISR 等价簇（每模块两簇：ISR 轮询簇 + 复位零写簇）；⑥ aux3 两处配置站点（间距跨机型一致 `0x198`）。A 段负对照：五个 A 段对三块 aux 基址原始 u32 0 命中。差异（INFO）：基址表前邻标志 D300/D300S `[0x100000,0x200000]` vs D3/D3X/D700 `[0x20000,0x40000]`；4288×2144/3232×1632 仅 D300 邻表检出（D300S 未命中 4288×2144 待核）；第三项 RAM 描述符指针机型相关；aux1/aux2 助手未代码级重建。**外设身份仍 INFO/未定**（成像/预览搬运、USB-MTP-PTP、HDMI 弱候选），`0x20/0x40/0x80` 命令字语义无新旁证。
+- **验证**：本轮为只读取证轮，**未改 `qemu-fr/hw/fr` C/H、未重建、未新增默认关模型**；新增 3 探针 / 3 报告 / 3 产物目录；`PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/audit_assertions.py qemu-fr/tools` **PASS（160 个工具 0 FAIL / 75 条既有 WARN）**；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh` **71 维 71 通过、0 SKIP、0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`，`gate_r26.log`）。
 
 ## Round 25（2026-12-24）
 
