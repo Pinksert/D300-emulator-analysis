@@ -141,7 +141,7 @@ D300-emulator-analysis/
 │   └── ptp_* / alive_report.*  # 真机 PTP 探测与 RealOS 活跃统计原始数据
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
-└── BUILD.md                 # 早期 Python 线构建存档
+└── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
 ```
 
 ## 移植阶段与实测状态
@@ -354,7 +354,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–17 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
 | [`results/analysis/`](results/analysis/README.md) | **121 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 顶层真机 PTP 探测（[`ptp_probe_report.md`](results/ptp_probe_report.md)）、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
-| 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 早期 Python 线构建存档 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
+| 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 当前构建入口 + 早期历史说明 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
 > 报告里提到截图/JSON 时使用新路径：`results/analysis/screens/<名字>.png`、`results/analysis/artifacts/<名字>.json`（生成脚本 `ui_gallery_pages.py` / `ui_contact_sheet.py` / `live_op_selftest.py` / `live_ui_selftest.py` / `launcher_selftest.py` / `lang_blocks.py` 的默认输出位置已同步）。
 
@@ -362,4 +362,4 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 
 - `data/B3000112.bin` 为 **D300 1.12B 修改版固件**（64GB FAT32 修复 v3，SHA-256 `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61`），发布与下载见 **[D300 1.12b - 64GB FAT32 patch v3 (B3000112)](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3)**；文件说明见 [data/README.md](data/README.md)。
 - `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。`data/*.bin`（含 `B3000112` 修改版）仅用于本地 QEMU 探针与回归研究，不提供分发许可保证，合规性由使用者自行判断。
-- 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/README.md](qemu-fr/docs/README.md)（工程专题索引）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/README.md](results/README.md) · [results/analysis/ui_gallery.html](results/analysis/ui_gallery.html)（屏幕画廊）· [results/ptp_probe_report.md](results/ptp_probe_report.md) · [docs/README.md](docs/README.md) · [docs/progress-log.md](docs/progress-log.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（历史存档）。
+- 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/README.md](qemu-fr/docs/README.md)（工程专题索引）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/README.md](results/README.md) · [results/analysis/ui_gallery.html](results/analysis/ui_gallery.html)（屏幕画廊）· [results/ptp_probe_report.md](results/ptp_probe_report.md) · [docs/README.md](docs/README.md) · [docs/progress-log.md](docs/progress-log.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（构建入口与历史说明）。
