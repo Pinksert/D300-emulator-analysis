@@ -146,7 +146,7 @@ D300-emulator-analysis/
 │   ├── tests/golden/        # Oracle 产出的黄金快照（d300-a / d300-b）
 │   └── docs/                # 工程与逆向专题文档（索引见 qemu-fr/docs/README.md）
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
-├── data/                    # 固件镜像与资料（data/README.md 说明；1.12B 修改版 B3000112.bin 见 release d300-112b-v3）
+├── data/                    # 固件镜像与资料（data/README.md 说明；1.12B 修改版 B3000112.bin 见 release d300-112b-v3；firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与进展日志（docs/progress-log.md）
 ├── results/                 # 分析报告、屏幕画廊与探测产物
 │   ├── analysis/            # 147 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/

@@ -146,7 +146,7 @@ D300-emulator-analysis/
 │   ├── tests/golden/        # Oracle-produced golden snapshots (d300-a / d300-b)
 │   └── docs/                # engineering and reverse-engineering docs (index in qemu-fr/docs/README.md)
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
-├── data/                    # firmware images and materials (see data/README.md; modified 1.12B B3000112.bin in release d300-112b-v3)
+├── data/                    # firmware images and materials (see data/README.md; modified 1.12B B3000112.bin in release d300-112b-v3; firmware-archive/ holds all D300 firmware versions v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and progress log (docs/progress-log.md)
 ├── results/                 # analysis reports, screen gallery and probe artifacts
 │   ├── analysis/            # 147 topic reports *.md + ui_gallery.html + screens/ (243 PNG) + artifacts/
