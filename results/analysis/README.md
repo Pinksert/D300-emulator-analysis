@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 175 篇（含本 README；专题报告 174 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 178 篇（含本 README；专题报告 177 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 174 篇报告）
+## 主题索引（全部 177 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -340,3 +340,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r33_task8_ad5ea.md](r33_task8_ad5ea.md) | 14 PASS / 0 FAIL / 6 INFO / 1 STATIC | `0x0ACC84 ldi R12=0xAD5EA`→`0x0ACC88 call:d R12`；helper `0x0AD5EA` 立即数集不含 `0x41A56`（不负责清 bit3）；R31 工件未监控该两 PC（命中 0）；第二遍 bit3 未清＝gate1→gate2 区间无固件清位站点 |
 | [r33_dev700_walker.md](r33_dev700_walker.md) | 10 PASS / 0 FAIL / 4 INFO / 4 STATIC | 段 #1 `0x17926C..0x1792EB` 步长 8（表首 `0x1CA570`）、`0x1792DC call r0` 候选分派点（key/handler 槽未闭环）；段 #2 `0x178FD2..0x17905B` 步长 0xC（邻表）；`proven_walker=false`；两段 PC 未被 R31 监控 |
 | [r33_aux_84a1_cf.md](r33_aux_84a1_cf.md) | 7 PASS / 0 FAIL / 8 INFO / 2 STATIC | poke `84A0:0001` @ `0x1A3656`（10,417,495 步未截断）：走 `==1` 分支（`0x1A3662/666/668` 各 1）；aux 仍未武装/GO，器件状态 0x2C/0x80 不变 |
+
+## Round 34 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r34_aux_downstream.md](r34_aux_downstream.md) | 8 PASS / 0 FAIL / 14 INFO / 2 STATIC | poke `84A0:0001` @ `0x1A3656`（11,029,506 步未截断）：链站点唯一未达 `0x1A3898`（desc 写函数入口），调控门 `0x1A1B9A cmp r0,#1` / `0x1A1B9C bne:d`（字段 `[r10]`，`r10=r4+0x8400`）；aux 仍 arm=0/go=0、器件状态 0x2C/0x80 不变 |
+| [r34_task8_ad430.md](r34_task8_ad430.md) | 20 PASS / 0 FAIL / 5 INFO / 2 STATIC | 回放 R31 repro_base：`0x0AD442`（func `0x0AD430` 入口无条件 `borl #0xC`）三遍各 1 笔，首遍 15,240,339 被 poke `0x0ACC84` 清、第二遍 27,340,602 保留；gate1→gate2 无其他固件写 `0x41A56`；`0x0AD430` 经 `0x0AD67C` 注册入槽 `0x3F040`，间接派发站点未定位 |
+| [r34_dev700_walker_dyn.md](r34_dev700_walker_dyn.md) | 2 PASS / 0 FAIL / 16 INFO / 3 STATIC | 自然启动 14,997,492 步未截断：两段候选 walker（段 #1 `0x17926C..0x1792EB`、段 #2 `0x178FD2..0x17905B`）监控点全 0 命中；表项 `0x1CA768`（key `0xFCFF0000`）handler 槽 `0x17926C`；gdbstub 无 FR 寄存器视图，r0 不可读 |

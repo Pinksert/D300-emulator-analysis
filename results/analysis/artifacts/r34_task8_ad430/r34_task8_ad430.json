@@ -1,0 +1,326 @@
+{
+ "meta": {
+  "probe": "probe_r34_task8_ad430.py",
+  "round": "34-B",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr": 1047552,
+  "r31_evidence": "results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+  "qemu_runs": 0,
+  "note": "诊断激励/内存反事实下的 QEMU 仿真回放；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "target_func": "0x0AD430",
+  "set_site": "0x0AD442 borl #0xC R8（0x41A56 20→2c，bit2/bit3）",
+  "body_gates_before_set": [],
+  "direct_callers": [],
+  "ldi_target": [
+   {
+    "pc": 709668,
+    "mn": "ldi:20",
+    "ri": 4
+   }
+  ],
+  "table_ptr_u32BE": {
+   "A": [],
+   "B": []
+  },
+  "registration": {
+   "rx_entry": "0x0AD408",
+   "branch": "R4≠2 → 0xAD424 R4=0xAD430 → 0xAD428 call 0xAD67C",
+   "helper": "0xAD67C 0xAD69C st [R6=0x3F040],R4（R5≠0,R4≠0）",
+   "callback_slot": "0x3F040"
+  },
+  "body_writers": [
+   {
+    "pc": "0x0AD442",
+    "mn": "borl",
+    "u4": 12,
+    "ri": 8
+   },
+   {
+    "pc": "0x0AD468",
+    "mn": "bandh",
+    "u4": 11,
+    "ri": 8
+   },
+   {
+    "pc": "0x0AD4B2",
+    "mn": "stb",
+    "u4": null,
+    "ri": 0
+   },
+   {
+    "pc": "0x0AD4BA",
+    "mn": "stb",
+    "u4": null,
+    "ri": 0
+   }
+  ],
+  "bit3_static_sites": [
+   {
+    "pc": "0x0AD322",
+    "mask": 9,
+    "note": "R10=0x41A56，borl #9"
+   },
+   {
+    "pc": "0x0AD35A",
+    "mask": 9,
+    "note": "R10=0x41A56，borl #9"
+   },
+   {
+    "pc": "0x0AD3FA",
+    "mask": 8,
+    "note": "R0=0x41A56，borl #8"
+   },
+   {
+    "pc": "0x0AD442",
+    "mask": 12,
+    "note": "R8=0x41A56，borl #C（目标函数）"
+   },
+   {
+    "pc": "0x0AD66E",
+    "mask": 8,
+    "note": "R4=0x41A56，borl #8 条件分支内"
+   }
+  ],
+  "frame_ref_sites": [
+   {
+    "seg": "A",
+    "pc": "0x0ACB04",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 8
+   },
+   {
+    "seg": "A",
+    "pc": "0x0ACBDE",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 8
+   },
+   {
+    "seg": "A",
+    "pc": "0x0ACC36",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 8
+   },
+   {
+    "seg": "A",
+    "pc": "0x0ACE94",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 8
+   },
+   {
+    "seg": "A",
+    "pc": "0x0ACEBE",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 7
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD072",
+    "mn": "ldi:20",
+    "imm": "0x41A57",
+    "ri": 0
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD200",
+    "mn": "ldi:20",
+    "imm": "0x41A57",
+    "ri": 0
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD31E",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 10
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD356",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 10
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD374",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 0
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD37C",
+    "mn": "ldi:20",
+    "imm": "0x41A57",
+    "ri": 0
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD3F6",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 0
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD40C",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 6
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD43A",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 8
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD4D0",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 6
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD562",
+    "mn": "ldi:20",
+    "imm": "0x41A57",
+    "ri": 0
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD662",
+    "mn": "ldi:20",
+    "imm": "0x41A56",
+    "ri": 4
+   }
+  ]
+ },
+ "replay": {
+  "total_steps": 39995520,
+  "truncated": false,
+  "gate1_steps": [
+   15107153,
+   27208398,
+   39484451
+  ],
+  "gate2_steps": [
+   15240695,
+   27341271,
+   39614614
+  ],
+  "t8_rx_steps": [
+   15106521,
+   15106734,
+   15106921,
+   15108036,
+   15240344,
+   27207947,
+   27208163,
+   27208459,
+   27209032,
+   27340607,
+   39484032,
+   39484219,
+   39484527,
+   39485098,
+   39614263
+  ],
+  "intervals": {
+   "1": [
+    {
+     "step": 15240339,
+     "watch_pc": "0x000AD442",
+     "insn_pc": "0x0AD43E",
+     "old": "20",
+     "new": "2c",
+     "same": false
+    },
+    {
+     "step": 15240681,
+     "watch_pc": "0x000ACC84",
+     "insn_pc": "0x0ACC84",
+     "old": "2c",
+     "new": "24",
+     "same": false
+    }
+   ],
+   "2": [
+    {
+     "step": 27340602,
+     "watch_pc": "0x000AD442",
+     "insn_pc": "0x0AD43E",
+     "old": "20",
+     "new": "2c",
+     "same": false
+    }
+   ],
+   "3": [
+    {
+     "step": 39614258,
+     "watch_pc": "0x000AD442",
+     "insn_pc": "0x0AD43E",
+     "old": "20",
+     "new": "2c",
+     "same": false
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "second_pass_trigger": {
+   "site": "0x0AD442",
+   "step": 27340602,
+   "old": "20",
+   "new": "2c",
+   "bit3": 1,
+   "caller_pc": "工件未记录；静态最近注册链 0xAD408→0xAD67C→槽 0x3F040"
+  },
+  "first_pass": {
+   "site": "0x0AD442",
+   "step": 15240339,
+   "old": "20",
+   "new": "2c",
+   "note": "同一站点走到；bit3 由诊断 poke 0x0ACC84 step 15,240,681 2c→24 清"
+  },
+  "other_bit3_setter_in_interval": "无（除 0x0AD442 外区间内无固件写 0x41A56）"
+ },
+ "counts": {
+  "passed": 20,
+  "failed": 0,
+  "info": 5,
+  "static": 2
+ },
+ "infos": [
+  [
+   "static",
+   "0x0AD408（逐 RX 字节入口）R4==2 支：R4=0xAD5EA → 0xAD67C；R4≠2 支：R4=0xAD430 → 0xAD67C；helper 0xAD67C 在 R5≠0 且 R4≠0 时把 R4 指针写入槽 0x3F040。0x0AD430 的间接调用者（读槽 0x3F040 后 call:d @R? 的站点）静态面内未定位。"
+  ],
+  [
+   "static",
+   "静态普查：低 nibble 或掩码含 bit3(0x08) 的 0x41A56 写站点共 5 处；其余为 high-nibble borh/bandh、bandl 清低 nibble、ldub/lduh/btst 读取位测试。"
+  ],
+  [
+   "fork",
+   "第二遍触发 0x0AD442：step 27,340,602，0x41A56 20→2c；首遍同站点 step 15,240,339 同样 20→2c，bit3 后被诊断 poke 0x0ACC84（step 15,240,681，2c→24）清掉；二/三遍 poke 已消耗，bit3 保留到 gate2。"
+  ],
+  [
+   "gap",
+   "工件未挂 0x0AD430 入口/返回与调用返回地址，动态调用者 PC 无直接记录；静态最近链：0xAD408 R4≠2 支把 R4=0xAD430 经 0xAD67C 写入回调槽 0x3F040；读槽间接调用者站点需放开步数窗口在 0x0AD430 入口/返回挂断点补抓。"
+  ],
+  [
+   "boundary",
+   "poke 直改 RAM / D300_WATCH 影子区 / 手工 UART3 三帧均为诊断激励；不等同自然协议帧、真机行为或自然启动。本轮 0 例 QEMU 新跑，探针未刷写机身固件。"
+  ]
+ ]
+}

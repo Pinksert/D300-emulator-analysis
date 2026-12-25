@@ -1,0 +1,768 @@
+{
+  "static": {
+    "gates": [
+      {
+        "cmp_pc": 1717842,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 0,
+          "ri": 0
+        },
+        "fallthrough_pc": 1717844,
+        "branch_pc": 1717844,
+        "branch_mn": "beq",
+        "branch_size": 2,
+        "successor_pc": 1717846,
+        "rel9": 6,
+        "expected_u4": 0
+      },
+      {
+        "cmp_pc": 1717854,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 1,
+          "ri": 0
+        },
+        "fallthrough_pc": 1717856,
+        "branch_pc": 1717856,
+        "branch_mn": "bne:d",
+        "branch_size": 2,
+        "successor_pc": 1717858,
+        "rel9": 8,
+        "expected_u4": 1
+      },
+      {
+        "cmp_pc": 1711210,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 0,
+          "ri": 4
+        },
+        "fallthrough_pc": 1711212,
+        "branch_pc": 1711212,
+        "branch_mn": "blt:d",
+        "branch_size": 2,
+        "successor_pc": 1711214,
+        "rel9": 250,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711252,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 0,
+          "ri": 8
+        },
+        "fallthrough_pc": 1711254,
+        "branch_pc": 1711254,
+        "branch_mn": "beq:d",
+        "branch_size": 2,
+        "successor_pc": 1711256,
+        "rel9": 8,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711260,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 0,
+          "ri": 8
+        },
+        "fallthrough_pc": 1711262,
+        "branch_pc": 1711262,
+        "branch_mn": "beq",
+        "branch_size": 2,
+        "successor_pc": 1711264,
+        "rel9": 8,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711266,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 0,
+          "ri": 8
+        },
+        "fallthrough_pc": 1711268,
+        "branch_pc": 1711268,
+        "branch_mn": "beq",
+        "branch_size": 2,
+        "successor_pc": 1711270,
+        "rel9": 13,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711326,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 0,
+          "ri": 9
+        },
+        "fallthrough_pc": 1711328,
+        "branch_pc": 1711328,
+        "branch_mn": "bge",
+        "branch_size": 2,
+        "successor_pc": 1711330,
+        "rel9": 3,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711332,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 0,
+          "ri": 8
+        },
+        "fallthrough_pc": 1711334,
+        "branch_pc": 1711334,
+        "branch_mn": "bne",
+        "branch_size": 2,
+        "successor_pc": 1711336,
+        "rel9": 204,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711338,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 0,
+          "ri": 0
+        },
+        "fallthrough_pc": 1711340,
+        "branch_pc": 1711340,
+        "branch_mn": "ble",
+        "branch_size": 2,
+        "successor_pc": 1711342,
+        "rel9": 9,
+        "expected_u4": 0
+      },
+      {
+        "cmp_pc": 1711354,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 5,
+          "ri": 4
+        },
+        "fallthrough_pc": 1711356,
+        "branch_pc": 1711356,
+        "branch_mn": "blt:d",
+        "branch_size": 2,
+        "successor_pc": 1711358,
+        "rel9": 251,
+        "expected_u4": null
+      },
+      {
+        "cmp_pc": 1711366,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 4,
+          "ri": 0
+        },
+        "fallthrough_pc": 1711368,
+        "branch_pc": 1711368,
+        "branch_mn": "bne",
+        "branch_size": 2,
+        "successor_pc": 1711370,
+        "rel9": 9,
+        "expected_u4": 4
+      },
+      {
+        "cmp_pc": 1711376,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 1,
+          "ri": 0
+        },
+        "fallthrough_pc": 1711378,
+        "branch_pc": 1711378,
+        "branch_mn": "beq",
+        "branch_size": 2,
+        "successor_pc": 1711380,
+        "rel9": 2,
+        "expected_u4": 1
+      },
+      {
+        "cmp_pc": 1711576,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 2,
+          "ri": 0
+        },
+        "fallthrough_pc": 1711578,
+        "branch_pc": 1711578,
+        "branch_mn": "bne",
+        "branch_size": 2,
+        "successor_pc": 1711580,
+        "rel9": 7,
+        "expected_u4": 2
+      },
+      {
+        "cmp_pc": 1711714,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 8,
+          "u4": 0,
+          "ri": 4
+        },
+        "fallthrough_pc": 1711716,
+        "branch_pc": 1711716,
+        "branch_mn": "beq",
+        "branch_size": 2,
+        "successor_pc": 1711718,
+        "rel9": 3,
+        "expected_u4": 0
+      },
+      {
+        "cmp_pc": 1711726,
+        "cmp_ops": {
+          "op1": 10,
+          "op2": 10,
+          "rj": 9,
+          "ri": 0
+        },
+        "fallthrough_pc": 1711728,
+        "branch_pc": 1711728,
+        "branch_mn": "beq:d",
+        "branch_size": 2,
+        "successor_pc": 1711730,
+        "rel9": 3,
+        "expected_u4": null
+      }
+    ],
+    "workdir": "/home/poohfch/d300work/r34_aux_downstream",
+    "crc": {
+      "old": "0xA4A1",
+      "new": "0xD3A6"
+    },
+    "first_gate": {
+      "cmp_pc": 1711376,
+      "cmp_ops": {
+        "op1": 10,
+        "op2": 8,
+        "u4": 1,
+        "ri": 0
+      },
+      "fallthrough_pc": 1711378,
+      "branch_pc": 1711378,
+      "branch_mn": "beq",
+      "branch_size": 2,
+      "successor_pc": 1711380,
+      "rel9": 2,
+      "expected_u4": 1
+    }
+  },
+  "cases": [
+    {
+      "case": "r34_poke84a1",
+      "slots": {
+        "aux1_400F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux2_401F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux3_400B": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        }
+      },
+      "table": {
+        "desc_words": {
+          "ch0": {
+            "addr": "0x00008400",
+            "desc": "0x60000000"
+          },
+          "ch1": {
+            "addr": "0x00008450",
+            "desc": "0x61000000"
+          }
+        },
+        "siblings": {
+          "0x00008442": 0,
+          "0x0000844C": 0,
+          "0x0000844F": 1,
+          "0x000084A0": 0,
+          "0x000084A1": 1,
+          "0x000084A2": 1,
+          "0x000084A3": 0,
+          "0x000084A4": 0,
+          "0x000084AC": 0,
+          "0x000084B4": 0,
+          "0x000084BC": 0
+        },
+        "device_state": {
+          "0x60000100": 44,
+          "0x61000100": 128
+        }
+      },
+      "windows": {
+        "aux3_desc": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "aux12_buf_a": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "aux12_buf_b": {
+          "nonzero_count": 0,
+          "sample": []
+        }
+      },
+      "writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191369,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191464,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191371,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191466,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191373,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "vec27_accepts": 0,
+      "watch": {
+        "records": [],
+        "record_count": 0,
+        "diff_write_count": 0
+      },
+      "reglog": [
+        {
+          "ps": 2031668,
+          "regs": {
+            "r0": 2031668,
+            "r1": 2,
+            "r2": 80,
+            "r3": 2673489628,
+            "r4": 512,
+            "r5": 2673489628,
+            "r6": 1610616954,
+            "r7": 2673489632,
+            "r8": 2,
+            "r9": 34,
+            "r10": 6,
+            "r11": 2673488476,
+            "r12": 2673488472,
+            "r13": 33792,
+            "r14": 2,
+            "r15": 2676061804
+          }
+        }
+      ],
+      "poke": {
+        "raw": [
+          "FR-FLASH: 模型启用 base=0x00040000 size=0x800000 img=/home/poohfch/d300work/r34_aux_downstream/r34_poke84a1_flash.bin",
+          "FR: poke-set 1 组（本拍改了 1 组）pc=0x001a3656 第 1 次 steps=1633793"
+        ],
+        "hit_pcs": [
+          "0x001A3656"
+        ],
+        "fired": true
+      },
+      "desc_follow": [
+        {
+          "reg": "r3",
+          "value": "0x9F5A36DC",
+          "fields": {
+            "+0x08": "0x00204433",
+            "+0x0C": "0x30302043",
+            "+0x10": "0x46203634",
+            "+0x24": "0x00000000"
+          }
+        },
+        {
+          "reg": "r5",
+          "value": "0x9F5A36DC",
+          "fields": {
+            "+0x08": "0x00204433",
+            "+0x0C": "0x30302043",
+            "+0x10": "0x46203634",
+            "+0x24": "0x00000000"
+          }
+        },
+        {
+          "reg": "r6",
+          "value": "0x6000107A",
+          "fields": {
+            "+0x08": "0x00000000",
+            "+0x0C": "0x00000000",
+            "+0x10": "0x00000000",
+            "+0x24": "0x00000000"
+          }
+        },
+        {
+          "reg": "r7",
+          "value": "0x9F5A36E0",
+          "fields": {
+            "+0x08": "0x30302043",
+            "+0x0C": "0x46203634",
+            "+0x10": "0x474200FF",
+            "+0x24": "0x00000000"
+          }
+        },
+        {
+          "reg": "r11",
+          "value": "0x9F5A325C",
+          "fields": {
+            "+0x08": "0x00000000",
+            "+0x0C": "0x00000000",
+            "+0x10": "0x00000000",
+            "+0x24": "0x00000000"
+          }
+        },
+        {
+          "reg": "r12",
+          "value": "0x9F5A3258",
+          "fields": {
+            "+0x08": "0x00000000",
+            "+0x0C": "0x00000000",
+            "+0x10": "0x00000000",
+            "+0x24": "0x00000000"
+          }
+        },
+        {
+          "reg": "r15",
+          "value": "0x9F81766C",
+          "fields": {
+            "+0x08": "0x00000000",
+            "+0x0C": "0x00000000",
+            "+0x10": "0x000055AA",
+            "+0x24": "0x0014F088"
+          }
+        }
+      ],
+      "trace": {
+        "enabled": true,
+        "steps": 11029506,
+        "truncated": false,
+        "pc_hits": {
+          "bne_1A3660": 1,
+          "eq1_1A3662": 1,
+          "bra_1A366E": 1,
+          "else_1A3670": 1,
+          "helper_1A36DA": 3,
+          "gate_1A1B08": 1,
+          "chain_1A378E": 1,
+          "chain_1A363A": 1,
+          "chain_1A37CA": 1,
+          "chain_1A1C16": 1,
+          "chain_1A1DEE": 1,
+          "chain_1A3898": 0,
+          "chain_1A1E80": 1,
+          "chain_1A3916": 1
+        },
+        "first_hit_step": {
+          "helper_1A36DA": 254180,
+          "gate_1A1B08": 984400,
+          "chain_1A378E": 984442,
+          "chain_1A363A": 1633783,
+          "bne_1A3660": 1633796,
+          "eq1_1A3662": 1633797,
+          "bra_1A366E": 1633803,
+          "else_1A3670": 1633804,
+          "chain_1A37CA": 1633809,
+          "chain_1A1C16": 1633842,
+          "chain_1A1DEE": 1635259,
+          "chain_1A1E80": 1635641,
+          "chain_1A3916": 1648095
+        },
+        "ordered_targets": [
+          [
+            254180,
+            1717978,
+            "helper_1A36DA"
+          ],
+          [
+            979262,
+            1717978,
+            "helper_1A36DA"
+          ],
+          [
+            984400,
+            1710856,
+            "gate_1A1B08"
+          ],
+          [
+            984413,
+            1717978,
+            "helper_1A36DA"
+          ],
+          [
+            984442,
+            1718158,
+            "chain_1A378E"
+          ],
+          [
+            1633783,
+            1717818,
+            "chain_1A363A"
+          ],
+          [
+            1633796,
+            1717856,
+            "bne_1A3660"
+          ],
+          [
+            1633797,
+            1717858,
+            "eq1_1A3662"
+          ],
+          [
+            1633803,
+            1717870,
+            "bra_1A366E"
+          ],
+          [
+            1633804,
+            1717872,
+            "else_1A3670"
+          ],
+          [
+            1633809,
+            1718218,
+            "chain_1A37CA"
+          ],
+          [
+            1633842,
+            1711126,
+            "chain_1A1C16"
+          ],
+          [
+            1635259,
+            1711598,
+            "chain_1A1DEE"
+          ],
+          [
+            1635641,
+            1711744,
+            "chain_1A1E80"
+          ],
+          [
+            1648095,
+            1718550,
+            "chain_1A3916"
+          ]
+        ]
+      },
+      "boot": {
+        "tick": 800,
+        "ok": true
+      }
+    }
+  ],
+  "inherited": {
+    "r31_nat": {
+      "steps": 10703985,
+      "truncated": false,
+      "siblings": {
+        "0x00008442": 0,
+        "0x0000844C": 0,
+        "0x0000844F": 1,
+        "0x000084A0": 0,
+        "0x000084A1": 0,
+        "0x000084A2": 1,
+        "0x000084A3": 0,
+        "0x000084A4": 0,
+        "0x000084AC": 0,
+        "0x000084B4": 0,
+        "0x000084BC": 0
+      },
+      "hits": {
+        "T2_1200AC": 1,
+        "T4_126454": 1,
+        "ISR_042C9E": 0,
+        "walkerA_entry": 0,
+        "walkerB_entry": 0,
+        "walkerA_loop": 0,
+        "walkerB_loop": 0,
+        "aux3cfg_0x150DCE": 0,
+        "aux3cfg_0x150F66": 0,
+        "aux3handler_158FE4": 0,
+        "chain_0x13075C": 0,
+        "chain_0x132986": 0,
+        "chain_0x132B4A": 0,
+        "chain_0x130E16": 0,
+        "chain_0x131956": 0,
+        "chain_0x131C86": 0,
+        "chain_0x132364": 0,
+        "chain_0x14DDE6": 0,
+        "chain_0x1A378E": 1,
+        "chain_0x1A363A": 1,
+        "chain_0x1A37CA": 1,
+        "chain_0x1A1C16": 1,
+        "chain_0x1A1DEE": 1,
+        "chain_0x1A3898": 1,
+        "chain_0x1A1E80": 1,
+        "chain_0x1A3916": 1,
+        "gate_0x14F024": 0,
+        "gate_0x14F034": 1,
+        "gate_0x1A1B08": 1,
+        "gate_0x1A36DA": 4,
+        "gate_0x1A0E80": 0,
+        "gate_0x1466CC": 0,
+        "gate_0x145710": 0
+      },
+      "first_hit_step": {
+        "T2_1200AC": 191705,
+        "gate_0x1A36DA": 254232,
+        "T4_126454": 256390,
+        "gate_0x14F034": 941327,
+        "gate_0x1A1B08": 941443,
+        "chain_0x1A378E": 941485,
+        "chain_0x1A363A": 1541249,
+        "chain_0x1A37CA": 1541275,
+        "chain_0x1A1C16": 1541308,
+        "chain_0x1A1DEE": 1542725,
+        "chain_0x1A3898": 1542993,
+        "chain_0x1A1E80": 1543107,
+        "chain_0x1A3916": 1555560
+      },
+      "writes": {
+        "aux1_400F": {
+          "arm": 0,
+          "go": 0
+        },
+        "aux2_401F": {
+          "arm": 0,
+          "go": 0
+        },
+        "aux3_400B": {
+          "arm": 0,
+          "go": 0
+        }
+      }
+    },
+    "divergence": {
+      "natural_reached": [
+        "0x1A1B08",
+        "0x1A378E",
+        "0x1A363A",
+        "0x1A37CA",
+        "0x1A1C16",
+        "0x1A1DEE",
+        "0x1A3898",
+        "0x1A1E80",
+        "0x1A3916"
+      ],
+      "poke_missing_sites": [
+        "chain_1A3898"
+      ],
+      "poke_reached_last_1A3916": true
+    }
+  },
+  "summary": {
+    "pass": 8,
+    "fail": 0,
+    "infos": 14,
+    "static": 2,
+    "step_cap": 15000000,
+    "local_qemu_runs": 1
+  }
+}

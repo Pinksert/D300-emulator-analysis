@@ -1,0 +1,419 @@
+{
+  "round": "R34-C",
+  "tag": "dev700_walker_dyn",
+  "date": "2026-12-25",
+  "firmware": {
+    "B": "data/B3000112.bin base=0x40000 TBR=0xEFC00 big-endian"
+  },
+  "scope": "候选 walker 段 #1 0x17926C..0x1792EB / 段 #2 0x178FD2..0x17905B 自然启动命中复核；0x1792DC call r0 分派点 r0/表项可读性实测",
+  "model_changed": false,
+  "qemu_rebuilt": false,
+  "qemu_changed_ch": false,
+  "cases_total": 1,
+  "trace_limit": 15000000,
+  "monitored": {
+    "seg1_0x179270": 1544816,
+    "seg1_0x179274_call_r12": 1544820,
+    "seg1_0x1792A8_ldi_r4": 1544872,
+    "seg1_0x1792DA_ld_r0": 1544922,
+    "seg1_0x1792DC_call_r0": 1544924,
+    "seg1_0x1792C8_add_r4_8": 1544904,
+    "seg2_0x178FD6_ldi_r4": 1544150,
+    "seg2_0x178FE4_ldi_r8": 1544164,
+    "seg2_0x178FEA_ldi_r12": 1544170,
+    "seg2_0x178FF0_call_r12": 1544176,
+    "seg2_0x179006_add_r8_0C": 1544198,
+    "waiter_0x175A82": 1530498,
+    "handler_0x17827A": 1540730,
+    "handler_0x178B92": 1543058
+  },
+  "static_table": [
+    {
+      "addr": "0x001CA570",
+      "key": "0xFC010000",
+      "handler": "0x176F84"
+    },
+    {
+      "addr": "0x001CA578",
+      "key": "0xFC020000",
+      "handler": "0x176FFC"
+    },
+    {
+      "addr": "0x001CA580",
+      "key": "0xFE010000",
+      "handler": "0x177080"
+    },
+    {
+      "addr": "0x001CA588",
+      "key": "0xFE020000",
+      "handler": "0x17711C"
+    },
+    {
+      "addr": "0x001CA590",
+      "key": "0xFE030000",
+      "handler": "0x1771CA"
+    },
+    {
+      "addr": "0x001CA598",
+      "key": "0xFE040000",
+      "handler": "0x17725E"
+    },
+    {
+      "addr": "0x001CA5A0",
+      "key": "0xFE050000",
+      "handler": "0x17730E"
+    },
+    {
+      "addr": "0x001CA5A8",
+      "key": "0xFD310000",
+      "handler": "0x1773C0"
+    },
+    {
+      "addr": "0x001CA5B0",
+      "key": "0xFE310000",
+      "handler": "0x177452"
+    },
+    {
+      "addr": "0x001CA5B8",
+      "key": "0xFC310000",
+      "handler": "0x1774D6"
+    },
+    {
+      "addr": "0x001CA5C0",
+      "key": "0xFC320000",
+      "handler": "0x177524"
+    },
+    {
+      "addr": "0x001CA5C8",
+      "key": "0xFDC10000",
+      "handler": "0x177572"
+    },
+    {
+      "addr": "0x001CA5D0",
+      "key": "0xFEC10000",
+      "handler": "0x177612"
+    },
+    {
+      "addr": "0x001CA5D8",
+      "key": "0xFCC10000",
+      "handler": "0x177694"
+    },
+    {
+      "addr": "0x001CA5E0",
+      "key": "0xFD1C0000",
+      "handler": "0x1776E2"
+    },
+    {
+      "addr": "0x001CA5E8",
+      "key": "0xFE1C0000",
+      "handler": "0x177778"
+    },
+    {
+      "addr": "0x001CA5F0",
+      "key": "0xFD1D0000",
+      "handler": "0x1777F2"
+    },
+    {
+      "addr": "0x001CA5F8",
+      "key": "0xFE1D0000",
+      "handler": "0x177854"
+    },
+    {
+      "addr": "0x001CA600",
+      "key": "0xFC1D0000",
+      "handler": "0x1778B6"
+    },
+    {
+      "addr": "0x001CA608",
+      "key": "0xFD1E0000",
+      "handler": "0x177976"
+    },
+    {
+      "addr": "0x001CA610",
+      "key": "0xFE1E0000",
+      "handler": "0x177A5E"
+    },
+    {
+      "addr": "0x001CA618",
+      "key": "0xFD1F0000",
+      "handler": "0x177B54"
+    },
+    {
+      "addr": "0x001CA620",
+      "key": "0xFE1F0000",
+      "handler": "0x177B6A"
+    },
+    {
+      "addr": "0x001CA628",
+      "key": "0xFC410000",
+      "handler": "0x177B80"
+    },
+    {
+      "addr": "0x001CA630",
+      "key": "0xFC420000",
+      "handler": "0x177BB6"
+    },
+    {
+      "addr": "0x001CA638",
+      "key": "0xFE410000",
+      "handler": "0x177BEC"
+    },
+    {
+      "addr": "0x001CA640",
+      "key": "0xFE420000",
+      "handler": "0x177CCA"
+    },
+    {
+      "addr": "0x001CA648",
+      "key": "0xFC440000",
+      "handler": "0x177D5C"
+    },
+    {
+      "addr": "0x001CA650",
+      "key": "0xFC450000",
+      "handler": "0x177DBE"
+    },
+    {
+      "addr": "0x001CA658",
+      "key": "0xFC490000",
+      "handler": "0x177E50"
+    },
+    {
+      "addr": "0x001CA660",
+      "key": "0xFC4A0000",
+      "handler": "0x177E66"
+    },
+    {
+      "addr": "0x001CA668",
+      "key": "0xFC4B0000",
+      "handler": "0x177E7C"
+    },
+    {
+      "addr": "0x001CA670",
+      "key": "0xFE4C0000",
+      "handler": "0x177E92"
+    },
+    {
+      "addr": "0x001CA678",
+      "key": "0xFC4D0000",
+      "handler": "0x177F08"
+    },
+    {
+      "addr": "0x001CA680",
+      "key": "0xFC510000",
+      "handler": "0x177F34"
+    },
+    {
+      "addr": "0x001CA688",
+      "key": "0xFC520000",
+      "handler": "0x177F7C"
+    },
+    {
+      "addr": "0x001CA690",
+      "key": "0xFC530000",
+      "handler": "0x177FB2"
+    },
+    {
+      "addr": "0x001CA698",
+      "key": "0xFC550000",
+      "handler": "0x178048"
+    },
+    {
+      "addr": "0x001CA6A0",
+      "key": "0xFC570000",
+      "handler": "0x178094"
+    },
+    {
+      "addr": "0x001CA6A8",
+      "key": "0xFE590000",
+      "handler": "0x1780F6"
+    },
+    {
+      "addr": "0x001CA6B0",
+      "key": "0xFC590000",
+      "handler": "0x178156"
+    },
+    {
+      "addr": "0x001CA6B8",
+      "key": "0xFC5A0000",
+      "handler": "0x1781C8"
+    },
+    {
+      "addr": "0x001CA6C0",
+      "key": "0xFC5B0000",
+      "handler": "0x17821A"
+    },
+    {
+      "addr": "0x001CA6C8",
+      "key": "0xFC5C0000",
+      "handler": "0x17824E"
+    },
+    {
+      "addr": "0x001CA6D0",
+      "key": "0xFD800000",
+      "handler": "0x17827A"
+    },
+    {
+      "addr": "0x001CA6D8",
+      "key": "0xFC810000",
+      "handler": "0x178B92"
+    },
+    {
+      "addr": "0x001CA6E0",
+      "key": "0xFC820000",
+      "handler": "0x178C00"
+    },
+    {
+      "addr": "0x001CA6E8",
+      "key": "0xFC910000",
+      "handler": "0x178C3E"
+    },
+    {
+      "addr": "0x001CA6F0",
+      "key": "0xFE910000",
+      "handler": "0x178C96"
+    },
+    {
+      "addr": "0x001CA6F8",
+      "key": "0xFE930000",
+      "handler": "0x178D18"
+    },
+    {
+      "addr": "0x001CA700",
+      "key": "0xFC930000",
+      "handler": "0x178DA2"
+    },
+    {
+      "addr": "0x001CA708",
+      "key": "0xFC940000",
+      "handler": "0x178E2E"
+    },
+    {
+      "addr": "0x001CA710",
+      "key": "0xFC960000",
+      "handler": "0x178EA8"
+    },
+    {
+      "addr": "0x001CA718",
+      "key": "0xFC970000",
+      "handler": "0x178F02"
+    },
+    {
+      "addr": "0x001CA720",
+      "key": "0xFD970000",
+      "handler": "0x178F18"
+    },
+    {
+      "addr": "0x001CA728",
+      "key": "0xFE970000",
+      "handler": "0x178F2E"
+    },
+    {
+      "addr": "0x001CA730",
+      "key": "0xFE980000",
+      "handler": "0x178F44"
+    },
+    {
+      "addr": "0x001CA738",
+      "key": "0xFE990000",
+      "handler": "0x178F5A"
+    },
+    {
+      "addr": "0x001CA740",
+      "key": "0xFDB10000",
+      "handler": "0x178FBC"
+    },
+    {
+      "addr": "0x001CA748",
+      "key": "0xFEB10000",
+      "handler": "0x178FD2"
+    },
+    {
+      "addr": "0x001CA750",
+      "key": "0xFDB20000",
+      "handler": "0x17905E"
+    },
+    {
+      "addr": "0x001CA758",
+      "key": "0xFEB20000",
+      "handler": "0x17913E"
+    },
+    {
+      "addr": "0x001CA760",
+      "key": "0xFCFE0000",
+      "handler": "0x1791B4"
+    },
+    {
+      "addr": "0x001CA768",
+      "key": "0xFCFF0000",
+      "handler": "0x17926C"
+    },
+    {
+      "addr": "0x001CA770",
+      "key": "0x00000000",
+      "handler": "0x000000"
+    }
+  ],
+  "dynamic": {
+    "status": "RUN",
+    "reason": "",
+    "cases": {
+      "baseline_natural": {
+        "tag": "baseline_natural",
+        "trace_steps": 14997492,
+        "truncated": false,
+        "hits": {
+          "seg1_0x179270": 0,
+          "seg1_0x179274_call_r12": 0,
+          "seg1_0x1792A8_ldi_r4": 0,
+          "seg1_0x1792DA_ld_r0": 0,
+          "seg1_0x1792DC_call_r0": 0,
+          "seg1_0x1792C8_add_r4_8": 0,
+          "seg2_0x178FD6_ldi_r4": 0,
+          "seg2_0x178FE4_ldi_r8": 0,
+          "seg2_0x178FEA_ldi_r12": 0,
+          "seg2_0x178FF0_call_r12": 0,
+          "seg2_0x179006_add_r8_0C": 0,
+          "waiter_0x175A82": 0,
+          "handler_0x17827A": 0,
+          "handler_0x178B92": 0
+        },
+        "first_step": {
+          "seg1_0x179270": null,
+          "seg1_0x179274_call_r12": null,
+          "seg1_0x1792A8_ldi_r4": null,
+          "seg1_0x1792DA_ld_r0": null,
+          "seg1_0x1792DC_call_r0": null,
+          "seg1_0x1792C8_add_r4_8": null,
+          "seg2_0x178FD6_ldi_r4": null,
+          "seg2_0x178FE4_ldi_r8": null,
+          "seg2_0x178FEA_ldi_r12": null,
+          "seg2_0x178FF0_call_r12": null,
+          "seg2_0x179006_add_r8_0C": null,
+          "waiter_0x175A82": null,
+          "handler_0x17827A": null,
+          "handler_0x178B92": null
+        },
+        "gdb": {
+          "bp_reply": "OK",
+          "regs_reply": "",
+          "regs_available": false,
+          "r0_at_dispatch": null,
+          "note": "g 包未返回有效寄存器视图（ERR/空），r0 不可读"
+        }
+      }
+    }
+  },
+  "boundary": "动态为 QEMU 只读快照，不等同真机自然启动；零命中以 trace 未截断 为前提；trace 行不含寄存器，0x1792DC 命中瞬间 r0 仅在 gdbstub 提供 寄存器视图时可读；静态表项来自 ROM 反汇编快照。",
+  "counts": {
+    "PASS": 2,
+    "FAIL": 0,
+    "INFO": 16,
+    "STATIC": 3
+  },
+  "pass_names": [
+    "固件夹具大小为 7,340,032 字节",
+    "基线 trace 未截断"
+  ],
+  "fail_names": []
+}

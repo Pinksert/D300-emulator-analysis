@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **184 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **187 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -436,3 +436,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 33（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r33_task8_ad5ea.py`（14 PASS / 0 FAIL / 6 INFO / 1 STATIC，0 例新 QEMU）、`probe_r33_dev700_walker.py`（10 PASS / 0 FAIL / 4 INFO / 4 STATIC，0 例新跑）、`probe_r33_aux_84a1_cf.py`（7 PASS / 0 FAIL / 8 INFO / 2 STATIC，1 例 poke 反事实 10,417,495 步未截断）；报告 `results/analysis/r33_*.md`（专题报告 174 篇，另含 README）；`audit_assertions.py` 184 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r33.log`）。要点：Task8 helper `0x0AD5EA` 体不含 `0x41A56`（不负责清 bit3），第二遍 bit3 未清＝gate1→gate2 区间无固件清位站点；dev700 walker 候选段 #1 步长 8、`0x1792DC call r0` 为候选分派点（未闭环，`proven_walker=false`），段 #2 步长 0xC 属邻表；aux `[0x84A1]=1` poke 走 `==1` 分支但 aux 仍未武装/GO（阻塞在器件就绪状态/下游派发）。结论与边界见 `KNOWN_ISSUES.md` Round 33 补充记录。
+
+## Round 34（2026-12-25）
+
+三路窄化单问（未改 C/H、未重建）：新增 `probe_r34_aux_downstream.py`（8 PASS / 0 FAIL / 14 INFO / 2 STATIC，1 例 poke 反事实 11,029,506 步未截断）、`probe_r34_task8_ad430.py`（20 PASS / 0 FAIL / 5 INFO / 2 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r34_dev700_walker_dyn.py`（2 PASS / 0 FAIL / 16 INFO / 3 STATIC，1 例自然启动 14,997,492 步未截断）；报告 `results/analysis/r34_*.md`（专题报告 177 篇，另含 README）；`audit_assertions.py` 187 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r34.log`）。要点：aux poke 例唯一未达链站点 `0x1A3898`（desc 写函数入口），调控门 `0x1A1B9A cmp r0,#1` / `0x1A1B9C bne:d`（字段 `[r10]`，`r10=r4+0x8400`），aux 仍 arm=0/go=0、器件状态 0x2C/0x80 不变；`0x0AD442`（func `0x0AD430` 入口无条件 `borl #0xC`）三遍各 1 笔（首遍被 poke `0x0ACC84` 清、第二遍 27,340,602 保留），gate1→gate2 无其他固件写 `0x41A56`，`0x0AD430` 经 `0x0AD424 ldi R4` → `0x0AD67C` 注册入槽 `0x3F040`（间接派发站点未定位）；两段 dev700 walker 自然启动 0 命中（`0x1CA768` key `0xFCFF0000` handler `0x17926C`）。结论与边界见 `KNOWN_ISSUES.md` Round 34 补充记录。
