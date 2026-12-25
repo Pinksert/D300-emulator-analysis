@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 193 篇（含本 README；专题报告 192 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 196 篇（含本 README；专题报告 195 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 192 篇报告）
+## 主题索引（全部 195 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -388,3 +388,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r39_vec19_source.md](r39_vec19_source.md) | 7 PASS / 0 FAIL / 20 INFO / 6 STATIC | 0 例 QEMU：`hw/fr` 18 个 `fr_request_irq` 调用点，唯一默认 raise vec 0x19 的是 RLT50 替身（`nikon_d300.c` line 441/583/1611–1612，默认关）；其余 17 个指向别的 vec，字面量 0x19 直传 0 处；硅级外设身份不能闭环 |
 | [r39_byte06_src.md](r39_byte06_src.md) | 11 PASS / 0 FAIL / 15 INFO / 10 STATIC | 0 例 QEMU：`0x3F5CD` 属低 RAM 带 `[0x3F000,0x3F9FF)` 运行期结构；`06` = cmd 0x20 变长帧载荷长度字节；`0x4184F` = TX 描述符长度字段 |
 | [r39_aux_fields_rw.md](r39_aux_fields_rw.md) | 11 PASS / 0 FAIL / 1 INFO / 5 STATIC | 0 例 QEMU：填充写者块 `0x1A3C6A..0x1A3CA2`——`0x1A3C8E` 写 `row+0x25=0x30`、`0x1A3C96` 写 `row+0x26=0x20`（守卫 `row+0x41==0`/`row+0x28==1`，静态未动态闭环）；三字节定点读者、`0x8423=0x98` 写者、位段语义未回收 |
+
+## Round 40 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r40_3f5cd_writer.md](r40_3f5cd_writer.md) | 9 PASS / 0 FAIL / 35 INFO / 8 STATIC | 1 例实跑（14,998,761 步未截断、duration 3s 停）+ 静态：`0x3F5CD` 可回收写者 15（10 处写 1/2/3，5 处非立即数候选 `0x08859E`/`0x089CFE`/`0x089E8E`/`0x089F50`/`0x08AEEC`），实跑无变值写；`06` 写者未闭环 |
+| [r40_8423_writer.md](r40_8423_writer.md) | 9 PASS / 0 FAIL / 2 INFO / 6 STATIC | 纯静态（0 例新 QEMU）：`0x8423=0x98` 可回收定点写者 A=0/B=0；填充块唯一静态回收调用点 `0x1A221E call:d @r12`（loader `0x1A2218 ldi:32 r12=0x1A3C6C`，条件 `r10≠0` 跳过）；自然进入无直接证据 |
+| [r40_slot3f040_vals.md](r40_slot3f040_vals.md) | 13 PASS / 0 FAIL / 12 INFO / 6 STATIC | 纯静态+回放（0 例新 QEMU）：槽 `0x3F040` 无第四处写者；`0x0AD4F4` 经 `0xAD4EC`、`0x0ACAFE` 经 `0xAD20A`/`0xAD53E`/`0xAD548` 经 `0xAD67C` 入槽；R38 回放 R0=`0xAD430`×1、`0xAD4F4`×1、`0xACAFE`×30 |

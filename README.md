@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **202 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **205 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -460,3 +460,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 39（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建、0 例新 QEMU，纯源码只读 + 固件静态 + 既有工件回放）：新增 `probe_r39_vec19_source.py`（7 PASS / 0 FAIL / 20 INFO / 6 STATIC）、`probe_r39_byte06_src.py`（11 PASS / 0 FAIL / 15 INFO / 10 STATIC）、`probe_r39_aux_fields_rw.py`（11 PASS / 0 FAIL / 1 INFO / 5 STATIC）；报告 `results/analysis/r39_*.md`（专题报告 192 篇，另含 README）；`audit_assertions.py` 202 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r39.log`）。要点：`hw/fr` 18 个 `fr_request_irq` 调用点中唯一默认 raise vec 0x19 的是 RLT50 最小替身（`nikon_d300.c` 回调 line 441、默认 vec 0x19 lvl 0x10、`D300_A_RLT50` 默认关），其余 17 个全部指向别的 vec、字面量 0x19 直传 0 处，硅级外设身份不能闭环；`0x3F5CD` 属低 RAM 运行期结构，`06` = cmd 0x20 变长帧载荷长度字节，`0x4184F` 为 TX 描述符长度字段；aux 行填充写者块 `0x1A3C6A..0x1A3CA2` 静态回收——`0x1A3C8E` 写 `row+0x25=0x30`、`0x1A3C96` 写 `row+0x26=0x20`（未动态闭环）。结论与边界见 `KNOWN_ISSUES.md` Round 39 补充记录。
+
+## Round 40（2026-12-26）
+
+三路窄化单问（未改 C/H、未重建）：新增 `probe_r40_3f5cd_writer.py`（9 PASS / 0 FAIL / 35 INFO / 8 STATIC，1 例受控实跑 14,998,761 步未截断、duration 3s 停，watch `0x3F5CD`）、`probe_r40_8423_writer.py`（9 PASS / 0 FAIL / 2 INFO / 6 STATIC，纯静态，0 例新 QEMU）、`probe_r40_slot3f040_vals.py`（13 PASS / 0 FAIL / 12 INFO / 6 STATIC，纯静态 + 回放，0 例新 QEMU）；报告 `results/analysis/r40_*.md`（专题报告 195 篇，另含 README）；`audit_assertions.py` 205 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r40.log`）。要点：`0x3F5CD` 可回收写者 15（10 处写立即数 1/2/3，5 处非立即数候选），实跑窗口无变值写，`06` 写者仍未闭环；`0x8423=0x98` 可回收定点写者 A=0/B=0，填充块唯一静态回收调用点 `0x1A221E call:d @r12`（loader `0x1A2218 ldi:32 r12=0x1A3C6C`，条件 `r10≠0` 跳过），自然进入无直接证据；槽 `0x3F040` 无第四处写者，`0x0AD4F4`/`0x0ACAFE` 均经 `0xAD67C` 注册入槽，R38 回放 R0=`0xAD430`×1、`0xAD4F4`×1、`0xACAFE`×30。结论与边界见 `KNOWN_ISSUES.md` Round 40 补充记录。

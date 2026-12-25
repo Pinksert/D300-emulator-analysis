@@ -1,0 +1,843 @@
+{
+ "meta": {
+  "probe": "probe_r40_slot3f040_vals.py",
+  "round": "40-C",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "fw_b": "B3000112.bin",
+  "base_b": 262144,
+  "qemu_runs": 0,
+  "slot": "0x3F040",
+  "note": "诊断激励/内存反事实下的工件回放；静态普查；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "slot_loaders": [
+   {
+    "seg": "A",
+    "pc": "0x080B82",
+    "mn": "ldi:20",
+    "addr_reg": 4
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD67C",
+    "mn": "ldi:20",
+    "addr_reg": 6
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD6F8",
+    "mn": "ldi:20",
+    "addr_reg": 12
+   }
+  ],
+  "writers": [
+   {
+    "seg": "A",
+    "pc": "0x0AD69C",
+    "mn": "st",
+    "addr_reg": 6,
+    "value_reg": 4,
+    "role": "注册回调指针（R5≠0,R4≠0 才写）"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD6EA",
+    "mn": "st",
+    "addr_reg": 6,
+    "value_reg": 0,
+    "role": "清槽（R0=0）"
+   },
+   {
+    "seg": "A",
+    "pc": "0xAD6FE",
+    "mn": "st",
+    "addr_reg": 12,
+    "value_reg": 0,
+    "role": "清槽（R0=0）"
+   }
+  ],
+  "window_census": {
+   "writers": [
+    {
+     "seg": "A",
+     "pc": 710300,
+     "mn": "st",
+     "addr_reg": 6,
+     "value_reg": 4,
+     "loader_pc": 710268
+    },
+    {
+     "seg": "A",
+     "pc": 710378,
+     "mn": "st",
+     "addr_reg": 6,
+     "value_reg": 0,
+     "loader_pc": 710268
+    },
+    {
+     "seg": "A",
+     "pc": 710398,
+     "mn": "st",
+     "addr_reg": 12,
+     "value_reg": 0,
+     "loader_pc": 710392
+    }
+   ],
+   "readers": [
+    {
+     "seg": "A",
+     "pc": 527244,
+     "mn": "ld",
+     "addr_reg": 4,
+     "dest_reg": 0,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527250,
+     "mn": "ld",
+     "addr_reg": 4,
+     "dest_reg": 0,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527290,
+     "mn": "ld",
+     "addr_reg": 4,
+     "dest_reg": 0,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527296,
+     "mn": "ld",
+     "addr_reg": 4,
+     "dest_reg": 0,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527330,
+     "mn": "ld",
+     "addr_reg": 4,
+     "dest_reg": 0,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527336,
+     "mn": "ld",
+     "addr_reg": 4,
+     "dest_reg": 0,
+     "loader_pc": 527234
+    }
+   ],
+   "dispatchers": [
+    {
+     "seg": "A",
+     "pc": 527252,
+     "mn": "call",
+     "call_reg": 0,
+     "reader_pc": 527250,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527298,
+     "mn": "call",
+     "call_reg": 0,
+     "reader_pc": 527296,
+     "loader_pc": 527234
+    },
+    {
+     "seg": "A",
+     "pc": 527338,
+     "mn": "call",
+     "call_reg": 0,
+     "reader_pc": 527336,
+     "loader_pc": 527234
+    }
+   ]
+  },
+  "helper_callers": [
+   {
+    "seg": "A",
+    "pc": "0x0AD20A",
+    "mn": "call:d",
+    "helper": "0x0AD67C",
+    "r4": 707326,
+    "r5": 1,
+    "r6": 707546,
+    "r4_pc": "0x0AD206",
+    "r5_pc": "0x0AD1FA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD41C",
+    "mn": "call:d",
+    "helper": "0x0AD67C",
+    "r4": 710476,
+    "r5": null,
+    "r6": 268886,
+    "r4_pc": "0x0AD418",
+    "r5_pc": null
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD428",
+    "mn": "call",
+    "helper": "0x0AD67C",
+    "r4": 709680,
+    "r5": 0,
+    "r6": 268886,
+    "r4_pc": "0x0AD424",
+    "r5_pc": "0x0AD41E"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD4E0",
+    "mn": "call:d",
+    "helper": "0x0AD67C",
+    "r4": 710476,
+    "r5": null,
+    "r6": 268886,
+    "r4_pc": "0x0AD4DC",
+    "r5_pc": null
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD4EC",
+    "mn": "call",
+    "helper": "0x0AD67C",
+    "r4": 709876,
+    "r5": 0,
+    "r6": 268886,
+    "r4_pc": "0x0AD4E8",
+    "r5_pc": "0x0AD4E2"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD53E",
+    "mn": "call:d",
+    "helper": "0x0AD67C",
+    "r4": 707326,
+    "r5": null,
+    "r6": null,
+    "r4_pc": "0x0AD53A",
+    "r5_pc": null
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD548",
+    "mn": "call:d",
+    "helper": "0x0AD67C",
+    "r4": 707326,
+    "r5": 1,
+    "r6": null,
+    "r4_pc": "0x0AD544",
+    "r5_pc": "0x0AD540"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD560",
+    "mn": "call",
+    "helper": "0x0AD6EE",
+    "r4": 3,
+    "r5": 0,
+    "r6": 710476,
+    "r4_pc": "0x0AD55E",
+    "r5_pc": "0x0AD55A"
+   }
+  ],
+  "helper_callers_total": 8,
+  "helper_callers_B": 0,
+  "r4_values": [
+   "0x3",
+   "0xACAFE",
+   "0xAD430",
+   "0xAD4F4",
+   "0xAD74C"
+  ],
+  "target_identity": {
+   "0x0AD430": {
+    "addr": "0x0AD430",
+    "in_A": true,
+    "head_sequence": [
+     {
+      "pc": "0x0AD430",
+      "mn": "stm1",
+      "v": {
+       "op1": 8,
+       "op2": 15,
+       "reglist-hi-st": 224
+      }
+     },
+     {
+      "pc": "0x0AD432",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 8,
+       "rs2": 1
+      }
+     },
+     {
+      "pc": "0x0AD434",
+      "mn": "enter",
+      "v": {
+       "op1": 0,
+       "op2": 15,
+       "u10": 4
+      }
+     },
+     {
+      "pc": "0x0AD436",
+      "mn": "ldi:20",
+      "v": {
+       "op1": 9,
+       "i20": 268900,
+       "op2": 11,
+       "ri": 9
+      }
+     }
+    ],
+    "head_mn": [
+     "stm1",
+     "st",
+     "enter",
+     "ldi:20"
+    ],
+    "r8_immediate": null
+   },
+   "0x0AD4F4": {
+    "addr": "0x0AD4F4",
+    "in_A": true,
+    "head_sequence": [
+     {
+      "pc": "0x0AD4F4",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 8,
+       "rs2": 1
+      }
+     },
+     {
+      "pc": "0x0AD4F6",
+      "mn": "ldi:8",
+      "v": {
+       "op1": 12,
+       "i8": 2,
+       "ri": 4
+      }
+     },
+     {
+      "pc": "0x0AD4F8",
+      "mn": "call:d",
+      "v": {
+       "op1": 13,
+       "op5": 1,
+       "rel12": 2025
+      }
+     },
+     {
+      "pc": "0x0AD4FA",
+      "mn": "ldi:8",
+      "v": {
+       "op1": 12,
+       "i8": 0,
+       "ri": 5
+      }
+     }
+    ],
+    "head_mn": [
+     "st",
+     "ldi:8",
+     "call:d",
+     "ldi:8"
+    ],
+    "r8_immediate": null
+   },
+   "0x0ACAFE": {
+    "addr": "0x0ACAFE",
+    "in_A": true,
+    "head_sequence": [
+     {
+      "pc": "0x0ACAFE",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 0,
+       "ri": 8
+      }
+     },
+     {
+      "pc": "0x0ACB00",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 8,
+       "rs2": 1
+      }
+     },
+     {
+      "pc": "0x0ACB02",
+      "mn": "enter",
+      "v": {
+       "op1": 0,
+       "op2": 15,
+       "u10": 4
+      }
+     },
+     {
+      "pc": "0x0ACB04",
+      "mn": "ldi:20",
+      "v": {
+       "op1": 9,
+       "i20": 268886,
+       "op2": 11,
+       "ri": 8
+      }
+     }
+    ],
+    "head_mn": [
+     "st",
+     "st",
+     "enter",
+     "ldi:20"
+    ],
+    "r8_immediate": "0x41A56"
+   },
+   "0x0AD74C": {
+    "addr": "0x0AD74C",
+    "in_A": true,
+    "head_sequence": [
+     {
+      "pc": "0x0AD74C",
+      "mn": "ret",
+      "v": {
+       "op1": 9,
+       "op2": 7,
+       "op3": 2,
+       "op4": 0
+      }
+     },
+     {
+      "pc": "0x0AD74E",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 0,
+       "ri": 8
+      }
+     },
+     {
+      "pc": "0x0AD750",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 8,
+       "rs2": 1
+      }
+     },
+     {
+      "pc": "0x0AD752",
+      "mn": "enter",
+      "v": {
+       "op1": 0,
+       "op2": 15,
+       "u10": 1
+      }
+     }
+    ],
+    "head_mn": [
+     "ret",
+     "st",
+     "st",
+     "enter"
+    ],
+    "r8_immediate": null
+   },
+   "0x0ACBDA": {
+    "addr": "0x0ACBDA",
+    "in_A": true,
+    "head_sequence": [
+     {
+      "pc": "0x0ACBDA",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 0,
+       "ri": 8
+      }
+     },
+     {
+      "pc": "0x0ACBDC",
+      "mn": "st",
+      "v": {
+       "op1": 1,
+       "op2": 7,
+       "op3": 8,
+       "rs2": 1
+      }
+     },
+     {
+      "pc": "0x0ACBDE",
+      "mn": "ldi:20",
+      "v": {
+       "op1": 9,
+       "i20": 268886,
+       "op2": 11,
+       "ri": 8
+      }
+     },
+     {
+      "pc": "0x0ACBE2",
+      "mn": "ldi:20",
+      "v": {
+       "op1": 9,
+       "i20": 709996,
+       "op2": 11,
+       "ri": 12
+      }
+     }
+    ],
+    "head_mn": [
+     "st",
+     "st",
+     "ldi:20",
+     "ldi:20"
+    ],
+    "r8_immediate": "0x41A56"
+   }
+  },
+  "pointer_scan_u32BE": {
+   "0x0AD430": {
+    "A": [],
+    "B": []
+   },
+   "0x0AD4F4": {
+    "A": [],
+    "B": []
+   },
+   "0x0ACAFE": {
+    "A": [],
+    "B": []
+   },
+   "0x0AD74C": {
+    "A": [],
+    "B": []
+   },
+   "0x0ACBDA": {
+    "A": [],
+    "B": []
+   }
+  },
+  "imm_sites_ldi20": {
+   "0x0AD430": {
+    "list": [
+     {
+      "seg": "A",
+      "pc": "0x0AD424",
+      "reg": 4
+     }
+    ],
+    "total": 1,
+    "truncated": false
+   },
+   "0x0AD4F4": {
+    "list": [
+     {
+      "seg": "A",
+      "pc": "0x0AD4E8",
+      "reg": 4
+     }
+    ],
+    "total": 1,
+    "truncated": false
+   },
+   "0x0ACAFE": {
+    "list": [
+     {
+      "seg": "A",
+      "pc": "0x0ACB30",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACBB8",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACBC6",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACCF4",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACD02",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACD32",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD206",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD53A",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD544",
+      "reg": 4
+     }
+    ],
+    "total": 9,
+    "truncated": false
+   },
+   "0x0AD74C": {
+    "list": [
+     {
+      "seg": "A",
+      "pc": "0x0ACBF2",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACD44",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACD58",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD22C",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD38E",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD3EC",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD418",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD44A",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD4DC",
+      "reg": 4
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD550",
+      "reg": 6
+     }
+    ],
+    "total": 10,
+    "truncated": false
+   },
+   "0x0ACBDA": {
+    "list": [
+     {
+      "seg": "A",
+      "pc": "0x0ACCB4",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0ACD20",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD1F2",
+      "reg": 6
+     },
+     {
+      "seg": "A",
+      "pc": "0x0AD4FC",
+      "reg": 6
+     }
+    ],
+    "total": 4,
+    "truncated": false
+   }
+  }
+ },
+ "replay": {
+  "r38": {
+   "call_targets": [
+    "0x000AD430",
+    "0x000AD4F4",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE",
+    "0x000ACAFE"
+   ],
+   "call_target_counter": {
+    "0x000AD430": 1,
+    "0x000AD4F4": 1,
+    "0x000ACAFE": 30
+   },
+   "reglog_r4": [
+    "0x0003F040"
+   ],
+   "reglog_r5": [
+    "0x00000000"
+   ],
+   "slot_final": "0x000ACAFE",
+   "trace_total_steps": 14999981,
+   "trace_truncated": false,
+   "watch_slot_total": 0,
+   "evidence": "results/analysis/artifacts/r38_vec19_closure/r38_vec19_closure.json"
+  },
+  "r31": {
+   "fn_attribution": {
+    "0x0AD430": 1,
+    "0x0AD4F4": 1,
+    "0x0ACAFE": 7,
+    "0x0AD74C": 0,
+    "0x0ACBDA": 0
+   },
+   "evidence": "results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json"
+  },
+  "r39": {
+   "u32BE_0x000AD430_count": 0,
+   "evidence": "results/analysis/artifacts/r39_vec19_source/r39_vec19_source.json"
+  }
+ },
+ "conclusion": {
+  "writers_to_slot": "静态 immediate 可达写者仍为 R35-B 三处：0x0AD69C st [R6],R4（注册，R4 由调用链传入）、0x0AD6EA / 0x0AD6FE 清槽写 0；0x3F040 立即数载入站点仅 0x080B82/0xAD67C/0xAD6F8，无第四处。",
+  "value_0xAD4F4": "由 helper 0xAD67C 经 0x0AD69C 以 R4=0x0AD4F4 入槽；静态传入点 0x0AD4EC（前方 0x0AD4E8 ldi:20 R4=0xAD4F4），归属兄弟派发函数 0xAD4CC 分支。",
+  "value_0xACAFE": "由 helper 0xAD67C 经 0x0AD69C 以 R4=0x0ACAFE 入槽；静态传入点 0x0AD20A（init 尾部）、0x0AD53E、0x0AD548（前方 ldi:20 R4=0xACAFE）。",
+  "identity": "0x0AD4F4、0x0ACAFE 均为 A 段函数头；与 0x0AD430 同属 0xACxxx–0xADxxx 位图 0x41A56 / 定时器 0x0050 状态机模块；0xACB28 位于 0xACAFE 函数体内（位图高 nibble 处理段），0xACBDA 为同族被引用回调入口；0xAD74C 为裸 ret 空回调桩。",
+  "unresolved": [
+   "RAM 内指针表 / 帧相对寻址是否间接改写槽 0x3F040（静态不可界定）",
+   "R38 两次 stub 间隔内具体是哪一个 helper 调用点（0xAD4EC / 0xAD20A / 0xAD53E / 0xAD548）实际写入槽值，缺槽位 watch 动态记录",
+   "0xAD4F4、0xACAFE 进入后的函数体执行与返回路径未动态观测",
+   "helper R5 subtype 实时值（静态最近 ldi 可能滞后）"
+  ]
+ },
+ "open_items": [
+  "0xAD4F4/0xACAFE 回调的完整业务语义与上层 R4/R5 实参来源未闭环",
+  "硅级物理事件源到 vec 0x19 的直接映射仍未闭环（R39 遗留）"
+ ],
+ "counts": {
+  "passed": 13,
+  "failed": 0,
+  "info": 12,
+  "static": 6
+ },
+ "infos": [
+  [
+   "static",
+   "A 段 helper 0xAD67C/0xAD6EE 调用点 8 处；R4 实参（静态最近 ldi）集合=['0x3', '0xACAFE', '0xAD430', '0xAD4F4', '0xAD74C']"
+  ],
+  [
+   "static",
+   "0x0AD430 ldi:20 载入站点 1 处"
+  ],
+  [
+   "static",
+   "0x0AD4F4 ldi:20 载入站点 1 处"
+  ],
+  [
+   "static",
+   "0x0ACAFE ldi:20 载入站点 9 处"
+  ],
+  [
+   "static",
+   "0x0AD74C ldi:20 载入站点 10 处"
+  ],
+  [
+   "static",
+   "0x0ACBDA ldi:20 载入站点 4 处"
+  ],
+  [
+   "replay r38",
+   "trace total_steps=14999981 truncated=False；停住时刻槽值=0x000ACAFE；槽位 watch 写事件总数=0（R38 未挂槽写 watch，固件写槽点无动态记录）"
+  ],
+  [
+   "replay r38",
+   "首条派发 0xAD430 为注入当拍经 inject-set/inject-set2 半字 OR 预置（内存反事实），非固件自然注册；0xAD4F4/0xACAFE 是后续 RLT50 替身到期触发的 stub 派发中读到的槽值。"
+  ],
+  [
+   "replay r31",
+   "R31 静态 xref 归因中，目标函数作为归属函数出现次数：{\"0x0AD430\": 1, \"0x0AD4F4\": 1, \"0x0ACAFE\": 7, \"0x0AD74C\": 0, \"0x0ACBDA\": 0}"
+  ],
+  [
+   "gap",
+   "静态面无法界定：① 经 RAM 内保存的函数指针表间接写入 0x3F040；② 帧指针 / 基址加偏移（disp10/ disp8）相对寻址落到槽位；③ 清槽 helper 0xAD6EE 入口的实时调用者 R4/R5。需在槽位挂 watch 或写点断点动态补证。"
+  ],
+  [
+   "gap",
+   "0xAD4F4 与 0xACAFE 进入后是否被 stub 实际执行：R38 跟踪计数中 0xAD4F4/0xACAFE 入口未单列命中（cb_entry=1 仅 0xAD430）；其函数体是否完整返回、返回地址落位未取得动态记录。"
+  ],
+  [
+   "boundary",
+   "本轮 0 例 QEMU 新跑；R38 动态证据来自 RLT50 替身 + inject 强制注入 + 槽位反事实预置，不等同真机时序或自然启动；未刷写机身固件。"
+  ]
+ ]
+}

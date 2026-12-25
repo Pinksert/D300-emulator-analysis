@@ -1,0 +1,726 @@
+{
+ "meta": {
+  "probe": "probe_r40_3f5cd_writer.py",
+  "round": "40-A",
+  "fw_a": "A3000111.bin",
+  "base_a": 524288,
+  "fw_b": "B3000112.bin",
+  "base_b": 262144,
+  "evidence": [
+   "R31 repro_base 工件",
+   "R37-C 全窗 watch 工件",
+   "R38-B byte06 工件",
+   "R39-B byte06_src 工件",
+   "R27 报告 §2.7",
+   "A↔B IPC 静态审计 §1.2.4"
+  ],
+  "qemu_runs": 1,
+  "target": "0x03F5CD",
+  "window": "[0x3F5C0,0x3F5FF)",
+  "boundary": "诊断激励（RLT50/TICK2/手工 UART3/poke/影子区）下的静态普查、既有工件回放与受控实跑；不等同自然启动、真机时序或真机行为；未刷写机身固件。"
+ },
+ "static": {
+  "target_in_firmware": {
+   "in_a": false,
+   "in_b": false
+  },
+  "immediate_refs": {
+   "a": 21,
+   "b": 0,
+   "literal_a": [],
+   "literal_b": []
+  },
+  "writers": [
+   {
+    "seg": "A",
+    "pc": "0x08859E",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x088596)",
+    "src": "r0",
+    "src_kind": "computed",
+    "src_detail": "add2@0x08859C",
+    "func": "0x0884FE"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08978A",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089772)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=1@0x089788",
+    "func": "0x089770"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0898F0",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x0898EC)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=1@0x0898EA",
+    "func": "0x089830"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0899FE",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x0899FA)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=1@0x0899F8",
+    "func": "0x089908"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089A66",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089A62)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=1@0x089A60",
+    "func": "0x089908"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089CFE",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089CF2)",
+    "src": "r0",
+    "src_kind": "computed",
+    "src_detail": "add2@0x089CFC",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089E8E",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089E8A)",
+    "src": "r0",
+    "src_kind": "loaded",
+    "src_detail": "ldub [r6]@0x089E88",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089F50",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089F4C)",
+    "src": "r0",
+    "src_kind": "loaded",
+    "src_detail": "ldub [r4]@0x089F4A",
+    "func": "0x089F0A"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08A1CA",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08A1C2)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=2@0x08A1C8",
+    "func": "0x08A102"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08A9BA",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08A9B4)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=2@0x08A9B8",
+    "func": "0x08A8E6"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08AD06",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08AD00)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=3@0x08AD04",
+    "func": "0x08ACB6"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08AD62",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08AD5C)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=2@0x08AD60",
+    "func": "0x08AD1C"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08AEEC",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08AEE8)",
+    "src": "r9",
+    "src_kind": "loaded",
+    "src_detail": "ldub [r5]@0x08AEE6",
+    "func": "0x08AEB4"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08B090",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08B08A)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=1@0x08B08E",
+    "func": "0x08AFC8"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08B21E",
+    "mn": "stb",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08B21A)",
+    "src": "r0",
+    "src_kind": "immediate",
+    "src_detail": "ldi:8 imm=3@0x08B218",
+    "func": "0x08B1B8"
+   }
+  ],
+  "writers_total": 15,
+  "readers": [
+   {
+    "seg": "A",
+    "pc": "0x088382",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x08836C)",
+    "dst": "r0",
+    "func": "0x088362"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089CF6",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089CF2)",
+    "dst": "r0",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089D00",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089CF2)",
+    "dst": "r0",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089D06",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089CF2)",
+    "dst": "r0",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089E90",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089E8A)",
+    "dst": "r0",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089EA0",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x089E8A)",
+    "dst": "r0",
+    "func": "0x089BEA"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AAE22",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x0AAE1E)",
+    "dst": "r0",
+    "func": "0x0AA69C"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0ACF22",
+    "mn": "ldub",
+    "addr": "0x03F5CD",
+    "addr_how": "direct@Rj(ldi:20@0x0ACF08)",
+    "dst": "r0",
+    "func": "0x0ACEF6"
+   }
+  ],
+  "readers_total": 8,
+  "neighbors": [
+   {
+    "seg": "A",
+    "pc": "0x088416",
+    "mn": "stb",
+    "addr": "0x03F5CE",
+    "addr_how": "direct@Rj(ldi:20@0x088412)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x088568",
+    "mn": "stb",
+    "addr": "0x03F5D5",
+    "addr_how": "direct@Rj(ldi:20@0x088564)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0887BE",
+    "mn": "stb",
+    "addr": "0x03F5DD",
+    "addr_how": "direct@Rj(ldi:20@0x0887B4)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0887C2",
+    "mn": "stb",
+    "addr": "0x03F5DE",
+    "addr_how": "direct@Rj(ldi:20@0x0887B0)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08883E",
+    "mn": "sth",
+    "addr": "0x03F5D8",
+    "addr_how": "direct@Rj(ldi:20@0x088838)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08890C",
+    "mn": "sth",
+    "addr": "0x03F5D8",
+    "addr_how": "direct@Rj(ldi:20@0x088908)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08892A",
+    "mn": "stb",
+    "addr": "0x03F5DA",
+    "addr_how": "direct@Rj(ldi:20@0x088926)",
+    "src": "r1"
+   },
+   {
+    "seg": "A",
+    "pc": "0x088932",
+    "mn": "stb",
+    "addr": "0x03F5DB",
+    "addr_how": "r13off(ldi:20@0x088926 + ldi:8@0x088930)",
+    "src": "r1"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08893C",
+    "mn": "stb",
+    "addr": "0x03F5DC",
+    "addr_how": "direct@Rj(ldi:20@0x088938)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0889B2",
+    "mn": "sth",
+    "addr": "0x03F5D8",
+    "addr_how": "direct@Rj(ldi:20@0x088990)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089732",
+    "mn": "stb",
+    "addr": "0x03F5CC",
+    "addr_how": "direct@Rj(ldi:20@0x08972E)",
+    "src": "r4"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089842",
+    "mn": "stb",
+    "addr": "0x03F5CE",
+    "addr_how": "direct@Rj(ldi:20@0x08983E)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089982",
+    "mn": "stb",
+    "addr": "0x03F5D2",
+    "addr_how": "direct@Rj(ldi:20@0x08997E)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0899F6",
+    "mn": "stb",
+    "addr": "0x03F5CE",
+    "addr_how": "direct@Rj(ldi:20@0x0899F2)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x089E52",
+    "mn": "stb",
+    "addr": "0x03F5D0",
+    "addr_how": "direct@Rj(ldi:20@0x089E3C)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08AC56",
+    "mn": "stb",
+    "addr": "0x03F5CC",
+    "addr_how": "direct@Rj(ldi:20@0x08AC50)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08AC84",
+    "mn": "stb",
+    "addr": "0x03F5CC",
+    "addr_how": "direct@Rj(ldi:20@0x08AC7C)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08AF8E",
+    "mn": "stb",
+    "addr": "0x03F5CF",
+    "addr_how": "direct@Rj(ldi:20@0x08AF8A)",
+    "src": "r0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x08B234",
+    "mn": "stb",
+    "addr": "0x03F5CC",
+    "addr_how": "direct@Rj(ldi:20@0x08B230)",
+    "src": "r4"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0ACAD4",
+    "mn": "sth",
+    "addr": "0x03F5DA",
+    "addr_how": "direct@Rj(ldi:20@0x0ACABC)",
+    "src": "r4"
+   }
+  ],
+  "neighbors_total": 20,
+  "immediate_six_writers": 0
+ },
+ "replay": {
+  "byte_4184F": {
+   "records": [
+    {
+     "step": 22617,
+     "addr": "0x04184F",
+     "size": 1,
+     "old": "00",
+     "new": "00",
+     "same": true,
+     "watch_pc": "0x00080518",
+     "insn_pc": "0x080516"
+    },
+    {
+     "step": 56266343,
+     "addr": "0x04184F",
+     "size": 1,
+     "old": "00",
+     "new": "00",
+     "same": true,
+     "watch_pc": "0x000ACF2A",
+     "insn_pc": null
+    },
+    {
+     "step": 153295156,
+     "addr": "0x04184F",
+     "size": 1,
+     "old": "00",
+     "new": "06",
+     "same": false,
+     "watch_pc": "0x000ACF2A",
+     "insn_pc": null
+    },
+    {
+     "step": 287340705,
+     "addr": "0x04184F",
+     "size": 1,
+     "old": "06",
+     "new": "06",
+     "same": true,
+     "watch_pc": "0x000ACF2A",
+     "insn_pc": null
+    }
+   ],
+   "variable_write": [
+    {
+     "step": 153295156,
+     "addr": "0x04184F",
+     "size": 1,
+     "old": "00",
+     "new": "06",
+     "same": false,
+     "watch_pc": "0x000ACF2A",
+     "insn_pc": null
+    }
+   ]
+  },
+  "prior_artifact_3f5cd_mentions": {
+   "r31": 0,
+   "r37": 0,
+   "r38": 3,
+   "r39": 37
+  },
+  "note": "既有 watch 未覆盖 0x3F5CD；工件内 3F5CD 均为静态引用。"
+ },
+ "live_run": {
+  "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+  "trace_limit": 15000000,
+  "duration_s": 3.0,
+  "stopped_by": "duration",
+  "total_trace_steps": 14998761,
+  "truncated": false,
+  "watch_config": {
+   "addrs": [
+    "0x3F5CD"
+   ],
+   "len": 1
+  },
+  "u3_frames": [
+   [
+    1,
+    0,
+    254
+   ],
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ],
+  "poke": {
+   "on_pc": "0x0ACC84",
+   "set": "0x41A56:!800",
+   "max": 1
+  },
+  "u1_sent": 7,
+  "u3_sent": 3,
+  "final_value": "0x00",
+  "writes": [
+   {
+    "step": 11577,
+    "addr": "0x03F5CD",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   }
+  ]
+ },
+ "conclusion": {
+  "writer_static": "静态可回收写到 0x3F5CD 的站点共 15 处（A 段，全部 direct @Rj 的 stb），B 段 0 处；站点清单与源寄存器分类入 static.writers。",
+  "value_06": "R37 回放已闭环：06 由 0x0ACF26 ldub r0,[r4] 从 0x3F5CD 读出，再经 0x0ACF2A stb 拷入 0x4184F。0x3F5CD 本身的静态写站点中没有立即数 6 的直写；06 只能来自运行期加载字节或计算分支，具体由哪一站点写入以实跑 watch 记录为准（见 live_run.writes）。",
+  "length_semantic": "据 R27 §2.7 与 IPC 审计 §1.2.4：cmd 0x20 为变长特例，len=u8[0x3F5CD]、src=0x3F4C8；0x3F5CD 是该变长帧载荷长度字节，06=载荷长度 6；载荷本体自 0x3F4C8 源缓冲拷出。",
+  "evidence_levels": {
+   "static_proven": [
+    "0x3F5CD 不在 A/B 固件镜像区间",
+    "A 段 ldi 立即数引用 0x3F5CD 的站点集合",
+    "可回收基址落到 0x3F5CD 的写/读站点清单",
+    "R37 回放 0x4184F=06 链（0x0ACF26→0x0ACF2A）"
+   ],
+   "inferred": [
+    "0x3F5CD 与 0x3F4C8/0x3F5D4/0x3F8C6 同属低 RAM 命令状态块"
+   ],
+   "unresolved": [
+    "06 具体由哪一静态候选站点在何条件下写入（待 live_run.writes 的 watch_pc 比对）",
+    "0x3F5CD 长度值在 RX/命令处理侧的原始来源字段",
+    "函数经哪张调度表/向量被间接进入"
+   ]
+  }
+ },
+ "counts": {
+  "passed": 9,
+  "failed": 0,
+  "info": 35,
+  "static": 8
+ },
+ "infos": [
+  [
+   "segments",
+   "A 段 233072 指令 @[0x080000,0x100002)（524290 字节）；B 段 3543642 指令 @[0x040000,0x740000)（7340032 字节）"
+  ],
+  [
+   "src_map",
+   "0x3F5CD=0x03F5CD 位于 A/B 固件镜像区间之外，属 A 侧低 RAM/MMIO 运行期结构块，固件镜像内无静态初值。"
+  ],
+  [
+   "src_refs",
+   "立即数=0x3F5CD 站点：A=21 B=0；邻域[0x3F5C0,0x3F5FF) 装载 A=190。"
+  ],
+  [
+   "writers_static",
+   "可回收直接/偏移寻址落到 0x3F5CD 的写站点：A=15 B=0；其源寄存器生产者：立即数=10、运行期加载=3、计算/其他=2。寄存器间接、基址不可回收的站点静态不计入，不据此断言。"
+  ],
+  [
+   "readers_static",
+   "可回收读取 0x3F5CD 的站点：A=8 B=0。"
+  ],
+  [
+   "neighbors",
+   "邻域[0x3F5C0,0x3F5FF) 内可回收写站点 20 条（布局线索，非 0x3F5CD 本身）。"
+  ],
+  [
+   "static_writer",
+   "0x08859E stb src=r0 (computed) -> 0x3F5CD；direct@Rj(ldi:20@0x088596)；func=0x0884FE"
+  ],
+  [
+   "static_writer",
+   "0x08978A stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x089772)；func=0x089770"
+  ],
+  [
+   "static_writer",
+   "0x0898F0 stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x0898EC)；func=0x089830"
+  ],
+  [
+   "static_writer",
+   "0x0899FE stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x0899FA)；func=0x089908"
+  ],
+  [
+   "static_writer",
+   "0x089A66 stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x089A62)；func=0x089908"
+  ],
+  [
+   "static_writer",
+   "0x089CFE stb src=r0 (computed) -> 0x3F5CD；direct@Rj(ldi:20@0x089CF2)；func=0x089BEA"
+  ],
+  [
+   "static_writer",
+   "0x089E8E stb src=r0 (loaded) -> 0x3F5CD；direct@Rj(ldi:20@0x089E8A)；func=0x089BEA"
+  ],
+  [
+   "static_writer",
+   "0x089F50 stb src=r0 (loaded) -> 0x3F5CD；direct@Rj(ldi:20@0x089F4C)；func=0x089F0A"
+  ],
+  [
+   "static_writer",
+   "0x08A1CA stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x08A1C2)；func=0x08A102"
+  ],
+  [
+   "static_writer",
+   "0x08A9BA stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x08A9B4)；func=0x08A8E6"
+  ],
+  [
+   "static_writer",
+   "0x08AD06 stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x08AD00)；func=0x08ACB6"
+  ],
+  [
+   "static_writer",
+   "0x08AD62 stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x08AD5C)；func=0x08AD1C"
+  ],
+  [
+   "static_writer",
+   "0x08AEEC stb src=r9 (loaded) -> 0x3F5CD；direct@Rj(ldi:20@0x08AEE8)；func=0x08AEB4"
+  ],
+  [
+   "static_writer",
+   "0x08B090 stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x08B08A)；func=0x08AFC8"
+  ],
+  [
+   "static_writer",
+   "0x08B21E stb src=r0 (immediate) -> 0x3F5CD；direct@Rj(ldi:20@0x08B21A)；func=0x08B1B8"
+  ],
+  [
+   "static_reader",
+   "0x088382 ldub -> r0；direct@Rj(ldi:20@0x08836C)"
+  ],
+  [
+   "static_reader",
+   "0x089CF6 ldub -> r0；direct@Rj(ldi:20@0x089CF2)"
+  ],
+  [
+   "static_reader",
+   "0x089D00 ldub -> r0；direct@Rj(ldi:20@0x089CF2)"
+  ],
+  [
+   "static_reader",
+   "0x089D06 ldub -> r0；direct@Rj(ldi:20@0x089CF2)"
+  ],
+  [
+   "static_reader",
+   "0x089E90 ldub -> r0；direct@Rj(ldi:20@0x089E8A)"
+  ],
+  [
+   "static_reader",
+   "0x089EA0 ldub -> r0；direct@Rj(ldi:20@0x089E8A)"
+  ],
+  [
+   "static_reader",
+   "0x0AAE22 ldub -> r0；direct@Rj(ldi:20@0x0AAE1E)"
+  ],
+  [
+   "static_reader",
+   "0x0ACF22 ldub -> r0；direct@Rj(ldi:20@0x0ACF08)"
+  ],
+  [
+   "imm6_check",
+   "静态普查：可回收写 0x3F5CD 的站点中，源为立即数 6 的 n=0；其余 1/2/3 或运行期加载/计算。"
+  ],
+  [
+   "prior_artifacts",
+   "R31/R37/R38/R39 工件内出现 3F5CD 的次数：{\"r31\": 0, \"r37\": 0, \"r38\": 3, \"r39\": 37}（均为静态引用/字段，无 0x3F5CD 写事件回放；既有 watch 锚点为 0x41A56/4184A/41A5B/41A5E/41A60/3F8C6 与 0x41848 窗，未覆盖 0x3F5CD）。"
+  ],
+  [
+   "live_start",
+   "启动 1 例受控实跑：配方=R31/R37 repro_base，watch 锚点 0x3F5CD len=1，trace_limit=15000000，duration=3.0s"
+  ],
+  [
+   "live_write",
+   "step=11577 0x03F5CD old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_variable",
+   "变值写 n=0：[]"
+  ],
+  [
+   "live_final",
+   "0x3F5CD 读回最终值=0x00"
+  ]
+ ]
+}
