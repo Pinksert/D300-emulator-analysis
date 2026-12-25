@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 154 篇 |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 161 篇（含本 README；专题报告 160 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r27_*` 子目录） | 57 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r29_*` 子目录） | 64 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 154 篇报告）
+## 主题索引（全部 160 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -296,3 +296,12 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r28_task8_cmd1aa.md](r28_task8_cmd1aa.md) | 44 PASS / 0 FAIL / 19 INFO | cmd1 handler `0x082572` 仅比较帧头三字节 == `0xAA`（成功 0x2000 / 失败清槽+0x4000）；`0xAA AA AA` 自然来源未闭环 |
 | [r28_flag9_upstream.md](r28_flag9_upstream.md) | 10 PASS / 0 FAIL / 20 INFO / 5 STATIC | timer ISR `0x080588` 位域 cascade；链 B 入口 `0x0808A0`（`0x3F40D` bit2）；长窗口归零唤醒回调 |
 | [r28_dev700_state3.md](r28_dev700_state3.md) | 18 PASS / 0 FAIL / 9 STATIC（静态-only） | 外层状态字 32-bit 比较；==3 未命中根因内层计数/字节字段未预置；动态 4 例未跑 |
+
+## Round 29 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r29_dev700_state3_dyn.md](r29_dev700_state3_dyn.md) | 38 PASS / 0 FAIL / 171 INFO / 8 STATIC | 字段修正 `EF78/EFA4`；反事实 `0x172BEA/0x172DAA` 可达；tid8 派发者仍未定位（7 例 trace 未截断） |
+| [r29_task8_cmd1validate.md](r29_task8_cmd1validate.md) | 26 PASS / 0 FAIL / 30 INFO | 校验段五判断 + 拷贝簇 `0x0AD700`；UART3 注入 `01 00 AA AA AA` 走通成功路径（诊断激励）；`0x3F8D0` bit1 置位者未定位 |
+| [r29_flag9_upstream.md](r29_flag9_upstream.md) | 13 PASS / 0 FAIL / 20 INFO / 9 STATIC | `0x3F40D` bit2 置位唯一 `0x08186C`、清位 `0x081870/0x0822E4`；替身不驱动链 B；`0x3F407` bit7 为独立链；更正 R28 `0x081BF0` 为 bit3 |
+| [r29_aux_gate.md](r29_aux_gate.md) | 13 PASS / 0 FAIL / 24 INFO | 断点 `0x1A1B08` 对象状态门控（top2 !=3）；`0x1C4000` 表 253 条与双 walker；tag 触发源与对象表写者未定位 |

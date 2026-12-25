@@ -1,0 +1,4914 @@
+{
+ "meta": {
+  "probe": "probe_r29_flag9_upstream.py",
+  "round": "29-C",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr": 1047552,
+  "keep_trace": false,
+  "note": "诊断激励/PC 探针/poke 反事实下的 QEMU 仿真结论；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr": 1047552,
+  "writers": {
+   "0x3F402": [
+    {
+     "pc": "0x0A9AC0",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0A9A4E",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0FE0C8"
+     ]
+    },
+    {
+     "pc": "0x0AA692",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0AA616",
+     "callers_direct": [
+      "0x0AA22C",
+      "0x0AA268",
+      "0x0AA2BA",
+      "0x0AA3BC",
+      "0x0AA410",
+      "0x0AA44E",
+      "0x0AA4A4",
+      "0x0AA512",
+      "0x0AA5B8"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC24E",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0AC244",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0A9C2C(ldi@0x0A9C28)",
+      "0x0A9C78(ldi@0x0A9C74)",
+      "0x0A9E9E(ldi@0x0A9E9A)",
+      "0x0A9F8A(ldi@0x0A9F86)",
+      "0x0AA670(ldi@0x0AA66C)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC25C",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0AC252",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC284",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0AC260",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0805BE(ldi@0x0805BA)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC2BE",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0AC2A0",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08093E(ldi@0x08093A)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC392",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0AC2DE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08C6A2(ldi@0x08C69E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AD3AA",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x0AD28E",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AEBBE(ldi@0x0AD5F2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AD3AE",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0AD28E",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AEBBE(ldi@0x0AD5F2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AD3CE",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0AD3C8",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0805CC(ldi@0x0805C8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0ADE5C",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0ADE10",
+     "callers_direct": [
+      "0x0AD7E6"
+     ],
+     "callers_indirect": [
+      "0x0AF0F4(ldi@0x0AF0F0)",
+      "0x0AF2F8(ldi@0x0AF2F4)",
+      "0x0AF6BE(ldi@0x0AF6BA)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF63C",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AF61C",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0805DA(ldi@0x0805D6)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F403": [
+    {
+     "pc": "0x0845E4",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x084580",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DB51E(ldi@0x0DB51A)",
+      "0x0DC4BA(ldi@0x0DC4B6)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0846C4",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 2,
+     "set_bits": [
+      5
+     ],
+     "clear_bits": [],
+     "func": "0x08467E",
+     "callers_direct": [
+      "0x08423E",
+      "0x084484"
+     ],
+     "callers_indirect": [
+      "0x08297A(ldi@0x082976)",
+      "0x082E82(ldi@0x082E7E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0847CE",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x08477A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0912B2(ldi@0x0912AE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0875D2",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      5
+     ],
+     "func": "0x0875C2",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0809AC(ldi@0x0809A8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0875EE",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0875DE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08098E(ldi@0x08098A)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087612",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 2,
+     "set_bits": [
+      5
+     ],
+     "clear_bits": [],
+     "func": "0x0875FA",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x082C64(ldi@0x082C60)",
+      "0x082CE0(ldi@0x082CDC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08A154",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x08A0FE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0E3CCC"
+     ]
+    },
+    {
+     "pc": "0x08A218",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x08A1D4",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0809B6(ldi@0x0809B2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08ACD4",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x08ACB2",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0E3DC8"
+     ]
+    },
+    {
+     "pc": "0x08AD3A",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x08AD18",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0E3DF8"
+     ]
+    },
+    {
+     "pc": "0x0ABD2C",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0ABCF0",
+     "callers_direct": [
+      "0x0ABC32"
+     ],
+     "callers_indirect": [
+      "0x0A9AA6(ldi@0x0A9AA2)",
+      "0x0A9CFC(ldi@0x0A9CF8)",
+      "0x0AA0B4(ldi@0x0AA0B0)",
+      "0x0AA354(ldi@0x0AA350)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC036",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0AC010",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080998(ldi@0x080994)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC2F4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0AC2DE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08C6A2(ldi@0x08C69E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AEE9C",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0AEE80",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0B7F86(ldi@0x0B7F82)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AEEC8",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x0AEEC4",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF768",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x0AF756",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080984(ldi@0x080980)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF1C6",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x0CF1AC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C0CB0(ldi@0x0C0CAC)",
+      "0x0C0D2E(ldi@0x0C0D2A)",
+      "0x0C1100(ldi@0x0C10FC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF278",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x0CF1AC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C0CB0(ldi@0x0C0CAC)",
+      "0x0C0D2E(ldi@0x0C0D2A)",
+      "0x0C1100(ldi@0x0C10FC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF2B6",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x0CF1AC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C0CB0(ldi@0x0C0CAC)",
+      "0x0C0D2E(ldi@0x0C0D2A)",
+      "0x0C1100(ldi@0x0C10FC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF53C",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 1,
+     "set_bits": [
+      4
+     ],
+     "clear_bits": [],
+     "func": "0x0CF51E",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0CA856(ldi@0x0CA852)",
+      "0x0CB0D6(ldi@0x0CB0D2)",
+      "0x0CD882(ldi@0x0CD87E)",
+      "0x0CDB9C(ldi@0x0CDB98)",
+      "0x0CE0B8(ldi@0x0CE0B4)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF572",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x0CF54C",
+     "callers_direct": [
+      "0x0CF52C"
+     ],
+     "callers_indirect": [
+      "0x0809A2(ldi@0x08099E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0D581A",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x0D5806",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C10DC(ldi@0x0C10D8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0D582C",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x0D5806",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C10DC(ldi@0x0C10D8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DF1FE",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0DF1E4",
+     "callers_direct": [
+      "0x0DF1BC",
+      "0x0DF1DC"
+     ],
+     "callers_indirect": [
+      "0x0E12CC(ldi@0x0E12C8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E1E70",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0E1E56",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    }
+   ],
+   "0x3F404": [
+    {
+     "pc": "0x081758",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x081744",
+     "callers_direct": [
+      "0x081462"
+     ],
+     "callers_indirect": [
+      "0x081F7C(ldi@0x081F78)",
+      "0x08202A(ldi@0x082026)",
+      "0x082270(ldi@0x08226C)",
+      "0x082290(ldi@0x08228C)",
+      "0x0822AE(ldi@0x0822AA)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08175C",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x081744",
+     "callers_direct": [
+      "0x081462"
+     ],
+     "callers_indirect": [
+      "0x081F7C(ldi@0x081F78)",
+      "0x08202A(ldi@0x082026)",
+      "0x082270(ldi@0x08226C)",
+      "0x082290(ldi@0x08228C)",
+      "0x0822AE(ldi@0x0822AA)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x081A22",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x081A1E",
+     "callers_direct": [
+      "0x0819A2"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x082250",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x08223A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08060A(ldi@0x080606)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A925C",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A9248",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081B06(ldi@0x081B02)",
+      "0x0896F6(ldi@0x0896F2)",
+      "0x0DB3B0(ldi@0x0DB3AC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AE0EE",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x0AE08A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AEBBE(ldi@0x0AE0F6)",
+      "0x0AEC3C(ldi@0x0AEC38)",
+      "0x0AECE4(ldi@0x0AECE0)",
+      "0x0AEDB6(ldi@0x0AEDB2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AE156",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0AE13A",
+     "callers_direct": [
+      "0x0AE126"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF02A",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0AEFF6",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF2E6",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AF2A2",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081A3E(ldi@0x081A3A)",
+      "0x081AFA(ldi@0x081AF6)",
+      "0x0896FC(ldi@0x0896F8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF3FE",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AF3E4",
+     "callers_direct": [
+      "0x0AF07A"
+     ],
+     "callers_indirect": [
+      "0x0ADE34(ldi@0x0ADE30)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF66C",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AF64C",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080632(ldi@0x08062E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF74E",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0AF732",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0C0E2C",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0C0E02",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DB9D0(ldi@0x0DB9CC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0C1078",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0C104A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08061E(ldi@0x08061A)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CDE98",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x0CDE62",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CE5F4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0CE4AE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF1DE",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0CF1AC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C0CB0(ldi@0x0C0CAC)",
+      "0x0C0D2E(ldi@0x0C0D2A)",
+      "0x0C1100(ldi@0x0C10FC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0D6DAA",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0D6CFC",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0EBE18"
+     ]
+    },
+    {
+     "pc": "0x0D6DF8",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0D6CFC",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0EBE18"
+     ]
+    }
+   ],
+   "0x3F405": [
+    {
+     "pc": "0x083E8A",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x083B78",
+     "callers_direct": [
+      "0x083ABE"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084300",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0842D4",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x082104(ldi@0x082100)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0844E4",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0844B8",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x083930(ldi@0x08392C)",
+      "0x084EF8(ldi@0x084EF4)",
+      "0x0912AA(ldi@0x0912A6)",
+      "0x0913AE(ldi@0x0913AA)",
+      "0x0DB4E4(ldi@0x0DB4E0)",
+      "0x0DB53E(ldi@0x0DB53A)",
+      "0x0DC4DA(ldi@0x0DC4D6)",
+      "0x0DCAA4(ldi@0x0DCAA0)",
+      "0x0DCC20(ldi@0x0DCC1C)",
+      "0x0E10EE(ldi@0x0E10EA)",
+      "0x0E29F6(ldi@0x0E29F2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084520",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0844FE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DB4EC(ldi@0x0DB4E8)",
+      "0x0DC068(ldi@0x0DC064)",
+      "0x0DC4D2(ldi@0x0DC4CE)",
+      "0x0E29EA(ldi@0x0E29E6)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084530",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0844FE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DB4EC(ldi@0x0DB4E8)",
+      "0x0DC068(ldi@0x0DC064)",
+      "0x0DC4D2(ldi@0x0DC4CE)",
+      "0x0E29EA(ldi@0x0E29E6)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084566",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x08453A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DBFF6(ldi@0x0DBFF2)",
+      "0x0DC038(ldi@0x0DC034)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084EF0",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x084900",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080868(ldi@0x080864)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084F1E",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x084900",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080868(ldi@0x080864)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x088AE6",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x088AD2",
+     "callers_direct": [
+      "0x088ABC"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089D4A",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x089D3C",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08066A(ldi@0x080666)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089D72",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x089D62",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08067E(ldi@0x08067A)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08B248",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x08B22E",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x087E2E(ldi@0x087E2A)",
+      "0x08A3B0(ldi@0x08A3AC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x096714",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0966DE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08064E(ldi@0x08064A)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x096DF2",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x096DEA",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08C6AE(ldi@0x08C6AA)",
+      "0x099BC2(ldi@0x099BBE)",
+      "0x0A5D0C(ldi@0x0A5D08)",
+      "0x0DB728(ldi@0x0DB724)",
+      "0x0DCDD2(ldi@0x0DCDCE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x096E4E",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x096E14",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    }
+   ],
+   "0x3F406": [
+    {
+     "pc": "0x0DB640",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0DB5E2",
+     "callers_direct": [
+      "0x0DB3F2"
+     ],
+     "callers_indirect": [
+      "0x0DCC18(ldi@0x0DCC14)",
+      "0x0DCC8C(ldi@0x0DCC88)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DBB2A",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0DB9EC",
+     "callers_direct": [
+      "0x0DB940"
+     ],
+     "callers_indirect": [
+      "0x0DCA84(ldi@0x0DCA80)",
+      "0x0DCB96(ldi@0x0DCB92)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DC9EC",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x0DC994",
+     "callers_direct": [
+      "0x0DC488",
+      "0x0DC48E"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DCAD4",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0DCAAE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DDDB4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x0DDD98",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DDDEA",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0DDDC0",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0806B4(ldi@0x0806B0)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E120A",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0E1184",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E1310",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0E12B6",
+     "callers_direct": [
+      "0x0E1130"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E1DE2",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0E1DC6",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DD508(ldi@0x0DD504)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E1E18",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0E1DF4",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080698(ldi@0x080694)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F407": [
+    {
+     "pc": "0x087D4A",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 1,
+     "set_bits": [
+      4
+     ],
+     "clear_bits": [],
+     "func": "0x087D1A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0818D6(ldi@0x0818D2)",
+      "0x082050(ldi@0x08204C)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x088092",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x088024",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0806F0(ldi@0x0806EC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08C630",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x08C614",
+     "callers_direct": [
+      "0x08C4AA"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08C644",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x08C636",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0806DC(ldi@0x0806D8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x097486",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x09747C",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AD7FC",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0AD7BE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AD816",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AD7BE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AE124",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AE08A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AEBBE(ldi@0x0AE0F6)",
+      "0x0AEC3C(ldi@0x0AEC38)",
+      "0x0AECE4(ldi@0x0AECE0)",
+      "0x0AEDB6(ldi@0x0AEDB2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AEC2E",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0AEBC4",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0E6CC8"
+     ]
+    },
+    {
+     "pc": "0x0AECD6",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0AEC84",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0E6CCC"
+     ]
+    },
+    {
+     "pc": "0x0AEDA2",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0AED1E",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": [
+      "0x0E6CE0"
+     ]
+    },
+    {
+     "pc": "0x0AEE5E",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AEE00",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AD7B6(ldi@0x0AD7B2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF030",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AEFF6",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF2EC",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AF2A2",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081A3E(ldi@0x081A3A)",
+      "0x081AFA(ldi@0x081AF6)",
+      "0x0896FC(ldi@0x0896F8)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF45C",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0AF436",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0ADEAC(ldi@0x0ADEA8)",
+      "0x0AEB6A(ldi@0x0AEB66)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AF72C",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x0AF6C8",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080704(ldi@0x080700)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0B7FE2",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x0B7F6C",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E2F9A",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x0E2F66",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DD102(ldi@0x0DD0FE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0E302E",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0E3016",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    }
+   ],
+   "0x3F408": [
+    {
+     "pc": "0x087622",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0875FA",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x082C64(ldi@0x082C60)",
+      "0x082CE0(ldi@0x082CDC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08765E",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x087650",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x085432(ldi@0x08542E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087680",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x087650",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x085432(ldi@0x08542E)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F409": [
+    {
+     "pc": "0x0885BA",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0885A6",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0898C6(ldi@0x088428)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0888E4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x08884A",
+     "callers_direct": [
+      "0x088814",
+      "0x088842"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089744",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x089724",
+     "callers_direct": [
+      "0x089716"
+     ],
+     "callers_indirect": [
+      "0x0881C0(ldi@0x0881BC)",
+      "0x0881E4(ldi@0x0881E0)",
+      "0x0881FA(ldi@0x0881F6)",
+      "0x088658(ldi@0x088654)",
+      "0x088678(ldi@0x088674)",
+      "0x08876C(ldi@0x088768)",
+      "0x088794(ldi@0x088790)",
+      "0x088874(ldi@0x088870)",
+      "0x088A0A(ldi@0x088A06)",
+      "0x08A162(ldi@0x08A15E)",
+      "0x08A180(ldi@0x08A17C)",
+      "0x08A718(ldi@0x08A714)",
+      "0x08A790(ldi@0x08A78C)",
+      "0x08AE42(ldi@0x08AE3E)",
+      "0x08AF2C(ldi@0x08AF28)",
+      "0x08AFB2(ldi@0x08AFAE)",
+      "0x08AFF6(ldi@0x08AFF2)",
+      "0x08B006(ldi@0x08B002)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089756",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x089724",
+     "callers_direct": [
+      "0x089716"
+     ],
+     "callers_indirect": [
+      "0x0881C0(ldi@0x0881BC)",
+      "0x0881E4(ldi@0x0881E0)",
+      "0x0881FA(ldi@0x0881F6)",
+      "0x088658(ldi@0x088654)",
+      "0x088678(ldi@0x088674)",
+      "0x08876C(ldi@0x088768)",
+      "0x088794(ldi@0x088790)",
+      "0x088874(ldi@0x088870)",
+      "0x088A0A(ldi@0x088A06)",
+      "0x08A162(ldi@0x08A15E)",
+      "0x08A180(ldi@0x08A17C)",
+      "0x08A718(ldi@0x08A714)",
+      "0x08A790(ldi@0x08A78C)",
+      "0x08AE42(ldi@0x08AE3E)",
+      "0x08AF2C(ldi@0x08AF28)",
+      "0x08AFB2(ldi@0x08AFAE)",
+      "0x08AFF6(ldi@0x08AFF2)",
+      "0x08B006(ldi@0x08B002)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089B72",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x089B60",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AD13E(ldi@0x089A0A)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089C02",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x089BEA",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0898C6(ldi@0x089850)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x089DE0",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x089DC8",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0912BC",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 1,
+     "set_bits": [
+      4
+     ],
+     "clear_bits": [],
+     "func": "0x091202",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x091432",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x091370",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080762(ldi@0x08075E)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CDE92",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x0CDE62",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CE5EE",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x0CE4AE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF1D8",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      1
+     ],
+     "func": "0x0CF1AC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C0CB0(ldi@0x0C0CAC)",
+      "0x0C0D2E(ldi@0x0C0D2A)",
+      "0x0C1100(ldi@0x0C10FC)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F40A": [
+    {
+     "pc": "0x081A28",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x081A1E",
+     "callers_direct": [
+      "0x0819A2"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08B5C0",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x08B5B0",
+     "callers_direct": [
+      "0x08B280"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08B6D2",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x08B698",
+     "callers_direct": [
+      "0x08B62E"
+     ],
+     "callers_indirect": [
+      "0x08C1A6(ldi@0x08C1A2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08B7B2",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x08B7A4",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08B84C",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 8,
+     "set_bits": [
+      7
+     ],
+     "clear_bits": [],
+     "func": "0x08B7A4",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A925E",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A9248",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081B06(ldi@0x081B02)",
+      "0x0896F6(ldi@0x0896F2)",
+      "0x0DB3B0(ldi@0x0DB3AC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CB1B2",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0CB09E",
+     "callers_direct": [
+      "0x0CAE24",
+      "0x0CAE44"
+     ],
+     "callers_indirect": [
+      "0x0CE27E(ldi@0x0CE27A)",
+      "0x0CF658(ldi@0x0CF654)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CB1EE",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0CB09E",
+     "callers_direct": [
+      "0x0CAE24",
+      "0x0CAE44"
+     ],
+     "callers_indirect": [
+      "0x0CE27E(ldi@0x0CE27A)",
+      "0x0CF658(ldi@0x0CF654)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CB226",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0CB09E",
+     "callers_direct": [
+      "0x0CAE24",
+      "0x0CAE44"
+     ],
+     "callers_indirect": [
+      "0x0CE27E(ldi@0x0CE27A)",
+      "0x0CF658(ldi@0x0CF654)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CEC64",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0CEB04",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0807AA(ldi@0x0807A6)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CEE2A",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0CEC78",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF0C4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0CEF12",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0CF31E",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x0CF1AC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0C0CB0(ldi@0x0C0CAC)",
+      "0x0C0D2E(ldi@0x0C0D2A)",
+      "0x0C1100(ldi@0x0C10FC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DC81A",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x0DC79C",
+     "callers_direct": [
+      "0x0DC42E",
+      "0x0DC432"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DDA58",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0DD9AE",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DDCE0",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0DDCCA",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0807B8(ldi@0x0807B4)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F40B": [
+    {
+     "pc": "0x083972",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 1,
+     "set_bits": [
+      4
+     ],
+     "clear_bits": [],
+     "func": "0x083816",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081900(ldi@0x0818FC)",
+      "0x081A76(ldi@0x081A72)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0839CA",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 1,
+     "set_bits": [
+      4
+     ],
+     "clear_bits": [],
+     "func": "0x083816",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081900(ldi@0x0818FC)",
+      "0x081A76(ldi@0x081A72)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x085406",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x0853F0",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x087AB2(ldi@0x087AAE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x085426",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x08540A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080808(ldi@0x080804)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0876B4",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      4
+     ],
+     "func": "0x087686",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08081C(ldi@0x080818)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0D8442",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0D831C",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0D6E66(ldi@0x0D6E62)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0D9816",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0D97F6",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0807FA(ldi@0x0807F6)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F40C": [
+    {
+     "pc": "0x0819E2",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 2,
+     "set_bits": [
+      1
+     ],
+     "clear_bits": [],
+     "func": "0x081998",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0826EC",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      5
+     ],
+     "func": "0x08266C",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081520(ldi@0x08151C)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x083A6E",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 2,
+     "set_bits": [
+      5
+     ],
+     "clear_bits": [],
+     "func": "0x083A38",
+     "callers_direct": [
+      "0x083A1A"
+     ],
+     "callers_indirect": [
+      "0x085CF4(ldi@0x085CF0)",
+      "0x085E96(ldi@0x085E92)",
+      "0x086BCE(ldi@0x086BCA)",
+      "0x086F4A(ldi@0x086F46)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x084244",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 2,
+     "set_bits": [
+      5
+     ],
+     "clear_bits": [],
+     "func": "0x083B78",
+     "callers_direct": [
+      "0x083ABE"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08443A",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      5
+     ],
+     "func": "0x0842D4",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x082104(ldi@0x082100)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x08445A",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      5
+     ],
+     "func": "0x0842D4",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x082104(ldi@0x082100)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x085D88",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 2,
+     "set_bits": [
+      5
+     ],
+     "clear_bits": [],
+     "func": "0x085BF4",
+     "callers_direct": [
+      "0x085B36"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087C18",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x087C10",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087CC6",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x087C8C",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DB434(ldi@0x0DB430)",
+      "0x0DC002(ldi@0x0DBFFE)",
+      "0x0DDF0C(ldi@0x0DDF08)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087D52",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x087D1A",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0818D6(ldi@0x0818D2)",
+      "0x082050(ldi@0x08204C)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087FC6",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x087FBC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081AE8(ldi@0x081AE4)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x087FEC",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x087FE8",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0813AA(ldi@0x0813A6)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x088098",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x088024",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0806F0(ldi@0x0806EC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x096F8A",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      7
+     ],
+     "func": "0x096F4C",
+     "callers_direct": [
+      "0x096F44"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0976E8",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x097594",
+     "callers_direct": [
+      "0x097150",
+      "0x097190",
+      "0x0971F2",
+      "0x097232",
+      "0x09725E",
+      "0x09727C"
+     ],
+     "callers_indirect": [
+      "0x0966D4(ldi@0x0966D0)",
+      "0x0990BA(ldi@0x0990B6)",
+      "0x0990D0(ldi@0x0990CC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0976FA",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0976F0",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AA1BE",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0A9FDE",
+     "callers_direct": [
+      "0x0A9B60"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AA1DE",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0A9FDE",
+     "callers_direct": [
+      "0x0A9B60"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0ABC4C",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 4,
+     "set_bits": [
+      6
+     ],
+     "clear_bits": [],
+     "func": "0x0ABC10",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0AA218(ldi@0x0AA214)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0AC9F6",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      6
+     ],
+     "func": "0x0AC9E2",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x080876(ldi@0x080872)"
+     ],
+     "ptrs": []
+    }
+   ],
+   "0x3F40D": [
+    {
+     "pc": "0x08186C",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 4,
+     "set_bits": [
+      2
+     ],
+     "clear_bits": [],
+     "func": "0x081856",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x081870",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x081856",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x081BEC",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 8,
+     "set_bits": [
+      3
+     ],
+     "clear_bits": [],
+     "func": "0x081BDE",
+     "callers_direct": [
+      "0x081B8A",
+      "0x081BA8"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x081BF0",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 7,
+     "set_bits": [],
+     "clear_bits": [
+      3
+     ],
+     "func": "0x081BDE",
+     "callers_direct": [
+      "0x081B8A",
+      "0x081BA8"
+     ],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0822E4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 11,
+     "set_bits": [],
+     "clear_bits": [
+      2
+     ],
+     "func": "0x0822CE",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0808A8(ldi@0x0808A4)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A8CC6",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0A8C32",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A8E96",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A8DEC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0A6DC6(ldi@0x0A6DC2)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A900E",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0A8FDC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0A6ABE(ldi@0x0A6ABA)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A90C4",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A8FDC",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0A6ABE(ldi@0x0A6ABA)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A910C",
+     "kind": "rmw",
+     "mn": "borl",
+     "u4": 1,
+     "set_bits": [
+      0
+     ],
+     "clear_bits": [],
+     "func": "0x0A90F6",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0A6CF2(ldi@0x0A6CEE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A9132",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A90F6",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0A6CF2(ldi@0x0A6CEE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A9264",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A9248",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x081B06(ldi@0x081B02)",
+      "0x0896F6(ldi@0x0896F2)",
+      "0x0DB3B0(ldi@0x0DB3AC)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0A986A",
+     "kind": "rmw",
+     "mn": "bandl",
+     "u4": 14,
+     "set_bits": [],
+     "clear_bits": [
+      0
+     ],
+     "func": "0x0A9822",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x08089A(ldi@0x080896)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DC3EC",
+     "kind": "rmw",
+     "mn": "bandh",
+     "u4": 13,
+     "set_bits": [],
+     "clear_bits": [
+      5
+     ],
+     "func": "0x0DC37E",
+     "callers_direct": [],
+     "callers_indirect": [
+      "0x0DB67A(ldi@0x0DB676)",
+      "0x0DB694(ldi@0x0DB690)",
+      "0x0DCC5A(ldi@0x0DCC56)",
+      "0x0DCCB2(ldi@0x0DCCAE)"
+     ],
+     "ptrs": []
+    },
+    {
+     "pc": "0x0DD2EE",
+     "kind": "rmw",
+     "mn": "borh",
+     "u4": 2,
+     "set_bits": [
+      5
+     ],
+     "clear_bits": [],
+     "func": "0x0DD222",
+     "callers_direct": [],
+     "callers_indirect": [],
+     "ptrs": []
+    }
+   ]
+  },
+  "readers": {
+   "0x3F402": [],
+   "0x3F403": [],
+   "0x3F404": [],
+   "0x3F405": [],
+   "0x3F406": [],
+   "0x3F407": [],
+   "0x3F408": [],
+   "0x3F409": [],
+   "0x3F40A": [],
+   "0x3F40B": [],
+   "0x3F40C": [],
+   "0x3F40D": []
+  },
+  "tests": {
+   "0x3F402": [
+    {
+     "pc": "0x0805B4",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x0805C4",
+     "mn": "btsth",
+     "u4": 4,
+     "bit": 6
+    },
+    {
+     "pc": "0x0805D2",
+     "mn": "btsth",
+     "u4": 8,
+     "bit": 7
+    }
+   ],
+   "0x3F403": [
+    {
+     "pc": "0x080972",
+     "mn": "btstl",
+     "u4": 1,
+     "bit": 0
+    },
+    {
+     "pc": "0x08097C",
+     "mn": "btstl",
+     "u4": 2,
+     "bit": 1
+    },
+    {
+     "pc": "0x080986",
+     "mn": "btstl",
+     "u4": 4,
+     "bit": 2
+    },
+    {
+     "pc": "0x080990",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x08099A",
+     "mn": "btsth",
+     "u4": 1,
+     "bit": 4
+    }
+   ],
+   "0x3F404": [
+    {
+     "pc": "0x0AF73E",
+     "mn": "btsth",
+     "u4": 4,
+     "bit": 6
+    }
+   ],
+   "0x3F405": [
+    {
+     "pc": "0x080638",
+     "mn": "btstl",
+     "u4": 2,
+     "bit": 1
+    },
+    {
+     "pc": "0x080646",
+     "mn": "btstl",
+     "u4": 4,
+     "bit": 2
+    },
+    {
+     "pc": "0x080654",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x080662",
+     "mn": "btsth",
+     "u4": 4,
+     "bit": 6
+    },
+    {
+     "pc": "0x080670",
+     "mn": "btsth",
+     "u4": 8,
+     "bit": 7
+    }
+   ],
+   "0x3F406": [
+    {
+     "pc": "0x080690",
+     "mn": "btstl",
+     "u4": 1,
+     "bit": 0
+    },
+    {
+     "pc": "0x08069E",
+     "mn": "btstl",
+     "u4": 2,
+     "bit": 1
+    },
+    {
+     "pc": "0x0806AC",
+     "mn": "btstl",
+     "u4": 4,
+     "bit": 2
+    }
+   ],
+   "0x3F407": [],
+   "0x3F408": [
+    {
+     "pc": "0x08070A",
+     "mn": "btstl",
+     "u4": 1,
+     "bit": 0
+    }
+   ],
+   "0x3F409": [
+    {
+     "pc": "0x080738",
+     "mn": "btstl",
+     "u4": 2,
+     "bit": 1
+    },
+    {
+     "pc": "0x080746",
+     "mn": "btstl",
+     "u4": 4,
+     "bit": 2
+    },
+    {
+     "pc": "0x080754",
+     "mn": "btsth",
+     "u4": 1,
+     "bit": 4
+    }
+   ],
+   "0x3F40A": [
+    {
+     "pc": "0x080794",
+     "mn": "btstl",
+     "u4": 1,
+     "bit": 0
+    },
+    {
+     "pc": "0x0807A2",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x0807B0",
+     "mn": "btsth",
+     "u4": 4,
+     "bit": 6
+    },
+    {
+     "pc": "0x0807BE",
+     "mn": "btsth",
+     "u4": 8,
+     "bit": 7
+    }
+   ],
+   "0x3F40B": [
+    {
+     "pc": "0x0807F2",
+     "mn": "btstl",
+     "u4": 1,
+     "bit": 0
+    },
+    {
+     "pc": "0x080800",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x08080E",
+     "mn": "btsth",
+     "u4": 1,
+     "bit": 4
+    }
+   ],
+   "0x3F40C": [
+    {
+     "pc": "0x080836",
+     "mn": "btstl",
+     "u4": 2,
+     "bit": 1
+    },
+    {
+     "pc": "0x080844",
+     "mn": "btstl",
+     "u4": 4,
+     "bit": 2
+    },
+    {
+     "pc": "0x080852",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x080860",
+     "mn": "btsth",
+     "u4": 2,
+     "bit": 5
+    },
+    {
+     "pc": "0x08086E",
+     "mn": "btsth",
+     "u4": 4,
+     "bit": 6
+    },
+    {
+     "pc": "0x090118",
+     "mn": "btsth",
+     "u4": 4,
+     "bit": 6
+    }
+   ],
+   "0x3F40D": [
+    {
+     "pc": "0x080892",
+     "mn": "btstl",
+     "u4": 1,
+     "bit": 0
+    },
+    {
+     "pc": "0x0808A0",
+     "mn": "btstl",
+     "u4": 4,
+     "bit": 2
+    },
+    {
+     "pc": "0x0808AE",
+     "mn": "btstl",
+     "u4": 8,
+     "bit": 3
+    },
+    {
+     "pc": "0x0808BC",
+     "mn": "btsth",
+     "u4": 2,
+     "bit": 5
+    }
+   ]
+  },
+  "dmov_writes": [],
+  "loaded_regs": {
+   "10": 5,
+   "11": 4,
+   "0": 175,
+   "8": 4,
+   "7": 2,
+   "6": 7,
+   "9": 7,
+   "1": 2,
+   "3": 1,
+   "4": 4,
+   "5": 2,
+   "2": 1
+  },
+  "disp_reachable_regs": {},
+  "rom_ptrs": {
+   "gate": [],
+   "cnt_cb": []
+  },
+  "proxy_gate_refs": {
+   "proxy_0ACBDA_vec13": {
+    "entry": "0x0ACBDA",
+    "gate_refs": []
+   },
+   "proxy_0ACAFE_vec19": {
+    "entry": "0x0ACAFE",
+    "gate_refs": []
+   }
+  },
+  "handler_0AF6C8": {
+   "entry": "0x0AF6C8",
+   "rows": [
+    {
+     "pc": "0x0AF6C8",
+     "mn": "st",
+     "imm": null,
+     "u4": null,
+     "ri": 8,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6CA",
+     "mn": "ldi:20",
+     "imm": "0x458FF",
+     "u4": null,
+     "ri": 4,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6CE",
+     "mn": "st",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6D0",
+     "mn": "ldub",
+     "imm": null,
+     "u4": null,
+     "ri": 0,
+     "rj": 4,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6D2",
+     "mn": "ldi:20",
+     "imm": "0x44C90",
+     "u4": null,
+     "ri": 8,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6D6",
+     "mn": "add2",
+     "imm": null,
+     "u4": null,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6D8",
+     "mn": "stb",
+     "imm": null,
+     "u4": null,
+     "ri": 0,
+     "rj": 4,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6DA",
+     "mn": "ldub",
+     "imm": null,
+     "u4": null,
+     "ri": 0,
+     "rj": 4,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6DC",
+     "mn": "cmp",
+     "imm": null,
+     "u4": 0,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6DE",
+     "mn": "bne",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6E0",
+     "mn": "mov",
+     "imm": null,
+     "u4": null,
+     "ri": 0,
+     "rj": 8,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6E2",
+     "mn": "add",
+     "imm": null,
+     "u4": 1,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6E4",
+     "mn": "btsth",
+     "imm": null,
+     "u4": 1,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6E6",
+     "mn": "bne",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6E8",
+     "mn": "call",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": "0x0B03E4"
+    },
+    {
+     "pc": "0x0AF6EA",
+     "mn": "call:d",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": "0x0B05E2"
+    },
+    {
+     "pc": "0x0AF6EC",
+     "mn": "ldi:8",
+     "imm": "0x0",
+     "u4": null,
+     "ri": 4,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6EE",
+     "mn": "add",
+     "imm": null,
+     "u4": 2,
+     "ri": 8,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6F0",
+     "mn": "bandh",
+     "imm": null,
+     "u4": 7,
+     "ri": 8,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6F2",
+     "mn": "ldi:20",
+     "imm": "0x458F0",
+     "u4": null,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6F6",
+     "mn": "bandl",
+     "imm": null,
+     "u4": 14,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6F8",
+     "mn": "ldi:20",
+     "imm": "0x458D9",
+     "u4": null,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6FC",
+     "mn": "btstl",
+     "imm": null,
+     "u4": 3,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF6FE",
+     "mn": "bne:d",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF700",
+     "mn": "ldi:8",
+     "imm": "0xA",
+     "u4": null,
+     "ri": 4,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF702",
+     "mn": "ldi:20",
+     "imm": "0x800",
+     "u4": null,
+     "ri": 5,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF706",
+     "mn": "ldi:8",
+     "imm": "0xD0",
+     "u4": null,
+     "ri": 12,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF708",
+     "mn": "extsb",
+     "imm": null,
+     "u4": null,
+     "ri": 12,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF70A",
+     "mn": "int",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF70C",
+     "mn": "bra",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF70E",
+     "mn": "ldi:8",
+     "imm": "0x1",
+     "u4": null,
+     "ri": 5,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF710",
+     "mn": "ldi:8",
+     "imm": "0xD0",
+     "u4": null,
+     "ri": 12,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF712",
+     "mn": "extsb",
+     "imm": null,
+     "u4": null,
+     "ri": 12,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF714",
+     "mn": "int",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF716",
+     "mn": "bra",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF718",
+     "mn": "add",
+     "imm": null,
+     "u4": 1,
+     "ri": 8,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF71A",
+     "mn": "bandh",
+     "imm": null,
+     "u4": 14,
+     "ri": 8,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF71C",
+     "mn": "ldi:8",
+     "imm": "0x1",
+     "u4": null,
+     "ri": 4,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF71E",
+     "mn": "ldi:20",
+     "imm": "0x200",
+     "u4": null,
+     "ri": 5,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF722",
+     "mn": "ldi:8",
+     "imm": "0xD0",
+     "u4": null,
+     "ri": 12,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF724",
+     "mn": "extsb",
+     "imm": null,
+     "u4": null,
+     "ri": 12,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF726",
+     "mn": "int",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF728",
+     "mn": "ldi:20",
+     "imm": "0x3F407",
+     "u4": null,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF72C",
+     "mn": "bandh",
+     "imm": null,
+     "u4": 7,
+     "ri": 0,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF72E",
+     "mn": "ld",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    },
+    {
+     "pc": "0x0AF730",
+     "mn": "ret:d",
+     "imm": null,
+     "u4": null,
+     "ri": null,
+     "rj": null,
+     "target": null
+    }
+   ],
+   "ldi": [
+    {
+     "pc": "0x0AF6CA",
+     "reg": 4,
+     "val": "0x458FF"
+    },
+    {
+     "pc": "0x0AF6D2",
+     "reg": 8,
+     "val": "0x44C90"
+    },
+    {
+     "pc": "0x0AF6F2",
+     "reg": 0,
+     "val": "0x458F0"
+    },
+    {
+     "pc": "0x0AF6F8",
+     "reg": 0,
+     "val": "0x458D9"
+    },
+    {
+     "pc": "0x0AF702",
+     "reg": 5,
+     "val": "0x800"
+    },
+    {
+     "pc": "0x0AF71E",
+     "reg": 5,
+     "val": "0x200"
+    },
+    {
+     "pc": "0x0AF728",
+     "reg": 0,
+     "val": "0x3F407"
+    }
+   ],
+   "calls": [
+    {
+     "pc": "0x0AF6E8",
+     "target": "0x0B03E4"
+    },
+    {
+     "pc": "0x0AF6EA",
+     "target": "0x0B05E2"
+    }
+   ],
+   "syscalls": [
+    {
+     "pc": "0x0AF70A",
+     "u8": 64
+    },
+    {
+     "pc": "0x0AF714",
+     "u8": 64
+    },
+    {
+     "pc": "0x0AF726",
+     "u8": 64
+    }
+   ]
+  },
+  "helpers": {
+   "0x0B03E4": {
+    "callers_direct": [
+     "0x0AF674",
+     "0x0AF6E8",
+     "0x0AF7C0"
+    ],
+    "callers_indirect": [],
+    "ptrs": []
+   },
+   "0x0B05E2": {
+    "callers_direct": [
+     "0x0AF6EA"
+    ],
+    "callers_indirect": [],
+    "ptrs": []
+   }
+  }
+ },
+ "cases": {
+  "natural_xfer": {
+   "tag": "natural_xfer",
+   "diagnostic": false,
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1"
+   },
+   "poke": {
+    "on_pc": null,
+    "set": null,
+    "max": 1
+   },
+   "logw": [
+    {
+     "addr": "0x0003F40D",
+     "val": "0x00000000",
+     "pc": "0x000808A0",
+     "steps": 870796
+    },
+    {
+     "addr": "0x0003F40D",
+     "val": "0x04000000",
+     "pc": "0x000808A0",
+     "steps": 17209788
+    }
+   ],
+   "trace_limit": 40000000,
+   "u3_frames": null,
+   "stopped_by": "duration",
+   "hit_pc": null,
+   "mem": {
+    "cb_B_417F4": "0x000822F2",
+    "cnt_B_417F8": 3,
+    "gate_bytes": [
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "80",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "04"
+    ],
+    "gate_map_addr": "0x3F402",
+    "flag9": "000459fc000459fc00040704000fe204",
+    "flag9_value": "0x00040704",
+    "pc_final": "0x0CA8F2"
+   },
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "accepts": {
+    "2B": 1739,
+    "3F": 47,
+    "23": 7,
+    "1E": 7
+   },
+   "trace": {
+    "total_steps": 22365087,
+    "truncated": false,
+    "counts": {
+     "isr_2b": 1739,
+     "tst_0x0805B4": 1739,
+     "tst_0x0805C4": 1739,
+     "tst_0x0805D2": 1739,
+     "tst_0x080690": 870,
+     "tst_0x08069E": 870,
+     "tst_0x0806AC": 870,
+     "tst_0x080972": 1739,
+     "tst_0x08097C": 1739,
+     "tst_0x080986": 1739,
+     "tst_0x080990": 1739,
+     "tst_0x08099A": 1739,
+     "tst_0x080638": 869,
+     "tst_0x080646": 869,
+     "tst_0x080654": 869,
+     "tst_0x080662": 869,
+     "tst_0x080670": 869,
+     "rmw_0x081758": 4,
+     "tst_0x08070A": 435,
+     "tst_0x080738": 217,
+     "tst_0x080746": 217,
+     "tst_0x080754": 217,
+     "tst_0x080794": 109,
+     "tst_0x0807A2": 109,
+     "tst_0x0807B0": 109,
+     "tst_0x0807BE": 109,
+     "tst_0x0807F2": 54,
+     "tst_0x080800": 54,
+     "tst_0x08080E": 54,
+     "rmw_0x082250": 4,
+     "tst_0x080836": 27,
+     "tst_0x080844": 27,
+     "tst_0x080852": 27,
+     "tst_0x080860": 27,
+     "tst_0x08086E": 27,
+     "tst_0x080892": 14,
+     "bit2_test": 14,
+     "tst_0x0808AE": 14,
+     "tst_0x0808BC": 14,
+     "regB_call": 1,
+     "rmw_0x08186C": 1,
+     "rmw_0x0826EC": 1,
+     "rmw_0x0ADE5C": 1,
+     "rmw_0x0AF63C": 1,
+     "rmw_0x0AD7FC": 1,
+     "wai_e000": 1,
+     "rmw_0x0CF572": 1,
+     "hnd_0af6c8": 148,
+     "block_a4": 5,
+     "cb_dec_b": 5,
+     "dec_writeback": 5
+    },
+    "first": {
+     "isr_2b": 43448,
+     "tst_0x0805B4": 43464,
+     "tst_0x0805C4": 43468,
+     "tst_0x0805D2": 43471,
+     "tst_0x080690": 43665,
+     "tst_0x08069E": 43668,
+     "tst_0x0806AC": 43671,
+     "tst_0x080972": 43724,
+     "tst_0x08097C": 43726,
+     "tst_0x080986": 43728,
+     "tst_0x080990": 43730,
+     "tst_0x08099A": 43732,
+     "tst_0x080638": 44761,
+     "tst_0x080646": 44764,
+     "tst_0x080654": 44767,
+     "tst_0x080662": 44770,
+     "tst_0x080670": 44773,
+     "rmw_0x081758": 45134,
+     "tst_0x08070A": 45917,
+     "tst_0x080738": 66212,
+     "tst_0x080746": 66215,
+     "tst_0x080754": 66218,
+     "tst_0x080794": 119740,
+     "tst_0x0807A2": 119743,
+     "tst_0x0807B0": 119746,
+     "tst_0x0807BE": 119749,
+     "tst_0x0807F2": 222380,
+     "tst_0x080800": 222383,
+     "tst_0x08080E": 222386,
+     "rmw_0x082250": 352128,
+     "tst_0x080836": 449716,
+     "tst_0x080844": 449719,
+     "tst_0x080852": 449722,
+     "tst_0x080860": 449725,
+     "tst_0x08086E": 449728,
+     "tst_0x080892": 870793,
+     "bit2_test": 870796,
+     "tst_0x0808AE": 870799,
+     "tst_0x0808BC": 870802,
+     "regB_call": 16464962,
+     "rmw_0x08186C": 16464970,
+     "rmw_0x0826EC": 16465170,
+     "rmw_0x0ADE5C": 16467030,
+     "rmw_0x0AF63C": 16474610,
+     "rmw_0x0AD7FC": 16475119,
+     "wai_e000": 16487655,
+     "rmw_0x0CF572": 16488038,
+     "hnd_0af6c8": 16508798,
+     "block_a4": 17209790,
+     "cb_dec_b": 17209792,
+     "dec_writeback": 17209796
+    }
+   }
+  },
+  "diag_full_long": {
+   "tag": "diag_full_long",
+   "diagnostic": false,
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1",
+    "D300_A_UART3": "1",
+    "D300_A_UART3_IRQ": "1",
+    "D300_A_RLT50": "1",
+    "D300_A_TICK2": "1",
+    "D300_TIMER2_VEC": "0x13",
+    "D300_TIMER2_MS": "2400"
+   },
+   "poke": {
+    "on_pc": null,
+    "set": null,
+    "max": 1
+   },
+   "logw": [
+    {
+     "addr": "0x0003F40D",
+     "val": "0x00000000",
+     "pc": "0x000808A0",
+     "steps": 877935
+    },
+    {
+     "addr": "0x0003F40D",
+     "val": "0x04000000",
+     "pc": "0x000808A0",
+     "steps": 17422048
+    },
+    {
+     "addr": "0x0003F40D",
+     "val": "0x00000000",
+     "pc": "0x000808A0",
+     "steps": 28596919
+    }
+   ],
+   "trace_limit": 40000000,
+   "u3_frames": [
+    [
+     1,
+     0,
+     254
+    ]
+   ],
+   "stopped_by": "duration",
+   "hit_pc": null,
+   "mem": {
+    "cb_B_417F4": "0x00000000",
+    "cnt_B_417F8": 0,
+    "gate_bytes": [
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "80",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00"
+    ],
+    "gate_map_addr": "0x3F402",
+    "flag9": "00045cb800045cb800048704000fe204",
+    "flag9_value": "0x00048704",
+    "pc_final": "0x0CA902"
+   },
+   "sent": {
+    "u1": 7,
+    "u3": 1
+   },
+   "accepts": {
+    "2B": 7499,
+    "3F": 67,
+    "23": 7,
+    "1E": 7,
+    "19": 264,
+    "13": 6,
+    "24": 3
+   },
+   "trace": {
+    "total_steps": 39996320,
+    "truncated": false,
+    "counts": {
+     "isr_2b": 3295,
+     "tst_0x0805B4": 3295,
+     "tst_0x0805C4": 3295,
+     "tst_0x0805D2": 3295,
+     "tst_0x080690": 1648,
+     "tst_0x08069E": 1648,
+     "tst_0x0806AC": 1648,
+     "tst_0x080972": 3295,
+     "tst_0x08097C": 3295,
+     "tst_0x080986": 3295,
+     "tst_0x080990": 3295,
+     "tst_0x08099A": 3295,
+     "tst_0x080638": 1647,
+     "tst_0x080646": 1647,
+     "tst_0x080654": 1647,
+     "tst_0x080662": 1647,
+     "tst_0x080670": 1647,
+     "tst_0x08070A": 824,
+     "rmw_0x081758": 4,
+     "tst_0x080738": 412,
+     "tst_0x080746": 412,
+     "tst_0x080754": 412,
+     "tst_0x080794": 206,
+     "tst_0x0807A2": 206,
+     "tst_0x0807B0": 206,
+     "tst_0x0807BE": 206,
+     "tst_0x0807F2": 103,
+     "tst_0x080800": 103,
+     "tst_0x08080E": 103,
+     "rmw_0x082250": 4,
+     "tst_0x080836": 51,
+     "tst_0x080844": 51,
+     "tst_0x080852": 51,
+     "tst_0x080860": 51,
+     "tst_0x08086E": 51,
+     "tst_0x080892": 26,
+     "bit2_test": 26,
+     "tst_0x0808AE": 26,
+     "tst_0x0808BC": 26,
+     "regB_call": 1,
+     "rmw_0x08186C": 1,
+     "rmw_0x0826EC": 1,
+     "rmw_0x0ADE5C": 1,
+     "proxy_0ACAFE_vec19": 262,
+     "rmw_0x0AF63C": 1,
+     "rmw_0x0AD7FC": 1,
+     "wai_e000": 1,
+     "rmw_0x0CF572": 1,
+     "hnd_0af6c8": 535,
+     "proxy_0ACBDA_vec13": 1,
+     "block_a4": 8,
+     "cb_dec_b": 8,
+     "dec_writeback": 8,
+     "rmw_0x0822E4": 1,
+     "cb_f4": 1,
+     "setflg_8000": 1,
+     "ret_e000": 1,
+     "rmw_0x0AF72C": 2,
+     "rmw_0x0AD816": 1,
+     "rmw_0x0AF45C": 2,
+     "rmw_0x0AF3FE": 1
+    },
+    "first": {
+     "isr_2b": 43448,
+     "tst_0x0805B4": 43464,
+     "tst_0x0805C4": 43468,
+     "tst_0x0805D2": 43471,
+     "tst_0x080690": 43665,
+     "tst_0x08069E": 43668,
+     "tst_0x0806AC": 43671,
+     "tst_0x080972": 43724,
+     "tst_0x08097C": 43726,
+     "tst_0x080986": 43728,
+     "tst_0x080990": 43730,
+     "tst_0x08099A": 43732,
+     "tst_0x080638": 44293,
+     "tst_0x080646": 44296,
+     "tst_0x080654": 44299,
+     "tst_0x080662": 44302,
+     "tst_0x080670": 44305,
+     "tst_0x08070A": 44683,
+     "rmw_0x081758": 45432,
+     "tst_0x080738": 52856,
+     "tst_0x080746": 52859,
+     "tst_0x080754": 52862,
+     "tst_0x080794": 106941,
+     "tst_0x0807A2": 106944,
+     "tst_0x0807B0": 106947,
+     "tst_0x0807BE": 106950,
+     "tst_0x0807F2": 209400,
+     "tst_0x080800": 209403,
+     "tst_0x08080E": 209406,
+     "rmw_0x082250": 331770,
+     "tst_0x080836": 430699,
+     "tst_0x080844": 430702,
+     "tst_0x080852": 430705,
+     "tst_0x080860": 430708,
+     "tst_0x08086E": 430711,
+     "tst_0x080892": 877932,
+     "bit2_test": 877935,
+     "tst_0x0808AE": 877938,
+     "tst_0x0808BC": 877941,
+     "regB_call": 16745940,
+     "rmw_0x08186C": 16745948,
+     "rmw_0x0826EC": 16746148,
+     "rmw_0x0ADE5C": 16747447,
+     "proxy_0ACAFE_vec19": 16752085,
+     "rmw_0x0AF63C": 16754126,
+     "rmw_0x0AD7FC": 16754635,
+     "wai_e000": 16768771,
+     "rmw_0x0CF572": 16769154,
+     "hnd_0af6c8": 16783573,
+     "proxy_0ACBDA_vec13": 16863152,
+     "block_a4": 17422050,
+     "cb_dec_b": 17422052,
+     "dec_writeback": 17422056,
+     "rmw_0x0822E4": 27206516,
+     "cb_f4": 27206520,
+     "setflg_8000": 27206576,
+     "ret_e000": 27206832,
+     "rmw_0x0AF72C": 27675966,
+     "rmw_0x0AD816": 27676084,
+     "rmw_0x0AF45C": 27676789,
+     "rmw_0x0AF3FE": 38481871
+    }
+   }
+  },
+  "diag_no_rlt50": {
+   "tag": "diag_no_rlt50",
+   "diagnostic": false,
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1",
+    "D300_A_UART3": "1",
+    "D300_A_UART3_IRQ": "1",
+    "D300_A_TICK2": "1",
+    "D300_TIMER2_VEC": "0x13",
+    "D300_TIMER2_MS": "2400"
+   },
+   "poke": {
+    "on_pc": null,
+    "set": null,
+    "max": 1
+   },
+   "logw": [],
+   "trace_limit": 40000000,
+   "u3_frames": null,
+   "stopped_by": "duration",
+   "hit_pc": null,
+   "mem": {
+    "cb_B_417F4": "0x000822F2",
+    "cnt_B_417F8": 3,
+    "gate_bytes": [
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "80",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "04"
+    ],
+    "gate_map_addr": "0x3F402",
+    "flag9": "000459fc000459fc00040704000fe204",
+    "flag9_value": "0x00040704",
+    "pc_final": "0x0CA902"
+   },
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "accepts": {
+    "2B": 1736,
+    "3F": 47,
+    "23": 7,
+    "1E": 7,
+    "13": 1
+   },
+   "trace": {
+    "total_steps": 19101708,
+    "truncated": false,
+    "counts": {
+     "isr_2b": 1736,
+     "tst_0x0805B4": 1736,
+     "tst_0x0805C4": 1736,
+     "tst_0x0805D2": 1736,
+     "tst_0x080690": 868,
+     "tst_0x08069E": 868,
+     "tst_0x0806AC": 868,
+     "tst_0x080972": 1736,
+     "tst_0x08097C": 1736,
+     "tst_0x080986": 1736,
+     "tst_0x080990": 1736,
+     "tst_0x08099A": 1736,
+     "tst_0x080638": 868,
+     "tst_0x080646": 868,
+     "tst_0x080654": 868,
+     "tst_0x080662": 868,
+     "tst_0x080670": 868,
+     "tst_0x08070A": 434,
+     "rmw_0x081758": 4,
+     "tst_0x080738": 217,
+     "tst_0x080746": 217,
+     "tst_0x080754": 217,
+     "tst_0x080794": 108,
+     "tst_0x0807A2": 108,
+     "tst_0x0807B0": 108,
+     "tst_0x0807BE": 108,
+     "tst_0x0807F2": 54,
+     "tst_0x080800": 54,
+     "tst_0x08080E": 54,
+     "rmw_0x082250": 4,
+     "tst_0x080836": 27,
+     "tst_0x080844": 27,
+     "tst_0x080852": 27,
+     "tst_0x080860": 27,
+     "tst_0x08086E": 27,
+     "tst_0x080892": 14,
+     "bit2_test": 14,
+     "tst_0x0808AE": 14,
+     "tst_0x0808BC": 14,
+     "regB_call": 1,
+     "rmw_0x08186C": 1,
+     "rmw_0x0826EC": 1,
+     "rmw_0x0ADE5C": 1,
+     "rmw_0x0AF63C": 1,
+     "rmw_0x0AD7FC": 1,
+     "wai_e000": 1,
+     "rmw_0x0CF572": 1,
+     "hnd_0af6c8": 148,
+     "proxy_0ACBDA_vec13": 1,
+     "block_a4": 5,
+     "cb_dec_b": 5,
+     "dec_writeback": 5
+    },
+    "first": {
+     "isr_2b": 43448,
+     "tst_0x0805B4": 43464,
+     "tst_0x0805C4": 43468,
+     "tst_0x0805D2": 43471,
+     "tst_0x080690": 43665,
+     "tst_0x08069E": 43668,
+     "tst_0x0806AC": 43671,
+     "tst_0x080972": 43724,
+     "tst_0x08097C": 43726,
+     "tst_0x080986": 43728,
+     "tst_0x080990": 43730,
+     "tst_0x08099A": 43732,
+     "tst_0x080638": 44293,
+     "tst_0x080646": 44296,
+     "tst_0x080654": 44299,
+     "tst_0x080662": 44302,
+     "tst_0x080670": 44305,
+     "tst_0x08070A": 44603,
+     "rmw_0x081758": 45998,
+     "tst_0x080738": 47107,
+     "tst_0x080746": 47110,
+     "tst_0x080754": 47113,
+     "tst_0x080794": 90842,
+     "tst_0x0807A2": 90845,
+     "tst_0x0807B0": 90848,
+     "tst_0x0807BE": 90851,
+     "tst_0x0807F2": 175063,
+     "tst_0x080800": 175066,
+     "tst_0x08080E": 175069,
+     "rmw_0x082250": 278103,
+     "tst_0x080836": 321830,
+     "tst_0x080844": 321833,
+     "tst_0x080852": 321836,
+     "tst_0x080860": 321839,
+     "tst_0x08086E": 321842,
+     "tst_0x080892": 681889,
+     "bit2_test": 681892,
+     "tst_0x0808AE": 681895,
+     "tst_0x0808BC": 681898,
+     "regB_call": 13411885,
+     "rmw_0x08186C": 13411893,
+     "rmw_0x0826EC": 13412655,
+     "rmw_0x0ADE5C": 13414515,
+     "rmw_0x0AF63C": 13421263,
+     "rmw_0x0AD7FC": 13421938,
+     "wai_e000": 13435805,
+     "rmw_0x0CF572": 13436188,
+     "hnd_0af6c8": 13436585,
+     "proxy_0ACBDA_vec13": 13520211,
+     "block_a4": 13992918,
+     "cb_dec_b": 13992920,
+     "dec_writeback": 13992924
+    }
+   }
+  },
+  "diag_no_tick2": {
+   "tag": "diag_no_tick2",
+   "diagnostic": false,
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1",
+    "D300_A_UART3": "1",
+    "D300_A_UART3_IRQ": "1",
+    "D300_A_RLT50": "1"
+   },
+   "poke": {
+    "on_pc": null,
+    "set": null,
+    "max": 1
+   },
+   "logw": [],
+   "trace_limit": 40000000,
+   "u3_frames": null,
+   "stopped_by": "duration",
+   "hit_pc": null,
+   "mem": {
+    "cb_B_417F4": "0x000822F2",
+    "cnt_B_417F8": 3,
+    "gate_bytes": [
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "80",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "04"
+    ],
+    "gate_map_addr": "0x3F402",
+    "flag9": "000459fc000459fc00040704000fe204",
+    "flag9_value": "0x00040704",
+    "pc_final": "0x0CA8F2"
+   },
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "accepts": {
+    "2B": 1742,
+    "3F": 46,
+    "23": 7,
+    "1E": 7,
+    "19": 191
+   },
+   "trace": {
+    "total_steps": 21735099,
+    "truncated": false,
+    "counts": {
+     "isr_2b": 1742,
+     "tst_0x0805B4": 1742,
+     "tst_0x0805C4": 1742,
+     "tst_0x0805D2": 1742,
+     "tst_0x080690": 871,
+     "tst_0x08069E": 871,
+     "tst_0x0806AC": 871,
+     "tst_0x080972": 1742,
+     "tst_0x08097C": 1742,
+     "tst_0x080986": 1742,
+     "tst_0x080990": 1742,
+     "tst_0x08099A": 1742,
+     "tst_0x080638": 871,
+     "tst_0x080646": 871,
+     "tst_0x080654": 871,
+     "tst_0x080662": 871,
+     "tst_0x080670": 871,
+     "tst_0x08070A": 435,
+     "rmw_0x081758": 4,
+     "tst_0x080738": 218,
+     "tst_0x080746": 218,
+     "tst_0x080754": 218,
+     "tst_0x080794": 109,
+     "tst_0x0807A2": 109,
+     "tst_0x0807B0": 109,
+     "tst_0x0807BE": 109,
+     "tst_0x0807F2": 54,
+     "tst_0x080800": 54,
+     "tst_0x08080E": 54,
+     "rmw_0x082250": 4,
+     "tst_0x080836": 27,
+     "tst_0x080844": 27,
+     "tst_0x080852": 27,
+     "tst_0x080860": 27,
+     "tst_0x08086E": 27,
+     "tst_0x080892": 14,
+     "bit2_test": 14,
+     "tst_0x0808AE": 14,
+     "tst_0x0808BC": 14,
+     "regB_call": 1,
+     "rmw_0x08186C": 1,
+     "rmw_0x0826EC": 1,
+     "rmw_0x0ADE5C": 1,
+     "proxy_0ACAFE_vec19": 191,
+     "rmw_0x0AF63C": 1,
+     "rmw_0x0AD7FC": 1,
+     "hnd_0af6c8": 148,
+     "wai_e000": 1,
+     "rmw_0x0CF572": 1,
+     "block_a4": 5,
+     "cb_dec_b": 5,
+     "dec_writeback": 5
+    },
+    "first": {
+     "isr_2b": 43448,
+     "tst_0x0805B4": 43464,
+     "tst_0x0805C4": 43468,
+     "tst_0x0805D2": 43471,
+     "tst_0x080690": 43665,
+     "tst_0x08069E": 43668,
+     "tst_0x0806AC": 43671,
+     "tst_0x080972": 43724,
+     "tst_0x08097C": 43726,
+     "tst_0x080986": 43728,
+     "tst_0x080990": 43730,
+     "tst_0x08099A": 43732,
+     "tst_0x080638": 44293,
+     "tst_0x080646": 44296,
+     "tst_0x080654": 44299,
+     "tst_0x080662": 44302,
+     "tst_0x080670": 44305,
+     "tst_0x08070A": 44985,
+     "rmw_0x081758": 45432,
+     "tst_0x080738": 62635,
+     "tst_0x080746": 62638,
+     "tst_0x080754": 62641,
+     "tst_0x080794": 115260,
+     "tst_0x0807A2": 115263,
+     "tst_0x0807B0": 115266,
+     "tst_0x0807BE": 115269,
+     "tst_0x0807F2": 225019,
+     "tst_0x080800": 225022,
+     "tst_0x08080E": 225025,
+     "rmw_0x082250": 355099,
+     "tst_0x080836": 450881,
+     "tst_0x080844": 450884,
+     "tst_0x080852": 450887,
+     "tst_0x080860": 450890,
+     "tst_0x08086E": 450893,
+     "tst_0x080892": 892133,
+     "bit2_test": 892136,
+     "tst_0x0808AE": 892139,
+     "tst_0x0808BC": 892142,
+     "regB_call": 15916962,
+     "rmw_0x08186C": 15916970,
+     "rmw_0x0826EC": 15917785,
+     "rmw_0x0ADE5C": 15919348,
+     "proxy_0ACAFE_vec19": 15923178,
+     "rmw_0x0AF63C": 15925274,
+     "rmw_0x0AD7FC": 15926273,
+     "hnd_0af6c8": 15927376,
+     "wai_e000": 15940769,
+     "rmw_0x0CF572": 15941152,
+     "block_a4": 16576199,
+     "cb_dec_b": 16576201,
+     "dec_writeback": 16576205
+    }
+   }
+  },
+  "diag_no_both": {
+   "tag": "diag_no_both",
+   "diagnostic": false,
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1",
+    "D300_A_UART3": "1",
+    "D300_A_UART3_IRQ": "1"
+   },
+   "poke": {
+    "on_pc": null,
+    "set": null,
+    "max": 1
+   },
+   "logw": [],
+   "trace_limit": 40000000,
+   "u3_frames": null,
+   "stopped_by": "duration",
+   "hit_pc": null,
+   "mem": {
+    "cb_B_417F4": "0x000822F2",
+    "cnt_B_417F8": 3,
+    "gate_bytes": [
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "80",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "04"
+    ],
+    "gate_map_addr": "0x3F402",
+    "flag9": "000459fc000459fc00040704000fe204",
+    "flag9_value": "0x00040704",
+    "pc_final": "0x0CA8F2"
+   },
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "accepts": {
+    "2B": 1734,
+    "3F": 46,
+    "23": 7,
+    "1E": 7
+   },
+   "trace": {
+    "total_steps": 18263849,
+    "truncated": false,
+    "counts": {
+     "isr_2b": 1734,
+     "tst_0x0805B4": 1734,
+     "tst_0x0805C4": 1734,
+     "tst_0x0805D2": 1734,
+     "tst_0x080690": 867,
+     "tst_0x08069E": 867,
+     "tst_0x0806AC": 867,
+     "tst_0x080972": 1734,
+     "tst_0x08097C": 1734,
+     "tst_0x080986": 1734,
+     "tst_0x080990": 1734,
+     "tst_0x08099A": 1734,
+     "tst_0x080638": 867,
+     "tst_0x080646": 867,
+     "tst_0x080654": 867,
+     "tst_0x080662": 867,
+     "tst_0x080670": 867,
+     "tst_0x08070A": 433,
+     "rmw_0x081758": 4,
+     "tst_0x080738": 217,
+     "tst_0x080746": 217,
+     "tst_0x080754": 217,
+     "tst_0x080794": 108,
+     "tst_0x0807A2": 108,
+     "tst_0x0807B0": 108,
+     "tst_0x0807BE": 108,
+     "tst_0x0807F2": 54,
+     "tst_0x080800": 54,
+     "tst_0x08080E": 54,
+     "rmw_0x082250": 4,
+     "tst_0x080836": 27,
+     "tst_0x080844": 27,
+     "tst_0x080852": 27,
+     "tst_0x080860": 27,
+     "tst_0x08086E": 27,
+     "tst_0x080892": 14,
+     "bit2_test": 14,
+     "tst_0x0808AE": 14,
+     "tst_0x0808BC": 14,
+     "regB_call": 1,
+     "rmw_0x08186C": 1,
+     "rmw_0x0826EC": 1,
+     "rmw_0x0ADE5C": 1,
+     "rmw_0x0AF63C": 1,
+     "rmw_0x0AD7FC": 1,
+     "hnd_0af6c8": 148,
+     "wai_e000": 1,
+     "rmw_0x0CF572": 1,
+     "block_a4": 5,
+     "cb_dec_b": 5,
+     "dec_writeback": 5
+    },
+    "first": {
+     "isr_2b": 43448,
+     "tst_0x0805B4": 43464,
+     "tst_0x0805C4": 43468,
+     "tst_0x0805D2": 43471,
+     "tst_0x080690": 43665,
+     "tst_0x08069E": 43668,
+     "tst_0x0806AC": 43671,
+     "tst_0x080972": 43724,
+     "tst_0x08097C": 43726,
+     "tst_0x080986": 43728,
+     "tst_0x080990": 43730,
+     "tst_0x08099A": 43732,
+     "tst_0x080638": 44373,
+     "tst_0x080646": 44376,
+     "tst_0x080654": 44379,
+     "tst_0x080662": 44382,
+     "tst_0x080670": 44385,
+     "tst_0x08070A": 44802,
+     "rmw_0x081758": 45432,
+     "tst_0x080738": 47242,
+     "tst_0x080746": 47245,
+     "tst_0x080754": 47248,
+     "tst_0x080794": 90627,
+     "tst_0x0807A2": 90630,
+     "tst_0x0807B0": 90633,
+     "tst_0x0807BE": 90636,
+     "tst_0x0807F2": 176068,
+     "tst_0x080800": 176071,
+     "tst_0x08080E": 176074,
+     "rmw_0x082250": 279341,
+     "tst_0x080836": 355165,
+     "tst_0x080844": 355168,
+     "tst_0x080852": 355171,
+     "tst_0x080860": 355174,
+     "tst_0x08086E": 355177,
+     "tst_0x080892": 715034,
+     "bit2_test": 715037,
+     "tst_0x0808AE": 715040,
+     "tst_0x0808BC": 715043,
+     "regB_call": 13360212,
+     "rmw_0x08186C": 13360220,
+     "rmw_0x0826EC": 13360718,
+     "rmw_0x0ADE5C": 13362603,
+     "rmw_0x0AF63C": 13368542,
+     "rmw_0x0AD7FC": 13369558,
+     "hnd_0af6c8": 13374027,
+     "wai_e000": 13384075,
+     "rmw_0x0CF572": 13385074,
+     "block_a4": 13914242,
+     "cb_dec_b": 13914244,
+     "dec_writeback": 13914248
+    }
+   }
+  },
+  "cfa_hold_bit2": {
+   "tag": "cfa_hold_bit2",
+   "diagnostic": true,
+   "env": {
+    "D300_A_ADC": "1",
+    "D300_A_TICK": "1",
+    "D300_TIMER_VEC": "0x2B",
+    "D300_TIMER_MS": "2",
+    "D300_A_DISPATCH": "1",
+    "D300_A_UART1": "1",
+    "D300_A_UART1_IRQ": "1",
+    "D300_A_D592": "1",
+    "D300_A_AF": "1",
+    "D300_A_XFER524": "1",
+    "D300_A_XFER534": "1"
+   },
+   "poke": {
+    "on_pc": "0x080588",
+    "set": "0x3F40D:04",
+    "max": 64
+   },
+   "logw": [],
+   "trace_limit": 40000000,
+   "u3_frames": null,
+   "stopped_by": "duration",
+   "hit_pc": null,
+   "mem": {
+    "cb_B_417F4": "0x000822F2",
+    "cnt_B_417F8": 4,
+    "gate_bytes": [
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "80",
+     "00",
+     "00",
+     "00",
+     "00",
+     "00",
+     "04"
+    ],
+    "gate_map_addr": "0x3F402",
+    "flag9": "000459fc000459fc00040704000fe204",
+    "flag9_value": "0x00040704",
+    "pc_final": "0x0CA902"
+   },
+   "sent": {
+    "u1": 7,
+    "u3": 0
+   },
+   "accepts": {
+    "2B": 1721,
+    "3F": 47,
+    "23": 7,
+    "1E": 7
+   },
+   "trace": {
+    "total_steps": 21700511,
+    "truncated": false,
+    "counts": {
+     "isr_2b": 1721,
+     "tst_0x0805B4": 1721,
+     "tst_0x0805C4": 1721,
+     "tst_0x0805D2": 1721,
+     "tst_0x080690": 861,
+     "tst_0x08069E": 861,
+     "tst_0x0806AC": 861,
+     "tst_0x080972": 1721,
+     "tst_0x08097C": 1721,
+     "tst_0x080986": 1721,
+     "tst_0x080990": 1721,
+     "tst_0x08099A": 1721,
+     "tst_0x080638": 860,
+     "tst_0x080646": 860,
+     "tst_0x080654": 860,
+     "tst_0x080662": 860,
+     "tst_0x080670": 860,
+     "tst_0x08070A": 430,
+     "rmw_0x081758": 4,
+     "tst_0x080738": 215,
+     "tst_0x080746": 215,
+     "tst_0x080754": 215,
+     "tst_0x080794": 108,
+     "tst_0x0807A2": 108,
+     "tst_0x0807B0": 108,
+     "tst_0x0807BE": 108,
+     "tst_0x0807F2": 54,
+     "tst_0x080800": 54,
+     "tst_0x08080E": 54,
+     "rmw_0x082250": 4,
+     "tst_0x080836": 27,
+     "tst_0x080844": 27,
+     "tst_0x080852": 27,
+     "tst_0x080860": 27,
+     "tst_0x08086E": 27,
+     "tst_0x080892": 13,
+     "bit2_test": 13,
+     "tst_0x0808AE": 13,
+     "tst_0x0808BC": 13,
+     "regB_call": 1,
+     "rmw_0x08186C": 1,
+     "rmw_0x0826EC": 1,
+     "rmw_0x0ADE5C": 1,
+     "rmw_0x0AF63C": 1,
+     "rmw_0x0AD7FC": 1,
+     "wai_e000": 1,
+     "rmw_0x0CF572": 1,
+     "hnd_0af6c8": 147,
+     "block_a4": 4,
+     "cb_dec_b": 4,
+     "dec_writeback": 4
+    },
+    "first": {
+     "isr_2b": 43448,
+     "tst_0x0805B4": 43464,
+     "tst_0x0805C4": 43468,
+     "tst_0x0805D2": 43471,
+     "tst_0x080690": 43665,
+     "tst_0x08069E": 43668,
+     "tst_0x0806AC": 43671,
+     "tst_0x080972": 43724,
+     "tst_0x08097C": 43726,
+     "tst_0x080986": 43728,
+     "tst_0x080990": 43730,
+     "tst_0x08099A": 43732,
+     "tst_0x080638": 44293,
+     "tst_0x080646": 44296,
+     "tst_0x080654": 44299,
+     "tst_0x080662": 44302,
+     "tst_0x080670": 44305,
+     "tst_0x08070A": 45144,
+     "rmw_0x081758": 45432,
+     "tst_0x080738": 57905,
+     "tst_0x080746": 57908,
+     "tst_0x080754": 57911,
+     "tst_0x080794": 108927,
+     "tst_0x0807A2": 108930,
+     "tst_0x0807B0": 108933,
+     "tst_0x0807BE": 108936,
+     "tst_0x0807F2": 216312,
+     "tst_0x080800": 216315,
+     "tst_0x08080E": 216318,
+     "rmw_0x082250": 344053,
+     "tst_0x080836": 431787,
+     "tst_0x080844": 431790,
+     "tst_0x080852": 431793,
+     "tst_0x080860": 431796,
+     "tst_0x08086E": 431799,
+     "tst_0x080892": 864229,
+     "bit2_test": 864232,
+     "tst_0x0808AE": 864235,
+     "tst_0x0808BC": 864238,
+     "regB_call": 15952075,
+     "rmw_0x08186C": 15952083,
+     "rmw_0x0826EC": 15952283,
+     "rmw_0x0ADE5C": 15953845,
+     "rmw_0x0AF63C": 15960301,
+     "rmw_0x0AD7FC": 15960976,
+     "wai_e000": 15975137,
+     "rmw_0x0CF572": 15975520,
+     "hnd_0af6c8": 15976223,
+     "block_a4": 16816918,
+     "cb_dec_b": 16816920,
+     "dec_writeback": 16816924
+    }
+   }
+  }
+ },
+ "counts": {
+  "passed": 13,
+  "failed": 0,
+  "info": 20,
+  "static": 9
+ },
+ "infos": [
+  [
+   "case_natural_xfer",
+   "steps=22365087 truncated=False accepts={'2B': 1739, '3F': 47, '23': 7, '1E': 7} sent=u1=7/u3=0"
+  ],
+  [
+   "case_natural_xfer",
+   "cnt_B=3 cb_B=0x000822F2 gate_D=04 gate_7=80 flag9=0x00040704 cb_dec_b=5 block_a4=5 bit2_test=14 cb_f4=0 setflg=0"
+  ],
+  [
+   "case_diag_full_long",
+   "steps=39996320 truncated=False accepts={'2B': 7499, '3F': 67, '23': 7, '1E': 7, '19': 264, '13': 6, '24': 3} sent=u1=7/u3=1"
+  ],
+  [
+   "case_diag_full_long",
+   "cnt_B=0 cb_B=0x00000000 gate_D=00 gate_7=80 flag9=0x00048704 cb_dec_b=8 block_a4=8 bit2_test=26 cb_f4=1 setflg=1"
+  ],
+  [
+   "case_diag_no_rlt50",
+   "steps=19101708 truncated=False accepts={'2B': 1736, '3F': 47, '23': 7, '1E': 7, '13': 1} sent=u1=7/u3=0"
+  ],
+  [
+   "case_diag_no_rlt50",
+   "cnt_B=3 cb_B=0x000822F2 gate_D=04 gate_7=80 flag9=0x00040704 cb_dec_b=5 block_a4=5 bit2_test=14 cb_f4=0 setflg=0"
+  ],
+  [
+   "case_diag_no_tick2",
+   "steps=21735099 truncated=False accepts={'2B': 1742, '3F': 46, '23': 7, '1E': 7, '19': 191} sent=u1=7/u3=0"
+  ],
+  [
+   "case_diag_no_tick2",
+   "cnt_B=3 cb_B=0x000822F2 gate_D=04 gate_7=80 flag9=0x00040704 cb_dec_b=5 block_a4=5 bit2_test=14 cb_f4=0 setflg=0"
+  ],
+  [
+   "case_diag_no_both",
+   "steps=18263849 truncated=False accepts={'2B': 1734, '3F': 46, '23': 7, '1E': 7} sent=u1=7/u3=0"
+  ],
+  [
+   "case_diag_no_both",
+   "cnt_B=3 cb_B=0x000822F2 gate_D=04 gate_7=80 flag9=0x00040704 cb_dec_b=5 block_a4=5 bit2_test=14 cb_f4=0 setflg=0"
+  ],
+  [
+   "case_cfa_hold_bit2",
+   "steps=21700511 truncated=False accepts={'2B': 1721, '3F': 47, '23': 7, '1E': 7} sent=u1=7/u3=0"
+  ],
+  [
+   "case_cfa_hold_bit2",
+   "cnt_B=4 cb_B=0x000822F2 gate_D=04 gate_7=80 flag9=0x00040704 cb_dec_b=4 block_a4=4 bit2_test=13 cb_f4=0 setflg=0"
+  ],
+  [
+   "diag_no_rlt50",
+   "cnt_B=3 cb_dec_b=5 block_a4=5 accepts={\"2B\": 1736, \"3F\": 47, \"23\": 7, \"1E\": 7, \"13\": 1}"
+  ],
+  [
+   "diag_no_tick2",
+   "cnt_B=3 cb_dec_b=5 block_a4=5 accepts={\"2B\": 1742, \"3F\": 46, \"23\": 7, \"1E\": 7, \"19\": 191}"
+  ],
+  [
+   "diag_no_both",
+   "cnt_B=3 cb_dec_b=5 block_a4=5 accepts={\"2B\": 1734, \"3F\": 46, \"23\": 7, \"1E\": 7}"
+  ],
+  [
+   "cfa_hold_bit2",
+   "诊断反事实：poke 在 ISR 入口强制 0x3F40D bit2；cb_dec_b=4 isr_2b=1721 cnt_B=4。该例结论不充自然证明"
+  ],
+  [
+   "upstream",
+   "diag_no_rlt50 cb_dec_b=5 accepts19=0 accepts13=1 accepts2B=1736"
+  ],
+  [
+   "upstream",
+   "diag_no_tick2 cb_dec_b=5 accepts19=191 accepts13=0 accepts2B=1742"
+  ],
+  [
+   "upstream",
+   "diag_no_both cb_dec_b=5 accepts19=0 accepts13=0 accepts2B=1734"
+  ],
+  [
+   "upstream",
+   "diag_full_long cb_dec_b=8 accepts19=264 accepts13=6 accepts2B=7499"
+  ]
+ ]
+}

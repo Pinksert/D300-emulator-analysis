@@ -1,4 +1,4 @@
-# 进展日志（Round 2–Round 28）
+# 进展日志（Round 2–Round 29）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
@@ -281,3 +281,11 @@
 - R28-C `r28_flag9_upstream.md`（10 PASS / 0 FAIL / 20 INFO / 5 STATIC）：A 侧 timer ISR `0x080588` 按 `0x3F402..0x3F40D` 位域 cascade 门控；链 B 入口 `0x0808A0`（`0x3F40D` bit2）→`0x0822CE`；自然例计数 8→3 未归零，长窗口例归零唤醒回调 `0x08231A`；替身是否驱动门控 bit2 未闭环。
 - R28-B `r28_dev700_state3.md`（静态-only 18 PASS / 0 FAIL / 9 STATIC）：外层状态字为 32-bit `ld` 比较；R27 预置 ==3 未命中 `0x172BEA` 根因是内层计数字/字节字段未预置；4 个动态用例未跑，派发者仍未定位。
 - 验证：新增 3 探针/3 报告/3 工件目录；`audit_assertions.py` 166 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r28.log`）；清理 `~/d300work` 1.9G → 498M（保留 `B3000112.bin`、`ctx_*`、`gate_*.log`）。
+
+## Round 29（2026-12-25）
+
+- R29-A `r29_dev700_state3_dyn.md`（38 PASS / 0 FAIL / 171 INFO / 8 STATIC，7 例 trace 均 14,997,492 步未截断）：vec37 `EF70=3` 后须门控字 `EF78`>0 才 `call 0x172BEA`；vec38 `EF70=3` 后读 `EFA4` 字段 `(byte>>1)&3`（==1 需 `EF78`>0 进 BEA，==2 直达 `0x172DAA`）；**更正 R28 先验 `EF74/EFC4` → `EF78/EFA4`**。修正预置后反事实 `BEA=1/DAA=1` 命中，但 `0x170672/0x170866/0x1708F6/0x170A64` 7 例全 0、T8 TCB 仍 `0x10`；`0x170882` 各 1 次为自然背景命中；`0x65000000/0x65000184` 终态全 0；静态 `BEA→DAA→E70`、`D12→E42` 为帧槽叶子，派发者仍未定位。
+- R29-B `r29_task8_cmd1validate.md`（26 PASS / 0 FAIL / 30 INFO，四例 36–40M 未截断）：校验段 `0x0AD030` 五判断（J1 `0x4184A`≤0 早退、J2 表项 b0、J3 计数<表项 b1 置 `0x41A57` bit6 非退出、J4 `0x41A5B`==1 置 bit6、J5 cmd==0x1F 早退）；拷贝簇 `0x0AD700` 同序从 RX `0x41954` 拷 3 字节到 `0x41A66`；UART3 注入 `01 00 AA AA AA`（诊断激励）→ 帧头 `AA AA AA`、成功站点 `succ_a/succ_b=1`、`flg2000=1`、镜像 `0x3F8FB..FD=aaaaaa`；回填簇 `0x0A1758` 由 `0x0A157C` 调用、`0x3F8D0` bit1=1 才拷贝（静态无置位站点）；位图语义未定、多帧仅消费一次阻塞条件未闭环。
+- R29-C `r29_flag9_upstream.md`（13 PASS / 0 FAIL / 20 INFO / 9 STATIC，6 例 18–40M 未截断）：`0x3F40D` bit2 置位唯一 `0x08186C`，清位仅 `0x081870`（早退 0 命中）与 `0x0822E4`（长例归零 ack 1 次）；自然例注册后保持 `0x04`；**更正 R28：`0x081BF0 bandl u4=7` 清 bit3 非 bit2**；替身 handler 不引用门控、去 TICK2 后 `cb_dec_b` 仍 5 → 不直接驱动链 B；`0x3F407` bit7 handler `0x0AF6C8` 为独立链（置 flag10、清自身 bit7）。遗留：长例尾部 23–40M 多出的 3 次递减事件身份、`0x3F407` bit7 上游与 `0x0E6CC8/CCC/CE0` 归属。
+- R29-D `r29_aux_gate.md`（13 PASS / 0 FAIL / 24 INFO，三场景 10.05M/6.92M/8.05M 未截断）：断点 `0x1A1B08` → helper `0x1A36DA` 返回 0（对象状态 top2 !=3）→ `0x1A1B34 bne` 错误出口 `r4=0xFFFFFCD1`；16B 表 `0x1C4000..0x1C4FF0` 253 条、8B 登记表 `0x1C1240+`；walker A `0x13E474` 有外部调用者、walker B `0x1408D2` 仅自递归；tag 触发源与 `0x1A1B08` 对象表写者未定位。
+- 验证：新增 4 探针/4 报告/4 工件目录；`audit_assertions.py` 170 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r29.log`）；清理 `~/d300work` 仅保留 `B3000112.bin`、`ctx_*`、`gate_*.log`（498M，本轮工作目录已删）。
