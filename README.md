@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **174 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **178 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -27,7 +27,7 @@
 9. [文档索引](#文档索引)
 10. [合规与延伸阅读](#合规与延伸阅读)
 
-**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–30 进展日志）
+**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–31 进展日志）
 
 ## 项目定位
 
@@ -151,7 +151,7 @@ D300-emulator-analysis/
 ├── data/                    # 固件镜像与资料（data/README.md 说明；1.12B 修改版 B3000112.bin 见 release d300-112b-v3；firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与进展日志（docs/progress-log.md）
 ├── results/                 # 分析报告、屏幕画廊与探测产物
-│   ├── analysis/            # 164 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
+│   ├── analysis/            # 168 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
 │   ├── ptp/                 # 真机 PTP 探测报告与原始响应/扫描数据
 │   ├── realos/              # RealOS 活跃任务统计（alive_report.md/.log）
 │   ├── legacy/              # 早期 EXPEED 突发抓包（历史对照）
@@ -301,7 +301,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
-| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **174 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=147`、`undocumented_device=10`，观察模式，`--strict` 判失败） |
+| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **178 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=147`、`undocumented_device=10`，观察模式，`--strict` 判失败） |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
 ### 屏显与 Web 控制台
@@ -400,8 +400,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–30 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **164 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–31 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
+| [`results/analysis/`](results/analysis/README.md) | **168 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测（[`ptp/`](results/ptp/ptp_probe_report.md)）、RealOS 活跃统计（[`realos/`](results/realos/alive_report.md)）、历史 `frbox/` 存档与早期 `legacy/` 数据 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 当前构建入口 + 早期历史说明 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
@@ -424,3 +424,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 30（2026-12-25）
 
 四路只读取证（未改 C/H、未重建）：新增 `probe_r30_dev700_gate_writers.py`（5 PASS/0 FAIL/14 INFO/15 STATIC）、`probe_r30_task8_nextgate.py`（21 PASS/0 FAIL/38 INFO/3 STATIC）、`probe_r30_flag9_tail_bit7.py`（10 PASS/0 FAIL/17 INFO/9 STATIC）、`probe_r30_aux_obj_release.py`（22 PASS/0 FAIL/0 INFO/5 STATIC）；报告 `results/analysis/r30_*.md`（专题报告 164 篇，另含 README）；`audit_assertions.py` 174 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r30.log`）。要点：`0x3F8D0` bit1 置位者定位到通用置位 helper `0x0AD0B0`（`0x0AD0C8 orb`，调用者 `0x0AD0A6`），多帧阻塞收窄到两遍任务体（第二遍 path_b 二次休眠），`0x0A156C` 实为内联 `r12` 分派 `0x09898C→0x098990`；flag9 长例尾部 3 次递减排除替身、归 vec `0x2B` 长窗自然累积，`0x458FF` 倒计时与 `0x3F407` bit7 6 置/6 清站点及指针表 `0x0E6CC8/CCC/CE0` 归属解析；dev700 锚块字段无直接写者、`0x6500` 状态块 13 写/26 读（更正：BEA 叶子 2 写）；aux 门控订正为 `desc+0x100` bits3..2 OR `[0x84A2]`，自然门控分支已走过、反事实置 3 不打通武装链，门后首阻塞 `0x1A3D68` bits7:6==27。结论与边界见 `KNOWN_ISSUES.md` Round 30 补充记录。
+
+## Round 31（2026-12-25）
+
+四路只读取证（未改 C/H、未重建）：新增 `probe_r31_task8_tail.py`（9 PASS/0 FAIL/1379 INFO/4 STATIC）、`probe_r31_dev700_entry.py`（5 PASS/0 FAIL/30 INFO/14 STATIC）、`probe_r31_flag9_dispatch.py`（5 PASS/0 FAIL/12 INFO/8 STATIC）、`probe_r31_aux_state.py`（22 PASS/0 FAIL/3 INFO/6 STATIC）；报告 `results/analysis/r31_*.md`（专题报告 168 篇，另含 README）；`audit_assertions.py` 178 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 70/71（VNC 维因系统占用端口 5948 失败，`VDISPLAY2=49` 单维复跑通过，等效 71/71；`gate_r31.log`）。要点：Task8 第二遍 gate1 `0x41A56=0x20` 落空、gate2 `0x2C`（bit3=1）走 path_b，helper `0x0AD0B0` 位号实参 `R4=1` 来源未闭环，`0x0988DE` 簇属启动早期自治路径，位图仅 `0x3F8C6` bit2 改写；`0x0AD7BE` 实为 `0x0AD7C0`（经 `0x0AD752 call:d`），事件码表实为 18 项（更正 12 项）、索引 `0x3F4CA−0x20`，`0x3F407` bit7 自然主源仅 `0x0AD7FC` 一次；`0x17827E` 是 `0x17827A` 后 `enter #7` 续点、gate5AB0 自然 `0x09`（bit0=1，更正台账）、`0x21A228` 回写 AB0 并置 bit3；aux 订正 R30：`0x1A3D68` 取 bit5 且 27 为栈帧位移，`desc+0x100` 为只读器件状态、`[0x84A1]` 无 ROM 写者。结论与边界见 `KNOWN_ISSUES.md` Round 31 补充记录。

@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 165 篇（含本 README；专题报告 164 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 169 篇（含本 README；专题报告 168 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r30_*` 子目录） | 68 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 164 篇报告）
+## 主题索引（全部 168 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -314,3 +314,12 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r30_task8_nextgate.md](r30_task8_nextgate.md) | 21 PASS / 0 FAIL / 38 INFO / 3 STATIC | `0x3F8D0` bit1 置位者 = helper `0x0AD0B0`（`0x0AD0C8 orb`，调用者 `0x0AD0A6`）；三帧多帧阻塞收窄到两遍任务体（第二遍 path_b 二次休眠）；`0x0A156C` 经内联 `r12` 分派 `0x09898C→0x098990` |
 | [r30_flag9_tail_bit7.md](r30_flag9_tail_bit7.md) | 10 PASS / 0 FAIL / 17 INFO / 9 STATIC | 长例尾部 3 次递减排除替身、归 vec `0x2B` 长窗自然累积；`0x458FF` 倒计时字节（重武装 250）与 handler 三掩码条件；`0x3F407` bit7 6 置/6 清站点、指针表 `0x0E6CC8/CCC/CE0` 归属 |
 | [r30_aux_obj_release.md](r30_aux_obj_release.md) | 22 PASS / 0 FAIL / 0 INFO / 5 STATIC | 订正门控对象为 `desc+0x100` bits3..2 OR `[0x84A2]`；自然门控分支已走过，反事实置 3 不打通武装链；门后首阻塞 `0x1A3D68` bits7:6==27；walker B 无静态外部调用者 |
+
+## Round 31 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r31_task8_tail.md](r31_task8_tail.md) | 9 PASS / 0 FAIL / 1379 INFO / 4 STATIC | 三帧第二遍 gate1 `0x41A56=0x20` 落空、gate2 `0x2C`(bit3=1)→path_b `0x0ACD58`，bit3 由 `0x0AD442` 置位；helper `0x0AD0B0` 位号实参 `R4=1`（来源未闭环）；`0x0988DE` 簇为启动早期自治路径；位图仅 `0x3F8C6` bit2 改写 |
+| [r31_dev700_entry.md](r31_dev700_entry.md) | 5 PASS / 0 FAIL / 30 INFO / 14 STATIC | `0x17827E` 为 `0x17827A` 后 `enter #7` 续点；两函数仅在描述符表 `0x1CA6B0`；gate5AB0 自然 `0x09`（bit0=1）、`0x21A228` 回写 AB0 并置 bit3、`0x1706C4` 只读测试（更正 R30）；绝对 bit0 置位点 0 |
+| [r31_flag9_dispatch.md](r31_flag9_dispatch.md) | 5 PASS / 0 FAIL / 12 INFO / 8 STATIC | `0x0AD7BE` 实为入口 `0x0AD7C0`，经 `0x0AD752 call:d` 进入；事件码表 `0x0E6CC8..` 实为 18 项（更正 12 项）、索引 `0x3F4CA−0x20`；`0x3F407` bit7 自然主源仅 `0x0AD7FC` 一次 |
+| [r31_aux_state.md](r31_aux_state.md) | 22 PASS / 0 FAIL / 3 INFO / 6 STATIC | 订正 R30：`0x1A3D68` 提取 bit5（非 bits7:6），27 为 `R14` 栈帧位移（非常量）；`desc+0x100` 为 CF/第二通道只读状态（模型无翻转旋钮）；`[0x84A1]` 无 ROM 写者；watch 不穿透 SDRAM 边界 |

@@ -1,0 +1,6506 @@
+{
+  "round": "R31-B",
+  "tag": "dev700_entry",
+  "date": "2026-12-25",
+  "firmware": {
+    "B": "data/B3000112.bin base=0x40000 TBR=0xEFC00 big-endian",
+    "A": "data/A3000111.bin base=0x80000 (对照)"
+  },
+  "scope": "0x17827E/0x178B92 入口普查、gate5AB0 bit0 上游置位者普查、助手语义复核、自然基线/长窗只读快照",
+  "model_changed": false,
+  "qemu_rebuilt": false,
+  "qemu_changed_ch": false,
+  "boundary": "动态为 QEMU 只读快照，不等同自然启动真机；静态结论基于固件反汇编；零命中结论均以 trace 未截断为前提；poke 为诊断激励，不充自然/真机；未回收间接调用/运行期回调槽见遗留清单。",
+  "static": {
+    "entry": {
+      "0x17827E": {
+        "name": "T1_continue_0x17827E",
+        "direct": [],
+        "indirect": [],
+        "u32_b": [],
+        "u32_a": [],
+        "task": [],
+        "tbr": [],
+        "desc8": [],
+        "halfword_low16": 9
+      },
+      "0x17827A": {
+        "name": "T1_prologue_0x17827A",
+        "direct": [],
+        "indirect": [],
+        "u32_b": [
+          {
+            "addr": "0x001CA6D4",
+            "val": "0x0017827A"
+          }
+        ],
+        "u32_a": [],
+        "task": [],
+        "tbr": [],
+        "desc8": [
+          {
+            "addr": "0x001CA6D0",
+            "key": "0xFD800000"
+          }
+        ],
+        "halfword_low16": 8
+      },
+      "0x178B92": {
+        "name": "T2_entry_0x178B92",
+        "direct": [],
+        "indirect": [],
+        "u32_b": [
+          {
+            "addr": "0x001CA6DC",
+            "val": "0x00178B92"
+          }
+        ],
+        "u32_a": [],
+        "task": [],
+        "tbr": [],
+        "desc8": [
+          {
+            "addr": "0x001CA6D8",
+            "key": "0xFC810000"
+          }
+        ],
+        "halfword_low16": 9
+      }
+    },
+    "prologue": {
+      "T1R_0x17827A": [
+        {
+          "pc": "0x17827A",
+          "mn": "stm1",
+          "vals": {
+            "op1": 8,
+            "op2": 15,
+            "reglist-hi-st": 240
+          }
+        },
+        {
+          "pc": "0x17827C",
+          "mn": "st",
+          "vals": {
+            "op1": 1,
+            "op2": 7,
+            "op3": 8,
+            "rs2": 1
+          }
+        },
+        {
+          "pc": "0x17827E",
+          "mn": "enter",
+          "vals": {
+            "op1": 0,
+            "op2": 15,
+            "u10": 7
+          }
+        }
+      ],
+      "T2_0x178B92": [
+        {
+          "pc": "0x178B90",
+          "mn": "ret",
+          "vals": {
+            "op1": 9,
+            "op2": 7,
+            "op3": 2,
+            "op4": 0
+          }
+        },
+        {
+          "pc": "0x178B92",
+          "mn": "st",
+          "vals": {
+            "op1": 1,
+            "op2": 7,
+            "op3": 0,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x178B94",
+          "mn": "st",
+          "vals": {
+            "op1": 1,
+            "op2": 7,
+            "op3": 8,
+            "rs2": 1
+          }
+        },
+        {
+          "pc": "0x178B96",
+          "mn": "ldi:32",
+          "vals": {
+            "op1": 9,
+            "i32": 2673471184,
+            "op2": 15,
+            "op3": 8,
+            "ri": 12
+          }
+        },
+        {
+          "pc": "0x178B9C",
+          "mn": "ld",
+          "vals": {
+            "op1": 0,
+            "op2": 4,
+            "rj": 12,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x178B9E",
+          "mn": "ldi:32",
+          "vals": {
+            "op1": 9,
+            "i32": 1530498,
+            "op2": 15,
+            "op3": 8,
+            "ri": 12
+          }
+        },
+        {
+          "pc": "0x178BA4",
+          "mn": "call:d",
+          "vals": {
+            "op1": 9,
+            "op2": 15,
+            "op3": 1,
+            "ri": 12
+          }
+        },
+        {
+          "pc": "0x178BA6",
+          "mn": "ldi:8",
+          "vals": {
+            "op1": 12,
+            "i8": 1,
+            "ri": 4
+          }
+        }
+      ],
+      "brother_A_0x175A82": [
+        {
+          "pc": "0x175A80",
+          "mn": "ret",
+          "vals": {
+            "op1": 9,
+            "op2": 7,
+            "op3": 2,
+            "op4": 0
+          }
+        },
+        {
+          "pc": "0x175A82",
+          "mn": "st",
+          "vals": {
+            "op1": 1,
+            "op2": 7,
+            "op3": 8,
+            "rs2": 1
+          }
+        },
+        {
+          "pc": "0x175A84",
+          "mn": "enter",
+          "vals": {
+            "op1": 0,
+            "op2": 15,
+            "u10": 1
+          }
+        },
+        {
+          "pc": "0x175A86",
+          "mn": "ldi:32",
+          "vals": {
+            "op1": 9,
+            "i32": 2673471080,
+            "op2": 15,
+            "op3": 8,
+            "ri": 5
+          }
+        }
+      ],
+      "brother_B_0x175AE0": [
+        {
+          "pc": "0x175AE0",
+          "mn": "stm1",
+          "vals": {
+            "op1": 8,
+            "op2": 15,
+            "reglist-hi-st": 192
+          }
+        },
+        {
+          "pc": "0x175AE2",
+          "mn": "st",
+          "vals": {
+            "op1": 1,
+            "op2": 7,
+            "op3": 8,
+            "rs2": 1
+          }
+        },
+        {
+          "pc": "0x175AE4",
+          "mn": "enter",
+          "vals": {
+            "op1": 0,
+            "op2": 15,
+            "u10": 1
+          }
+        }
+      ]
+    },
+    "gate": {
+      "ab0": {
+        "writes": [
+          {
+            "pc": "0x178010",
+            "mn": "borh",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x178002",
+            "side": "set",
+            "mask": "0x80",
+            "mask_bit0": false,
+            "func": "0x177FB0"
+          },
+          {
+            "pc": "0x178014",
+            "mn": "bandh",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x178002",
+            "side": "clear",
+            "mask": "0x7F",
+            "mask_bit0": true,
+            "func": "0x177FB0"
+          },
+          {
+            "pc": "0x178BE8",
+            "mn": "stb",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": null,
+            "how": "ldi:32@0x178BCA",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x178B90"
+          },
+          {
+            "pc": "0x21A814",
+            "mn": "borl",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x21A806",
+            "side": "set",
+            "mask": "0x04",
+            "mask_bit0": false,
+            "func": "0x21A7C8"
+          },
+          {
+            "pc": "0x21A818",
+            "mn": "bandl",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x21A806",
+            "side": "clear",
+            "mask": "0xFB",
+            "mask_bit0": true,
+            "func": "0x21A7C8"
+          },
+          {
+            "pc": "0x21A24C",
+            "mn": "stb",
+            "addr": "0x9F595AB0",
+            "base": "computed r0=r4+4",
+            "disp": 4,
+            "how": "hand-decoded",
+            "side": "store",
+            "mask": "0x08",
+            "mask_bit0": false,
+            "func": "0x21A228",
+            "note": "RMW 回写 AB0：保留 bits0-2(0x87)、置 bit3(0x08)、清 bits4-7；前置 [AAC] 高半字节<15"
+          },
+          {
+            "pc": "0x1204AC",
+            "mn": "borl",
+            "addr": "0x9F595AB0",
+            "base": "computed r10=0x9F595AAC+4",
+            "disp": 4,
+            "how": "hand-decoded",
+            "side": "set",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x120476",
+            "note": "r10=0x9F595AAC（0x120484 ldi:32），+4 → AB0；borl #1 置 bit0(0x01)"
+          }
+        ],
+        "read_tests": [
+          {
+            "pc": "0x1387F8",
+            "mn": "btstl",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x1387F2",
+            "side": "test",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x138638"
+          },
+          {
+            "pc": "0x1706C4",
+            "mn": "btstl",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x1706BE",
+            "side": "test",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x170672"
+          },
+          {
+            "pc": "0x1A0254",
+            "mn": "btstl",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x1A024E",
+            "side": "test",
+            "mask": "0x04",
+            "mask_bit0": false,
+            "func": "0x1A0090"
+          },
+          {
+            "pc": "0x217016",
+            "mn": "btstl",
+            "addr": "0x9F595AB0",
+            "base": "0x9F595AB0",
+            "disp": 0,
+            "how": "ldi:32@0x217010",
+            "side": "test",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x216CF2"
+          }
+        ],
+        "bit0_setters": [
+          {
+            "pc": "0x1204AC",
+            "mn": "borl",
+            "addr": "0x9F595AB0",
+            "base": "computed r10=0x9F595AAC+4",
+            "disp": 4,
+            "how": "hand-decoded",
+            "side": "set",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x120476",
+            "note": "r10=0x9F595AAC（0x120484 ldi:32），+4 → AB0；borl #1 置 bit0(0x01)"
+          }
+        ],
+        "neighbor": [
+          {
+            "pc": "0x12DB24",
+            "mn": "btstl",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x12DB1E",
+            "side": "test",
+            "mask": "0x02",
+            "mask_bit0": false,
+            "func": "0x12DA02",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x154166",
+            "mn": "btstl",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x154160",
+            "side": "test",
+            "mask": "0x08",
+            "mask_bit0": false,
+            "func": "0x15412E",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x1644D2",
+            "mn": "bandh",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AB2",
+            "disp": 0,
+            "how": "ldi:32@0x1644CC",
+            "side": "clear",
+            "mask": "0xEF",
+            "mask_bit0": true,
+            "func": "0x1641B4",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x170778",
+            "mn": "btsth",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AB2",
+            "disp": 0,
+            "how": "ldi:32@0x170772",
+            "side": "test",
+            "mask": "0x10",
+            "mask_bit0": false,
+            "func": "0x170672",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x18CB52",
+            "mn": "btstl",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x18CB4C",
+            "side": "test",
+            "mask": "0x02",
+            "mask_bit0": false,
+            "func": "0x18CB1E",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x199BA8",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x199BA2",
+            "side": "test",
+            "mask": "0x10",
+            "mask_bit0": false,
+            "func": "0x199B1C",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x19A7E4",
+            "mn": "btstl",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x19A7DC",
+            "side": "test",
+            "mask": "0x08",
+            "mask_bit0": false,
+            "func": "0x19A71C",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x1EF914",
+            "mn": "stb",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AA6",
+            "disp": 12,
+            "how": "ldi:32@0x1EF90A",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x1EF2FA",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x1EFCDE",
+            "mn": "stb",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AA6",
+            "disp": 12,
+            "how": "ldi:32@0x1EFCD8",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x1EF2FA",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x1EFDAC",
+            "mn": "stb",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AA6",
+            "disp": 12,
+            "how": "ldi:32@0x1EFDA6",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x1EF2FA",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x1F0218",
+            "mn": "stb",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AA6",
+            "disp": 12,
+            "how": "ldi:32@0x1F020E",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x1EF2FA",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x1F4E24",
+            "mn": "btstl",
+            "addr": "0x9F595AB3",
+            "base": "0x9F595AB3",
+            "disp": 0,
+            "how": "ldi:32@0x1F4E1E",
+            "side": "test",
+            "mask": "0x07",
+            "mask_bit0": true,
+            "func": "0x1F4D5C",
+            "neighbor_byte": "0x03"
+          },
+          {
+            "pc": "0x1F5358",
+            "mn": "btstl",
+            "addr": "0x9F595AB3",
+            "base": "0x9F595AB3",
+            "disp": 0,
+            "how": "ldi:32@0x1F5352",
+            "side": "test",
+            "mask": "0x07",
+            "mask_bit0": true,
+            "func": "0x1F52F8",
+            "neighbor_byte": "0x03"
+          },
+          {
+            "pc": "0x1FA852",
+            "mn": "stb",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AA6",
+            "disp": 12,
+            "how": "ldi:32@0x1FA848",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x1FA752",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x217756",
+            "mn": "stb",
+            "addr": "0x9F595AAE",
+            "base": "0x9F595AAE",
+            "disp": null,
+            "how": "ldi:32@0x21773A",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x217504",
+            "neighbor_byte": "0x-2"
+          },
+          {
+            "pc": "0x2190E8",
+            "mn": "stb",
+            "addr": "0x9F595AAF",
+            "base": "0x9F595AAF",
+            "disp": null,
+            "how": "ldi:32@0x2190CA",
+            "side": "store",
+            "mask": "0x00",
+            "mask_bit0": false,
+            "func": "0x218E6E",
+            "neighbor_byte": "0x-1"
+          },
+          {
+            "pc": "0x2217A0",
+            "mn": "borl",
+            "addr": "0x9F595AAE",
+            "base": "0x9F595AAE",
+            "disp": 0,
+            "how": "ldi:32@0x221792",
+            "side": "set",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x22175C",
+            "neighbor_byte": "0x-2"
+          },
+          {
+            "pc": "0x2217A4",
+            "mn": "bandl",
+            "addr": "0x9F595AAE",
+            "base": "0x9F595AAE",
+            "disp": 0,
+            "how": "ldi:32@0x221792",
+            "side": "clear",
+            "mask": "0xFE",
+            "mask_bit0": false,
+            "func": "0x22175C",
+            "neighbor_byte": "0x-2"
+          },
+          {
+            "pc": "0x24341A",
+            "mn": "btsth",
+            "addr": "0x9F595AB2",
+            "base": "0x9F595AB2",
+            "disp": 0,
+            "how": "ldi:32@0x243414",
+            "side": "test",
+            "mask": "0x10",
+            "mask_bit0": false,
+            "func": "0x243402",
+            "neighbor_byte": "0x02"
+          },
+          {
+            "pc": "0x24743E",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x247438",
+            "side": "test",
+            "mask": "0x10",
+            "mask_bit0": false,
+            "func": "0x247368",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x24745E",
+            "mn": "btstl",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x247458",
+            "side": "test",
+            "mask": "0x08",
+            "mask_bit0": false,
+            "func": "0x247368",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x247480",
+            "mn": "btstl",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x24747A",
+            "side": "test",
+            "mask": "0x04",
+            "mask_bit0": false,
+            "func": "0x247368",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x252700",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x2526FA",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x252558",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x25273A",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x252734",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x252558",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x25290E",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x252908",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x2528CE",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x252952",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x25294C",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x2528CE",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x252AC6",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x252AC0",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x252990",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x252C3C",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x252C36",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x252990",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x252C66",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x252C60",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x252990",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x254AFC",
+            "mn": "btsth",
+            "addr": "0x9F595AB1",
+            "base": "0x9F595AB1",
+            "disp": 0,
+            "how": "ldi:32@0x254AF6",
+            "side": "test",
+            "mask": "0x20",
+            "mask_bit0": false,
+            "func": "0x254AF4",
+            "neighbor_byte": "0x01"
+          },
+          {
+            "pc": "0x25D916",
+            "mn": "btstl",
+            "addr": "0x9F595AAE",
+            "base": "0x9F595AAE",
+            "disp": 0,
+            "how": "ldi:32@0x25D90E",
+            "side": "test",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x25D574",
+            "neighbor_byte": "0x-2"
+          },
+          {
+            "pc": "0x25E27E",
+            "mn": "btstl",
+            "addr": "0x9F595AAE",
+            "base": "0x9F595AAE",
+            "disp": 0,
+            "how": "ldi:32@0x25E278",
+            "side": "test",
+            "mask": "0x01",
+            "mask_bit0": true,
+            "func": "0x25E204",
+            "neighbor_byte": "0x-2"
+          }
+        ]
+      },
+      "unrecovered": [
+        {
+          "pc": "0x170010",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x16FF96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170020",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17001E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170068",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170066",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170184",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170182",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170186",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170182",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1701AA",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1701A6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1701AC",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1701A6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1701D0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1701CC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1701D2",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1701CC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170204",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170200",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170206",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170200",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170238",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170234",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17028E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17028A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1702C2",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1702C4",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1702F0",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1702F2",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170304",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170306",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170332",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170334",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x170290",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170356",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170352",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17036A",
+          "mn": "borh",
+          "addr_reg": "r0",
+          "func": "0x170358",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17036E",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x170358",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1703A4",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170358",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1703F4",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1703F0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170418",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1703F6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170446",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x1703F6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170494",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170490",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1704D4",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x170496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1704EC",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x170496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170504",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x170496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17051C",
+          "mn": "stb",
+          "addr_reg": "r9",
+          "func": "0x170496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17054A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170582",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17057E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1705A6",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x170584",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1705D4",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170584",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170656",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x170630",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170670",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17066C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1706B2",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1706BC",
+          "mn": "stb",
+          "addr_reg": "r9",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1706D2",
+          "mn": "stb",
+          "addr_reg": "r8",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1706D6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1706E0",
+          "mn": "stb",
+          "addr_reg": "r9",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17070A",
+          "mn": "sth",
+          "addr_reg": "r9",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170714",
+          "mn": "sth",
+          "addr_reg": "r9",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170746",
+          "mn": "stb",
+          "addr_reg": "r7",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170780",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170796",
+          "mn": "borh",
+          "addr_reg": "r0",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1707AE",
+          "mn": "borh",
+          "addr_reg": "r0",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1707B2",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1707B6",
+          "mn": "bandh",
+          "addr_reg": "r11",
+          "func": "0x170672",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170880",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17087C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1708DC",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170882",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1709EA",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x170882",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1709F0",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x170882",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1709F4",
+          "mn": "bandh",
+          "addr_reg": "r9",
+          "func": "0x170882",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170A52",
+          "mn": "stb",
+          "addr_reg": "r10",
+          "func": "0x170882",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170A6A",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170A62",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170AEC",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170AE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B24",
+          "mn": "bandl",
+          "addr_reg": "r0",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B3E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B44",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B4C",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B52",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B58",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B5E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B62",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B66",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B6E",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B74",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B78",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B7C",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170B84",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170BA0",
+          "mn": "stb",
+          "addr_reg": "r11",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170BB4",
+          "mn": "stb",
+          "addr_reg": "r11",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170BCC",
+          "mn": "stb",
+          "addr_reg": "r11",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170BF0",
+          "mn": "stb",
+          "addr_reg": "r11",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C0C",
+          "mn": "stb",
+          "addr_reg": "r10",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C12",
+          "mn": "stb",
+          "addr_reg": "r10",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C28",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C32",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C3C",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C48",
+          "mn": "borh",
+          "addr_reg": "r8",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C60",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C6C",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C8C",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170C96",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170CA2",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170CA4",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170CF0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170D1A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170D44",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170D70",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170D88",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DA0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DA6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170CA0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DB2",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170DAC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DD6",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170DB4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DF2",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170DB4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DF6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170DB4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170DFA",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170DB4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E00",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170DB4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E2A",
+          "mn": "stb",
+          "addr_reg": "r1",
+          "func": "0x170DB4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E40",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170E3C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E70",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E92",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E96",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E9A",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170E9E",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170EE6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F0A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F22",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170E42",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F3E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170F3C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F40",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170F3C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F56",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170F50",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F7A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170F58",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F96",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170F58",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F9A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170F58",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170F9E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170F58",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170FA4",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170F58",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170FCE",
+          "mn": "stb",
+          "addr_reg": "r1",
+          "func": "0x170F58",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170FE2",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170FE0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x170FE6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x170FE0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17101E",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171042",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171046",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17104A",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17104E",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171060",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171084",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1710A8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1710C0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171104",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171128",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171140",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x170FE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171168",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171164",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17116A",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x171164",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171182",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17117A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17119A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1711AC",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1711C6",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1711CC",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1711D2",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1711D8",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171222",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17123C",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171248",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171256",
+          "mn": "stb",
+          "addr_reg": "r10",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17127A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1712B6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1712E2",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1712EC",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171302",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171306",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17130A",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17130E",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17131C",
+          "mn": "stb",
+          "addr_reg": "r10",
+          "func": "0x171184",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171352",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171338",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171366",
+          "mn": "borh",
+          "addr_reg": "r0",
+          "func": "0x171338",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17138C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171372",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1713A0",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x171372",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1713B6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1713AC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1713EE",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1713E4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17144C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171454",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17145A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171474",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171480",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171494",
+          "mn": "borl",
+          "addr_reg": "r0",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1714AE",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1714BA",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1714D0",
+          "mn": "borl",
+          "addr_reg": "r7",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1714EA",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17141C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1714F0",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17152A",
+          "mn": "bandl",
+          "addr_reg": "r0",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171530",
+          "mn": "stb",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171536",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17153E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171544",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17154A",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171550",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171554",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171558",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171560",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171566",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17156A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17156E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17157C",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171580",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17158A",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171594",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1715A0",
+          "mn": "borh",
+          "addr_reg": "r8",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1715B8",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1715C4",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1715D0",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1715DA",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1714EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171720",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17171C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171862",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x17185E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171864",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17185E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1718A0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x17185E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1718B8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x17185E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1718D0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x17185E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171900",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171906",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17190C",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171910",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171914",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171918",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17191C",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171920",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171934",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171938",
+          "mn": "sth",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17193E",
+          "mn": "sth",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171942",
+          "mn": "borh",
+          "addr_reg": "r0",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171946",
+          "mn": "sth",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17194E",
+          "mn": "sth",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171954",
+          "mn": "sth",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171960",
+          "mn": "stb",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171978",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171982",
+          "mn": "btsth",
+          "addr_reg": "r7",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1719A8",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1719B4",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1719C8",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1719EE",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171A14",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171A3A",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171A62",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171A78",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171A8E",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171A94",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171AA4",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171AB4",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171ABE",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171AC8",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171AD6",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1718D4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171AF2",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x171AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171B4E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171B7C",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171B9A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171BB8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171AEE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171BCC",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171BE6",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171BEC",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171BF2",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C02",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C06",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C0E",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C28",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x171BBE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C30",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C58",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C5C",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C64",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C6C",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C72",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C76",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171C90",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171CA4",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171CD0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171CF8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171D04",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171D0A",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171D0E",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171D2A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171C2C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171D3E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171D9A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171DBE",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171DD6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171DEC",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171E10",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171E28",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171E3E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171E66",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171E7E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171E96",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171EAE",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171EC6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171EDE",
+          "mn": "stb",
+          "addr_reg": "r9",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171EEC",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x171D3A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171F34",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171F5A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171F7C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171F86",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171F9E",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171FA8",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171FAE",
+          "mn": "stb",
+          "addr_reg": "r6",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171FB0",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171FB4",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171FB8",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x171FBC",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x171EFC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172000",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172026",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172048",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172052",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17206A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172074",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17207A",
+          "mn": "stb",
+          "addr_reg": "r6",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17207C",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172080",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172084",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172088",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x171FCC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17209A",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1720D8",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1720E2",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1720FE",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172104",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17212C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172132",
+          "mn": "bandh",
+          "addr_reg": "r0",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172144",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172152",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172158",
+          "mn": "bandl",
+          "addr_reg": "r6",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172184",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1721B4",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1721BA",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1721CA",
+          "mn": "bandl",
+          "addr_reg": "r6",
+          "func": "0x172098",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1721E0",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1721DE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17221E",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1721DE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172228",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1721DE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172248",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x1721DE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172260",
+          "mn": "bandl",
+          "addr_reg": "r6",
+          "func": "0x1721DE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1722AE",
+          "mn": "bandl",
+          "addr_reg": "r6",
+          "func": "0x1721DE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1722D4",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x1722C2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1722F2",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x1722C2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17230C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x1722C2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172316",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x1722C2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17232A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172334",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172350",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172358",
+          "mn": "bandh",
+          "addr_reg": "r6",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172374",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172378",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17237C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172380",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17238A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1723A0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1723D4",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172328",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1723FE",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1723F2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1724DE",
+          "mn": "btsth",
+          "addr_reg": "r6",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17250E",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172526",
+          "mn": "btsth",
+          "addr_reg": "r6",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172540",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17256A",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17258C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1725B8",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1725E0",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17260C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172636",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172648",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172660",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17266E",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172672",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17248C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1726D2",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172676",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1726D8",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172676",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1726DC",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172676",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1726F6",
+          "mn": "st",
+          "addr_reg": "r2",
+          "func": "0x172676",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17274C",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1726FA",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172752",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1726FA",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172756",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1726FA",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172788",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17275A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17278E",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17275A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172792",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x17275A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1727D4",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x172794",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1727F6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17282A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17284C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172866",
+          "mn": "bandl",
+          "addr_reg": "r4",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17286A",
+          "mn": "stb",
+          "addr_reg": "r6",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17289E",
+          "mn": "sth",
+          "addr_reg": "r10",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728A2",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728A6",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728AA",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1727D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728B4",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1728B2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728DC",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728E2",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728F0",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1728FC",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172906",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172910",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172920",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17292C",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172946",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1728B6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17294E",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x17294A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17297A",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172994",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729A0",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729A4",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729C0",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729C4",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729D6",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729DC",
+          "mn": "stb",
+          "addr_reg": "r3",
+          "func": "0x172950",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1729EC",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x1729E8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A16",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A20",
+          "mn": "borh",
+          "addr_reg": "r6",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A28",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A42",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A4E",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A52",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A6E",
+          "mn": "st",
+          "addr_reg": "r7",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A72",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A84",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A8A",
+          "mn": "stb",
+          "addr_reg": "r3",
+          "func": "0x1729EE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A9A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172A9C",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172AD4",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172ADA",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172AF8",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B0C",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B0E",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B1C",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B24",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B2E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B4C",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B60",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B62",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B70",
+          "mn": "st",
+          "addr_reg": "r5",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B78",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172B82",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172BD0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172BE2",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172A96",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172BEA",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172BEC",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C38",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C4C",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C4E",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C5C",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C86",
+          "mn": "stb",
+          "addr_reg": "r0",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C9A",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172C9C",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172CAA",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172CF8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D0A",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172BE6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D12",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172D0E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D16",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172D0E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D48",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D4E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D58",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D68",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D74",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D7E",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D8A",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D94",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172D9E",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172D18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172DAA",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172DA8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172DAE",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172DA8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172DE0",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172DE6",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172DF0",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E00",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E0C",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E16",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E22",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E2C",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E36",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x172DB0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E6E",
+          "mn": "sth",
+          "addr_reg": "r4",
+          "func": "0x172E6C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172E9C",
+          "mn": "sth",
+          "addr_reg": "r4",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172EA8",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172EAA",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172EAE",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172EEE",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172F2E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172F30",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172F32",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172F74",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172F86",
+          "mn": "bandl",
+          "addr_reg": "r8",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172FCE",
+          "mn": "bandl",
+          "addr_reg": "r8",
+          "func": "0x172E9A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x172FFA",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x172FEC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173004",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x172FEC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17300A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x172FEC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17301E",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x172FEC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173038",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173036",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17307C",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17307A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173094",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173092",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1730A6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1730A4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1730B0",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1730AE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1730CA",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x1730B2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1730CE",
+          "mn": "sth",
+          "addr_reg": "r5",
+          "func": "0x1730B2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1730DA",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1730D6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1731C8",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1731C6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1731E6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1731E4",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173202",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1731FE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173272",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17326E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1732C2",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x173274",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1732C8",
+          "mn": "stb",
+          "addr_reg": "r9",
+          "func": "0x173274",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1732D4",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1732D0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17331E",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x17331C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173326",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17331C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17334E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173344",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173370",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173368",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1733A2",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17339A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1733C2",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x17339A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1733D4",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1733CC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173406",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1733FE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173408",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1733FE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17343C",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173438",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17345A",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173458",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17347E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173476",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173492",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x173490",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173494",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173490",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1734BE",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x173496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1734E8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x173496",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1735B8",
+          "mn": "sth",
+          "addr_reg": "r3",
+          "func": "0x173572",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1735C6",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x173572",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1735CE",
+          "mn": "sth",
+          "addr_reg": "r2",
+          "func": "0x173572",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1735DA",
+          "mn": "sth",
+          "addr_reg": "r2",
+          "func": "0x173572",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1735E8",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1735E6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1735EA",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1735E6",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173612",
+          "mn": "sth",
+          "addr_reg": "r0",
+          "func": "0x1735EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17361E",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x1735EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173628",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x1735EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173634",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x1735EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173648",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "func": "0x1735EC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173676",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173670",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173702",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1736FC",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17371A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173704",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173768",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173704",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173790",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173704",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173802",
+          "mn": "st",
+          "addr_reg": "r1",
+          "func": "0x1737C8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173818",
+          "mn": "sth",
+          "addr_reg": "r6",
+          "func": "0x173816",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17383E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17383A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1738F4",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x17383A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173916",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x17383A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173932",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x173918",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17393C",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x173918",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173958",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173952",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173974",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x17395A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x17397E",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x17395A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1739B2",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1739AE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1739B4",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1739AE",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1739D6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x1739D0",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x1739EE",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x1739D8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A08",
+          "mn": "stb",
+          "addr_reg": "r8",
+          "func": "0x1739D8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A10",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x1739D8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A1C",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x173A18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A1E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173A18",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A4C",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x173A48",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A4E",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173A48",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A82",
+          "mn": "st",
+          "addr_reg": "r8",
+          "func": "0x173A7E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173A84",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173A7E",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173AFC",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173AFA",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173B48",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173B46",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173B72",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x173B4A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173BCE",
+          "mn": "btsth",
+          "addr_reg": "r0",
+          "func": "0x173B4A",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173BFE",
+          "mn": "st",
+          "addr_reg": "r4",
+          "func": "0x173BF8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C06",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173C00",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C2E",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C32",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C38",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C40",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C4C",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C50",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C56",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C5E",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C6A",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C6E",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C74",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C7C",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C82",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C86",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C8C",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173C94",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173CA6",
+          "mn": "st",
+          "addr_reg": "r6",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173CB6",
+          "mn": "st",
+          "addr_reg": "r9",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173CC4",
+          "mn": "st",
+          "addr_reg": "r11",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173CD4",
+          "mn": "st",
+          "addr_reg": "r10",
+          "func": "0x173C08",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173CE6",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173CE2",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173D0A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173D20",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173D26",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173D3A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173D4A",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173D92",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173DA2",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173E04",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173E14",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173CE8",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173E8A",
+          "mn": "st",
+          "addr_reg": "rNone",
+          "func": "0x173E86",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173EAE",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173EC4",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173ECA",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173F26",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173F36",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173FA0",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        },
+        {
+          "pc": "0x173FB0",
+          "mn": "st",
+          "addr_reg": "r0",
+          "func": "0x173E8C",
+          "note": "基址为计算/传递寄存器，静态不可回收"
+        }
+      ],
+      "helpers": {
+        "0x21A228": {
+          "role": "gate5AB0 字节 RMW",
+          "decode": [
+            "0x21A228 ldi r4=0x9F595AAC",
+            "0x21A232 ldub r0,[r4]（读 0x9F595AAC 高半字节）",
+            "0x21A23A blt 0x21A245：高半字节 <15 跳过写",
+            "0x21A23E add r0=r0+4 → 0x9F595AB0",
+            "0x21A240 ldub r1,[AB0]；0x21A242 and r1,0x87（保留 bits0-2）",
+            "0x21A248 or r1,0x08（置 bit3）；0x21A24C stb [AB0],r1（回写 AB0，清 bits4-7）",
+            "0x21A264 间接 call 0x19C3A4；0x21A266 lduh 返回"
+          ],
+          "note": "回写目标是 AB0（不是邻字节 AB4）；掩码 0x87|0x08，保留 bit0，不置位 bit0。",
+          "callers": {
+            "direct": [
+              {
+                "site": "0x21A5FC",
+                "mn": "call",
+                "func": "0x21A26A"
+              }
+            ],
+            "indirect": [
+              {
+                "site": "0x178BE6",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178BE0",
+                "func": "0x178B90"
+              },
+              {
+                "site": "0x21D736",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x21D730",
+                "func": "0x21D55C"
+              },
+              {
+                "site": "0x242EA0",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x242E9A",
+                "func": "0x242DA6"
+              }
+            ]
+          }
+        },
+        "0x242B96": {
+          "role": "int 0x40 svc 包装（任务引用/终结）",
+          "note": "三段 int #0x40；名表取自 svc_table.py + realos-systemcalls.properties。",
+          "callers": {
+            "direct": [],
+            "indirect": [
+              {
+                "site": "0x137EA4",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x137E9E",
+                "func": "0x137B16"
+              },
+              {
+                "site": "0x138208",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x138202",
+                "func": "0x137B16"
+              },
+              {
+                "site": "0x138244",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x13823E",
+                "func": "0x137B16"
+              },
+              {
+                "site": "0x16973A",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x169734",
+                "func": "0x169662"
+              },
+              {
+                "site": "0x16BFC6",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x16BFC0",
+                "func": "0x16BF76"
+              },
+              {
+                "site": "0x16EFAC",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x16EFA6",
+                "func": "0x16EE90"
+              },
+              {
+                "site": "0x170790",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x17078A",
+                "func": "0x170672"
+              },
+              {
+                "site": "0x1709A2",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x17099C",
+                "func": "0x170882"
+              },
+              {
+                "site": "0x178264",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x17825E",
+                "func": "0x17824C"
+              },
+              {
+                "site": "0x1782FC",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x1782F6",
+                "func": "0x17827E"
+              },
+              {
+                "site": "0x178BC8",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x178BC2",
+                "func": "0x178B90"
+              },
+              {
+                "site": "0x17CDC8",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x17CDC2",
+                "func": "0x17CC96"
+              },
+              {
+                "site": "0x17CF24",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x17CF1E",
+                "func": "0x17CE60"
+              },
+              {
+                "site": "0x19620A",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x196204",
+                "func": "0x1961DC"
+              },
+              {
+                "site": "0x1962D2",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x1962CC",
+                "func": "0x1962AA"
+              },
+              {
+                "site": "0x196308",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x196302",
+                "func": "0x1962AA"
+              },
+              {
+                "site": "0x198110",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x19810A",
+                "func": "0x198066"
+              },
+              {
+                "site": "0x1981B4",
+                "mn": "call",
+                "r": "r12",
+                "base": "ldi:32@0x1981AE",
+                "func": "0x198066"
+              }
+            ]
+          }
+        },
+        "0x175A82": {
+          "role": "兄弟函数 A（gate 等待叶子）",
+          "decode": [
+            "0x175A82 st Rs2,[r15-]",
+            "0x175A84 enter #1"
+          ],
+          "note": "入口为 0x175A82；T2 体内 0x178BA4 间接 call 目标即此地址。",
+          "callers": {
+            "direct": [
+              {
+                "site": "0x175AEE",
+                "mn": "call:d",
+                "func": "0x175AE4"
+              }
+            ],
+            "indirect": [
+              {
+                "site": "0x176FA8",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x176FA2",
+                "func": "0x176F82"
+              },
+              {
+                "site": "0x177012",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17700C",
+                "func": "0x176FFA"
+              },
+              {
+                "site": "0x1773E2",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1773DC",
+                "func": "0x1773C4"
+              },
+              {
+                "site": "0x177470",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17746A",
+                "func": "0x177450"
+              },
+              {
+                "site": "0x1774DE",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1774D8",
+                "func": "0x1774D4"
+              },
+              {
+                "site": "0x17752C",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177526",
+                "func": "0x177522"
+              },
+              {
+                "site": "0x17758E",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177588",
+                "func": "0x177576"
+              },
+              {
+                "site": "0x17762A",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177624",
+                "func": "0x177610"
+              },
+              {
+                "site": "0x17769C",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177696",
+                "func": "0x177692"
+              },
+              {
+                "site": "0x1776FE",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1776F8",
+                "func": "0x1776E6"
+              },
+              {
+                "site": "0x177798",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177792",
+                "func": "0x17777C"
+              },
+              {
+                "site": "0x17780E",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177808",
+                "func": "0x1777F6"
+              },
+              {
+                "site": "0x177870",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17786A",
+                "func": "0x177858"
+              },
+              {
+                "site": "0x1778C8",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1778C2",
+                "func": "0x1778BA"
+              },
+              {
+                "site": "0x177996",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177990",
+                "func": "0x17797A"
+              },
+              {
+                "site": "0x177A80",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177A7A",
+                "func": "0x177A62"
+              },
+              {
+                "site": "0x177B88",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177B82",
+                "func": "0x177B7E"
+              },
+              {
+                "site": "0x177BBE",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177BB8",
+                "func": "0x177BB4"
+              },
+              {
+                "site": "0x177C36",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177C30",
+                "func": "0x177BF0"
+              },
+              {
+                "site": "0x177CE2",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177CDC",
+                "func": "0x177CC8"
+              },
+              {
+                "site": "0x177D6E",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177D68",
+                "func": "0x177D5A"
+              },
+              {
+                "site": "0x177DDC",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177DD6",
+                "func": "0x177DBA"
+              },
+              {
+                "site": "0x177EAA",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177EA4",
+                "func": "0x177E90"
+              },
+              {
+                "site": "0x177F10",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177F0A",
+                "func": "0x177F06"
+              },
+              {
+                "site": "0x177F3C",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177F36",
+                "func": "0x177F32"
+              },
+              {
+                "site": "0x177F84",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177F7E",
+                "func": "0x177F7A"
+              },
+              {
+                "site": "0x177FCA",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x177FC4",
+                "func": "0x177FB0"
+              },
+              {
+                "site": "0x17805A",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178054",
+                "func": "0x178046"
+              },
+              {
+                "site": "0x1780A6",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1780A0",
+                "func": "0x178090"
+              },
+              {
+                "site": "0x17816E",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178168",
+                "func": "0x178154"
+              },
+              {
+                "site": "0x1781D0",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1781CA",
+                "func": "0x1781C6"
+              },
+              {
+                "site": "0x178222",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17821C",
+                "func": "0x178218"
+              },
+              {
+                "site": "0x178256",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178250",
+                "func": "0x17824C"
+              },
+              {
+                "site": "0x178BA4",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178B9E",
+                "func": "0x178B90"
+              },
+              {
+                "site": "0x178C08",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178C02",
+                "func": "0x178BFC"
+              },
+              {
+                "site": "0x178C56",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178C50",
+                "func": "0x178C3C"
+              },
+              {
+                "site": "0x178DB4",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178DAE",
+                "func": "0x178DA0"
+              },
+              {
+                "site": "0x178E40",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178E3A",
+                "func": "0x178E2A"
+              },
+              {
+                "site": "0x178EB2",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178EAC",
+                "func": "0x178EAA"
+              },
+              {
+                "site": "0x178FF0",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x178FEA",
+                "func": "0x178FD0"
+              },
+              {
+                "site": "0x179074",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17906E",
+                "func": "0x179062"
+              },
+              {
+                "site": "0x179152",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17914C",
+                "func": "0x17913C"
+              },
+              {
+                "site": "0x1791CA",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x1791C4",
+                "func": "0x1791B2"
+              },
+              {
+                "site": "0x179274",
+                "mn": "call:d",
+                "r": "r12",
+                "base": "ldi:32@0x17926E",
+                "func": "0x17926A"
+              }
+            ]
+          }
+        },
+        "0x175AE2": {
+          "role": "兄弟函数 B 的续点（非入口）",
+          "decode": [
+            "0x175AE0 stm1 #0xC0",
+            "0x175AE2 st Rs2,[r15-]",
+            "0x175AE4 enter #1"
+          ],
+          "note": "0x175AE2 是 0x175AE0 序言第二字节，ROM 内无直接/间接调用者、无 u32 指针。",
+          "callers": {
+            "direct": [],
+            "indirect": []
+          }
+        },
+        "0x1706BE_0x1706D2": {
+          "role": "AB0 bit0 采样 + EE68 镜像（只读 AB0）",
+          "decode": [
+            "0x1706BE ldi r0=0x9F595AB0",
+            "0x1706C4 btstl #1（test mask 0x01，只读 bit0，不写 AB0）",
+            "0x1706C6 bne:d；旧 bit0=1 → r4=1，否则 r4=0",
+            "0x1706CC ldi r0=0x9F59EE68；0x1706D2 stb [EE68],r4（镜像到 EE68）"
+          ],
+          "note": "本站点不写 AB0；bit0 的上游触发任务/事件/外设静态未闭环。"
+        }
+      },
+      "desc8_table": [
+        {
+          "addr": "0x001CA6B0",
+          "key": "0xFC590000",
+          "ptr": "0x178156"
+        },
+        {
+          "addr": "0x001CA6B8",
+          "key": "0xFC5A0000",
+          "ptr": "0x1781C8"
+        },
+        {
+          "addr": "0x001CA6C0",
+          "key": "0xFC5B0000",
+          "ptr": "0x17821A"
+        },
+        {
+          "addr": "0x001CA6C8",
+          "key": "0xFC5C0000",
+          "ptr": "0x17824E"
+        },
+        {
+          "addr": "0x001CA6D0",
+          "key": "0xFD800000",
+          "ptr": "0x17827A"
+        },
+        {
+          "addr": "0x001CA6D8",
+          "key": "0xFC810000",
+          "ptr": "0x178B92"
+        },
+        {
+          "addr": "0x001CA6E0",
+          "key": "0xFC820000",
+          "ptr": "0x178C00"
+        },
+        {
+          "addr": "0x001CA6E8",
+          "key": "0xFC910000",
+          "ptr": "0x178C3E"
+        },
+        {
+          "addr": "0x001CA6F0",
+          "key": "0xFE910000",
+          "ptr": "0x178C96"
+        },
+        {
+          "addr": "0x001CA6F8",
+          "key": "0xFE930000",
+          "ptr": "0x178D18"
+        },
+        {
+          "addr": "0x001CA700",
+          "key": "0xFC930000",
+          "ptr": "0x178DA2"
+        },
+        {
+          "addr": "0x001CA708",
+          "key": "0xFC940000",
+          "ptr": "0x178E2E"
+        },
+        {
+          "addr": "0x001CA710",
+          "key": "0xFC960000",
+          "ptr": "0x178EA8"
+        },
+        {
+          "addr": "0x001CA718",
+          "key": "0xFC970000",
+          "ptr": "0x178F02"
+        }
+      ],
+      "relative_unresolved": [
+        {
+          "pc": "0x14E6E2",
+          "mn": "borl",
+          "func": "0x14E620",
+          "mask": "0x01",
+          "note": "r0 来自 ldub/ld 缓冲指针链（r4/r5 计算），回溯窗口内无固定基址；静态不可归因到 AB0，不在 AB0 写者清单内"
+        }
+      ]
+    },
+    "summary": {
+      "ab0_write_sites": 7,
+      "ab0_read_tests": 4,
+      "ab0_bit0_setters": 1,
+      "ab0_neighbor_refs": 32,
+      "unrecovered_sites": 582,
+      "unrecovered_firmware_total": 275872,
+      "task_count": 28,
+      "task_stride": "0x1C",
+      "targets": {
+        "0x17827E": "T1_continue_0x17827E",
+        "0x17827A": "T1_prologue_0x17827A",
+        "0x178B92": "T2_entry_0x178B92"
+      }
+    }
+  },
+  "dynamic": {
+    "status": "RUN",
+    "reason": "",
+    "cases": {
+      "baseline_natural": {
+        "gate": [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        "src": {
+          "D0": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "D4": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "D8": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "E64": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "E68": [
+            0
+          ],
+          "E6C": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state6500": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tcbs": {
+          "T8": {
+            "state": 16
+          }
+        },
+        "hits": {
+          "T1_0x17827E": 0,
+          "T1R_0x17827A": 0,
+          "T2_0x178B92": 0,
+          "isr_shared_BEA_0x172BEA": 0,
+          "isr_DAA_0x172DAA": 0,
+          "isr_D12_0x172D12": 0,
+          "helper_21A228": 0,
+          "svc_wrapper_242B96": 0,
+          "brother_A_175A82": 0,
+          "bit0_mirror_1706D2": 0,
+          "ab0_writer_178010": 0,
+          "ab0_writer_21A814": 0
+        },
+        "trace_steps": 14997492,
+        "truncated": false,
+        "diagnostic": {
+          "performed": true,
+          "old": "0x09",
+          "new": "0x09",
+          "m_resp": "OK",
+          "note": "诊断激励：poke AB0 bit0=1；非自然启动、非真机观测"
+        }
+      },
+      "long_natural": {
+        "gate": [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        "src": {
+          "D0": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "D4": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "D8": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "E64": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "E68": [
+            0
+          ],
+          "E6C": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state6500": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tcbs": {
+          "T8": {
+            "state": 16
+          }
+        },
+        "hits": {
+          "T1_0x17827E": 0,
+          "T1R_0x17827A": 0,
+          "T2_0x178B92": 0,
+          "isr_shared_BEA_0x172BEA": 0,
+          "isr_DAA_0x172DAA": 0,
+          "isr_D12_0x172D12": 0,
+          "helper_21A228": 0,
+          "svc_wrapper_242B96": 0,
+          "brother_A_175A82": 0,
+          "bit0_mirror_1706D2": 0,
+          "ab0_writer_178010": 0,
+          "ab0_writer_21A814": 0
+        },
+        "trace_steps": 39993673,
+        "truncated": false,
+        "diagnostic": {
+          "performed": false,
+          "note": ""
+        }
+      }
+    }
+  },
+  "counts": {
+    "PASS": 5,
+    "FAIL": 0,
+    "INFO": 30,
+    "STATIC": 14
+  },
+  "pass_names": [
+    "固件夹具大小为 7,340,032 字节",
+    "基线 trace 未截断",
+    "基线 T1/T1R/T2 0 命中",
+    "基线 tid8 仍 dormant",
+    "长窗 trace 未截断"
+  ],
+  "fail_names": []
+}

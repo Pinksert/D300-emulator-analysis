@@ -12,7 +12,7 @@
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **174 tools: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **178 tools: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -27,7 +27,7 @@
 9. [Documentation index](#documentation-index)
 10. [Compliance and further reading](#compliance-and-further-reading)
 
-**Documentation entry points**: [`qemu-fr/docs/`](qemu-fr/docs/README.md) (engineering handover and reverse-engineering topics) · [`results/analysis/`](results/analysis/README.md) (topic reports) · [screen gallery](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md) (stage archives) · [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (open issues) · [`docs/progress-log.md`](docs/progress-log.md) (Round 2–30 progress log)
+**Documentation entry points**: [`qemu-fr/docs/`](qemu-fr/docs/README.md) (engineering handover and reverse-engineering topics) · [`results/analysis/`](results/analysis/README.md) (topic reports) · [screen gallery](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md) (stage archives) · [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (open issues) · [`docs/progress-log.md`](docs/progress-log.md) (Round 2–31 progress log)
 
 ## Project scope
 
@@ -151,7 +151,7 @@ D300-emulator-analysis/
 ├── data/                    # firmware images and materials (see data/README.md; modified 1.12B B3000112.bin in release d300-112b-v3; firmware-archive/ holds all D300 firmware versions v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and progress log (docs/progress-log.md)
 ├── results/                 # analysis reports, screen gallery and probe artifacts
-│   ├── analysis/            # 164 topic reports *.md + ui_gallery.html + screens/ (243 PNG) + artifacts/
+│   ├── analysis/            # 168 topic reports *.md + ui_gallery.html + screens/ (243 PNG) + artifacts/
 │   ├── ptp/                 # real-device PTP probe reports and raw responses/scans
 │   ├── realos/              # RealOS active-task statistics (alive_report.md/.log)
 │   ├── legacy/              # early EXPEED burst captures (historical reference)
@@ -301,7 +301,7 @@ Within 10M steps, verify with `qemu-fr/tools/probe_natural_boot_18.sh`: `FR-SER5
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | Single-instruction diff (covers **82/111** firmware-unexecuted instructions, 82 × 32 = **2,624 groups** field-exact) and negative controls |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | Conditional branch (**320/320 groups**, 21/21 instructions), four control-flow instructions (`jmpd/callr/callrd/inte`, 64/64 groups), four coprocessor instructions (32/32 groups) diffs |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | Division host test (12,006 groups), manual semantic directed test (341/341), Oracle machine/device-layer directed test (108/108) |
-| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST static scan for tautological/fake-evidence conditions plus broad-except WARN (currently `qemu-fr/tools` **174 `.py` tools PASS, 75 existing WARN**); negative-control self-test 13 bad/7 good samples; `audit_boundaries.py` inventories `D300_*` device variables and cross-checks docs (currently `device_vars=147`, `undocumented_device=10`, observation mode, `--strict` fails) |
+| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST static scan for tautological/fake-evidence conditions plus broad-except WARN (currently `qemu-fr/tools` **178 `.py` tools PASS, 75 existing WARN**); negative-control self-test 13 bad/7 good samples; `audit_boundaries.py` inventories `D300_*` device variables and cross-checks docs (currently `device_vars=147`, `undocumented_device=10`, observation mode, `--strict` fails) |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw device boundary and probe safety (23 items), `d300_disp` register micro-diff (13/13) |
 
 ### Display and Web console
@@ -397,8 +397,8 @@ Full probing on a real D300 (V1.10) is in [results/ptp/ptp_probe_report.md](resu
 | Location | Contents | Where to start |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics: display controller, EXPEED paths, instruction coverage, device acceptance, RealOS scheduling long-form | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | Stage docs and upgrade-chain archive: CF file I/O and upgrade detection chain, natural boot to CF card detect, `B3000112` diff audit, early frbox long-form, [`progress-log.md`](docs/progress-log.md) (Round 2–30 progress log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **164 topic reports** (`*.md`, main index in its README) + **screen gallery** [`ui_gallery.html`](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` (JSON/logs) | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`docs/`](docs/README.md) | Stage docs and upgrade-chain archive: CF file I/O and upgrade detection chain, natural boot to CF card detect, `B3000112` diff audit, early frbox long-form, [`progress-log.md`](docs/progress-log.md) (Round 2–31 progress log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
+| [`results/analysis/`](results/analysis/README.md) | **168 topic reports** (`*.md`, main index in its README) + **screen gallery** [`ui_gallery.html`](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` (JSON/logs) | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes ([`ptp/`](results/ptp/ptp_probe_report.md)), RealOS active stats ([`realos/`](results/realos/alive_report.md)), archived historical `frbox/` and early `legacy/` data | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) current build entry + early history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 
@@ -421,3 +421,7 @@ Four read-only investigation tracks (no C/H changes, no rebuild): new probes `pr
 ## Round 30 (2026-12-25)
 
 Four read-only investigation tracks (no C/H changes, no rebuild): new probes `probe_r30_dev700_gate_writers.py` (5 PASS/0 FAIL/14 INFO/15 STATIC), `probe_r30_task8_nextgate.py` (21 PASS/0 FAIL/38 INFO/3 STATIC), `probe_r30_flag9_tail_bit7.py` (10 PASS/0 FAIL/17 INFO/9 STATIC), `probe_r30_aux_obj_release.py` (22 PASS/0 FAIL/0 INFO/5 STATIC); reports `results/analysis/r30_*.md` (164 topic reports plus README); `audit_assertions.py` 174 tools 0 FAIL / 75 WARN; clean-environment `gate_all.sh` 71/71 (`gate_r30.log`). Key results: the `0x3F8D0` bit1 setter is located at generic bit-set helper `0x0AD0B0` (`0x0AD0C8 orb`, caller `0x0AD0A6`); multi-frame blocking narrowed to two passes of the task body (second pass takes path_b to a second sleep); `0x0A156C` is reached via inline `r12` dispatch `0x09898C→0x098990`; flag9 long-window extra decrements are not proxy-driven but natural vec `0x2B` accumulation (window-length effect), with `0x458FF` countdown and `0x3F407` bit7 6 set/6 clear sites plus pointer table `0x0E6CC8/CCC/CE0` resolved; dev700 anchor-block fields have no direct writers and `0x6500` state block has 13 writes/26 reads (BEA leaf also writes 2); aux gate corrected to `desc+0x100` bits3..2 OR `[0x84A2]`, the natural gate branch is already taken, the counterfactual set does not open the arm chain, and the next blocker is `0x1A3D68` bits7:6==27. See the Round 30 addendum in `KNOWN_ISSUES.md` for conclusions and boundaries.
+
+## Round 31 (2026-12-25)
+
+Four read-only tracks (no C/H changes, no rebuild): new probes `probe_r31_task8_tail.py` (9 PASS/0 FAIL/1379 INFO/4 STATIC), `probe_r31_dev700_entry.py` (5 PASS/0 FAIL/30 INFO/14 STATIC), `probe_r31_flag9_dispatch.py` (5 PASS/0 FAIL/12 INFO/8 STATIC), `probe_r31_aux_state.py` (22 PASS/0 FAIL/3 INFO/6 STATIC); reports `results/analysis/r31_*.md` (168 topic reports plus README); `audit_assertions.py` 178 tools 0 FAIL / 75 WARN; clean-environment `gate_all.sh` 70/71 (the VNC dimension failed because system-held port 5948 was unavailable; single-dimension rerun with `VDISPLAY2=49` passes, equivalent 71/71; `gate_r31.log`). Key results: Task8 second-pass gate1 sees `0x41A56=0x20` (falls through) while gate2 sees `0x2C` (bit3=1) and takes path_b; helper `0x0AD0B0` bit index argument is `R4=1` (upstream source still open); `0x0988DE` cluster is an early-boot autonomous path unrelated to Task8; only bitmap `0x3F8C6` bit2 is rewritten; `0x0AD7BE` is really `0x0AD7C0` reached via `0x0AD752 call:d`, the event-code table has 18 entries (correcting 12), index is `0x3F4CA−0x20`, and the sole natural source of `0x3F407` bit7 is one `0x0AD7FC` hit; `0x17827E` is the `enter #7` continuation after `0x17827A`, gate5AB0 is naturally `0x09` (bit0=1, ledger corrected), `0x21A228` writes back AB0 and sets bit3; aux correction to R30: `0x1A3D68` extracts bit5 and 27 is a stack-frame displacement, `desc+0x100` is read-only device status and `[0x84A1]` has no ROM writer. See the Round 31 addendum in `KNOWN_ISSUES.md`.
