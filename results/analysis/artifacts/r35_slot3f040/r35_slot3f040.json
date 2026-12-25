@@ -1,0 +1,247 @@
+{
+ "meta": {
+  "probe": "probe_r35_slot3f040.py",
+  "round": "35-B",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "r31_evidence": "results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+  "r34_evidence": "results/analysis/artifacts/r34_task8_ad430/r34_task8_ad430.json",
+  "qemu_runs": 0,
+  "note": "诊断激励/内存反事实下的 QEMU 仿真回放；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "callback_slot": "0x3F040",
+  "target_func": "0x0AD430",
+  "set_site": "0x0AD442 borl #0xC R8",
+  "slot_loaders": [
+   {
+    "seg": "A",
+    "pc": "0x080B82",
+    "mn": "ldi:20",
+    "addr_reg": 4
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD67C",
+    "mn": "ldi:20",
+    "addr_reg": 6
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD6F8",
+    "mn": "ldi:20",
+    "addr_reg": 12
+   }
+  ],
+  "writers": [
+   {
+    "seg": "A",
+    "pc": "0x0AD69C",
+    "mn": "st",
+    "addr_reg": 6,
+    "value_reg": 4,
+    "role": "注册回调指针（R5≠0,R4≠0）"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD6EA",
+    "mn": "st",
+    "addr_reg": 6,
+    "value_reg": 0,
+    "role": "清槽（R0=0）"
+   },
+   {
+    "seg": "A",
+    "pc": "0x0AD6FE",
+    "mn": "st",
+    "addr_reg": 12,
+    "value_reg": 0,
+    "role": "清槽（R0=0）"
+   }
+  ],
+  "readers": [
+   {
+    "seg": "A",
+    "pc": "0x080B8C",
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "role": "读槽值到 R0"
+   },
+   {
+    "seg": "A",
+    "pc": "0x080B92",
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "role": "判零后再次重载 R0,[R4]"
+   }
+  ],
+  "dispatchers": [
+   {
+    "seg": "A",
+    "pc": "0x080B94",
+    "mn": "call",
+    "call_reg": 0,
+    "reader_pc": "0x080B8C",
+    "loader_pc": "0x080B82",
+    "role": "读槽后寄存器间接调用（静态唯一候选）"
+   }
+  ],
+  "window_scan_writers": [
+   {
+    "seg": "A",
+    "pc": 710300,
+    "mn": "st",
+    "addr_reg": 6,
+    "value_reg": 4,
+    "loader_pc": 710268
+   },
+   {
+    "seg": "A",
+    "pc": 710378,
+    "mn": "st",
+    "addr_reg": 6,
+    "value_reg": 0,
+    "loader_pc": 710268
+   },
+   {
+    "seg": "A",
+    "pc": 710398,
+    "mn": "st",
+    "addr_reg": 12,
+    "value_reg": 0,
+    "loader_pc": 710392
+   }
+  ],
+  "window_scan_readers": [
+   {
+    "seg": "A",
+    "pc": 527244,
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "loader_pc": 527234
+   },
+   {
+    "seg": "A",
+    "pc": 527250,
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "loader_pc": 527234
+   },
+   {
+    "seg": "A",
+    "pc": 527290,
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "loader_pc": 527234
+   },
+   {
+    "seg": "A",
+    "pc": 527296,
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "loader_pc": 527234
+   },
+   {
+    "seg": "A",
+    "pc": 527330,
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "loader_pc": 527234
+   },
+   {
+    "seg": "A",
+    "pc": 527336,
+    "mn": "ld",
+    "addr_reg": 4,
+    "dest_reg": 0,
+    "loader_pc": 527234
+   }
+  ],
+  "table_ptr_u32BE": {
+   "A": [],
+   "B": []
+  },
+  "indirect_call_total": 3006
+ },
+ "replay": {
+  "total_steps": 39995520,
+  "truncated": false,
+  "gate1_second": 27208398,
+  "gate2_second": 27341271,
+  "second_pass_window_events": 13,
+  "slot_family_events_in_window": 0,
+  "watch_addrs": [
+   "0x03F8C6",
+   "0x03F8C7",
+   "0x04184A",
+   "0x04184B",
+   "0x04184C",
+   "0x04184D",
+   "0x041A56",
+   "0x041A57",
+   "0x041A5B",
+   "0x041A5C",
+   "0x041A5D",
+   "0x041A5E",
+   "0x041A5F",
+   "0x041A60",
+   "0x041A61",
+   "0x041A62",
+   "0x041A63"
+  ],
+  "ad442_second_pass": [
+   {
+    "step": 27340602,
+    "addr": "0x041A56",
+    "size": 1,
+    "old": "20",
+    "new": "2c",
+    "same": false,
+    "watch_pc": "0x000AD442",
+    "insn_pc": "0x0AD43E"
+   }
+  ]
+ },
+ "conclusion": {
+  "writers": "0x0AD69C st [R6],R4（R5≠0,R4≠0 注册回调指针）；0x0AD6EA st [R6],R0（清槽）；0x0AD6FE st [R12],R0（清槽）",
+  "readers": "0x080B8C ld R0,[R4]（R4=0x3F040）；0x080B92 判零后重载",
+  "indirect_dispatch_candidate": "0x080B94 call @R0（读槽后间接调用；静态唯一候选）",
+  "confirmed_dispatch_to_0x0AD430": "未确认：工件未挂槽 watch/读槽点断点，动态无法证明 R0=0x0AD430 或返回地址落 0x080B94",
+  "missing_observations": [
+   "第二遍窗口 0x080B8C 读出的槽值（R0）是否=0x0AD430",
+   "进入 0x0AD430 时栈上返回地址是否为 0x080B94 后续",
+   "0xAD67C 写槽时 R4=0xAD430、R5 选择号的现场"
+  ]
+ },
+ "counts": {
+  "passed": 10,
+  "failed": 0,
+  "info": 4,
+  "static": 1
+ },
+ "infos": [
+  [
+   "static",
+   "A/B 段寄存器间接 call/call:d 共 3006 处；其中以槽 0x3F040 读出值为调用寄存器的派发点静态面内仅 0x080B94 一处。"
+  ],
+  [
+   "replay",
+   "R31 repro_base trace total_steps=39995520 truncated=False；watch 仅覆盖 0x41A56 家族/0x4184A 家族/0x3F8C6 等诊断影子区，槽 0x3F040 未挂 watch；log.reglog 仅 1 条（0x0AD0B0），未记录 0x080B94/0xAD430 入口现场。"
+  ],
+  [
+   "gap",
+   "动态未能钉死派发：工件未在 0x080B94（call @R0）读槽点挂断点，未记录槽值 R0；亦未在 0x0AD430 入口挂断点抓返回地址/调用 PC。缺少观测：①第二遍窗口内 0x080B8C 读到的槽值是否=0x0AD430；②进入 0x0AD430 时栈上返回地址是否=0x080B94 之后；③0xAD67C 写槽时 R4=0xAD430、R5 选择号的现场。"
+  ],
+  [
+   "boundary",
+   "本轮 0 例 QEMU 新跑：repro_base 第二遍在 27.3M 步，超 15M 步/例上限，重跑必然截断；动态结论仅来自 R31/R34 保留工件。诊断激励/内存反事实下的仿真回放，不等同真实硬件或自然启动；探针未刷写机身固件。"
+  ]
+ ]
+}

@@ -1,0 +1,972 @@
+{
+  "round": "R35-C",
+  "tag": "walker_table",
+  "date": "2026-12-25",
+  "firmware": {
+    "B": "data/B3000112.bin base=0x40000 big-endian",
+    "A": "data/A3000111.bin base=0x80000 big-endian"
+  },
+  "scope": "表 0x1CA570..0x1CA768 填充者/写入者静态枚举；0x17926C 直接载入/调用站点全集；纯静态 + 既有工件回放，0 例新 QEMU",
+  "model_changed": false,
+  "qemu_rebuilt": false,
+  "qemu_changed_ch": false,
+  "cases_total": 0,
+  "static_table": [
+    {
+      "addr": "0x001CA570",
+      "key": "0xFC010000",
+      "handler": "0x176F84"
+    },
+    {
+      "addr": "0x001CA578",
+      "key": "0xFC020000",
+      "handler": "0x176FFC"
+    },
+    {
+      "addr": "0x001CA580",
+      "key": "0xFE010000",
+      "handler": "0x177080"
+    },
+    {
+      "addr": "0x001CA588",
+      "key": "0xFE020000",
+      "handler": "0x17711C"
+    },
+    {
+      "addr": "0x001CA590",
+      "key": "0xFE030000",
+      "handler": "0x1771CA"
+    },
+    {
+      "addr": "0x001CA598",
+      "key": "0xFE040000",
+      "handler": "0x17725E"
+    },
+    {
+      "addr": "0x001CA5A0",
+      "key": "0xFE050000",
+      "handler": "0x17730E"
+    },
+    {
+      "addr": "0x001CA5A8",
+      "key": "0xFD310000",
+      "handler": "0x1773C0"
+    },
+    {
+      "addr": "0x001CA5B0",
+      "key": "0xFE310000",
+      "handler": "0x177452"
+    },
+    {
+      "addr": "0x001CA5B8",
+      "key": "0xFC310000",
+      "handler": "0x1774D6"
+    },
+    {
+      "addr": "0x001CA5C0",
+      "key": "0xFC320000",
+      "handler": "0x177524"
+    },
+    {
+      "addr": "0x001CA5C8",
+      "key": "0xFDC10000",
+      "handler": "0x177572"
+    },
+    {
+      "addr": "0x001CA5D0",
+      "key": "0xFEC10000",
+      "handler": "0x177612"
+    },
+    {
+      "addr": "0x001CA5D8",
+      "key": "0xFCC10000",
+      "handler": "0x177694"
+    },
+    {
+      "addr": "0x001CA5E0",
+      "key": "0xFD1C0000",
+      "handler": "0x1776E2"
+    },
+    {
+      "addr": "0x001CA5E8",
+      "key": "0xFE1C0000",
+      "handler": "0x177778"
+    },
+    {
+      "addr": "0x001CA5F0",
+      "key": "0xFD1D0000",
+      "handler": "0x1777F2"
+    },
+    {
+      "addr": "0x001CA5F8",
+      "key": "0xFE1D0000",
+      "handler": "0x177854"
+    },
+    {
+      "addr": "0x001CA600",
+      "key": "0xFC1D0000",
+      "handler": "0x1778B6"
+    },
+    {
+      "addr": "0x001CA608",
+      "key": "0xFD1E0000",
+      "handler": "0x177976"
+    },
+    {
+      "addr": "0x001CA610",
+      "key": "0xFE1E0000",
+      "handler": "0x177A5E"
+    },
+    {
+      "addr": "0x001CA618",
+      "key": "0xFD1F0000",
+      "handler": "0x177B54"
+    },
+    {
+      "addr": "0x001CA620",
+      "key": "0xFE1F0000",
+      "handler": "0x177B6A"
+    },
+    {
+      "addr": "0x001CA628",
+      "key": "0xFC410000",
+      "handler": "0x177B80"
+    },
+    {
+      "addr": "0x001CA630",
+      "key": "0xFC420000",
+      "handler": "0x177BB6"
+    },
+    {
+      "addr": "0x001CA638",
+      "key": "0xFE410000",
+      "handler": "0x177BEC"
+    },
+    {
+      "addr": "0x001CA640",
+      "key": "0xFE420000",
+      "handler": "0x177CCA"
+    },
+    {
+      "addr": "0x001CA648",
+      "key": "0xFC440000",
+      "handler": "0x177D5C"
+    },
+    {
+      "addr": "0x001CA650",
+      "key": "0xFC450000",
+      "handler": "0x177DBE"
+    },
+    {
+      "addr": "0x001CA658",
+      "key": "0xFC490000",
+      "handler": "0x177E50"
+    },
+    {
+      "addr": "0x001CA660",
+      "key": "0xFC4A0000",
+      "handler": "0x177E66"
+    },
+    {
+      "addr": "0x001CA668",
+      "key": "0xFC4B0000",
+      "handler": "0x177E7C"
+    },
+    {
+      "addr": "0x001CA670",
+      "key": "0xFE4C0000",
+      "handler": "0x177E92"
+    },
+    {
+      "addr": "0x001CA678",
+      "key": "0xFC4D0000",
+      "handler": "0x177F08"
+    },
+    {
+      "addr": "0x001CA680",
+      "key": "0xFC510000",
+      "handler": "0x177F34"
+    },
+    {
+      "addr": "0x001CA688",
+      "key": "0xFC520000",
+      "handler": "0x177F7C"
+    },
+    {
+      "addr": "0x001CA690",
+      "key": "0xFC530000",
+      "handler": "0x177FB2"
+    },
+    {
+      "addr": "0x001CA698",
+      "key": "0xFC550000",
+      "handler": "0x178048"
+    },
+    {
+      "addr": "0x001CA6A0",
+      "key": "0xFC570000",
+      "handler": "0x178094"
+    },
+    {
+      "addr": "0x001CA6A8",
+      "key": "0xFE590000",
+      "handler": "0x1780F6"
+    },
+    {
+      "addr": "0x001CA6B0",
+      "key": "0xFC590000",
+      "handler": "0x178156"
+    },
+    {
+      "addr": "0x001CA6B8",
+      "key": "0xFC5A0000",
+      "handler": "0x1781C8"
+    },
+    {
+      "addr": "0x001CA6C0",
+      "key": "0xFC5B0000",
+      "handler": "0x17821A"
+    },
+    {
+      "addr": "0x001CA6C8",
+      "key": "0xFC5C0000",
+      "handler": "0x17824E"
+    },
+    {
+      "addr": "0x001CA6D0",
+      "key": "0xFD800000",
+      "handler": "0x17827A"
+    },
+    {
+      "addr": "0x001CA6D8",
+      "key": "0xFC810000",
+      "handler": "0x178B92"
+    },
+    {
+      "addr": "0x001CA6E0",
+      "key": "0xFC820000",
+      "handler": "0x178C00"
+    },
+    {
+      "addr": "0x001CA6E8",
+      "key": "0xFC910000",
+      "handler": "0x178C3E"
+    },
+    {
+      "addr": "0x001CA6F0",
+      "key": "0xFE910000",
+      "handler": "0x178C96"
+    },
+    {
+      "addr": "0x001CA6F8",
+      "key": "0xFE930000",
+      "handler": "0x178D18"
+    },
+    {
+      "addr": "0x001CA700",
+      "key": "0xFC930000",
+      "handler": "0x178DA2"
+    },
+    {
+      "addr": "0x001CA708",
+      "key": "0xFC940000",
+      "handler": "0x178E2E"
+    },
+    {
+      "addr": "0x001CA710",
+      "key": "0xFC960000",
+      "handler": "0x178EA8"
+    },
+    {
+      "addr": "0x001CA718",
+      "key": "0xFC970000",
+      "handler": "0x178F02"
+    },
+    {
+      "addr": "0x001CA720",
+      "key": "0xFD970000",
+      "handler": "0x178F18"
+    },
+    {
+      "addr": "0x001CA728",
+      "key": "0xFE970000",
+      "handler": "0x178F2E"
+    },
+    {
+      "addr": "0x001CA730",
+      "key": "0xFE980000",
+      "handler": "0x178F44"
+    },
+    {
+      "addr": "0x001CA738",
+      "key": "0xFE990000",
+      "handler": "0x178F5A"
+    },
+    {
+      "addr": "0x001CA740",
+      "key": "0xFDB10000",
+      "handler": "0x178FBC"
+    },
+    {
+      "addr": "0x001CA748",
+      "key": "0xFEB10000",
+      "handler": "0x178FD2"
+    },
+    {
+      "addr": "0x001CA750",
+      "key": "0xFDB20000",
+      "handler": "0x17905E"
+    },
+    {
+      "addr": "0x001CA758",
+      "key": "0xFEB20000",
+      "handler": "0x17913E"
+    },
+    {
+      "addr": "0x001CA760",
+      "key": "0xFCFE0000",
+      "handler": "0x1791B4"
+    },
+    {
+      "addr": "0x001CA768",
+      "key": "0xFCFF0000",
+      "handler": "0x17926C"
+    },
+    {
+      "addr": "0x001CA770",
+      "key": "0x00000000",
+      "handler": "0x000000"
+    }
+  ],
+  "raw_u32": {
+    "B": {
+      "TABLE_LO": [
+        {
+          "addr": "0x001792AA",
+          "endian": "BE",
+          "region": "other"
+        }
+      ],
+      "TABLE_TAIL": [
+        {
+          "addr": "0x00178FE6",
+          "endian": "BE",
+          "region": "other"
+        }
+      ],
+      "ENTRY_768": [],
+      "H_17926C": [
+        {
+          "addr": "0x001CA76C",
+          "endian": "BE",
+          "region": "this_table"
+        }
+      ],
+      "KEY_FCFF0000": [
+        {
+          "addr": "0x001CA768",
+          "endian": "BE",
+          "region": "this_table"
+        },
+        {
+          "addr": "0x00317668",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00342D64",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00342D6D",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00342EA8",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00342EB1",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00342FEC",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00342FF5",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343130",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343139",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343274",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0034327D",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x003433B8",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x003433C1",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x003434FC",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343505",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343640",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343649",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00343784",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0034378D",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x004B9FFE",
+          "endian": "BE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0029DD35",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0029F289",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0029F92D",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002A3B6D",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002A3C99",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002A596A",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002A98B5",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002AAE09",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002AB4AD",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002B7B33",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002B7B41",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C4C4C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C4DBA",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C4F34",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C50A2",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C546B",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C568C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C56D4",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C5730",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002C5808",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002DE4CE",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002DE4E2",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002F5724",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002FE381",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002FE4E9",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002FF292",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x002FF297",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00300D25",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00315C58",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00317670",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00318D7C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00318DEA",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x003192CB",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031DCD6",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBC2",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBC7",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBCC",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBD1",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBD6",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBDB",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBE0",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031EBE5",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F162",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F167",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F16C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F171",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F176",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F17B",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F180",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0031F185",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00320CC4",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00320E2C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00320F94",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0032499C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0032DF32",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0033E657",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00341A72",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00341AD5",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00341ADE",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00341B53",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035ABF4",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035AC4E",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E2AB",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E2B4",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E2BD",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E3EF",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E3F8",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E401",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E533",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E53C",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x0035E545",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x003647AD",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x003648F1",
+          "endian": "LE",
+          "region": "other"
+        },
+        {
+          "addr": "0x00370BBE",
+          "endian": "LE",
+          "region": "other"
+        }
+      ],
+      "H_17827A": [
+        {
+          "addr": "0x001CA6D4",
+          "endian": "BE",
+          "region": "this_table"
+        }
+      ],
+      "H_178B92": [
+        {
+          "addr": "0x001CA6DC",
+          "endian": "BE",
+          "region": "this_table"
+        }
+      ]
+    },
+    "A": {
+      "TABLE_LO": [],
+      "TABLE_TAIL": [],
+      "ENTRY_768": [],
+      "H_17926C": [],
+      "KEY_FCFF0000": [],
+      "H_17827A": [],
+      "H_178B92": []
+    }
+  },
+  "ldi32_sites": [
+    {
+      "pc": "0x178FE4",
+      "ri": 8,
+      "imm": "0x001CA778",
+      "label": "TABLE_TAIL"
+    },
+    {
+      "pc": "0x1792A8",
+      "ri": 4,
+      "imm": "0x001CA570",
+      "label": "TABLE_LO"
+    }
+  ],
+  "dmov_writes": [],
+  "dmov_reads": [],
+  "verdict": {
+    "table_location": "B 段 NOR flash 固件区 0x1CA570..0x1CA770（0x40000..0x740000 低 7MB 镜像内），随 data/B3000112.bin 由 QEMU 装载进入内存；表字节为固件镜像内联常量",
+    "filler_writer": {
+      "guest_code_writer_found": false,
+      "ldi_table_base_sites": [
+        {
+          "pc": "0x178FE4",
+          "ri": 8,
+          "imm": "0x001CA778",
+          "label": "TABLE_TAIL"
+        },
+        {
+          "pc": "0x1792A8",
+          "ri": 4,
+          "imm": "0x001CA570",
+          "label": "TABLE_LO"
+        }
+      ],
+      "dmov_direct_writes": [],
+      "indexed_stores_in_walker_windows": {
+        "seg1_0x17926C": [
+          {
+            "pc": "0x17926C",
+            "mn": "st",
+            "base": "0x1780",
+            "kind": "push_R15",
+            "rj": null
+          },
+          {
+            "pc": "0x1792AE",
+            "mn": "st",
+            "base": "0x1780",
+            "kind": "push_R15",
+            "rj": null
+          }
+        ],
+        "seg2_0x178FD2": [
+          {
+            "pc": "0x178FD4",
+            "mn": "st",
+            "base": "0x1780",
+            "kind": "push_R15",
+            "rj": null
+          }
+        ]
+      },
+      "note": "静态镜像内未发现任何把表基址 0x1CA570/0x1CA778 作为目的地址的 循环/拷贝/初始化代码；两个引用站点（0x1792A8 r4、0x178FE4 r8）均为遍历读取（ld/lduh + 步进），窗口内 st 均为 @-R15 压栈。表项由固件构建期链接内联，运行期 guest 不填充。"
+    },
+    "handler_17926C_references": {
+      "B_raw_hits": [
+        {
+          "addr": "0x001CA76C",
+          "endian": "BE",
+          "region": "this_table"
+        }
+      ],
+      "A_raw_hits": [],
+      "code_ldi_sites": [],
+      "other_loader": "无：除 0x1CA76C 表槽外，B/A 镜像内 0x17926C 无其他 u32 指针/立即数引用；该 handler 只能经表项间接分派到达。"
+    },
+    "missing_evidence": [
+      "静态枚举不能排除运行期经 NOR flash 编程/擦除命令改写该区间（本轮未跑 动态激励，R34 自然启动两段 walker 0 命中）",
+      "表项 key 的运行期匹配译码与分派入口仍按 R33/R34 遗留挂账；0x17926C 的 上游跳转者只能在 walker 被实际派发后回溯"
+    ]
+  },
+  "boundary": "静态字节级反汇编 + 原始 u32 字面量检索；未新跑 QEMU；无写入结论 仅限静态镜像枚举，不覆盖运行期 flash 编程/擦除或未枚举到的间接 重定位路径；混合代码/数据区线性解码可能失步，站点存在性以原始 u32 检索为准。",
+  "counts": {
+    "PASS": 14,
+    "FAIL": 0,
+    "INFO": 2,
+    "STATIC": 6
+  },
+  "pass_names": [
+    "固件 B 夹具大小为 7,340,032 字节",
+    "表项 0x1CA768 key=0xFCFF0000",
+    "表项 0x1CA768 handler=0x17926C",
+    "哨兵 0x1CA770 key/handler 全 0",
+    "表内 64 个非零 handler 指针在 B 镜像中各仅出现 1 次",
+    "0x17926C 在 B 镜像仅出现 1 次且位于表槽 0x1CA76C",
+    "0x17926C 在 A 镜像 0 次",
+    "锚点 handler 0x17827A 仅表槽引用",
+    "锚点 handler 0x178B92 仅表槽引用",
+    "指向表首 0x1CA570 / 表尾 0x1CA778 的代码 ldi:32 仅两个读取站点",
+    "代码内无 dmov 直接寻址写表区间",
+    "代码中 ldi:32 载入 0x17926C 的站点数=0",
+    "两段 walker 窗口内无对表基址寄存器的索引写",
+    "0xFCFF0000 代码立即数仅表内 key 槽、无代码 ldi 载入"
+  ],
+  "fail_names": []
+}
