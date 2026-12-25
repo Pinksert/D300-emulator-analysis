@@ -1,0 +1,796 @@
+{
+  "round": "R42-C",
+  "scope": "gate5AB0(0x9F595AB0) bit0 上游置位者静态追查（纯静态+工件回放）",
+  "firmware": {
+    "path": "data/B3000112.bin",
+    "size": 7340032,
+    "base": 262144,
+    "local_qemu_runs": 0
+  },
+  "summary": {
+    "pass": 25,
+    "fail": 0,
+    "infos": 7,
+    "static": 6,
+    "local_qemu_runs": 0
+  },
+  "target": {
+    "addr": 2673433264,
+    "bit": 0,
+    "mask": "0x01",
+    "gate_pc": "0x001706C4",
+    "gate_store_pc": "0x001706D2",
+    "ee68": "0x9F59EE68"
+  },
+  "gate_decode": {
+    "pc": "0x1706C4",
+    "mnem": "btstl",
+    "mask": 1,
+    "target_reg": "r0",
+    "branch": "bne:d 延迟槽 r4=1；落空 r4=0；0x1706D2 stb [EE68]←r4",
+    "note": "既有 R22 报告记为“bit1”，本轮静态复核掩码 u4=1=0x01，即 bit0。"
+  },
+  "helper_21A228": {
+    "entry": "0x0021A228",
+    "generic_rmw": false,
+    "source_byte": "0x9F595AAC",
+    "write_byte": "0x9F595AB0",
+    "fallback_only": true,
+    "semantics": "AB0 = (old & 0x87) | 0x08（id≥15 兜底分支）",
+    "preserves_bit0": true,
+    "callers": [
+      "0x00178BE0",
+      "0x0021A5FC",
+      "0x0021D730",
+      "0x00242E9A"
+    ]
+  },
+  "writer_178BE8": {
+    "entry": "0x00178BE8",
+    "handler": "0x178B92",
+    "semantics": "AB0 = (old & 0x87) | (语言编号 << 3)",
+    "preserves_bit0": true
+  },
+  "bit0_setter_chain": {
+    "task_entry": "0x1200AC",
+    "task_table": "0x54C00 k=1(tid2) +0x10=0x54C2C",
+    "setters": [
+      {
+        "pc": "0x1204AC",
+        "instr": "borl #1,r10",
+        "mask": "0x01",
+        "base_compute": [
+          "0x120484 ldi:32 r10=0x9F595AAC",
+          "0x1204AA add #4,r10"
+        ],
+        "function_entry": "0x120472",
+        "caller_pc": "0x12013A",
+        "cond": "0x1204A6 btstl #2 @0x50000104 (mask 0x02=bit1; bne 0x1204F0 skips set)"
+      },
+      {
+        "pc": "0x14E6E2",
+        "instr": "borl #1,r0",
+        "mask": "0x01",
+        "base_compute": [
+          "0x14E650 ldi:32 r11=0x9F595AAC",
+          "0x14E6CC mov r0=r11",
+          "0x14E6E0 add #4,r0"
+        ],
+        "function_entry": "0x14E622",
+        "caller_pc": "0x1200E0",
+        "cond": "0x14E6C6 ldub [r8] (r8=0x9F58F4A4)!=0; beq 0x14E6F2 skips block",
+        "side_effects": [
+          "0x14E6DC AB0=(old&0x87)|0x08",
+          "0x14E6F0 AAC |=0x04"
+        ]
+      },
+      {
+        "pc": "0x21ABC4",
+        "instr": "borl #1,r6",
+        "mask": "0x01",
+        "base_compute": [
+          "0x21AB6C ldi:32 r6=0x9F595AAC",
+          "0x21ABC2 add #4,r6"
+        ],
+        "function_entry": "0x21AB66",
+        "caller_pc": null,
+        "refs_u32": [
+          "0x272250",
+          "0x27225C"
+        ],
+        "cond": "0x21AB96/0x21ABC0 cmp 与 0x9F5BE1F0 分支；0x21AB9A bandl #0xFE 为清 bit0 分支",
+        "status": "表引用 handler 候选，入口未闭"
+      }
+    ],
+    "computed_bit0_sites": [
+      "0x1204AC",
+      "0x14E6E2",
+      "0x21ABC4"
+    ],
+    "computed_bit0_clear_sites": [
+      "0x21AB9A"
+    ],
+    "callers_0x120472": [
+      "0x12013A"
+    ],
+    "natural_0x09_bit0": 1,
+    "status": "静态闭环到任务 2 直线初始化；运行期命中/状态字节读值待动态补证"
+  },
+  "census": {
+    "window": "0x9F595A80..0x9F595BFF",
+    "immediate_sites": 643,
+    "window_writes": 1425,
+    "ab0_immediate_writes": [
+      {
+        "site_pc": 1540098,
+        "pc": 1540112,
+        "kind": "bitop",
+        "mnem": "borh",
+        "addr_reg": 0,
+        "base": 2673433264,
+        "mask": 128,
+        "sets_bit0": false
+      },
+      {
+        "site_pc": 1540098,
+        "pc": 1540116,
+        "kind": "bitop",
+        "mnem": "bandh",
+        "addr_reg": 0,
+        "base": 2673433264,
+        "mask": 127,
+        "sets_bit0": false
+      },
+      {
+        "site_pc": 2205702,
+        "pc": 2205716,
+        "kind": "bitop",
+        "mnem": "borl",
+        "addr_reg": 0,
+        "base": 2673433264,
+        "mask": 4,
+        "sets_bit0": false
+      },
+      {
+        "site_pc": 2205702,
+        "pc": 2205720,
+        "kind": "bitop",
+        "mnem": "bandl",
+        "addr_reg": 0,
+        "base": 2673433264,
+        "mask": 251,
+        "sets_bit0": false
+      }
+    ],
+    "overlap_writes": [],
+    "ab0_sites": [
+      {
+        "pc": 1279986,
+        "tests": [
+          {
+            "pc": 1279992,
+            "mnem": "btstl",
+            "mask": null
+          },
+          {
+            "pc": 1280018,
+            "mnem": "btsth",
+            "mask": null
+          }
+        ],
+        "writes": []
+      },
+      {
+        "pc": 1446678,
+        "tests": [],
+        "writes": [
+          {
+            "pc": 1446702,
+            "kind": "store",
+            "mnem": "st",
+            "addr_reg": 0,
+            "val_reg": 0,
+            "base": null,
+            "width": 4
+          },
+          {
+            "pc": 1446724,
+            "kind": "store",
+            "mnem": "st",
+            "addr_reg": 0,
+            "val_reg": 0,
+            "base": null,
+            "width": 4
+          }
+        ]
+      },
+      {
+        "pc": 1509054,
+        "tests": [
+          {
+            "pc": 1509060,
+            "mnem": "btstl",
+            "mask": null
+          }
+        ],
+        "writes": [
+          {
+            "pc": 1509074,
+            "kind": "store",
+            "mnem": "stb",
+            "addr_reg": 8,
+            "val_reg": 4,
+            "base": null,
+            "width": 1
+          },
+          {
+            "pc": 1509078,
+            "kind": "store",
+            "mnem": "st",
+            "addr_reg": 8,
+            "val_reg": 0,
+            "base": null,
+            "width": 4
+          },
+          {
+            "pc": 1509088,
+            "kind": "store",
+            "mnem": "stb",
+            "addr_reg": 9,
+            "val_reg": 0,
+            "base": null,
+            "width": 1
+          }
+        ]
+      },
+      {
+        "pc": 1540098,
+        "tests": [
+          {
+            "pc": 1540118,
+            "mnem": "btsth",
+            "mask": null
+          },
+          {
+            "pc": 1540132,
+            "mnem": "btsth",
+            "mask": null
+          }
+        ],
+        "writes": [
+          {
+            "pc": 1540112,
+            "kind": "bitop",
+            "mnem": "borh",
+            "addr_reg": 0,
+            "base": 2673433264,
+            "mask": 128
+          },
+          {
+            "pc": 1540116,
+            "kind": "bitop",
+            "mnem": "bandh",
+            "addr_reg": 0,
+            "base": 2673433264,
+            "mask": 127
+          }
+        ]
+      },
+      {
+        "pc": 1543114,
+        "tests": [],
+        "writes": [
+          {
+            "pc": 1543144,
+            "kind": "store",
+            "mnem": "stb",
+            "addr_reg": 0,
+            "val_reg": 1,
+            "base": null,
+            "width": 1
+          },
+          {
+            "pc": 1543168,
+            "kind": "store",
+            "mnem": "st",
+            "addr_reg": null,
+            "val_reg": null,
+            "base": null,
+            "width": 4
+          }
+        ]
+      },
+      {
+        "pc": 1611834,
+        "tests": [],
+        "writes": [
+          {
+            "pc": 1611856,
+            "kind": "store",
+            "mnem": "stb",
+            "addr_reg": 5,
+            "val_reg": 4,
+            "base": null,
+            "width": 1
+          },
+          {
+            "pc": 1611872,
+            "kind": "store",
+            "mnem": "st",
+            "addr_reg": null,
+            "val_reg": null,
+            "base": null,
+            "width": 4
+          }
+        ]
+      },
+      {
+        "pc": 1704526,
+        "tests": [
+          {
+            "pc": 1704532,
+            "mnem": "btstl",
+            "mask": null
+          }
+        ],
+        "writes": [
+          {
+            "pc": 1704538,
+            "kind": "bitop",
+            "mnem": "borh",
+            "addr_reg": 0,
+            "base": null,
+            "mask": 128
+          },
+          {
+            "pc": 1704542,
+            "kind": "bitop",
+            "mnem": "bandh",
+            "addr_reg": 0,
+            "base": null,
+            "mask": 127
+          },
+          {
+            "pc": 1704562,
+            "kind": "store",
+            "mnem": "sth",
+            "addr_reg": 8,
+            "val_reg": 0,
+            "base": null,
+            "width": 2
+          },
+          {
+            "pc": 1704578,
+            "kind": "store",
+            "mnem": "sth",
+            "addr_reg": 8,
+            "val_reg": 0,
+            "base": null,
+            "width": 2
+          },
+          {
+            "pc": 1704586,
+            "kind": "store",
+            "mnem": "stb",
+            "addr_reg": 8,
+            "val_reg": 0,
+            "base": null,
+            "width": 1
+          }
+        ]
+      },
+      {
+        "pc": 2087688,
+        "tests": [],
+        "writes": [
+          {
+            "pc": 2087696,
+            "kind": "store",
+            "mnem": "sth",
+            "addr_reg": 0,
+            "val_reg": 0,
+            "base": null,
+            "width": 2
+          },
+          {
+            "pc": 2087698,
+            "kind": "store",
+            "mnem": "sth",
+            "addr_reg": 0,
+            "val_reg": 0,
+            "base": null,
+            "width": 2
+          },
+          {
+            "pc": 2087734,
+            "kind": "store",
+            "mnem": "sth",
+            "addr_reg": 0,
+            "val_reg": 0,
+            "base": null,
+            "width": 2
+          }
+        ]
+      },
+      {
+        "pc": 2191376,
+        "tests": [
+          {
+            "pc": 2191382,
+            "mnem": "btstl",
+            "mask": null
+          }
+        ],
+        "writes": []
+      },
+      {
+        "pc": 2205702,
+        "tests": [],
+        "writes": [
+          {
+            "pc": 2205716,
+            "kind": "bitop",
+            "mnem": "borl",
+            "addr_reg": 0,
+            "base": 2673433264,
+            "mask": 4
+          },
+          {
+            "pc": 2205720,
+            "kind": "bitop",
+            "mnem": "bandl",
+            "addr_reg": 0,
+            "base": 2673433264,
+            "mask": 251
+          }
+        ]
+      },
+      {
+        "pc": 2215260,
+        "tests": [],
+        "writes": [
+          {
+            "pc": 2215304,
+            "kind": "store",
+            "mnem": "sth",
+            "addr_reg": 0,
+            "val_reg": 6,
+            "base": null,
+            "width": 2
+          }
+        ]
+      },
+      {
+        "pc": 2386888,
+        "tests": [],
+        "writes": []
+      }
+    ],
+    "bit0_setters_found": []
+  },
+  "dispatch_table": {
+    "base": "0x001CA6C0",
+    "entries": [
+      {
+        "code": "0xFC5B0000",
+        "handler": 1540634
+      },
+      {
+        "code": "0xFC5C0000",
+        "handler": 1540686
+      },
+      {
+        "code": "0xFD800000",
+        "handler": 1540730
+      },
+      {
+        "code": "0xFC810000",
+        "handler": 1543058
+      },
+      {
+        "code": "0xFC820000",
+        "handler": 1543168
+      },
+      {
+        "code": "0xFC910000",
+        "handler": 1543230
+      },
+      {
+        "code": "0xFE910000",
+        "handler": 1543318
+      },
+      {
+        "code": "0xFE930000",
+        "handler": 1543448
+      },
+      {
+        "code": "0xFC930000",
+        "handler": 1543586
+      },
+      {
+        "code": "0xFC940000",
+        "handler": 1543726
+      },
+      {
+        "code": "0xFC960000",
+        "handler": 1543848
+      },
+      {
+        "code": "0xFC970000",
+        "handler": 1543938
+      },
+      {
+        "code": "0xFD970000",
+        "handler": 1543960
+      },
+      {
+        "code": "0xFE970000",
+        "handler": 1543982
+      },
+      {
+        "code": "0xFE980000",
+        "handler": 1544004
+      },
+      {
+        "code": "0xFE990000",
+        "handler": 1544026
+      },
+      {
+        "code": "0xFDB10000",
+        "handler": 1544124
+      },
+      {
+        "code": "0xFEB10000",
+        "handler": 1544146
+      },
+      {
+        "code": "0xFDB20000",
+        "handler": 1544286
+      },
+      {
+        "code": "0xFEB20000",
+        "handler": 1544510
+      },
+      {
+        "code": "0xFCFE0000",
+        "handler": 1544628
+      },
+      {
+        "code": "0xFCFF0000",
+        "handler": 1544812
+      }
+    ]
+  },
+  "references": {
+    "0x0017827E": {
+      "name": "状态机 0x17827E",
+      "u32_literal": []
+    },
+    "0x0017827A": {
+      "name": "handler 0x17827A",
+      "u32_literal": [
+        "0x001CA6D4"
+      ]
+    },
+    "0x00178B92": {
+      "name": "handler 0x178B92",
+      "u32_literal": [
+        "0x001CA6DC"
+      ]
+    },
+    "0x00178B8A": {
+      "name": "语言写入口函数",
+      "u32_literal": [
+        "0x001782D0",
+        "0x001782F0"
+      ]
+    },
+    "0x00178BE8": {
+      "name": "stb 写回",
+      "u32_literal": []
+    },
+    "0x0017066E": {
+      "name": "函数 0x17066E",
+      "u32_literal": [
+        "0x00175484",
+        "0x00175490"
+      ]
+    },
+    "0x00170672": {
+      "name": "函数 0x170672",
+      "u32_literal": []
+    },
+    "0x0021A228": {
+      "name": "helper 0x21A228",
+      "u32_literal": [
+        "0x00178BE2",
+        "0x0021D732",
+        "0x00242E9C"
+      ]
+    }
+  },
+  "replay": {
+    "json": [
+      {
+        "file": "results/analysis/artifacts/language_blocks.json",
+        "hit": [
+          "9F595AB0",
+          "21A228"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/language_switch.json",
+        "hit": [
+          "9F595AB0",
+          "21A228"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r20_key_flag12/static_r20.json",
+        "hit": [
+          "9F59EE68"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r22_key_flag12/r22_key_flag12.json",
+        "hit": [
+          "9F595AB0",
+          "1706D2"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r26_dev700_dispatch/r26_dev700_dispatch.json",
+        "hit": [
+          "9f595ab0",
+          "178BE8",
+          "1706D2"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r27_dev700_upstream/r27_dev700_upstream.json",
+        "hit": [
+          "17827E",
+          "178BE8",
+          "21A228",
+          "178B92",
+          "1706D2",
+          "9F59EED4"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r28_dev700_state3/r28_dev700_state3.json",
+        "hit": [
+          "9F595AB0",
+          "17827E",
+          "178BE8",
+          "21A228",
+          "178B92",
+          "9F59EED4"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r29_dev700_state3_dyn/r29_dev700_state3_dyn.json",
+        "hit": [
+          "9F595AB0",
+          "17827E",
+          "178BE8",
+          "21A228",
+          "178B92",
+          "9F59EED4"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r30_dev700_gate_writers/r30_dev700_gate_writers.json",
+        "hit": [
+          "9F595AB0",
+          "17827E",
+          "178BE8",
+          "21A228",
+          "178B92",
+          "1706C4",
+          "1706D2",
+          "9F59EE68"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r31_dev700_entry/r31_dev700_entry.json",
+        "hit": [
+          "9F595AB0",
+          "17827E",
+          "178BE8",
+          "21A228",
+          "178B92",
+          "1706C4",
+          "1706D2",
+          "9F59EE68"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r33_dev700_walker/r33_dev700_walker.json",
+        "hit": [
+          "178B92",
+          "9F59EE68"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r34_dev700_walker_dyn/r34_dev700_walker_dyn.json",
+        "hit": [
+          "178B92"
+        ]
+      },
+      {
+        "file": "results/analysis/artifacts/r35_walker_table/r35_walker_table.json",
+        "hit": [
+          "178B92"
+        ]
+      }
+    ],
+    "log": [],
+    "observed": [
+      {
+        "addr": "0x9F595AB0",
+        "value": "0x09",
+        "source": "results/analysis/language_blocks.md §二（step 1.4M RAM 旧观察）",
+        "note": "0x09 & 0x01 = 1（bit0=1），与本轮静态闭环的 0x1204AC 置位链一致；R30-A 背景中“bit0=0”系读值口径笔误（0x09=0b1001）。动态命中计数仍待补。"
+      }
+    ]
+  },
+  "static": [
+    {
+      "name": "B. helper 定性",
+      "detail": "0x21A228 不是通用字节 RMW：固定读 AAC、仅在 id≥15 兜底分支把 AB0=(old&0x87)|0x08；掩码 0x87 保留 bit0，OR 0x08 置 bit3，**不置 bit0**。"
+    },
+    {
+      "name": "C. 写入口定性",
+      "detail": "0x178BE8（语言设置消息处理链 0x178B92 内）：AB0=(old&0x87)|(语言编号<<3)；bit0/bit1/bit2 由 0x87 保留，bit3 由语言位回填，**不置 bit0**。"
+    },
+    {
+      "name": "S. bit0 上游置位链（静态确证到任务入口 2 站 + 表引用候选 1 站）",
+      "detail": "任务入口闭环：B 任务表 k=1(tid2) 0x1200AC 的直线初始化序列直接调用两站：1) 0x1204AC borl #1,r10（r10=0x9F595AAC+4=AB0，函数 0x120472，0x12013A call rel12；条件 0x1204A6 btstl #2 @0x50000104，bit1=1 时 0x1204F0 跳过）；2) 0x14E6E2 borl #1,r0（函数 0x14E622，r11=0x9F595AAC→mov r0=r11→add #4；任务2 在 0x1200DA ldi r12=0x14E622→0x1200E0 call r12；条件 u8[0x9F58F4A4]≠0，否则 beq 0x14E6F2 跳过；块内 0x14E6DC 另置 AB0 bit3、0x14E6F0 置 AAC bit2）。3) 候选 0x21ABC4 borl #1,r6（func 0x21AB66，r6=AAC→+4；同一函数 0x21AB9A bandl #0xFE 可清 bit0；仅 u32 字面量引用 0x272250/0x27225C，无 rel12 调用者，像表分发 handler，静态入口未闭）。自然值 0x09（bit0=1）与任务2 置位链一致。"
+    },
+    {
+      "name": "静态确证",
+      "detail": "1) 门控 0x1706C4 btstl #1 @AB0 测 bit0（掩码 0x01），结果决定 0x1706D2 向 EE68 写 1/0；2) **bit0 上游置位者：任务2 直线初始化 2 站 + 表引用候选 1 站：** 0x1204AC borl #1,r10（0x12013A→0x120472，条件 0x50000104 bit1=0）与 0x14E6E2 borl #1,r0（0x1200DA/0x1200E0→0x14E622，条件 u8[0x9F58F4A4]≠0）均在任务2 0x1200AC 直线序列；候选 0x21ABC4 borl #1,r6（func 0x21AB66 表引用，另 0x21AB9A bandl #0xFE 清 bit0）；所在任务=B 任务表 k=1(tid2) 入口 0x1200AC；入口到 0x12013A 为直线仅 call；条件 0x1204A6 btstl #2 @0x50000104（mask 0x02=bit1，bit1=1 跳过置位）；3) 其余直接 AB0 写面（0x178BE8、0x21A228 兜底）以 mask 0x87 保留 bit0；静态唯一计算基址清 bit0 分支为 0x21AB9A bandl #0xFE（表引用候选 func 0x21AB66）；自然值 0x09 的 bit0=1 与任务2 置位链一致；4) 分派表 0x1CA6C0 把 code FC810000→0x178B92、FD800000→0x17827A。"
+    },
+    {
+      "name": "候选",
+      "detail": "除 0x1204AC/0x14E6E2/0x21ABC4 三站外，0x9F595A80..BFF 区间内 R13/R14/R15 相对、寄存器间接、以及运行期 RAM 回调槽/消息表回填的写面仍不可解析；0x50000104 bit1 的自然取值与 0x1204AC 动态命中未在本轮工件中直接观测（待下轮动态 trace）。"
+    },
+    {
+      "name": "OPEN",
+      "detail": "静态剩余：0x50000104 bit1 与 0x9F58F4A4 的自然字节值、0x1200E0/0x12013A/0x1204AC/0x14E6E2 运行期命中、0x21AB66 表分发入口与 0x21AB9A 清位条件未直接观测；分派表基址无字面量引用，dispatcher 入口未定位；0x170672/0x170882 静态调用者为 0（沿用 R22）。建议下一轮动态 watch/trace 补足 0x1200AC/0x12013A/0x1204AC 命中与 0x50000104 读值。"
+    }
+  ],
+  "legacy": {
+    "watch_addr": "0x9F595AB0",
+    "watch_width": 1,
+    "watch_targets": [
+      "0x1204AC(borl #1, 任务2)",
+      "0x14E6E2(borl #1, 任务2)",
+      "0x21ABC4(borl #1, 表引用候选)",
+      "0x21AB9A(bandl #0xFE, 清 bit0)",
+      "0x1200E0(call 0x14E622)",
+      "0x12013A(call 0x120472)",
+      "0x1706C4(btstl 读)",
+      "0x178BE8(stb)",
+      "0x21A228(兜底 stb)",
+      "0x178010(borh)",
+      "0x178014(bandh)",
+      "0x1A025A(borh)",
+      "0x1A025E(bandh)",
+      "0x21A814(borl)",
+      "0x21A818(bandl)"
+    ],
+    "note": "由 Organizer 串行执行动态 watch：记录每笔写 AB0 的 PC、值、掩码、所属任务/事件；本轮不启动 QEMU。",
+    "unresolved_face": [
+      "R13/R14/R15 相对位移写（GP 基址运行期确定）",
+      "寄存器间接结构写（结构体指针来自任务/消息上下文）",
+      "块拷贝/memset/模板初始化（boot 或任务初始化期）",
+      "RAM 内运行期回调表/消息表回填（表基址静态不可见）"
+    ]
+  },
+  "boundaries": [
+    "本轮 0 例新 QEMU；未改 C/H、未重建、未下载、未刷真机、未做 git 写操作",
+    "未修改 KNOWN_ISSUES.md / README* / docs/*；未碰其他 R42 子任务 probe 文件"
+  ]
+}

@@ -404,3 +404,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r41_3f5cd_candidates.md](r41_3f5cd_candidates.md) | 18 PASS / 0 FAIL / 18 INFO / 13 STATIC | 纯静态+回放（0 例新 QEMU）：`0x3F5CD=06` 五个非立即数候选全为 `stb`（3 loaded 直取 `0x3F4C8`、1 RMW `0x089CFE`、1 computed `0x08859E`），与 TX 读者链无静态/直接 call 相交，既有工件动态命中 0；`06` 写者未闭环 |
 | [r41_1a221e_trigger.md](r41_1a221e_trigger.md) | 7 PASS / 0 FAIL / 9 INFO / 4 STATIC | 1 例自然启动（11,042,134 步未截断）：帧 `0x1A1E80` 进入 1 次，`0x1A2214` 处 r10=0 → `0x1A221E call:d @r12`→`0x1A3C6C`，守卫/`0x1A3C8E`/`0x1A3C96` 各 1 次，boot 后 `0x8423=0x98/0x8425=0x30/0x8426=0x20`；填充块自然触发动态闭环 |
 | [r41_slot3f040_watch.md](r41_slot3f040_watch.md) | 6 PASS / 0 FAIL / 13 INFO / 2 STATIC | 1 例受控 watch（14,999,919 步未截断，诊断激励/反事实预置）：W1 317 / W2 2 / W3 0 次；写槽 `0xAD430`(预置)→清→`0xAD4F4`→清→`0xACAFE` 反复注册，终值 `0xACAFE`；`0xAD4F4` entry=1、`0xACAFE` entry=316；第四候选仅 boot 同值零化 `0x080516` |
+
+## Round 42 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r42_a_ipc.md](r42_a_ipc.md) | 29 PASS / 0 FAIL / 2 INFO / 9 STATIC | 纯静态+回放（0 例新 QEMU）：描述符表 `0x0E3C5C`（AR→`0x089E6E`、AU→`0x089F0A`）与槽 `0x3F048` 注册/vec `0x1B` 跳板 `0x080BD4`→`0x089CF2` 闭环，`0x08AEEC`∈`0x08AEB0`←`0x08AE78`←`0x08AE2C`；触发 cmd 0x20 写 `06` 仍 OPEN |
+| [r42_b_1a2d82.md](r42_b_1a2d82.md) | 8 PASS / 0 FAIL / 6 INFO / 3 STATIC | 纯静态+回放（0 例新 QEMU）：`0x1A2D82` 48 条指令闭环（行基址 `0x8400+ch*0x50`、只读 `+0x3E`/读写 `+0x28`、r4==0 放行填充块）；B 段跨宽度 store 无覆盖 `0x8423` 的写者，`0x8423=0x98` 写者仍 OPEN |
+| [r42_c_gate5ab0.md](r42_c_gate5ab0.md) | 25 PASS / 0 FAIL / 7 INFO / 6 STATIC | 纯静态+回放（0 例新 QEMU）：gate5AB0 bit0 置位静态闭环到任务 2 `0x1200AC` 直调 `0x1204AC`/`0x14E6E2`（另候选 `0x21ABC4`/清位 `0x21AB9A`）；`0x1706C4` 测 bit0，自然值 `0x09` 一致；运行期读值/命中待动态补证 |

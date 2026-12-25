@@ -1,0 +1,729 @@
+{
+  "summary": {
+    "pass": 29,
+    "fail": 0,
+    "infos": 2,
+    "static": 9,
+    "local_qemu_runs": 0
+  },
+  "static_evidence": {
+    "descriptor_table": {
+      "base": "0x000E3C5C",
+      "stride": 12,
+      "entry_count": 29,
+      "end": "0x000E3DB8",
+      "fields": "u16 tag / u16 flags / u32 handler_ptr / u32 extra",
+      "rows": [
+        {
+          "addr": "0x000E3C5C",
+          "tag": "0x4152",
+          "tag_ascii": "AR",
+          "flags": "0x0004",
+          "ptr": "0x00089E6E",
+          "extra": "0x00010000"
+        },
+        {
+          "addr": "0x000E3C68",
+          "tag": "0x4153",
+          "tag_ascii": "AS",
+          "flags": "0x8003",
+          "ptr": "0x00089EAC",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3C74",
+          "tag": "0x4154",
+          "tag_ascii": "AT",
+          "flags": "0x8004",
+          "ptr": "0x00089EAC",
+          "extra": "0x00010000"
+        },
+        {
+          "addr": "0x000E3C80",
+          "tag": "0x4155",
+          "tag_ascii": "AU",
+          "flags": "0x0003",
+          "ptr": "0x00089F0A",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3C8C",
+          "tag": "0x4157",
+          "tag_ascii": "AW",
+          "flags": "0x8003",
+          "ptr": "0x00089F82",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3C98",
+          "tag": "0x4159",
+          "tag_ascii": "AY",
+          "flags": "0x0004",
+          "ptr": "0x00089FF2",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CA4",
+          "tag": "0x4161",
+          "tag_ascii": "Aa",
+          "flags": "0x0004",
+          "ptr": "0x0008A06E",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CB0",
+          "tag": "0x4163",
+          "tag_ascii": "Ac",
+          "flags": "0x0000",
+          "ptr": "0x0008B154",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CBC",
+          "tag": "0x4165",
+          "tag_ascii": "Ae",
+          "flags": "0x0001",
+          "ptr": "0x0008B188",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CC8",
+          "tag": "0x4351",
+          "tag_ascii": "CQ",
+          "flags": "0x0003",
+          "ptr": "0x0008A0FE",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CD4",
+          "tag": "0x4359",
+          "tag_ascii": "CY",
+          "flags": "0x0001",
+          "ptr": "0x0008A5C0",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CE0",
+          "tag": "0x4553",
+          "tag_ascii": "ES",
+          "flags": "0x0001",
+          "ptr": "0x0008A5CC",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3CEC",
+          "tag": "0x4741",
+          "tag_ascii": "GA",
+          "flags": "0x0000",
+          "ptr": "0x0008A7A4",
+          "extra": "0x00800000"
+        },
+        {
+          "addr": "0x000E3CF8",
+          "tag": "0x4743",
+          "tag_ascii": "GC",
+          "flags": "0x0005",
+          "ptr": "0x0008A806",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3D04",
+          "tag": "0x4745",
+          "tag_ascii": "GE",
+          "flags": "0x0000",
+          "ptr": "0x0008A838",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3D10",
+          "tag": "0x4747",
+          "tag_ascii": "GG",
+          "flags": "0x0001",
+          "ptr": "0x0008A89C",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3D1C",
+          "tag": "0x475B",
+          "tag_ascii": "G[",
+          "flags": "0x0002",
+          "ptr": "0x0008A6A0",
+          "extra": "0x10860000"
+        },
+        {
+          "addr": "0x000E3D28",
+          "tag": "0x475D",
+          "tag_ascii": "G]",
+          "flags": "0x0002",
+          "ptr": "0x0008A6A0",
+          "extra": "0x00860000"
+        },
+        {
+          "addr": "0x000E3D34",
+          "tag": "0x475F",
+          "tag_ascii": "G_",
+          "flags": "0x0000",
+          "ptr": "0x0008A7A4",
+          "extra": "0x00850000"
+        },
+        {
+          "addr": "0x000E3D40",
+          "tag": "0x4761",
+          "tag_ascii": "Ga",
+          "flags": "0x0000",
+          "ptr": "0x0008A7A4",
+          "extra": "0x00810000"
+        },
+        {
+          "addr": "0x000E3D4C",
+          "tag": "0x4763",
+          "tag_ascii": "Gc",
+          "flags": "0x0000",
+          "ptr": "0x0008A7A4",
+          "extra": "0x00820000"
+        },
+        {
+          "addr": "0x000E3D58",
+          "tag": "0x4765",
+          "tag_ascii": "Ge",
+          "flags": "0x0000",
+          "ptr": "0x0008A7A4",
+          "extra": "0x00830000"
+        },
+        {
+          "addr": "0x000E3D64",
+          "tag": "0x4767",
+          "tag_ascii": "Gg",
+          "flags": "0x0000",
+          "ptr": "0x0008A7A4",
+          "extra": "0x00840000"
+        },
+        {
+          "addr": "0x000E3D70",
+          "tag": "0x476D",
+          "tag_ascii": "Gm",
+          "flags": "0x0001",
+          "ptr": "0x0008A8E2",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3D7C",
+          "tag": "0x476F",
+          "tag_ascii": "Go",
+          "flags": "0x0005",
+          "ptr": "0x0008A8E2",
+          "extra": "0x00010000"
+        },
+        {
+          "addr": "0x000E3D88",
+          "tag": "0x4771",
+          "tag_ascii": "Gq",
+          "flags": "0x0000",
+          "ptr": "0x0008AA62",
+          "extra": "0x00000000"
+        },
+        {
+          "addr": "0x000E3D94",
+          "tag": "0x4773",
+          "tag_ascii": "Gs",
+          "flags": "0x0002",
+          "ptr": "0x0008A8E2",
+          "extra": "0x00020000"
+        },
+        {
+          "addr": "0x000E3DA0",
+          "tag": "0x4775",
+          "tag_ascii": "Gu",
+          "flags": "0x0004",
+          "ptr": "0x0008A8E2",
+          "extra": "0x00030000"
+        },
+        {
+          "addr": "0x000E3DAC",
+          "tag": "0x4777",
+          "tag_ascii": "Gw",
+          "flags": "0x0002",
+          "ptr": "0x0008AC18",
+          "extra": "0x00000000"
+        }
+      ]
+    },
+    "descriptor_second_run": {
+      "ptr": "0x08AE2C",
+      "entries": [
+        {
+          "entry_base": "0x000E3E30",
+          "ptr_field": "0x000E3E34",
+          "ptr": "0x08AE2C"
+        },
+        {
+          "entry_base": "0x000E3E3C",
+          "ptr_field": "0x000E3E40",
+          "ptr": "0x08AE2C"
+        },
+        {
+          "entry_base": "0x000E3E48",
+          "ptr_field": "0x000E3E4C",
+          "ptr": "0x08AE2C"
+        },
+        {
+          "entry_base": "0x000E3E54",
+          "ptr_field": "0x000E3E58",
+          "ptr": "0x08AE2C"
+        },
+        {
+          "entry_base": "0x000E3E60",
+          "ptr_field": "0x000E3E64",
+          "ptr": "0x08AE2C"
+        },
+        {
+          "entry_base": "0x000E3E6C",
+          "ptr_field": "0x000E3E70",
+          "ptr": "0x08AE2C"
+        }
+      ]
+    },
+    "slot_3F048": {
+      "writers": [
+        {
+          "store": "0x000883BC",
+          "slot_load": "0x000883B8",
+          "load_cb": "0x000883B4",
+          "callback": "0x00089CF2",
+          "slot_imm_ok": true,
+          "cb_imm_ok": true
+        },
+        {
+          "store": "0x00088430",
+          "slot_load": "0x0008842C",
+          "load_cb": "0x00088428",
+          "callback": "0x000885A6",
+          "slot_imm_ok": true,
+          "cb_imm_ok": true
+        },
+        {
+          "store": "0x00088A8A",
+          "slot_load": "0x00088A86",
+          "load_cb": "0x00088A82",
+          "callback": "0x00088A96",
+          "slot_imm_ok": true,
+          "cb_imm_ok": true
+        },
+        {
+          "store": "0x000897AC",
+          "slot_load": "0x000897A8",
+          "load_cb": "0x000897A4",
+          "callback": "0x00089CF2",
+          "slot_imm_ok": true,
+          "cb_imm_ok": true
+        },
+        {
+          "store": "0x00089858",
+          "slot_load": "0x00089854",
+          "load_cb": "0x00089850",
+          "callback": "0x00089BEA",
+          "slot_imm_ok": true,
+          "cb_imm_ok": true
+        },
+        {
+          "store": "0x00089A12",
+          "slot_load": "0x00089A0E",
+          "load_cb": "0x00089A0A",
+          "callback": "0x00089B60",
+          "slot_imm_ok": true,
+          "cb_imm_ok": true
+        }
+      ]
+    },
+    "candidate_attribution": {
+      "0x089E8E": {
+        "handler": "0x089E6E",
+        "table_entry": "0x0E3C5C",
+        "table_ptr_field": "0x0E3C60",
+        "evidence": [
+          "0x089E8A ldi:20 #0x3F5CD, r7",
+          "0x089E8E stb r7, r0"
+        ]
+      },
+      "0x089F50": {
+        "handler": "0x089F0A",
+        "table_entry": "0x0E3C80",
+        "table_ptr_field": "0x0E3C84",
+        "evidence": [
+          "0x089F4C ldi:20 #0x3F5CD, r12",
+          "0x089F50 stb r12, r0"
+        ]
+      },
+      "0x08AEEC": {
+        "handler": "0x08AEB0",
+        "outer": "0x08AE2C",
+        "table_entries": [
+          "0x0E3E30",
+          "0x0E3E3C",
+          "0x0E3E48",
+          "0x0E3E54",
+          "0x0E3E60",
+          "0x0E3E6C"
+        ],
+        "evidence": [
+          "0x08AEE8 ldi:20 #0x3F5CD, r12",
+          "0x08AEEC stb r12, r9"
+        ]
+      },
+      "0x089CFE": {
+        "handler": "0x089CF2",
+        "slot": "0x3F048",
+        "evidence": [
+          "0x089CF2 ldi:20 #0x3F5CD, r4",
+          "0x089CF6 ldub r4, r0",
+          "0x089CFE stb r4, r0（RMW）"
+        ]
+      }
+    },
+    "entry_08AEB4_recovery": {
+      "0x0008AEB4": {
+        "rel12_callers": [],
+        "i20_refs": [],
+        "i32_refs": [],
+        "A_u32_literal": [],
+        "A_3byte": [],
+        "B_u32_literal": [],
+        "B_3byte": []
+      },
+      "0x0008AEB0": {
+        "rel12_callers": [
+          "0x0008AE78"
+        ],
+        "i20_refs": [],
+        "i32_refs": [],
+        "A_u32_literal": [],
+        "A_3byte": [],
+        "B_u32_literal": [],
+        "B_3byte": []
+      }
+    },
+    "tx_chain_edges": {
+      "region": "0x0AC000..0x0AD700",
+      "direct_calls_in_region": [
+        "0x000ABBFA",
+        "0x000AC046",
+        "0x000AC8A8",
+        "0x000AC9D4",
+        "0x000ACDC0",
+        "0x000ACE4A",
+        "0x000ACEAC",
+        "0x000ACEF2",
+        "0x000ACFA0",
+        "0x000ACFC4",
+        "0x000ACFEA",
+        "0x000AD030",
+        "0x000AD0B0",
+        "0x000AD0CE",
+        "0x000AD0F4",
+        "0x000AD112",
+        "0x000AD408",
+        "0x000AD4CC",
+        "0x000AD56C",
+        "0x000AD58E",
+        "0x000AD5EA",
+        "0x000AD64E",
+        "0x000AD662",
+        "0x000AD67C",
+        "0x000AD6EE",
+        "0x000AD700"
+      ],
+      "i20_rom_loads_in_region": [
+        "0x0008002E",
+        "0x00082572",
+        "0x000825DC",
+        "0x000825FC",
+        "0x0008261C",
+        "0x00082632",
+        "0x00082650",
+        "0x0008801C",
+        "0x000880AC",
+        "0x00088712",
+        "0x00089A26",
+        "0x00089ABC",
+        "0x0009EBE0",
+        "0x000A1FF0",
+        "0x000A200C",
+        "0x000A2098",
+        "0x000A4534",
+        "0x000A9CD8",
+        "0x000AC046",
+        "0x000AC1A6",
+        "0x000AC1CE",
+        "0x000AC4F2",
+        "0x000AC4F8",
+        "0x000AC500",
+        "0x000ACAB6",
+        "0x000ACAFE",
+        "0x000ACBDA",
+        "0x000AD212",
+        "0x000AD28E",
+        "0x000AD408",
+        "0x000AD430",
+        "0x000AD4F4",
+        "0x000AD56C",
+        "0x000AD58E",
+        "0x000AD5EA",
+        "0x000AD67C",
+        "0x000AD726",
+        "0x000AD74C",
+        "0x000D5876",
+        "0x000D5884",
+        "0x000D588C",
+        "0x000E2578",
+        "0x000E25BC",
+        "0x000E68E4",
+        "0x000E68ED",
+        "0x000E6902",
+        "0x000E6908",
+        "0x000F1158",
+        "0x000F233C",
+        "0x000F235C",
+        "0x000F525D"
+      ],
+      "leaked_call_targets": [],
+      "leaked_i20_targets": []
+    },
+    "cluster_task": {
+      "task_entry": "0x089632",
+      "task_table_slot": "0xFE03C",
+      "readers": [
+        "0x0898AA",
+        "0x089AD2"
+      ],
+      "note": "簇函数 0x088362/0x0883FE/0x08894C/0x089770/0x089830/0x089908 无外部 rel12 调用者与字面量引用，隶属任务 0x089632 直接调用树；是否被 RealOS 调度属启动/准入条件，静态未闭环。"
+    },
+    "replay": {
+      "scanned_files": 767,
+      "hits": [
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+          "tokens": [
+            "089632"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+          "tokens": [
+            "3F5CD"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+          "tokens": [
+            "3F5CD",
+            "089E8E",
+            "089F50",
+            "08AEEC",
+            "089CFE",
+            "089CF2",
+            "3F048",
+            "089E6E",
+            "08AE2C"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+          "tokens": [
+            "08AE2C"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+          "tokens": [
+            "3F5CD"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+          "tokens": [
+            "3F5CD",
+            "089CF2"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+          "tokens": [
+            "3F5CD",
+            "089E8E",
+            "089F50",
+            "08AEEC",
+            "089CFE",
+            "089CF2",
+            "08AEB4",
+            "089F0A"
+          ]
+        },
+        {
+          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json",
+          "tokens": [
+            "3F5CD",
+            "089E8E",
+            "089F50",
+            "08AEEC",
+            "089CFE",
+            "089CF2",
+            "0E3C60",
+            "0E3C84",
+            "08AEB4",
+            "089E6E",
+            "089F0A"
+          ]
+        }
+      ],
+      "files": [
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json"
+      ],
+      "note": "按十六进制边界匹配；排除本探针自身产物。"
+    },
+    "conclusions": {
+      "static_confirmed": [
+        "描述符表族基址 0x0E3C5C，12B/项（tag u16/flags u16/ptr u32/extra u32），共 29 项，止于 0x000E3DB8；0x089E6E 在条目 0x0E3C5C（tag AR，ptr 字段 0x0E3C60），0x089F0A 在条目 0x0E3C80（tag AU，ptr 字段 0x0E3C84）。",
+        "读表代码 0x0898AA（索引 u8[0x3FE66]*12）与 0x089AD2（tag 扫描），二者分别在 0x0898B6/0x089AD8 装载表基址 0x0E3C5C。",
+        "槽 0x3F048 共 6 处注册写者：0x0883B4/0x0897A4→0x089CF2，0x08842C→0x0885A6，0x088A86→0x088A96，0x089854→0x089BEA，0x089A0E→0x089B60；读者为 vec 0x1B 跳板 0x080BD4（ROM 槽 0xFFF90），空槽落默认桩 0x081336(ret)。",
+        "cmd 0x20 在 A 命令表 0x0E6908 的条目 0x0E6A88；TX 组帧 0x0ACEF6 特例：cmd==0x20 时 len=u8[0x3F5CD]（0x0ACF22）、src=0x3F4C8（0x0ACF3E）。",
+        "三个 loaded 候选归属：0x089E8E∈0x089E6E，0x089F50∈0x089F0A，0x08AEEC∈0x08AE2C→0x08AEB0；0x089CFE RMW∈槽回调 0x089CF2。",
+        "0x08AEB4 作为绝对地址在 A/B 双镜像无 rel12/i20/i32/u32/3B 字面量引用；它是 0x08AEB0 的内部指令，0x08AEB0 由 0x08AE78 调用。"
+      ],
+      "static_candidate": [
+        "表 handler 经 reader 0x0898AA/0x089AD2 间接派发；reader 上游为 RealOS 任务 0x089632（任务表 0xFE03C）。该任务能否被调度取决于启动/准入条件，静态未闭环，故「任务体→表 handler」为静态候选链，不等同于自然启动可达。",
+        "0x08AE2C 在表 tags MA/MB/MC/MD/MI/MO（0x0E3E30..0x0E3E6C）下指向 0x08AE2C，其内层 0x08AEB0 承载 0x08AEEC 写槽；派发路径与其它两个候选同族。"
+      ],
+      "open": [
+        "TX/IPC 链（0x0AC000..0x0AD700）未发现落入候选 handler 集合的直接调用或 i20 边；TX 组帧是 0x3F5CD/0x3F4C8 的消费者，方向为 producer→位图 0x3F8CA(cmd 0x20)→TX，未发现 TX 链反向调用 producer 的静态证据。",
+        "槽 0x3F048 清槽（写 0）站点未定位；vec 0x1B 对应的外设门控/事件源未解码。",
+        "簇任务 0x089632 的准入条件、与 RX 命令解析（0x0ACC32 / 0x3F15C 表）的关系未逐层解码。",
+        "0x08AEB4 独立入口引用不可回收（OPEN）：除作为 0x08AEB0 内部指令外，未见其它入口。"
+      ]
+    }
+  },
+  "replay_evidence": {
+    "scanned_files": 767,
+    "hits": [
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+        "tokens": [
+          "089632"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+        "tokens": [
+          "3F5CD"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+        "tokens": [
+          "3F5CD",
+          "089E8E",
+          "089F50",
+          "08AEEC",
+          "089CFE",
+          "089CF2",
+          "3F048",
+          "089E6E",
+          "08AE2C"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+        "tokens": [
+          "08AE2C"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+        "tokens": [
+          "3F5CD"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+        "tokens": [
+          "3F5CD",
+          "089CF2"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+        "tokens": [
+          "3F5CD",
+          "089E8E",
+          "089F50",
+          "08AEEC",
+          "089CFE",
+          "089CF2",
+          "08AEB4",
+          "089F0A"
+        ]
+      },
+      {
+        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json",
+        "tokens": [
+          "3F5CD",
+          "089E8E",
+          "089F50",
+          "08AEEC",
+          "089CFE",
+          "089CF2",
+          "0E3C60",
+          "0E3C84",
+          "08AEB4",
+          "089E6E",
+          "089F0A"
+        ]
+      }
+    ],
+    "files": [
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json"
+    ],
+    "note": "按十六进制边界匹配；排除本探针自身产物。"
+  },
+  "conclusions": {
+    "static_confirmed": [
+      "描述符表族基址 0x0E3C5C，12B/项（tag u16/flags u16/ptr u32/extra u32），共 29 项，止于 0x000E3DB8；0x089E6E 在条目 0x0E3C5C（tag AR，ptr 字段 0x0E3C60），0x089F0A 在条目 0x0E3C80（tag AU，ptr 字段 0x0E3C84）。",
+      "读表代码 0x0898AA（索引 u8[0x3FE66]*12）与 0x089AD2（tag 扫描），二者分别在 0x0898B6/0x089AD8 装载表基址 0x0E3C5C。",
+      "槽 0x3F048 共 6 处注册写者：0x0883B4/0x0897A4→0x089CF2，0x08842C→0x0885A6，0x088A86→0x088A96，0x089854→0x089BEA，0x089A0E→0x089B60；读者为 vec 0x1B 跳板 0x080BD4（ROM 槽 0xFFF90），空槽落默认桩 0x081336(ret)。",
+      "cmd 0x20 在 A 命令表 0x0E6908 的条目 0x0E6A88；TX 组帧 0x0ACEF6 特例：cmd==0x20 时 len=u8[0x3F5CD]（0x0ACF22）、src=0x3F4C8（0x0ACF3E）。",
+      "三个 loaded 候选归属：0x089E8E∈0x089E6E，0x089F50∈0x089F0A，0x08AEEC∈0x08AE2C→0x08AEB0；0x089CFE RMW∈槽回调 0x089CF2。",
+      "0x08AEB4 作为绝对地址在 A/B 双镜像无 rel12/i20/i32/u32/3B 字面量引用；它是 0x08AEB0 的内部指令，0x08AEB0 由 0x08AE78 调用。"
+    ],
+    "static_candidate": [
+      "表 handler 经 reader 0x0898AA/0x089AD2 间接派发；reader 上游为 RealOS 任务 0x089632（任务表 0xFE03C）。该任务能否被调度取决于启动/准入条件，静态未闭环，故「任务体→表 handler」为静态候选链，不等同于自然启动可达。",
+      "0x08AE2C 在表 tags MA/MB/MC/MD/MI/MO（0x0E3E30..0x0E3E6C）下指向 0x08AE2C，其内层 0x08AEB0 承载 0x08AEEC 写槽；派发路径与其它两个候选同族。"
+    ],
+    "open": [
+      "TX/IPC 链（0x0AC000..0x0AD700）未发现落入候选 handler 集合的直接调用或 i20 边；TX 组帧是 0x3F5CD/0x3F4C8 的消费者，方向为 producer→位图 0x3F8CA(cmd 0x20)→TX，未发现 TX 链反向调用 producer 的静态证据。",
+      "槽 0x3F048 清槽（写 0）站点未定位；vec 0x1B 对应的外设门控/事件源未解码。",
+      "簇任务 0x089632 的准入条件、与 RX 命令解析（0x0ACC32 / 0x3F15C 表）的关系未逐层解码。",
+      "0x08AEB4 独立入口引用不可回收（OPEN）：除作为 0x08AEB0 内部指令外，未见其它入口。"
+    ]
+  },
+  "boundaries": {
+    "new_qemu_runs": 0,
+    "scope": "纯静态反汇编/字面量回收 + 既有工件回放；未改 C/H、未重建、未下载、未刷真机、未做 git 写操作。",
+    "firmware": {
+      "A": "data/A3000111.bin @0x80000",
+      "B": "data/B3000112.bin @0x40000"
+    }
+  }
+}

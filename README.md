@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **208 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **211 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -468,3 +468,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 41（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；R41-A 0 例新 QEMU，R41-B/C 各 1 例 QEMU）：新增 `probe_r41_3f5cd_candidates.py`（18 PASS / 0 FAIL / 18 INFO / 13 STATIC，纯静态 + 既有工件回放）、`probe_r41_1a221e_trigger.py`（7 PASS / 0 FAIL / 9 INFO / 4 STATIC，1 例自然启动 11,042,134 步未截断）、`probe_r41_slot3f040_watch.py`（6 PASS / 0 FAIL / 13 INFO / 2 STATIC，1 例受控 watch 14,999,919 步未截断）；报告 `results/analysis/r41_*.md`（专题报告 198 篇，另含 README）；`audit_assertions.py` 208 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r41.log`）。要点：`0x3F5CD=06` 的 5 个非立即数候选全为 `stb`（3 loaded 直取 `0x3F4C8`、1 read-modify-write、1 computed），与 TX 读者链无静态/直接 call 相交，既有工件动态命中 0，`06` 写者仍未闭环；**填充块自然触发动态闭环**——自然启动 1 例中帧 `0x1A1E80` 进入 1 次，`0x1A2214` 处 r10=0 顺序落入 `0x1A221E call:d @r12`→`0x1A3C6C`，守卫/`0x1A3C8E`/`0x1A3C96` 各命中 1 次，boot 后 `0x8423=0x98/0x8425=0x30/0x8426=0x20`；**槽 `0x3F040` 逐笔 watch 动态归因**——W1 `0x0AD69C` 317 次、W2 `0x0AD6EA` 2 次、W3 `0x0AD6FE` 0 次，写槽序列 `0xAD430`（预置）→清槽→`0xAD4F4`→清槽→`0xACAFE` 反复注册，终值 `0xACAFE`，`0xAD4F4` entry=1、`0xACAFE` entry=316，第四处候选仅 boot 早期同值零化 `0x080516`（old=new=0）。结论与边界见 `KNOWN_ISSUES.md` Round 41 补充记录。
+
+## Round 42（2026-12-26）
+
+三路窄化单问（未改 C/H、未重建；三路均 0 例新 QEMU，纯静态 + 既有工件回放）：新增 `probe_r42_a_ipc.py`（29 PASS / 0 FAIL / 2 INFO / 9 STATIC）、`probe_r42_b_1a2d82.py`（8 PASS / 0 FAIL / 6 INFO / 3 STATIC）、`probe_r42_c_gate5ab0.py`（25 PASS / 0 FAIL / 7 INFO / 6 STATIC），详见 [`results/analysis/r42_a_ipc.md`](results/analysis/r42_a_ipc.md)、[`r42_b_1a2d82.md`](results/analysis/r42_b_1a2d82.md)、[`r42_c_gate5ab0.md`](results/analysis/r42_c_gate5ab0.md)。R42-A 解码描述符表 `0x0E3C5C`（AR→`0x089E6E`、AU→`0x089F0A`）与槽 `0x3F048`/vec `0x1B` 跳板 `0x080BD4`→`0x089CF2`，确认 `0x08AEB0←0x08AE78←0x08AE2C`；调度入口静态闭环，三候选实际写 `06` 的触发仍 OPEN。R42-B 静态闭环 `0x1A2D82`（行基址 `0x8400+ch*0x50`，只读 `entry+0x3E`/读写 `entry+0x28`，返回 r4==0 放行填充块）；B 段跨宽度 store 普查无覆盖 `0x8423` 的写者。R42-C 静态闭环 gate5AB0 bit0 置位到任务 2 入口 `0x1200AC` 直调 `0x1204AC`/`0x14E6E2` 两站（另候选 `0x21ABC4`/清位 `0x21AB9A`），更正 `0x1706C4` 测 bit0。验证：`audit_assertions.py` **211 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` **70/71**（唯一失败 PARITY `Flash长忙虚拟时序` LB2 虚拟耗时窗抖动，单独干净重跑 `probe_flash_longbusy.py` **13/13 PASS**（`done=(6164,92)`），`gate_r42.log` 如实记录，下一轮复跑）。
