@@ -1,4 +1,4 @@
-# 进展日志（Round 2–Round 27）
+# 进展日志（Round 2–Round 28）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
@@ -274,3 +274,10 @@
 
 - `qemu-fr/tools/gate_all.sh`：**70 维中 70 通过，0 SKIP，0 失败** + 1 维显式 `KNOWN-FLAKY`（Spansion 故障回归已知非确定，不计通过；含恒真断言审计/自测/夹具边界清点、R2/R3 新探针、负路径、SER50 位时序与 B-CPU CTR5C IPC 帧口/逐字节 RX/TX）。
 - 完整记录见 [`docs/cf-fw-update-chain.md`](cf-fw-update-chain.md) §6.8–§6.10、[`qemu-fr/docs/code-review-handover.md`](../qemu-fr/docs/code-review-handover.md) §9.38/§9.39。
+
+## Round 28（2026-12-25）
+
+- R28-A `r28_task8_cmd1aa.md`（44 PASS / 0 FAIL / 19 INFO）：cmd1 handler `0x082572` 仅比较帧头 `0x41A66..68` 三字节 == `0xAA`，成功 `set_flg(9,0x2000)` / 失败清 idx1 handler 槽并 `set_flg(9,0x4000)`；`0xAA AA AA` 自然填入路径未闭环；自然帧头 `FE 00 00` 走失败，`AA AA AA` 直写反事实走成功（诊断激励）；多帧注入仅受理一次。
+- R28-C `r28_flag9_upstream.md`（10 PASS / 0 FAIL / 20 INFO / 5 STATIC）：A 侧 timer ISR `0x080588` 按 `0x3F402..0x3F40D` 位域 cascade 门控；链 B 入口 `0x0808A0`（`0x3F40D` bit2）→`0x0822CE`；自然例计数 8→3 未归零，长窗口例归零唤醒回调 `0x08231A`；替身是否驱动门控 bit2 未闭环。
+- R28-B `r28_dev700_state3.md`（静态-only 18 PASS / 0 FAIL / 9 STATIC）：外层状态字为 32-bit `ld` 比较；R27 预置 ==3 未命中 `0x172BEA` 根因是内层计数字/字节字段未预置；4 个动态用例未跑，派发者仍未定位。
+- 验证：新增 3 探针/3 报告/3 工件目录；`audit_assertions.py` 166 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r28.log`）；清理 `~/d300work` 1.9G → 498M（保留 `B3000112.bin`、`ctx_*`、`gate_*.log`）。

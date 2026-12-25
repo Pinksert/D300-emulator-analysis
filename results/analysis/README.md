@@ -289,3 +289,10 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 ```
 
 相关的工程与逆向专题文档见 [`../../qemu-fr/docs/`](../../qemu-fr/docs/)，阶段/升级链归档见 [`../../docs/`](../../docs/)。
+## Round 28 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r28_task8_cmd1aa.md](r28_task8_cmd1aa.md) | 44 PASS / 0 FAIL / 19 INFO | cmd1 handler `0x082572` 仅比较帧头三字节 == `0xAA`（成功 0x2000 / 失败清槽+0x4000）；`0xAA AA AA` 自然来源未闭环 |
+| [r28_flag9_upstream.md](r28_flag9_upstream.md) | 10 PASS / 0 FAIL / 20 INFO / 5 STATIC | timer ISR `0x080588` 位域 cascade；链 B 入口 `0x0808A0`（`0x3F40D` bit2）；长窗口归零唤醒回调 |
+| [r28_dev700_state3.md](r28_dev700_state3.md) | 18 PASS / 0 FAIL / 9 STATIC（静态-only） | 外层状态字 32-bit 比较；==3 未命中根因内层计数/字节字段未预置；动态 4 例未跑 |
