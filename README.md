@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **178 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **181 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -428,3 +428,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 31（2026-12-25）
 
 四路只读取证（未改 C/H、未重建）：新增 `probe_r31_task8_tail.py`（9 PASS/0 FAIL/1379 INFO/4 STATIC）、`probe_r31_dev700_entry.py`（5 PASS/0 FAIL/30 INFO/14 STATIC）、`probe_r31_flag9_dispatch.py`（5 PASS/0 FAIL/12 INFO/8 STATIC）、`probe_r31_aux_state.py`（22 PASS/0 FAIL/3 INFO/6 STATIC）；报告 `results/analysis/r31_*.md`（专题报告 168 篇，另含 README）；`audit_assertions.py` 178 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 70/71（VNC 维因系统占用端口 5948 失败，`VDISPLAY2=49` 单维复跑通过，等效 71/71；`gate_r31.log`）。要点：Task8 第二遍 gate1 `0x41A56=0x20` 落空、gate2 `0x2C`（bit3=1）走 path_b，helper `0x0AD0B0` 位号实参 `R4=1` 来源未闭环，`0x0988DE` 簇属启动早期自治路径，位图仅 `0x3F8C6` bit2 改写；`0x0AD7BE` 实为 `0x0AD7C0`（经 `0x0AD752 call:d`），事件码表实为 18 项（更正 12 项）、索引 `0x3F4CA−0x20`，`0x3F407` bit7 自然主源仅 `0x0AD7FC` 一次；`0x17827E` 是 `0x17827A` 后 `enter #7` 续点、gate5AB0 自然 `0x09`（bit0=1，更正台账）、`0x21A228` 回写 AB0 并置 bit3；aux 订正 R30：`0x1A3D68` 取 bit5 且 27 为栈帧位移，`desc+0x100` 为只读器件状态、`[0x84A1]` 无 ROM 写者。结论与边界见 `KNOWN_ISSUES.md` Round 31 补充记录。
+
+## Round 32（2026-12-25）
+
+轻量只读轮（未改 C/H、未重建）：首轮宽任务因预算中止后重启为三支窄化单问，落地 3 探针 / 3 报告 / 3 工件（`probe_r32_task8_frame2.py` 21 PASS / 0 FAIL、`probe_r32_flag9_eventmap.py` 9 STATIC、`probe_r32_aux_84a1.py` 6 PASS / 0 FAIL），外加协调者静态补充 `results/analysis/r32_static_tables.md`。要点：Task8 第二帧首分岔钉死 PC `0x0ACC8C`（gate2 bit3：首遍 `0x41A56=0x24`→`0x0ACC90 call 0x0AD030` 校验消费，第二遍 `0x2C`→`0x0ACD58` path_b）；置位 `0x0AD442`、`0x0ACC50 bandl #0xF0` 只在 gate1 前清、首遍 bit3 靠诊断 poke `0x0ACC84` 清、第二/三遍区间无固件清位站点；proto `0x4184A` 高字节无重装。18 项 handler 静态结构映射、全表无编目 MMIO / vec ISR 引用，`0x3F407` bit7 判为内部事件/状态标志（不定名外设）。`[0x84A1]` 无直接立即数 ROM 写者（唯一引用读者 `0x1A3656`），自然末态 0，清零来自 `D300_COLD_RESET` memset + `PC=0x403AE`。`audit_assertions.py` 181 个探针 0 FAIL / 75 条既有 WARN；干净环境 `gate_all.sh` **71/71**（`gate_r32.log`，`env -u QEMU VDISPLAY=47 VDISPLAY2=49`）。结论与边界见 `KNOWN_ISSUES.md` Round 32 补充记录。

@@ -1,0 +1,1261 @@
+{
+ "meta": {
+  "probe": "probe_r32_task8_frame2.py",
+  "round": "32-A",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr": 1047552,
+  "r31_evidence": "results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+  "qemu_runs": 0,
+  "note": "诊断激励/内存反事实下的 QEMU 仿真回放；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "gate_dec": {
+   "0x0ACC32": {
+    "mn": "stm1",
+    "imm": null,
+    "target": null,
+    "v": {
+     "reglist-hi-st": 240
+    }
+   },
+   "0x0ACC72": {
+    "mn": "btstl",
+    "imm": null,
+    "target": null,
+    "v": {
+     "u4": 8,
+     "ri": 8
+    }
+   },
+   "0x0ACC74": {
+    "mn": "bne",
+    "imm": null,
+    "target": "0x0ACC84",
+    "v": {
+     "cc": 3,
+     "rel9": 7
+    }
+   },
+   "0x0ACC8C": {
+    "mn": "btstl",
+    "imm": null,
+    "target": null,
+    "v": {
+     "u4": 8,
+     "ri": 8
+    }
+   },
+   "0x0ACC8E": {
+    "mn": "bne",
+    "imm": null,
+    "target": "0x0ACD58",
+    "v": {
+     "cc": 3,
+     "rel9": 100
+    }
+   },
+   "0x0ACC90": {
+    "mn": "call",
+    "imm": null,
+    "target": "0x0AD030",
+    "v": {
+     "op5": 0,
+     "rel12": 463
+    }
+   },
+   "0x0ACD58": {
+    "mn": "ldi:20",
+    "imm": "0xAD74C",
+    "target": null,
+    "v": {
+     "i20": 710476,
+     "ri": 6
+    }
+   }
+  },
+  "verify_dec": {
+   "0x0AD030": {
+    "mn": "st",
+    "target": null,
+    "v": {
+     "ri": 8
+    }
+   },
+   "0x0AD03A": {
+    "mn": "ldi:20",
+    "target": null,
+    "v": {
+     "i20": 268362,
+     "ri": 6
+    }
+   },
+   "0x0AD040": {
+    "mn": "lduh",
+    "target": null,
+    "v": {
+     "rj": 6,
+     "ri": 0
+    }
+   },
+   "0x0AD042": {
+    "mn": "ldi:20",
+    "target": null,
+    "v": {
+     "i20": 268898,
+     "ri": 7
+    }
+   },
+   "0x0AD046": {
+    "mn": "cmp",
+    "target": null,
+    "v": {
+     "u4": 0,
+     "ri": 0
+    }
+   },
+   "0x0AD048": {
+    "mn": "ble",
+    "target": "0x0AD0A6",
+    "v": {
+     "cc": 12,
+     "rel9": 46
+    }
+   }
+  }
+ },
+ "gate_snap": {
+  "1": {
+   "entry8_step": 14906811,
+   "gate1_step": 15107153,
+   "gate2_step": 15240695,
+   "gate1_41A56": {
+    "old": "20",
+    "new": "20",
+    "pc": "0x0ACC4E",
+    "watch_pc": "0x000ACC50",
+    "step": 14906820,
+    "same": true
+   },
+   "gate2_41A56": {
+    "old": "2c",
+    "new": "24",
+    "pc": "0x0ACC84",
+    "watch_pc": "0x000ACC84",
+    "step": 15240681,
+    "same": false
+   },
+   "gate1_4184B": "03",
+   "gate2_4184B": "03"
+  },
+  "2": {
+   "entry8_step": 27207493,
+   "gate1_step": 27208398,
+   "gate2_step": 27341271,
+   "gate1_41A56": {
+    "old": "24",
+    "new": "20",
+    "pc": "0x0ACC4E",
+    "watch_pc": "0x000ACC50",
+    "step": 27207502,
+    "same": false
+   },
+   "gate2_41A56": {
+    "old": "20",
+    "new": "2c",
+    "pc": "0x0AD43E",
+    "watch_pc": "0x000AD442",
+    "step": 27340602,
+    "same": false
+   },
+   "gate1_4184B": "02",
+   "gate2_4184B": "03"
+  },
+  "3": {
+   "entry8_step": 39483808,
+   "gate1_step": 39484451,
+   "gate2_step": 39614614,
+   "gate1_41A56": {
+    "old": "2c",
+    "new": "20",
+    "pc": "0x0ACC4E",
+    "watch_pc": "0x000ACC50",
+    "step": 39483817,
+    "same": false
+   },
+   "gate2_41A56": {
+    "old": "20",
+    "new": "2c",
+    "pc": "0x0AD43E",
+    "watch_pc": "0x000AD442",
+    "step": 39614258,
+    "same": false
+   },
+   "gate1_4184B": "02",
+   "gate2_4184B": "03"
+  }
+ },
+ "sites": {
+  "1": {
+   "AD442_set": [
+    {
+     "step": 15240339,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "20",
+     "new": "2c",
+     "same": false,
+     "watch_pc": "0x000AD442",
+     "insn_pc": "0x0AD43E"
+    }
+   ],
+   "ACC50_clr": [
+    {
+     "step": 14906820,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "20",
+     "new": "20",
+     "same": true,
+     "watch_pc": "0x000ACC50",
+     "insn_pc": "0x0ACC4E"
+    }
+   ],
+   "ACC84_poke": [
+    {
+     "step": 15240681,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "2c",
+     "new": "24",
+     "same": false,
+     "watch_pc": "0x000ACC84",
+     "insn_pc": "0x0ACC84"
+    }
+   ],
+   "ACE5E_proto": [
+    {
+     "step": 14907113,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "00",
+     "new": "00",
+     "same": true,
+     "watch_pc": "0x000ACE5E",
+     "insn_pc": "0x0ACE5C"
+    }
+   ],
+   "AD360_inc": [
+    {
+     "step": 15106507,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "00",
+     "new": "01",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    },
+    {
+     "step": 15106726,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "01",
+     "new": "02",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    },
+    {
+     "step": 15106913,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "02",
+     "new": "03",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    }
+   ]
+  },
+  "2": {
+   "AD442_set": [
+    {
+     "step": 27340602,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "20",
+     "new": "2c",
+     "same": false,
+     "watch_pc": "0x000AD442",
+     "insn_pc": "0x0AD43E"
+    }
+   ],
+   "ACC50_clr": [
+    {
+     "step": 27207502,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "24",
+     "new": "20",
+     "same": false,
+     "watch_pc": "0x000ACC50",
+     "insn_pc": "0x0ACC4E"
+    }
+   ],
+   "ACC84_poke": [],
+   "ACE5E_proto": [
+    {
+     "step": 27207839,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "03",
+     "new": "00",
+     "same": false,
+     "watch_pc": "0x000ACE5E",
+     "insn_pc": "0x0ACE5C"
+    }
+   ],
+   "AD360_inc": [
+    {
+     "step": 27207933,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "00",
+     "new": "01",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    },
+    {
+     "step": 27208155,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "01",
+     "new": "02",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    },
+    {
+     "step": 27208451,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "02",
+     "new": "03",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    }
+   ]
+  },
+  "3": {
+   "AD442_set": [
+    {
+     "step": 39614258,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "20",
+     "new": "2c",
+     "same": false,
+     "watch_pc": "0x000AD442",
+     "insn_pc": "0x0AD43E"
+    }
+   ],
+   "ACC50_clr": [
+    {
+     "step": 39483817,
+     "addr": "0x041A56",
+     "size": 1,
+     "old": "2c",
+     "new": "20",
+     "same": false,
+     "watch_pc": "0x000ACC50",
+     "insn_pc": "0x0ACC4E"
+    }
+   ],
+   "ACC84_poke": [],
+   "ACE5E_proto": [
+    {
+     "step": 39483892,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "03",
+     "new": "00",
+     "same": false,
+     "watch_pc": "0x000ACE5E",
+     "insn_pc": "0x0ACE5C"
+    }
+   ],
+   "AD360_inc": [
+    {
+     "step": 39484018,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "00",
+     "new": "01",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    },
+    {
+     "step": 39484211,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "01",
+     "new": "02",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    },
+    {
+     "step": 39484519,
+     "addr": "0x04184B",
+     "size": 1,
+     "old": "02",
+     "new": "03",
+     "same": false,
+     "watch_pc": "0x000AD360",
+     "insn_pc": "0x0AD35E"
+    }
+   ]
+  }
+ },
+ "sequences": {
+  "1": [
+   {
+    "step": 14893025,
+    "addr": "0x041A56",
+    "old": "00",
+    "new": "80",
+    "same": false,
+    "insn_pc": "0x0ACC20",
+    "watch_pc": "0x000ACC22"
+   },
+   {
+    "step": 14906602,
+    "addr": "0x041A56",
+    "old": "80",
+    "new": "a0",
+    "same": false,
+    "insn_pc": "0x0ACB1E",
+    "watch_pc": "0x000ACB20"
+   },
+   {
+    "step": 14906603,
+    "addr": "0x041A56",
+    "old": "a0",
+    "new": "20",
+    "same": false,
+    "insn_pc": "0x0ACB20",
+    "watch_pc": "0x000ACB22"
+   },
+   {
+    "step": 14906820,
+    "addr": "0x041A56",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC4E",
+    "watch_pc": "0x000ACC50"
+   },
+   {
+    "step": 14906823,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC54",
+    "watch_pc": "0x000ACC56"
+   },
+   {
+    "step": 14906826,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC5A",
+    "watch_pc": "0x000ACC5C"
+   },
+   {
+    "step": 14907113,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0ACE5C",
+    "watch_pc": "0x000ACE5E"
+   },
+   {
+    "step": 14907113,
+    "addr": "0x04184B",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0ACE5C",
+    "watch_pc": "0x000ACE5E"
+   },
+   {
+    "step": 15106507,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 15106507,
+    "addr": "0x04184B",
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 15106526,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 15106726,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 15106726,
+    "addr": "0x04184B",
+    "old": "01",
+    "new": "02",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 15106739,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 15106913,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 15106913,
+    "addr": "0x04184B",
+    "old": "02",
+    "new": "03",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 15106926,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 15108041,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "30",
+    "same": false,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD422"
+   },
+   {
+    "step": 15240339,
+    "addr": "0x041A56",
+    "old": "20",
+    "new": "2c",
+    "same": false,
+    "insn_pc": "0x0AD43E",
+    "watch_pc": "0x000AD442"
+   },
+   {
+    "step": 15240349,
+    "addr": "0x041A57",
+    "old": "30",
+    "new": "20",
+    "same": false,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 15240681,
+    "addr": "0x041A56",
+    "old": "2c",
+    "new": "24",
+    "same": false,
+    "insn_pc": "0x0ACC84",
+    "watch_pc": "0x000ACC84"
+   },
+   {
+    "step": 15240681,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC84",
+    "watch_pc": "0x000ACC84"
+   },
+   {
+    "step": 15241796,
+    "addr": "0x041A56",
+    "old": "24",
+    "new": "04",
+    "same": false,
+    "insn_pc": "0x0AD74A",
+    "watch_pc": "0x000ACDB2"
+   }
+  ],
+  "2": [
+   {
+    "step": 27207091,
+    "addr": "0x041A56",
+    "old": "04",
+    "new": "84",
+    "same": false,
+    "insn_pc": "0x0ACC20",
+    "watch_pc": "0x000ACC22"
+   },
+   {
+    "step": 27207284,
+    "addr": "0x041A56",
+    "old": "84",
+    "new": "a4",
+    "same": false,
+    "insn_pc": "0x0ACB1E",
+    "watch_pc": "0x000ACB20"
+   },
+   {
+    "step": 27207285,
+    "addr": "0x041A56",
+    "old": "a4",
+    "new": "24",
+    "same": false,
+    "insn_pc": "0x0ACB20",
+    "watch_pc": "0x000ACB22"
+   },
+   {
+    "step": 27207502,
+    "addr": "0x041A56",
+    "old": "24",
+    "new": "20",
+    "same": false,
+    "insn_pc": "0x0ACC4E",
+    "watch_pc": "0x000ACC50"
+   },
+   {
+    "step": 27207505,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC54",
+    "watch_pc": "0x000ACC56"
+   },
+   {
+    "step": 27207508,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC5A",
+    "watch_pc": "0x000ACC5C"
+   },
+   {
+    "step": 27207839,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0ACE5C",
+    "watch_pc": "0x000ACE5E"
+   },
+   {
+    "step": 27207839,
+    "addr": "0x04184B",
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "insn_pc": "0x0ACE5C",
+    "watch_pc": "0x000ACE5E"
+   },
+   {
+    "step": 27207933,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 27207933,
+    "addr": "0x04184B",
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 27207952,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 27208155,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 27208155,
+    "addr": "0x04184B",
+    "old": "01",
+    "new": "02",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 27208168,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 27208451,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 27208451,
+    "addr": "0x04184B",
+    "old": "02",
+    "new": "03",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 27208464,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 27209037,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "30",
+    "same": false,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD422"
+   },
+   {
+    "step": 27340602,
+    "addr": "0x041A56",
+    "old": "20",
+    "new": "2c",
+    "same": false,
+    "insn_pc": "0x0AD43E",
+    "watch_pc": "0x000AD442"
+   },
+   {
+    "step": 27340612,
+    "addr": "0x041A57",
+    "old": "30",
+    "new": "20",
+    "same": false,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 27341310,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "28",
+    "same": false,
+    "insn_pc": "0x0AD4D8",
+    "watch_pc": "0x000AD4E6"
+   },
+   {
+    "step": 27341401,
+    "addr": "0x041A56",
+    "old": "2c",
+    "new": "0c",
+    "same": false,
+    "insn_pc": "0x0AD74A",
+    "watch_pc": "0x000ACDB2"
+   }
+  ],
+  "3": [
+   {
+    "step": 39475529,
+    "addr": "0x041A56",
+    "old": "0c",
+    "new": "8c",
+    "same": false,
+    "insn_pc": "0x0ACC20",
+    "watch_pc": "0x000ACC22"
+   },
+   {
+    "step": 39483599,
+    "addr": "0x041A56",
+    "old": "8c",
+    "new": "ac",
+    "same": false,
+    "insn_pc": "0x0ACB1E",
+    "watch_pc": "0x000ACB20"
+   },
+   {
+    "step": 39483600,
+    "addr": "0x041A56",
+    "old": "ac",
+    "new": "2c",
+    "same": false,
+    "insn_pc": "0x0ACB20",
+    "watch_pc": "0x000ACB22"
+   },
+   {
+    "step": 39483817,
+    "addr": "0x041A56",
+    "old": "2c",
+    "new": "20",
+    "same": false,
+    "insn_pc": "0x0ACC4E",
+    "watch_pc": "0x000ACC50"
+   },
+   {
+    "step": 39483820,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC54",
+    "watch_pc": "0x000ACC56"
+   },
+   {
+    "step": 39483823,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0ACC5A",
+    "watch_pc": "0x000ACC5C"
+   },
+   {
+    "step": 39483892,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0ACE5C",
+    "watch_pc": "0x000ACE5E"
+   },
+   {
+    "step": 39483892,
+    "addr": "0x04184B",
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "insn_pc": "0x0ACE5C",
+    "watch_pc": "0x000ACE5E"
+   },
+   {
+    "step": 39484018,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 39484018,
+    "addr": "0x04184B",
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 39484037,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 39484211,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 39484211,
+    "addr": "0x04184B",
+    "old": "01",
+    "new": "02",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 39484224,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 39484519,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 39484519,
+    "addr": "0x04184B",
+    "old": "02",
+    "new": "03",
+    "same": false,
+    "insn_pc": "0x0AD35E",
+    "watch_pc": "0x000AD360"
+   },
+   {
+    "step": 39484532,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 39485103,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "30",
+    "same": false,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD422"
+   },
+   {
+    "step": 39614258,
+    "addr": "0x041A56",
+    "old": "20",
+    "new": "2c",
+    "same": false,
+    "insn_pc": "0x0AD43E",
+    "watch_pc": "0x000AD442"
+   },
+   {
+    "step": 39614268,
+    "addr": "0x041A57",
+    "old": "30",
+    "new": "20",
+    "same": false,
+    "insn_pc": "0x0AD414",
+    "watch_pc": "0x000AD416"
+   },
+   {
+    "step": 39614653,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "28",
+    "same": false,
+    "insn_pc": "0x0AD4D8",
+    "watch_pc": "0x000AD4E6"
+   },
+   {
+    "step": 39614744,
+    "addr": "0x041A56",
+    "old": "2c",
+    "new": "0c",
+    "same": false,
+    "insn_pc": "0x0AD74A",
+    "watch_pc": "0x000ACDB2"
+   }
+  ]
+ },
+ "r31_case": {
+  "total_steps": 39995520,
+  "truncated": false,
+  "counts": {
+   "c_0988E2": 1,
+   "c_098924": 1,
+   "c_098990": 1,
+   "c_0A156C": 1,
+   "c_0A157C": 1,
+   "c_0A1758": 1,
+   "entry8": 3,
+   "u3_isr": 9,
+   "t8_rx": 15,
+   "wup8": 9,
+   "gate1": 3,
+   "canwup": 3,
+   "slp2": 3,
+   "pregate": 3,
+   "gate2": 3,
+   "fwd_call": 1,
+   "v_ad030": 1,
+   "helper_call": 1,
+   "helper_set": 1,
+   "helper_orb": 1,
+   "chgpri_int": 1,
+   "disp_call": 1,
+   "disp": 1,
+   "cmd1": 1,
+   "helper_clr": 1,
+   "path_b": 2
+  },
+  "steps": {
+   "c_0988E2": [
+    13985498
+   ],
+   "c_098924": [
+    13985499
+   ],
+   "c_098990": [
+    13985536
+   ],
+   "c_0A156C": [
+    13985537
+   ],
+   "c_0A157C": [
+    13985544
+   ],
+   "c_0A1758": [
+    13985546
+   ],
+   "entry8": [
+    14906811,
+    27207493,
+    39483808
+   ],
+   "u3_isr": [
+    15106477,
+    15106696,
+    15106883,
+    27207903,
+    27208125,
+    27208421,
+    39483988,
+    39484181,
+    39484476
+   ],
+   "t8_rx": [
+    15106521,
+    15106734,
+    15106921,
+    15108036,
+    15240344,
+    27207947,
+    27208163,
+    27208459,
+    27209032,
+    27340607,
+    39484032,
+    39484219,
+    39484527,
+    39485098,
+    39614263
+   ],
+   "wup8": [
+    15106563,
+    15106776,
+    15106963,
+    27207989,
+    27208205,
+    27208501,
+    39484074,
+    39484261,
+    39484569
+   ],
+   "gate1": [
+    15107153,
+    27208398,
+    39484451
+   ],
+   "canwup": [
+    15107948,
+    27208944,
+    39485010
+   ],
+   "slp2": [
+    15108098,
+    27209094,
+    39485160
+   ],
+   "pregate": [
+    15240681,
+    27341257,
+    39614600
+   ],
+   "gate2": [
+    15240695,
+    27341271,
+    39614614
+   ],
+   "fwd_call": [
+    15240697
+   ],
+   "v_ad030": [
+    15240698
+   ],
+   "helper_call": [
+    15240789
+   ],
+   "helper_set": [
+    15240791
+   ],
+   "helper_orb": [
+    15240802
+   ],
+   "chgpri_int": [
+    15240812
+   ],
+   "disp_call": [
+    15240980
+   ],
+   "disp": [
+    15240981
+   ],
+   "cmd1": [
+    15241001
+   ],
+   "helper_clr": [
+    15241668
+   ],
+   "path_b": [
+    27341273,
+    39614616
+   ]
+  }
+ },
+ "fork": {
+  "first_diff_pc": "0x0ACC8C",
+  "field": "0x41A56 bit3（btstl #8 R8，R8=0x41A56）",
+  "pass1": {
+   "value": "24",
+   "bit3": 0,
+   "branch": "0x0ACC90 校验段（成功消费）"
+  },
+  "pass2": {
+   "value": "2c",
+   "bit3": 1,
+   "branch": "0x0ACD58 path_b（不消费）"
+  },
+  "set_site": "0x0AD442（borl #0xC，20→2c）",
+  "clear_site_normal": "0x0ACC50（bandl #0xF0，入口 gate1 前一次）",
+  "clear_site_pass1": "诊断 poke 0x0ACC84（2c→24，非固件）",
+  "proto_high_byte": "0x4184A 全程 00，无重装",
+  "proto_low_byte": "0x0ACE5E 清零；0x0AD360 逐 RX 字节 +1"
+ },
+ "counts": {
+  "passed": 21,
+  "failed": 0,
+  "info": 11,
+  "static": 1
+ },
+ "infos": [
+  [
+   "static",
+   "Task8 入口 R8=0x41A56、R10=0x41A5E、R11=0x41A60；0x0ACC50 bandl #0 清 0x41A56 低 nibble"
+  ],
+  [
+   "proto_pass1",
+   "4184B: 清零笔=[('00', '->', '00', 14907113)] 增量笔=3 序列=[('00', '->', '01', 15106507), ('01', '->', '02', 15106726), ('02', '->', '03', 15106913)]"
+  ],
+  [
+   "proto_pass2",
+   "4184B: 清零笔=[('03', '->', '00', 27207839)] 增量笔=3 序列=[('00', '->', '01', 27207933), ('01', '->', '02', 27208155), ('02', '->', '03', 27208451)]"
+  ],
+  [
+   "proto_pass3",
+   "4184B: 清零笔=[('03', '->', '00', 39483892)] 增量笔=3 序列=[('00', '->', '01', 39484018), ('01', '->', '02', 39484211), ('02', '->', '03', 39484519)]"
+  ],
+  [
+   "gate_snap_pass1",
+   "{\"entry8_step\": 14906811, \"gate1_step\": 15107153, \"gate2_step\": 15240695, \"gate1_41A56\": {\"old\": \"20\", \"new\": \"20\", \"pc\": \"0x0ACC4E\", \"watch_pc\": \"0x000ACC50\", \"step\": 14906820, \"same\": true}, \"gate2_41A56\": {\"old\": \"2c\", \"new\": \"24\", \"pc\": \"0x0ACC84\", \"watch_pc\": \"0x000ACC84\", \"step\": 15240681, \"same\": false}, \"gate1_4184B\": \"03\", \"gate2_4184B\": \"03\"}"
+  ],
+  [
+   "gate_snap_pass2",
+   "{\"entry8_step\": 27207493, \"gate1_step\": 27208398, \"gate2_step\": 27341271, \"gate1_41A56\": {\"old\": \"24\", \"new\": \"20\", \"pc\": \"0x0ACC4E\", \"watch_pc\": \"0x000ACC50\", \"step\": 27207502, \"same\": false}, \"gate2_41A56\": {\"old\": \"20\", \"new\": \"2c\", \"pc\": \"0x0AD43E\", \"watch_pc\": \"0x000AD442\", \"step\": 27340602, \"same\": false}, \"gate1_4184B\": \"02\", \"gate2_4184B\": \"03\"}"
+  ],
+  [
+   "gate_snap_pass3",
+   "{\"entry8_step\": 39483808, \"gate1_step\": 39484451, \"gate2_step\": 39614614, \"gate1_41A56\": {\"old\": \"2c\", \"new\": \"20\", \"pc\": \"0x0ACC4E\", \"watch_pc\": \"0x000ACC50\", \"step\": 39483817, \"same\": false}, \"gate2_41A56\": {\"old\": \"20\", \"new\": \"2c\", \"pc\": \"0x0AD43E\", \"watch_pc\": \"0x000AD442\", \"step\": 39614258, \"same\": false}, \"gate1_4184B\": \"02\", \"gate2_4184B\": \"03\"}"
+  ],
+  [
+   "fork",
+   "首个分岔判定 PC=0x0ACC8C（gate2 btstl #8 R8=0x41A56 bit3）：第一遍现场 0x24 bit3=0 → bne 不命中 → 0x0ACC90 校验段；第二遍现场 0x2C bit3=1 → bne 命中 → 0x0ACD58 path_b。"
+  ],
+  [
+   "source",
+   "bit3 置位站点=0x0AD442（函数 0x0AD430 borl #0xC，20→2c）；bit3 常规清站点=0x0ACC50（bandl #0xF0）仅在入口 gate1 前运行一次；gate1→gate2 区间第一遍 bit3 由诊断 poke（0x0ACC84，2c→24）清掉，第二遍该区间无固件清位站点、poke 已消耗 → bit3 未再被清。"
+  ],
+  [
+   "boundary",
+   "poke 直改 RAM / D300_WATCH 影子区 / 手工 UART3 三帧均为诊断激励；不等同自然协议帧、真机行为或自然启动。"
+  ],
+  [
+   "boundary",
+   "本轮 0 例 QEMU 动态运行；动态证据为 R31 保留工件回放；探针未刷写机身固件。"
+  ]
+ ]
+}

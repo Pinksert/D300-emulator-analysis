@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 169 篇（含本 README；专题报告 168 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 172 篇（含本 README；专题报告 171 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 168 篇报告）
+## 主题索引（全部 171 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -323,3 +323,12 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r31_dev700_entry.md](r31_dev700_entry.md) | 5 PASS / 0 FAIL / 30 INFO / 14 STATIC | `0x17827E` 为 `0x17827A` 后 `enter #7` 续点；两函数仅在描述符表 `0x1CA6B0`；gate5AB0 自然 `0x09`（bit0=1）、`0x21A228` 回写 AB0 并置 bit3、`0x1706C4` 只读测试（更正 R30）；绝对 bit0 置位点 0 |
 | [r31_flag9_dispatch.md](r31_flag9_dispatch.md) | 5 PASS / 0 FAIL / 12 INFO / 8 STATIC | `0x0AD7BE` 实为入口 `0x0AD7C0`，经 `0x0AD752 call:d` 进入；事件码表 `0x0E6CC8..` 实为 18 项（更正 12 项）、索引 `0x3F4CA−0x20`；`0x3F407` bit7 自然主源仅 `0x0AD7FC` 一次 |
 | [r31_aux_state.md](r31_aux_state.md) | 22 PASS / 0 FAIL / 3 INFO / 6 STATIC | 订正 R30：`0x1A3D68` 提取 bit5（非 bits7:6），27 为 `R14` 栈帧位移（非常量）；`desc+0x100` 为 CF/第二通道只读状态（模型无翻转旋钮）；`[0x84A1]` 无 ROM 写者；watch 不穿透 SDRAM 边界 |
+
+## Round 32 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r32_task8_frame2.md](r32_task8_frame2.md) | 21 PASS / 0 FAIL / 11 INFO / 1 STATIC | Task8 第二帧首分岔钉死 PC `0x0ACC8C`（gate2 bit3）：首遍 `0x41A56=0x24`→`0x0AD030` 校验消费，第二遍 `0x2C`→path_b；置位 `0x0AD442`、`0x0ACC50` 只在 gate1 前清、首遍靠 poke `0x0ACC84` 清；proto `0x4184A` 高字节无重装 |
+| [r32_flag9_eventmap.md](r32_flag9_eventmap.md) | 0 PASS / 0 FAIL / 9 STATIC / 2 INFO | 纯静态：18 项 handler 结构映射；均只操作 RAM 状态块/固件内嵌表，无编目 MMIO、无 vec ISR 引用；`0x3F407` bit7 判为内部事件/状态标志（不定名外设） |
+| [r32_aux_84a1.md](r32_aux_84a1.md) | 6 PASS / 0 FAIL / 2 INFO / 3 STATIC | `[0x84A1]` 无直接立即数 ROM 写者（唯一引用读者 `0x1A3656`），自然末态 0；清零 `D300_COLD_RESET` memset + `PC=0x403AE`；`[0x84A1]==1` 走 `desc+0xC/+0x10` 分支 |
+| [r32_static_tables.md](r32_static_tables.md) | 纯静态（无探针、无动态） | A 侧事件码表 `0x0E6CC8` 18 项 handler 全列；B 侧 (key, handler) 表 `0x1CA570..0x1CA768` 64 项（`0x1CA6D0: 0xFD800000→0x17827A`、`0x1CA6D8: 0xFC810000→0x178B92`）；表边界立即数 4 处；候选 walker 段 `0x179270`/`0x178FD8`（调用 `0x175A82`，未闭环） |
