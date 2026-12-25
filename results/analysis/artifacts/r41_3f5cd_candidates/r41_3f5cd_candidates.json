@@ -1,0 +1,490 @@
+{
+ "meta": {
+  "probe": "probe_r41_3f5cd_candidates.py",
+  "round": "41-A",
+  "fw_a": "A3000111.bin",
+  "base_a": 524288,
+  "fw_b": "B3000112.bin",
+  "base_b": 262144,
+  "qemu_runs": 0,
+  "target": "0x03F5CD",
+  "payload": "0x03F4C8",
+  "boundary": "只读静态反汇编 + 既有工件/快照回放；不新起受控实跑（R40 1 例 15M 步窗口未见 0x3F5CD 变值写）。诊断激励下观测，不等同自然启动/真机时序；未刷写机身固件。"
+ },
+ "static": {
+  "target_in_firmware": {
+   "in_a": false,
+   "in_b": false
+  },
+  "candidates": [
+   {
+    "pc": "0x08859E",
+    "seg": "A",
+    "mn": "stb",
+    "src": "r0",
+    "base_reg": "r12",
+    "src_kind": "computed",
+    "src_detail": "add2@0x08859C",
+    "func": "0x0884FE",
+    "func_end": "0x0885A4",
+    "prev_epilogue": null,
+    "prologue": "stm1",
+    "epilogue": "ret",
+    "low_ram_slots": [
+     "0x3F4C8",
+     "0x3F5CD",
+     "0x3F5D5",
+     "0x3F7C6",
+     "0x3F7C8",
+     "0x3F7C9"
+    ],
+    "payload_ref_0x3F4C8": true,
+    "self_read_target": null,
+    "direct_callers": [
+     {
+      "pc": "0x08830A",
+      "kind": "rel12_call"
+     },
+     {
+      "pc": "0x08835A",
+      "kind": "rel12_call"
+     }
+    ],
+    "ldi_entry_refs": [],
+    "rawptr_A": [],
+    "rawptr_B": [],
+    "role": "computed_arith",
+    "verdict": "静态旁证弱：源寄存器由算术运算（sub/add2 等）合成，不直接来自载荷缓冲 0x3F4C8；与载荷长度提取路径不直接相符。"
+   },
+   {
+    "pc": "0x089CFE",
+    "seg": "A",
+    "mn": "stb",
+    "src": "r0",
+    "base_reg": "r4",
+    "src_kind": "computed",
+    "src_detail": "add2@0x089CFC",
+    "func": "0x089CF2",
+    "func_end": "0x089D3A",
+    "prev_epilogue": "0x089CF0",
+    "prologue": "ldi:20",
+    "epilogue": "ret",
+    "low_ram_slots": [
+     "0x3F10C",
+     "0x3F5CD"
+    ],
+    "payload_ref_0x3F4C8": false,
+    "self_read_target": "0x089CF6",
+    "direct_callers": [],
+    "ldi_entry_refs": [
+     "0x0883B4",
+     "0x0897A4"
+    ],
+    "rawptr_A": [],
+    "rawptr_B": [],
+    "role": "read_modify_write",
+    "verdict": "静态旁证弱：例程内先读回 0x3F5CD 再写回（读改写），不是从载荷缓冲 0x3F4C8 直取字节；与长度写入路径相关性弱于 loaded 站点。"
+   },
+   {
+    "pc": "0x089E8E",
+    "seg": "A",
+    "mn": "stb",
+    "src": "r0",
+    "base_reg": "r7",
+    "src_kind": "loaded",
+    "src_detail": "ldub [r6]@0x089E88",
+    "func": "0x089E6E",
+    "func_end": "0x089EAA",
+    "prev_epilogue": "0x089E6C",
+    "prologue": "ldi:20",
+    "epilogue": "ret",
+    "low_ram_slots": [
+     "0x3F4C8",
+     "0x3F5CD"
+    ],
+    "payload_ref_0x3F4C8": true,
+    "self_read_target": "0x089E90",
+    "direct_callers": [],
+    "ldi_entry_refs": [],
+    "rawptr_A": [
+     "0x0E3C60"
+    ],
+    "rawptr_B": [],
+    "role": "payload_byte_to_length",
+    "verdict": "静态旁证：源为运行期加载且所在例程引用载荷缓冲 0x3F4C8，形态与 RX/帧解析侧把载荷字节写入长度字段 0x3F5CD 一致；但静态不能证明该站点专门/仅服务 cmd 0x20，既有 trace 亦未命中。"
+   },
+   {
+    "pc": "0x089F50",
+    "seg": "A",
+    "mn": "stb",
+    "src": "r0",
+    "base_reg": "r12",
+    "src_kind": "loaded",
+    "src_detail": "ldub [r4]@0x089F4A",
+    "func": "0x089F0A",
+    "func_end": "0x089F7E",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": [
+     "0x3F4C8",
+     "0x3F5CD",
+     "0x3FC90"
+    ],
+    "payload_ref_0x3F4C8": true,
+    "self_read_target": null,
+    "direct_callers": [],
+    "ldi_entry_refs": [],
+    "rawptr_A": [
+     "0x0E3C84"
+    ],
+    "rawptr_B": [],
+    "role": "payload_byte_to_length",
+    "verdict": "静态旁证：源为运行期加载且所在例程引用载荷缓冲 0x3F4C8，形态与 RX/帧解析侧把载荷字节写入长度字段 0x3F5CD 一致；但静态不能证明该站点专门/仅服务 cmd 0x20，既有 trace 亦未命中。"
+   },
+   {
+    "pc": "0x08AEEC",
+    "seg": "A",
+    "mn": "stb",
+    "src": "r9",
+    "base_reg": "r12",
+    "src_kind": "loaded",
+    "src_detail": "ldub [r5]@0x08AEE6",
+    "func": "0x08AEB4",
+    "func_end": "0x08AF38",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": [
+     "0x3F114",
+     "0x3F4C8",
+     "0x3F5CD"
+    ],
+    "payload_ref_0x3F4C8": true,
+    "self_read_target": null,
+    "direct_callers": [],
+    "ldi_entry_refs": [],
+    "rawptr_A": [],
+    "rawptr_B": [],
+    "role": "payload_byte_to_length",
+    "verdict": "静态旁证：源为运行期加载且所在例程引用载荷缓冲 0x3F4C8，形态与 RX/帧解析侧把载荷字节写入长度字段 0x3F5CD 一致；但静态不能证明该站点专门/仅服务 cmd 0x20，既有 trace 亦未命中。"
+   }
+  ],
+  "candidates_total": 5,
+  "reader_anchors": [
+   {
+    "pc": "0x0ACE44",
+    "func": "0x0ACDC0",
+    "func_end": "0x0ACE46",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": [
+     "0x3F8C6"
+    ]
+   },
+   {
+    "pc": "0x0ACE7C",
+    "func": "0x0ACE4E",
+    "func_end": "0x0ACEA4",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": []
+   },
+   {
+    "pc": "0x0ACF22",
+    "func": "0x0ACEF6",
+    "func_end": "0x0ACF98",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": [
+     "0x3F4C8",
+     "0x3F5CD"
+    ]
+   },
+   {
+    "pc": "0x0ACF26",
+    "func": "0x0ACEF6",
+    "func_end": "0x0ACF98",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": [
+     "0x3F4C8",
+     "0x3F5CD"
+    ]
+   },
+   {
+    "pc": "0x0ACF2A",
+    "func": "0x0ACEF6",
+    "func_end": "0x0ACF98",
+    "prev_epilogue": null,
+    "prologue": "enter",
+    "epilogue": "leave",
+    "low_ram_slots": [
+     "0x3F4C8",
+     "0x3F5CD"
+    ]
+   },
+   {
+    "pc": "0x0ACFB0",
+    "func": "0x0ACFA0",
+    "func_end": "0x0ACFC0",
+    "prev_epilogue": "0x0ACF9E",
+    "prologue": "ldi:20",
+    "epilogue": "ret:d",
+    "low_ram_slots": []
+   }
+  ],
+  "cand_entries": [
+   "0x0884FE",
+   "0x089CF2",
+   "0x089E6E",
+   "0x089F0A",
+   "0x08AEB4"
+  ],
+  "anchor_entries": [
+   "0x0ACDC0",
+   "0x0ACE4E",
+   "0x0ACEF6",
+   "0x0ACFA0"
+  ],
+  "cross_direct_calls": []
+ },
+ "replay": {
+  "dynamic_hits": {
+   "0x08859E": [],
+   "0x089F0A": [],
+   "0x08AEEC": [],
+   "0x089E8E": [],
+   "0x089E6E": [],
+   "0x089F50": [],
+   "0x089CF2": [],
+   "0x08AEB4": [],
+   "0x0884FE": [],
+   "0x089CFE": []
+  },
+  "static_mentions": {
+   "0x08859E": [
+    [
+     "r30_task8_nextgate.json",
+     "addr",
+     "0x08859E"
+    ],
+    [
+     "r40_3f5cd_writer.json",
+     "pc",
+     "0x08859E"
+    ]
+   ],
+   "0x089F0A": [
+    [
+     "r40_3f5cd_writer.json",
+     "func",
+     "0x089F0A"
+    ]
+   ],
+   "0x08AEEC": [
+    [
+     "r30_task8_nextgate.json",
+     "addr",
+     "0x08AEEC"
+    ],
+    [
+     "r40_3f5cd_writer.json",
+     "pc",
+     "0x08AEEC"
+    ]
+   ],
+   "0x089E8E": [
+    [
+     "r30_task8_nextgate.json",
+     "addr",
+     "0x089E8E"
+    ],
+    [
+     "r40_3f5cd_writer.json",
+     "pc",
+     "0x089E8E"
+    ]
+   ],
+   "0x089E6E": [
+    [
+     "r30_task8_nextgate.json",
+     "load_pc",
+     "0x089E6E"
+    ]
+   ],
+   "0x089F50": [
+    [
+     "r30_task8_nextgate.json",
+     "addr",
+     "0x089F50"
+    ],
+    [
+     "r40_3f5cd_writer.json",
+     "pc",
+     "0x089F50"
+    ]
+   ],
+   "0x089CF2": [
+    [
+     "r30_task8_nextgate.json",
+     "load_pc",
+     "0x089CF2"
+    ],
+    [
+     "r39_byte06_src.json",
+     "pc",
+     "0x089CF2"
+    ],
+    [
+     "r39_byte06_src.json",
+     "pc",
+     "0x089CF2"
+    ]
+   ],
+   "0x08AEB4": [
+    [
+     "r40_3f5cd_writer.json",
+     "func",
+     "0x08AEB4"
+    ]
+   ],
+   "0x0884FE": [
+    [
+     "r30_task8_nextgate.json",
+     "fn",
+     "0x0884FE"
+    ],
+    [
+     "r31_task8_tail.json",
+     "fn",
+     "0x0884FE"
+    ],
+    [
+     "r40_3f5cd_writer.json",
+     "func",
+     "0x0884FE"
+    ]
+   ],
+   "0x089CFE": [
+    [
+     "r30_task8_nextgate.json",
+     "addr",
+     "0x089CFE"
+    ],
+    [
+     "r40_3f5cd_writer.json",
+     "pc",
+     "0x089CFE"
+    ]
+   ]
+  },
+  "dynamic_hits_total": 0,
+  "static_mentions_total": 19,
+  "note": "保留工件不含逐步指令 trace（R31 keep_trace=False）；ctx_*.raw 为 RAM 快照、ctx_*.json 为单步 pc/寄存器快照；watch 事件仅含 watch_pc/insn_pc。"
+ },
+ "conclusion": {
+  "payload_extract": [
+   "0x089E8E",
+   "0x089F50",
+   "0x08AEEC"
+  ],
+  "read_modify_write": [
+   "0x089CFE"
+  ],
+  "computed_arith": [
+   "0x08859E"
+  ],
+  "chain_intersection": "候选例程与 TX 读者链（0xACE44/0xACE7C/0xACF22/0xACF26/0xACF2A/0xACFB0）静态上既无同函数 入口交集，也无相对 call 直接相交；两侧经共享低 RAM 字段 0x3F5CD/0x3F4C8 间接相连（RX 写字段 → TX 读字段）。",
+  "unresolved": [
+   "三个 loaded 站点中哪一个在 cmd 0x20（或其它变长命令）下实际把 0x3F5CD 置成 06：静态不可判定，既有 trace 未命中。",
+   "0x89CF2/0x89E6E/0x89F0A/0x8AEB4 经哪张调度表/向量/回调槽间接进入（R38 已记 TX 簇入口直接 call=0、ROM 指针=0）。",
+   "0x8859E 计算差值的原始来源字段（0x3F7C8 族）语义未还原。",
+   "寄存器间接、基址不可回收的写站点仍未覆盖，本清单为下界。"
+  ]
+ },
+ "counts": {
+  "passed": 18,
+  "failed": 0,
+  "info": 18,
+  "static": 13
+ },
+ "infos": [
+  [
+   "segments",
+   "A 段 233072 指令 @[0x080000,0x100002)；B 段 3543642 指令 @[0x040000,0x740000)。"
+  ],
+  [
+   "candidate",
+   "0x08859E func=0x0884FE..0x0885A4 src=r0(computed) slots=['0x3f4c8', '0x3f5cd', '0x3f5d5', '0x3f7c6', '0x3f7c8', '0x3f7c9'] role=computed_arith"
+  ],
+  [
+   "caller",
+   "0x08859E 入口 0x0884FE：直接 call=[{'pc': '0x08830A', 'kind': 'rel12_call'}, {'pc': '0x08835A', 'kind': 'rel12_call'}]；ldi 载入入口=[]；ROM 指针 A=[] B=[]"
+  ],
+  [
+   "candidate",
+   "0x089CFE func=0x089CF2..0x089D3A src=r0(computed) slots=['0x3f10c', '0x3f5cd'] role=read_modify_write"
+  ],
+  [
+   "caller",
+   "0x089CFE 入口 0x089CF2：直接 call=[]；ldi 载入入口=['0x0883B4', '0x0897A4']；ROM 指针 A=[] B=[]"
+  ],
+  [
+   "candidate",
+   "0x089E8E func=0x089E6E..0x089EAA src=r0(loaded) slots=['0x3f4c8', '0x3f5cd'] role=payload_byte_to_length"
+  ],
+  [
+   "caller",
+   "0x089E8E 入口 0x089E6E：直接 call=[]；ldi 载入入口=[]；ROM 指针 A=['0x0E3C60'] B=[]"
+  ],
+  [
+   "candidate",
+   "0x089F50 func=0x089F0A..0x089F7E src=r0(loaded) slots=['0x3f4c8', '0x3f5cd', '0x3fc90'] role=payload_byte_to_length"
+  ],
+  [
+   "caller",
+   "0x089F50 入口 0x089F0A：直接 call=[]；ldi 载入入口=[]；ROM 指针 A=['0x0E3C84'] B=[]"
+  ],
+  [
+   "candidate",
+   "0x08AEEC func=0x08AEB4..0x08AF38 src=r9(loaded) slots=['0x3f114', '0x3f4c8', '0x3f5cd'] role=payload_byte_to_length"
+  ],
+  [
+   "caller",
+   "0x08AEEC 入口 0x08AEB4：直接 call=[]；ldi 载入入口=[]；ROM 指针 A=[] B=[]"
+  ],
+  [
+   "reader_anchor",
+   "读者站点 0x0ACE44 位于函数 [0x0ACDC0..0x0ACE46]"
+  ],
+  [
+   "reader_anchor",
+   "读者站点 0x0ACE7C 位于函数 [0x0ACE4E..0x0ACEA4]"
+  ],
+  [
+   "reader_anchor",
+   "读者站点 0x0ACF22 位于函数 [0x0ACEF6..0x0ACF98]"
+  ],
+  [
+   "reader_anchor",
+   "读者站点 0x0ACF26 位于函数 [0x0ACEF6..0x0ACF98]"
+  ],
+  [
+   "reader_anchor",
+   "读者站点 0x0ACF2A 位于函数 [0x0ACEF6..0x0ACF98]"
+  ],
+  [
+   "reader_anchor",
+   "读者站点 0x0ACFB0 位于函数 [0x0ACFA0..0x0ACFC0]"
+  ],
+  [
+   "replay",
+   "工件 JSON/watch_pc/insn_pc 与 ctx 快照 pc 的动态命中 n=0；其余静态字段/日志中的站点提及 n=19（静态普查引用，非执行事件）。"
+  ]
+ ]
+}

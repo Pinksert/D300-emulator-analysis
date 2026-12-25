@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **205 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **208 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -464,3 +464,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 40（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r40_3f5cd_writer.py`（9 PASS / 0 FAIL / 35 INFO / 8 STATIC，1 例受控实跑 14,998,761 步未截断、duration 3s 停，watch `0x3F5CD`）、`probe_r40_8423_writer.py`（9 PASS / 0 FAIL / 2 INFO / 6 STATIC，纯静态，0 例新 QEMU）、`probe_r40_slot3f040_vals.py`（13 PASS / 0 FAIL / 12 INFO / 6 STATIC，纯静态 + 回放，0 例新 QEMU）；报告 `results/analysis/r40_*.md`（专题报告 195 篇，另含 README）；`audit_assertions.py` 205 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r40.log`）。要点：`0x3F5CD` 可回收写者 15（10 处写立即数 1/2/3，5 处非立即数候选），实跑窗口无变值写，`06` 写者仍未闭环；`0x8423=0x98` 可回收定点写者 A=0/B=0，填充块唯一静态回收调用点 `0x1A221E call:d @r12`（loader `0x1A2218 ldi:32 r12=0x1A3C6C`，条件 `r10≠0` 跳过），自然进入无直接证据；槽 `0x3F040` 无第四处写者，`0x0AD4F4`/`0x0ACAFE` 均经 `0xAD67C` 注册入槽，R38 回放 R0=`0xAD430`×1、`0xAD4F4`×1、`0xACAFE`×30。结论与边界见 `KNOWN_ISSUES.md` Round 40 补充记录。
+
+## Round 41（2026-12-26）
+
+三路窄化单问（未改 C/H、未重建；R41-A 0 例新 QEMU，R41-B/C 各 1 例 QEMU）：新增 `probe_r41_3f5cd_candidates.py`（18 PASS / 0 FAIL / 18 INFO / 13 STATIC，纯静态 + 既有工件回放）、`probe_r41_1a221e_trigger.py`（7 PASS / 0 FAIL / 9 INFO / 4 STATIC，1 例自然启动 11,042,134 步未截断）、`probe_r41_slot3f040_watch.py`（6 PASS / 0 FAIL / 13 INFO / 2 STATIC，1 例受控 watch 14,999,919 步未截断）；报告 `results/analysis/r41_*.md`（专题报告 198 篇，另含 README）；`audit_assertions.py` 208 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r41.log`）。要点：`0x3F5CD=06` 的 5 个非立即数候选全为 `stb`（3 loaded 直取 `0x3F4C8`、1 read-modify-write、1 computed），与 TX 读者链无静态/直接 call 相交，既有工件动态命中 0，`06` 写者仍未闭环；**填充块自然触发动态闭环**——自然启动 1 例中帧 `0x1A1E80` 进入 1 次，`0x1A2214` 处 r10=0 顺序落入 `0x1A221E call:d @r12`→`0x1A3C6C`，守卫/`0x1A3C8E`/`0x1A3C96` 各命中 1 次，boot 后 `0x8423=0x98/0x8425=0x30/0x8426=0x20`；**槽 `0x3F040` 逐笔 watch 动态归因**——W1 `0x0AD69C` 317 次、W2 `0x0AD6EA` 2 次、W3 `0x0AD6FE` 0 次，写槽序列 `0xAD430`（预置）→清槽→`0xAD4F4`→清槽→`0xACAFE` 反复注册，终值 `0xACAFE`，`0xAD4F4` entry=1、`0xACAFE` entry=316，第四处候选仅 boot 早期同值零化 `0x080516`（old=new=0）。结论与边界见 `KNOWN_ISSUES.md` Round 41 补充记录。

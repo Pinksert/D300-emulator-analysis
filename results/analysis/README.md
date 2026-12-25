@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 196 篇（含本 README；专题报告 195 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 199 篇（含本 README；专题报告 198 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 195 篇报告）
+## 主题索引（全部 198 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -396,3 +396,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r40_3f5cd_writer.md](r40_3f5cd_writer.md) | 9 PASS / 0 FAIL / 35 INFO / 8 STATIC | 1 例实跑（14,998,761 步未截断、duration 3s 停）+ 静态：`0x3F5CD` 可回收写者 15（10 处写 1/2/3，5 处非立即数候选 `0x08859E`/`0x089CFE`/`0x089E8E`/`0x089F50`/`0x08AEEC`），实跑无变值写；`06` 写者未闭环 |
 | [r40_8423_writer.md](r40_8423_writer.md) | 9 PASS / 0 FAIL / 2 INFO / 6 STATIC | 纯静态（0 例新 QEMU）：`0x8423=0x98` 可回收定点写者 A=0/B=0；填充块唯一静态回收调用点 `0x1A221E call:d @r12`（loader `0x1A2218 ldi:32 r12=0x1A3C6C`，条件 `r10≠0` 跳过）；自然进入无直接证据 |
 | [r40_slot3f040_vals.md](r40_slot3f040_vals.md) | 13 PASS / 0 FAIL / 12 INFO / 6 STATIC | 纯静态+回放（0 例新 QEMU）：槽 `0x3F040` 无第四处写者；`0x0AD4F4` 经 `0xAD4EC`、`0x0ACAFE` 经 `0xAD20A`/`0xAD53E`/`0xAD548` 经 `0xAD67C` 入槽；R38 回放 R0=`0xAD430`×1、`0xAD4F4`×1、`0xACAFE`×30 |
+
+## Round 41 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r41_3f5cd_candidates.md](r41_3f5cd_candidates.md) | 18 PASS / 0 FAIL / 18 INFO / 13 STATIC | 纯静态+回放（0 例新 QEMU）：`0x3F5CD=06` 五个非立即数候选全为 `stb`（3 loaded 直取 `0x3F4C8`、1 RMW `0x089CFE`、1 computed `0x08859E`），与 TX 读者链无静态/直接 call 相交，既有工件动态命中 0；`06` 写者未闭环 |
+| [r41_1a221e_trigger.md](r41_1a221e_trigger.md) | 7 PASS / 0 FAIL / 9 INFO / 4 STATIC | 1 例自然启动（11,042,134 步未截断）：帧 `0x1A1E80` 进入 1 次，`0x1A2214` 处 r10=0 → `0x1A221E call:d @r12`→`0x1A3C6C`，守卫/`0x1A3C8E`/`0x1A3C96` 各 1 次，boot 后 `0x8423=0x98/0x8425=0x30/0x8426=0x20`；填充块自然触发动态闭环 |
+| [r41_slot3f040_watch.md](r41_slot3f040_watch.md) | 6 PASS / 0 FAIL / 13 INFO / 2 STATIC | 1 例受控 watch（14,999,919 步未截断，诊断激励/反事实预置）：W1 317 / W2 2 / W3 0 次；写槽 `0xAD430`(预置)→清→`0xAD4F4`→清→`0xACAFE` 反复注册，终值 `0xACAFE`；`0xAD4F4` entry=1、`0xACAFE` entry=316；第四候选仅 boot 同值零化 `0x080516` |
