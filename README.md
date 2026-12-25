@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **196 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **199 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -452,3 +452,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 37（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r37_aux_guard_writer.py`（5 PASS / 0 FAIL / 8 INFO / 5 STATIC，1 例自然启动只读采样 10,826,069 步未截断）、`probe_r37_vec19_stub.py`（6 PASS / 0 FAIL / 9 INFO / 0 STATIC，1 例 repro_base 配方 14,999,941 步未截断）、`probe_r37_proto_window_fullwatch.py`（6 PASS / 0 FAIL / 105 INFO / 3 STATIC，R31 工件回放 + 1 例全窗 watch 14,998,768 步未截断）；报告 `results/analysis/r37_*.md`（专题报告 186 篇，另含 README）；`audit_assertions.py` 196 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r37.log`）。要点：自然启动例守卫字节 `0x8424` = `0x00`（R36-A poke 例 `0x01` 属激励口径），直接立即数基址写站点 A/B 均 0，定点置 1 写者未定位；15M 步内 vec 0x19 stub `0x080B78` 与 `0x080B94 call @R0` 未进入（vec 0x19 受理 0、RLT50 arms/fires=0、槽 `0x3F040`=0，停在首遍 gate1 15,107,153 之前）；更正 R36-C 异常记录定性为同一次运行尾部真实写（`trace_limit=40,000,000` 门控，非拼接 bug），全窗 watch 实跑首次命中 `0x41849`←`0x0ACFF4`=02、`0x4184E`←`0x0ACE44`=02、`0x4184F`←`0x0ACF2A`=06。结论与边界见 `KNOWN_ISSUES.md` Round 37 补充记录。
+
+## Round 38（2026-12-26）
+
+三路窄化单问（未改 C/H、未重建）：新增 `probe_r38_vec19_closure.py`（6 PASS / 0 FAIL / 10 INFO / 0 STATIC，1 例受控运行 14,999,981 步未截断，`inject-vec 0x19` @step 1,500,000 + 槽 `0x3F040` 预置 0x0AD430 诊断反事实）、`probe_r38_proto_byte06.py`（12 PASS / 0 FAIL / 14 INFO / 8 STATIC，纯静态 + R37-C 工件回放，0 例新 QEMU）、`probe_r38_aux_row_layout.py`（11 PASS / 0 FAIL / 1 INFO / 7 STATIC，纯静态，0 例新 QEMU）；报告 `results/analysis/r38_*.md`（专题报告 189 篇，另含 README）；`audit_assertions.py` 199 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r38.log`）。要点：动态闭合派发链 `0x080B78`→读槽 `0x3F040=0x0AD430`→`0x080B94 call @R0`→`0x0AD430`→`0x0AD442 borl #0xC R8`（位图 `0x41A56` bit8）→`0x0AD4CA ret`→`0x080BA4 reti`（注入/预置属诊断激励边界）；`0x0ACF2A` r10 由 `0x0ACEF8 ldi r10=0x4184E`+`0x0ACF28 ldi r13=1` 得 EA=`0x4184F`，写入 `06` 来自 `0x0ACF26 ldub r0,[r4]`（r4=`0x3F5CD`）运行期加载；aux 行基址=`0x8400+orig_r4*0x50`、行号取自入口 r9（非 r3），`0x8424` 等 4 字节直接写站点 A/B 均 0。结论与边界见 `KNOWN_ISSUES.md` Round 38 补充记录。

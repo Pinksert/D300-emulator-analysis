@@ -1,0 +1,678 @@
+{
+ "meta": {
+  "probe": "probe_r38_proto_byte06.py",
+  "round": "38-B",
+  "fw_a": "A3000111.bin",
+  "base_a": 524288,
+  "fw_b": "B3000112.bin",
+  "base_b": 262144,
+  "r37_evidence": "results/analysis/artifacts/r37_proto_window_fullwatch/r37_proto_window_fullwatch.json",
+  "qemu_runs": 0,
+  "target": {
+   "site_pc": "0x0ACF2A",
+   "byte": "0x04184F"
+  },
+  "boundary": "诊断激励下的静态反汇编与 R37 工件回放；不等同自然启动、真机时序或真机行为；未刷写机身固件。"
+ },
+ "static": {
+  "site": {
+   "pc": "0x0ACF2A",
+   "mn": "stb",
+   "v": {
+    "rj": 10,
+    "ri": 0
+   }
+  },
+  "function": {
+   "prologue": "0x0ACEF6",
+   "epilogue": "0x0ACF98",
+   "insn_count": 74,
+   "dump": [
+    {
+     "pc": "0x0ACEF6",
+     "mn": "enter",
+     "v": {
+      "u10": 2
+     }
+    },
+    {
+     "pc": "0x0ACEF8",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 268366,
+      "ri": 10
+     }
+    },
+    {
+     "pc": "0x0ACEFC",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 268897,
+      "ri": 8
+     }
+    },
+    {
+     "pc": "0x0ACF00",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 944392,
+      "ri": 11
+     }
+    },
+    {
+     "pc": "0x0ACF04",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 268894,
+      "ri": 9
+     }
+    },
+    {
+     "pc": "0x0ACF08",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 259533,
+      "ri": 4
+     }
+    },
+    {
+     "pc": "0x0ACF0C",
+     "mn": "ldub",
+     "v": {
+      "rj": 9,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF0E",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 32,
+      "ri": 1
+     }
+    },
+    {
+     "pc": "0x0ACF10",
+     "mn": "cmp",
+     "v": {
+      "rj": 1,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF12",
+     "mn": "beq",
+     "v": {
+      "cc": 2,
+      "rel9": 7
+     }
+    },
+    {
+     "pc": "0x0ACF14",
+     "mn": "ldub",
+     "v": {
+      "rj": 9,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF16",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 12,
+      "ri": 1
+     }
+    },
+    {
+     "pc": "0x0ACF18",
+     "mn": "mul",
+     "v": {
+      "rj": 1,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF1A",
+     "mn": "mov",
+     "v": {
+      "rs1": 5,
+      "ri": 13
+     }
+    },
+    {
+     "pc": "0x0ACF1C",
+     "mn": "ldub",
+     "v": {
+      "rj": 11,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF1E",
+     "mn": "bra:d",
+     "v": {
+      "cc": 0,
+      "rel9": 4
+     }
+    },
+    {
+     "pc": "0x0ACF20",
+     "mn": "stb",
+     "v": {
+      "rj": 8,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF22",
+     "mn": "ldub",
+     "v": {
+      "rj": 4,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF24",
+     "mn": "stb",
+     "v": {
+      "rj": 8,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF26",
+     "mn": "ldub",
+     "v": {
+      "rj": 4,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF28",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 1,
+      "ri": 13
+     }
+    },
+    {
+     "pc": "0x0ACF2A",
+     "mn": "stb",
+     "v": {
+      "rj": 10,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF2C",
+     "mn": "ldub",
+     "v": {
+      "rj": 8,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF2E",
+     "mn": "cmp",
+     "v": {
+      "u4": 0,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF30",
+     "mn": "beq",
+     "v": {
+      "cc": 2,
+      "rel9": 38
+     }
+    },
+    {
+     "pc": "0x0ACF32",
+     "mn": "ldub",
+     "v": {
+      "rj": 9,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF34",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 32,
+      "ri": 1
+     }
+    },
+    {
+     "pc": "0x0ACF36",
+     "mn": "cmp",
+     "v": {
+      "rj": 1,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF38",
+     "mn": "bne",
+     "v": {
+      "cc": 3,
+      "rel9": 7
+     }
+    },
+    {
+     "pc": "0x0ACF3A",
+     "mn": "mov",
+     "v": {
+      "rj": 10,
+      "ri": 4
+     }
+    },
+    {
+     "pc": "0x0ACF3C",
+     "mn": "add",
+     "v": {
+      "u4": 2,
+      "ri": 4
+     }
+    },
+    {
+     "pc": "0x0ACF3E",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 259272,
+      "ri": 5
+     }
+    },
+    {
+     "pc": "0x0ACF42",
+     "mn": "call:d",
+     "v": {
+      "op5": 1,
+      "rel12": 990
+     }
+    },
+    {
+     "pc": "0x0ACF44",
+     "mn": "ldub",
+     "v": {
+      "rj": 8,
+      "ri": 6
+     }
+    },
+    {
+     "pc": "0x0ACF46",
+     "mn": "bra",
+     "v": {
+      "cc": 0,
+      "rel9": 27
+     }
+    },
+    {
+     "pc": "0x0ACF48",
+     "mn": "ldub",
+     "v": {
+      "rj": 9,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF4A",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 12,
+      "ri": 1
+     }
+    },
+    {
+     "pc": "0x0ACF4C",
+     "mn": "mul",
+     "v": {
+      "rj": 1,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF4E",
+     "mn": "mov",
+     "v": {
+      "rs1": 5,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF50",
+     "mn": "mov",
+     "v": {
+      "rj": 11,
+      "ri": 4
+     }
+    },
+    {
+     "pc": "0x0ACF52",
+     "mn": "add",
+     "v": {
+      "rj": 0,
+      "ri": 4
+     }
+    },
+    {
+     "pc": "0x0ACF54",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 4,
+      "ri": 13
+     }
+    },
+    {
+     "pc": "0x0ACF56",
+     "mn": "ld",
+     "v": {
+      "rj": 4,
+      "ri": 5
+     }
+    },
+    {
+     "pc": "0x0ACF58",
+     "mn": "ldi:20",
+     "v": {
+      "i20": 268901,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF5C",
+     "mn": "cmp",
+     "v": {
+      "rj": 0,
+      "ri": 5
+     }
+    },
+    {
+     "pc": "0x0ACF5E",
+     "mn": "beq",
+     "v": {
+      "cc": 2,
+      "rel9": 4
+     }
+    },
+    {
+     "pc": "0x0ACF60",
+     "mn": "ldi:8",
+     "v": {
+      "i8": 8,
+      "ri": 13
+     }
+    },
+    {
+     "pc": "0x0ACF62",
+     "mn": "ld",
+     "v": {
+      "rj": 4,
+      "ri": 4
+     }
+    },
+    {
+     "pc": "0x0ACF64",
+     "mn": "call:d",
+     "v": {
+      "op5": 1,
+      "rel12": 973
+     }
+    },
+    {
+     "pc": "0x0ACF66",
+     "mn": "ldub",
+     "v": {
+      "rj": 8,
+      "ri": 6
+     }
+    }
+   ]
+  },
+  "r10": {
+   "producers": [
+    {
+     "pc": "0x0ACEF8",
+     "mn": "ldi:20",
+     "imm": 268366
+    }
+   ],
+   "last": "0x0ACEF8",
+   "imm": 268366
+  },
+  "r13": {
+   "producers": [
+    {
+     "pc": "0x0ACF1A",
+     "mn": "mov",
+     "imm": null
+    },
+    {
+     "pc": "0x0ACF28",
+     "mn": "ldi:8",
+     "imm": 1
+    }
+   ],
+   "last": "0x0ACF28",
+   "imm": 1
+  },
+  "effective_address": "0x04184F",
+  "r0": {
+   "kind": "运行期加载字节/字（ldub/lduh/ld），立即数静态未知",
+   "detail": "0x0ACF26 ldub v={\"op1\": 0, \"op2\": 6, \"rj\": 4, \"ri\": 0}",
+   "chain": [
+    {
+     "pc": "0x0ACF0C",
+     "mn": "ldub",
+     "v": {
+      "rj": 9,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF10",
+     "mn": "cmp",
+     "v": {
+      "rj": 1,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF14",
+     "mn": "ldub",
+     "v": {
+      "rj": 9,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF18",
+     "mn": "mul",
+     "v": {
+      "rj": 1,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF1C",
+     "mn": "ldub",
+     "v": {
+      "rj": 11,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF20",
+     "mn": "stb",
+     "v": {
+      "rj": 8,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF22",
+     "mn": "ldub",
+     "v": {
+      "rj": 4,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF24",
+     "mn": "stb",
+     "v": {
+      "rj": 8,
+      "ri": 0
+     }
+    },
+    {
+     "pc": "0x0ACF26",
+     "mn": "ldub",
+     "v": {
+      "rj": 4,
+      "ri": 0
+     }
+    }
+   ],
+   "r4_imm": 259533
+  },
+  "callers": {
+   "direct_a": [],
+   "direct_b": [],
+   "literal_ptr_a": [],
+   "literal_ptr_b": [],
+   "recovered": false
+  }
+ },
+ "replay": {
+  "byte": "0x4184F",
+  "records": [
+   {
+    "step": 22617,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 56266343,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 153295156,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "06",
+    "same": false,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 287340705,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "06",
+    "new": "06",
+    "same": true,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   }
+  ],
+  "variable_write": [
+   {
+    "step": 153295156,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "06",
+    "same": false,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   }
+  ]
+ },
+ "conclusion": {
+  "pointer_chain": "r10=0x4184E（ldi:20@0xACEF8），r13=1（ldi:8@0xACF28），有效地址=r13+r10=0x4184F；站点 0x0ACF2A 为 stb r0,@(r13,r10)。",
+  "value_06": "r0 由站点前最近一条 ldub @[r4] 运行期加载，r4=0x3F5CD（ldi:20@0xACF08）；06 不是固件内立即数；字段语义（枚举/索引/位图/状态码）静态不可定性。",
+  "call_context": "函数体 0xACEF2..0xACF98，构建 RAM 0x4184x 描述符块；直接调用点与字面量指针均未在 A/B 固件中找到，入口经间接调度，静态不可回收。",
+  "unresolved": [
+   "r0=06 的字段语义需 reglog/断点实证",
+   "函数被谁调用、经哪张调度表进入，静态未回收",
+   "运行期加载源地址 0x3F5CD 类 RAM/MMIO 的内容未观测"
+  ]
+ },
+ "counts": {
+  "passed": 12,
+  "failed": 0,
+  "info": 14,
+  "static": 8
+ },
+ "infos": [
+  [
+   "segments",
+   "A 段指令 233072 条（基址 0x080000）；B 段指令 3543642 条（基址 0x040000）"
+  ],
+  [
+   "function",
+   "0x0ACF2A 所属函数：序言 0x0ACEF6（enter），收尾 0x0ACF98（leave），函数体 74 条指令"
+  ],
+  [
+   "r10_source",
+   "r10 最后生产者 0x0ACEF8 ldi:20，立即数=0x4184E（=0x04184E）"
+  ],
+  [
+   "r13_source",
+   "r13 最后生产者 0x0ACF28 ldi:8，立即数=1"
+  ],
+  [
+   "r0_source",
+   "r0 最后生产者：运行期加载字节/字（ldub/lduh/ld），立即数静态未知；0x0ACF26 ldub v={\"op1\": 0, \"op2\": 6, \"rj\": 4, \"ri\": 0}"
+  ],
+  [
+   "r0_chain",
+   "站点前 r0 生产者序列（9 条）：[{'pc': '0x0ACF0C', 'mn': 'ldub', 'v': {'rj': 9, 'ri': 0}}, {'pc': '0x0ACF10', 'mn': 'cmp', 'v': {'rj': 1, 'ri': 0}}, {'pc': '0x0ACF14', 'mn': 'ldub', 'v': {'rj': 9, 'ri': 0}}, {'pc': '0x0ACF18', 'mn': 'mul', 'v': {'rj': 1, 'ri': 0}}, {'pc': '0x0ACF1C', 'mn': 'ldub', 'v': {'rj': 11, 'ri': 0}}, {'pc': '0x0ACF20', 'mn': 'stb', 'v': {'rj': 8, 'ri': 0}}, {'pc': '0x0ACF22', 'mn': 'ldub', 'v': {'rj': 4, 'ri': 0}}, {'pc': '0x0ACF24', 'mn': 'stb', 'v': {'rj': 8, 'ri': 0}}, {'pc': '0x0ACF26', 'mn': 'ldub', 'v': {'rj': 4, 'ri': 0}}]"
+  ],
+  [
+   "r4_source",
+   "ldub 源基址 r4 最后生产者 0x0ACF08 ldi:20，立即数=0x03F5CD"
+  ],
+  [
+   "semantic",
+   "0x4184F 与 0x41848/9/4C/4D/4E 同处 RAM 0x4184x 描述符块；r0 为运行期 ldub 加载，06 不对应固件内立即数；字段语义（枚举/索引/位图/状态码）纯静态不可定性，记为待 reglog 实证。"
+  ],
+  [
+   "callers",
+   "直接 call 调用点 A=0 B=0；固件内 32 位字面量函数指针 A=0 B=0；调用入口静态不可回收（疑经调度表/向量间接进入）"
+  ],
+  [
+   "replay_4184F",
+   "step=22617 old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "replay_4184F",
+   "step=56266343 old=00 new=00 same=True watch_pc=0x000ACF2A insn_pc=None"
+  ],
+  [
+   "replay_4184F",
+   "step=153295156 old=00 new=06 same=False watch_pc=0x000ACF2A insn_pc=None"
+  ],
+  [
+   "replay_4184F",
+   "step=287340705 old=06 new=06 same=True watch_pc=0x000ACF2A insn_pc=None"
+  ],
+  [
+   "function_dump",
+   "函数体 74 条；前 50 条：[{'pc': '0x0ACEF6', 'mn': 'enter', 'v': {'u10': 2}}, {'pc': '0x0ACEF8', 'mn': 'ldi:20', 'v': {'i20': 268366, 'ri': 10}}, {'pc': '0x0ACEFC', 'mn': 'ldi:20', 'v': {'i20': 268897, 'ri': 8}}, {'pc': '0x0ACF00', 'mn': 'ldi:20', 'v': {'i20': 944392, 'ri': 11}}, {'pc': '0x0ACF04', 'mn': 'ldi:20', 'v': {'i20': 268894, 'ri': 9}}, {'pc': '0x0ACF08', 'mn': 'ldi:20', 'v': {'i20': 259533, 'ri': 4}}, {'pc': '0x0ACF0C', 'mn': 'ldub', 'v': {'rj': 9, 'ri': 0}}, {'pc': '0x0ACF0E', 'mn': 'ldi:8', 'v': {'i8': 32, 'ri': 1}}, {'pc': '0x0ACF10', 'mn': 'cmp', 'v': {'rj': 1, 'ri': 0}}, {'pc': '0x0ACF12', 'mn': 'beq', 'v': {'cc': 2, 'rel9': 7}}, {'pc': '0x0ACF14', 'mn': 'ldub', 'v': {'rj': 9, 'ri': 0}}, {'pc': '0x0ACF16', 'mn': 'ldi:8', 'v': {'i8': 12, 'ri': 1}}, {'pc': '0x0ACF18', 'mn': 'mul', 'v': {'rj': 1, 'ri': 0}}, {'pc': '0x0ACF1A', 'mn': 'mov', 'v': {'rs1': 5, 'ri': 13}}, {'pc': '0x0ACF1C', 'mn': 'ldub', 'v': {'rj': 11, 'ri': 0}}, {'pc': '0x0ACF1E', 'mn': 'bra:d', 'v': {'cc': 0, 'rel9': 4}}, {'pc': '0x0ACF20', 'mn': 'stb', 'v': {'rj': 8, 'ri': 0}}, {'pc': '0x0ACF22', 'mn': 'ldub', 'v': {'rj': 4, 'ri': 0}}, {'pc': '0x0ACF24', 'mn': 'stb', 'v': {'rj': 8, 'ri': 0}}, {'pc': '0x0ACF26', 'mn': 'ldub', 'v': {'rj': 4, 'ri': 0}}, {'pc': '0x0ACF28', 'mn': 'ldi:8', 'v': {'i8': 1, 'ri': 13}}, {'pc': '0x0ACF2A', 'mn': 'stb', 'v': {'rj': 10, 'ri': 0}}, {'pc': '0x0ACF2C', 'mn': 'ldub', 'v': {'rj': 8, 'ri': 0}}, {'pc': '0x0ACF2E', 'mn': 'cmp', 'v': {'u4': 0, 'ri': 0}}, {'pc': '0x0ACF30', 'mn': 'beq', 'v': {'cc': 2, 'rel9': 38}}, {'pc': '0x0ACF32', 'mn': 'ldub', 'v': {'rj': 9, 'ri': 0}}, {'pc': '0x0ACF34', 'mn': 'ldi:8', 'v': {'i8': 32, 'ri': 1}}, {'pc': '0x0ACF36', 'mn': 'cmp', 'v': {'rj': 1, 'ri': 0}}, {'pc': '0x0ACF38', 'mn': 'bne', 'v': {'cc': 3, 'rel9': 7}}, {'pc': '0x0ACF3A', 'mn': 'mov', 'v': {'rj': 10, 'ri': 4}}, {'pc': '0x0ACF3C', 'mn': 'add', 'v': {'u4': 2, 'ri': 4}}, {'pc': '0x0ACF3E', 'mn': 'ldi:20', 'v': {'i20': 259272, 'ri': 5}}, {'pc': '0x0ACF42', 'mn': 'call:d', 'v': {'op5': 1, 'rel12': 990}}, {'pc': '0x0ACF44', 'mn': 'ldub', 'v': {'rj': 8, 'ri': 6}}, {'pc': '0x0ACF46', 'mn': 'bra', 'v': {'cc': 0, 'rel9': 27}}, {'pc': '0x0ACF48', 'mn': 'ldub', 'v': {'rj': 9, 'ri': 0}}, {'pc': '0x0ACF4A', 'mn': 'ldi:8', 'v': {'i8': 12, 'ri': 1}}, {'pc': '0x0ACF4C', 'mn': 'mul', 'v': {'rj': 1, 'ri': 0}}, {'pc': '0x0ACF4E', 'mn': 'mov', 'v': {'rs1': 5, 'ri': 0}}, {'pc': '0x0ACF50', 'mn': 'mov', 'v': {'rj': 11, 'ri': 4}}, {'pc': '0x0ACF52', 'mn': 'add', 'v': {'rj': 0, 'ri': 4}}, {'pc': '0x0ACF54', 'mn': 'ldi:8', 'v': {'i8': 4, 'ri': 13}}, {'pc': '0x0ACF56', 'mn': 'ld', 'v': {'rj': 4, 'ri': 5}}, {'pc': '0x0ACF58', 'mn': 'ldi:20', 'v': {'i20': 268901, 'ri': 0}}, {'pc': '0x0ACF5C', 'mn': 'cmp', 'v': {'rj': 0, 'ri': 5}}, {'pc': '0x0ACF5E', 'mn': 'beq', 'v': {'cc': 2, 'rel9': 4}}, {'pc': '0x0ACF60', 'mn': 'ldi:8', 'v': {'i8': 8, 'ri': 13}}, {'pc': '0x0ACF62', 'mn': 'ld', 'v': {'rj': 4, 'ri': 4}}, {'pc': '0x0ACF64', 'mn': 'call:d', 'v': {'op5': 1, 'rel12': 973}}, {'pc': '0x0ACF66', 'mn': 'ldub', 'v': {'rj': 8, 'ri': 6}}]"
+  ]
+ ]
+}

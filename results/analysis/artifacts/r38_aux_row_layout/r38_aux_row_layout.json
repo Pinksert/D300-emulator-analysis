@@ -1,0 +1,3343 @@
+{
+  "static": {
+    "row_base": "0x8400",
+    "row_stride": "0x50",
+    "frame": "0x1A1B08..0x1A1BEA",
+    "prologue": [
+      {
+        "pc": "0x1A1B0E",
+        "insn": "mov",
+        "ops": {
+          "op1": 8,
+          "op2": 11,
+          "rj": 4,
+          "ri": 9
+        }
+      },
+      {
+        "pc": "0x1A1B10",
+        "insn": "ldi:8",
+        "ops": {
+          "op1": 12,
+          "i8": 80,
+          "ri": 0
+        }
+      },
+      {
+        "pc": "0x1A1B12",
+        "insn": "mul",
+        "ops": {
+          "op1": 10,
+          "op2": 15,
+          "rj": 0,
+          "ri": 9
+        }
+      },
+      {
+        "pc": "0x1A1B14",
+        "insn": "ldi:32",
+        "ops": {
+          "op1": 9,
+          "i32": 33792,
+          "op2": 15,
+          "op3": 8,
+          "ri": 10
+        }
+      },
+      {
+        "pc": "0x1A1B1A",
+        "insn": "mov",
+        "ops": {
+          "op1": 11,
+          "op2": 7,
+          "rs1": 5,
+          "ri": 4
+        }
+      },
+      {
+        "pc": "0x1A1B1C",
+        "insn": "add",
+        "ops": {
+          "op1": 10,
+          "op2": 6,
+          "rj": 4,
+          "ri": 10
+        }
+      },
+      {
+        "pc": "0x1A1B1E",
+        "insn": "mov",
+        "ops": {
+          "op1": 8,
+          "op2": 11,
+          "rj": 9,
+          "ri": 4
+        }
+      }
+    ],
+    "reader_site": {
+      "pc": "0x1A1B98",
+      "insn": "ldub r0,[r10]",
+      "field_offset_reg": "r13",
+      "field_offset": 36,
+      "eff_addr_form": "r13 + r10"
+    },
+    "sibling_reader": {
+      "pc": "0x1A452E",
+      "insn": "ldub r0,[r0]",
+      "mul": "0x1A4520 mul r0,r8 -> MDL=0x50*r8",
+      "base": "0x1A4524 ldi:32 r12=0x8400; 1A452A add r0,r12",
+      "field_offset_reg": "r13",
+      "field_offset": 70,
+      "eff_addr_form": "r13 + r0"
+    },
+    "frame_callers": [
+      "0x14F066",
+      "0x1A4546"
+    ],
+    "r3_referenced_in_frame": [],
+    "census": {
+      "A": {
+        "resolved": [],
+        "unresolved_total": 17854,
+        "near_base": [],
+        "near_base_total": 0,
+        "imm_loads": [
+          {
+            "pc": "0x0A5BDA",
+            "mn": "ldi:20",
+            "imm": "0x8403",
+            "reg": "r1",
+            "func": "0x0A5BA8"
+          }
+        ],
+        "row_loads": []
+      },
+      "B": {
+        "resolved": [],
+        "unresolved_total": 260337,
+        "near_base": [
+          {
+            "pc": "0x04080A",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0407FC"
+          },
+          {
+            "pc": "0x040820",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x68000BE8",
+            "base": "0x68000BE8",
+            "how": "ldi:32@0x040812"
+          },
+          {
+            "pc": "0x1A23C2",
+            "mn": "stb",
+            "addr_reg": "r10",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A23A0",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A23AA"
+          },
+          {
+            "pc": "0x1A2436",
+            "mn": "stb",
+            "addr_reg": "r6",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2412",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2418"
+          },
+          {
+            "pc": "0x1A2DA8",
+            "mn": "sth",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2D86",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2D94"
+          },
+          {
+            "pc": "0x1A2F24",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2F0C",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2F18"
+          },
+          {
+            "pc": "0x1A3028",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3004",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3014"
+          },
+          {
+            "pc": "0x1A31C4",
+            "mn": "stb",
+            "addr_reg": "r9",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A31A4",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A31B4"
+          },
+          {
+            "pc": "0x1A35CE",
+            "mn": "st",
+            "addr_reg": "r5",
+            "disp": 0,
+            "src_reg": "r7",
+            "func": "0x1A359A",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A35AE"
+          },
+          {
+            "pc": "0x1A3C8E",
+            "mn": "stb",
+            "addr_reg": "r4",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3C68",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3C72"
+          }
+        ],
+        "near_base_total": 10,
+        "imm_loads": [
+          {
+            "pc": "0x04000C",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r15",
+            "func": null
+          },
+          {
+            "pc": "0x0403A0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": null
+          },
+          {
+            "pc": "0x0403B2",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": null
+          },
+          {
+            "pc": "0x0403F6",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x0407FC",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r1",
+            "func": null
+          },
+          {
+            "pc": "0x042F30",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x042F12"
+          },
+          {
+            "pc": "0x0431AA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x04318C"
+          },
+          {
+            "pc": "0x043406",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x0433EA"
+          },
+          {
+            "pc": "0x04360C",
+            "mn": "ldi:32",
+            "imm": "0x84AC",
+            "reg": "r13",
+            "func": null
+          },
+          {
+            "pc": "0x043622",
+            "mn": "ldi:32",
+            "imm": "0x84AC",
+            "reg": "r13",
+            "func": null
+          },
+          {
+            "pc": "0x04363A",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x043632"
+          },
+          {
+            "pc": "0x043684",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x04367A"
+          },
+          {
+            "pc": "0x0436A4",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x04369A"
+          },
+          {
+            "pc": "0x0436C6",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x0436BC"
+          },
+          {
+            "pc": "0x0436EC",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x0436E2"
+          },
+          {
+            "pc": "0x043706",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x0436FC"
+          },
+          {
+            "pc": "0x043722",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x04371A"
+          },
+          {
+            "pc": "0x0437EC",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x0437E2"
+          },
+          {
+            "pc": "0x043852",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x04384A"
+          },
+          {
+            "pc": "0x04386C",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x043864"
+          },
+          {
+            "pc": "0x043888",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x043880"
+          },
+          {
+            "pc": "0x043926",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x04391E"
+          },
+          {
+            "pc": "0x043954",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x04394C"
+          },
+          {
+            "pc": "0x04397C",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x043972"
+          },
+          {
+            "pc": "0x0439BA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x0439B2"
+          },
+          {
+            "pc": "0x043B42",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r5",
+            "func": "0x043B2C"
+          },
+          {
+            "pc": "0x043BE6",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x043BCC"
+          },
+          {
+            "pc": "0x126922",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x126B02",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x1367D4",
+            "mn": "ldi:20",
+            "imm": "0x8400",
+            "reg": "r5",
+            "func": null
+          },
+          {
+            "pc": "0x136B36",
+            "mn": "ldi:20",
+            "imm": "0x8400",
+            "reg": "r5",
+            "func": null
+          },
+          {
+            "pc": "0x137B30",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x137B16"
+          },
+          {
+            "pc": "0x137B60",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x137B16"
+          },
+          {
+            "pc": "0x13855A",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x13854C"
+          },
+          {
+            "pc": "0x14F9A0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x14F998"
+          },
+          {
+            "pc": "0x1515BE",
+            "mn": "ldi:32",
+            "imm": "0x843E",
+            "reg": "r12",
+            "func": "0x151420"
+          },
+          {
+            "pc": "0x151E7A",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x151E56"
+          },
+          {
+            "pc": "0x15252C",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x152510"
+          },
+          {
+            "pc": "0x152990",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x152974"
+          },
+          {
+            "pc": "0x152E62",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r8",
+            "func": "0x152E54"
+          },
+          {
+            "pc": "0x1539E8",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x1539D8"
+          },
+          {
+            "pc": "0x15497C",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15497A"
+          },
+          {
+            "pc": "0x15C83E",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x15C83C"
+          },
+          {
+            "pc": "0x15C868",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15C83C"
+          },
+          {
+            "pc": "0x15C8B8",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x15C89C"
+          },
+          {
+            "pc": "0x15C9A4",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15C908"
+          },
+          {
+            "pc": "0x15CA76",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15C908"
+          },
+          {
+            "pc": "0x15CAF8",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x15CBB2",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15CB56"
+          },
+          {
+            "pc": "0x15CD2C",
+            "mn": "ldi:32",
+            "imm": "0x843E",
+            "reg": "r12",
+            "func": "0x15CB56"
+          },
+          {
+            "pc": "0x15CD60",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x15CDCE",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x15CE2A",
+            "mn": "ldi:32",
+            "imm": "0x843E",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x15CEC2",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15CE6C"
+          },
+          {
+            "pc": "0x15CED2",
+            "mn": "ldi:32",
+            "imm": "0x8434",
+            "reg": "r12",
+            "func": "0x15CE6C"
+          },
+          {
+            "pc": "0x15CFA4",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r9",
+            "func": "0x15CF9C"
+          },
+          {
+            "pc": "0x15D252",
+            "mn": "ldi:32",
+            "imm": "0x843E",
+            "reg": "r12",
+            "func": "0x15D21C"
+          },
+          {
+            "pc": "0x15D362",
+            "mn": "ldi:32",
+            "imm": "0x8434",
+            "reg": "r12",
+            "func": "0x15D21C"
+          },
+          {
+            "pc": "0x15D43E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x15D436"
+          },
+          {
+            "pc": "0x15DB7E",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15DB66"
+          },
+          {
+            "pc": "0x15DD5A",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x15DD58"
+          },
+          {
+            "pc": "0x16CF10",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x16CED2"
+          },
+          {
+            "pc": "0x1707CE",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x170672"
+          },
+          {
+            "pc": "0x17A73C",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x17A71C"
+          },
+          {
+            "pc": "0x17A7C2",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x17A78E"
+          },
+          {
+            "pc": "0x17CDF0",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x17CC96"
+          },
+          {
+            "pc": "0x19A378",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x19A368"
+          },
+          {
+            "pc": "0x19A43A",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x19A42C"
+          },
+          {
+            "pc": "0x1A1A60",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A1A5C"
+          },
+          {
+            "pc": "0x1A1A7C",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": "0x1A1A5C"
+          },
+          {
+            "pc": "0x1A1B14",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A1B0C"
+          },
+          {
+            "pc": "0x1A1B20",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r8",
+            "func": "0x1A1B0C"
+          },
+          {
+            "pc": "0x1A1BD2",
+            "mn": "ldi:32",
+            "imm": "0x84AC",
+            "reg": "r13",
+            "func": "0x1A1B0C"
+          },
+          {
+            "pc": "0x1A1C52",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A1C1C"
+          },
+          {
+            "pc": "0x1A1CC8",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A1C1C"
+          },
+          {
+            "pc": "0x1A1E02",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A1DF2"
+          },
+          {
+            "pc": "0x1A1E8E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A1E84"
+          },
+          {
+            "pc": "0x1A1FD6",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": "0x1A1E84"
+          },
+          {
+            "pc": "0x1A2066",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": null
+          },
+          {
+            "pc": "0x1A21DC",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": null
+          },
+          {
+            "pc": "0x1A2242",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x1A223E"
+          },
+          {
+            "pc": "0x1A228A",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r6",
+            "func": "0x1A2280"
+          },
+          {
+            "pc": "0x1A22D2",
+            "mn": "ldi:32",
+            "imm": "0x84BC",
+            "reg": "r13",
+            "func": "0x1A2280"
+          },
+          {
+            "pc": "0x1A230E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A22FE"
+          },
+          {
+            "pc": "0x1A23AA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A23A0"
+          },
+          {
+            "pc": "0x1A2418",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r6",
+            "func": "0x1A2412"
+          },
+          {
+            "pc": "0x1A2420",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A2412"
+          },
+          {
+            "pc": "0x1A24FA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A2504",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A2544",
+            "mn": "ldi:32",
+            "imm": "0x84A3",
+            "reg": "r12",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A2586",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A2596",
+            "mn": "ldi:32",
+            "imm": "0x84A3",
+            "reg": "r12",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A25E0",
+            "mn": "ldi:32",
+            "imm": "0x84BC",
+            "reg": "r13",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A25FA",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A2614",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A263E",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A2658",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A24F2"
+          },
+          {
+            "pc": "0x1A26A6",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A26B0",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A2702",
+            "mn": "ldi:32",
+            "imm": "0x84A3",
+            "reg": "r12",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A2744",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A2754",
+            "mn": "ldi:32",
+            "imm": "0x84A3",
+            "reg": "r12",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A279E",
+            "mn": "ldi:32",
+            "imm": "0x84BC",
+            "reg": "r13",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A27B8",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A27D2",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A27FC",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A2816",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A269E"
+          },
+          {
+            "pc": "0x1A284A",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r11",
+            "func": "0x1A2846"
+          },
+          {
+            "pc": "0x1A29B4",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A2964"
+          },
+          {
+            "pc": "0x1A2A84",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A2964"
+          },
+          {
+            "pc": "0x1A2B48",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A2AF8"
+          },
+          {
+            "pc": "0x1A2C18",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A2AF8"
+          },
+          {
+            "pc": "0x1A2C8E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A2C8A"
+          },
+          {
+            "pc": "0x1A2D0A",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A2D06"
+          },
+          {
+            "pc": "0x1A2D94",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A2D86"
+          },
+          {
+            "pc": "0x1A2E1E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A2DEA"
+          },
+          {
+            "pc": "0x1A2EC0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A2EB6"
+          },
+          {
+            "pc": "0x1A2F18",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A2F0C"
+          },
+          {
+            "pc": "0x1A3014",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A3004"
+          },
+          {
+            "pc": "0x1A30D2",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A30C2"
+          },
+          {
+            "pc": "0x1A3152",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A3148"
+          },
+          {
+            "pc": "0x1A31A8",
+            "mn": "ldi:32",
+            "imm": "0x84A3",
+            "reg": "r11",
+            "func": "0x1A31A4"
+          },
+          {
+            "pc": "0x1A31B4",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A31A4"
+          },
+          {
+            "pc": "0x1A31E0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A31A4"
+          },
+          {
+            "pc": "0x1A3250",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A3218"
+          },
+          {
+            "pc": "0x1A3326",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A32F2"
+          },
+          {
+            "pc": "0x1A33E4",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A33B0"
+          },
+          {
+            "pc": "0x1A3480",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3472"
+          },
+          {
+            "pc": "0x1A34C6",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3472"
+          },
+          {
+            "pc": "0x1A34EA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3472"
+          },
+          {
+            "pc": "0x1A35AE",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r5",
+            "func": "0x1A359A"
+          },
+          {
+            "pc": "0x1A363E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r5",
+            "func": "0x1A3638"
+          },
+          {
+            "pc": "0x1A3646",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A3638"
+          },
+          {
+            "pc": "0x1A3656",
+            "mn": "ldi:32",
+            "imm": "0x84A1",
+            "reg": "r12",
+            "func": "0x1A3638"
+          },
+          {
+            "pc": "0x1A3688",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A3680"
+          },
+          {
+            "pc": "0x1A36B4",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A36AC"
+          },
+          {
+            "pc": "0x1A36E0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A36D8"
+          },
+          {
+            "pc": "0x1A3710",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r6",
+            "func": "0x1A3708"
+          },
+          {
+            "pc": "0x1A379C",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A3792"
+          },
+          {
+            "pc": "0x1A37D0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A37C8"
+          },
+          {
+            "pc": "0x1A3824",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A381A"
+          },
+          {
+            "pc": "0x1A389E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3894"
+          },
+          {
+            "pc": "0x1A3924",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r4",
+            "func": "0x1A391A"
+          },
+          {
+            "pc": "0x1A3A02",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r3",
+            "func": "0x1A39F8"
+          },
+          {
+            "pc": "0x1A3C72",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r4",
+            "func": "0x1A3C68"
+          },
+          {
+            "pc": "0x1A3CCE",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A3CC6"
+          },
+          {
+            "pc": "0x1A3D00",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r5",
+            "func": "0x1A3CF8"
+          },
+          {
+            "pc": "0x1A3D30",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3D28"
+          },
+          {
+            "pc": "0x1A3D52",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3D4A"
+          },
+          {
+            "pc": "0x1A3D78",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A3D6E"
+          },
+          {
+            "pc": "0x1A3DEC",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A3DE2"
+          },
+          {
+            "pc": "0x1A3E68",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A3E62"
+          },
+          {
+            "pc": "0x1A3E6E",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x1A3E62"
+          },
+          {
+            "pc": "0x1A3EE2",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A3ED8"
+          },
+          {
+            "pc": "0x1A4062",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A4052"
+          },
+          {
+            "pc": "0x1A41BA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A41B4"
+          },
+          {
+            "pc": "0x1A41C0",
+            "mn": "ldi:32",
+            "imm": "0x84A0",
+            "reg": "r12",
+            "func": "0x1A41B4"
+          },
+          {
+            "pc": "0x1A4200",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A41F6"
+          },
+          {
+            "pc": "0x1A43E0",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r8",
+            "func": "0x1A43D0"
+          },
+          {
+            "pc": "0x1A4524",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A451A"
+          },
+          {
+            "pc": "0x1A4562",
+            "mn": "ldi:32",
+            "imm": "0x84A3",
+            "reg": "r9",
+            "func": "0x1A455E"
+          },
+          {
+            "pc": "0x1A456E",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r13",
+            "func": "0x1A455E"
+          },
+          {
+            "pc": "0x1A4600",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A455E"
+          },
+          {
+            "pc": "0x1A463C",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A4632"
+          },
+          {
+            "pc": "0x1A46AA",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A46A2"
+          },
+          {
+            "pc": "0x1A46D4",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r12",
+            "func": "0x1A46CC"
+          },
+          {
+            "pc": "0x1A4796",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r4",
+            "func": "0x1A478E"
+          },
+          {
+            "pc": "0x1A48C2",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r4",
+            "func": "0x1A48BA"
+          },
+          {
+            "pc": "0x1A4910",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r9",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A494E",
+            "mn": "ldi:32",
+            "imm": "0x84BC",
+            "reg": "r13",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A4956",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A4960",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A4986",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A49AE",
+            "mn": "ldi:32",
+            "imm": "0x84BC",
+            "reg": "r13",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A49B6",
+            "mn": "ldi:32",
+            "imm": "0x84B4",
+            "reg": "r13",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A49C0",
+            "mn": "ldi:32",
+            "imm": "0x84A4",
+            "reg": "r13",
+            "func": "0x1A4906"
+          },
+          {
+            "pc": "0x1A4A40",
+            "mn": "ldi:32",
+            "imm": "0x8400",
+            "reg": "r10",
+            "func": "0x1A4A36"
+          },
+          {
+            "pc": "0x1EA808",
+            "mn": "ldi:20",
+            "imm": "0x8440",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x1F1F86",
+            "mn": "ldi:20",
+            "imm": "0x8405",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x1F9500",
+            "mn": "ldi:20",
+            "imm": "0x8480",
+            "reg": "r7",
+            "func": "0x1F94A4"
+          },
+          {
+            "pc": "0x1F95C8",
+            "mn": "ldi:20",
+            "imm": "0x8480",
+            "reg": "r7",
+            "func": "0x1F954C"
+          },
+          {
+            "pc": "0x1F9642",
+            "mn": "ldi:20",
+            "imm": "0x8480",
+            "reg": "r7",
+            "func": "0x1F954C"
+          },
+          {
+            "pc": "0x200970",
+            "mn": "ldi:20",
+            "imm": "0x84AE",
+            "reg": "r7",
+            "func": "0x20092A"
+          },
+          {
+            "pc": "0x22D41E",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": "0x22D380"
+          },
+          {
+            "pc": "0x22D482",
+            "mn": "ldi:20",
+            "imm": "0x8438",
+            "reg": "r0",
+            "func": "0x22D380"
+          },
+          {
+            "pc": "0x22D48A",
+            "mn": "ldi:20",
+            "imm": "0x8435",
+            "reg": "r0",
+            "func": "0x22D380"
+          },
+          {
+            "pc": "0x22D7A0",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": "0x22D700"
+          },
+          {
+            "pc": "0x22D804",
+            "mn": "ldi:20",
+            "imm": "0x8438",
+            "reg": "r0",
+            "func": "0x22D700"
+          },
+          {
+            "pc": "0x22D80C",
+            "mn": "ldi:20",
+            "imm": "0x8435",
+            "reg": "r0",
+            "func": "0x22D700"
+          },
+          {
+            "pc": "0x22D8B2",
+            "mn": "ldi:20",
+            "imm": "0x8438",
+            "reg": "r0",
+            "func": "0x22D890"
+          },
+          {
+            "pc": "0x22D8BA",
+            "mn": "ldi:20",
+            "imm": "0x8435",
+            "reg": "r0",
+            "func": "0x22D890"
+          },
+          {
+            "pc": "0x22D95E",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": "0x22D890"
+          },
+          {
+            "pc": "0x22D9F8",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x22DAA0",
+            "mn": "ldi:20",
+            "imm": "0x8439",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x22DC42",
+            "mn": "ldi:20",
+            "imm": "0x8438",
+            "reg": "r0",
+            "func": "0x22DC20"
+          },
+          {
+            "pc": "0x22DC4A",
+            "mn": "ldi:20",
+            "imm": "0x8435",
+            "reg": "r0",
+            "func": "0x22DC20"
+          },
+          {
+            "pc": "0x22DCEE",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": "0x22DC20"
+          },
+          {
+            "pc": "0x22DD88",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x22DE30",
+            "mn": "ldi:20",
+            "imm": "0x8439",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x230100",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": "0x230066"
+          },
+          {
+            "pc": "0x230108",
+            "mn": "ldi:20",
+            "imm": "0x8439",
+            "reg": "r0",
+            "func": "0x230066"
+          },
+          {
+            "pc": "0x23019A",
+            "mn": "ldi:20",
+            "imm": "0x843D",
+            "reg": "r6",
+            "func": "0x230066"
+          },
+          {
+            "pc": "0x230214",
+            "mn": "ldi:20",
+            "imm": "0x843D",
+            "reg": "r6",
+            "func": null
+          },
+          {
+            "pc": "0x2302DE",
+            "mn": "ldi:20",
+            "imm": "0x8445",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x2302FA",
+            "mn": "ldi:20",
+            "imm": "0x8448",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x2303C0",
+            "mn": "ldi:20",
+            "imm": "0x843D",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x23064C",
+            "mn": "ldi:20",
+            "imm": "0x840F",
+            "reg": "r0",
+            "func": "0x2304F4"
+          },
+          {
+            "pc": "0x230654",
+            "mn": "ldi:20",
+            "imm": "0x8439",
+            "reg": "r0",
+            "func": "0x2304F4"
+          },
+          {
+            "pc": "0x230996",
+            "mn": "ldi:20",
+            "imm": "0x8445",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x2309B4",
+            "mn": "ldi:20",
+            "imm": "0x8448",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x230C0A",
+            "mn": "ldi:20",
+            "imm": "0x843D",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x23234A",
+            "mn": "ldi:20",
+            "imm": "0x8439",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x2323A8",
+            "mn": "ldi:20",
+            "imm": "0x8438",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x2323B0",
+            "mn": "ldi:20",
+            "imm": "0x8435",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x23252A",
+            "mn": "ldi:20",
+            "imm": "0x8439",
+            "reg": "r0",
+            "func": "0x232422"
+          },
+          {
+            "pc": "0x2325C6",
+            "mn": "ldi:20",
+            "imm": "0x8438",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x2325CE",
+            "mn": "ldi:20",
+            "imm": "0x8435",
+            "reg": "r0",
+            "func": null
+          },
+          {
+            "pc": "0x23FE0E",
+            "mn": "ldi:20",
+            "imm": "0x847F",
+            "reg": "r7",
+            "func": "0x23FE00"
+          },
+          {
+            "pc": "0x24175C",
+            "mn": "ldi:20",
+            "imm": "0x844C",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x241778",
+            "mn": "ldi:20",
+            "imm": "0x844B",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x241794",
+            "mn": "ldi:20",
+            "imm": "0x844C",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x2417B0",
+            "mn": "ldi:20",
+            "imm": "0x8449",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x2417CC",
+            "mn": "ldi:20",
+            "imm": "0x844A",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x24210A",
+            "mn": "ldi:20",
+            "imm": "0x842E",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x242146",
+            "mn": "ldi:20",
+            "imm": "0x842E",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x24217E",
+            "mn": "ldi:20",
+            "imm": "0x842D",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x2421BA",
+            "mn": "ldi:20",
+            "imm": "0x842D",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x24270A",
+            "mn": "ldi:20",
+            "imm": "0x8411",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x242734",
+            "mn": "ldi:20",
+            "imm": "0x8410",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x243266",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x243264"
+          },
+          {
+            "pc": "0x2432D0",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x2432BA"
+          },
+          {
+            "pc": "0x243350",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r10",
+            "func": "0x243342"
+          },
+          {
+            "pc": "0x2459FC",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x2459FA"
+          },
+          {
+            "pc": "0x246058",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x246056"
+          },
+          {
+            "pc": "0x246A44",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": null
+          },
+          {
+            "pc": "0x246CF6",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x246C70"
+          },
+          {
+            "pc": "0x247380",
+            "mn": "ldi:32",
+            "imm": "0x84A2",
+            "reg": "r12",
+            "func": "0x247368"
+          },
+          {
+            "pc": "0x2574B8",
+            "mn": "ldi:20",
+            "imm": "0x8401",
+            "reg": "r7",
+            "func": "0x25742C"
+          },
+          {
+            "pc": "0x2575CA",
+            "mn": "ldi:20",
+            "imm": "0x8476",
+            "reg": "r7",
+            "func": "0x257574"
+          },
+          {
+            "pc": "0x257640",
+            "mn": "ldi:20",
+            "imm": "0x8484",
+            "reg": "r7",
+            "func": "0x2575F2"
+          },
+          {
+            "pc": "0x2577EA",
+            "mn": "ldi:20",
+            "imm": "0x847F",
+            "reg": "r7",
+            "func": "0x25774C"
+          },
+          {
+            "pc": "0x25787A",
+            "mn": "ldi:20",
+            "imm": "0x847E",
+            "reg": "r7",
+            "func": "0x257808"
+          },
+          {
+            "pc": "0x257E5C",
+            "mn": "ldi:20",
+            "imm": "0x8478",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x257EAA",
+            "mn": "ldi:20",
+            "imm": "0x8473",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x257F10",
+            "mn": "ldi:20",
+            "imm": "0x8478",
+            "reg": "r7",
+            "func": "0x257EC8"
+          },
+          {
+            "pc": "0x257FAA",
+            "mn": "ldi:20",
+            "imm": "0x8482",
+            "reg": "r10",
+            "func": "0x257FA2"
+          },
+          {
+            "pc": "0x257FF4",
+            "mn": "ldi:20",
+            "imm": "0x8471",
+            "reg": "r10",
+            "func": "0x257FA2"
+          },
+          {
+            "pc": "0x258022",
+            "mn": "ldi:20",
+            "imm": "0x8472",
+            "reg": "r10",
+            "func": "0x257FA2"
+          },
+          {
+            "pc": "0x2580DA",
+            "mn": "ldi:20",
+            "imm": "0x8479",
+            "reg": "r7",
+            "func": "0x258084"
+          },
+          {
+            "pc": "0x25814E",
+            "mn": "ldi:20",
+            "imm": "0x8477",
+            "reg": "r7",
+            "func": "0x258084"
+          },
+          {
+            "pc": "0x2583DA",
+            "mn": "ldi:20",
+            "imm": "0x8485",
+            "reg": "r7",
+            "func": "0x25832A"
+          },
+          {
+            "pc": "0x25841C",
+            "mn": "ldi:20",
+            "imm": "0x8486",
+            "reg": "r7",
+            "func": "0x25832A"
+          },
+          {
+            "pc": "0x25870C",
+            "mn": "ldi:20",
+            "imm": "0x847A",
+            "reg": "r7",
+            "func": null
+          },
+          {
+            "pc": "0x258BC8",
+            "mn": "ldi:20",
+            "imm": "0x8483",
+            "reg": "r7",
+            "func": "0x258B72"
+          },
+          {
+            "pc": "0x258C6C",
+            "mn": "ldi:20",
+            "imm": "0x8488",
+            "reg": "r7",
+            "func": "0x258BF2"
+          },
+          {
+            "pc": "0x258D10",
+            "mn": "ldi:20",
+            "imm": "0x8480",
+            "reg": "r7",
+            "func": "0x258C96"
+          },
+          {
+            "pc": "0x258FE8",
+            "mn": "ldi:20",
+            "imm": "0x8491",
+            "reg": "r0",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x258FF0",
+            "mn": "ldi:20",
+            "imm": "0x8490",
+            "reg": "r11",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x259052",
+            "mn": "ldi:20",
+            "imm": "0x848B",
+            "reg": "r7",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x25906C",
+            "mn": "ldi:20",
+            "imm": "0x848A",
+            "reg": "r7",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x259088",
+            "mn": "ldi:20",
+            "imm": "0x848D",
+            "reg": "r7",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x2590A4",
+            "mn": "ldi:20",
+            "imm": "0x848C",
+            "reg": "r7",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x259158",
+            "mn": "ldi:20",
+            "imm": "0x848F",
+            "reg": "r0",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x25915E",
+            "mn": "ldi:20",
+            "imm": "0x848E",
+            "reg": "r11",
+            "func": "0x258FDA"
+          },
+          {
+            "pc": "0x25928E",
+            "mn": "ldi:20",
+            "imm": "0x846F",
+            "reg": "r7",
+            "func": "0x2591C2"
+          },
+          {
+            "pc": "0x2592AC",
+            "mn": "ldi:20",
+            "imm": "0x8470",
+            "reg": "r7",
+            "func": "0x2591C2"
+          },
+          {
+            "pc": "0x25C700",
+            "mn": "ldi:20",
+            "imm": "0x8405",
+            "reg": "r7",
+            "func": "0x25C6C2"
+          },
+          {
+            "pc": "0x25C99A",
+            "mn": "ldi:20",
+            "imm": "0x8402",
+            "reg": "r7",
+            "func": "0x25C954"
+          },
+          {
+            "pc": "0x25C9D6",
+            "mn": "ldi:20",
+            "imm": "0x8404",
+            "reg": "r7",
+            "func": "0x25C954"
+          },
+          {
+            "pc": "0x25D1DA",
+            "mn": "ldi:20",
+            "imm": "0x8403",
+            "reg": "r7",
+            "func": "0x25D1A8"
+          },
+          {
+            "pc": "0x25EE86",
+            "mn": "ldi:20",
+            "imm": "0x8401",
+            "reg": "r7",
+            "func": "0x25EE48"
+          },
+          {
+            "pc": "0x25F0F6",
+            "mn": "ldi:20",
+            "imm": "0x8400",
+            "reg": "r7",
+            "func": "0x25F0B8"
+          }
+        ],
+        "row_loads": [
+          {
+            "pc": "0x042F38",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x042F30",
+            "func": "0x042F12",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x042F3C",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x042F30",
+            "func": "0x042F12",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x042F40",
+            "mn": "ldub",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x042F30",
+            "func": "0x042F12",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x0431B2",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0431AA",
+            "func": "0x04318C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x0431B6",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0431AA",
+            "func": "0x04318C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x0431BA",
+            "mn": "ldub",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0431AA",
+            "func": "0x04318C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x04340E",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x043406",
+            "func": "0x0433EA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x043412",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x043406",
+            "func": "0x0433EA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x043416",
+            "mn": "ldub",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x043406",
+            "func": "0x0433EA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x043B4A",
+            "mn": "ld",
+            "addr_reg": "r5",
+            "base": "0x00008400",
+            "how": "ldi:32@0x043B42",
+            "func": "0x043B2C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x043B4E",
+            "mn": "ldub",
+            "addr_reg": "r5",
+            "base": "0x00008400",
+            "how": "ldi:32@0x043B42",
+            "func": "0x043B2C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x126928",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x126922",
+            "func": null,
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x126B08",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x126B02",
+            "func": null,
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x137B36",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x137B30",
+            "func": "0x137B16",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x137B66",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x137B60",
+            "func": "0x137B16",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x137B6A",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x137B60",
+            "func": "0x137B16",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x138560",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x13855A",
+            "func": "0x13854C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1515C4",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x0000843E",
+            "how": "ldi:32@0x1515BE",
+            "func": "0x151420",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x151E80",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x151E7A",
+            "func": "0x151E56",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x152532",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15252C",
+            "func": "0x152510",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x152996",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x152990",
+            "func": "0x152974",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x152E6E",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x152E62",
+            "func": "0x152E54",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1539F0",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x1539E8",
+            "func": "0x1539D8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x154982",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15497C",
+            "func": "0x15497A",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15C9AA",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15C9A4",
+            "func": "0x15C908",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CA7C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15CA76",
+            "func": "0x15C908",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CAFE",
+            "mn": "ld",
+            "addr_reg": "r12",
+            "base": "0x00008400",
+            "how": "ldi:32@0x15CAF8",
+            "func": null,
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CD32",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x0000843E",
+            "how": "ldi:32@0x15CD2C",
+            "func": "0x15CB56",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CD66",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15CD60",
+            "func": null,
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CE30",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x0000843E",
+            "how": "ldi:32@0x15CE2A",
+            "func": null,
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CEC8",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15CEC2",
+            "func": "0x15CE6C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15CED8",
+            "mn": "ld",
+            "addr_reg": "r12",
+            "base": "0x00008434",
+            "how": "ldi:32@0x15CED2",
+            "func": "0x15CE6C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15D258",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x0000843E",
+            "how": "ldi:32@0x15D252",
+            "func": "0x15D21C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15D368",
+            "mn": "ld",
+            "addr_reg": "r12",
+            "base": "0x00008434",
+            "how": "ldi:32@0x15D362",
+            "func": "0x15D21C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15DB86",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15DB7E",
+            "func": "0x15DB66",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x15DD62",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x15DD5A",
+            "func": "0x15DD58",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x16CF16",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x16CF10",
+            "func": "0x16CED2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1707D4",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x1707CE",
+            "func": "0x170672",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x17A742",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x17A73C",
+            "func": "0x17A71C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x17A7C8",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x17A7C2",
+            "func": "0x17A78E",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x17CDF6",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x17CDF0",
+            "func": "0x17CC96",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x19A37E",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x19A378",
+            "func": "0x19A368",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x19A440",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x19A43A",
+            "func": "0x19A42C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A1B2E",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x1A1B20",
+            "func": "0x1A1B0C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A1E0C",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A1E02",
+            "func": "0x1A1DF2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A1E22",
+            "mn": "ldub",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A1E02",
+            "func": "0x1A1DF2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2248",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A0",
+            "how": "ldi:32@0x1A2242",
+            "func": "0x1A223E",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2294",
+            "mn": "ldub",
+            "addr_reg": "r6",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A228A",
+            "func": "0x1A2280",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2318",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A230E",
+            "func": "0x1A22FE",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A23B4",
+            "mn": "ldub",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A23AA",
+            "func": "0x1A23A0",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A250C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A0",
+            "how": "ldi:32@0x1A2504",
+            "func": "0x1A24F2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2590",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2586",
+            "func": "0x1A24F2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A259C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A3",
+            "how": "ldi:32@0x1A2596",
+            "func": "0x1A24F2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A26B8",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A0",
+            "how": "ldi:32@0x1A26B0",
+            "func": "0x1A269E",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A274E",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2744",
+            "func": "0x1A269E",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A275A",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A3",
+            "how": "ldi:32@0x1A2754",
+            "func": "0x1A269E",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A29BE",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A29B4",
+            "func": "0x1A2964",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A29C8",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A29B4",
+            "func": "0x1A2964",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2B52",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2B48",
+            "func": "0x1A2AF8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2B5C",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2B48",
+            "func": "0x1A2AF8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2D9E",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2D94",
+            "func": "0x1A2D86",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2E28",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2E1E",
+            "func": "0x1A2DEA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2E32",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2E1E",
+            "func": "0x1A2DEA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2F28",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2F18",
+            "func": "0x1A2F0C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A2F30",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2F18",
+            "func": "0x1A2F0C",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A301E",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3014",
+            "func": "0x1A3004",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A30DC",
+            "mn": "ldub",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A30D2",
+            "func": "0x1A30C2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A316C",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3152",
+            "func": "0x1A3148",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A325A",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3250",
+            "func": "0x1A3218",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3266",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3250",
+            "func": "0x1A3218",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3330",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3326",
+            "func": "0x1A32F2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A333A",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3326",
+            "func": "0x1A32F2",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A33EE",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A33E4",
+            "func": "0x1A33B0",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A33F8",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A33E4",
+            "func": "0x1A33B0",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A35B6",
+            "mn": "ld",
+            "addr_reg": "r5",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A35AE",
+            "func": "0x1A359A",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A365C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A1",
+            "how": "ldi:32@0x1A3656",
+            "func": "0x1A3638",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3718",
+            "mn": "ld",
+            "addr_reg": "r6",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3710",
+            "func": "0x1A3708",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A392C",
+            "mn": "ld",
+            "addr_reg": "r4",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3924",
+            "func": "0x1A391A",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3A0A",
+            "mn": "ld",
+            "addr_reg": "r3",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3A02",
+            "func": "0x1A39F8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3A0E",
+            "mn": "ldub",
+            "addr_reg": "r3",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3A02",
+            "func": "0x1A39F8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3C7C",
+            "mn": "ldub",
+            "addr_reg": "r4",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3C72",
+            "func": "0x1A3C68",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3D0A",
+            "mn": "ldub",
+            "addr_reg": "r5",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3D00",
+            "func": "0x1A3CF8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3D12",
+            "mn": "ldub",
+            "addr_reg": "r5",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3D00",
+            "func": "0x1A3CF8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3E78",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A0",
+            "how": "ldi:32@0x1A3E6E",
+            "func": "0x1A3E62",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3E80",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3E68",
+            "func": "0x1A3E62",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3EEA",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3EE2",
+            "func": "0x1A3ED8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A3EF0",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3EE2",
+            "func": "0x1A3ED8",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A406A",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A4062",
+            "func": "0x1A4052",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A4070",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A4062",
+            "func": "0x1A4052",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A41CA",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A0",
+            "how": "ldi:32@0x1A41C0",
+            "func": "0x1A41B4",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A41D2",
+            "mn": "ldub",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A41BA",
+            "func": "0x1A41B4",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A4208",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A4200",
+            "func": "0x1A41F6",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A4214",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A4200",
+            "func": "0x1A41F6",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A43E8",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A43E0",
+            "func": "0x1A43D0",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A43EE",
+            "mn": "ld",
+            "addr_reg": "r8",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A43E0",
+            "func": "0x1A43D0",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A48CC",
+            "mn": "ldub",
+            "addr_reg": "r4",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A48C2",
+            "func": "0x1A48BA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A4918",
+            "mn": "ld",
+            "addr_reg": "r9",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A4910",
+            "func": "0x1A4906",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A498C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x1A4986",
+            "func": "0x1A4906",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x1A4A4A",
+            "mn": "ld",
+            "addr_reg": "r10",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A4A40",
+            "func": "0x1A4A36",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x22D97C",
+            "mn": "ld",
+            "addr_reg": "r0",
+            "base": "0x0000840F",
+            "how": "ldi:20@0x22D95E",
+            "func": "0x22D890",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x22DD0C",
+            "mn": "ld",
+            "addr_reg": "r0",
+            "base": "0x0000840F",
+            "how": "ldi:20@0x22DCEE",
+            "func": "0x22DC20",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x232542",
+            "mn": "ld",
+            "addr_reg": "r0",
+            "base": "0x00008439",
+            "how": "ldi:20@0x23252A",
+            "func": "0x232422",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x24326C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x243266",
+            "func": "0x243264",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x2432D8",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x2432D0",
+            "func": "0x2432BA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x243366",
+            "mn": "ldub",
+            "addr_reg": "r10",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x243350",
+            "func": "0x243342",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x245A02",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x2459FC",
+            "func": "0x2459FA",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x24605E",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x246058",
+            "func": "0x246056",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x246A4A",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x246A44",
+            "func": null,
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x246CFC",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x246CF6",
+            "func": "0x246C70",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          },
+          {
+            "pc": "0x24738C",
+            "mn": "ldub",
+            "addr_reg": "r12",
+            "base": "0x000084A2",
+            "how": "ldi:32@0x247380",
+            "func": "0x247368",
+            "family": "row_reader",
+            "note": "行基址可回收；行内偏移由 r13/调度形式携带，本轮未静态回收"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "0x8423",
+      "0x8424",
+      "0x8425",
+      "0x8426"
+    ]
+  },
+  "inherited": {
+    "r37_nat": {
+      "steps": 10826069,
+      "truncated": false,
+      "reader_siblings": {
+        "0x00008420": 0,
+        "0x00008421": 0,
+        "0x00008422": 0,
+        "0x00008423": 152,
+        "0x00008424": 0,
+        "0x00008425": 0,
+        "0x00008426": 0,
+        "0x00008427": 0
+      },
+      "post_siblings": {
+        "0x00008420": 0,
+        "0x00008421": 0,
+        "0x00008422": 0,
+        "0x00008423": 152,
+        "0x00008424": 0,
+        "0x00008425": 48,
+        "0x00008426": 32,
+        "0x00008427": 0
+      },
+      "guard_byte_reader": 0,
+      "guard_byte_post": 0
+    },
+    "r31_nat": {
+      "desc_words": {
+        "ch0": {
+          "addr": "0x00008400",
+          "desc": "0x60000000"
+        },
+        "ch1": {
+          "addr": "0x00008450",
+          "desc": "0x61000000"
+        }
+      },
+      "steps": 10703985,
+      "truncated": false
+    }
+  },
+  "field_table": [
+    {
+      "offset": "0x23",
+      "addr": "0x8423",
+      "reader_time": 152,
+      "post_boot": 152,
+      "direct_writer_sites": [],
+      "reader_note": "0x1A1B98 ldub r0,[r10] 读 0x8424（r13=0x24）；其余行族读者的行内偏移本轮未静态回收"
+    },
+    {
+      "offset": "0x24",
+      "addr": "0x8424",
+      "reader_time": 0,
+      "post_boot": 0,
+      "direct_writer_sites": [],
+      "reader_note": "0x1A1B98 ldub r0,[r10] 读 0x8424（r13=0x24）；其余行族读者的行内偏移本轮未静态回收"
+    },
+    {
+      "offset": "0x25",
+      "addr": "0x8425",
+      "reader_time": 0,
+      "post_boot": 48,
+      "direct_writer_sites": [],
+      "reader_note": "0x1A1B98 ldub r0,[r10] 读 0x8424（r13=0x24）；其余行族读者的行内偏移本轮未静态回收"
+    },
+    {
+      "offset": "0x26",
+      "addr": "0x8426",
+      "reader_time": 0,
+      "post_boot": 32,
+      "direct_writer_sites": [],
+      "reader_note": "0x1A1B98 ldub r0,[r10] 读 0x8424（r13=0x24）；其余行族读者的行内偏移本轮未静态回收"
+    }
+  ],
+  "local_qemu_runs": 0,
+  "summary": {
+    "pass": 11,
+    "fail": 0,
+    "infos": 1,
+    "static": 7,
+    "local_qemu_runs": 0
+  }
+}
