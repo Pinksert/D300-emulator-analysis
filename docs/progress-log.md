@@ -316,3 +316,12 @@
   - 未执行：dev700 描述符表 walker / gate5AB0 bit0 写 watch、aux 最早未通过门（转下一轮）。
 - 验证：新增 3 探针（`probe_r32_task8_frame2.py` / `probe_r32_flag9_eventmap.py` / `probe_r32_aux_84a1.py`，`py_compile` 通过），`audit_assertions.py qemu-fr/tools` 181 个探针 0 FAIL / 75 既有 WARN（无新增 WARN）；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=47 VDISPLAY2=49`）**71/71（0 SKIP / 0 失败）**（`gate_r32.log`，GATE_EXIT=True；避开上轮被系统占用的 5948/5952）；清理 `~/d300work` 仅保留 `B3000112.bin`、`ctx_*`、`gate_*.log`。
 - 遗留：Task8 helper `0x0AD5EA`（`0x0ACC88 call:d`）是否本应清 bit3 未观测；`0x0AD442` 置位时序与三帧内容逐字节对应未对照；`0x3F407` bit7 外设身份未定名；透明 SDRAM 写监视下 `[0x84A1]` 寄存器计算地址/间接 RMW 写未完全排除；`0x0AD752` 根入口、`0x3F4CA` 写者未取证。
+
+## Round 33（2026-12-25）
+
+- 三路窄化单问（未改 C/H、未重建、只读取证；每路单问、单例 ≤15M 步）：
+  - R33-A `r33_task8_ad5ea.md`（14 PASS / 0 FAIL / 6 INFO / 1 STATIC；0 例新 QEMU，回放 R31 repro_base 39,995,520 步未截断）：`0x0ACC84 ldi R12=0xAD5EA`→`0x0ACC88 call:d R12`→`0x0ACC8C btstl #8 R8`；helper `0x0AD5EA`（→`0x0AD64C ret`）立即数集 {0x3F078,0x90..0x93,0xAD28E,0xFFFFFF1F} 不含 `0x41A56` → 不负责清 bit3；R31 工件未监控该两 PC（0 命中）；结论：第二遍 bit3 未清＝固件 gate1→gate2 区间无清位站点（首遍靠诊断 poke `0x0ACC84` 2c→24）。
+  - R33-B `r33_dev700_walker.md`（10 PASS / 0 FAIL / 4 INFO / 4 STATIC；0 例新跑，复用 R31 baseline_natural 14,997,492 / long_natural 39,993,673 步工件未截断）：`proven_walker=false`；段 #1 `0x1792A8 ldi r4=0x1CA570`、`0x17926E ldi r12=0x175A82`、`0x179274 call:d r12`、`0x1792C8 add r4,#8`、`0x1792DA ld r0,[r4]`+`0x1792DC call r0`（候选分派点，key/handler 槽未闭环，条件对照 `0x9F59EECA`）；段 #2 `0x178FE4 ldi r8=0x1CA778`、`0x179006 add r8,#12`（步长 0xC，邻表遍历）。
+  - R33-C `r33_aux_84a1_cf.md`（7 PASS / 0 FAIL / 8 INFO / 2 STATIC；poke 例 10,417,495 步、对照 R31 自然例 10,703,985 步，均未截断）：poke-on-pc `84A0:0001` @ `0x1A3656` 命中（steps=1,524,745），末态 `0x84A0=0/0x84A1=1/0x84A2=1/0x84A3=0`；`0x1A3660 bne` 走 ==1 fall-through（`0x1A3662/666/668` 各 1，`0x1A3670` 亦 1）；aux 仍未武装/GO（arm=0、go=0、vec27_accepts=0、器件状态 0x2C/0x80 不变）。
+- 验证：新增 3 探针 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **184 个探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=47 VDISPLAY2=49`）**71/71（0 SKIP / 0 失败）**（`gate_r33.log`，GATE_EXIT=True）；清理 `~/d300work` 仅保留 `B3000112.bin`、`ctx_*`、`gate_*.log`。
+- 遗留：R33-A 需挂 `0x0ACC88`/`0x0AD5EA` 断点抓 R4/R8/返回值与 `0x3F078` 槽语义；R33-B 需在 ≤15M 自然短跑监控 `0x179270`/`0x178FD8` 并译码 `0x1792DC` 分派槽；R33-C `0x1A3670` 归属与 `desc+0xC/+0x10/+0x24` 写回待第二例 reglog；dev700 gate5AB0 bit0 口径、`0x0AD752` 根入口、`0x3F4CA` 写者仍未取证。

@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 172 篇（含本 README；专题报告 171 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 175 篇（含本 README；专题报告 174 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 171 篇报告）
+## 主题索引（全部 174 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -332,3 +332,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r32_flag9_eventmap.md](r32_flag9_eventmap.md) | 0 PASS / 0 FAIL / 9 STATIC / 2 INFO | 纯静态：18 项 handler 结构映射；均只操作 RAM 状态块/固件内嵌表，无编目 MMIO、无 vec ISR 引用；`0x3F407` bit7 判为内部事件/状态标志（不定名外设） |
 | [r32_aux_84a1.md](r32_aux_84a1.md) | 6 PASS / 0 FAIL / 2 INFO / 3 STATIC | `[0x84A1]` 无直接立即数 ROM 写者（唯一引用读者 `0x1A3656`），自然末态 0；清零 `D300_COLD_RESET` memset + `PC=0x403AE`；`[0x84A1]==1` 走 `desc+0xC/+0x10` 分支 |
 | [r32_static_tables.md](r32_static_tables.md) | 纯静态（无探针、无动态） | A 侧事件码表 `0x0E6CC8` 18 项 handler 全列；B 侧 (key, handler) 表 `0x1CA570..0x1CA768` 64 项（`0x1CA6D0: 0xFD800000→0x17827A`、`0x1CA6D8: 0xFC810000→0x178B92`）；表边界立即数 4 处；候选 walker 段 `0x179270`/`0x178FD8`（调用 `0x175A82`，未闭环） |
+
+## Round 33 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r33_task8_ad5ea.md](r33_task8_ad5ea.md) | 14 PASS / 0 FAIL / 6 INFO / 1 STATIC | `0x0ACC84 ldi R12=0xAD5EA`→`0x0ACC88 call:d R12`；helper `0x0AD5EA` 立即数集不含 `0x41A56`（不负责清 bit3）；R31 工件未监控该两 PC（命中 0）；第二遍 bit3 未清＝gate1→gate2 区间无固件清位站点 |
+| [r33_dev700_walker.md](r33_dev700_walker.md) | 10 PASS / 0 FAIL / 4 INFO / 4 STATIC | 段 #1 `0x17926C..0x1792EB` 步长 8（表首 `0x1CA570`）、`0x1792DC call r0` 候选分派点（key/handler 槽未闭环）；段 #2 `0x178FD2..0x17905B` 步长 0xC（邻表）；`proven_walker=false`；两段 PC 未被 R31 监控 |
+| [r33_aux_84a1_cf.md](r33_aux_84a1_cf.md) | 7 PASS / 0 FAIL / 8 INFO / 2 STATIC | poke `84A0:0001` @ `0x1A3656`（10,417,495 步未截断）：走 `==1` 分支（`0x1A3662/666/668` 各 1）；aux 仍未武装/GO，器件状态 0x2C/0x80 不变 |

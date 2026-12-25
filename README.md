@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **181 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **184 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -432,3 +432,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 32（2026-12-25）
 
 轻量只读轮（未改 C/H、未重建）：首轮宽任务因预算中止后重启为三支窄化单问，落地 3 探针 / 3 报告 / 3 工件（`probe_r32_task8_frame2.py` 21 PASS / 0 FAIL、`probe_r32_flag9_eventmap.py` 9 STATIC、`probe_r32_aux_84a1.py` 6 PASS / 0 FAIL），外加协调者静态补充 `results/analysis/r32_static_tables.md`。要点：Task8 第二帧首分岔钉死 PC `0x0ACC8C`（gate2 bit3：首遍 `0x41A56=0x24`→`0x0ACC90 call 0x0AD030` 校验消费，第二遍 `0x2C`→`0x0ACD58` path_b）；置位 `0x0AD442`、`0x0ACC50 bandl #0xF0` 只在 gate1 前清、首遍 bit3 靠诊断 poke `0x0ACC84` 清、第二/三遍区间无固件清位站点；proto `0x4184A` 高字节无重装。18 项 handler 静态结构映射、全表无编目 MMIO / vec ISR 引用，`0x3F407` bit7 判为内部事件/状态标志（不定名外设）。`[0x84A1]` 无直接立即数 ROM 写者（唯一引用读者 `0x1A3656`），自然末态 0，清零来自 `D300_COLD_RESET` memset + `PC=0x403AE`。`audit_assertions.py` 181 个探针 0 FAIL / 75 条既有 WARN；干净环境 `gate_all.sh` **71/71**（`gate_r32.log`，`env -u QEMU VDISPLAY=47 VDISPLAY2=49`）。结论与边界见 `KNOWN_ISSUES.md` Round 32 补充记录。
+
+## Round 33（2026-12-25）
+
+三路窄化单问（未改 C/H、未重建）：新增 `probe_r33_task8_ad5ea.py`（14 PASS / 0 FAIL / 6 INFO / 1 STATIC，0 例新 QEMU）、`probe_r33_dev700_walker.py`（10 PASS / 0 FAIL / 4 INFO / 4 STATIC，0 例新跑）、`probe_r33_aux_84a1_cf.py`（7 PASS / 0 FAIL / 8 INFO / 2 STATIC，1 例 poke 反事实 10,417,495 步未截断）；报告 `results/analysis/r33_*.md`（专题报告 174 篇，另含 README）；`audit_assertions.py` 184 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r33.log`）。要点：Task8 helper `0x0AD5EA` 体不含 `0x41A56`（不负责清 bit3），第二遍 bit3 未清＝gate1→gate2 区间无固件清位站点；dev700 walker 候选段 #1 步长 8、`0x1792DC call r0` 为候选分派点（未闭环，`proven_walker=false`），段 #2 步长 0xC 属邻表；aux `[0x84A1]=1` poke 走 `==1` 分支但 aux 仍未武装/GO（阻塞在器件就绪状态/下游派发）。结论与边界见 `KNOWN_ISSUES.md` Round 33 补充记录。
