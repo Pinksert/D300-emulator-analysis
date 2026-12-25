@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 184 篇（含本 README；专题报告 183 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 187 篇（含本 README；专题报告 186 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 183 篇报告）
+## 主题索引（全部 186 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -364,3 +364,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r36_aux_guard.md](r36_aux_guard.md) | 8 PASS / 0 FAIL / 8 INFO / 3 STATIC | **更正 R35-A**：reglog 解析 off-by-one（`ps` 当 r0）修正后 reader `0x1A1B98` 有效地址 = `r13+r10` = `0x8424`、字节 `0x01`（10,509,314 步 poke 例未截断）；`0x84A1` 只是 poke 激励副作用；`0x84B4/0x84BC` 均 00 |
 | [r36_dispatch_entry.md](r36_dispatch_entry.md) | 15 PASS / 0 FAIL / 7 INFO / 2 STATIC | 槽 `0x3F040` 派发例程 = vec 0x19 ISR stub 入口 `0x080B78`（A 段 TBR 倒序槽 `0x000FFF98`），`0x080B94 call @R0`；repro_base vec 0x19 受理 1139、natural_long 0；硅级触发源未闭环 |
 | [r36_proto4184a.md](r36_proto4184a.md) | 5 PASS / 0 FAIL / 68 INFO / 4 STATIC | 覆盖窗 `0x41848..0x4184F` 静态无可重装为 1 的站点（A 5 站点：`0x0ACE5E` 清零等）；repro_base 高字节全程 00，`0x4184B` 写 01 仅来自 `0x0AD360` 增量 |
+
+## Round 37 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r37_aux_guard_writer.md](r37_aux_guard_writer.md) | 5 PASS / 0 FAIL / 8 INFO / 5 STATIC | 自然启动 1 例（10,826,069 步未截断）：守卫 `0x8424` 自然值 `0x00`（reader 时刻与末态一致；R36-A poke 例 `0x01` 属激励）；直接寻址写站点 A=0/B=0，置 1 写者属静态不可回收类（A 17,854 / B 260,337），遗留 |
+| [r37_vec19_stub.md](r37_vec19_stub.md) | 6 PASS / 0 FAIL / 9 INFO / 0 STATIC | 1 例 repro_base 配方（14,999,941 步未截断）：stub `0x080B78`/`0x080B94 call @R0` 命中 0，vec 0x19 受理 0，RLT50 arms/fires=0，槽 `0x3F040`=0；停于首遍 gate1（15,107,153）之前 |
+| [r37_proto_window_fullwatch.md](r37_proto_window_fullwatch.md) | 6 PASS / 0 FAIL / 105 INFO / 3 STATIC | 更正 R36-C 异常记录根因（同一次运行尾部真实写；`trace_limit=40,000,000` 门控）；R31 回放澄清 4 字节约为未覆盖；全窗 watch 实跑（14,998,768 步未截断）命中 `0x41849`←`0x0ACFF4`=02、`0x4184E`←`0x0ACE44`=02、`0x4184F`←`0x0ACF2A`=06 |

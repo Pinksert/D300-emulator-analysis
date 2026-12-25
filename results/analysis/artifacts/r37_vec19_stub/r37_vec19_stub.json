@@ -1,0 +1,219 @@
+{
+ "meta": {
+  "probe": "probe_r37_vec19_stub.py",
+  "round": "37-B",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr_a": 1047552,
+  "tbr_b": 982016,
+  "qemu_runs": 1,
+  "note": "诊断激励/内存反事实下的 QEMU 仿真回放；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "vec": "0x19",
+  "entry": "0x080B78",
+  "vector_slot": "0x000FFF98",
+  "callback_slot": "0x3F040",
+  "stub_pcs": {
+   "080B78": "entry",
+   "080B82": "ldi_r4",
+   "080B8C": "ld_r0",
+   "080B94": "call",
+   "080B96": "bra_null",
+   "080B98": "shared_tail_call",
+   "080BA4": "reti"
+  },
+  "neighbor_stubs": {
+   "0x18": {
+    "entry": "0x080B4A",
+    "slot": "0x3F03C"
+   },
+   "0x1A": {
+    "entry": "0x080BA6",
+    "slot": "0x3F044"
+   }
+  }
+ },
+ "dynamic": {
+  "env": {
+   "D300_A_ADC": "1",
+   "D300_A_TICK": "1",
+   "D300_TIMER_VEC": "0x2B",
+   "D300_TIMER_MS": "2",
+   "D300_A_DISPATCH": "1",
+   "D300_A_UART1": "1",
+   "D300_A_UART1_IRQ": "1",
+   "D300_A_D592": "1",
+   "D300_A_AF": "1",
+   "D300_A_UART3": "1",
+   "D300_A_UART3_IRQ": "1",
+   "D300_A_XFER524": "1",
+   "D300_A_XFER534": "1",
+   "D300_A_RLT50": "1",
+   "D300_A_TICK2": "1",
+   "D300_TIMER2_VEC": "0x13",
+   "D300_TIMER2_MS": "2400"
+  },
+  "trace_limit": 15000000,
+  "final": {
+   "pc": "0x0FE510",
+   "ssp": "0x04616C"
+  },
+  "slot_final": "0x00000000",
+  "slot_bytes": "00000000",
+  "stack_words": [
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x000FE250",
+   "0x00045C0C",
+   "0x000A7F5E",
+   "0x000FE250",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000"
+  ],
+  "stack_ret_candidates": [],
+  "trace": {
+   "total_steps": 14999941,
+   "truncated": false,
+   "counts": {},
+   "first": {},
+   "samples": {}
+  },
+  "log": {
+   "accepts": {
+    "2B": 1707,
+    "3F": 7,
+    "13": 1
+   },
+   "rlt50_arms": 0,
+   "rlt50_fires": 0,
+   "rlt50_underflow": 0,
+   "lines": 3501
+  },
+  "reglog_call": [],
+  "watch_slot_writes": [
+   {
+    "step": 9802,
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 9802,
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 9802,
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 9802,
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   }
+  ],
+  "watch_slot_total": 4,
+  "stopped_by": "step_cap"
+ },
+ "replay": {
+  "r34_target": "0x0AD430",
+  "r34_registration": {
+   "rx_entry": "0x0AD408",
+   "branch": "R4≠2 → 0xAD424 R4=0xAD430 → 0xAD428 call 0xAD67C",
+   "helper": "0xAD67C 0xAD69C st [R6=0x3F040],R4（R5≠0,R4≠0）",
+   "callback_slot": "0x3F040"
+  },
+  "r35_dispatcher": [
+   {
+    "seg": "A",
+    "pc": "0x080B94",
+    "mn": "call",
+    "call_reg": 0,
+    "reader_pc": "0x080B8C",
+    "loader_pc": "0x080B82",
+    "role": "读槽后寄存器间接调用（静态唯一候选）"
+   }
+  ]
+ },
+ "conclusion": {
+  "stub_entered": false,
+  "entry_count": 0,
+  "entry_first_step": null,
+  "call_hit": false,
+  "call_count": 0,
+  "call_targets": [],
+  "slot_final": "0x00000000",
+  "watch_slot_writes": 4,
+  "reti_hit": false,
+  "reti_count": 0,
+  "vec19_accepts": 0,
+  "rlt50_fires": 0,
+  "first_pass_boundary": "R31 工件：entry8 首遍 step 14,906,811 / gate2 首遍 15,240,695；R34 记录槽写入首遍 15,240,339、第二遍 27,340,602。本例窗口 total_steps=14999941。"
+ },
+ "open_items": [
+  "硅级物理外设身份（哪台定时器/事件源 raise vec 0x19）未闭环",
+  "若首遍窗口内槽 0x3F040 仍为空，非空派发 0x0AD430 需第二遍窗口（>15.24M 步，受 15M/例上限限制）补抓",
+  "栈上逐次返回地址未逐条采样（reglog 仅挂单 PC，停住时刻栈帧为任意态）"
+ ],
+ "counts": {
+  "passed": 6,
+  "failed": 0,
+  "info": 9,
+  "static": 0
+ },
+ "infos": [
+  [
+   "dynamic",
+   "QEMU 1 例：stopped_by=step_cap total_steps=14999941 truncated=False"
+  ],
+  [
+   "dynamic",
+   "stub 锚点命中计数：{}"
+  ],
+  [
+   "dynamic",
+   "vec 受理计数：{\"2B\": 1707, \"3F\": 7, \"13\": 1}"
+  ],
+  [
+   "dynamic",
+   "RLT50 arms=0 fires=0 underflow=0"
+  ],
+  [
+   "dynamic",
+   "槽 0x3F040 停住时内容=0x00000000（bytes=00000000）；写槽次数=4"
+  ],
+  [
+   "dynamic",
+   "0x080B94 无 reglog 采样：本窗口内未走到非空调 @R0"
+  ],
+  [
+   "dynamic",
+   "最终 PC/SSP={\"pc\": \"0x0FE510\", \"ssp\": \"0x04616C\"}；栈上 A 段返回地址候选=[]"
+  ],
+  [
+   "replay",
+   "R34 注册链：目标=0x0AD430 槽=0x3F040 写入站={\"rx_entry\": \"0x0AD408\", \"branch\": \"R4≠2 → 0xAD424 R4=0xAD430 → 0xAD428 call 0xAD67C\", \"helper\": \"0xAD67C 0xAD69C st [R6=0x3F040],R4（R5≠0,R4≠0）\", \"callback_slot\": \"0x3F040\"}"
+  ],
+  [
+   "replay",
+   "R35 派发候选 0x080B94 / 槽 0x3F040；writers=[{\"seg\": \"A\", \"pc\": \"0x0AD69C\", \"mn\": \"st\", \"addr_reg\": 6, \"value_reg\": 4, \"role\": \"注册回调指针（R5≠0,R4≠0）\"}, {\"seg\": \"A\", \"pc\": \"0x0AD6EA\", \"mn\": \"st\", \"addr_reg\": 6, \"value_reg\": 0, \"role\": \"清槽（R0=0）\"}, {\"seg\": \"A\", \"pc\": \"0x0AD6FE\", \"mn\": \"st\", \"addr_reg\": 12, \"value_reg\": 0, \"role\": \"清槽（R0=0）\"}]"
+  ]
+ ]
+}

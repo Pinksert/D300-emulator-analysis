@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **193 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **196 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -448,3 +448,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 36（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r36_aux_guard.py`（8 PASS / 0 FAIL / 8 INFO / 3 STATIC，1 例 poke 反事实 10,509,314 步未截断）、`probe_r36_dispatch_entry.py`（15 PASS / 0 FAIL / 7 INFO / 2 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r36_proto4184a.py`（5 PASS / 0 FAIL / 68 INFO / 4 STATIC，0 例新 QEMU 回放 R31 工件）；报告 `results/analysis/r36_*.md`（专题报告 183 篇，另含 README）；`audit_assertions.py` 193 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r36.log`）。要点：**更正 R35-A**——reglog 解析 off-by-one（`ps` 被当 r0），修正后守卫 `0x1A1B98` 有效地址 = `r13+r10` = `0x8424`、字节 `0x01`（`0x84A1` 只是 poke 激励副作用）；槽 `0x3F040` 派发例程 = vec 0x19 ISR stub 入口 `0x080B78`（A 段 TBR 倒序槽 `0x000FFF98`、`0x080B94 call @R0`），repro_base vec 0x19 受理 1139 / natural_long 0；proto `0x4184A` 覆盖窗静态无重装为 1 的站点（仅 `0x0ACE5E` 清零、`0x0AD360` 增量），repro_base 高字节全程 00。结论与边界见 `KNOWN_ISSUES.md` Round 36 补充记录。
+
+## Round 37（2026-12-25）
+
+三路窄化单问（未改 C/H、未重建）：新增 `probe_r37_aux_guard_writer.py`（5 PASS / 0 FAIL / 8 INFO / 5 STATIC，1 例自然启动只读采样 10,826,069 步未截断）、`probe_r37_vec19_stub.py`（6 PASS / 0 FAIL / 9 INFO / 0 STATIC，1 例 repro_base 配方 14,999,941 步未截断）、`probe_r37_proto_window_fullwatch.py`（6 PASS / 0 FAIL / 105 INFO / 3 STATIC，R31 工件回放 + 1 例全窗 watch 14,998,768 步未截断）；报告 `results/analysis/r37_*.md`（专题报告 186 篇，另含 README）；`audit_assertions.py` 196 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r37.log`）。要点：自然启动例守卫字节 `0x8424` = `0x00`（R36-A poke 例 `0x01` 属激励口径），直接立即数基址写站点 A/B 均 0，定点置 1 写者未定位；15M 步内 vec 0x19 stub `0x080B78` 与 `0x080B94 call @R0` 未进入（vec 0x19 受理 0、RLT50 arms/fires=0、槽 `0x3F040`=0，停在首遍 gate1 15,107,153 之前）；更正 R36-C 异常记录定性为同一次运行尾部真实写（`trace_limit=40,000,000` 门控，非拼接 bug），全窗 watch 实跑首次命中 `0x41849`←`0x0ACFF4`=02、`0x4184E`←`0x0ACE44`=02、`0x4184F`←`0x0ACF2A`=06。结论与边界见 `KNOWN_ISSUES.md` Round 37 补充记录。

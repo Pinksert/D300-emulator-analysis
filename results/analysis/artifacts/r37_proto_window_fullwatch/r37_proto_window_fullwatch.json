@@ -1,0 +1,2619 @@
+{
+ "meta": {
+  "probe": "probe_r37_proto_window_fullwatch.py",
+  "round": "37-C",
+  "fw_a": "A3000111.bin",
+  "base_a": 524288,
+  "fw_b": "B3000112.bin",
+  "base_b": 262144,
+  "r31_evidence": "results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+  "qemu_runs": 1,
+  "window": {
+   "lo": "0x41848",
+   "hi": "0x4184F",
+   "unwatched": [
+    "0x41848",
+    "0x41849",
+    "0x4184E",
+    "0x4184F"
+   ]
+  },
+  "boundary": "诊断激励（RLT50/TICK2/手工 UART3/poke/影子区）下的 QEMU 仿真回放与实跑；不等同自然启动、真机时序或真机行为；未刷写机身固件。"
+ },
+ "static": {
+  "A": {
+   "resolved": [
+    {
+     "pc": "0x0ACE44",
+     "mn": "stb",
+     "addr_reg": "r12",
+     "src_reg": "r0",
+     "disp": 0,
+     "func": "0x0ACDC0",
+     "seg": "A",
+     "v": {
+      "rj": 12,
+      "ri": 0
+     },
+     "addr": "0x0004184E",
+     "base": "0x0004184E",
+     "how": "ldi:20@0x0ACE40",
+     "src_immediate": null,
+     "bytes": [
+      "0x4184E"
+     ]
+    },
+    {
+     "pc": "0x0ACE56",
+     "mn": "sth",
+     "addr_reg": "r12",
+     "src_reg": "r0",
+     "disp": 0,
+     "func": "0x0ACE4E",
+     "seg": "A",
+     "v": {
+      "rj": 12,
+      "ri": 0
+     },
+     "addr": "0x0004184C",
+     "base": "0x0004184C",
+     "how": "ldi:20@0x0ACE50",
+     "src_immediate": [
+      1,
+      "0x0ACE54"
+     ],
+     "bytes": [
+      "0x4184C",
+      "0x4184D"
+     ]
+    },
+    {
+     "pc": "0x0ACE5E",
+     "mn": "sth",
+     "addr_reg": "r12",
+     "src_reg": "r0",
+     "disp": 0,
+     "func": "0x0ACE4E",
+     "seg": "A",
+     "v": {
+      "rj": 12,
+      "ri": 0
+     },
+     "addr": "0x0004184A",
+     "base": "0x0004184A",
+     "how": "ldi:20@0x0ACE58",
+     "src_immediate": [
+      0,
+      "0x0ACE5C"
+     ],
+     "bytes": [
+      "0x4184A",
+      "0x4184B"
+     ]
+    },
+    {
+     "pc": "0x0ACFF4",
+     "mn": "sth",
+     "addr_reg": "r12",
+     "src_reg": "r0",
+     "disp": 0,
+     "func": "0x0ACFEC",
+     "seg": "A",
+     "v": {
+      "rj": 12,
+      "ri": 0
+     },
+     "addr": "0x00041848",
+     "base": "0x00041848",
+     "how": "ldi:20@0x0ACFEE",
+     "src_immediate": [
+      2,
+      "0x0ACFF2"
+     ],
+     "bytes": [
+      "0x41848",
+      "0x41849"
+     ]
+    },
+    {
+     "pc": "0x0AD004",
+     "mn": "sth",
+     "addr_reg": "r12",
+     "src_reg": "r0",
+     "disp": 0,
+     "func": "0x0ACFEC",
+     "seg": "A",
+     "v": {
+      "rj": 12,
+      "ri": 0
+     },
+     "addr": "0x0004184C",
+     "base": "0x0004184C",
+     "how": "ldi:20@0x0ACFFC",
+     "src_immediate": [
+      2,
+      "0x0ACFF2"
+     ],
+     "bytes": [
+      "0x4184C",
+      "0x4184D"
+     ]
+    }
+   ],
+   "unresolved": [
+    {
+     "pc": "0x080004",
+     "mn": "st",
+     "addr_reg": "r4",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08000A",
+     "mn": "st",
+     "addr_reg": "r0",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08001A",
+     "mn": "stb",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08001C",
+     "mn": "stb",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x080020",
+     "mn": "stb",
+     "addr_reg": "r0",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08002A",
+     "mn": "stb",
+     "addr_reg": "r0",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08003E",
+     "mn": "st",
+     "addr_reg": "r0",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0804FC",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0804FA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x08058C",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x08058E",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080590",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0805F8",
+     "mn": "btstl",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080602",
+     "mn": "btstl",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x08060C",
+     "mn": "btstl",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080616",
+     "mn": "btstl",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080620",
+     "mn": "btsth",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x08062A",
+     "mn": "btsth",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0806CA",
+     "mn": "btstl",
+     "addr_reg": "r11",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0806D4",
+     "mn": "btstl",
+     "addr_reg": "r11",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0806DE",
+     "mn": "btstl",
+     "addr_reg": "r11",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0806E8",
+     "mn": "btsth",
+     "addr_reg": "r11",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0806F2",
+     "mn": "btsth",
+     "addr_reg": "r11",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0806FC",
+     "mn": "btsth",
+     "addr_reg": "r11",
+     "how": null,
+     "func": "0x080584",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0808DE",
+     "mn": "btstl",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0808E8",
+     "mn": "btstl",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0808F2",
+     "mn": "btstl",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0808FC",
+     "mn": "btstl",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x080906",
+     "mn": "btsth",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x080910",
+     "mn": "btsth",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08091A",
+     "mn": "btsth",
+     "addr_reg": "r9",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08096A",
+     "mn": "st",
+     "addr_reg": "r8",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08096C",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x080990",
+     "mn": "btstl",
+     "addr_reg": "r8",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x08099A",
+     "mn": "btsth",
+     "addr_reg": "r8",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809A4",
+     "mn": "btsth",
+     "addr_reg": "r8",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809AE",
+     "mn": "btsth",
+     "addr_reg": "r8",
+     "how": null,
+     "func": null,
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809C2",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809C4",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809C6",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809F4",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809F6",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x0809F8",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A26",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A28",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A2A",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A58",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A5A",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A5C",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A8A",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    },
+    {
+     "pc": "0x080A8C",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0809BA",
+     "seg": "A"
+    }
+   ],
+   "unresolved_total": 17769,
+   "loads": [
+    {
+     "pc": "0x0ACE40",
+     "mn": "ldi:20",
+     "imm": "0x4184E",
+     "reg": "r12",
+     "func": "0x0ACDC0"
+    },
+    {
+     "pc": "0x0ACE50",
+     "mn": "ldi:20",
+     "imm": "0x4184C",
+     "reg": "r12",
+     "func": "0x0ACE4E"
+    },
+    {
+     "pc": "0x0ACE58",
+     "mn": "ldi:20",
+     "imm": "0x4184A",
+     "reg": "r12",
+     "func": "0x0ACE4E"
+    },
+    {
+     "pc": "0x0ACE76",
+     "mn": "ldi:20",
+     "imm": "0x4184E",
+     "reg": "r12",
+     "func": "0x0ACE4E"
+    },
+    {
+     "pc": "0x0ACEF8",
+     "mn": "ldi:20",
+     "imm": "0x4184E",
+     "reg": "r10",
+     "func": "0x0ACEF6"
+    },
+    {
+     "pc": "0x0ACFAC",
+     "mn": "ldi:20",
+     "imm": "0x4184E",
+     "reg": "r5",
+     "func": "0x0ACF9E"
+    },
+    {
+     "pc": "0x0ACFEE",
+     "mn": "ldi:20",
+     "imm": "0x41848",
+     "reg": "r12",
+     "func": "0x0ACFEC"
+    },
+    {
+     "pc": "0x0ACFFC",
+     "mn": "ldi:20",
+     "imm": "0x4184C",
+     "reg": "r12",
+     "func": "0x0ACFEC"
+    },
+    {
+     "pc": "0x0AD03A",
+     "mn": "ldi:20",
+     "imm": "0x4184A",
+     "reg": "r6",
+     "func": "0x0AD02E"
+    },
+    {
+     "pc": "0x0AD21A",
+     "mn": "ldi:20",
+     "imm": "0x4184E",
+     "reg": "r9",
+     "func": "0x0AD210"
+    },
+    {
+     "pc": "0x0AD264",
+     "mn": "ldi:20",
+     "imm": "0x4184A",
+     "reg": "r12",
+     "func": "0x0AD210"
+    },
+    {
+     "pc": "0x0AD26A",
+     "mn": "ldi:20",
+     "imm": "0x41848",
+     "reg": "r12",
+     "func": "0x0AD210"
+    },
+    {
+     "pc": "0x0AD294",
+     "mn": "ldi:20",
+     "imm": "0x4184C",
+     "reg": "r9",
+     "func": "0x0AD292"
+    },
+    {
+     "pc": "0x0AD29C",
+     "mn": "ldi:20",
+     "imm": "0x4184A",
+     "reg": "r8",
+     "func": "0x0AD292"
+    },
+    {
+     "pc": "0x0AD2B4",
+     "mn": "ldi:20",
+     "imm": "0x41848",
+     "reg": "r11",
+     "func": "0x0AD292"
+    }
+   ],
+   "literals": []
+  },
+  "B": {
+   "resolved": [],
+   "unresolved": [
+    {
+     "pc": "0x04044E",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": null,
+     "seg": "B"
+    },
+    {
+     "pc": "0x040472",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x04046C",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040474",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x04046C",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040476",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x04046C",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0404DE",
+     "mn": "borh",
+     "addr_reg": "r13",
+     "how": null,
+     "func": "0x0404DC",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04050A",
+     "mn": "st",
+     "addr_reg": "r8",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04050C",
+     "mn": "sth",
+     "addr_reg": "r8",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04058A",
+     "mn": "stb",
+     "addr_reg": "r14",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04058C",
+     "mn": "sth",
+     "addr_reg": "r3",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0405E2",
+     "mn": "stb",
+     "addr_reg": "r7",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0405E6",
+     "mn": "stb",
+     "addr_reg": "r13",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0405F2",
+     "mn": "stb",
+     "addr_reg": "r6",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0405F6",
+     "mn": "stb",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0405F8",
+     "mn": "st",
+     "addr_reg": "r14",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040600",
+     "mn": "st",
+     "addr_reg": "r8",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040602",
+     "mn": "st",
+     "addr_reg": "r8",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040604",
+     "mn": "st",
+     "addr_reg": "r10",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040608",
+     "mn": "stb",
+     "addr_reg": "r4",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040622",
+     "mn": "st",
+     "addr_reg": "r14",
+     "how": null,
+     "func": "0x0404EE",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040626",
+     "mn": "st",
+     "addr_reg": "r0",
+     "how": null,
+     "func": "0x040624",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040628",
+     "mn": "st",
+     "addr_reg": "r8",
+     "how": null,
+     "func": "0x040624",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04062A",
+     "mn": "st",
+     "addr_reg": "r1",
+     "how": null,
+     "func": "0x040624",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040630",
+     "mn": "sth",
+     "addr_reg": "r6",
+     "how": null,
+     "func": "0x04062E",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040638",
+     "mn": "sth",
+     "addr_reg": "r8",
+     "how": null,
+     "func": "0x04062E",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040668",
+     "mn": "st",
+     "addr_reg": "r14",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04066A",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04067A",
+     "mn": "beorl",
+     "addr_reg": "r14",
+     "how": "mov@0x040676(寄存器传递, 值静态未知)",
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04067C",
+     "mn": "btstl",
+     "addr_reg": "r14",
+     "how": "mov@0x040676(寄存器传递, 值静态未知)",
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040686",
+     "mn": "beorl",
+     "addr_reg": "r14",
+     "how": "mov@0x040676(寄存器传递, 值静态未知)",
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04068C",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04068E",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040690",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04073E",
+     "mn": "sth",
+     "addr_reg": "r15",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040742",
+     "mn": "stb",
+     "addr_reg": "r14",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040746",
+     "mn": "sth",
+     "addr_reg": "r5",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040764",
+     "mn": "sth",
+     "addr_reg": "r0",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040770",
+     "mn": "stb",
+     "addr_reg": "r5",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04077A",
+     "mn": "stb",
+     "addr_reg": "r15",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04077E",
+     "mn": "sth",
+     "addr_reg": "r2",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040786",
+     "mn": "sth",
+     "addr_reg": "r2",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040794",
+     "mn": "sth",
+     "addr_reg": "r3",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x040796",
+     "mn": "sth",
+     "addr_reg": "r0",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x04079C",
+     "mn": "sth",
+     "addr_reg": "r5",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0407A0",
+     "mn": "st",
+     "addr_reg": "r9",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0407A2",
+     "mn": "st",
+     "addr_reg": "r4",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0407A6",
+     "mn": "st",
+     "addr_reg": "r9",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0407A8",
+     "mn": "st",
+     "addr_reg": "r0",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0407C6",
+     "mn": "st",
+     "addr_reg": "r1",
+     "how": null,
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0407C8",
+     "mn": "st",
+     "addr_reg": "r0",
+     "how": "mov@0x0407BC(寄存器传递, 值静态未知)",
+     "func": "0x040664",
+     "seg": "B"
+    },
+    {
+     "pc": "0x0408AC",
+     "mn": "st",
+     "addr_reg": "rNone",
+     "how": null,
+     "func": "0x0408A8",
+     "seg": "B"
+    }
+   ],
+   "unresolved_total": 260492,
+   "loads": [],
+   "literals": []
+  },
+  "byte_sites": {
+   "0x41848": [
+    "0x0ACFF4"
+   ],
+   "0x41849": [
+    "0x0ACFF4"
+   ],
+   "0x4184A": [
+    "0x0ACE5E"
+   ],
+   "0x4184B": [
+    "0x0ACE5E"
+   ],
+   "0x4184C": [
+    "0x0ACE56",
+    "0x0AD004"
+   ],
+   "0x4184D": [
+    "0x0ACE56",
+    "0x0AD004"
+   ],
+   "0x4184E": [
+    "0x0ACE44"
+   ],
+   "0x4184F": []
+  }
+ },
+ "replay": {
+  "trace_total_steps": 39995520,
+  "trace_limit": 40000000,
+  "truncated": false,
+  "watch_config": {
+   "addrs": [
+    "0x41A56",
+    "0x4184A",
+    "0x41A5B",
+    "0x41A5E",
+    "0x41A60",
+    "0x3F8C6"
+   ],
+   "len": 4
+  },
+  "per_byte": {
+   "0x41848": {
+    "n": 0,
+    "sites": []
+   },
+   "0x41849": {
+    "n": 0,
+    "sites": []
+   },
+   "0x4184A": {
+    "n": 14,
+    "sites": [
+     "0x00080518",
+     "0x000ACE5E",
+     "0x000AD360"
+    ]
+   },
+   "0x4184B": {
+    "n": 14,
+    "sites": [
+     "0x00080518",
+     "0x000ACE5E",
+     "0x000AD360"
+    ]
+   },
+   "0x4184C": {
+    "n": 10,
+    "sites": [
+     "0x000ACE56",
+     "0x000AD004",
+     "0x000AD36C"
+    ]
+   },
+   "0x4184D": {
+    "n": 10,
+    "sites": [
+     "0x000ACE56",
+     "0x000AD004",
+     "0x000AD36C"
+    ]
+   },
+   "0x4184E": {
+    "n": 0,
+    "sites": []
+   },
+   "0x4184F": {
+    "n": 0,
+    "sites": []
+   }
+  },
+  "tail_records": [
+   {
+    "step": 172522456,
+    "addr": "0x041A56",
+    "old": "0c",
+    "new": "8c",
+    "same": false,
+    "watch_pc": "0x000ACC22",
+    "insn_pc": null
+   },
+   {
+    "step": 172522876,
+    "addr": "0x041A56",
+    "old": "8c",
+    "new": "ac",
+    "same": false,
+    "watch_pc": "0x000ACB20",
+    "insn_pc": null
+   },
+   {
+    "step": 172522877,
+    "addr": "0x041A56",
+    "old": "ac",
+    "new": "2c",
+    "same": false,
+    "watch_pc": "0x000ACB22",
+    "insn_pc": null
+   },
+   {
+    "step": 172523092,
+    "addr": "0x041A5B",
+    "old": "01",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACC4C",
+    "insn_pc": null
+   },
+   {
+    "step": 172523093,
+    "addr": "0x041A5E",
+    "old": "02",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACC4E",
+    "insn_pc": null
+   },
+   {
+    "step": 172523094,
+    "addr": "0x041A56",
+    "old": "2c",
+    "new": "20",
+    "same": false,
+    "watch_pc": "0x000ACC50",
+    "insn_pc": null
+   },
+   {
+    "step": 172523097,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "watch_pc": "0x000ACC56",
+    "insn_pc": null
+   },
+   {
+    "step": 172523100,
+    "addr": "0x041A57",
+    "old": "20",
+    "new": "20",
+    "same": true,
+    "watch_pc": "0x000ACC5C",
+    "insn_pc": null
+   },
+   {
+    "step": 172523103,
+    "addr": "0x041A63",
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACC64",
+    "insn_pc": null
+   },
+   {
+    "step": 172523118,
+    "addr": "0x041A5C",
+    "old": "02",
+    "new": "02",
+    "same": true,
+    "watch_pc": "0x000ACDE0",
+    "insn_pc": null
+   },
+   {
+    "step": 172523166,
+    "addr": "0x04184C",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 172523166,
+    "addr": "0x04184D",
+    "old": "0a",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 172523169,
+    "addr": "0x04184A",
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 172523169,
+    "addr": "0x04184B",
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   }
+  ],
+  "named_anomaly_matched": [
+   [
+    172523166,
+    "0x04184C",
+    "0x000ACE56"
+   ],
+   [
+    172523166,
+    "0x04184D",
+    "0x000ACE56"
+   ],
+   [
+    172523169,
+    "0x04184A",
+    "0x000ACE5E"
+   ],
+   [
+    172523169,
+    "0x04184B",
+    "0x000ACE5E"
+   ]
+  ],
+  "named_anomaly_missing": []
+ },
+ "live_run": {
+  "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+  "trace_limit": 15000000,
+  "duration_s": 3.0,
+  "stopped_by": "duration",
+  "total_trace_steps": 14998768,
+  "truncated": false,
+  "watch_config": {
+   "addrs": [
+    "0x41848"
+   ],
+   "len": 8
+  },
+  "u3_frames": [
+   [
+    1,
+    0,
+    254
+   ],
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ],
+  "poke": {
+   "on_pc": "0x0ACC84",
+   "set": "0x41A56:!800",
+   "max": 1
+  },
+  "u1_sent": 7,
+  "u3_sent": 3,
+  "writes": [
+   {
+    "step": 22612,
+    "addr": "0x041848",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22612,
+    "addr": "0x041849",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22612,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22612,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22617,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22617,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22617,
+    "addr": "0x04184E",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22617,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 18477048,
+    "addr": "0x04184E",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 18477093,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 18477093,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 18477096,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 18477096,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 56265189,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 56265189,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 56265195,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 56265195,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "01",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 56265408,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 56265408,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "01",
+    "new": "02",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 56265595,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 56265595,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "02",
+    "new": "03",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 56266343,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 56266410,
+    "addr": "0x041848",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 56266410,
+    "addr": "0x041849",
+    "size": 1,
+    "old": "00",
+    "new": "02",
+    "same": false,
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 56266416,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD004",
+    "insn_pc": null
+   },
+   {
+    "step": 56266416,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "00",
+    "new": "04",
+    "same": false,
+    "watch_pc": "0x000AD004",
+    "insn_pc": null
+   },
+   {
+    "step": 153290172,
+    "addr": "0x04184E",
+    "size": 1,
+    "old": "00",
+    "new": "02",
+    "same": false,
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 153290217,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 153290217,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "04",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 153290220,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 153290220,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 153294647,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 153294647,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 153294653,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 153294653,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "01",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 153294969,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 153294969,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "01",
+    "new": "02",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 153295156,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "00",
+    "new": "06",
+    "same": false,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 153295220,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 153295220,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "02",
+    "new": "03",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 153295649,
+    "addr": "0x041848",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 153295649,
+    "addr": "0x041849",
+    "size": 1,
+    "old": "02",
+    "new": "02",
+    "same": true,
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 153295655,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD004",
+    "insn_pc": null
+   },
+   {
+    "step": 153295655,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "00",
+    "new": "0a",
+    "same": false,
+    "watch_pc": "0x000AD004",
+    "insn_pc": null
+   },
+   {
+    "step": 287339790,
+    "addr": "0x04184E",
+    "size": 1,
+    "old": "02",
+    "new": "02",
+    "same": true,
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 287339835,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 287339835,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "0a",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 287339838,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 287339838,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 287340196,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 287340196,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "00",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 287340202,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 287340202,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "01",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 287340508,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 287340508,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "01",
+    "new": "02",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 287340705,
+    "addr": "0x04184F",
+    "size": 1,
+    "old": "06",
+    "new": "06",
+    "same": true,
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 287340998,
+    "addr": "0x041848",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 287340998,
+    "addr": "0x041849",
+    "size": 1,
+    "old": "02",
+    "new": "02",
+    "same": true,
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 287341004,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD004",
+    "insn_pc": null
+   },
+   {
+    "step": 287341004,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "00",
+    "new": "0a",
+    "same": false,
+    "watch_pc": "0x000AD004",
+    "insn_pc": null
+   },
+   {
+    "step": 287341160,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 287341160,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "02",
+    "new": "03",
+    "same": false,
+    "watch_pc": "0x000AD360",
+    "insn_pc": null
+   },
+   {
+    "step": 287341166,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 287341166,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "0a",
+    "new": "09",
+    "same": false,
+    "watch_pc": "0x000AD36C",
+    "insn_pc": null
+   },
+   {
+    "step": 416024396,
+    "addr": "0x04184E",
+    "size": 1,
+    "old": "02",
+    "new": "02",
+    "same": true,
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 416024441,
+    "addr": "0x04184C",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 416024441,
+    "addr": "0x04184D",
+    "size": 1,
+    "old": "09",
+    "new": "01",
+    "same": false,
+    "watch_pc": "0x000ACE56",
+    "insn_pc": null
+   },
+   {
+    "step": 416024444,
+    "addr": "0x04184A",
+    "size": 1,
+    "old": "00",
+    "new": "00",
+    "same": true,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   },
+   {
+    "step": 416024444,
+    "addr": "0x04184B",
+    "size": 1,
+    "old": "03",
+    "new": "00",
+    "same": false,
+    "watch_pc": "0x000ACE5E",
+    "insn_pc": null
+   }
+  ],
+  "per_byte": {
+   "0x041848": 4,
+   "0x041849": 4,
+   "0x04184A": 14,
+   "0x04184B": 14,
+   "0x04184C": 12,
+   "0x04184D": 12,
+   "0x04184E": 5,
+   "0x04184F": 4
+  }
+ },
+ "conclusion": {
+  "replay_unwatched_records": 0,
+  "live_unwatched_writes": 17,
+  "live_unwatched_detail": [
+   {
+    "step": 22612,
+    "addr": "0x041848",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22612,
+    "addr": "0x041849",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22617,
+    "addr": "0x04184E",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 22617,
+    "addr": "0x04184F",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x00080518",
+    "insn_pc": "0x080516"
+   },
+   {
+    "step": 18477048,
+    "addr": "0x04184E",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 56266343,
+    "addr": "0x04184F",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 56266410,
+    "addr": "0x041848",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 56266410,
+    "addr": "0x041849",
+    "old": "00",
+    "new": "02",
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 153290172,
+    "addr": "0x04184E",
+    "old": "00",
+    "new": "02",
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 153295156,
+    "addr": "0x04184F",
+    "old": "00",
+    "new": "06",
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 153295649,
+    "addr": "0x041848",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 153295649,
+    "addr": "0x041849",
+    "old": "02",
+    "new": "02",
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 287339790,
+    "addr": "0x04184E",
+    "old": "02",
+    "new": "02",
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   },
+   {
+    "step": 287340705,
+    "addr": "0x04184F",
+    "old": "06",
+    "new": "06",
+    "watch_pc": "0x000ACF2A",
+    "insn_pc": null
+   },
+   {
+    "step": 287340998,
+    "addr": "0x041848",
+    "old": "00",
+    "new": "00",
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 287340998,
+    "addr": "0x041849",
+    "old": "02",
+    "new": "02",
+    "watch_pc": "0x000ACFF4",
+    "insn_pc": null
+   },
+   {
+    "step": 416024396,
+    "addr": "0x04184E",
+    "old": "02",
+    "new": "02",
+    "watch_pc": "0x000ACE44",
+    "insn_pc": null
+   }
+  ],
+  "anomaly_root_cause": "同一次 repro_base 运行的尾部记录；trace.tr 受 trace_limit 门控停止输出，step>limit 的记录在 step_pc 中无映射故 insn_pc=None；不是别用例混入，也不是探针拼接 bug。",
+  "statement": "回放工件未覆盖 41848/49/4E/4F；实跑全窗 watch 下这 4 字节写记录 n=17（详见 live_run.writes）。"
+ },
+ "counts": {
+  "passed": 6,
+  "failed": 0,
+  "info": 105,
+  "static": 3
+ },
+ "infos": [
+  [
+   "segments",
+   "A 段指令 233072 条（基址 0x080000）；B 段指令 3543642 条（基址 0x040000）"
+  ],
+  [
+   "window_sites_A",
+   "命中 0x41848..0x4184F 的可回收写站点 n=5；不可回收存储站点 n=17769；窗口地址装载 n=15；字面量 n=0"
+  ],
+  [
+   "window_sites_B",
+   "命中 0x41848..0x4184F 的可回收写站点 n=0；不可回收存储站点 n=260492；窗口地址装载 n=0；字面量 n=0"
+  ],
+  [
+   "static_byte",
+   "0x41848 静态可回收站点：[('0x0ACFF4', 'sth', '0x00041848', (2, '0x0ACFF2'))]"
+  ],
+  [
+   "static_byte",
+   "0x41849 静态可回收站点：[('0x0ACFF4', 'sth', '0x00041848', (2, '0x0ACFF2'))]"
+  ],
+  [
+   "static_byte",
+   "0x4184A 静态可回收站点：[('0x0ACE5E', 'sth', '0x0004184A', (0, '0x0ACE5C'))]"
+  ],
+  [
+   "static_byte",
+   "0x4184B 静态可回收站点：[('0x0ACE5E', 'sth', '0x0004184A', (0, '0x0ACE5C'))]"
+  ],
+  [
+   "static_byte",
+   "0x4184C 静态可回收站点：[('0x0ACE56', 'sth', '0x0004184C', (1, '0x0ACE54')), ('0x0AD004', 'sth', '0x0004184C', (2, '0x0ACFF2'))]"
+  ],
+  [
+   "static_byte",
+   "0x4184D 静态可回收站点：[('0x0ACE56', 'sth', '0x0004184C', (1, '0x0ACE54')), ('0x0AD004', 'sth', '0x0004184C', (2, '0x0ACFF2'))]"
+  ],
+  [
+   "static_byte",
+   "0x4184E 静态可回收站点：[('0x0ACE44', 'stb', '0x0004184E', None)]"
+  ],
+  [
+   "static_byte",
+   "0x4184F 静态可回收站点：[]"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x41848 回放记录 n=0；站点=[]"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x41849 回放记录 n=0；站点=[]"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x4184A 回放记录 n=14；站点=['0x00080518', '0x000ACE5E', '0x000AD360']"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x4184B 回放记录 n=14；站点=['0x00080518', '0x000ACE5E', '0x000AD360']"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x4184C 回放记录 n=10；站点=['0x000ACE56', '0x000AD004', '0x000AD36C']"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x4184D 回放记录 n=10；站点=['0x000ACE56', '0x000AD004', '0x000AD36C']"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x4184E 回放记录 n=0；站点=[]"
+  ],
+  [
+   "dyn_byte_replay",
+   "0x4184F 回放记录 n=0；站点=[]"
+  ],
+  [
+   "anomaly_correction",
+   "R36-C 以 step>total_steps=39995520 判定异常；正确分母应为 trace_limit=40000000。trace_limit 仅门控 trace.tr 输出，不停止执行；watch 记录继续写到 duration 定时停止。14 条 >limit 记录均为同一次 repro_base 运行尾部（step 172522456..172523169），非别用例混入、非探针拼接 bug。"
+  ],
+  [
+   "tail_write",
+   "step=172522456 0x041A56 old=0c new=8c same=False watch_pc=0x000ACC22"
+  ],
+  [
+   "tail_write",
+   "step=172522876 0x041A56 old=8c new=ac same=False watch_pc=0x000ACB20"
+  ],
+  [
+   "tail_write",
+   "step=172522877 0x041A56 old=ac new=2c same=False watch_pc=0x000ACB22"
+  ],
+  [
+   "tail_write",
+   "step=172523092 0x041A5B old=01 new=00 same=False watch_pc=0x000ACC4C"
+  ],
+  [
+   "tail_write",
+   "step=172523093 0x041A5E old=02 new=00 same=False watch_pc=0x000ACC4E"
+  ],
+  [
+   "tail_write",
+   "step=172523094 0x041A56 old=2c new=20 same=False watch_pc=0x000ACC50"
+  ],
+  [
+   "tail_write",
+   "step=172523097 0x041A57 old=20 new=20 same=True watch_pc=0x000ACC56"
+  ],
+  [
+   "tail_write",
+   "step=172523100 0x041A57 old=20 new=20 same=True watch_pc=0x000ACC5C"
+  ],
+  [
+   "tail_write",
+   "step=172523103 0x041A63 old=03 new=00 same=False watch_pc=0x000ACC64"
+  ],
+  [
+   "tail_write",
+   "step=172523118 0x041A5C old=02 new=02 same=True watch_pc=0x000ACDE0"
+  ],
+  [
+   "tail_write",
+   "step=172523166 0x04184C old=00 new=00 same=True watch_pc=0x000ACE56"
+  ],
+  [
+   "tail_write",
+   "step=172523166 0x04184D old=0a new=01 same=False watch_pc=0x000ACE56"
+  ],
+  [
+   "tail_write",
+   "step=172523169 0x04184A old=00 new=00 same=True watch_pc=0x000ACE5E"
+  ],
+  [
+   "tail_write",
+   "step=172523169 0x04184B old=03 new=00 same=False watch_pc=0x000ACE5E"
+  ],
+  [
+   "live_run",
+   "启动 1 例受控实跑：配方=R31 repro_base（full 诊断激励 + 三帧 UART3 + poke 0x0ACC84），watch 锚点 0x41848 len=8，trace_limit=15000000，duration=3.0s"
+  ],
+  [
+   "live_write",
+   "step=22612 0x041848 old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22612 0x041849 old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22612 0x04184A old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22612 0x04184B old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22617 0x04184C old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22617 0x04184D old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22617 0x04184E old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=22617 0x04184F old=00 new=00 same=True watch_pc=0x00080518 insn_pc=0x080516"
+  ],
+  [
+   "live_write",
+   "step=18477048 0x04184E old=00 new=00 same=True watch_pc=0x000ACE44 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=18477093 0x04184C old=00 new=00 same=True watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=18477093 0x04184D old=00 new=01 same=False watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=18477096 0x04184A old=00 new=00 same=True watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=18477096 0x04184B old=00 new=00 same=True watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265189 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265189 0x04184B old=00 new=01 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265195 0x04184C old=00 new=00 same=True watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265195 0x04184D old=01 new=00 same=False watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265408 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265408 0x04184B old=01 new=02 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265595 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56265595 0x04184B old=02 new=03 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56266343 0x04184F old=00 new=00 same=True watch_pc=0x000ACF2A insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56266410 0x041848 old=00 new=00 same=True watch_pc=0x000ACFF4 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56266410 0x041849 old=00 new=02 same=False watch_pc=0x000ACFF4 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56266416 0x04184C old=00 new=00 same=True watch_pc=0x000AD004 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=56266416 0x04184D old=00 new=04 same=False watch_pc=0x000AD004 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153290172 0x04184E old=00 new=02 same=False watch_pc=0x000ACE44 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153290217 0x04184C old=00 new=00 same=True watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153290217 0x04184D old=04 new=01 same=False watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153290220 0x04184A old=00 new=00 same=True watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153290220 0x04184B old=03 new=00 same=False watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153294647 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153294647 0x04184B old=00 new=01 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153294653 0x04184C old=00 new=00 same=True watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153294653 0x04184D old=01 new=00 same=False watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153294969 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153294969 0x04184B old=01 new=02 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295156 0x04184F old=00 new=06 same=False watch_pc=0x000ACF2A insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295220 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295220 0x04184B old=02 new=03 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295649 0x041848 old=00 new=00 same=True watch_pc=0x000ACFF4 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295649 0x041849 old=02 new=02 same=True watch_pc=0x000ACFF4 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295655 0x04184C old=00 new=00 same=True watch_pc=0x000AD004 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=153295655 0x04184D old=00 new=0a same=False watch_pc=0x000AD004 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287339790 0x04184E old=02 new=02 same=True watch_pc=0x000ACE44 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287339835 0x04184C old=00 new=00 same=True watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287339835 0x04184D old=0a new=01 same=False watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287339838 0x04184A old=00 new=00 same=True watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287339838 0x04184B old=03 new=00 same=False watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340196 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340196 0x04184B old=00 new=01 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340202 0x04184C old=00 new=00 same=True watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340202 0x04184D old=01 new=00 same=False watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340508 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340508 0x04184B old=01 new=02 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340705 0x04184F old=06 new=06 same=True watch_pc=0x000ACF2A insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340998 0x041848 old=00 new=00 same=True watch_pc=0x000ACFF4 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287340998 0x041849 old=02 new=02 same=True watch_pc=0x000ACFF4 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287341004 0x04184C old=00 new=00 same=True watch_pc=0x000AD004 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287341004 0x04184D old=00 new=0a same=False watch_pc=0x000AD004 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287341160 0x04184A old=00 new=00 same=True watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287341160 0x04184B old=02 new=03 same=False watch_pc=0x000AD360 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287341166 0x04184C old=00 new=00 same=True watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=287341166 0x04184D old=0a new=09 same=False watch_pc=0x000AD36C insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=416024396 0x04184E old=02 new=02 same=True watch_pc=0x000ACE44 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=416024441 0x04184C old=00 new=00 same=True watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=416024441 0x04184D old=09 new=01 same=False watch_pc=0x000ACE56 insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=416024444 0x04184A old=00 new=00 same=True watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_write",
+   "step=416024444 0x04184B old=03 new=00 same=False watch_pc=0x000ACE5E insn_pc=None"
+  ],
+  [
+   "live_unwatched",
+   "实跑中 41848/49/4E/4F 写记录 n=17：[(22612, '0x041848', '00', '00', '0x00080518'), (22612, '0x041849', '00', '00', '0x00080518'), (22617, '0x04184E', '00', '00', '0x00080518'), (22617, '0x04184F', '00', '00', '0x00080518'), (18477048, '0x04184E', '00', '00', '0x000ACE44'), (56266343, '0x04184F', '00', '00', '0x000ACF2A'), (56266410, '0x041848', '00', '00', '0x000ACFF4'), (56266410, '0x041849', '00', '02', '0x000ACFF4'), (153290172, '0x04184E', '00', '02', '0x000ACE44'), (153295156, '0x04184F', '00', '06', '0x000ACF2A'), (153295649, '0x041848', '00', '00', '0x000ACFF4'), (153295649, '0x041849', '02', '02', '0x000ACFF4'), (287339790, '0x04184E', '02', '02', '0x000ACE44'), (287340705, '0x04184F', '06', '06', '0x000ACF2A'), (287340998, '0x041848', '00', '00', '0x000ACFF4'), (287340998, '0x041849', '02', '02', '0x000ACFF4'), (416024396, '0x04184E', '02', '02', '0x000ACE44')]"
+  ]
+ ]
+}
