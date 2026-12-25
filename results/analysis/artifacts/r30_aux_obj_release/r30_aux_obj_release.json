@@ -1,0 +1,1689 @@
+{
+  "static": {
+    "table_refs": {
+      "count": 97,
+      "writers": [
+        {
+          "site_pc": "0x000407FC",
+          "write_pc": "0x0004080A",
+          "insn": "stb",
+          "r13_off": null,
+          "rj": 1,
+          "ri": 0
+        },
+        {
+          "site_pc": "0x001A2D94",
+          "write_pc": "0x001A2DA8",
+          "insn": "sth",
+          "r13_off": null,
+          "rj": 8,
+          "ri": 0
+        },
+        {
+          "site_pc": "0x001A2F18",
+          "write_pc": "0x001A2F24",
+          "insn": "stb",
+          "r13_off": null,
+          "rj": 8,
+          "ri": 0
+        },
+        {
+          "site_pc": "0x001A3014",
+          "write_pc": "0x001A3028",
+          "insn": "stb",
+          "r13_off": null,
+          "rj": 8,
+          "ri": 0
+        },
+        {
+          "site_pc": "0x001A31B4",
+          "write_pc": "0x001A31C4",
+          "insn": "stb",
+          "r13_off": null,
+          "rj": 9,
+          "ri": 0
+        }
+      ],
+      "sites": [
+        {
+          "pc": "0x0004000C",
+          "reg": 15,
+          "accesses": []
+        },
+        {
+          "pc": "0x000403A0",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x000407FC",
+          "reg": 1,
+          "accesses": [
+            {
+              "pc": "0x0004080A",
+              "insn": "stb",
+              "rj": 1,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "W"
+            }
+          ]
+        },
+        {
+          "pc": "0x00042F30",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x00042F38",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 11,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x00042F3C",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 10,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x00042F40",
+              "insn": "ldub",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x000431AA",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x000431B2",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 11,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x000431B6",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 10,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x000431BA",
+              "insn": "ldub",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x00043406",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x0004340E",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 11,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x00043412",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 10,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x00043416",
+              "insn": "ldub",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x0004363A",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043684",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x000436A4",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x000436C6",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x000436EC",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043706",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043722",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x000437EC",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043852",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x0004386C",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043888",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043926",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043954",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x0004397C",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x000439BA",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x00043B42",
+          "reg": 5,
+          "accesses": [
+            {
+              "pc": "0x00043B4A",
+              "insn": "ld",
+              "rj": 5,
+              "ri": 4,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x00043B4E",
+              "insn": "ldub",
+              "rj": 5,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x00043BE6",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x0014F9A0",
+          "reg": 8,
+          "accesses": []
+        },
+        {
+          "pc": "0x0015CAF8",
+          "reg": 12,
+          "accesses": [
+            {
+              "pc": "0x0015CAFE",
+              "insn": "ld",
+              "rj": 12,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x0015D43E",
+          "reg": 10,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A1A60",
+          "reg": 9,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A1B14",
+          "reg": 10,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A1C52",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A1CC8",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A1E02",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A1E0C",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 10,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A1E8E",
+          "reg": 8,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A228A",
+          "reg": 6,
+          "accesses": [
+            {
+              "pc": "0x001A2294",
+              "insn": "ldub",
+              "rj": 6,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A230E",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A2318",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A23AA",
+          "reg": 10,
+          "accesses": [
+            {
+              "pc": "0x001A23B4",
+              "insn": "ldub",
+              "rj": 10,
+              "ri": 9,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2418",
+          "reg": 6,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A24FA",
+          "reg": 12,
+          "accesses": [
+            {
+              "pc": "0x001A250C",
+              "insn": "ldub",
+              "rj": 12,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2586",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A2590",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A26A6",
+          "reg": 12,
+          "accesses": [
+            {
+              "pc": "0x001A26B8",
+              "insn": "ldub",
+              "rj": 12,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2744",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A274E",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A284A",
+          "reg": 11,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A29B4",
+          "reg": 10,
+          "accesses": [
+            {
+              "pc": "0x001A29BE",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A29C8",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2A84",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A2B48",
+          "reg": 10,
+          "accesses": [
+            {
+              "pc": "0x001A2B52",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A2B5C",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2C18",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A2C8E",
+          "reg": 10,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A2D0A",
+          "reg": 10,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A2D94",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A2D9E",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A2DA8",
+              "insn": "sth",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "W"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2E1E",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A2E28",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A2E32",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2EC0",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A2ECA",
+              "insn": "lduh",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A2F18",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A2F24",
+              "insn": "stb",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "W"
+            },
+            {
+              "pc": "0x001A2F28",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3014",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A301E",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A3028",
+              "insn": "stb",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "W"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A30D2",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A30DC",
+              "insn": "ldub",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3152",
+          "reg": 8,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A31B4",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A31C4",
+              "insn": "stb",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "W"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A31E0",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3250",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A325A",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3326",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A3330",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A333A",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A33E4",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A33EE",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A33F8",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3480",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A34C6",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A34EA",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A35AE",
+          "reg": 5,
+          "accesses": [
+            {
+              "pc": "0x001A35B6",
+              "insn": "ld",
+              "rj": 5,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A363E",
+          "reg": 5,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3688",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A36B4",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A36E0",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3710",
+          "reg": 6,
+          "accesses": [
+            {
+              "pc": "0x001A3718",
+              "insn": "ld",
+              "rj": 6,
+              "ri": 5,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A379C",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A37D0",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3824",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A389E",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3924",
+          "reg": 4,
+          "accesses": [
+            {
+              "pc": "0x001A392C",
+              "insn": "ld",
+              "rj": 4,
+              "ri": 8,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3A02",
+          "reg": 3,
+          "accesses": [
+            {
+              "pc": "0x001A3A0A",
+              "insn": "ld",
+              "rj": 3,
+              "ri": 4,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A3A0E",
+              "insn": "ldub",
+              "rj": 3,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3C72",
+          "reg": 4,
+          "accesses": [
+            {
+              "pc": "0x001A3C7C",
+              "insn": "ldub",
+              "rj": 4,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A3C84",
+              "insn": "lduh",
+              "rj": 4,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3CCE",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3D00",
+          "reg": 5,
+          "accesses": [
+            {
+              "pc": "0x001A3D0A",
+              "insn": "ldub",
+              "rj": 5,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A3D12",
+              "insn": "ldub",
+              "rj": 5,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3D30",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3D52",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3D78",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3DEC",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A3E68",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A3E80",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A3EE2",
+          "reg": 10,
+          "accesses": [
+            {
+              "pc": "0x001A3EEA",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 11,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A3EF0",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 9,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A4062",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A406A",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A4070",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A41BA",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A41D2",
+              "insn": "ldub",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A4200",
+          "reg": 10,
+          "accesses": [
+            {
+              "pc": "0x001A4208",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 11,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A4214",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 8,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A43E0",
+          "reg": 8,
+          "accesses": [
+            {
+              "pc": "0x001A43E8",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            },
+            {
+              "pc": "0x001A43EE",
+              "insn": "ld",
+              "rj": 8,
+              "ri": 0,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A4524",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A456E",
+          "reg": 13,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A4600",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A463C",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A46AA",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A46D4",
+          "reg": 12,
+          "accesses": []
+        },
+        {
+          "pc": "0x001A4796",
+          "reg": 4,
+          "accesses": [
+            {
+              "pc": "0x001A47A0",
+              "insn": "lduh",
+              "rj": 4,
+              "ri": 4,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A48C2",
+          "reg": 4,
+          "accesses": [
+            {
+              "pc": "0x001A48CC",
+              "insn": "ldub",
+              "rj": 4,
+              "ri": 4,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A4910",
+          "reg": 9,
+          "accesses": [
+            {
+              "pc": "0x001A4918",
+              "insn": "ld",
+              "rj": 9,
+              "ri": 11,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        },
+        {
+          "pc": "0x001A4A40",
+          "reg": 10,
+          "accesses": [
+            {
+              "pc": "0x001A4A4A",
+              "insn": "ld",
+              "rj": 10,
+              "ri": 8,
+              "r13_off": null,
+              "rw": "R"
+            }
+          ]
+        }
+      ]
+    },
+    "channel_base_table": [
+      "0x400F0000",
+      "0x401F0000",
+      "0x9F3E2B20"
+    ],
+    "walker_refs": {
+      "0x0013EBE6": {
+        "insn": "ldi:32",
+        "imm": "0x001C4000"
+      },
+      "0x00140932": {
+        "insn": "ldi:32",
+        "imm": "0x001C4000"
+      }
+    },
+    "walker_callers": {
+      "walkerA": [
+        "0x00140136",
+        "0x00140164",
+        "0x00140190",
+        "0x00141242",
+        "0x0014132C",
+        "0x00141398",
+        "0x0014145E",
+        "0x00141488"
+      ],
+      "walkerB": []
+    },
+    "helper_callers": [
+      "0x15C840",
+      "0x15CB52",
+      "0x15D4A0",
+      "0x1A0266",
+      "0x1A14F2",
+      "0x1A1B08",
+      "0x1A4902"
+    ],
+    "post_gate_state_check": {
+      "service": "0x1A3D68",
+      "state_off": 256,
+      "field": "bits7:6",
+      "expected": 27,
+      "note": "门控 0x1A1B08 放行后的二次状态判定"
+    },
+    "workdir": "/home/poohfch/d300work/r30_aux_obj_release",
+    "crc": {
+      "old": "0xA4A1",
+      "new": "0xD3A6"
+    }
+  },
+  "cases": [
+    {
+      "case": "r30_nat",
+      "slots": {
+        "aux1_400F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux2_401F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux3_400B": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        }
+      },
+      "table": {
+        "desc_words": {
+          "ch0": {
+            "addr": "0x00008400",
+            "desc": "0x60000000"
+          },
+          "ch1": {
+            "addr": "0x00008450",
+            "desc": "0x61000000"
+          }
+        },
+        "siblings": {
+          "0x00008442": 0,
+          "0x0000844C": 0,
+          "0x0000844F": 1,
+          "0x000084A1": 0,
+          "0x000084A2": 1,
+          "0x000084A4": 0,
+          "0x000084AC": 0,
+          "0x000084B4": 0,
+          "0x000084BC": 0
+        },
+        "device_state": {
+          "0x60000100": 44,
+          "0x61000100": 128
+        }
+      },
+      "windows": {
+        "aux3_desc": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "aux12_buf_a": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "aux12_buf_b": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "buf_0x91FECB00": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "buf_0x91FF7000": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "buf_0x97801B00": {
+          "nonzero_count": 0,
+          "sample": []
+        }
+      },
+      "writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191369,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191464,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191371,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191466,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191373,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "vec27_accepts": 0,
+      "watch": {
+        "records": [],
+        "record_count": 0,
+        "diff_write_count": 0
+      },
+      "reglog": [
+        {
+          "pc": "0x001A1B08",
+          "ps": "0x001F0034",
+          "r0": "0x9F58F52C",
+          "r1": "0x00000000",
+          "r2": "0x00000000",
+          "r3": "0x9F58F528",
+          "r4": "0x00000000",
+          "r5": "0x9F58F52C",
+          "r6": "0x00000002",
+          "r7": "0x00000000",
+          "r8": "0x00000000",
+          "r9": "0x00000000",
+          "r10": "0x9F8176B8",
+          "r11": "0x9F5905BC",
+          "r12": "0x001A1B08",
+          "r13": "0x00000000",
+          "r14": "0x9F8176A0",
+          "r15": "0x9F817690"
+        }
+      ],
+      "trace": {
+        "enabled": true,
+        "steps": 11177415,
+        "truncated": false,
+        "pc_hits": {
+          "T2_1200AC": 1,
+          "T4_126454": 1,
+          "ISR_042C9E": 0,
+          "walkerA_entry": 0,
+          "walkerB_entry": 0,
+          "walkerA_loop": 0,
+          "walkerB_loop": 0,
+          "aux3cfg_0x150DCE": 0,
+          "aux3cfg_0x150F66": 0,
+          "aux3handler_158FE4": 0,
+          "chain_0x13075C": 0,
+          "chain_0x132986": 0,
+          "chain_0x132B4A": 0,
+          "chain_0x130E16": 0,
+          "chain_0x131956": 0,
+          "chain_0x131C86": 0,
+          "chain_0x132364": 0,
+          "chain_0x14DDE6": 0,
+          "chain_0x1A378E": 1,
+          "chain_0x1A363A": 1,
+          "chain_0x1A37CA": 1,
+          "chain_0x1A1C16": 1,
+          "chain_0x1A1DEE": 1,
+          "chain_0x1A381E": 0,
+          "chain_0x1A3898": 1,
+          "chain_0x1A1E80": 1,
+          "chain_0x1A3916": 1,
+          "chain_0x1A239C": 0,
+          "gate_0x14F024": 0,
+          "gate_0x14F034": 1,
+          "gate_0x1A1B08": 1,
+          "gate_0x1A36DA": 4,
+          "gate_0x1A0E80": 0,
+          "gate_0x1466CC": 0,
+          "gate_0x145710": 0
+        },
+        "first_hit_step": {
+          "T2_1200AC": 191653,
+          "gate_0x1A36DA": 254180,
+          "T4_126454": 256390,
+          "gate_0x14F034": 905749,
+          "gate_0x1A1B08": 905865,
+          "chain_0x1A378E": 905907,
+          "chain_0x1A363A": 1505702,
+          "chain_0x1A37CA": 1505728,
+          "chain_0x1A1C16": 1505761,
+          "chain_0x1A1DEE": 1507178,
+          "chain_0x1A3898": 1507446,
+          "chain_0x1A1E80": 1507991,
+          "chain_0x1A3916": 1520077
+        }
+      },
+      "boot": {
+        "tick": 800,
+        "ok": true,
+        "note": "自然场景：观测 tick 就绪、门控 reglog 与表项/快照"
+      }
+    },
+    {
+      "case": "r30_cf",
+      "slots": {
+        "aux1_400F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux2_401F": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        },
+        "aux3_400B": {
+          "0x00": 0,
+          "0x02": 0,
+          "0x06": 0,
+          "0x08": 0,
+          "0x0A": 0,
+          "0x10": 0,
+          "0x14": 0,
+          "0x1E": 0,
+          "0x20": 0,
+          "0x22": 0,
+          "0x24": 0,
+          "0x30": 0,
+          "0x34": 0,
+          "0x40": 0,
+          "0x44": 0,
+          "0x48": 0
+        }
+      },
+      "table": {
+        "desc_words": {
+          "ch0": {
+            "addr": "0x00008400",
+            "desc": "0x60000000"
+          },
+          "ch1": {
+            "addr": "0x00008450",
+            "desc": "0x61000000"
+          }
+        },
+        "siblings": {
+          "0x00008442": 0,
+          "0x0000844C": 0,
+          "0x0000844F": 1,
+          "0x000084A1": 0,
+          "0x000084A2": 1,
+          "0x000084A4": 0,
+          "0x000084AC": 0,
+          "0x000084B4": 0,
+          "0x000084BC": 0
+        },
+        "device_state": {
+          "0x60000100": 44,
+          "0x61000100": 128
+        }
+      },
+      "windows": {
+        "aux3_desc": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "aux12_buf_a": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "aux12_buf_b": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "buf_0x91FECB00": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "buf_0x91FF7000": {
+          "nonzero_count": 0,
+          "sample": []
+        },
+        "buf_0x97801B00": {
+          "nonzero_count": 0,
+          "sample": []
+        }
+      },
+      "writes": {
+        "aux1_400F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191369,
+              "pc": 1182992
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191464,
+              "pc": 1183338
+            }
+          ]
+        },
+        "aux2_401F": {
+          "zero": 2,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191371,
+              "pc": 1183000
+            },
+            {
+              "off": 2,
+              "val": 0,
+              "size": 2,
+              "step": 191466,
+              "pc": 1183346
+            }
+          ]
+        },
+        "aux3_400B": {
+          "zero": 1,
+          "arm": 0,
+          "go": 0,
+          "other": 0,
+          "records": [
+            {
+              "off": 0,
+              "val": 0,
+              "size": 2,
+              "step": 191373,
+              "pc": 1183008
+            }
+          ]
+        }
+      },
+      "vec27_accepts": 0,
+      "watch": {
+        "records": [],
+        "record_count": 0,
+        "diff_write_count": 0
+      },
+      "reglog": [
+        {
+          "pc": "0x001A1B08",
+          "ps": "0x001F0034",
+          "r0": "0x9F58F52C",
+          "r1": "0x00000000",
+          "r2": "0x00000000",
+          "r3": "0x9F58F528",
+          "r4": "0x00000000",
+          "r5": "0x9F58F52C",
+          "r6": "0x00000002",
+          "r7": "0x00000000",
+          "r8": "0x00000000",
+          "r9": "0x00000000",
+          "r10": "0x9F8176B8",
+          "r11": "0x9F5905BC",
+          "r12": "0x001A1B08",
+          "r13": "0x00000000",
+          "r14": "0x9F8176A0",
+          "r15": "0x9F817690"
+        }
+      ],
+      "trace": {
+        "enabled": true,
+        "steps": 10390640,
+        "truncated": false,
+        "pc_hits": {
+          "T2_1200AC": 1,
+          "T4_126454": 1,
+          "ISR_042C9E": 0,
+          "walkerA_entry": 0,
+          "walkerB_entry": 0,
+          "walkerA_loop": 0,
+          "walkerB_loop": 0,
+          "aux3cfg_0x150DCE": 0,
+          "aux3cfg_0x150F66": 0,
+          "aux3handler_158FE4": 0,
+          "chain_0x13075C": 0,
+          "chain_0x132986": 0,
+          "chain_0x132B4A": 0,
+          "chain_0x130E16": 0,
+          "chain_0x131956": 0,
+          "chain_0x131C86": 0,
+          "chain_0x132364": 0,
+          "chain_0x14DDE6": 0,
+          "chain_0x1A378E": 1,
+          "chain_0x1A363A": 1,
+          "chain_0x1A37CA": 1,
+          "chain_0x1A1C16": 1,
+          "chain_0x1A1DEE": 1,
+          "chain_0x1A381E": 0,
+          "chain_0x1A3898": 1,
+          "chain_0x1A1E80": 1,
+          "chain_0x1A3916": 1,
+          "chain_0x1A239C": 0,
+          "gate_0x14F024": 0,
+          "gate_0x14F034": 1,
+          "gate_0x1A1B08": 1,
+          "gate_0x1A36DA": 4,
+          "gate_0x1A0E80": 0,
+          "gate_0x1466CC": 0,
+          "gate_0x145710": 0
+        },
+        "first_hit_step": {
+          "T2_1200AC": 191705,
+          "gate_0x1A36DA": 254232,
+          "T4_126454": 256442,
+          "gate_0x14F034": 925711,
+          "gate_0x1A1B08": 925827,
+          "chain_0x1A378E": 925869,
+          "chain_0x1A363A": 1518383,
+          "chain_0x1A37CA": 1518409,
+          "chain_0x1A1C16": 1518442,
+          "chain_0x1A1DEE": 1519859,
+          "chain_0x1A3898": 1520127,
+          "chain_0x1A1E80": 1520241,
+          "chain_0x1A3916": 1532694
+        }
+      },
+      "preset": [
+        {
+          "addr": "0x00008400",
+          "ok": true,
+          "readback": "0x60000000"
+        },
+        {
+          "addr": "0x00008450",
+          "ok": true,
+          "readback": "0x61000000"
+        }
+      ],
+      "counterfactual": {
+        "note": "诊断激励：preset 直写表项描述符指针 + poke-on-pc 置 desc+0x100 bits3..2=3（0x0C）；不充自然/真机证明",
+        "poke_set": "60000100:0C00,61000100:0C00"
+      },
+      "boot": {
+        "tick": 800,
+        "ok": true,
+        "note": "反事实场景：观测门控放行后的下游命中与 aux 武装/GO"
+      }
+    }
+  ],
+  "summary": {
+    "pass": 22,
+    "fail": 0,
+    "infos": 0,
+    "static": 5
+  }
+}

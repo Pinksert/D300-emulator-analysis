@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 161 篇（含本 README；专题报告 160 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 165 篇（含本 README；专题报告 164 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r29_*` 子目录） | 64 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r30_*` 子目录） | 68 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 160 篇报告）
+## 主题索引（全部 164 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -305,3 +305,12 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r29_task8_cmd1validate.md](r29_task8_cmd1validate.md) | 26 PASS / 0 FAIL / 30 INFO | 校验段五判断 + 拷贝簇 `0x0AD700`；UART3 注入 `01 00 AA AA AA` 走通成功路径（诊断激励）；`0x3F8D0` bit1 置位者未定位 |
 | [r29_flag9_upstream.md](r29_flag9_upstream.md) | 13 PASS / 0 FAIL / 20 INFO / 9 STATIC | `0x3F40D` bit2 置位唯一 `0x08186C`、清位 `0x081870/0x0822E4`；替身不驱动链 B；`0x3F407` bit7 为独立链；更正 R28 `0x081BF0` 为 bit3 |
 | [r29_aux_gate.md](r29_aux_gate.md) | 13 PASS / 0 FAIL / 24 INFO | 断点 `0x1A1B08` 对象状态门控（top2 !=3）；`0x1C4000` 表 253 条与双 walker；tag 触发源与对象表写者未定位 |
+
+## Round 30 新增（2026-12-25）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r30_dev700_gate_writers.md](r30_dev700_gate_writers.md) | 5 PASS / 0 FAIL / 14 INFO / 15 STATIC | 锚块 EF70/78/94/98 无直接写者、EF74 仅 ISR RMW、EFA4 唯一写站点 `0x171640`；gate 状态机入口未定位，`0x21A228` 为 gate5AB0 RMW；`0x6500` 状态块 13 写/26 读（补记 BEA 叶子 2 写）；自然基线全 0 |
+| [r30_task8_nextgate.md](r30_task8_nextgate.md) | 21 PASS / 0 FAIL / 38 INFO / 3 STATIC | `0x3F8D0` bit1 置位者 = helper `0x0AD0B0`（`0x0AD0C8 orb`，调用者 `0x0AD0A6`）；三帧多帧阻塞收窄到两遍任务体（第二遍 path_b 二次休眠）；`0x0A156C` 经内联 `r12` 分派 `0x09898C→0x098990` |
+| [r30_flag9_tail_bit7.md](r30_flag9_tail_bit7.md) | 10 PASS / 0 FAIL / 17 INFO / 9 STATIC | 长例尾部 3 次递减排除替身、归 vec `0x2B` 长窗自然累积；`0x458FF` 倒计时字节（重武装 250）与 handler 三掩码条件；`0x3F407` bit7 6 置/6 清站点、指针表 `0x0E6CC8/CCC/CE0` 归属 |
+| [r30_aux_obj_release.md](r30_aux_obj_release.md) | 22 PASS / 0 FAIL / 0 INFO / 5 STATIC | 订正门控对象为 `desc+0x100` bits3..2 OR `[0x84A2]`；自然门控分支已走过，反事实置 3 不打通武装链；门后首阻塞 `0x1A3D68` bits7:6==27；walker B 无静态外部调用者 |
