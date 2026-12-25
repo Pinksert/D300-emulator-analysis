@@ -34,7 +34,7 @@ D300_SER50_IRQ=1 \
 D300_DUAL60_DEV=1 \
 D300_DUAL60_STATUS=0x8C \
 timeout "${TIMEOUT:-30}" "$QEMU" \
-    -M d300-b -bios "$BIOS" -display none -nographic \
+    -M d300-b -bios "$BIOS" -display none -serial none -monitor none \
     -d unimp -D "$TMP/unimp.log" \
     -global fr-cpu.tick-every=10000 \
     -global fr-cpu.dump-at-step="$STEPS" \
@@ -42,7 +42,7 @@ timeout "${TIMEOUT:-30}" "$QEMU" \
     -global fr-cpu.memdump-addr=0x68000000 \
     -global fr-cpu.memdump-len=2048 \
     -global fr-cpu.memdump-file="$TMP/kern.bin" \
-    >/dev/null 2>&1
+    </dev/null >/dev/null 2>&1
 
 python3 - "$TMP/unimp.log" "$TMP/kern.bin" << 'PY'
 import sys
