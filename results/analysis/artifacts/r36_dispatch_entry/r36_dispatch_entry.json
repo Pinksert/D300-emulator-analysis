@@ -1,0 +1,137 @@
+{
+ "meta": {
+  "probe": "probe_r36_dispatch_entry.py",
+  "round": "36-B",
+  "fw": "A3000111.bin",
+  "base": 524288,
+  "tbr_a": 1047552,
+  "tbr_b": 982016,
+  "qemu_runs": 0,
+  "note": "诊断激励/内存反事实下的 QEMU 仿真回放；不等同真实硬件或自然启动"
+ },
+ "static": {
+  "target_stub_pc": "0x080B78",
+  "vec": "0x19",
+  "segment": "A",
+  "vector_slot": "0x000FFF98",
+  "callback_slot": "0x3F040",
+  "b_vec_entry": "0x042A5E",
+  "stub_body": {
+   "0x080B78": "stm0",
+   "0x080B7A": "stm1",
+   "0x080B82": "ldi:20 R4=0x3F040",
+   "0x080B8C": "ld R0,[R4]",
+   "0x080B8E": "cmp R0,0",
+   "0x080B90": "beq",
+   "0x080B92": "ld R0,[R4]",
+   "0x080B94": "call @R0（间接派发）",
+   "0x080BA4": "reti"
+  },
+  "raw_ptr_hits": {
+   "A_table": [
+    "0xfff98"
+   ],
+   "A_outside": [],
+   "B_table": [],
+   "B_outside": []
+  },
+  "direct_xrefs": [],
+  "neighbor_stubs": {
+   "0x18": {
+    "entry": "0x080B4A",
+    "slot": "0x3F03C"
+   },
+   "0x1A": {
+    "entry": "0x080BA6",
+    "slot": "0x3F044"
+   }
+  }
+ },
+ "trigger": {
+  "isr_entry": "0x080B78",
+  "vec": "0x19",
+  "vector_table": "A 段 TBR 0x000FFC00，槽 0x000FFF98",
+  "callback_slot": "0x3F040",
+  "bitmap_bit": "0x41A56 bit8（软件语义位，回调内判定）",
+  "model_standin": "RLT50 最小模型（直接页 0x0050..0x0057，默认关，默认 vec 0x19 lvl 0x10）；硅级物理外设身份未闭环",
+  "source_closed": false
+ },
+ "replay": {
+  "accepts19_per_case": {
+   "repro_base": 1139,
+   "entry8_snap": 1146,
+   "gate1_snap": 1151,
+   "gate2_snap": 1149,
+   "pathb_snap": 689,
+   "slp2_snap": 1029,
+   "helper_a6": 210,
+   "helper_b0": 975,
+   "helper_c8": 1015,
+   "natural_long": 0,
+   "aa_5b": 298
+  },
+  "rlt50_env_per_case": {
+   "repro_base": "1",
+   "entry8_snap": "1",
+   "gate1_snap": "1",
+   "gate2_snap": "1",
+   "pathb_snap": "1",
+   "slp2_snap": "1",
+   "helper_a6": "1",
+   "helper_b0": "1",
+   "helper_c8": "1",
+   "natural_long": "—",
+   "aa_5b": "1"
+  },
+  "r31_aux_state_vec19_records": 0,
+  "entry_pc_0x080B78_recorded": false,
+  "r31_tail_trace_total_steps": 39995520,
+  "r31_tail_trace_truncated": false
+ },
+ "conclusion": {
+  "entry": "vec 0x19 ISR stub，入口 0x080B78（A 段，向量表槽 0x000FFF98）",
+  "vec": "0x19",
+  "trigger_source": "回调槽 0x3F040 非空时由该 stub 间接派发槽值；上游事件为位图 0x41A56 bit8 对应通道；当前模型侧由 RLT50 替身 raise vec 0x19，硅级器件身份未定位",
+  "hit_records": "R31 repro_base 1139 次（RLT50 诊断开）；natural_long 0 次；其余 helper/snap 例见 accepts19_per_case；R34/R35 工件无 vec 0x19 受理计数器与 0x080B78 入口现场",
+  "open_items": [
+   "硅级物理外设身份（哪台定时器/事件源 raise vec 0x19）未闭环",
+   "工件未挂 0x080B78/0x080B94 入口与返回断点，栈上返回地址无直接记录"
+  ]
+ },
+ "counts": {
+  "passed": 15,
+  "failed": 0,
+  "info": 7,
+  "static": 2
+ },
+ "infos": [
+  [
+   "trigger_map",
+   "静态绑定：vec 0x19 ISR 入口 0x080B78，回调槽 0x3F040；固件内该 stub 与邻 stub 同构——读槽判零，非空调 @R0，空槽走共享尾 0x081336。位图 0x41A56 bit8 为该回调的软件语义位（R22/R23/R29 先验）。"
+  ],
+  [
+   "model_source",
+   "当前 QEMU 模型侧唯一 raise vec 0x19 的器件为 RLT50 最小模型（直接页 0x0050..0x0057，默认关，D300_A_RLT50_VEC 默认 0x19、lvl 0x10）；硅级 物理外设身份在 R23/R25/R27 已标注未闭环，本轮不臆断。"
+  ],
+  [
+   "replay_cases",
+   "R31 task8_tail 各例 vec 0x19 受理：{\"repro_base\": 1139, \"entry8_snap\": 1146, \"gate1_snap\": 1151, \"gate2_snap\": 1149, \"pathb_snap\": 689, \"slp2_snap\": 1029, \"helper_a6\": 210, \"helper_b0\": 975, \"helper_c8\": 1015, \"natural_long\": 0, \"aa_5b\": 298}"
+  ],
+  [
+   "replay_env",
+   "R31 各例 RLT50 替身开关：{\"repro_base\": \"1\", \"entry8_snap\": \"1\", \"gate1_snap\": \"1\", \"gate2_snap\": \"1\", \"pathb_snap\": \"1\", \"slp2_snap\": \"1\", \"helper_a6\": \"1\", \"helper_b0\": \"1\", \"helper_c8\": \"1\", \"natural_long\": \"—\", \"aa_5b\": \"1\"}"
+  ],
+  [
+   "replay_aux",
+   "R31 aux_state 工件无 vec 0x19 受理字段（仅 vec27_accepts）；0 例 0x19 受理记录。cases=4"
+  ],
+  [
+   "entry_hit",
+   "四份工件 JSON 内 0x080B78（vec 0x19 stub 入口）命中：无；工件未挂该入口/返回断点，动态入口现场无直接记录。"
+  ],
+  [
+   "boundary",
+   "本轮 0 例 QEMU 新跑；工件来自诊断激励（RLT50 替身/TICK2 vec/手工 UART3 三帧/poke 直改 RAM/D300_WATCH 影子区），不等同自然协议帧、真机时序或自然 启动；探针未刷写机身固件。"
+  ]
+ ]
+}

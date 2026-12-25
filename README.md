@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **190 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **193 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -444,3 +444,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 35（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r35_aux_gate.py`（5 PASS / 0 FAIL / 8 INFO / 3 STATIC，1 例 poke 反事实 10,635,038 步未截断）、`probe_r35_slot3f040.py`（10 PASS / 0 FAIL / 4 INFO / 1 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r35_walker_table.py`（14 PASS / 0 FAIL / 2 INFO / 6 STATIC，纯静态 + 工件回放）；报告 `results/analysis/r35_*.md`（专题报告 180 篇，另含 README）；`audit_assertions.py` 190 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r35.log`）。要点：aux 守卫链 `0x1A1B98 ldub r0,[r10]` / `0x1A1B9A cmp r0,#1` / `0x1A1B9C bne:d`，poke 激励唯一翻写 `0x84A1`（自然 0→poke 1），poke 例 `0x1A3898`=0 而自然例 9/9 全达；槽 `0x3F040` 写者 3 处（`0x0AD69C` 注册、`0x0AD6EA`/`0x0AD6FE` 清槽）、读者 `0x080B8C/0x080B92`、读槽后间接派发唯一候选 `0x080B94 call @R0`（动态未钉死）；表 `0x1CA570..0x1CA770` 为 B 镜像内联只读常量（无运行期 guest 填充者），表基址 `ldi:32` 仅 `0x1792A8`/`0x178FE4` 两个读取遍历者，`0x17926C` 除表槽 `0x1CA76C` 外无其他引用。结论与边界见 `KNOWN_ISSUES.md` Round 35 补充记录。
+
+## Round 36（2026-12-25）
+
+三路窄化单问（未改 C/H、未重建）：新增 `probe_r36_aux_guard.py`（8 PASS / 0 FAIL / 8 INFO / 3 STATIC，1 例 poke 反事实 10,509,314 步未截断）、`probe_r36_dispatch_entry.py`（15 PASS / 0 FAIL / 7 INFO / 2 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r36_proto4184a.py`（5 PASS / 0 FAIL / 68 INFO / 4 STATIC，0 例新 QEMU 回放 R31 工件）；报告 `results/analysis/r36_*.md`（专题报告 183 篇，另含 README）；`audit_assertions.py` 193 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r36.log`）。要点：**更正 R35-A**——reglog 解析 off-by-one（`ps` 被当 r0），修正后守卫 `0x1A1B98` 有效地址 = `r13+r10` = `0x8424`、字节 `0x01`（`0x84A1` 只是 poke 激励副作用）；槽 `0x3F040` 派发例程 = vec 0x19 ISR stub 入口 `0x080B78`（A 段 TBR 倒序槽 `0x000FFF98`、`0x080B94 call @R0`），repro_base vec 0x19 受理 1139 / natural_long 0；proto `0x4184A` 覆盖窗静态无重装为 1 的站点（仅 `0x0ACE5E` 清零、`0x0AD360` 增量），repro_base 高字节全程 00。结论与边界见 `KNOWN_ISSUES.md` Round 36 补充记录。
