@@ -412,3 +412,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r42_a_ipc.md](r42_a_ipc.md) | 29 PASS / 0 FAIL / 2 INFO / 9 STATIC | 纯静态+回放（0 例新 QEMU）：描述符表 `0x0E3C5C`（AR→`0x089E6E`、AU→`0x089F0A`）与槽 `0x3F048` 注册/vec `0x1B` 跳板 `0x080BD4`→`0x089CF2` 闭环，`0x08AEEC`∈`0x08AEB0`←`0x08AE78`←`0x08AE2C`；触发 cmd 0x20 写 `06` 仍 OPEN |
 | [r42_b_1a2d82.md](r42_b_1a2d82.md) | 8 PASS / 0 FAIL / 6 INFO / 3 STATIC | 纯静态+回放（0 例新 QEMU）：`0x1A2D82` 48 条指令闭环（行基址 `0x8400+ch*0x50`、只读 `+0x3E`/读写 `+0x28`、r4==0 放行填充块）；B 段跨宽度 store 无覆盖 `0x8423` 的写者，`0x8423=0x98` 写者仍 OPEN |
 | [r42_c_gate5ab0.md](r42_c_gate5ab0.md) | 25 PASS / 0 FAIL / 7 INFO / 6 STATIC | 纯静态+回放（0 例新 QEMU）：gate5AB0 bit0 置位静态闭环到任务 2 `0x1200AC` 直调 `0x1204AC`/`0x14E6E2`（另候选 `0x21ABC4`/清位 `0x21AB9A`）；`0x1706C4` 测 bit0，自然值 `0x09` 一致；运行期读值/命中待动态补证 |
+
+## Round 43 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r43_triple_static.md](r43_triple_static.md) | 18 PASS / 0 FAIL / 3 INFO / 3 STATIC | 纯静态+回放（0 例新 QEMU）：A 段表 `0x0E3E30` 12 项解码（MA..MO 共用 `0x08AE2C`），表基址/`0x08AEB4` 无字面量引用；B 段 `0x9F58F4A4` 仅 1 处字面量引用 `0x14E624`，`0x50000104` 5 处字面量（`stb 0x7F` 候选 + 4 处条件读）；`0x0ACAFE` 24 条含两 `int #0x40`（`0x0ACB2C`=sys_sta_tsk(8,0)），R41-C 工件 24 PC 含两 trap 站命中 |

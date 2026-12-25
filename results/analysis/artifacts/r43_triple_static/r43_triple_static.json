@@ -1,0 +1,187 @@
+{
+ "round": "R43",
+ "kind": "static + artifact replay",
+ "local_qemu_runs": 0,
+ "passes": [
+  "R43-A 表 0x0E3E30 12 项 tag 序列 (MA MB MC MD MI MO SS QQ UQ US UU qa)",
+  "R43-A 前 6 项 ptr 全 == 0x08AE2C",
+  "R43-A 后 6 项 ptr 序列 SS/QQ/UQ/US/UU/qa",
+  "R43-A 0x0E3E30 表基址字面量引用 n=0",
+  "R43-A 0x08AEB0/0x08AEB4/0x08AE78 字面量引用均 n=0",
+  "R43-A 0x08AE2C 字面量 n=6 且全落在表 0x0E3E30 前 6 项 ptr 字段内",
+  "R43-B 0x9F58F4A4 B 段字面量引用仅 1 处（指令 0x14E624 的 i32 字段 @0x14E626）",
+  "R43-B 0x14E624 解码为 ldi:32 i32=0x9F58F4A4",
+  "R43-B 0x14E622 为函数入口 stm1（单引用落在函数 0x14E622 内）",
+  "R43-B R42-C 工件含 0x9F58F4A4 读取站点 0x14E6C6（ldub）",
+  "R43-B 0x50000104 B 段字面量引用 5 处（各指令 i32 字段偏移 +2）",
+  "R43-B 5 处引用均为 ldi:32 #0x50000104",
+  "R43-B 0x40248 站点后随 ldi:8 #0x7F 与 stb（早期写 0x7F 候选）",
+  "R43-B 4 处条件读站点 (1204A6 btstl u4=2 / 1751FE btstl u4=2 / 17ABA2 btsth u4=4 / 17AC2E btsth u4=4)",
+  "R43-C 0x0ACAFE..0x0ACB2E 线性反汇编 24 条（对齐 R41-C pcs_hit 长度）",
+  "R43-C 0x0ACAFE 前段 trap 站点 2 处：0x0ACB16 与 0x0ACB2C（u8=0x40）",
+  "R43-C trap 参数：0x0ACB0E ldi:8 #0xEC→r12；0x0ACB24 #8→r4 / 0x0ACB26 #0→r5 / 0x0ACB28 #0xE9→r12",
+  "R43-C R41-C 受控 watch 工件 fn_acafe 命中 24 PC 且含 0x0ACB16/0x0ACB2C"
+ ],
+ "fails": [],
+ "infos": [
+  {
+   "name": "firmware_sizes",
+   "detail": "A=524290 B=7340032"
+  },
+  {
+   "name": "A_table_0E3E30",
+   "detail": "[{\"va\": \"0x000E3E30\", \"tag\": \"0x4D41\", \"tag_ascii\": \"MA\", \"flags\": \"0x0003\", \"ptr\": \"0x0008AE2C\", \"extra\": \"0x00000000\"}, {\"va\": \"0x000E3E3C\", \"tag\": \"0x4D42\", \"tag_ascii\": \"MB\", \"flags\": \"0x0004\", \"ptr\": \"0x0008AE2C\", \"extra\": \"0x00010000\"}, {\"va\": \"0x000E3E48\", \"tag\": \"0x4D43\", \"tag_ascii\": \"MC\", \"flags\": \"0x8003\", \"ptr\": \"0x0008AE2C\", \"extra\": \"0x00020000\"}, {\"va\": \"0x000E3E54\", \"tag\": \"0x4D44\", \"tag_ascii\": \"MD\", \"flags\": \"0x8004\", \"ptr\": \"0x0008AE2C\", \"extra\": \"0x00030000\"}, {\"va\": \"0x000E3E60\", \"tag\": \"0x4D49\", \"tag_ascii\": \"MI\", \"flags\": \"0x0001\", \"ptr\": \"0x0008AE2C\", \"extra\": \"0x00050000\"}, {\"va\": \"0x000E3E6C\", \"tag\": \"0x4D4F\", \"tag_ascii\": \"MO\", \"flags\": \"0x0039\", \"ptr\": \"0x0008AE2C\", \"extra\": \"0x000D0000\"}, {\"va\": \"0x000E3E78\", \"tag\": \"0x5353\", \"tag_ascii\": \"SS\", \"flags\": \"0x0000\", \"ptr\": \"0x0008B036\", \"extra\": \"0x00000000\"}, {\"va\": \"0x000E3E84\", \"tag\": \"0x5151\", \"tag_ascii\": \"QQ\", \"flags\": \"0x0000\", \"ptr\": \"0x0008B028\", \"extra\": \"0x00000000\"}, {\"va\": \"0x000E3E90\", \"tag\": \"0x5551\", \"tag_ascii\": \"UQ\", \"flags\": \"0x0001\", \"ptr\": \"0x0008B03E\", \"extra\": \"0x00000000\"}, {\"va\": \"0x000E3E9C\", \"tag\": \"0x5553\", \"tag_ascii\": \"US\", \"flags\": \"0x0000\", \"ptr\": \"0x0008B08A\", \"extra\": \"0x00000000\"}, {\"va\": \"0x000E3EA8\", \"tag\": \"0x5555\", \"tag_ascii\": \"UU\", \"flags\": \"0x0001\", \"ptr\": \"0x0008B0A0\", \"extra\": \"0x00000000\"}, {\"va\": \"0x000E3EB4\", \"tag\": \"0x7161\", \"tag_ascii\": \"qa\", \"flags\": \"0x0001\", \"ptr\": \"0x0008B100\", \"extra\": \"0x00000000\"}]"
+  },
+  {
+   "name": "A_0ACAFE_pcs",
+   "detail": "ACAFE,ACB00,ACB02,ACB04,ACB08,ACB0A,ACB0C,ACB0E,ACB10,ACB12,ACB14,ACB16,ACB18,ACB1A,ACB1C,ACB1E,ACB20,ACB22,ACB24,ACB26,ACB28,ACB2A,ACB2C,ACB2E,ACB30"
+  }
+ ],
+ "statics": [
+  {
+   "name": "R43-A 结论",
+   "detail": "表 0x0E3E30 12 项可解码；前 6 项 MA/MB/MC/MD/MI/MO 共用 handler 0x08AE2C；表基址与 0x08AEB0/0x08AEB4/0x08AE78 在 A 段无 4 字节字面量引用 → reader 须经基址+偏移或间接寻址，当前字面量普查不能给出表 reader 或 0x08AEB4 独立入口（仍 OPEN）"
+  },
+  {
+   "name": "R43-B 结论",
+   "detail": "0x9F58F4A4 全 B 段仅 1 处字面量引用 0x14E624（与 R42-C 读取站 0x14E6C6 同函数 0x14E622）；0x50000104 共 5 处字面量引用：0x40248 后续 stb 0x7F（boot 写候选，操作数目标寄存器语义未确认）、0x1204A6/0x1751FE 为 btstl u4=2 条件（按 R42-C 口径 btstl #N 测 bit N-1 → bit1），0x17ABA2/0x17AC2E 为 btsth u4=4（bit4）；运行期该字节的位值/写者仍未闭环（OPEN）"
+  },
+  {
+   "name": "R43-C 结论",
+   "detail": "0x0ACAFE 回调前段含两处 RealOS trap（int #0x40）：0x0ACB16（r12=0xEC, r5=8 路径）与 0x0ACB2C（r4=8, r5=0, r12=0xE9=sys_sta_tsk(8,0)，与 0xACC00 既有结论同 svc）；R41-C 受控工件中 24 PC（含两 trap）均命中；但该次运行未检查 Task8 TCB，trap 返回后为何 Task8 在自然启动中仍为 0（内核返回码/参数保持/准入）未闭环（OPEN）"
+  }
+ ],
+ "a_table_0E3E30": [
+  {
+   "va": "0x000E3E30",
+   "tag": "0x4D41",
+   "tag_ascii": "MA",
+   "flags": "0x0003",
+   "ptr": "0x0008AE2C",
+   "extra": "0x00000000"
+  },
+  {
+   "va": "0x000E3E3C",
+   "tag": "0x4D42",
+   "tag_ascii": "MB",
+   "flags": "0x0004",
+   "ptr": "0x0008AE2C",
+   "extra": "0x00010000"
+  },
+  {
+   "va": "0x000E3E48",
+   "tag": "0x4D43",
+   "tag_ascii": "MC",
+   "flags": "0x8003",
+   "ptr": "0x0008AE2C",
+   "extra": "0x00020000"
+  },
+  {
+   "va": "0x000E3E54",
+   "tag": "0x4D44",
+   "tag_ascii": "MD",
+   "flags": "0x8004",
+   "ptr": "0x0008AE2C",
+   "extra": "0x00030000"
+  },
+  {
+   "va": "0x000E3E60",
+   "tag": "0x4D49",
+   "tag_ascii": "MI",
+   "flags": "0x0001",
+   "ptr": "0x0008AE2C",
+   "extra": "0x00050000"
+  },
+  {
+   "va": "0x000E3E6C",
+   "tag": "0x4D4F",
+   "tag_ascii": "MO",
+   "flags": "0x0039",
+   "ptr": "0x0008AE2C",
+   "extra": "0x000D0000"
+  },
+  {
+   "va": "0x000E3E78",
+   "tag": "0x5353",
+   "tag_ascii": "SS",
+   "flags": "0x0000",
+   "ptr": "0x0008B036",
+   "extra": "0x00000000"
+  },
+  {
+   "va": "0x000E3E84",
+   "tag": "0x5151",
+   "tag_ascii": "QQ",
+   "flags": "0x0000",
+   "ptr": "0x0008B028",
+   "extra": "0x00000000"
+  },
+  {
+   "va": "0x000E3E90",
+   "tag": "0x5551",
+   "tag_ascii": "UQ",
+   "flags": "0x0001",
+   "ptr": "0x0008B03E",
+   "extra": "0x00000000"
+  },
+  {
+   "va": "0x000E3E9C",
+   "tag": "0x5553",
+   "tag_ascii": "US",
+   "flags": "0x0000",
+   "ptr": "0x0008B08A",
+   "extra": "0x00000000"
+  },
+  {
+   "va": "0x000E3EA8",
+   "tag": "0x5555",
+   "tag_ascii": "UU",
+   "flags": "0x0001",
+   "ptr": "0x0008B0A0",
+   "extra": "0x00000000"
+  },
+  {
+   "va": "0x000E3EB4",
+   "tag": "0x7161",
+   "tag_ascii": "qa",
+   "flags": "0x0001",
+   "ptr": "0x0008B100",
+   "extra": "0x00000000"
+  }
+ ],
+ "literal_scan": {
+  "B_9F58F4A4": [
+   "0x0014E626"
+  ],
+  "B_50000104": [
+   "0x0004024A",
+   "0x001204A2",
+   "0x001751FA",
+   "0x0017AB9E",
+   "0x0017AC2A"
+  ],
+  "A_0E3E30": [],
+  "A_08AEB0": [],
+  "A_08AEB4": [],
+  "A_08AE78": [],
+  "A_08AE2C": [
+   "0x000E3E34",
+   "0x000E3E40",
+   "0x000E3E4C",
+   "0x000E3E58",
+   "0x000E3E64",
+   "0x000E3E70"
+  ]
+ },
+ "r43c_traps": [
+  {
+   "va": "0x000ACB16",
+   "u8": 64
+  },
+  {
+   "va": "0x000ACB2C",
+   "u8": 64
+  }
+ ],
+ "r41_acafe_pcs_hit_n": 24
+}

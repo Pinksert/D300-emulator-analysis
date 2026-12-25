@@ -406,3 +406,11 @@
   - R42-C `r42_c_gate5ab0.md`（25 PASS / 0 FAIL / 7 INFO / 6 STATIC）：`0x1706C4 btstl #1` 测 bit0（更正 R22）；任务 2 `0x1200AC` 直调 `0x1204AC borl #1,r10`（条件 `0x50000104` bit1）与 `0x14E6E2 borl #1,r0`（条件 `u8[0x9F58F4A4]≠0`）；候选 `0x21ABC4`/清位 `0x21AB9A`；`0x1CA6C0` 表含 `0x178B92`/`0x17827A`，dispatcher 未定位。自然值 `0x09` 一致。
 - 验证：新增 3 探针 `py_compile` 通过、真实运行退出 0；`audit_assertions.py qemu-fr/tools` **211 个探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；干净环境 `gate_all.sh` **70/71（0 SKIP，1 失败）**：`Flash长忙虚拟时序` LB2 虚拟耗时 `done=(19572,223) wall=1.001s` 超 200us 窗（宿主负载抖动），单独干净重跑 `probe_flash_longbusy.py` **13/13 PASS**（`done=(6164,92)`）；`gate_r42.log` 如实记录，下一轮复跑干净 gate。
 - 遗留：R42-A 三候选实际写 `06` 的触发/`0x089632` 准入/`0x3F048` 清槽/vec `0x1B` 事件源；R42-B `0x8423=0x98` 写者、不可回收/结构体写面、`0x1A2D82` 子函数返回码；R42-C `0x50000104` bit1 与 `0x9F58F4A4` 自然值/运行期命中、`0x21AB66` 表入口与 `0x21AB9A` 清位条件、`0x1CA6C0` dispatcher；前轮遗留仍挂账。
+
+## Round 43（2026-12-26）
+
+- 三路窄化单问（未改 C/H、未重建；纯静态 + 既有工件回放，0 例新 QEMU）：
+  - R43-A（`r43_triple_static.md`，表 `0x0E3E30`）：12 项解码——前 6 项 MA/MB/MC/MD/MI/MO ptr 全 `0x08AE2C`（flags 0003/0004/8003/8004/0001/0039，extra 高字 0/1/2/3/5/D）；后 6 项 SS/QQ/UQ/US/UU/qa→`0x08B036/0x08B028/0x08B03E/0x08B08A/0x08B0A0/0x08B100`。A 镜像对 `0x0E3E30`/`0x08AEB0`/`0x08AEB4`/`0x08AE78` 字面量引用均 0；`0x08AE2C` n=6 全为表 ptr 字段。表 reader 与 `0x08AEB4` 入口 OPEN。
+  - R43-B（`r43_triple_static.md`，`0x9F58F4A4`/`0x50000104`）：`0x9F58F4A4` 仅 1 处字面量 `0x14E624 ldi:32`（函数 `0x14E622` 内，与 R42-C 读取站 `0x14E6C6` 同函数）。`0x50000104` 5 处 `ldi:32`：`0x40248` 后随 `ldi:8 #0x7F`→`0x40250 stb`（早期写 0x7F 候选）；4 处条件读 `0x1204A6`/`0x1751FE btstl u4=2`（bit1）、`0x17ABA2`/`0x17AC2E btsth u4=4`（bit4）。运行期位值/写者 OPEN。
+  - R43-C（`r43_triple_static.md`，`0x0ACAFE` trap 站）：线性 24 条与 R41-C `pcs_hit` 对齐，两处 `int #0x40`：`0x0ACB16`（`r12=0xEC`, `r5=8`）与 `0x0ACB2C`（`r4=8`, `r5=0`, `r12=0xE9`=sys_sta_tsk(8,0)）；R41-C 受控 watch 工件 24 PC 含两 trap 站均命中。自然启动 Task8 TCB 仍全 0 的原因 OPEN。
+- 验证：新增探针 `probe_r43_triple_static.py` `py_compile` 通过、运行退出 0；`audit_assertions.py qemu-fr/tools` **212 个探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r43.log`，GATE_EXIT=0）。
