@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 190 篇（含本 README；专题报告 189 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 193 篇（含本 README；专题报告 192 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 189 篇报告）
+## 主题索引（全部 192 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -380,3 +380,11 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r38_vec19_closure.md](r38_vec19_closure.md) | 6 PASS / 0 FAIL / 10 INFO / 0 STATIC | 1 例受控运行（14,999,981 步未截断；`inject-vec 0x19` @1,500,000 + 槽 `0x3F040` 预置 0x0AD430 诊断反事实）：`0x080B78` 进入 314 次，读槽=`0x0AD430`，`0x080B94 call @R0`→`0x0AD430`，`0x0AD442 borl #0xC R8`（`0x41A56` bit8）1 次，`0x0AD4CA ret`→`0x080B96`→`0x080BA4 reti` |
 | [r38_proto_byte06.md](r38_proto_byte06.md) | 12 PASS / 0 FAIL / 14 INFO / 8 STATIC | 纯静态+回放（0 例新 QEMU）：`0x0ACF2A stb r0,@(r13,r10)`，r10=`0x4184E`@`0x0ACEF8`、r13=1@`0x0ACF28` → EA=`0x4184F`；写入 `06` 来自 `0x0ACF26 ldub r0,[r4]`（r4=`0x3F5CD`）运行期加载，语义未定 |
 | [r38_aux_row_layout.md](r38_aux_row_layout.md) | 11 PASS / 0 FAIL / 1 INFO / 7 STATIC | 纯静态（0 例新 QEMU）：aux 行基址=`0x8400+orig_r4*0x50`（`1A1B10/12/14/1A/1C`），行号取自入口 r9 非 r3；`0x8423/24/25/26` 直接写站点 A=0/B=0，行族邻近站点 B=10 |
+
+## Round 39 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r39_vec19_source.md](r39_vec19_source.md) | 7 PASS / 0 FAIL / 20 INFO / 6 STATIC | 0 例 QEMU：`hw/fr` 18 个 `fr_request_irq` 调用点，唯一默认 raise vec 0x19 的是 RLT50 替身（`nikon_d300.c` line 441/583/1611–1612，默认关）；其余 17 个指向别的 vec，字面量 0x19 直传 0 处；硅级外设身份不能闭环 |
+| [r39_byte06_src.md](r39_byte06_src.md) | 11 PASS / 0 FAIL / 15 INFO / 10 STATIC | 0 例 QEMU：`0x3F5CD` 属低 RAM 带 `[0x3F000,0x3F9FF)` 运行期结构；`06` = cmd 0x20 变长帧载荷长度字节；`0x4184F` = TX 描述符长度字段 |
+| [r39_aux_fields_rw.md](r39_aux_fields_rw.md) | 11 PASS / 0 FAIL / 1 INFO / 5 STATIC | 0 例 QEMU：填充写者块 `0x1A3C6A..0x1A3CA2`——`0x1A3C8E` 写 `row+0x25=0x30`、`0x1A3C96` 写 `row+0x26=0x20`（守卫 `row+0x41==0`/`row+0x28==1`，静态未动态闭环）；三字节定点读者、`0x8423=0x98` 写者、位段语义未回收 |

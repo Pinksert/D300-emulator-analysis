@@ -12,7 +12,7 @@
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **199 个工具 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **202 个工具 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -456,3 +456,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 ## Round 38（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r38_vec19_closure.py`（6 PASS / 0 FAIL / 10 INFO / 0 STATIC，1 例受控运行 14,999,981 步未截断，`inject-vec 0x19` @step 1,500,000 + 槽 `0x3F040` 预置 0x0AD430 诊断反事实）、`probe_r38_proto_byte06.py`（12 PASS / 0 FAIL / 14 INFO / 8 STATIC，纯静态 + R37-C 工件回放，0 例新 QEMU）、`probe_r38_aux_row_layout.py`（11 PASS / 0 FAIL / 1 INFO / 7 STATIC，纯静态，0 例新 QEMU）；报告 `results/analysis/r38_*.md`（专题报告 189 篇，另含 README）；`audit_assertions.py` 199 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r38.log`）。要点：动态闭合派发链 `0x080B78`→读槽 `0x3F040=0x0AD430`→`0x080B94 call @R0`→`0x0AD430`→`0x0AD442 borl #0xC R8`（位图 `0x41A56` bit8）→`0x0AD4CA ret`→`0x080BA4 reti`（注入/预置属诊断激励边界）；`0x0ACF2A` r10 由 `0x0ACEF8 ldi r10=0x4184E`+`0x0ACF28 ldi r13=1` 得 EA=`0x4184F`，写入 `06` 来自 `0x0ACF26 ldub r0,[r4]`（r4=`0x3F5CD`）运行期加载；aux 行基址=`0x8400+orig_r4*0x50`、行号取自入口 r9（非 r3），`0x8424` 等 4 字节直接写站点 A/B 均 0。结论与边界见 `KNOWN_ISSUES.md` Round 38 补充记录。
+
+## Round 39（2026-12-26）
+
+三路窄化单问（未改 C/H、未重建、0 例新 QEMU，纯源码只读 + 固件静态 + 既有工件回放）：新增 `probe_r39_vec19_source.py`（7 PASS / 0 FAIL / 20 INFO / 6 STATIC）、`probe_r39_byte06_src.py`（11 PASS / 0 FAIL / 15 INFO / 10 STATIC）、`probe_r39_aux_fields_rw.py`（11 PASS / 0 FAIL / 1 INFO / 5 STATIC）；报告 `results/analysis/r39_*.md`（专题报告 192 篇，另含 README）；`audit_assertions.py` 202 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r39.log`）。要点：`hw/fr` 18 个 `fr_request_irq` 调用点中唯一默认 raise vec 0x19 的是 RLT50 最小替身（`nikon_d300.c` 回调 line 441、默认 vec 0x19 lvl 0x10、`D300_A_RLT50` 默认关），其余 17 个全部指向别的 vec、字面量 0x19 直传 0 处，硅级外设身份不能闭环；`0x3F5CD` 属低 RAM 运行期结构，`06` = cmd 0x20 变长帧载荷长度字节，`0x4184F` 为 TX 描述符长度字段；aux 行填充写者块 `0x1A3C6A..0x1A3CA2` 静态回收——`0x1A3C8E` 写 `row+0x25=0x30`、`0x1A3C96` 写 `row+0x26=0x20`（未动态闭环）。结论与边界见 `KNOWN_ISSUES.md` Round 39 补充记录。

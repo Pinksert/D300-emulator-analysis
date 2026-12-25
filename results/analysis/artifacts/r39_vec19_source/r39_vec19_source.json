@@ -1,0 +1,309 @@
+{
+ "round": "R39-A",
+ "scope": "static-only; 0 QEMU dynamic runs",
+ "fixtures": {
+  "A3000111.bin": 524290,
+  "B3000112.bin": 7340032
+ },
+ "source_root": "/home/poohfch/qemu",
+ "producers": [
+  {
+   "file": "hw/fr/d300_cf.c",
+   "line": 166,
+   "vec_expr": "0x3Cu + (unsigned)s->ch",
+   "src": "fr_request_irq(g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u);"
+  },
+  {
+   "file": "hw/fr/d300_cf.c",
+   "line": 221,
+   "vec_expr": "vec",
+   "src": "fr_request_irq(g_cf_ser50->env, vec, s->tick_lvl);"
+  },
+  {
+   "file": "hw/fr/d300_ctr5c.c",
+   "line": 82,
+   "vec_expr": "ctr5c_sock.irq_vec",
+   "src": "fr_request_irq(cpu_env(cs), ctr5c_sock.irq_vec,"
+  },
+  {
+   "file": "hw/fr/d300_dev5c.c",
+   "line": 159,
+   "vec_expr": "s->vec",
+   "src": "fr_request_irq(s->env, s->vec, s->level);"
+  },
+  {
+   "file": "hw/fr/d300_disp.c",
+   "line": 67,
+   "vec_expr": "DISP_VEC",
+   "src": "fr_request_irq(s->env, DISP_VEC, DISP_LEVEL);"
+  },
+  {
+   "file": "hw/fr/d300_lcd.c",
+   "line": 545,
+   "vec_expr": "s->vec",
+   "src": "fr_request_irq(s->env, s->vec, s->level);"
+  },
+  {
+   "file": "hw/fr/d300_lcd.c",
+   "line": 675,
+   "vec_expr": "s->vec",
+   "src": "fr_request_irq(s->env, s->vec, s->level);"
+  },
+  {
+   "file": "hw/fr/d300_lcd.c",
+   "line": 767,
+   "vec_expr": "s->dma_vec",
+   "src": "fr_request_irq(s->env, s->dma_vec, s->dma_level);"
+  },
+  {
+   "file": "hw/fr/d300_ser50.c",
+   "line": 340,
+   "vec_expr": "s->irq_vec",
+   "src": "fr_request_irq(s->env, s->irq_vec, s->irq_level);"
+  },
+  {
+   "file": "hw/fr/d300_ser50.c",
+   "line": 379,
+   "vec_expr": "SER50_EDGE_VEC_1E",
+   "src": "fr_request_irq(s->env, SER50_EDGE_VEC_1E, s->edge_lvl);"
+  },
+  {
+   "file": "hw/fr/d300_ser50.c",
+   "line": 403,
+   "vec_expr": "SER50_EDGE_VEC_1F",
+   "src": "fr_request_irq(s->env, SER50_EDGE_VEC_1F, s->edge_lvl);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 441,
+   "vec_expr": "s->vec",
+   "src": "fr_request_irq(s->env, s->vec, s->level);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 679,
+   "vec_expr": "s->vec37",
+   "src": "fr_request_irq(s->env, s->vec37, s->level);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 682,
+   "vec_expr": "s->vec38",
+   "src": "fr_request_irq(s->env, s->vec38, s->level);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 994,
+   "vec_expr": "t->vec",
+   "src": "fr_request_irq(t->env, t->vec, t->lvl);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 1118,
+   "vec_expr": "u->rx_vec",
+   "src": "fr_request_irq(u->env, u->rx_vec, u->rx_lvl);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 1127,
+   "vec_expr": "u->rx_vec",
+   "src": "fr_request_irq(u->env, u->rx_vec, u->rx_lvl);"
+  },
+  {
+   "file": "hw/fr/nikon_d300.c",
+   "line": 1484,
+   "vec_expr": "0x1E",
+   "src": "fr_request_irq(d->env, 0x1E, 0x10);"
+  }
+ ],
+ "core": {
+  "req_def": [
+   [
+    2064,
+    "void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)"
+   ]
+  ],
+  "inject_lines": 7
+ },
+ "firmware_census": {
+  "u32BE_0x000AD430_count": 0,
+  "vec19_slot": {
+   "addr": "0x0FFF98",
+   "value": "0x00080B78"
+  }
+ },
+ "static_facts": [
+  {
+   "name": "vec 0x19 vector slot",
+   "detail": "槽 0x0FFF98 大端 u32 = 0x00080B78（锚点 R37/R38：ISR stub 0x080B78）"
+  },
+  {
+   "name": "stub 0x080B78 派发体",
+   "detail": "0x080B82 ldi:20 R4=0x3F040；0x080B8C ld R0,[R4]；0x080B94 call @R0；0x080BA4 reti（R37/R38 解码）"
+  },
+  {
+   "name": "callback 0x0AD430 体",
+   "detail": "0x0AD430 stm1；0x0AD43A ldi R8=0x41A56；0x0AD442 borl #0xC R8（mask 0xC，置 bit2/bit3）；0x0AD4CA ret（R34 解码）"
+  },
+  {
+   "name": "注册链 0x0AD67C",
+   "detail": "0x0AD67C：R6=0x3F040；R5≠0 且 R4≠0 时 0x0AD69C st [R6],R4；清槽站 0x0AD6EA/0x0AD6FE（R34 回放）"
+  },
+  {
+   "name": "无直连调用",
+   "detail": "A/B 段无相对 call 直连 0x0AD430，无 u32 表项指针；仅 0x0AD424 ldi:20 R4=0xAD430 后经 0x0AD428 call 0xAD67C 注册（R34 普查）"
+  },
+  {
+   "name": "R38 动态回放",
+   "detail": "注入 vec 0x19（force=1）+ 反事实槽 0x3F040=0x0AD430 下闭合：0x080B78→0x080B94→0x0AD430→0x0AD442 位图写→ret→0x080BA4 reti；RLT50 arms=317/fires=317（R38 工件，诊断激励，非自然时序）"
+  }
+ ],
+ "conclusion": {
+  "model_producers_total": 18,
+  "vec19_model_paths": [
+   {
+    "path": "RLT50 最小重载定时器替身 timer_cb → fr_request_irq(env, s->vec, s->level)",
+    "file": "hw/fr/nikon_d300.c",
+    "call_line": 441,
+    "vec_expr": "s->vec",
+    "default_vec": "0x19",
+    "default_level": "0x10",
+    "gate": "D300_A_RLT50 环境变量，未设置时不建窗口（默认关）",
+    "period_model": "cycle_ns=(TMRLR+1)*1000（1 拍=1µs），可用 D300_A_RLT50_DELAY_US 覆盖",
+    "identity": "替身模型：8 字节寄存器影子（TMRLR 0x50..0x51 / TMCSR 0x56..0x57）+ QEMU_CLOCK_VIRTUAL 虚拟定时器；非真机周期/优先级/中断链建模"
+   }
+  ],
+  "other_producers_vecs": [
+   "disp: vec 0x3F",
+   "lcd: 完成 0x25 / DMA 0x27",
+   "B 侧 dev700: vec 0x37/0x38",
+   "tick: t->vec 配置化",
+   "uart: rx_vec 配置化",
+   "d592: 固定 vec 0x1E",
+   "cf: 0x3C+ch / tick_vec",
+   "ser50: irq_vec / 0x1E / 0x1F",
+   "dev5c: s->vec 配置化",
+   "ctr5c: irq_vec 配置化，默认 IPC_VEC_RX_SM 0x1B（!=0 才请求）"
+  ],
+  "core_note": "core 侧唯一受理入口 fr_request_irq（target/fr/helper.c）；inject-vec/force 是诊断注入路径，绕过 PS I/ILM 门槛，不等同外设自然请求",
+  "firmware_note": "0x0AD430 是经槽 0x3F040 间接派发的注册回调；0x41A56 的写入站点 0x0AD442 位于回调体内；静态面未定位到真实硬件事件源到 vec 0x19 的直接映射",
+  "verdict": "模型源码中能 raise vec 0x19 的代码路径只有 RLT50 替身（默认关，env 可配 vec/lvl）；其余生产者均指向别的 vec。固件静态只闭环了“回调注册→槽派发→位图写”的软件链，未闭环“哪台硅级定时器/事件源自然 raise vec 0x19”。RLT50 不得表述为真实 D300 定时器/串口/CF/显示外设。"
+ },
+ "open_items": [
+  "硅级物理外设身份（真实 FR30 定时器/事件源到 vec 0x19 的映射）未闭环",
+  "RLT50 的 TMRLR 重载常数 1250/6250/25000/50000 对应的真机时钟节拍与中断优先级未标定",
+  "0x0AD430 回调的完整业务语义与上层调用者（R4 实参来源）未追到",
+  "R38 后续重复派发落到 0x0AD4F4/0x0ACAFE 等槽值，其注册/改写来源未逐条追踪"
+ ],
+ "counts": {
+  "passed": 7,
+  "failed": 0,
+  "info": 20,
+  "static": 6
+ },
+ "infos": [
+  {
+   "check": "PASS",
+   "name": "FWA size baseline",
+   "detail": "A3000111.bin size=524290 (expect 524290)"
+  },
+  {
+   "check": "PASS",
+   "name": "FWB size baseline",
+   "detail": "B3000112.bin size=7340032 (expect 7340032)"
+  },
+  {
+   "check": "INFO",
+   "name": "producer census",
+   "detail": "hw/fr 下 fr_request_irq 调用点 18 条"
+  },
+  {
+   "check": "PASS",
+   "name": "no literal vec 0x19 in irq call args",
+   "detail": "字面量 0x19 直传调用点: 无"
+  },
+  {
+   "check": "PASS",
+   "name": "RLT50 timer_cb raises via s->vec",
+   "detail": "nikon_d300.c:[441]"
+  },
+  {
+   "check": "PASS",
+   "name": "RLT50 default vec = 0x19",
+   "detail": "s->vec = (vs && vs[0]) ? (uint8_t)strtoul(vs, NULL, 0) : 0x19u;"
+  },
+  {
+   "check": "PASS",
+   "name": "RLT50 gated by D300_A_RLT50 (default off)",
+   "detail": [
+    "589: s->log_all = d300_env_on(\"D300_A_RLT50_LOG\");",
+    "1611: if (d300_env_on(\"D300_A_RLT50\")) {"
+   ]
+  },
+  {
+   "check": "INFO",
+   "name": "RLT50 cancel",
+   "detail": "reset 取消请求 nikon_d300.c:[565]"
+  },
+  {
+   "check": "INFO",
+   "name": "disp producer",
+   "detail": "d300_disp.c ['#define DISP_VEC   0x3F']"
+  },
+  {
+   "check": "INFO",
+   "name": "lcd producer",
+   "detail": "d300_lcd.c ['s->vec = osd_env_u8(\"D300_DISP_DONE_VEC\", 0x25);', 's->dma_vec = osd_env_u8(\"D300_DISP_DMA_VEC\", 0x27);']"
+  },
+  {
+   "check": "INFO",
+   "name": "dev700 producer",
+   "detail": "nikon_d300.c ['uint8_t vec37;', 'uint8_t vec38;', 'fr_request_irq(s->env, s->vec37, s->level);', 'fr_request_irq(s->env, s->vec38, s->level);']"
+  },
+  {
+   "check": "INFO",
+   "name": "tick producer",
+   "detail": "D300ATick t->vec 配置化 nikon_d300.c:[994]"
+  },
+  {
+   "check": "INFO",
+   "name": "uart producer",
+   "detail": "UART rx_vec 配置化 nikon_d300.c:[1118, 1127]"
+  },
+  {
+   "check": "INFO",
+   "name": "fixed 0x1E producer",
+   "detail": "nikon_d300.c ['fr_request_irq(d->env, 0x1E, 0x10);']"
+  },
+  {
+   "check": "INFO",
+   "name": "cf producer",
+   "detail": "d300_cf.c ['fr_request_irq(g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u);', 'fr_request_irq(g_cf_ser50->env, vec, s->tick_lvl);']"
+  },
+  {
+   "check": "INFO",
+   "name": "ser50 producer",
+   "detail": "d300_ser50.c ['#define SER50_EDGE_VEC_1E 0x1E', '#define SER50_EDGE_VEC_1F 0x1F']"
+  },
+  {
+   "check": "INFO",
+   "name": "dev5c producer",
+   "detail": "d300_dev5c.c ['fr_request_irq(s->env, s->vec, s->level);']"
+  },
+  {
+   "check": "INFO",
+   "name": "core irq entry",
+   "detail": "target/fr/helper.c [(2064, 'void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)')]"
+  },
+  {
+   "check": "INFO",
+   "name": "inject path separate",
+   "detail": "helper.c inject/force 相关行 7 条"
+  },
+  {
+   "check": "PASS",
+   "name": "no u32BE 0x000AD430 in FWA (R34 baseline)",
+   "detail": "A 段绝对指针 0x000AD430 出现 0 次"
+  }
+ ]
+}

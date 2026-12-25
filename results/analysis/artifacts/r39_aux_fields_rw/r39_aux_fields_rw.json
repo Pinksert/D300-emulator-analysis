@@ -1,0 +1,3540 @@
+{
+  "static": {
+    "row_base": "0x8400",
+    "row_stride": "0x50",
+    "frame": "0x1A1B08..0x1A1BEA",
+    "reader_site": {
+      "pc": "0x1A1B98",
+      "insn": "ldub r0,[r10]",
+      "family": "r13",
+      "field_offset_reg": "r13",
+      "field_offset": 36,
+      "eff_addr_form": "r13 + r10"
+    },
+    "sibling_reader": {
+      "pc": "0x1A452E",
+      "insn": "ldub r0,[r0]",
+      "family": "r13",
+      "field_offset_reg": "r13",
+      "field_offset": 70,
+      "eff_addr_form": "r13 + r0"
+    },
+    "census": {
+      "A": {
+        "readers": {
+          "items": [],
+          "total": 0,
+          "truncated": false
+        },
+        "writers": {
+          "items": [],
+          "total": 0,
+          "truncated": false
+        },
+        "row_loads": {
+          "items": [],
+          "total": 0,
+          "truncated": false
+        },
+        "unresolved_stores": 7168
+      },
+      "B": {
+        "readers": {
+          "items": [],
+          "total": 0,
+          "truncated": false
+        },
+        "writers": {
+          "items": [
+            {
+              "pc": "0x1A3C8E",
+              "mn": "stb",
+              "bs": "0x1200",
+              "family": "r13",
+              "addr_reg": "r4",
+              "src_reg": "r0",
+              "src_imm": 48,
+              "src_how": "ldi:8@0x1A3C8C",
+              "func": "0x1A3C68",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x1A3C72",
+              "r13": 37,
+              "r13_how": "ldi:8@0x1A3C8A",
+              "disp": null,
+              "disp_kind": null,
+              "offset": "0x25"
+            }
+          ],
+          "total": 1,
+          "truncated": false
+        },
+        "row_loads": {
+          "items": [
+            {
+              "pc": "0x042F38",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x042F12",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x042F30",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x042F3C",
+              "mn": "ld",
+              "bs": "0x0000",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x042F12",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x042F30",
+              "r13": 16,
+              "r13_how": "ldi:8@0x042F3A",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x042F40",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x042F12",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x042F30",
+              "r13": 36,
+              "r13_how": "ldi:8@0x042F3E",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x0431B2",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x04318C",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x0431AA",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x0431B6",
+              "mn": "ld",
+              "bs": "0x0000",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x04318C",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x0431AA",
+              "r13": 16,
+              "r13_how": "ldi:8@0x0431B4",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x0431BA",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x04318C",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x0431AA",
+              "r13": 36,
+              "r13_how": "ldi:8@0x0431B8",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x04340E",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x0433EA",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x043406",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x043412",
+              "mn": "ld",
+              "bs": "0x0000",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x0433EA",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x043406",
+              "r13": 16,
+              "r13_how": "ldi:8@0x043410",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x043416",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x0433EA",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x043406",
+              "r13": 36,
+              "r13_how": "ldi:8@0x043414",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x043B4A",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r5",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x043B2C",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x043B42",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x043B4E",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r5",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x043B2C",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x043B42",
+              "r13": 36,
+              "r13_how": "ldi:8@0x043B4C",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x126928",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": null,
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x126922",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x126B08",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": null,
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x126B02",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x137B36",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x137B16",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x137B30",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x137B66",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x137B16",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x137B60",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x137B6A",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x137B16",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x137B60",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x138560",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x13854C",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x13855A",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1515C4",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x151420",
+              "seg": "B",
+              "base": "0x0000843E",
+              "how": "ldi:32@0x1515BE",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x151E80",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x151E56",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x151E7A",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x152532",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x152510",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15252C",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x152996",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x152974",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x152990",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x152E6E",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r8",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x152E54",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x152E62",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1539F0",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1539D8",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x1539E8",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x154982",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15497A",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15497C",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15C9AA",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15C908",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15C9A4",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CA7C",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15C908",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15CA76",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CAFE",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": null,
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x15CAF8",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CD32",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15CB56",
+              "seg": "B",
+              "base": "0x0000843E",
+              "how": "ldi:32@0x15CD2C",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CD66",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": null,
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15CD60",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CE30",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": null,
+              "seg": "B",
+              "base": "0x0000843E",
+              "how": "ldi:32@0x15CE2A",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CEC8",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15CE6C",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15CEC2",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15CED8",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15CE6C",
+              "seg": "B",
+              "base": "0x00008434",
+              "how": "ldi:32@0x15CED2",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15D258",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15D21C",
+              "seg": "B",
+              "base": "0x0000843E",
+              "how": "ldi:32@0x15D252",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15D368",
+              "mn": "ld",
+              "bs": "0x0400",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15D21C",
+              "seg": "B",
+              "base": "0x00008434",
+              "how": "ldi:32@0x15D362",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15DB86",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15DB66",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15DB7E",
+              "r13": 98,
+              "r13_how": "ldi:8@0x15DB62",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x15DD62",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x15DD58",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x15DD5A",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x16CF16",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x16CED2",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x16CF10",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1707D4",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x170672",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x1707CE",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x17A742",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x17A71C",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x17A73C",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x17A7C8",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x17A78E",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x17A7C2",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x17CDF6",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x17CC96",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x17CDF0",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x19A37E",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x19A368",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x19A378",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x19A440",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x19A42C",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x19A43A",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A1B2E",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r8",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A1B0C",
+              "seg": "B",
+              "base": "0x000084A2",
+              "how": "ldi:32@0x1A1B20",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A1E0C",
+              "mn": "ld",
+              "bs": "0x0000",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A1DF2",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x1A1E02",
+              "r13": 4,
+              "r13_how": "ldi:8@0x1A1E0A",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A1E22",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r9",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A1DF2",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x1A1E02",
+              "r13": 36,
+              "r13_how": "ldi:8@0x1A1E20",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A2248",
+              "mn": "ldub",
+              "bs": "0x0600",
+              "family": "plain_rj",
+              "addr_reg": "r12",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A223E",
+              "seg": "B",
+              "base": "0x000084A0",
+              "how": "ldi:32@0x1A2242",
+              "r13": null,
+              "r13_how": null,
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A2294",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r6",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A2280",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x1A228A",
+              "r13": 36,
+              "r13_how": "ldi:8@0x1A2292",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A2318",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r8",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A22FE",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x1A230E",
+              "r13": 65,
+              "r13_how": "ldi:8@0x1A2316",
+              "disp": null,
+              "disp_kind": null
+            },
+            {
+              "pc": "0x1A23B4",
+              "mn": "ldub",
+              "bs": "0x0200",
+              "family": "r13",
+              "addr_reg": "r10",
+              "src_reg": null,
+              "src_imm": null,
+              "src_how": null,
+              "func": "0x1A23A0",
+              "seg": "B",
+              "base": "0x00008400",
+              "how": "ldi:32@0x1A23AA",
+              "r13": 65,
+              "r13_how": "ldi:8@0x1A23B2",
+              "disp": null,
+              "disp_kind": null
+            }
+          ],
+          "total": 110,
+          "truncated": true
+        },
+        "unresolved_stores": 33524
+      }
+    },
+    "filler_writer_candidates": {
+      "items": [
+        {
+          "pc": "0x04080A",
+          "mn": "stb",
+          "addr_reg": "r1",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": null,
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x0407FC"
+        },
+        {
+          "pc": "0x040820",
+          "mn": "stb",
+          "addr_reg": "r1",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": null,
+          "seg": "B",
+          "addr": "0x68000BE8",
+          "base": "0x68000BE8",
+          "how": "ldi:32@0x040812"
+        },
+        {
+          "pc": "0x1A23C2",
+          "mn": "stb",
+          "addr_reg": "r10",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A23A0",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A23AA"
+        },
+        {
+          "pc": "0x1A2436",
+          "mn": "stb",
+          "addr_reg": "r6",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A2412",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A2418"
+        },
+        {
+          "pc": "0x1A2DA8",
+          "mn": "sth",
+          "addr_reg": "r8",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A2D86",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A2D94"
+        },
+        {
+          "pc": "0x1A2F24",
+          "mn": "stb",
+          "addr_reg": "r8",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A2F0C",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A2F18"
+        },
+        {
+          "pc": "0x1A3028",
+          "mn": "stb",
+          "addr_reg": "r8",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A3004",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A3014"
+        },
+        {
+          "pc": "0x1A31C4",
+          "mn": "stb",
+          "addr_reg": "r9",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A31A4",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A31B4"
+        },
+        {
+          "pc": "0x1A35CE",
+          "mn": "st",
+          "addr_reg": "r5",
+          "disp": 0,
+          "src_reg": "r7",
+          "func": "0x1A359A",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A35AE"
+        },
+        {
+          "pc": "0x1A3C8E",
+          "mn": "stb",
+          "addr_reg": "r4",
+          "disp": 0,
+          "src_reg": "r0",
+          "func": "0x1A3C68",
+          "seg": "B",
+          "addr": "0x00008400",
+          "base": "0x00008400",
+          "how": "ldi:32@0x1A3C72"
+        }
+      ],
+      "total": 10,
+      "truncated": false
+    },
+    "filler_block": {
+      "block": "0x1A3C6A..0x1A3CA2 (ret:d 1A3C68)",
+      "row_base": "r4 = 0x8400 + r4_old*0x50 (1A3C6C/C6E/C70/C72/C78)",
+      "guards": [
+        "1A3C7E cmp r0,#0; bne:d 1A3C80 (r13=0x41 ldub)",
+        "1A3C86 cmp r0,#1; bne:d 1A3C88 (r13=0x28 lduh)"
+      ],
+      "writers": [
+        {
+          "pc": "0x1A3C8E",
+          "offset": "0x25",
+          "write_value": 48,
+          "r13_imm_pc": "0x1A3C8A",
+          "src_imm_pc": "0x1A3C8C",
+          "src_reg": "r0",
+          "addr_reg": "r4"
+        },
+        {
+          "pc": "0x1A3C96",
+          "offset": "0x26",
+          "write_value": 32,
+          "r13_imm_pc": "0x1A3C92",
+          "src_imm_pc": "0x1A3C90",
+          "src_reg": "r0",
+          "addr_reg": "r4"
+        }
+      ],
+      "condition": "守卫条件命中后才填充；未在自然例工件上复核执行时序"
+    },
+    "r13_family_writers": {
+      "A": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "B": {
+        "items": [
+          {
+            "pc": "0x1A3C8E",
+            "mn": "stb",
+            "bs": "0x1200",
+            "family": "r13",
+            "addr_reg": "r4",
+            "src_reg": "r0",
+            "src_imm": 48,
+            "src_how": "ldi:8@0x1A3C8C",
+            "func": "0x1A3C68",
+            "seg": "B",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3C72",
+            "r13": 37,
+            "r13_how": "ldi:8@0x1A3C8A",
+            "disp": null,
+            "disp_kind": null,
+            "offset": "0x25"
+          }
+        ],
+        "total": 1,
+        "truncated": false
+      }
+    },
+    "targets": [
+      "0x8423",
+      "0x8425",
+      "0x8426"
+    ]
+  },
+  "inherited": {
+    "r37_nat": {
+      "steps": 10826069,
+      "truncated": false,
+      "reader_siblings": {
+        "0x00008420": 0,
+        "0x00008421": 0,
+        "0x00008422": 0,
+        "0x00008423": 152,
+        "0x00008424": 0,
+        "0x00008425": 0,
+        "0x00008426": 0,
+        "0x00008427": 0
+      },
+      "post_siblings": {
+        "0x00008420": 0,
+        "0x00008421": 0,
+        "0x00008422": 0,
+        "0x00008423": 152,
+        "0x00008424": 0,
+        "0x00008425": 48,
+        "0x00008426": 32,
+        "0x00008427": 0
+      }
+    }
+  },
+  "target_fields": [
+    {
+      "offset": "0x23",
+      "addr": "0x8423",
+      "reader_time": 152,
+      "post_boot": 152,
+      "static_readers": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "plain_direct_writers": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "recovered_filler_writer": null,
+      "filler_writer_candidates": {
+        "items": [
+          {
+            "pc": "0x04080A",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0407FC"
+          },
+          {
+            "pc": "0x040820",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x68000BE8",
+            "base": "0x68000BE8",
+            "how": "ldi:32@0x040812"
+          },
+          {
+            "pc": "0x1A23C2",
+            "mn": "stb",
+            "addr_reg": "r10",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A23A0",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A23AA"
+          },
+          {
+            "pc": "0x1A2436",
+            "mn": "stb",
+            "addr_reg": "r6",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2412",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2418"
+          },
+          {
+            "pc": "0x1A2DA8",
+            "mn": "sth",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2D86",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2D94"
+          },
+          {
+            "pc": "0x1A2F24",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2F0C",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2F18"
+          },
+          {
+            "pc": "0x1A3028",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3004",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3014"
+          },
+          {
+            "pc": "0x1A31C4",
+            "mn": "stb",
+            "addr_reg": "r9",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A31A4",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A31B4"
+          },
+          {
+            "pc": "0x1A35CE",
+            "mn": "st",
+            "addr_reg": "r5",
+            "disp": 0,
+            "src_reg": "r7",
+            "func": "0x1A359A",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A35AE"
+          },
+          {
+            "pc": "0x1A3C8E",
+            "mn": "stb",
+            "addr_reg": "r4",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3C68",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3C72"
+          }
+        ],
+        "total": 10,
+        "truncated": false
+      },
+      "note": "reader 时刻为 0、末态才非零；0x25/0x26 的条件填充写者静态回收于填充块 1A3C6A..1A3CA2；不可回收类别（A=7168/B=33524）不能纯静态排除其他写入路径"
+    },
+    {
+      "offset": "0x25",
+      "addr": "0x8425",
+      "reader_time": 0,
+      "post_boot": 48,
+      "static_readers": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "plain_direct_writers": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "recovered_filler_writer": {
+        "pc": "0x1A3C8E",
+        "offset": "0x25",
+        "write_value": 48,
+        "r13_imm_pc": "0x1A3C8A",
+        "src_imm_pc": "0x1A3C8C",
+        "src_reg": "r0",
+        "addr_reg": "r4"
+      },
+      "filler_writer_candidates": {
+        "items": [
+          {
+            "pc": "0x04080A",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0407FC"
+          },
+          {
+            "pc": "0x040820",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x68000BE8",
+            "base": "0x68000BE8",
+            "how": "ldi:32@0x040812"
+          },
+          {
+            "pc": "0x1A23C2",
+            "mn": "stb",
+            "addr_reg": "r10",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A23A0",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A23AA"
+          },
+          {
+            "pc": "0x1A2436",
+            "mn": "stb",
+            "addr_reg": "r6",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2412",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2418"
+          },
+          {
+            "pc": "0x1A2DA8",
+            "mn": "sth",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2D86",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2D94"
+          },
+          {
+            "pc": "0x1A2F24",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2F0C",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2F18"
+          },
+          {
+            "pc": "0x1A3028",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3004",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3014"
+          },
+          {
+            "pc": "0x1A31C4",
+            "mn": "stb",
+            "addr_reg": "r9",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A31A4",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A31B4"
+          },
+          {
+            "pc": "0x1A35CE",
+            "mn": "st",
+            "addr_reg": "r5",
+            "disp": 0,
+            "src_reg": "r7",
+            "func": "0x1A359A",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A35AE"
+          },
+          {
+            "pc": "0x1A3C8E",
+            "mn": "stb",
+            "addr_reg": "r4",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3C68",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3C72"
+          }
+        ],
+        "total": 10,
+        "truncated": false
+      },
+      "note": "reader 时刻为 0、末态才非零；0x25/0x26 的条件填充写者静态回收于填充块 1A3C6A..1A3CA2；不可回收类别（A=7168/B=33524）不能纯静态排除其他写入路径"
+    },
+    {
+      "offset": "0x26",
+      "addr": "0x8426",
+      "reader_time": 0,
+      "post_boot": 32,
+      "static_readers": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "plain_direct_writers": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "recovered_filler_writer": {
+        "pc": "0x1A3C96",
+        "offset": "0x26",
+        "write_value": 32,
+        "r13_imm_pc": "0x1A3C92",
+        "src_imm_pc": "0x1A3C90",
+        "src_reg": "r0",
+        "addr_reg": "r4"
+      },
+      "filler_writer_candidates": {
+        "items": [
+          {
+            "pc": "0x04080A",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x0407FC"
+          },
+          {
+            "pc": "0x040820",
+            "mn": "stb",
+            "addr_reg": "r1",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": null,
+            "seg": "B",
+            "addr": "0x68000BE8",
+            "base": "0x68000BE8",
+            "how": "ldi:32@0x040812"
+          },
+          {
+            "pc": "0x1A23C2",
+            "mn": "stb",
+            "addr_reg": "r10",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A23A0",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A23AA"
+          },
+          {
+            "pc": "0x1A2436",
+            "mn": "stb",
+            "addr_reg": "r6",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2412",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2418"
+          },
+          {
+            "pc": "0x1A2DA8",
+            "mn": "sth",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2D86",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2D94"
+          },
+          {
+            "pc": "0x1A2F24",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A2F0C",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A2F18"
+          },
+          {
+            "pc": "0x1A3028",
+            "mn": "stb",
+            "addr_reg": "r8",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3004",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3014"
+          },
+          {
+            "pc": "0x1A31C4",
+            "mn": "stb",
+            "addr_reg": "r9",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A31A4",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A31B4"
+          },
+          {
+            "pc": "0x1A35CE",
+            "mn": "st",
+            "addr_reg": "r5",
+            "disp": 0,
+            "src_reg": "r7",
+            "func": "0x1A359A",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A35AE"
+          },
+          {
+            "pc": "0x1A3C8E",
+            "mn": "stb",
+            "addr_reg": "r4",
+            "disp": 0,
+            "src_reg": "r0",
+            "func": "0x1A3C68",
+            "seg": "B",
+            "addr": "0x00008400",
+            "base": "0x00008400",
+            "how": "ldi:32@0x1A3C72"
+          }
+        ],
+        "total": 10,
+        "truncated": false
+      },
+      "note": "reader 时刻为 0、末态才非零；0x25/0x26 的条件填充写者静态回收于填充块 1A3C6A..1A3CA2；不可回收类别（A=7168/B=33524）不能纯静态排除其他写入路径"
+    }
+  ],
+  "bitfield_analysis": {
+    "immediate_constant_hits": {
+      "152": {
+        "items": [
+          {
+            "pc": "0x043CA8",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x0488FE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04A9CA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B19E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B1E2",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B394",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B3C6",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B424",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B46A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B65C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B6B8",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B73E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B7B2",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B87C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B8E0",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04B98A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04C90C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04C9DE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04CA40",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x05114E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x051A1E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x051D4E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x12789A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 5
+            }
+          },
+          {
+            "pc": "0x128B16",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x128EC6",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 1
+            }
+          },
+          {
+            "pc": "0x128F3C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x1291AE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x12A4FA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12A534",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12B056",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12B084",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12B940",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12B96E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12BF12",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x12BF40",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x131F5A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x132232",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 1
+            }
+          },
+          {
+            "pc": "0x1333F2",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x1336B0",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x13374E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x1337E8",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x133868",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x13644A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x144898",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x14AB36",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x14ABAA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x14ABF6",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x16172C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x16177E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x1617BA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 152,
+              "ri": 13
+            }
+          }
+        ],
+        "total": 122,
+        "truncated": true
+      },
+      "48": {
+        "items": [
+          {
+            "pc": "0x040160",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 1
+            }
+          },
+          {
+            "pc": "0x040174",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 1
+            }
+          },
+          {
+            "pc": "0x043146",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043166",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043DAE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043DBA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043DDC",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043E26",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043FE4",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04400E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04401A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044068",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044BB4",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044BC2",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044C52",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044C9A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x044CAE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x0451C0",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04520A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x0455C4",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x045760",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x046374",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04690A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04690C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x046916",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x04691A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 1
+            }
+          },
+          {
+            "pc": "0x046AE2",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 10
+            }
+          },
+          {
+            "pc": "0x046AEA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x046B06",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 10
+            }
+          },
+          {
+            "pc": "0x046B0A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x046B24",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x046B28",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 10
+            }
+          },
+          {
+            "pc": "0x046B40",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 10
+            }
+          },
+          {
+            "pc": "0x046B44",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x046B96",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x047772",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x048246",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x048744",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 12
+            }
+          },
+          {
+            "pc": "0x04880A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 12
+            }
+          },
+          {
+            "pc": "0x04C86A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04CF7C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04CF8A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04CFE6",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04D22E",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04D672",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04DBFA",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04DFBE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04DFCC",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04F2EE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x120610",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 48,
+              "ri": 2
+            }
+          }
+        ],
+        "total": 1010,
+        "truncated": true
+      },
+      "32": {
+        "items": [
+          {
+            "pc": "0x0403E6",
+            "mn": "ldi:32",
+            "op": {
+              "op1": 9,
+              "i32": 32,
+              "op2": 15,
+              "op3": 8,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x040F7A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x040FF8",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x0410E0",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x041200",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x041284",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x04130C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x04141A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x041468",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x0414EC",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 2
+            }
+          },
+          {
+            "pc": "0x0415CE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x041640",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x041662",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x041680",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x0416EE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x0417CE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x0417F8",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x042556",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x04256A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042590",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042606",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042650",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042662",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042674",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042710",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 7
+            }
+          },
+          {
+            "pc": "0x042730",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x0428DE",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x0429C2",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 6
+            }
+          },
+          {
+            "pc": "0x042AE0",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x043168",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x0433C8",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x0433F4",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 1
+            }
+          },
+          {
+            "pc": "0x0437F4",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x04385A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043874",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x043890",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x0438EC",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 4
+            }
+          },
+          {
+            "pc": "0x04476C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x044784",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 0
+            }
+          },
+          {
+            "pc": "0x044B4A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044C46",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044E22",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044E2C",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044E60",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x044E68",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x045A14",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x045D8A",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x045E22",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x045E30",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          },
+          {
+            "pc": "0x045F52",
+            "mn": "ldi:8",
+            "op": {
+              "op1": 12,
+              "i8": 32,
+              "ri": 13
+            }
+          }
+        ],
+        "total": 1173,
+        "truncated": true
+      }
+    },
+    "rmw_and_bittest_sites_total": 40024,
+    "rmw_sample": {
+      "items": [
+        {
+          "pc": "0x04014A",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 1,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x04014E",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 14,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0404A2",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 2,
+            "ri": 12
+          }
+        },
+        {
+          "pc": "0x0404DE",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 8,
+            "ri": 13
+          }
+        },
+        {
+          "pc": "0x04067A",
+          "mn": "beorl",
+          "op": {
+            "op1": 9,
+            "op2": 8,
+            "u4": 15,
+            "ri": 14
+          }
+        },
+        {
+          "pc": "0x04067C",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 15,
+            "ri": 14
+          }
+        },
+        {
+          "pc": "0x040686",
+          "mn": "beorl",
+          "op": {
+            "op1": 9,
+            "op2": 8,
+            "u4": 15,
+            "ri": 14
+          }
+        },
+        {
+          "pc": "0x0408D2",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 4,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x0408DE",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 8,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x0409AA",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 8,
+            "ri": 6
+          }
+        },
+        {
+          "pc": "0x040A76",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 1,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040AE6",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040B78",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 4,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040B94",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040BA0",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 4,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040BE6",
+          "mn": "bandh",
+          "op": {
+            "op1": 8,
+            "op2": 1,
+            "u4": 14,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C00",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 1,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C0C",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 1,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C10",
+          "mn": "bandh",
+          "op": {
+            "op1": 8,
+            "op2": 1,
+            "u4": 14,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C3E",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 1,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C4E",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 7,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C7C",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C86",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040C8A",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 7,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040CCA",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 11,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040CEA",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 4,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040CF4",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 4,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040CF8",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 11,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040D2C",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 4,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x040D50",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 8,
+            "ri": 15
+          }
+        },
+        {
+          "pc": "0x040DBA",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 4,
+            "ri": 15
+          }
+        },
+        {
+          "pc": "0x040DD0",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 2,
+            "ri": 15
+          }
+        },
+        {
+          "pc": "0x040DDA",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 2,
+            "ri": 15
+          }
+        },
+        {
+          "pc": "0x040E02",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 1,
+            "ri": 15
+          }
+        },
+        {
+          "pc": "0x040E30",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 8,
+            "ri": 12
+          }
+        },
+        {
+          "pc": "0x041084",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 7,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0410A8",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0410AC",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 7,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0410B4",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x041194",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 7,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0411B6",
+          "mn": "btstl",
+          "op": {
+            "op1": 8,
+            "op2": 8,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0411BA",
+          "mn": "bandl",
+          "op": {
+            "op1": 8,
+            "op2": 0,
+            "u4": 7,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x0411C2",
+          "mn": "borl",
+          "op": {
+            "op1": 9,
+            "op2": 0,
+            "u4": 8,
+            "ri": 0
+          }
+        },
+        {
+          "pc": "0x04120E",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 8,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x041212",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 4,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x041216",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 2,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x041228",
+          "mn": "borh",
+          "op": {
+            "op1": 9,
+            "op2": 1,
+            "u4": 2,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x041294",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 2,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x04129E",
+          "mn": "bandh",
+          "op": {
+            "op1": 8,
+            "op2": 1,
+            "u4": 13,
+            "ri": 8
+          }
+        },
+        {
+          "pc": "0x04131C",
+          "mn": "btsth",
+          "op": {
+            "op1": 8,
+            "op2": 9,
+            "u4": 2,
+            "ri": 8
+          }
+        }
+      ],
+      "total": 40024,
+      "truncated": true
+    },
+    "conclusion": "undetermined: 无指令级掩码/位测试证据把 0x98/0x30/0x20 分解为位段；0x98=10011000、0x30=00110000、0x20=00100000 仅为二进制观察，不作为字段含义断言。"
+  },
+  "local_qemu_runs": 0,
+  "summary": {
+    "pass": 11,
+    "fail": 0,
+    "infos": 1,
+    "static": 5,
+    "local_qemu_runs": 0
+  }
+}
