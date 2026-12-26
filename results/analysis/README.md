@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 206 篇（含本 README；专题报告 205 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 208 篇（含本 README；专题报告 207 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r31_*` 子目录） | 72 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r45_*` 子目录） | 72 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 205 篇报告）
+## 主题索引（全部 207 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -425,3 +425,10 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | [r44_a_bdyn.md](r44_a_bdyn.md) | 7 PASS / 0 FAIL / 5 INFO / 2 STATIC | 1 例 B 自然启动（10,855,765 步未截断）：`0x40250 stb 0x50000104=0x7F` 命中（step 166，reglog+末读 `0x7F`），`0x1204A6` bit1=1 跳过 `0x1204AC`，`0x14E6E2` 因 `0x9F58F4A4=1` 执行；`0x9F58F4A4` 写者 `0x14E6B4`（00→01）+早期同值零化 `0x40384`；`0x17ABA2/0x17AC2E` 命中 0 |
 | [r44_bc_static.md](r44_bc_static.md) | 24 PASS / 0 FAIL / 1 INFO / 4 STATIC | 纯静态（0 例新 QEMU）：`0x0E3E30`=`0x0E3C5C` 起 51 项描述符表第 39 项（MA..MO→`0x08AE2C`、SS..qa→`0x08B036..0x08B100`），reader `0x0898AA`/`0x089AD2` 以 `ldi:20 0x0E3C5C` 为基址，`0x08AE2C` 5 调用点均 `call @r12`；A 侧 int #0x40 svc 0xE9→`0x0FEA38`、0xEC→`0x0FEC28`，默认桩 `0x0FE3B8=ret:d`，与 B `0x414C8`/`0x417EC` 同构（不是空桩） |
+
+## Round 45 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r45_a_task8_tcb.md](r45_a_task8_tcb.md) | 11 PASS / 0 FAIL / 10 INFO / 1 STATIC | 1 例 A 侧受控配方 QEMU（`inject-vec 0x19`+槽预置，16M 步截断）：bit7→ref_tsk→sys_sta_tsk(8,0) 返回点 `r12=0` 成功，TCB8 `0x10`→`0x00010004`、`task8_entry 0x0ACC32` +92 步命中 1 次 |
+| [r45_bc_static.md](r45_bc_static.md) | 18 PASS / 0 FAIL / 4 STATIC | 纯静态+回放（0 例新 QEMU）：`btsth #4`=bit6 更正；`0x17AB8E`/`0x17AC10` 四相握手且仅 UI 回调 `0x17AC50` state2/3/4 调用，自然启动不触发；`0x14E622` 28 项双 bank 指针表恢复 + flag 缺省初始化，`0x14E6C6` 实读 `0x9F58F4A5`（更正 R44-A 标签） |

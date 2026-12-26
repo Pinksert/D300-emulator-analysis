@@ -1,0 +1,1072 @@
+{
+ "meta": {
+  "probe": "probe_r45_bc_static.py",
+  "round": "45-B/C",
+  "note": "纯静态 + 镜像译码 + R44-A 既有工件回放，0 例 QEMU"
+ },
+ "b": {
+  "block_17AB8E": [
+   {
+    "pc": "0x17AB8E",
+    "mn": "st",
+    "vals": {
+     "op1": 1,
+     "op2": 7,
+     "op3": 8,
+     "rs2": 1
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB90",
+    "mn": "enter",
+    "vals": {
+     "op1": 0,
+     "op2": 15,
+     "u10": 2
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB92",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 128,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB94",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 171,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB96",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB98",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB9A",
+    "mn": "nop",
+    "vals": {
+     "op1": 9,
+     "op2": 15,
+     "op3": 10,
+     "op4": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AB9C",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1342177540,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17ABA2",
+    "mn": "btsth",
+    "vals": {
+     "op1": 8,
+     "op2": 9,
+     "u4": 4,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABA4",
+    "mn": "beq",
+    "vals": {
+     "op1": 14,
+     "cc": 2,
+     "rel9": 6
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABA6",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 1,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABA8",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 171,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABAA",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABAC",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABAE",
+    "mn": "nop",
+    "vals": {
+     "op1": 9,
+     "op2": 15,
+     "op3": 10,
+     "op4": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABB0",
+    "mn": "bra",
+    "vals": {
+     "op1": 14,
+     "cc": 0,
+     "rel9": 245
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABB2",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 2673406698,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17ABB8",
+    "mn": "bandh",
+    "vals": {
+     "op1": 8,
+     "op2": 1,
+     "u4": 13,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABBA",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1363174,
+     "op2": 15,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17ABC0",
+    "mn": "call:d",
+    "vals": {
+     "op1": 9,
+     "op2": 15,
+     "op3": 1,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABC2",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 1,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABC4",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 17,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABC6",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 239,
+     "ri": 5
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABC8",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 5
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABCA",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 209,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABCC",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABCE",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABD0",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 2673398866,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17ABD6",
+    "mn": "btsth",
+    "vals": {
+     "op1": 8,
+     "op2": 9,
+     "u4": 8,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABD8",
+    "mn": "beq:d",
+    "vals": {
+     "op1": 15,
+     "cc": 2,
+     "rel9": 14
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABDA",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 100,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABDC",
+    "mn": "mov",
+    "vals": {
+     "op1": 8,
+     "op2": 11,
+     "rj": 14,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABDE",
+    "mn": "add2",
+    "vals": {
+     "op1": 10,
+     "op2": 5,
+     "m4": 12,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABE0",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 17,
+     "ri": 5
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABE2",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 16,
+     "ri": 6
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABE4",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 2,
+     "ri": 7
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABE6",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 100,
+     "ri": 13
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABE8",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 4294967126,
+     "op2": 15,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17ABEE",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17ABF0",
+    "mn": "nop",
+    "vals": {
+     "op1": 9,
+     "op2": 15,
+     "op3": 10,
+     "op4": 0
+    },
+    "len": 2
+   }
+  ],
+  "block_17AC10": [
+   {
+    "pc": "0x17AC10",
+    "mn": "st",
+    "vals": {
+     "op1": 1,
+     "op2": 7,
+     "op3": 8,
+     "rs2": 1
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC12",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1879048192,
+     "op2": 15,
+     "op3": 8,
+     "ri": 5
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17AC18",
+    "mn": "mov",
+    "vals": {
+     "op1": 8,
+     "op2": 11,
+     "rj": 5,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC1A",
+    "mn": "add",
+    "vals": {
+     "op1": 10,
+     "op2": 4,
+     "u4": 10,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC1C",
+    "mn": "bandh",
+    "vals": {
+     "op1": 8,
+     "op2": 1,
+     "u4": 14,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC1E",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 128,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC20",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 171,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC22",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC24",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC26",
+    "mn": "nop",
+    "vals": {
+     "op1": 9,
+     "op2": 15,
+     "op3": 10,
+     "op4": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC28",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1342177540,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17AC2E",
+    "mn": "btsth",
+    "vals": {
+     "op1": 8,
+     "op2": 9,
+     "u4": 4,
+     "ri": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC30",
+    "mn": "bne:d",
+    "vals": {
+     "op1": 15,
+     "cc": 3,
+     "rel9": 7
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC32",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 128,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC34",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 1,
+     "ri": 4
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC36",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 171,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC38",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC3A",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC3C",
+    "mn": "nop",
+    "vals": {
+     "op1": 9,
+     "op2": 15,
+     "op3": 10,
+     "op4": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC3E",
+    "mn": "bra",
+    "vals": {
+     "op1": 14,
+     "cc": 0,
+     "rel9": 244
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC40",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 171,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC42",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC44",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC46",
+    "mn": "add",
+    "vals": {
+     "op1": 10,
+     "op2": 4,
+     "u4": 10,
+     "ri": 5
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC48",
+    "mn": "borh",
+    "vals": {
+     "op1": 9,
+     "op2": 1,
+     "u4": 1,
+     "ri": 5
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC4A",
+    "mn": "call",
+    "vals": {
+     "op1": 13,
+     "op5": 0,
+     "rel12": 1953
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC4C",
+    "mn": "ld",
+    "vals": {
+     "op1": 0,
+     "op2": 7,
+     "op3": 8,
+     "rs2": 1
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC4E",
+    "mn": "ret",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 2,
+     "op4": 0
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC50",
+    "mn": "stm1",
+    "vals": {
+     "op1": 8,
+     "op2": 15,
+     "reglist-hi-st": 224
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC52",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 2673473696,
+     "op2": 15,
+     "op3": 8,
+     "ri": 8
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17AC58",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 4026531839,
+     "op2": 15,
+     "op3": 8,
+     "ri": 5
+    },
+    "len": 6
+   },
+   {
+    "pc": "0x17AC5E",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 209,
+     "ri": 12
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC60",
+    "mn": "st",
+    "vals": {
+     "op1": 1,
+     "op2": 7,
+     "op3": 8,
+     "rs2": 1
+    },
+    "len": 2
+   },
+   {
+    "pc": "0x17AC62",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 10,
+     "ri": 4
+    },
+    "len": 2
+   }
+  ],
+  "xref": {
+   "0x17AB8E": [
+    "0x17AC4A",
+    "0x17AD54",
+    "0x17AD9C"
+   ],
+   "0x17AC10": [
+    "0x17ADEA"
+   ]
+  },
+  "jump_table_1cad94": [
+   "0x17ACAA",
+   "0x17AD06",
+   "0x17AD58",
+   "0x17ADA0"
+  ],
+  "r44_replay": {
+   "trace_total": 10855765,
+   "trace_hits": {
+    "ldi32_50000104": 1,
+    "ldi8_7f": 1,
+    "stb_50000104": 1,
+    "cond_1204A6_btstl_u2": 1,
+    "set_1204AC_borl": 0,
+    "ldi32_9f58f4a4": 1,
+    "ldub_9f58f4a4": 1,
+    "set_14E6E2_borl": 1,
+    "cond_1751FE_btstl_u2": 1,
+    "cond_17ABA2_btsth_u4": 0,
+    "cond_17AC2E_btsth_u4": 0
+   },
+   "post_reads": {
+    "ser104_byte": "7f",
+    "f4a4_byte_watchshadow": "01",
+    "gpio_7000000A": "0a"
+   }
+  }
+ },
+ "c": {
+  "table_1c2aa0": [
+   {
+    "i": 0,
+    "dst": "0x9F58F610",
+    "len": 240,
+    "len_hex": "0xF0",
+    "pad": 0
+   },
+   {
+    "i": 1,
+    "dst": "0x9F595AAC",
+    "len": 108,
+    "len_hex": "0x6C",
+    "pad": 0
+   },
+   {
+    "i": 2,
+    "dst": "0x9F596EC6",
+    "len": 226,
+    "len_hex": "0xE2",
+    "pad": 0
+   },
+   {
+    "i": 3,
+    "dst": "0x9F596DEC",
+    "len": 218,
+    "len_hex": "0xDA",
+    "pad": 0
+   },
+   {
+    "i": 4,
+    "dst": "0x9F5905C4",
+    "len": 52,
+    "len_hex": "0x34",
+    "pad": 0
+   },
+   {
+    "i": 5,
+    "dst": "0x9F59FE8C",
+    "len": 16,
+    "len_hex": "0x10",
+    "pad": 0
+   },
+   {
+    "i": 6,
+    "dst": "0x9F5A42C8",
+    "len": 112,
+    "len_hex": "0x70",
+    "pad": 0
+   },
+   {
+    "i": 7,
+    "dst": "0x9F59F9A4",
+    "len": 100,
+    "len_hex": "0x64",
+    "pad": 0
+   },
+   {
+    "i": 8,
+    "dst": "0x9F59F94C",
+    "len": 88,
+    "len_hex": "0x58",
+    "pad": 0
+   },
+   {
+    "i": 9,
+    "dst": "0x9F77FE60",
+    "len": 4164,
+    "len_hex": "0x1044",
+    "pad": 0
+   },
+   {
+    "i": 10,
+    "dst": "0x9F77EE1C",
+    "len": 4164,
+    "len_hex": "0x1044",
+    "pad": 0
+   },
+   {
+    "i": 11,
+    "dst": "0x9F596DC6",
+    "len": 30,
+    "len_hex": "0x1E",
+    "pad": 0
+   },
+   {
+    "i": 12,
+    "dst": "0x9F7D4032",
+    "len": 1088,
+    "len_hex": "0x440",
+    "pad": 0
+   },
+   {
+    "i": 13,
+    "dst": "0x9F7D2BE0",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 14,
+    "dst": "0x9F7D2E22",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 15,
+    "dst": "0x9F7D3064",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 16,
+    "dst": "0x9F7D32A6",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 17,
+    "dst": "0x9F7D34E8",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 18,
+    "dst": "0x9F7D372A",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 19,
+    "dst": "0x9F7D396C",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 20,
+    "dst": "0x9F7D3BAE",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 21,
+    "dst": "0x9F7D3DF0",
+    "len": 578,
+    "len_hex": "0x242",
+    "pad": 0
+   },
+   {
+    "i": 22,
+    "dst": "0x9F58C624",
+    "len": 12,
+    "len_hex": "0xC",
+    "pad": 0
+   },
+   {
+    "i": 23,
+    "dst": "0x9F596D4A",
+    "len": 124,
+    "len_hex": "0x7C",
+    "pad": 0
+   },
+   {
+    "i": 24,
+    "dst": "0x9F5A1100",
+    "len": 776,
+    "len_hex": "0x308",
+    "pad": 0
+   },
+   {
+    "i": 25,
+    "dst": "0x9F5A1408",
+    "len": 7092,
+    "len_hex": "0x1BB4",
+    "pad": 0
+   },
+   {
+    "i": 26,
+    "dst": "0x9F5A2FBC",
+    "len": 72,
+    "len_hex": "0x48",
+    "pad": 0
+   },
+   {
+    "i": 27,
+    "dst": "0x9F596FA8",
+    "len": 132,
+    "len_hex": "0x84",
+    "pad": 0
+   }
+  ]
+ },
+ "summary": {
+  "pass": 18,
+  "fail": 0,
+  "infos": 0,
+  "static": 4,
+  "local_qemu_runs": 0,
+  "B_insn": 2079360
+ },
+ "conclusion": {
+  "b": {
+   "btsth_u4_mask": "0x40",
+   "bit": 6,
+   "handshake": "clear_gpio_bit4 -> wait_ser104_bit6_eq_1 -> set_gpio_bit4 -> call_17AB8E -> wait_ser104_bit6_eq_0 -> clear_gpio_bit4 -> dly10_loop",
+   "natural_boot": {
+    "trace_total": 10855765,
+    "hits_17ABA2": 0,
+    "hits_17AC2E": 0,
+    "ser104": "7f",
+    "gpio_7000000A": "0a"
+   },
+   "trigger": "仅在 UI 动作回调 0x17AC50 的 state2/3/4 分支（0x17AD54 / 0x17AD9C / 0x17ADEA）被调用；自然启动不进入"
+  },
+  "c": {
+   "table_entries": 28,
+   "bank_primary_rule": "(u16[0x9F58F4A0]-u16[0x9F58F4A2]) mod 65536 < 0x8000 -> primary=0x9F58F3C0, fallback=0x9F58F430; else swapped",
+   "flag1_offset": "0x9F58F4A5",
+   "natural_boot_flag0_write_step": 220551,
+   "natural_boot_flag1_nonzero": true,
+   "meaning": "28 区域双 bank 指针表恢复 + 缺省默认值初始化例程"
+  }
+ },
+ "open_items": [
+  "0x17AC50 state2/3/4 自然触发的 UI 屏幕/按键前提未显式驱动（属 P1 物理按键/菜单导航 OPEN 项边界）",
+  "0x14E834 两次初始化调用（两个 bank 的装载/校验细节）与 0x14E7C0 之后剩余 flag 默认分支未在本轮逐条断言；0x9F58F4A0/A2 两个序号的写者未在本轮定位"
+ ]
+}

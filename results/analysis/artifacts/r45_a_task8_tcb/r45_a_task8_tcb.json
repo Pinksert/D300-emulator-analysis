@@ -1,0 +1,377 @@
+{
+ "meta": {
+  "probe": "probe_r45_a_task8_tcb.py",
+  "round": "45-A",
+  "note": "1 例 A 侧受控配方 QEMU（inject-vec 0x19 + 槽预置 + D300_WATCH 槽影子）；诊断激励/内存反事实，不改 C/H"
+ },
+ "static": {
+  "acafe_block": [
+   {
+    "pc": "0x0ACB20",
+    "mn": "borh",
+    "vals": {
+     "op1": 9,
+     "op2": 1,
+     "u4": 2,
+     "ri": 8
+    }
+   },
+   {
+    "pc": "0x0ACB22",
+    "mn": "bandh",
+    "vals": {
+     "op1": 8,
+     "op2": 1,
+     "u4": 3,
+     "ri": 8
+    }
+   },
+   {
+    "pc": "0x0ACB24",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 8,
+     "ri": 4
+    }
+   },
+   {
+    "pc": "0x0ACB26",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 0,
+     "ri": 5
+    }
+   },
+   {
+    "pc": "0x0ACB28",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 233,
+     "ri": 12
+    }
+   },
+   {
+    "pc": "0x0ACB2A",
+    "mn": "extsb",
+    "vals": {
+     "op1": 9,
+     "op2": 7,
+     "op3": 8,
+     "ri": 12
+    }
+   },
+   {
+    "pc": "0x0ACB2C",
+    "mn": "int",
+    "vals": {
+     "op1": 1,
+     "op2": 15,
+     "u8": 64
+    }
+   },
+   {
+    "pc": "0x0ACB2E",
+    "mn": "bra",
+    "vals": {
+     "op1": 14,
+     "cc": 0,
+     "rel9": 81
+    }
+   }
+  ],
+  "task_desc_8": {
+   "hdr": "0x000C001C",
+   "w0_tcb": "0x00045B30",
+   "w1": "0x00080004",
+   "w4_entry": "0x000ACC32",
+   "w5_stack": "0x0004699C"
+  },
+  "svc_40": {
+   "slot": "0x000FE3C0",
+   "svc_table": "0x0FE3B8",
+   "entry_0xE9_va": "0x0FE38A",
+   "entry": "0x0680",
+   "target": "0x0FEA38"
+  }
+ },
+ "dynamic": {
+  "env": {
+   "D300_A_ADC": "1",
+   "D300_A_TICK": "1",
+   "D300_TIMER_VEC": "0x2B",
+   "D300_TIMER_MS": "2",
+   "D300_A_DISPATCH": "1",
+   "D300_A_UART1": "1",
+   "D300_A_UART1_IRQ": "1",
+   "D300_A_D592": "1",
+   "D300_A_AF": "1",
+   "D300_A_UART3": "1",
+   "D300_A_UART3_IRQ": "1",
+   "D300_A_XFER524": "1",
+   "D300_A_XFER534": "1",
+   "D300_A_RLT50": "1",
+   "D300_A_TICK2": "1",
+   "D300_TIMER2_VEC": "0x13",
+   "D300_TIMER2_MS": "2400"
+  },
+  "trace_limit": 16000000,
+  "inject": {
+   "vec": "0x19",
+   "level": "0x10",
+   "force": true,
+   "at_step": 1500000,
+   "fired": true,
+   "step": 1500000
+  },
+  "slot_preset": {
+   "target": "0x0AD430",
+   "method": "inject-set/inject-set2 半字 OR（CPU 侧 address_space store）",
+   "hw0_addr": "0x3F040",
+   "hw0_mask": "0x000A",
+   "hw1_addr": "0x3F042",
+   "hw1_mask": "0xD430"
+  },
+  "watch_shadow": {
+   "addr": "0x3F040",
+   "len": 4,
+   "note": "D300_WATCH 复刻 R41-C 配方（不改语义）"
+  },
+  "reglog_pc": "0x0ACB2E",
+  "dumpmem_pc": "0x0ACB2C",
+  "reg_detected": true,
+  "detect_wall_sec": 2.58,
+  "stopped_by": "trap_return",
+  "resume_sec": 1.5,
+  "trace": {
+   "counts": {
+    "vec40_dispatch": 30,
+    "sys_sta_tsk": 2,
+    "stub_entry": 317,
+    "stub_call": 317,
+    "cb_0ad430": 1,
+    "sys_ref_tsk": 2,
+    "W1_slot_write": 316,
+    "fn_acafe_entry": 315,
+    "bit7_btsth": 315,
+    "bit7_path": 1,
+    "ref_tsk_trap": 1,
+    "ldi_svcE9": 1,
+    "sta_tsk_trap": 1,
+    "after_sta_trap": 1,
+    "task8_entry": 1
+   },
+   "first": {
+    "vec40_dispatch": 44729,
+    "sys_sta_tsk": 749917,
+    "stub_entry": 1500002,
+    "stub_call": 1500014,
+    "cb_0ad430": 1500015,
+    "sys_ref_tsk": 1500099,
+    "W1_slot_write": 1500196,
+    "fn_acafe_entry": 1866151,
+    "bit7_btsth": 1866155,
+    "bit7_path": 15061548,
+    "ref_tsk_trap": 15061553,
+    "ldi_svcE9": 15061644,
+    "sta_tsk_trap": 15061646,
+    "after_sta_trap": 15061756,
+    "task8_entry": 15061848
+   },
+   "total_steps": 15999951,
+   "truncated": true
+  },
+  "final_immediate": {
+   "pc": "0x0FE510",
+   "ssp": "0x04616C"
+  },
+  "final_late": {
+   "pc": "0x0FE510",
+   "ssp": "0x04616C"
+  },
+  "gdb_immediate": {
+   "tcb8_hex": "000459a0000459a00001000400040000ffff0000ffffffff00046974ffffffffffda0000000fe0d4ffffffff",
+   "tcb8_words": [
+    "0x000459A0",
+    "0x000459A0",
+    "0x00010004",
+    "0x00040000",
+    "0xFFFF0000",
+    "0xFFFFFFFF",
+    "0x00046974",
+    "0xFFFFFFFF",
+    "0xFFDA0000",
+    "0x000FE0D4",
+    "0xFFFFFFFF"
+   ],
+   "tcb8_state_word_off8": "0x00010004",
+   "stack8_hex": "00000008000000000000000a00041a5600041a5d00041a5e00041a600000000000000000000469c80000000000000000000acc7200041a560003f5d4000fe250",
+   "stack8_nonzero": true,
+   "bitmap_41a56_hex": "2000"
+  },
+  "gdb_late": {
+   "tcb8_hex": "000459a0000459a00001000400040000ffff0000ffffffff00046974ffffffffffda0000000fe0d4ffffffff",
+   "tcb8_words": [
+    "0x000459A0",
+    "0x000459A0",
+    "0x00010004",
+    "0x00040000",
+    "0xFFFF0000",
+    "0xFFFFFFFF",
+    "0x00046974",
+    "0xFFFFFFFF",
+    "0xFFDA0000",
+    "0x000FE0D4",
+    "0xFFFFFFFF"
+   ],
+   "tcb8_state_word_off8": "0x00010004",
+   "stack8_hex": "00000008000000000000000a00041a5600041a5d00041a5e00041a600000000000000000000469c80000000000000000000acc7200041a560003f5d4000fe250",
+   "stack8_nonzero": true,
+   "bitmap_41a56_hex": "2000"
+  },
+  "log": {
+   "accepts": {
+    "0x2B": 1902,
+    "0x3F": 9,
+    "0x19": 317,
+    "0x13": 1
+   },
+   "rlt50_arms": 316,
+   "rlt50_fires": 316,
+   "rlt50_underflow": 0,
+   "bytes": 298435
+  },
+  "tcb8_pre_dump": {
+   "meta": {
+    "addr": "0x00045B30",
+    "len": 44,
+    "pc": "0x0ACB2C",
+    "step": 15061646
+   },
+   "hex": "00045b3000045b30000000100004000000000000ffffffff00000000ffffffff00000000000fe0d4ffffffff",
+   "words": [
+    "0x00045B30",
+    "0x00045B30",
+    "0x00000010",
+    "0x00040000",
+    "0x00000000",
+    "0xFFFFFFFF",
+    "0x00000000",
+    "0xFFFFFFFF",
+    "0x00000000",
+    "0x000FE0D4",
+    "0xFFFFFFFF"
+   ],
+   "state_word_off8": "0x00000010"
+  },
+  "reglog_b2e": {
+   "count": 1,
+   "samples": [
+    {
+     "ps": 1048580,
+     "steps": 15061756,
+     "r0": 16,
+     "r1": 16,
+     "r2": 0,
+     "r3": 0,
+     "r4": 8,
+     "r5": 0,
+     "r6": 0,
+     "r7": 0,
+     "r8": 268886,
+     "r9": 0,
+     "r10": 0,
+     "r11": 0,
+     "r12": 0,
+     "r13": 0,
+     "r14": 287012,
+     "r15": 287000
+    }
+   ],
+   "raw": [
+    "FR: REG pc=0x000acb2e ps=0x00100004 r0=0x00000010 r1=0x00000010 r2=0x00000000 r3=0x00000000 r4=0x00000008 r5=0x00000000 r6=0x00000000 r7=0x00000000 r8=0x00041a56 r9=0x00000000 r10=0x00000000 r11=0x00000000 r12=0x00000000 r13=0x00000000 r14=0x00046124 r15=0x00046118（第 1 次 steps=15061756）"
+   ],
+   "first": {
+    "steps": 15061756,
+    "r0": "0x00000010",
+    "r1": "0x00000010",
+    "r4": "0x00000008",
+    "r5": "0x00000000",
+    "r12": "0x00000000",
+    "r13": "0x00000000",
+    "ps": "0x00100004"
+   }
+  },
+  "warnings": []
+ },
+ "conclusion": {
+  "trap_return_reglog": {
+   "steps": 15061756,
+   "r0": "0x00000010",
+   "r1": "0x00000010",
+   "r4": "0x00000008",
+   "r5": "0x00000000",
+   "r12": "0x00000000",
+   "r13": "0x00000000",
+   "ps": "0x00100004"
+  },
+  "tcb8_pre_state": "0x00000010",
+  "tcb8_post_immediate_state": "0x00010004",
+  "tcb8_post_late_state": "0x00010004",
+  "tcb8_state_changed_immediate": true,
+  "tcb8_state_changed_late": true,
+  "return_point_r12_err_code": "0x00000000",
+  "sta_tsk_trap_trace_hits": 1,
+  "sys_sta_tsk_trace_hits": 2,
+  "after_sta_trap_trace_hits": 1,
+  "task8_entry_hits_in_window": 1,
+  "task8_entry_first_step": 15061848,
+  "after_sta_trap_first_step": 15061756,
+  "delta_after_sta_to_task8_steps": 92,
+  "trace_first_steps": {
+   "vec40_dispatch": 44729,
+   "sys_sta_tsk": 749917,
+   "stub_entry": 1500002,
+   "stub_call": 1500014,
+   "cb_0ad430": 1500015,
+   "sys_ref_tsk": 1500099,
+   "W1_slot_write": 1500196,
+   "fn_acafe_entry": 1866151,
+   "bit7_btsth": 1866155,
+   "bit7_path": 15061548,
+   "ref_tsk_trap": 15061553,
+   "ldi_svcE9": 15061644,
+   "sta_tsk_trap": 15061646,
+   "after_sta_trap": 15061756,
+   "task8_entry": 15061848
+  },
+  "trace_post_trap_window_steps": 938305,
+  "stack8_nonzero_immediate": true,
+  "stack8_nonzero_late": true,
+  "bitmap_41a56_immediate": "2000",
+  "bitmap_41a56_late": "2000",
+  "boundary": {
+   "total_trace_steps": 15999951,
+   "trace_truncated": true,
+   "detect_wall_sec": 2.58,
+   "resume_sec": 1.5,
+   "trace_limit": 16000000,
+   "inject_at": 1500000,
+   "note": "inject-vec 0x19（force）+ 槽 0x3F040 预置 0x0AD430 属诊断激励/内存反事实；不充自然启动、硅级外设时序或真机证明。"
+  }
+ },
+ "summary": {
+  "pass": 11,
+  "fail": 0,
+  "infos": 10,
+  "static": 1,
+  "local_qemu_runs": 1,
+  "trace_limit": 16000000
+ },
+ "open_items": [
+  "判定 sys_sta_tsk 成功（r12=0）后 TCB8 状态字是否在紧邻窗口内变化，需结合 gdb_immediate / gdb_late 两个采样与 trace 窗口解读；若 0x0ACC32 在窗口内 0 命中，只能说明该 trace 窗口未进入入口，不能外推为永不调度",
+  "自然 B/A 启动的 0x0ACB28 到达条件仍未闭环"
+ ]
+}
