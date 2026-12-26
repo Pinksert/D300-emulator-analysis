@@ -7,12 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-25） |
+| 维度 | 现状（2026-12-26，Round 50） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **211 个工具 0 FAIL / 75 条既有 WARN** |
+| 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`），B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **221 个工具/探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -26,8 +27,9 @@
 8. [关键逆向结论](#关键逆向结论)
 9. [文档索引](#文档索引)
 10. [合规与延伸阅读](#合规与延伸阅读)
+11. [逐轮进展（Round 28–50）](#逐轮进展round-2850)
 
-**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–31 进展日志）
+**文档入口**：[`qemu-fr/docs/`](qemu-fr/docs/README.md)（工程交接与逆向专题）· [`results/analysis/`](results/analysis/README.md)（专题报告）· [屏幕画廊](results/analysis/ui_gallery.html) · [`docs/`](docs/README.md)（阶段归档）· [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（未决问题）· [`docs/progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志）
 
 ## 项目定位
 
@@ -49,7 +51,9 @@
 
 ## 当前状态与近期进展
 
-**最新提交**：Round 27（2026-12-25）——三路只读取证 + 1 处默认关观测窗口：R27-A 确认派发器 `0x0AD112` 索引公式（`[0x41A5E]`×12→`0xE6908`→项内 b3×4→`0x3F15C`，cmd1=`0x082572`）与帧头 `0x41A66..68=FE 00 00` 来源（`0x0AD030` 内 `0x0AD700` 自 RX 缓冲 `0x41952` 逐字节拷入），失败/成功路径分别 `set_flg(9,0x4000)`/`set_flg(9,0x2000)`（更正 R26 `0x0825BC` 为成功路径 bra）；R27-C 闭合 flag9 `0x8000` 计数回调链（`0x417F8=8` 递减归零经槽 `0x0822F2`→`0x08231A set_flg(9,0x8000)`），长窗口复现归零并唤醒 Task1；R27-B 扩大派发者普查仍未定位、`watch 0x4F` 等价性对照通过并定位恢复写者 `0x404A8/0x4047A`，`0x65000000` 状态块观测窗口落地为默认关 `D300_B_STAT6500`（`0x190`B；开窗比较状态字实为 `0x9F59EF70`，状态==2 上报 `0x172D12` 可达但下游仍未派发，状态==3 未复现）。
+**最新提交**：Round 50（2026-12-26）——全双工 1 字节 SPI 移位寄存器对齐与双固件 `cmd 0x02` 自然通过：`qemu-fr/hw/fr/nikon_d300.c` 新增默认关闭开关 `D300_A_UART3_TX_ANY_RX=1`（已增量重编），3 例双机 QEMU，新增 `probe_r50_spi_duplex.py`（43 PASS / 0 FAIL / 3 INFO），报告 [`r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md)。彻底闭合 R48/R49 三项遗留：A↔B 为 **1 字节全双工 SPI 移位寄存器**（Clock 0 碰撞字节 `A->02 / B->01` 分别进 A `[0x41A63]` 与 B `c7c=[DA84]`，Clock 9 `A->00 / B->[DA81]=00` 保持 `[0x41848]=2`，Clock 10 `A->00 / B->~01=FE` → `0x01+0xFE=0xFF`），`cmd_b + (~cmd_b & 0xFF) == 0xFF` 为协议设计而非固件缺陷；B `0x12E6F8`/`0x12E674` 以 `0x80`/`0x40` 标记维护重发队列；`spi_duplex_ff` 与 `spi_duplex_pure`（零合成字节）均命中 A 侧校验门 `0x0AD316 r0=0xFF`，通过后零 `0x02` 重试、B 进入 `st=0x07`，负对照 `neg_no_any_rx` 证实不开该开关时 `0x0AD316` 0 命中。验证：`audit_assertions.py` 221 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` **71/71 全绿（0 SKIP，0 失败）**（`gate_r50.log`）。
+
+下表为 **R3–R27** 逐轮索引；**R28–R50** 见文末 [逐轮进展（Round 28–50）](#逐轮进展round-2850)，全量日志见 [`docs/progress-log.md`](docs/progress-log.md)。
 
 | 轮次 | 主题 | 主要结果 | 入口 |
 | --- | --- | --- | --- |
@@ -69,7 +73,7 @@
 | **R13–R14** | D592 自然 vec 0x1E 闭环；Task6 flag4 静态定位 | `D300_A_D592=1` 7 次真实 RX IRQ + 7 次 vec 0x1E → `0x3FF99=0x80` → flag3=0x2000；Task6 等待 `wai_flg(4,0x780)`，A vec 0x25 槽 `0x3F07C=0xA93AE` | [`r13_d592_natural.md`](results/analysis/r13_d592_natural.md)、[`r14_flag4_sites.md`](results/analysis/r14_flag4_sites.md) |
 | **R3–R12** | Task1/Task5/Task6 链路与 UART/D592 前序定位 | flag3 对象/位图、Task5 七轮状态机、UART1 `0x86`/`0x3FF98` 影子、`0xA64EA`/vec 0x1E 第二等待等 | [`docs/progress-log.md`](docs/progress-log.md) |
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 为准；当前重点是：A 侧 Task8 已建表（真实 TCB `0x45B30`）但保持休眠，创建回调 `0x0ACAFE`/`0x0ACBDA` 需由能 raise vec `0x13/0x14/0x19/0x1A` 的 A 侧外设通道触发（`0x41/0x43/0x56/0x57`、`0x41A56` bit6/7；R23-A 证实现有 oracle/QEMU 无 raise 者、端口位语义无旁证；R24 已落默认关替身 `D300_A_RLT50`，仅在诊断激励下打通 Task8 拉起与 UART3 `sys_wup_tsk(8)`→flag9 `0x8000` 链路，仍非自然启动；R25-A 进一步定位诊断唤醒返回 `0x0ACC72` 后被 `0x41A56` bit3 闸门导向 path_b `0x0ACD58` 二次休眠，向前校验/派发器 `0x0AD112`/cmd1 handler `0x082572` 0 命中，bit3 清位者与帧头 `0x41A66..68` 填充者仍未闭环（R26-A 更正：真正阻挡在 gate2 `0x0ACC8C`，bit3 由 `0xACEAC` 重设；以 `poke-on-pc=0x0ACC84` 清 bit3 反事实放行后 `0x0ACC90→0x0AD030→0x0ACC9A→0x0ACC9C→0x0AD112→0x082572` 全命中，放行后新阻塞在 cmd1 的三字节 `0xAA` 帧头校验（帧头 `FE 00 00`），`0xFE` 写入者与 handler 表 `0x3F15C` 索引映射仍未闭环；诊断 helper 为指令执行后语义，poke 锚点须挂前一条普通指令）；R25-C 证 RLT50 常量表/端口簇在 D3/D3X/D300S 同构但外设名称不定性，R26-C 进一步确证五个 B 模块辅助 DMA 六项结构（通道基址表邻接序列、16B 分派表四锚点、维度表打包字、640×480 分辨率对、ISR 等价簇、aux3 两配置站点间距 `0x198`）同构、A 段负对照 0 命中，外设身份仍不定性）；B 侧 tid8 唯一启动点 `0x170866`（`0x170672`），`0x40070000` 设备（vec 0x37/0x38）已落默认关替身 `D300_B_DEV700`（`D300_B_DEV700=1` 开启；R25-B 注入 vec 0x37/0x38 后 ISR→helper 可推进但 `0x170672` 派发表未定位、`0x4F` bit1 无静态写者 → tid8 仍 dormant（R26-B 更正：自然 `0x4F=0x1A` bit1 已为 1、helper 走早退；写块 `0x404AC` 为独立入口、静态无引用；`0x1706C4 btstl #1` 实为 bit0；派发者与 `0x4F` 恢复写者仍未定位）；R25-C 确证该寄存器面 5 个 B 模块同构（R26-C 确证辅助 DMA 五 B 模块六项目标同构）），`A106B=2` 写路径仍未定位；Task6 `[0x560]` 簇/低 4K 端口仍缺外设身份证据（R25-C 四个 A 模块站点计数一致仅候选级旁证；证据不足不落模型）。
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 50 补充记录）为准。当前主线已从「定位双机 IPC 断点」推进到「协议闭环后的固件行为复核」：A↔B `cmd 0x02` 已可零合成字节自然通过（R50），下一步围绕 `cmd 0x01` 载荷交互、B 侧重发队列（`0x12E6F8`/`0x12E674`）与 A 侧 Task8/B 侧 tid8 自然触发链继续取证；R42–R47 已静态闭环 `0x0E3C5C` 51 项描述符表、A 侧 int#0x40 svc `0xE9/0xEC` 与 B 侧同构、A106B=2 写者 `0x1644CA`、`0x14E602` 为 flash 记录区编程包装等，为后续动态验证提供锚点；B 侧 `D300_B_DEV700`（vec `0x37/0x38`）、A 侧 `D300_A_RLT50`/`D300_A_XFER524/534` 等默认关替身及未决外设身份仍见 `KNOWN_ISSUES.md`。
 
 ## 快速开始
 
@@ -151,7 +155,7 @@ D300-emulator-analysis/
 ├── data/                    # 固件镜像与资料（data/README.md 说明；1.12B 修改版 B3000112.bin 见 release d300-112b-v3；firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与进展日志（docs/progress-log.md）
 ├── results/                 # 分析报告、屏幕画廊与探测产物
-│   ├── analysis/            # 168 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
+│   ├── analysis/            # 213 篇专题报告 *.md + ui_gallery.html + screens/（243 张 PNG）+ artifacts/
 │   ├── ptp/                 # 真机 PTP 探测报告与原始响应/扫描数据
 │   ├── realos/              # RealOS 活跃任务统计（alive_report.md/.log）
 │   ├── legacy/              # 早期 EXPEED 突发抓包（历史对照）
@@ -301,7 +305,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | `insn_diff.py` / `insn_diff.sh` / `insn_diff_negctl.sh` | 单指令差分（覆盖 **82/111** 条固件未执行指令，82 条 × 32 组 = **2,624 组**逐字段一致）与反向对照 |
 | `branch_diff.py` / `ctrl4_diff.py` / `cop_diff.py` | 条件分支（**320/320 组**，21/21 条）、控制流四条（`jmpd/callr/callrd/inte`，64/64 组）、协处理器四条（32/32 组）差分 |
 | `div_semantics_test.py` / `oracle_sem_test.py` / `oracle_infra_test.py` | 除法宿主测试（12,006 组）、手册语义定向（341/341）、Oracle 机器/设备层定向（108/108） |
-| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **178 个 `.py` 工具 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=147`、`undocumented_device=10`，观察模式，`--strict` 判失败） |
+| `audit_assertions.py` / `audit_assertions_selftest.py` / `audit_boundaries.py` | AST 静态扫描恒真/伪证据条件并给宽捕获 WARN（当前 `qemu-fr/tools` **221 个 `.py` 探针 PASS，75 条既有 WARN**）；负对照自测 13 坏/7 好样例；`audit_boundaries.py` 清点 `D300_*` 设备变量并与文档交叉核对（当前 `device_vars=180`、`undocumented_device=31`，观察模式，`--strict` 判失败） |
 | `hw_edge_test.py` / `disp_regs_diff.py` | hw 设备边界与探针安全（23 项）、`d300_disp` 寄存器微差分（13/13） |
 
 ### 屏显与 Web 控制台
@@ -400,8 +404,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题：显示控制器、EXPEED 链路、指令覆盖、设备验收、RealOS 调度长文 | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–31 进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **168 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`docs/`](docs/README.md) | 阶段文档与升级链归档：CF 文件 I/O 与升级检测链、自然启动到 CF 卡检、`B3000112` diff 审计、早期 frbox 长文、[`progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
+| [`results/analysis/`](results/analysis/README.md) | **213 篇专题报告**（`*.md`，主索引见其 README）+ **屏幕画廊** [`ui_gallery.html`](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志） | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测（[`ptp/`](results/ptp/ptp_probe_report.md)）、RealOS 活跃统计（[`realos/`](results/realos/alive_report.md)）、历史 `frbox/` 存档与早期 `legacy/` 数据 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 当前构建入口 + 早期历史说明 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
@@ -413,95 +417,98 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 - `data/A3000111.bin`、`data/B3000111.bin` 为尼康公司固件镜像（当前仓库历史中已包含，提交 8cdb101），仅用于兼容性分析；如需对外分发请先移除；`emu/fr30.cpu` 与 `emu/fr30-opc.c` 来自 GNU binutils（GPLv3，见 [emu/NOTICE.md](emu/NOTICE.md)）。`data/*.bin`（含 `B3000112` 修改版）仅用于本地 QEMU 探针与回归研究，不提供分发许可保证，合规性由使用者自行判断。
 - 延伸文档：[qemu-fr/README.md](qemu-fr/README.md)（阶段 1/2 工程细节）· [qemu-fr/docs/README.md](qemu-fr/docs/README.md)（工程专题索引）· [qemu-fr/docs/display-controller.md](qemu-fr/docs/display-controller.md)（显示控制器档案）· [qemu-fr/docs/gate-and-boot-stub.md](qemu-fr/docs/gate-and-boot-stub.md) · [results/README.md](results/README.md) · [results/analysis/ui_gallery.html](results/analysis/ui_gallery.html)（屏幕画廊）· [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md) · [docs/README.md](docs/README.md) · [docs/progress-log.md](docs/progress-log.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [`BUILD.md`](BUILD.md)（构建入口与历史说明）。
 
-## Round 28（2026-12-25）
+## 逐轮进展（Round 28–50）
+
+> 以下为 Round 28–50 逐轮取证摘要；Round 2–50 完整日志见 [`docs/progress-log.md`](docs/progress-log.md)，未决问题见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)。R3–R27 详见上文「当前状态与近期进展」表格。
+
 
 三路只读取证（未改 C/H、未重建）：新增 `probe_r28_task8_cmd1aa.py`（44 PASS/0 FAIL/19 INFO）、`probe_r28_flag9_upstream.py`（10 PASS/0 FAIL/20 INFO/5 STATIC）、`probe_r28_dev700_state3.py`（静态-only 18 PASS/0 FAIL/9 STATIC；动态 4 例未跑）；报告 `results/analysis/r28_*.md`（专题报告 157 篇含 README）；`audit_assertions.py` 166 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r28.log`）。结论与边界见 `KNOWN_ISSUES.md` Round 28 补充记录。
 
-## Round 29（2026-12-25）
+### Round 29（2026-12-25）
 
 四路只读取证（未改 C/H、未重建）：新增 `probe_r29_dev700_state3_dyn.py`（38 PASS/0 FAIL/171 INFO/8 STATIC）、`probe_r29_task8_cmd1validate.py`（26 PASS/0 FAIL/30 INFO）、`probe_r29_flag9_upstream.py`（13 PASS/0 FAIL/20 INFO/9 STATIC）、`probe_r29_aux_gate.py`（13 PASS/0 FAIL/24 INFO）；报告 `results/analysis/r29_*.md`（专题报告 160 篇，另含 README）；`audit_assertions.py` 170 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r29.log`）。要点：dev700 ==3 字段修正 `EF78/EFA4` 后 `0x172BEA/0x172DAA` 可达但 tid8 仍未派发；Task8 校验段五判断 + 手工 UART3 `01 00 AA AA AA` 经真实拷贝/校验/handler 走通成功路径（诊断激励）；`0x3F40D` bit2 写者闭环、`0x3F407` bit7 为独立链；辅助 DMA 断点定位 `0x1A1B08` 对象状态门控与 `0x1C4000` 表 253 条。结论与边界见 `KNOWN_ISSUES.md` Round 29 补充记录。
 
-## Round 30（2026-12-25）
+### Round 30（2026-12-25）
 
 四路只读取证（未改 C/H、未重建）：新增 `probe_r30_dev700_gate_writers.py`（5 PASS/0 FAIL/14 INFO/15 STATIC）、`probe_r30_task8_nextgate.py`（21 PASS/0 FAIL/38 INFO/3 STATIC）、`probe_r30_flag9_tail_bit7.py`（10 PASS/0 FAIL/17 INFO/9 STATIC）、`probe_r30_aux_obj_release.py`（22 PASS/0 FAIL/0 INFO/5 STATIC）；报告 `results/analysis/r30_*.md`（专题报告 164 篇，另含 README）；`audit_assertions.py` 174 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 71/71（`gate_r30.log`）。要点：`0x3F8D0` bit1 置位者定位到通用置位 helper `0x0AD0B0`（`0x0AD0C8 orb`，调用者 `0x0AD0A6`），多帧阻塞收窄到两遍任务体（第二遍 path_b 二次休眠），`0x0A156C` 实为内联 `r12` 分派 `0x09898C→0x098990`；flag9 长例尾部 3 次递减排除替身、归 vec `0x2B` 长窗自然累积，`0x458FF` 倒计时与 `0x3F407` bit7 6 置/6 清站点及指针表 `0x0E6CC8/CCC/CE0` 归属解析；dev700 锚块字段无直接写者、`0x6500` 状态块 13 写/26 读（更正：BEA 叶子 2 写）；aux 门控订正为 `desc+0x100` bits3..2 OR `[0x84A2]`，自然门控分支已走过、反事实置 3 不打通武装链，门后首阻塞 `0x1A3D68` bits7:6==27。结论与边界见 `KNOWN_ISSUES.md` Round 30 补充记录。
 
-## Round 31（2026-12-25）
+### Round 31（2026-12-25）
 
 四路只读取证（未改 C/H、未重建）：新增 `probe_r31_task8_tail.py`（9 PASS/0 FAIL/1379 INFO/4 STATIC）、`probe_r31_dev700_entry.py`（5 PASS/0 FAIL/30 INFO/14 STATIC）、`probe_r31_flag9_dispatch.py`（5 PASS/0 FAIL/12 INFO/8 STATIC）、`probe_r31_aux_state.py`（22 PASS/0 FAIL/3 INFO/6 STATIC）；报告 `results/analysis/r31_*.md`（专题报告 168 篇，另含 README）；`audit_assertions.py` 178 工具 0 FAIL / 75 WARN；干净环境 `gate_all.sh` 70/71（VNC 维因系统占用端口 5948 失败，`VDISPLAY2=49` 单维复跑通过，等效 71/71；`gate_r31.log`）。要点：Task8 第二遍 gate1 `0x41A56=0x20` 落空、gate2 `0x2C`（bit3=1）走 path_b，helper `0x0AD0B0` 位号实参 `R4=1` 来源未闭环，`0x0988DE` 簇属启动早期自治路径，位图仅 `0x3F8C6` bit2 改写；`0x0AD7BE` 实为 `0x0AD7C0`（经 `0x0AD752 call:d`），事件码表实为 18 项（更正 12 项）、索引 `0x3F4CA−0x20`，`0x3F407` bit7 自然主源仅 `0x0AD7FC` 一次；`0x17827E` 是 `0x17827A` 后 `enter #7` 续点、gate5AB0 自然 `0x09`（bit0=1，更正台账）、`0x21A228` 回写 AB0 并置 bit3；aux 订正 R30：`0x1A3D68` 取 bit5 且 27 为栈帧位移，`desc+0x100` 为只读器件状态、`[0x84A1]` 无 ROM 写者。结论与边界见 `KNOWN_ISSUES.md` Round 31 补充记录。
 
-## Round 32（2026-12-25）
+### Round 32（2026-12-25）
 
 轻量只读轮（未改 C/H、未重建）：首轮宽任务因预算中止后重启为三支窄化单问，落地 3 探针 / 3 报告 / 3 工件（`probe_r32_task8_frame2.py` 21 PASS / 0 FAIL、`probe_r32_flag9_eventmap.py` 9 STATIC、`probe_r32_aux_84a1.py` 6 PASS / 0 FAIL），外加协调者静态补充 `results/analysis/r32_static_tables.md`。要点：Task8 第二帧首分岔钉死 PC `0x0ACC8C`（gate2 bit3：首遍 `0x41A56=0x24`→`0x0ACC90 call 0x0AD030` 校验消费，第二遍 `0x2C`→`0x0ACD58` path_b）；置位 `0x0AD442`、`0x0ACC50 bandl #0xF0` 只在 gate1 前清、首遍 bit3 靠诊断 poke `0x0ACC84` 清、第二/三遍区间无固件清位站点；proto `0x4184A` 高字节无重装。18 项 handler 静态结构映射、全表无编目 MMIO / vec ISR 引用，`0x3F407` bit7 判为内部事件/状态标志（不定名外设）。`[0x84A1]` 无直接立即数 ROM 写者（唯一引用读者 `0x1A3656`），自然末态 0，清零来自 `D300_COLD_RESET` memset + `PC=0x403AE`。`audit_assertions.py` 181 个探针 0 FAIL / 75 条既有 WARN；干净环境 `gate_all.sh` **71/71**（`gate_r32.log`，`env -u QEMU VDISPLAY=47 VDISPLAY2=49`）。结论与边界见 `KNOWN_ISSUES.md` Round 32 补充记录。
 
-## Round 33（2026-12-25）
+### Round 33（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r33_task8_ad5ea.py`（14 PASS / 0 FAIL / 6 INFO / 1 STATIC，0 例新 QEMU）、`probe_r33_dev700_walker.py`（10 PASS / 0 FAIL / 4 INFO / 4 STATIC，0 例新跑）、`probe_r33_aux_84a1_cf.py`（7 PASS / 0 FAIL / 8 INFO / 2 STATIC，1 例 poke 反事实 10,417,495 步未截断）；报告 `results/analysis/r33_*.md`（专题报告 174 篇，另含 README）；`audit_assertions.py` 184 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r33.log`）。要点：Task8 helper `0x0AD5EA` 体不含 `0x41A56`（不负责清 bit3），第二遍 bit3 未清＝gate1→gate2 区间无固件清位站点；dev700 walker 候选段 #1 步长 8、`0x1792DC call r0` 为候选分派点（未闭环，`proven_walker=false`），段 #2 步长 0xC 属邻表；aux `[0x84A1]=1` poke 走 `==1` 分支但 aux 仍未武装/GO（阻塞在器件就绪状态/下游派发）。结论与边界见 `KNOWN_ISSUES.md` Round 33 补充记录。
 
-## Round 34（2026-12-25）
+### Round 34（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r34_aux_downstream.py`（8 PASS / 0 FAIL / 14 INFO / 2 STATIC，1 例 poke 反事实 11,029,506 步未截断）、`probe_r34_task8_ad430.py`（20 PASS / 0 FAIL / 5 INFO / 2 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r34_dev700_walker_dyn.py`（2 PASS / 0 FAIL / 16 INFO / 3 STATIC，1 例自然启动 14,997,492 步未截断）；报告 `results/analysis/r34_*.md`（专题报告 177 篇，另含 README）；`audit_assertions.py` 187 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r34.log`）。要点：aux poke 例唯一未达链站点 `0x1A3898`（desc 写函数入口），调控门 `0x1A1B9A cmp r0,#1` / `0x1A1B9C bne:d`（字段 `[r10]`，`r10=r4+0x8400`），aux 仍 arm=0/go=0、器件状态 0x2C/0x80 不变；`0x0AD442`（func `0x0AD430` 入口无条件 `borl #0xC`）三遍各 1 笔（首遍被 poke `0x0ACC84` 清、第二遍 27,340,602 保留），gate1→gate2 无其他固件写 `0x41A56`，`0x0AD430` 经 `0x0AD424 ldi R4` → `0x0AD67C` 注册入槽 `0x3F040`（间接派发站点未定位）；两段 dev700 walker 自然启动 0 命中（`0x1CA768` key `0xFCFF0000` handler `0x17926C`）。结论与边界见 `KNOWN_ISSUES.md` Round 34 补充记录。
 
-## Round 35（2026-12-25）
+### Round 35（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r35_aux_gate.py`（5 PASS / 0 FAIL / 8 INFO / 3 STATIC，1 例 poke 反事实 10,635,038 步未截断）、`probe_r35_slot3f040.py`（10 PASS / 0 FAIL / 4 INFO / 1 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r35_walker_table.py`（14 PASS / 0 FAIL / 2 INFO / 6 STATIC，纯静态 + 工件回放）；报告 `results/analysis/r35_*.md`（专题报告 180 篇，另含 README）；`audit_assertions.py` 190 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r35.log`）。要点：aux 守卫链 `0x1A1B98 ldub r0,[r10]` / `0x1A1B9A cmp r0,#1` / `0x1A1B9C bne:d`，poke 激励唯一翻写 `0x84A1`（自然 0→poke 1），poke 例 `0x1A3898`=0 而自然例 9/9 全达；槽 `0x3F040` 写者 3 处（`0x0AD69C` 注册、`0x0AD6EA`/`0x0AD6FE` 清槽）、读者 `0x080B8C/0x080B92`、读槽后间接派发唯一候选 `0x080B94 call @R0`（动态未钉死）；表 `0x1CA570..0x1CA770` 为 B 镜像内联只读常量（无运行期 guest 填充者），表基址 `ldi:32` 仅 `0x1792A8`/`0x178FE4` 两个读取遍历者，`0x17926C` 除表槽 `0x1CA76C` 外无其他引用。结论与边界见 `KNOWN_ISSUES.md` Round 35 补充记录。
 
-## Round 36（2026-12-25）
+### Round 36（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r36_aux_guard.py`（8 PASS / 0 FAIL / 8 INFO / 3 STATIC，1 例 poke 反事实 10,509,314 步未截断）、`probe_r36_dispatch_entry.py`（15 PASS / 0 FAIL / 7 INFO / 2 STATIC，0 例新 QEMU 回放 R31 repro_base）、`probe_r36_proto4184a.py`（5 PASS / 0 FAIL / 68 INFO / 4 STATIC，0 例新 QEMU 回放 R31 工件）；报告 `results/analysis/r36_*.md`（专题报告 183 篇，另含 README）；`audit_assertions.py` 193 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r36.log`）。要点：**更正 R35-A**——reglog 解析 off-by-one（`ps` 被当 r0），修正后守卫 `0x1A1B98` 有效地址 = `r13+r10` = `0x8424`、字节 `0x01`（`0x84A1` 只是 poke 激励副作用）；槽 `0x3F040` 派发例程 = vec 0x19 ISR stub 入口 `0x080B78`（A 段 TBR 倒序槽 `0x000FFF98`、`0x080B94 call @R0`），repro_base vec 0x19 受理 1139 / natural_long 0；proto `0x4184A` 覆盖窗静态无重装为 1 的站点（仅 `0x0ACE5E` 清零、`0x0AD360` 增量），repro_base 高字节全程 00。结论与边界见 `KNOWN_ISSUES.md` Round 36 补充记录。
 
-## Round 37（2026-12-25）
+### Round 37（2026-12-25）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r37_aux_guard_writer.py`（5 PASS / 0 FAIL / 8 INFO / 5 STATIC，1 例自然启动只读采样 10,826,069 步未截断）、`probe_r37_vec19_stub.py`（6 PASS / 0 FAIL / 9 INFO / 0 STATIC，1 例 repro_base 配方 14,999,941 步未截断）、`probe_r37_proto_window_fullwatch.py`（6 PASS / 0 FAIL / 105 INFO / 3 STATIC，R31 工件回放 + 1 例全窗 watch 14,998,768 步未截断）；报告 `results/analysis/r37_*.md`（专题报告 186 篇，另含 README）；`audit_assertions.py` 196 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r37.log`）。要点：自然启动例守卫字节 `0x8424` = `0x00`（R36-A poke 例 `0x01` 属激励口径），直接立即数基址写站点 A/B 均 0，定点置 1 写者未定位；15M 步内 vec 0x19 stub `0x080B78` 与 `0x080B94 call @R0` 未进入（vec 0x19 受理 0、RLT50 arms/fires=0、槽 `0x3F040`=0，停在首遍 gate1 15,107,153 之前）；更正 R36-C 异常记录定性为同一次运行尾部真实写（`trace_limit=40,000,000` 门控，非拼接 bug），全窗 watch 实跑首次命中 `0x41849`←`0x0ACFF4`=02、`0x4184E`←`0x0ACE44`=02、`0x4184F`←`0x0ACF2A`=06。结论与边界见 `KNOWN_ISSUES.md` Round 37 补充记录。
 
-## Round 38（2026-12-26）
+### Round 38（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r38_vec19_closure.py`（6 PASS / 0 FAIL / 10 INFO / 0 STATIC，1 例受控运行 14,999,981 步未截断，`inject-vec 0x19` @step 1,500,000 + 槽 `0x3F040` 预置 0x0AD430 诊断反事实）、`probe_r38_proto_byte06.py`（12 PASS / 0 FAIL / 14 INFO / 8 STATIC，纯静态 + R37-C 工件回放，0 例新 QEMU）、`probe_r38_aux_row_layout.py`（11 PASS / 0 FAIL / 1 INFO / 7 STATIC，纯静态，0 例新 QEMU）；报告 `results/analysis/r38_*.md`（专题报告 189 篇，另含 README）；`audit_assertions.py` 199 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r38.log`）。要点：动态闭合派发链 `0x080B78`→读槽 `0x3F040=0x0AD430`→`0x080B94 call @R0`→`0x0AD430`→`0x0AD442 borl #0xC R8`（位图 `0x41A56` bit8）→`0x0AD4CA ret`→`0x080BA4 reti`（注入/预置属诊断激励边界）；`0x0ACF2A` r10 由 `0x0ACEF8 ldi r10=0x4184E`+`0x0ACF28 ldi r13=1` 得 EA=`0x4184F`，写入 `06` 来自 `0x0ACF26 ldub r0,[r4]`（r4=`0x3F5CD`）运行期加载；aux 行基址=`0x8400+orig_r4*0x50`、行号取自入口 r9（非 r3），`0x8424` 等 4 字节直接写站点 A/B 均 0。结论与边界见 `KNOWN_ISSUES.md` Round 38 补充记录。
 
-## Round 39（2026-12-26）
+### Round 39（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建、0 例新 QEMU，纯源码只读 + 固件静态 + 既有工件回放）：新增 `probe_r39_vec19_source.py`（7 PASS / 0 FAIL / 20 INFO / 6 STATIC）、`probe_r39_byte06_src.py`（11 PASS / 0 FAIL / 15 INFO / 10 STATIC）、`probe_r39_aux_fields_rw.py`（11 PASS / 0 FAIL / 1 INFO / 5 STATIC）；报告 `results/analysis/r39_*.md`（专题报告 192 篇，另含 README）；`audit_assertions.py` 202 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r39.log`）。要点：`hw/fr` 18 个 `fr_request_irq` 调用点中唯一默认 raise vec 0x19 的是 RLT50 最小替身（`nikon_d300.c` 回调 line 441、默认 vec 0x19 lvl 0x10、`D300_A_RLT50` 默认关），其余 17 个全部指向别的 vec、字面量 0x19 直传 0 处，硅级外设身份不能闭环；`0x3F5CD` 属低 RAM 运行期结构，`06` = cmd 0x20 变长帧载荷长度字节，`0x4184F` 为 TX 描述符长度字段；aux 行填充写者块 `0x1A3C6A..0x1A3CA2` 静态回收——`0x1A3C8E` 写 `row+0x25=0x30`、`0x1A3C96` 写 `row+0x26=0x20`（未动态闭环）。结论与边界见 `KNOWN_ISSUES.md` Round 39 补充记录。
 
-## Round 40（2026-12-26）
+### Round 40（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建）：新增 `probe_r40_3f5cd_writer.py`（9 PASS / 0 FAIL / 35 INFO / 8 STATIC，1 例受控实跑 14,998,761 步未截断、duration 3s 停，watch `0x3F5CD`）、`probe_r40_8423_writer.py`（9 PASS / 0 FAIL / 2 INFO / 6 STATIC，纯静态，0 例新 QEMU）、`probe_r40_slot3f040_vals.py`（13 PASS / 0 FAIL / 12 INFO / 6 STATIC，纯静态 + 回放，0 例新 QEMU）；报告 `results/analysis/r40_*.md`（专题报告 195 篇，另含 README）；`audit_assertions.py` 205 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r40.log`）。要点：`0x3F5CD` 可回收写者 15（10 处写立即数 1/2/3，5 处非立即数候选），实跑窗口无变值写，`06` 写者仍未闭环；`0x8423=0x98` 可回收定点写者 A=0/B=0，填充块唯一静态回收调用点 `0x1A221E call:d @r12`（loader `0x1A2218 ldi:32 r12=0x1A3C6C`，条件 `r10≠0` 跳过），自然进入无直接证据；槽 `0x3F040` 无第四处写者，`0x0AD4F4`/`0x0ACAFE` 均经 `0xAD67C` 注册入槽，R38 回放 R0=`0xAD430`×1、`0xAD4F4`×1、`0xACAFE`×30。结论与边界见 `KNOWN_ISSUES.md` Round 40 补充记录。
 
-## Round 41（2026-12-26）
+### Round 41（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；R41-A 0 例新 QEMU，R41-B/C 各 1 例 QEMU）：新增 `probe_r41_3f5cd_candidates.py`（18 PASS / 0 FAIL / 18 INFO / 13 STATIC，纯静态 + 既有工件回放）、`probe_r41_1a221e_trigger.py`（7 PASS / 0 FAIL / 9 INFO / 4 STATIC，1 例自然启动 11,042,134 步未截断）、`probe_r41_slot3f040_watch.py`（6 PASS / 0 FAIL / 13 INFO / 2 STATIC，1 例受控 watch 14,999,919 步未截断）；报告 `results/analysis/r41_*.md`（专题报告 198 篇，另含 README）；`audit_assertions.py` 208 探针 0 FAIL / 75 既有 WARN；干净环境 `gate_all.sh` 71/71（`gate_r41.log`）。要点：`0x3F5CD=06` 的 5 个非立即数候选全为 `stb`（3 loaded 直取 `0x3F4C8`、1 read-modify-write、1 computed），与 TX 读者链无静态/直接 call 相交，既有工件动态命中 0，`06` 写者仍未闭环；**填充块自然触发动态闭环**——自然启动 1 例中帧 `0x1A1E80` 进入 1 次，`0x1A2214` 处 r10=0 顺序落入 `0x1A221E call:d @r12`→`0x1A3C6C`，守卫/`0x1A3C8E`/`0x1A3C96` 各命中 1 次，boot 后 `0x8423=0x98/0x8425=0x30/0x8426=0x20`；**槽 `0x3F040` 逐笔 watch 动态归因**——W1 `0x0AD69C` 317 次、W2 `0x0AD6EA` 2 次、W3 `0x0AD6FE` 0 次，写槽序列 `0xAD430`（预置）→清槽→`0xAD4F4`→清槽→`0xACAFE` 反复注册，终值 `0xACAFE`，`0xAD4F4` entry=1、`0xACAFE` entry=316，第四处候选仅 boot 早期同值零化 `0x080516`（old=new=0）。结论与边界见 `KNOWN_ISSUES.md` Round 41 补充记录。
 
-## Round 42（2026-12-26）
+### Round 42（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；三路均 0 例新 QEMU，纯静态 + 既有工件回放）：新增 `probe_r42_a_ipc.py`（29 PASS / 0 FAIL / 2 INFO / 9 STATIC）、`probe_r42_b_1a2d82.py`（8 PASS / 0 FAIL / 6 INFO / 3 STATIC）、`probe_r42_c_gate5ab0.py`（25 PASS / 0 FAIL / 7 INFO / 6 STATIC），详见 [`results/analysis/r42_a_ipc.md`](results/analysis/r42_a_ipc.md)、[`r42_b_1a2d82.md`](results/analysis/r42_b_1a2d82.md)、[`r42_c_gate5ab0.md`](results/analysis/r42_c_gate5ab0.md)。R42-A 解码描述符表 `0x0E3C5C`（AR→`0x089E6E`、AU→`0x089F0A`）与槽 `0x3F048`/vec `0x1B` 跳板 `0x080BD4`→`0x089CF2`，确认 `0x08AEB0←0x08AE78←0x08AE2C`；调度入口静态闭环，三候选实际写 `06` 的触发仍 OPEN。R42-B 静态闭环 `0x1A2D82`（行基址 `0x8400+ch*0x50`，只读 `entry+0x3E`/读写 `entry+0x28`，返回 r4==0 放行填充块）；B 段跨宽度 store 普查无覆盖 `0x8423` 的写者。R42-C 静态闭环 gate5AB0 bit0 置位到任务 2 入口 `0x1200AC` 直调 `0x1204AC`/`0x14E6E2` 两站（另候选 `0x21ABC4`/清位 `0x21AB9A`），更正 `0x1706C4` 测 bit0。验证：`audit_assertions.py` **211 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` **70/71**（唯一失败 PARITY `Flash长忙虚拟时序` LB2 虚拟耗时窗抖动，单独干净重跑 `probe_flash_longbusy.py` **13/13 PASS**（`done=(6164,92)`），`gate_r42.log` 如实记录，下一轮复跑）。
 
-## Round 43（2026-12-26）
+### Round 43（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；纯静态 + 既有工件回放，0 例新 QEMU）：新增 `probe_r43_triple_static.py`（18 PASS / 0 FAIL / 3 INFO / 3 STATIC），报告 [`results/analysis/r43_triple_static.md`](results/analysis/r43_triple_static.md)。R43-A 解码 A 段第二表 `0x0E3E30` 12 项（MA..MO 共用 `0x08AE2C`，SS/QQ/UQ/US/UU/qa→`0x08B036..0x08B100`），A 镜像对表基址/`0x08AEB0`/`0x08AEB4`/`0x08AE78` 字面量引用均 0（`0x08AE2C` 6 处全为表 ptr 字段），表 reader 与 `0x08AEB4` 入口仍 OPEN。R43-B `0x9F58F4A4` 全 B 段仅 1 处字面量引用 `0x14E624`（同函数 `0x14E622`）；`0x50000104` 5 处字面量：`0x40248`+`stb 0x7F` 早期写候选、`0x1204A6`/`0x1751FE btstl u4=2`（bit1）、`0x17ABA2`/`0x17AC2E btsth u4=4`（bit4）。R43-C `0x0ACAFE..0x0ACB2E` 24 条含两 `int #0x40`：`0x0ACB16`（r12=0xEC,r5=8）与 `0x0ACB2C`（r4=8,r5=0,r12=0xE9=sys_sta_tsk(8,0)），R41-C 受控工件 24 PC 含两 trap 站命中。验证：`audit_assertions.py` **212 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r43.log`，GATE_EXIT=0）。
 
-## Round 44（2026-12-26）
+### Round 44（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；R44-A 1 例 B 自然启动，R44-B/C 纯静态 0 例新 QEMU）：新增 `probe_r44_a_bdyn.py`（7 PASS / 0 FAIL / 5 INFO / 2 STATIC，1 例自然启动 10,855,765 步未截断 tick=800）、`probe_r44_bc_static.py`（24 PASS / 0 FAIL / 1 INFO / 4 STATIC），报告 [`results/analysis/r44_a_bdyn.md`](results/analysis/r44_a_bdyn.md)、[`r44_bc_static.md`](results/analysis/r44_bc_static.md)。R44-A：`0x40250 stb` 命中 1 次（step 166，r0=0x50000104、r1=0x7F，末态读回 0x7F，`gpio 0x7000000A=0x0A`）；`0x1204A6 btstl u4=2` 命中 1 次（bit1=1）→ `0x1204AC` 命中 0（跳过）；`0x14E6E2 borl #1` 命中 1 次（`u8[0x9F58F4A4]=1`）；`0x9F58F4A4` watch 两笔写：`0x40384` 同值零初始化、`0x14E6B4` 00→01（函数 `0x14E622` 内 `ldi:8 #1` 后 `stb`）；`0x1751FE` 命中 1，`0x17ABA2/0x17AC2E` 命中 0。R44-B：`0x0E3E30` 是 `0x0E3C5C` 起连续 51 项描述符表的第 39 项（`0x0E3E30=0x0E3C5C+39×12`；MA..MO→`0x08AE2C`、SS..qa→`0x08B036..0x08B100`），两个 reader `0x0898AA`/`0x089AD2` 都以 `ldi:20 0x0E3C5C` 为基址，`0x08AE2C` 的 5 个调用点均紧跟 `call/call:d @r12`。R44-C：A 侧 vec 0x40 槽 `0xFFEFC`→`0x0FE3C0`，svc 表基址 `0x0FE3B8`，0xE9→`0x0FEA38`（sys_sta_tsk）、0xEC→`0x0FEC28`（sys_ref_tsk）、0xE8→`0x0FEC08`（sys_get_tid），默认桩 `0x0FE3B8/0x0FE3BC=ret:d`；`0x0FEA38`/`0x0FEC28` 与 B `0x414C8`/`0x417EC` 指令级同构（常量映射 A `0x45980/0x459F1` ↔ B `0x68000000/0x68000131`）。结论与边界见 `KNOWN_ISSUES.md` Round 44 补充记录。
 
-## Round 45（2026-12-26）
+### Round 45（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；R45-A 1 例 A 侧受控配方 QEMU，R45-B/C 纯静态 0 例新 QEMU）：新增 `probe_r45_a_task8_tcb.py`（11 PASS / 0 FAIL / 10 INFO / 1 STATIC）、`probe_r45_bc_static.py`（18 PASS / 0 FAIL / 4 STATIC），报告 [`results/analysis/r45_a_task8_tcb.md`](results/analysis/r45_a_task8_tcb.md)、[`r45_bc_static.md`](results/analysis/r45_bc_static.md)。R45-A：受控 `inject-vec 0x19` @1,500,000 + 槽 `0x3F040` 预置下，`0x0ACB0C` bit7 唯一一次 @15,061,548 → `ref_tsk_trap 0x0ACB16` → `ldi_svcE9` → `sta_tsk_trap 0x0ACB2C` → `0x0ACB2E` reglog `r12=0`（sys_sta_tsk(8,0) 成功）→ `task8_entry 0x0ACC32` @15,061,848（+92 步）；TCB8 从 trap 前 `w2=0x10` 变 `0x00010004`、`w0/w1=0x459A0`（队列哨兵），栈块非 0，PC 已回 `0x0FE510`；trace 16M 步上限截断（止 15,999,951）。R45-B：`btsth #4`=bit6（更正 R43-B），`0x17AC10`/`0x17AB8E` 四相握手（清/置 GPIO `0x7000000A` bit4、等 `0x50000104` bit6），`0x17AB8E` 尾 `dly(10)` 死循环不返回；两函数仅被 `0x17AC50` UI 回调 state2/3/4 调用，自然 B 启动 10,855,765 步回放两站 0 命中。R45-C：`0x14E622` 按 16 位序号差与 0x8000 选主/备 bank（`0x9F58F3C0`/`0x9F58F430`），28 项表 `0x1C2AA0` 复制/置 flag，再按 flag 做默认门控位/模板/清零；`0x14E6C6` 实读 `0x9F58F4A5`（flag[1]，更正 R44-A 标签）；唯一调用者任务 2 `0x1200E0`。验证：`audit_assertions.py` **216 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r45.log`，GATE_EXIT=0）。结论与边界见 `KNOWN_ISSUES.md` Round 45 补充记录。
 
-## Round 46（2026-12-26）
+### Round 46（2026-12-26）
 
 三路窄化单问（未改 C/H、未重建；纯静态 + 既有工件回放，0 例新 QEMU）：新增 `probe_r46_triple_static.py`（254 PASS / 0 FAIL / 4 INFO），报告 [`results/analysis/r46_triple_static.md`](results/analysis/r46_triple_static.md)。R46-A：`0x14E834` 按 arg=0/1 装载两 bank，`0xAA55` 头第二字序号经 `0x14E88E sth` 写 `u16[0x9F58F4A0+2*arg]` 并置 `u8[0x9F58F4DC+arg]=1`；`0x9F58F4A0` 字面量 7 处、`0x9F58F4A2` 仅 `0x14E648`；序号 `sth` 写站点共 3 处（`0x14E88E`/`0x14EA5C`/`0x14EB7C`），后两者为 old+1 更新且需 `0x14E602` 返回非 0。R46-B：`0x0AD4F4` 按 `0x3F8C6` 五字+`0x41A5F` 选 r5=1/2 注册 `0xACAFE`；`0xACAFE` bit7 路径 ref_tsk(8)==0x10 → sta_tsk(8,0)，bit7=0 路径走 `0xAD56C`/`0xAD408`/`borh #4`；R41-C 回放 fn_0xAD4F4 entry=1/pcs=29、fn_0x0ACAFE entry=316/pcs=24，R45-A 回放 bit7_path@15,061,548 → task8_entry@15,061,848。R46-C：gate A `0x17A71A` 六条件（含 `0x9F5A106B != 2`）与 gate B `0x17A78C` 五条件（含 `0x9F5A106B == 2`、`0x9F5A0D00+0x3EE=0x9F5A10EE==0`）互补；gate A 供 state1/2/3、gate B 供 state4；状态字 `u32[0x9F59F8B8]` 9 处字面量/6 处写站点（0 两次 + state1..4 setter `0x17B852`/`0x17B8AC`/`0x17B964`/`0x17BA4C`）。验证：`audit_assertions.py` **217 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` **71/71 全绿（0 SKIP，0 失败）**（`gate_r46.log`，GATE_EXIT=0）。结论与边界见 `KNOWN_ISSUES.md` Round 46 补充记录。
 
-## Round 47（2026-12-26）
+### Round 47（2026-12-26）
 
 三路窄化复核 + R46 口径更正（未改 C/H、未重建；纯静态 + 既有报告核对，0 例新 QEMU）：新增 `probe_r47_reconcile_static.py`（**242 PASS / 0 FAIL / 3 INFO / 2 STATIC**），报告 [`results/analysis/r47_reconcile_static.md`](results/analysis/r47_reconcile_static.md)。R47-A：`0x120F44` 返回 0 当且仅当 `u16[0x9F5A31F8/31F4/31EC]` 全 0 且 `u8[0x50000107]` bit6=0（字面量 11 处）；D442 bit5 写者复核（置位 `0x15CA04`/`0x15CD3A`/`0x15CE38`，清位 `0x15CA08`/`0x15CBAE`/`0x15CD44`/`0x15CE3C`；既有 `probe_d442_event22_chain.py` 28/28 自然链 `0x843E→0x15CD3A` 已闭环，R46 口径更正）；D453 53 处字面量直接写者仅 `0x18C88C borh#1`/`0x18C890 bandh#0xE` 操作 bit0，bit6 直接写者仍未定位。R47-B：定位 A106B=2 写者 `0x1644CA`（`r10=0x9F5A0D00`+`r13=0x36B`，函数 `0x164468`：`[GP+0xCC]==0`、`[GP+0x62]==0x1002`、`u16[0x9F5B4A98]==0x90F0`→r0=2，否则 1；`0x9F5B4A98` 仅 `0x16446A`/`0x16C2A0` 两直接引用，`0x90F0` 另见 `0x17D06C` 另一 `0x1002` 处理函数）；复核 `0x170818`（0，`[r8]==1 && r10!=0`）/`0x170838`（1，`[r8]!=1`）/`0x198038`（0）；A10EE 写者 `0x17D010=1`（`0x17BAEE` 返回 0 即 `u32[0x9F59EEC4]==0xC`）与 `0x199042=0`（`u8[D00+0x3F0]==0` 后）分支补齐，7 处字面量引用均只读。R47-C：`0x14E602` 不是校验算法，而是调用 SDRAM `0x9F58C012` 的 flash 记录区编程包装（源 ROM `0x28156E`；兄弟 `0x14E5F0`→`0x9F58BF8A` 擦除），`0x14EA40`/`0x14EB60` 的 `beq` 判的是其返回码；R46 报告已同步更正。验证：`audit_assertions.py` **218 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` **71/71 全绿（0 SKIP，0 失败）**（`gate_r47.log`，GATE_EXIT=0）。结论与边界见 `KNOWN_ISSUES.md` Round 47 补充记录。
 
-## Round 48（2026-12-26）
+### Round 48（2026-12-26）
 
 单路深度取证（未改 C/H、未重建；2 例 B 侧 QEMU）：新增 `probe_r48_b_ipc_poll.py`（**59 PASS / 0 FAIL / 2 INFO / 4 STATIC**），报告 [`results/analysis/r48_b_ipc_poll.md`](results/analysis/r48_b_ipc_poll.md)（专题报告 211 篇，另含 README）。要点：统一 DeepSeek 交接包地址口径——`0x0EE162 + 0x40000 = 0x12E162` 是函数入口（`enter #8`），`0x0EE16E + 0x40000 = 0x12E16E` 落在 `0x12E16C ldi:32 #0x9F58DA85,r12` 的立即数字段内、不是指令/call 边界；全镜像直接 call 扫描确认调用 `0x12E162` 的唯一站点是主循环 `0x12DFBE call:d 0x12E162`（延迟槽 `0x12DFC0 stb`），无 i32 字面量指针。静态 + 2 例 `d300-b` 动态闭环：`0x12F77A`（st=1）将 cmd02 首字节 `0x02` 写入 `0x9F58DA83`，`0x12E1EC` 将 `DA84→c7c`、`DA83→sum`；watch 实测 `st=0x14` 置位 `0x12E546` / 清 0 `0x12FDA6` → `DA84` 于 `0x12E140` 写 `0x01` → `DA83 00→02 @0x12F780` → `c7c 97→01 @0x12E2F4` → `sum 00→02 @0x12E2FE` → `sum 1A→FF @0x12F848`，最终 `~c7c=0xFE`；reglog `0x12DFBE` 两命中分别位于初始 TX 01 前与 FF 后 `00`/poll `01` 之间（r0=0x13/r8=0x62，steps 192,365→697,079,426）。对照例 FF 后回 `0x00` 时 B 续发 cmd01 完整载荷 `03 31 31 31 68 00 00`，证明 `st=1` 的 `0x01` 是续帧 poll 而非清 c7c 指令。验证：`audit_assertions.py` **219 探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` **71/71 全绿（0 SKIP，0 失败）**（`gate_r48.log`，GATE_EXIT=0）。结论与边界见 `KNOWN_ISSUES.md` Round 48 补充记录。
 
-## Round 49（2026-12-26）
+### Round 49（2026-12-26）
 
 A 侧 cmd02 应答接收链/长度门/校验门动态复核（未改 C/H、未重建；4 例双机 QEMU）：新增 `probe_r49_a_ipc_ack_gate.py`（**51 PASS / 0 FAIL / 4 INFO / 1 STATIC**），报告 [`results/analysis/r49_a_ipc_ack_gate.md`](results/analysis/r49_a_ipc_ack_gate.md)（专题报告 212 篇，另含 README）。要点：A 侧 `0x0ACFF4` 初始化 `[0x41848]=2`，RX ISR `0x0AD2E4..F6` 在 `count==len` 时把末字节同时累加到 `[0x4184C]` 与 `[0x41848]`；长度门 `0x0AD304..314` 要求 `count==len+[0x41848]-1`，校验门 `0x0AD316..324` 要求累加和 `==0xFF`，否则 `0x0AD322` 置 `0x41A56 |=0x09`；RLT50 回调 `0x0AD442` 置 `0x41A56 |=0x0C`。动态：natural 双机 B 回 `00×9 FE` 时 `[0x41848] 0x0002→0x0100`（目标 264 vs 计数 10），`0x0AD316/322` 0 命中，FE 后约 2.5s 由 RLT50 触发 `0x02` 重试，纠正 handover §23/26“到 `0x0AD31A` 比较失败”；subst_ff `2→0x0101`（目标 265）仍 0 命中；11 字节合成帧 `synth_fe`（FE→00+FE）在 count=10 命中 `0x0AD316 r0=0xFE`→`0x0AD322 0x41A56 0x20→0x29` 并重试，`synth_ff`（FE→00+FF）命中 `r0=0xFF` 通过并进入 cmd01 载荷 `03 31 31 31 68 00 00`。补 255/256 个 0x00 的反事实因 `0x41952+count` 在 count≥0x104 写 `0x41A56`/`0x41A5B` 越界污染已废弃。验证：`audit_assertions.py` **220 探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` 71/71 全绿（gate_r49.log，GATE_EXIT=0）。结论与边界见 `KNOWN_ISSUES.md` Round 49 补充记录。
 
-## Round 50（2026-12-26）
+### Round 50（2026-12-26）
 
 全双工 1 字节 SPI 移位寄存器对齐与双固件 `cmd 0x02` 自然通过（`qemu-fr/hw/fr/nikon_d300.c` 新增默认关闭开关 `D300_A_UART3_TX_ANY_RX=1`，已增量重编；3 例双机 QEMU）：新增 `probe_r50_spi_duplex.py`（**43 PASS / 0 FAIL / 3 INFO**），报告 [`results/analysis/r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md)（专题报告 213 篇，另含 README）。要点：彻底闭合 R48/R49 三项遗留——A↔B 为 **1 字节全双工 SPI 移位寄存器**（Clock 0 `A->02 / B->01` 碰撞字节进 A `[0x41A63]` 与 B `c7c=[DA84]`，Clock 9 `A->00 / B->[DA81]=00` 保持 `[0x41848]=2`，Clock 10 `A->00 / B->~01=FE` → `0x01+0xFE=0xFF`），`cmd_b + (~cmd_b & 0xFF) == 0xFF` 为协议设计而非固件缺陷；B `0x12E6F8`/`0x12E674` 以 `0x80`/`0x40` 标记维护重发队列。动态：`spi_duplex_ff`（首次）与 `spi_duplex_pure`（**零合成字节**，首次撞 `st=0x0d` 后第 2 次）均命中 `0x0AD316 r0=0xFF r1=0x0A r4=0xFE r11=0x41848 r12=0x41844`，通过后零 `0x02` 重试，B 进入 `st=0x07`；负对照 `neg_no_any_rx` 证实未开 `D300_A_UART3_TX_ANY_RX=1` 时 `0x0AD316` 0 命中。验证：`audit_assertions.py` **221 探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh` **71/71 全绿（0 SKIP，0 失败）**（`gate_r50.log`）。结论与边界见 `KNOWN_ISSUES.md` Round 50 补充记录。
 
