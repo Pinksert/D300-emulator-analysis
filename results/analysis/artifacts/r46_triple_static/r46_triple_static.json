@@ -1,0 +1,161 @@
+{
+ "meta": {
+  "probe": "probe_r46_triple_static.py",
+  "round": "46-A/B/C",
+  "note": "纯静态镜像译码 + 既有工件回放，0 例新 QEMU"
+ },
+ "a": {
+  "lit_9F58F4A0": [
+   "0x14E640",
+   "0x14E888",
+   "0x14E8FE",
+   "0x14EA1E",
+   "0x14EA50",
+   "0x14EB3E",
+   "0x14EB70"
+  ],
+  "lit_9F58F4A2": [
+   "0x14E648"
+  ],
+  "lit_9F58F4DC": [
+   "0x14E892",
+   "0x14E8F4",
+   "0x14EA5E",
+   "0x14EB7E"
+  ],
+  "call_0x14E834": [
+   "0x14E638/call:d",
+   "0x14E63C/call:d"
+  ],
+  "lit_0x14E622": [
+   "0x1200DA"
+  ],
+  "seq_sth_writers": [
+   "0x14E88E",
+   "0x14EA5C",
+   "0x14EB7C"
+  ]
+ },
+ "b": {
+  "fn_0xAD4F4": {
+   "entry_hits": 1,
+   "pcs_hit": 29,
+   "first": "0x0AD4F4",
+   "last": "0x0AD530"
+  },
+  "fn_0x0ACAFE": {
+   "entry_hits": 316,
+   "pcs_hit": 24,
+   "first": "0x0ACAFE",
+   "last": "0x0ACB2E"
+  },
+  "r45_counts": {
+   "vec40_dispatch": 30,
+   "sys_sta_tsk": 2,
+   "stub_entry": 317,
+   "stub_call": 317,
+   "cb_0ad430": 1,
+   "sys_ref_tsk": 2,
+   "W1_slot_write": 316,
+   "fn_acafe_entry": 315,
+   "bit7_btsth": 315,
+   "bit7_path": 1,
+   "ref_tsk_trap": 1,
+   "ldi_svcE9": 1,
+   "sta_tsk_trap": 1,
+   "after_sta_trap": 1,
+   "task8_entry": 1
+  },
+  "r45_first": {
+   "vec40_dispatch": 44729,
+   "sys_sta_tsk": 749917,
+   "stub_entry": 1500002,
+   "stub_call": 1500014,
+   "cb_0ad430": 1500015,
+   "sys_ref_tsk": 1500099,
+   "W1_slot_write": 1500196,
+   "fn_acafe_entry": 1866151,
+   "bit7_btsth": 1866155,
+   "bit7_path": 15061548,
+   "ref_tsk_trap": 15061553,
+   "ldi_svcE9": 15061644,
+   "sta_tsk_trap": 15061646,
+   "after_sta_trap": 15061756,
+   "task8_entry": 15061848
+  },
+  "r45_reglog_0xACB2E": {
+   "steps": 15061756,
+   "r0": "0x00000010",
+   "r1": "0x00000010",
+   "r4": "0x00000008",
+   "r5": "0x00000000",
+   "r12": "0x00000000",
+   "r13": "0x00000000",
+   "ps": "0x00100004"
+  },
+  "literal_refs_0xAD4F4": [
+   "0x0AD4E8"
+  ]
+ },
+ "c": {
+  "gate_A_callers": [
+   "0x17A61C",
+   "0x17ACAA",
+   "0x17AD06",
+   "0x17AD58"
+  ],
+  "gate_B_callers": [
+   "0x17A6C4",
+   "0x17ADA0"
+  ],
+  "lit_9F59F8B8": [
+   "0x17A614",
+   "0x17A6BC",
+   "0x17A868",
+   "0x17A91E",
+   "0x17AC80",
+   "0x17B84C",
+   "0x17B8A6",
+   "0x17B95E",
+   "0x17BA2A"
+  ],
+  "state_writers": {
+   "0_via_A": "0x17A61A",
+   "0_via_B": "0x17A6C2",
+   "1": "0x17B852",
+   "2": "0x17B8AC",
+   "3": "0x17B964",
+   "4": "0x17BA4C"
+  },
+  "gate_A_conditions": [
+   "0x120F44()==0",
+   "0x9F58D453 bit6==0",
+   "u8[0x84A2]!=0",
+   "sys_pol_flg(7,2,2)==0",
+   "0x9F58D442 bit5==1",
+   "u8[0x9F5A106B]!=2"
+  ],
+  "gate_B_conditions": [
+   "u8[0x9F5A106B]==2",
+   "u8[0x9F5A10EE]==0",
+   "0x120F44()==0",
+   "u8[0x84A2]!=0",
+   "sys_pol_flg(7,2,2)==0"
+  ]
+ },
+ "summary": {
+  "pass": 254,
+  "fail": 0,
+  "infos": 4,
+  "static": 0,
+  "local_qemu_runs": 0,
+  "A_insn": 100,
+  "B_insn": 100,
+  "C_insn": 100
+ },
+ "open_items": [
+  "R46-A：0x14E602 校验算法与 0x9F58F4A0/A2 两个序号在运行期自然启动中的实际数值/跨 bank 切换未动态观测（0 例新 QEMU）。",
+  "R46-B：0xACAFE bit7=0 路径（0xAD56C/0xAD408/borh#4）尚无动态命中工件；0x0AD4F4 的 5 字判据运行期自然值未观测。",
+  "R46-C：0x120F44 被调函数、0x9F58D453 bit6 / 0x9F58D442 bit5 与 u8[0x9F5A106B]/0x9F5A10EE 写者未定位；gate A/B 的自然命中未动态回放。"
+ ]
+}

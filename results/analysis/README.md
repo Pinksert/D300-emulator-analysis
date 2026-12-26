@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-25） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 208 篇（含本 README；专题报告 207 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 209 篇（含本 README；专题报告 208 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r45_*` 子目录） | 72 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r46_*` 子目录） | 72 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 207 篇报告）
+## 主题索引（全部 208 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -432,3 +432,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | [r45_a_task8_tcb.md](r45_a_task8_tcb.md) | 11 PASS / 0 FAIL / 10 INFO / 1 STATIC | 1 例 A 侧受控配方 QEMU（`inject-vec 0x19`+槽预置，16M 步截断）：bit7→ref_tsk→sys_sta_tsk(8,0) 返回点 `r12=0` 成功，TCB8 `0x10`→`0x00010004`、`task8_entry 0x0ACC32` +92 步命中 1 次 |
 | [r45_bc_static.md](r45_bc_static.md) | 18 PASS / 0 FAIL / 4 STATIC | 纯静态+回放（0 例新 QEMU）：`btsth #4`=bit6 更正；`0x17AB8E`/`0x17AC10` 四相握手且仅 UI 回调 `0x17AC50` state2/3/4 调用，自然启动不触发；`0x14E622` 28 项双 bank 指针表恢复 + flag 缺省初始化，`0x14E6C6` 实读 `0x9F58F4A5`（更正 R44-A 标签） |
+
+## Round 46 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r46_triple_static.md](r46_triple_static.md) | 254 PASS / 0 FAIL / 4 INFO | 纯静态+既有工件回放（0 例新 QEMU）：`0x14E834` 记录头序号写 `u16[0x9F58F4A0+2*arg]`（3 个 sth 写站点）；`0x0AD4F4`/`0x0ACAFE` 函数体与 R41-C/R45-A 回放闭环；gate A `0x17A71A` 六条件与 gate B `0x17A78C` 五条件互补（`0x9F5A0D00+0x3EE=0x9F5A10EE`），状态字 `0x9F59F8B8` 6 处写站点 |
