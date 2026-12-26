@@ -61,8 +61,11 @@ typedef struct Ctr5cSock {
     int fd;
     bool byte_mode;
     bool rx_in_flight;
+    bool vec20_on;
+    bool tx_irq_on;
     uint8_t irq_vec;
     uint8_t irq_lvl;
+    uint8_t vec20_lvl;
     uint32_t tx_kicks;
     uint32_t rx_bytes;
     uint8_t rx_fifo[IPC_RX_FIFO_SZ];
@@ -70,6 +73,7 @@ typedef struct Ctr5cSock {
     unsigned rx_tail;
     unsigned rx_count;
     QEMUTimer *rx_timer;
+    QEMUTimer *tx_timer;
 } Ctr5cSock;
 
 static Ctr5cSock ctr5c_sock = { .fd = -1 };
@@ -166,6 +170,16 @@ static void ctr5c_connect_sock(const char *path)
                   ctr5c_sock.irq_vec, ctr5c_sock.irq_lvl);
 }
 
+static void ctr5c_tx_done_cb(void *opaque)
+{
+    uint8_t st = 0;
+    (void)opaque;
+    cpu_physical_memory_read(0x9F58DA86u, &st, 1);
+    if (st >= 8 && st != 0x14) {
+        ctr5c_raise_irq();
+    }
+}
+
 static void ctr5c_rx_poll(void *opaque)
 {
     uint8_t buf[IPC_MAX_PAY + 4];
@@ -189,6 +203,16 @@ static void ctr5c_rx_poll(void *opaque)
     }
     if (ctr5c_sock.byte_mode) {
         ctr5c_feed_next_byte();
+    }
+    if (ctr5c_sock.vec20_on) {
+        uint8_t da85 = 0;
+        cpu_physical_memory_read(0x9F58DA85u, &da85, 1);
+        if (da85 == 1 || da85 == 3) {
+            CPUState *cs = qemu_get_cpu(0);
+            if (cs != NULL) {
+                fr_request_irq(cpu_env(cs), 0x20u, ctr5c_sock.vec20_lvl);
+            }
+        }
     }
     if (ctr5c_sock.rx_timer != NULL) {
         timer_mod(ctr5c_sock.rx_timer,
@@ -260,9 +284,25 @@ static void d300_ctr5c_write(void *opaque, hwaddr off, uint64_t val,
                 /* 真机逐字节 TX (0x12E1AA / 0x12F7C6): 读取 dmovb #97 (0x61) 发送 1 字节 */
                 uint8_t txb = d300_evt_get_tx_byte();
                 ssize_t sent = send(ctr5c_sock.fd, &txb, 1, MSG_DONTWAIT);
-                qemu_log_mask(LOG_UNIMP,
-                              "D300-CTR5C: IPC TX byte #%u val=0x%02x sent=%zd\n",
-                              ctr5c_sock.tx_kicks, txb, sent);
+                {
+                    uint8_t st = 0, sub = 0, idx = 0, cmdb = 0, c7c = 0;
+                    cpu_physical_memory_read(0x9F58DA86u, &st, 1);
+                    cpu_physical_memory_read(0x9F58DA85u, &sub, 1);
+                    cpu_physical_memory_read(0x9F58DA7Fu, &idx, 1);
+                    cpu_physical_memory_read(0x9F58DA80u, &cmdb, 1);
+                    cpu_physical_memory_read(0x9F58DA7Cu, &c7c, 1);
+                    qemu_log_mask(LOG_UNIMP,
+                                  "D300-CTR5C: IPC TX byte #%u val=0x%02x sent=%zd st=0x%02x sub=0x%02x idx=0x%02x cmd=0x%02x c7c=0x%02x\n",
+                                  ctr5c_sock.tx_kicks, txb, sent, st, sub, idx, cmdb, c7c);
+                }
+                if (ctr5c_sock.tx_irq_on && ctr5c_sock.tx_timer != NULL) {
+                    uint8_t st = 0;
+                    cpu_physical_memory_read(0x9F58DA86u, &st, 1);
+                    if (st >= 8 && st != 0x14) {
+                        timer_mod(ctr5c_sock.tx_timer,
+                                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+                    }
+                }
                 ctr5c_sock.rx_in_flight = false;
                 if (ctr5c_sock.rx_count > 0 && ctr5c_sock.rx_timer != NULL) {
                     timer_mod(ctr5c_sock.rx_timer,
@@ -335,6 +375,16 @@ void d300_add_ctr5c(MachineState *machine, hwaddr base)
             ctr5c_sock.irq_vec = ctr5c_sock.byte_mode ? IPC_VEC_RX_SM : 0;
         }
         ctr5c_sock.irq_lvl = lvl_env ? (uint8_t)strtoul(lvl_env, NULL, 0) : 1;
+        ctr5c_sock.vec20_on = d300_env_on("D300_CTR5C_VEC20");
+        ctr5c_sock.tx_irq_on = d300_env_on("D300_CTR5C_TX_IRQ");
+        if (ctr5c_sock.tx_irq_on && ctr5c_sock.tx_timer == NULL) {
+            ctr5c_sock.tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                               ctr5c_tx_done_cb, NULL);
+        }
+        {
+            const char *v20l = getenv("D300_CTR5C_VEC20_LVL");
+            ctr5c_sock.vec20_lvl = v20l ? (uint8_t)strtoul(v20l, NULL, 0) : 0x08;
+        }
         ctr5c_connect_sock(sock_path);
         if (ctr5c_sock.rx_timer == NULL) {
             ctr5c_sock.rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
