@@ -29,10 +29,10 @@
 ### 序号 `sth` 写站点（共 3 处，不断言唯一写者）
 
 - `0x14E88E`：`0x14E834` 头路径直写，值来自 `0x14E868` 读入的 `r6`（记录第二字）。
-- `0x14EA5C`（`0x14E966` 函数内）：`0x14EA1C ldi #1,r1` + `0x14EA24 eor` 选另一 bank 序号，`0x14EA28 lduh` 读旧值、`0x14EA2C add #1`、`0x14EA5A lsl #1`、`0x14EA5C sth r0,r1` 提交；提交前 `0x14EA34 ldi:32 #0x14E602,r12` + `call:d`，`0x14EA3E cmp #0,r4` 后 `0x14EA40 beq -> 0x14EA82`（校验返回 0 则不写）；写后 `0x14EA5E..0x14EA66` 同样把 `0x9F58F4DC+idx` 置 1。
+- `0x14EA5C`（`0x14E966` 函数内）：`0x14EA1C ldi #1,r1` + `0x14EA24 eor` 选另一 bank 序号，`0x14EA28 lduh` 读旧值、`0x14EA2C add #1`、`0x14EA5A lsl #1`、`0x14EA5C sth r0,r1` 提交；提交前 `0x14EA34 ldi:32 #0x14E602,r12` + `call:d`（Round 47 更正：`0x14E602` 是调用 SDRAM `0x9F58C012` 的 flash 记录区**编程包装**，不是校验算法），`0x14EA3E cmp #0,r4` 后 `0x14EA40 beq -> 0x14EA82`（编程返回 0 则不写）；写后 `0x14EA5E..0x14EA66` 同样把 `0x9F58F4DC+idx` 置 1。
 - `0x14EB7C`（`0x14EA8C` 同构函数内）：`0x14EB3C..0x14EB7C` 与上者逐指令同构（`0x14EB44 eor`、`0x14EB48 lduh`、`0x14EB4C add #1`、`0x14EB54 ldi #0x14E602`、`0x14EB5E cmp #0,r4`、`0x14EB60 beq -> 0x14EBA2`、`0x14EB7C sth`、`0x14EB7E..0x14EB86 stb`）。
 
-**结论（证据分级）**：静态可证 `0x9F58F4A0` 区有三个序号写站点；`0x14E834` 按 `arg=0/1` 从 `0xAA55` 记录头取序号写入对应 bank，`0x14E966`/`0x14EA8C` 在两个 bank 间做旧序号+1 的提交更新并配合 `0x9F58F4DC` 有效位。`0x14E602` 的校验算法、运行期自然启动时两个序号的实际值与跨 bank 切换未动态观测（本轮 0 例新 QEMU），不写成已证运行结论。
+**结论（证据分级）**：静态可证 `0x9F58F4A0` 区有三个序号写站点；`0x14E834` 按 `arg=0/1` 从 `0xAA55` 记录头取序号写入对应 bank，`0x14E966`/`0x14EA8C` 在两个 bank 间做旧序号+1 的提交更新并配合 `0x9F58F4DC` 有效位。`0x14E602` 是 ROM 薄包装，调用 SDRAM `0x9F58C012` 的 flash 记录区编程例程（Round 47 口径更正，见 `r47_reconcile_static.md`）；运行期自然启动时两个序号的实际值与跨 bank 切换未动态观测（本轮 0 例新 QEMU），不写成已证运行结论。
 
 ## R46-B：A 侧 `0x0AD4F4` / `0x0ACAFE` 函数体执行与返回路径（承接 R41-C 遗留）
 
@@ -107,6 +107,13 @@
 ## 边界与遗留
 
 - 本轮未改 C/H，未重建；`audit_assertions.py qemu-fr/tools`：217 个探针 0 FAIL / 75 条既有 WARN；干净 `gate_all.sh` 复跑结果见 `gate_r46.log` 与 KNOWN_ISSUES 基线。
-- R46-A 遗留：`0x14E602` 校验算法、`0x9F58F4A0/A2` 运行期实际数值与跨 bank 切换；`0x14E834` 的 0x1C 表项累加分支业务含义。
+- R46-A 遗留：`0x14E602` flash 记录区编程包装的 SDRAM `0x9F58C012` 内部实现/返回码（Round 47 口径更正）、`0x9F58F4A0/A2` 运行期实际数值与跨 bank 切换；`0x14E834` 的 0x1C 表项累加分支业务含义。
 - R46-B 遗留：`0xACAFE` bit7=0 路径（0xAD56C/0xAD408/borh#4）无动态命中工件；`0x0AD4F4` 的 r5=1/2 分支选择未在 R41-C 回放 pcs_hit 中记录；`0x0AD4CC`/`0x0AD58E`/`0x0AD67C` 内部实现未展开。
 - R46-C 遗留：`0x120F44` 被调函数语义、`0x9F58D453` bit6/`0x9F58D442` bit5 及 `u8[0x9F5A106B]`/`u8[0x9F5A10EE]` 写者未定位；gate A/B 与 state setter 的自然命中未动态回放。
+
+---
+
+## Round 47 口径更正（2026-12-26，见 `r47_reconcile_static.md`）
+
+- **`0x14E602` 不是校验算法**：ROM wrapper 只做 `ldi:32 #0x9F58C012,r12; call r12`（SDRAM 记录区 flash 编程，源 ROM `0x28156E`）；兄弟 `0x14E5F0` 调 `0x9F58BF8A`（擦除，源 ROM `0x2814E6`）。R46-A 中“校验返回/校验算法”均指该 flash 编程包装的返回码。
+- **R46-C 的 4 项遗留已在 R47 回查/补齐**：`0x120F44` 四条件返回逻辑静态冻结；D442 bit5 写者既有 `probe_d442_event22_chain.py` 28/28 与 `d442_event22_chain.md` 已动态闭环（自然置位点 `0x15CD3A borh #2,r9`，`0x42→0x62`）；A106B=2 写者定位 `0x1644CA`（`r10=D00+r13=0x36B`，`u16[0x9F5B4A98]==0x90F0` 分支写 2/1）；A10EE 写者 `0x17D010=1`（`u32[0x9F59EEC4]==0xC`）与 `0x199042=0` 分支条件已补齐。D453 bit6 直接写者仍未定位（直接字面量写者 `0x18C88C`/`0x18C890` 只动 bit0）。

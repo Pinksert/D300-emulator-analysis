@@ -438,3 +438,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r46_triple_static.md](r46_triple_static.md) | 254 PASS / 0 FAIL / 4 INFO | 纯静态+既有工件回放（0 例新 QEMU）：`0x14E834` 记录头序号写 `u16[0x9F58F4A0+2*arg]`（3 个 sth 写站点）；`0x0AD4F4`/`0x0ACAFE` 函数体与 R41-C/R45-A 回放闭环；gate A `0x17A71A` 六条件与 gate B `0x17A78C` 五条件互补（`0x9F5A0D00+0x3EE=0x9F5A10EE`），状态字 `0x9F59F8B8` 6 处写站点 |
+
+## Round 47 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r47_reconcile_static.md](r47_reconcile_static.md) | 242 PASS / 0 FAIL / 3 INFO / 2 STATIC | 纯静态+既有报告核对（0 例新 QEMU）：`0x120F44` 四条件返回逻辑冻结；D442 bit5 写者复核并纠正 R46（既有 `probe_d442_event22_chain.py` 28/28 自然链 `0x843E→0x15CD3A` 已闭环）；D453 直接字面量写者仅 `0x18C88C`/`0x18C890` 动 bit0，bit6 仍 OPEN；**定位 A106B=2 写者 `0x1644CA`**（`u16[0x9F5B4A98]==0x90F0`→2，否则 1）并补齐 A10EE `0x17D010=1`/`0x199042=0` 分支；`0x14E602` 更正为 flash 记录区编程包装（SDRAM `0x9F58C012`），不是校验算法 |

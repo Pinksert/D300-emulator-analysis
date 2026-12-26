@@ -1,0 +1,154 @@
+{
+ "meta": {
+  "probe": "probe_r47_reconcile_static.py",
+  "round": "47-A/B/C",
+  "note": "纯静态镜像译码 + 既有报告核对，0 例新 QEMU"
+ },
+ "a": {
+  "fn_120F44": {
+   "u16_checks": [
+    "0x9F5A31F8",
+    "0x9F5A31F4",
+    "0x9F5A31EC"
+   ],
+   "mmio_check": "u8[0x50000107] bit6 (btsth #4 mask 0x40)",
+   "returns_1_if": "any u16 nonzero OR mmio bit6==1",
+   "returns_0_if": "all three u16==0 AND mmio bit6==0",
+   "literal_refs": [
+    "0x17A71E",
+    "0x17A7B2",
+    "0x205E80",
+    "0x2064C4",
+    "0x2154F8",
+    "0x216D2E",
+    "0x216FC6",
+    "0x222238",
+    "0x222334",
+    "0x231824",
+    "0x250AA6"
+   ]
+  },
+  "d442": {
+   "literal_refs": 70,
+   "bit5_set_sites": {
+    "0x15CA04": "borh #2,r8 (r8=D442)",
+    "0x15CD3A": "borh #2,r9 (r9=D442; 2026-12-22 natural chain)",
+    "0x15CE38": "borh #2,r9 (r9=D442; alternate 0x843E branch)"
+   },
+   "bit5_clear_sites": {
+    "0x15CA08": "bandh #0xD,r8",
+    "0x15CBAE": "bandh #0xD,r9",
+    "0x15CD44": "bandh #0xD,r9",
+    "0x15CE3C": "bandh #0xD,r9"
+   },
+   "prior_dynamic": "probe_d442_event22_chain.py 28/28 (2026-12-22)"
+  },
+  "d453": {
+   "literal_refs": 53,
+   "direct_literal_bitops": [
+    "0x18C88C borh #0x1",
+    "0x18C890 bandh #0xE"
+   ],
+   "bit6_direct_writes": [],
+   "status": "direct literal writers touch bit0 only (0x18C88C/0x18C890); bit6 direct writer not located; indirect/helper writer open"
+  }
+ },
+ "b": {
+  "A106B_literal_refs": [
+   "0x164600",
+   "0x166BE8",
+   "0x168092",
+   "0x168824",
+   "0x16973C",
+   "0x16E990",
+   "0x16F876",
+   "0x16FA02",
+   "0x170812",
+   "0x170832",
+   "0x171058",
+   "0x1730EE",
+   "0x1752C2",
+   "0x1753C8",
+   "0x175476",
+   "0x17A776",
+   "0x1961EE",
+   "0x198030",
+   "0x19BB48",
+   "0x19BF76",
+   "0x216D80",
+   "0x216F08",
+   "0x21701A",
+   "0x217026",
+   "0x217088",
+   "0x218B2C",
+   "0x218F50",
+   "0x219414",
+   "0x219724",
+   "0x21CF48",
+   "0x247C2E",
+   "0x24836E",
+   "0x24860E",
+   "0x248BE4",
+   "0x249500",
+   "0x249BEA"
+  ],
+  "A106B_writers": {
+   "0x1644CA": "r10=D00 + r13=0x36B; value=2 iff u16[0x9F5B4A98]==0x90F0 else 1 (guarded by u32[GP+0xCC]==0 && u16[GP+0x62]==0x1002)",
+   "0x170818": "0 ([r8]==1 && r10!=0)",
+   "0x170838": "1 ([r8]!=1)",
+   "0x198038": "0 (init routine 0x198004)"
+  },
+  "A106B2_writer": "0x1644CA",
+  "A106B2_gate": "u32[0x9F59EE68+0xCC]==0 && u16[0x9F59EE68+0x62]==0x1002 && u16[0x9F5B4A98]==0x90F0",
+  "0x90F0_refs": [
+   "0x1644A2",
+   "0x17D0A0",
+   "0x17D0C8"
+  ],
+  "A10EE_literal_refs": [
+   "0x217032",
+   "0x247C3C",
+   "0x24837C",
+   "0x24861C",
+   "0x248BF2",
+   "0x24950E",
+   "0x249BF8"
+  ],
+  "A10EE_writers": {
+   "0x17D010": "1 (0x17BAEE returns 0 i.e. u32[0x9F59EEC4]==0xC)",
+   "0x199042": "0 (after u8[D00+0x3F0]==0)"
+  },
+  "d00_36b_writes": [
+   "0x1644CA"
+  ],
+  "d00_3ee_writes": [
+   "0x17D010",
+   "0x199042"
+  ]
+ },
+ "c": {
+  "0x14E5F0": "st dr1; enter #4; ldi:32 #0x9F58BF8A,r12; call r12; leave; ld dr1; ret (erase wrapper)",
+  "0x14E602": "st dr1; enter #4; ldi:32 #0x9F58C012,r12; call r12; leave; ld dr1; ret (program wrapper; source ROM 0x28156E)",
+  "0x14E614": "st dr1; ldi:32 #0x9F58BCF2,r12; call r12; ld dr1; ret (main upgrade)",
+  "refs_14E5F0": 9,
+  "refs_14E602": 17,
+  "refs_14E614": 1,
+  "r46_correction": "R46-A called 0x14E602 a checksum algorithm; corrected to flash record-region program wrapper (SDRAM 0x9F58C012)."
+ },
+ "summary": {
+  "pass": 242,
+  "fail": 0,
+  "infos": 3,
+  "static": 2,
+  "local_qemu_runs": 0,
+  "A_insn": 40,
+  "B_insn": 60,
+  "C_insn": 40
+ },
+ "open_items": [
+  "R47-A：0x9F58D453 bit6 直接写者仍未定位（53 处字面量引用；仅直接字面量写者 0x18C88C/0x18C890 操作 bit0；自然值 0x00）。",
+  "R47-B：A106B=2 写者 0x1644CA 已定位，但前置 u16[0x9F5B4A98]==0x90F0 的上游来源未定位（该地址直接字面量仅 2 处，均为清 0；0x90F0 立即数另见 0x17D06C 另一 0x1002 处理函数）；0x1644CA 路径未做新 QEMU 动态实跑。",
+  "R47-C：0x14E602 已更正为 flash 记录区编程包装；SDRAM 0x9F58C012 内部实现/返回码细节未在 ROM 镜像内静态展开。",
+  "R46 其余遗留（0x9F58F4A0/A2 运行期数值、0xACAFE bit7=0 动态、gate 自然命中）与 6 个 OPEN 项继续挂账。"
+ ]
+}
