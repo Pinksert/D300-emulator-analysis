@@ -1086,6 +1086,7 @@ typedef struct D300AUart {
     uint8_t tx_vec;
     uint8_t tx_lvl;
     int tx_irq_en;
+    int tx_any_rx;
     int tx_ack_pending;
     QEMUTimer *tx_timer;
 } D300AUart;
@@ -1108,7 +1109,7 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
                       (unsigned long long)u->base, rx, d300_a_uart_rx_count(u));
         if (u->tx_timer && u->tx_irq_en && u->tx_ack_pending) {
-            if (rx == 0x00u && (u->regs[0x02] & 0x10u)) {
+            if ((u->tx_any_rx || rx == 0x00u) && (u->regs[0x02] & 0x10u)) {
                 timer_mod(u->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 2000000LL);
             } else if (rx != 0x00u) {
                 u->tx_ack_pending = 0;
@@ -1684,9 +1685,10 @@ static void d300_a_init(MachineState *machine)
         uart3->tx_vec = (vs && vs[0]) ? (uint8_t)strtoul(vs, NULL, 0) : 0x13u;
         uart3->tx_lvl = (ls && ls[0]) ? (uint8_t)strtoul(ls, NULL, 0) : 1u;
         uart3->tx_irq_en = 1;
+        uart3->tx_any_rx = d300_env_on("D300_A_UART3_TX_ANY_RX");
         uart3->tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_tx_cb, uart3);
-        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x00090]: TX IRQ enabled vec=0x%02x lvl=%u\n",
-                      uart3->tx_vec, uart3->tx_lvl);
+        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x00090]: TX IRQ enabled vec=0x%02x lvl=%u any_rx=%d\n",
+                      uart3->tx_vec, uart3->tx_lvl, uart3->tx_any_rx);
     }
     if (d300_env_on("D300_A_TICK")) {
         D300ATick *t = g_new0(D300ATick, 1);

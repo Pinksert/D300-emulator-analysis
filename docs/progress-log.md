@@ -472,3 +472,12 @@
 - 验证：新增 `probe_r49_a_ipc_ack_gate.py`（**51 PASS / 0 FAIL / 4 INFO / 1 STATIC**，真实运行退出 0）且 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **220 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）71/71 全绿（gate_r49.log，GATE_EXIT=0）；未改 C/H、未重建。清理：已清理 ~/d300work 非保留临时目录/trace 与 /tmp/r49*、scripts/_exp_r49*、qemu-fr/tools/__pycache__；~/d300work 由 2.2G 降至 88M（保留 B3000112.bin、ctx_*.raw、gate_*.log），释放约 2.1G 内部空间（vhdx 未自动收缩）。
 - 遗留：`[0x41848]` 2→`0x0100/0x0101` 导致长度门 264/265 与 10 字节响应不符的协议/模型归因；长度门自增前 count 需第 11 字节而 B 仅 10 字节的口径差；A 期望 `0xFF` 与 B `~c7c=0xFE` 的协议约定/真实双机互操作；R48 及前轮遗留继续挂账。
 
+## Round 50（2026-12-26）
+
+- 全双工 1 字节 SPI 移位寄存器对齐与双固件 `cmd 0x02` 自然通过（`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1`，增量重编零警告；3 例双机 QEMU）：
+  - 根因：A↔B 为 1 字节全双工 SPI 移位寄存器（B `dmovb #97` 预装 MISO 供下一时钟移出）。Clock 0 `A->02 / B->01`（碰撞字节同时进 A `[0x41A63]` 与 B `c7c=[DA84]`），Clock 1..8 `00×8`，Clock 9 `A->00 / B->[DA81]=00`（落在 A `cnt=9 == [0x41844]`，`[0x41848]` 保持 `0x0002`），Clock 10 `A->00 / B->~01=FE`（落在 A `cnt=10 == 9+2-1`，`0x01+0xFE=0xFF` 通过 `0x0AD316`，B `st=7` 清 `st=0` 并 `set_flg(3, 0x10)`）。
+  - 队列机制：`0x12E6F8`/`0x12E674` 以 `0x80`/`0x40` 标记管理队列 `0x9F58D500`；`cmd 0x02` 碰撞获胜完成时仅出队获胜项 `0x02`，原有 `0x01` 继续重发。
+  - 动态：`spi_duplex_ff`（首次）与 `spi_duplex_pure`（零合成字节，首次撞 `st=0x0d` 后第 2 次）均捕获完整 11 时钟 `cmd02`（MISO=`01 00×9 fe`），命中 `0x0AD316 r0=0xFF r1=0x0A r4=0xFE r11=0x41848 r12=0x41844`，通过后零 `0x02` 重试；负对照 `neg_no_any_rx` 证实未开 `D300_A_UART3_TX_ANY_RX=1` 时 `0x0AD316` 0 命中。
+- 验证：新增 `probe_r50_spi_duplex.py`（**43 PASS / 0 FAIL / 3 INFO**，真实运行退出 0）且 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **221 个探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r50.log`）。
+- 遗留：把 1B SPI 移位寄存器模式作为 `--spi-duplex` 选项合入 `d300_ab_bridge.py` 并打通 `cmd 0x02` 后 B 续发 `cmd 0x01` 时的 A 时钟驱动，以推进至 `cmd 0x03+`；`0x12E6F8` 全部调用方与 `0x07` 入队条件。
+

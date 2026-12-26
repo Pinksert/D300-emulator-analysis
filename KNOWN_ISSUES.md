@@ -13,13 +13,13 @@
 |---|---|---|
 | 唯一运行时 | QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）；`emu/frbox` 仅作只读 Oracle | [`README.md`](README.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh`，Round 36 复跑 `gate_r36.log`：**71/71 全绿**（`env -u QEMU VDISPLAY=47 VDISPLAY2=49`）；Round 37 复跑 `gate_r37.log`：**71/71 全绿**（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）；Round 38 复跑 `gate_r38.log`：**71/71 全绿**（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）；Round 39 复跑 `gate_r39.log`：**71/71 全绿**（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）；Round 40 复跑 `gate_r40.log`：**71/71 全绿**（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）；Round 41 复跑 `gate_r41.log`：**71/71 全绿**（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）；Round 43 复跑 `gate_r43.log`：**71/71 全绿**（`GATE_EXIT=0`）；Round 44 复跑 `gate_r44.log`：**71/71 全绿**（`GATE_EXIT=0`）；Round 45 复跑 `gate_r45.log`：**71/71 全绿**（`GATE_EXIT=0`）；Round 46 复跑 `gate_r46.log`：**71/71 全绿**（`GATE_EXIT=0`）；Round 47 复跑 `gate_r47.log`：**71/71 全绿**（`GATE_EXIT=0`）；Round 48 复跑 `gate_r48.log`：**71/71 全绿**（`GATE_EXIT=0`）71/71 全绿（gate_r49.log，GATE_EXIT=0）） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：220 个工具 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；干净环境 `env -u QEMU bash qemu-fr/tools/gate_all.sh`，Round 36–49 均 71/71；Round 50 复跑 `gate_r50.log`：**71/71 全绿**（0 SKIP，0 失败）） | `gate_all.sh`、[`README.md`](README.md) |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：221 个工具 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **212 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r49_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 49（2026-12-26，A 侧 cmd02 应答接收链/长度门/校验门动态复核；未改 C/H、未重建；4 例双机 QEMU）：`probe_r49_a_ipc_ack_gate.py` 51 PASS / 0 FAIL / 4 INFO / 1 STATIC；静态 `0x0ACFF4` 初始化 `[0x41848]=2`、`0x0AD2E4..F6` 末字节同时累加 `0x4184C/0x41848`、`0x0AD304..314` 长度门条件 `count==len+[0x41848]-1`、`0x0AD316..324` 校验 `0xFF` 门与 `0x0AD442 |=0x0C`。动态：natural B 回 `00×9 FE` → `[0x41848] 2→0x100`、门限目标 264 vs count10，`0x0AD316/322` 0 命中，RLT50 触发 `0x02` 重试；subst_ff `2→0x101` 仍 0 命中；11 字节合成帧 `synth_fe` 在 count10 命中 `0x0AD316 r0=FE`→`0x0AD322 0x20→0x29` 重试；`synth_ff r0=FF` 通过并进入 cmd01 载荷 `03 31 31 31 68 00 00`；纠正 handover §23/26 自然帧未到 `0x0AD31A`；补字节实验因 `0x41952+count` 在 count≥0x104 越界写 `0x41A56`/`0x41A5B` 已废弃。审计 220 探针 0 FAIL/75 WARN；干净 `gate_all.sh` 71/71（`gate_r49.log`） | `git log` |
+| 专题报告 | **213 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r50_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 50（2026-12-26，全双工 1 字节 SPI 移位寄存器对齐与 `cmd 0x02` 自然通过；`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1`；3 例双机 QEMU）：`probe_r50_spi_duplex.py` **43 PASS / 0 FAIL / 3 INFO**；闭合 R48/R49 三项遗留（Clock 0 `A->02/B->01`、Clock 9 `A->00/B->[DA81]=00`、Clock 10 `A->00/B->~01=FE` → `0x01+0xFE=0xFF`）；`spi_duplex_ff`（首次）与 `spi_duplex_pure`（零合成字节，第 2 次）均命中 `0x0AD316 r0=0xFF r1=0x0A r4=0xFE` 且通过后零重试；负对照 `neg_no_any_rx` 0 命中；审计 221 探针 0 FAIL/75 WARN；干净 `gate_all.sh` 71/71（`gate_r50.log`） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -51,6 +51,7 @@
   `0x11/0x22/0x41` 尾部字节语义未证实，不能把差异直接判成固件 bug。
 - **Round 48 B 侧 IPC 补充**：主循环 `0x12DFBE call:d 0x12E162` 是 TX #24 `0x01` 的唯一直接 caller；本巡检以 `FF → 00 01 → cmd02` 两例 `d300-b` 动态确认 `c7c=0x01` 来自 `[DA84]=0x01`、响应 `0xFE=~0x01`（详见文末 Round 48 补充记录）；A 侧接受逻辑与真实双机互操作仍未闭环。
 - **Round 49 A 侧 IPC 补充**：自然双机 B 回 `00×9 FE` 时 A 侧 `[0x41848]` 由 2 被末字节累加为 `0x0100`，长度门 `0x0AD304..0x0AD314` 目标 264 vs 实际计数 10，直接跳过 `0x0AD316/0x0AD322`，2.5s 重试由 RLT50 `0x0AD442` 置 `0x41A56|=0x0C`；11 字节合成帧（FE→00+FE/FF）实测校验门语义 `==0xFF` 通过/否则 `|=0x09`；补字节反事实受 RX 缓冲越界（`0x41952+count` 写 `0x41A56`/`0x41A5B`）污染已废弃（`r49_a_ipc_ack_gate.md`）。
+- **Round 50 全双工 SPI 闭环**：确认 A↔B 实为 **1 字节全双工 SPI 移位寄存器**（Clock 0 `A->02 / B->01` 碰撞字节进 A `[0x41A63]` 与 B `c7c=[DA84]`，Clock 9 `A->00 / B->[DA81]=00` 保持 `[0x41848]=2`，Clock 10 `A->00 / B->~01=FE` → `0x01+0xFE=0xFF`）；`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1` 后，零合成字节 `spi_duplex_pure` 与 `spi_duplex_ff` 均自然通过 `0x0AD316` 且零重试（`r50_spi_duplex.md`）。
 - 详见 [`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)、
   [`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)、
   [`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)。
@@ -668,4 +669,13 @@
   - **方法学陷阱**：早先补 255/256 个 `0x00` 顶计数的反事实会因 RX 缓冲 `0x41952+count` 在 `count=0x104` 写入 `0x41A56`、`count=0x109` 写入 `0x41A5B` 而污染 flag/state，已废弃；正式探针改用 11 字节合成帧并在 4 例断言门限时 count=10 且 `[0x41848]` 未被改写。
 - **验证**：新增 `probe_r49_a_ipc_ack_gate.py`（**51 PASS / 0 FAIL / 4 INFO / 1 STATIC**，真实运行退出 0）且 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **220 探针 0 FAIL / 75 条既有 WARN**；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）71/71 全绿（gate_r49.log，GATE_EXIT=0）；未改 C/H、未重建。清理：已清理 ~/d300work 非保留临时目录/trace 与 /tmp/r49*、scripts/_exp_r49*、qemu-fr/tools/__pycache__；~/d300work 由 2.2G 降至 88M（保留 B3000112.bin、ctx_*.raw、gate_*.log），释放约 2.1G 内部空间（vhdx 未自动收缩）。
 - **遗留**：`[0x41848]` 初值 2 被末字节累加为 `0x0100/0x0101` 导致长度门期望 264/265 字节与 10 字节响应严重不符（协议/固件本意或模型状态问题未定）；长度门用自增前 count 使 `[0x41848]=2/len=9` 时需第 11 字节才通过而 B 只有 10 字节；A 校验和期望 `0xFF` 与 B `~c7c=0xFE` 的协议约定与真实双机互操作；B 侧 `0x12E0F8`/`st=0x14` 等 R48 遗留继续挂账。
+
+## Round 50 补充记录（2026-12-26，全双工 1 字节 SPI 移位寄存器对齐与 `cmd 0x02` 自然通过；`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1`；3 例双机 QEMU）
+
+- **R50（`r50_spi_duplex.md`，43 PASS / 0 FAIL / 3 INFO；3 例双机 QEMU）**：
+  - **静态闭环**：B `st=4`（`0x12F84E..0x12F860`）校验和通过后 `dmovb #97` 预装 `[0x9F58DA81]`（响应长度 0）并置 `st=5`；`st=5`（`0x12F8BC..0x12F8D6`）计算 `~c7c` 预装并置 `st=7`/`sub=3`；`st=7`（`0x12F952..0x12F964`）再等一时钟后清 `st=0` 并 `set_flg(3, 0x10)`；`0x12E2F4`/`0x12E2FE` 拷贝 `c7c=[DA84]`、`sum=[DA83]`，与 Clock 0 碰撞字节构成恒等式 `cmd_b + (~cmd_b & 0xFF) == 0xFF`。`0x12E6F8`/`0x12E674` 以 `0x80`（在队）/`0x40`（重发 pending）管理队列 `0x9F58D500`，解释了 `cmd 0x02` 获胜后 `cmd 0x01` 仍被继续发出的原因。
+  - **模型补强**：`qemu-fr/hw/fr/nikon_d300.c` 新增**默认关闭**开关 `D300_A_UART3_TX_ANY_RX=1`（仅在 `D300_A_UART3_TX_IRQ=1` 且显式开启时生效）；此前 `rx != 0x00` 会清 `tx_ack_pending`，导致 Clock 0 碰撞（`A->0x02, B->0x01`）后 A 停止续发。已增量重编 `/home/poohfch/qemu/build-fr/qemu-system-fr`（零警告）。
+  - **动态**：`spi_duplex_ff`（1B MISO 锁存 + 初始 cmd01 后 `FF`）第 1 次、`spi_duplex_pure`（**零合成字节**）第 2 次均捕获完整 11 时钟 `cmd02`（MISO=`01 00×9 fe`），命中 `0x0AD316 r0=0xFF r1=0x0A r4=0xFE r11=0x41848 r12=0x41844`，通过后零 `0x02` 重试，B 进入 `st=0x07` 发送 `0xFE`；负对照 `neg_no_any_rx`（`TX_ANY_RX=0`）无法完成 11 时钟 `cmd02` 且 `0x0AD316` 0 命中。
+- **验证**：新增 `probe_r50_spi_duplex.py`（**43 PASS / 0 FAIL / 3 INFO**，真实运行退出 0）且 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **221 个探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r50.log`）。
+- **遗留**：将 1B SPI 移位寄存器模式作为 `--spi-duplex` 选项合入 `d300_ab_bridge.py` 并解决 `cmd 0x02` 后 B 继续发起 `cmd 0x01` 时 A 的时钟驱动，以推进至 `cmd 0x03+`；`0x12E6F8` 全部调用方为何在 `cmd 0x01` 完成后仍保留/重发 `0x01` 及 `0x07` 入队条件。
 

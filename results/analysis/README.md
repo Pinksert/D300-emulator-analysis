@@ -457,3 +457,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | [r49_a_ipc_ack_gate.md](r49_a_ipc_ack_gate.md) | 51 PASS / 0 FAIL / 4 INFO / 1 STATIC | 4 例双机 QEMU（`d300-a`+`d300-b`）：A 侧 `[0x41848]` 初值 2、`0x0AD2E4..F6` 末字节同时累加 `0x4184C/0x41848`、长度门 `count==len+[0x41848]-1`、校验门 `sum==0xFF` 否则 `0x0AD322 |=0x09`；natural `00×9 FE` 使 `reg48 2→0x100`（目标 264 vs count10）跳过校验门、由 RLT50 `0x0AD442 |=0x0C` 触发 `0x02` 重试；subst_ff `2→0x101` 仍 0 命中；11 字节合成 `synth_fe` 命中 `r0=FE`→`0x20→0x29` 重试、`synth_ff` 命中 `r0=FF` 通过并收 cmd01 载荷；补字节反事实因 `0x41952+count` 越界写 `0x41A56`/`0x41A5B` 废弃 |
 
+## Round 50 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r50_spi_duplex.md](r50_spi_duplex.md) | 43 PASS / 0 FAIL / 3 INFO | 3 例双机 QEMU（`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1`）：闭环 A↔B 为 1 字节全双工 SPI 移位寄存器（Clock 0 `A->02/B->01`、Clock 9 `A->00/B->[DA81]=00`、Clock 10 `A->00/B->~01=FE` → `0x01+0xFE=0xFF`）；`spi_duplex_ff` 首次、`spi_duplex_pure`（零合成字节）第 2 次自然命中 `0x0AD316 r0=0xFF` 且通过后零 `0x02` 重试；负对照 `neg_no_any_rx` `0x0AD316` 0 命中 |
+

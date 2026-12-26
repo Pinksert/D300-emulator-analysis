@@ -1,0 +1,760 @@
+{
+  "round": "R50",
+  "pass": 43,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态:B 0x12F84E cmp 校验和 0xFF",
+      "ok": true,
+      "detail": "[('0x12f84c', 'ldi:8', 49152), ('0x12f84e', 'cmp', 43520), ('0x12f850', 'bne', 58112)]"
+    },
+    {
+      "name": "静态:B 0x12F854 dmovb #97 发 [DA81]",
+      "ok": true,
+      "detail": "[('0x12f84c', 'ldi:8', 49152), ('0x12f84e', 'cmp', 43520), ('0x12f850', 'bne', 58112), ('0x12f852', 'ldub', 1536), ('0x12f854', 'dmovb', 6656), ('0x12f856', 'ldub', 1536), ('0x12f858', 'ldub', 1536), ('0x12f85a', 'add', 42496), ('0x12f85c', 'stb', 5632), ('0x12f85e', 'ldi:8', 49152), ('0x12f860', 'stb', 5632), ('0x12f862', 'ldi:32', 40832)]"
+    },
+    {
+      "name": "静态:B 0x12F85E..60 置 st=5",
+      "ok": true,
+      "detail": "[('0x12f84c', 'ldi:8', 49152), ('0x12f84e', 'cmp', 43520), ('0x12f850', 'bne', 58112), ('0x12f852', 'ldub', 1536), ('0x12f854', 'dmovb', 6656), ('0x12f856', 'ldub', 1536), ('0x12f858', 'ldub', 1536), ('0x12f85a', 'add', 42496), ('0x12f85c', 'stb', 5632), ('0x12f85e', 'ldi:8', 49152), ('0x12f860', 'stb', 5632), ('0x12f862', 'ldi:32', 40832)]"
+    },
+    {
+      "name": "静态:B 0x12F8C2 eor 计算 ~c7c",
+      "ok": true,
+      "detail": "[('0x12f8bc', 'ldub', 1536), ('0x12f8be', 'ldi:8', 49152), ('0x12f8c0', 'add2', 42240), ('0x12f8c2', 'eor', 39424), ('0x12f8c4', 'extub', 38800)]"
+    },
+    {
+      "name": "静态:B 0x12F8CE 置 st=7",
+      "ok": true,
+      "detail": "[('0x12f8bc', 'ldub', 1536), ('0x12f8be', 'ldi:8', 49152), ('0x12f8c0', 'add2', 42240), ('0x12f8c2', 'eor', 39424), ('0x12f8c4', 'extub', 38800), ('0x12f8c6', 'ldi:8', 49152), ('0x12f8c8', 'ldi:32', 40832), ('0x12f8ce', 'stb', 5632), ('0x12f8d0', 'ldi:8', 49152), ('0x12f8d2', 'stb', 5632), ('0x12f8d4', 'mov', 35584), ('0x12f8d6', 'dmovb', 6656)]"
+    },
+    {
+      "name": "静态:B 0x12F8D6 dmovb #97 发 ~c7c",
+      "ok": true,
+      "detail": "[('0x12f8bc', 'ldub', 1536), ('0x12f8be', 'ldi:8', 49152), ('0x12f8c0', 'add2', 42240), ('0x12f8c2', 'eor', 39424), ('0x12f8c4', 'extub', 38800), ('0x12f8c6', 'ldi:8', 49152), ('0x12f8c8', 'ldi:32', 40832), ('0x12f8ce', 'stb', 5632), ('0x12f8d0', 'ldi:8', 49152), ('0x12f8d2', 'stb', 5632), ('0x12f8d4', 'mov', 35584), ('0x12f8d6', 'dmovb', 6656)]"
+    },
+    {
+      "name": "静态:B 0x12F95A 清 st=0 并 0x12F964 int #0x40 set_flg(3,0x10)",
+      "ok": true,
+      "detail": "[('0x12f952', 'ldi:8', 49152), ('0x12f954', 'ldi:32', 40832), ('0x12f95a', 'stb', 5632), ('0x12f95c', 'ldi:8', 49152), ('0x12f95e', 'ldi:8', 49152), ('0x12f960', 'ldi:8', 49152), ('0x12f962', 'extsb', 38784), ('0x12f964', 'int', 7936)]"
+    },
+    {
+      "name": "静态:B 0x12E674 检查队列项 bit0x80/0x40",
+      "ok": true,
+      "detail": "[('0x12e69a', 'btsth', 35072), ('0x12e69c', 'beq:d', 61952), ('0x12e69e', 'ldi:8', 49152), ('0x12e6a0', 'mov', 35584), ('0x12e6a2', 'ldi:32', 40832), ('0x12e6a8', 'call:d', 40720), ('0x12e6aa', 'mov', 35584), ('0x12e6ac', 'mov', 35584), ('0x12e6ae', 'add', 41984), ('0x12e6b0', 'btsth', 35072), ('0x12e6b2', 'bne', 58112), ('0x12e6b4', 'add', 41984), ('0x12e6b6', 'bandh', 33024), ('0x12e6b8', 'bra', 57344)]"
+    },
+    {
+      "name": "静态:B 0x12E6F8 已在队则置 0x40 重发标记",
+      "ok": true,
+      "detail": "[('0x12e718', 'btsth', 35072), ('0x12e71a', 'bne', 58112), ('0x12e71c', 'ldi:32', 40832), ('0x12e722', 'ldi:32', 40832), ('0x12e728', 'call:d', 40720), ('0x12e72a', 'mov', 35584), ('0x12e72c', 'add', 41984), ('0x12e72e', 'borh', 37120), ('0x12e730', 'ldi:8', 49152), ('0x12e732', 'ldi:8', 49152), ('0x12e734', 'ldi:8', 49152), ('0x12e736', 'extsb', 38784), ('0x12e738', 'int', 7936), ('0x12e73a', 'nop', 40864), ('0x12e73c', 'bra', 57344), ('0x12e73e', 'add', 41984), ('0x12e740', 'borh', 37120), ('0x12e742', 'ldi:8', 49152)]"
+    },
+    {
+      "name": "静态:B 0x12E2F4 c7c=[DA84] / 0x12E2FE sum=[DA83]",
+      "ok": true,
+      "detail": "[('0x12e2ec', 'ldub', 1536), ('0x12e2ee', 'ldi:32', 40832), ('0x12e2f4', 'stb', 5632), ('0x12e2f6', 'ldub', 1536), ('0x12e2f8', 'ldi:32', 40832), ('0x12e2fe', 'stb', 5632)]"
+    },
+    {
+      "name": "静态:A 0x0AD316..0x0AD322 校验门 ==0xFF 跳过失败写",
+      "ok": true,
+      "detail": "[('0xad316', 'ldub', 1536), ('0xad318', 'ldi:8', 49152), ('0xad31a', 'cmp', 43520), ('0xad31c', 'beq', 57856), ('0xad31e', 'ldi:20', 39680), ('0xad322', 'borl', 36864)]"
+    },
+    {
+      "name": "静态:A 0x0AD386 收尾调用 0x0AD408(2,0)",
+      "ok": true,
+      "detail": "[('0xad384', 'ldi:8', 49152), ('0xad386', 'call:d', 55296), ('0xad388', 'ldi:8', 49152)]"
+    },
+    {
+      "name": "静态:协议校验恒等式 cmd_b + (~cmd_b & 0xFF) == 0xFF",
+      "ok": true,
+      "detail": "{'0x0': 255, '0x1': 255, '0x7': 255}"
+    },
+    {
+      "name": "静态:nikon_d300.c 含默认关开关 D300_A_UART3_TX_ANY_RX",
+      "ok": true,
+      "detail": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/hw/fr/nikon_d300.c"
+    },
+    {
+      "name": "spi_duplex_ff: QEMU 双机运行无错误",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "spi_duplex_ff: 捕获完整 11 时钟 cmd02 窗口",
+      "ok": true,
+      "detail": "c02_idx=0 xfers=14"
+    },
+    {
+      "name": "spi_duplex_ff: Clock 0 MISO=0x01 (碰撞字节)",
+      "ok": true,
+      "detail": "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "spi_duplex_ff: Clock 1..9 MISO=00×9 (含 resp_len=00)",
+      "ok": true,
+      "detail": "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "spi_duplex_ff: Clock 10 MISO=0xFE (~0x01)",
+      "ok": true,
+      "detail": "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "spi_duplex_ff: A 命中 0x0AD316 校验门",
+      "ok": true,
+      "detail": "hits=1"
+    },
+    {
+      "name": "spi_duplex_ff: 0x0AD316 r0==0xFF (0x01+0xFE)",
+      "ok": true,
+      "detail": "0xff"
+    },
+    {
+      "name": "spi_duplex_ff: 0x0AD316 r1==0x0A (count=10)",
+      "ok": true,
+      "detail": "0xa"
+    },
+    {
+      "name": "spi_duplex_ff: 0x0AD316 r4==0xFE (原始末字节)",
+      "ok": true,
+      "detail": "0xfe"
+    },
+    {
+      "name": "spi_duplex_ff: 0x0AD316 r11==0x41848 / r12==0x41844",
+      "ok": true,
+      "detail": "r11=0x41848 r12=0x41844"
+    },
+    {
+      "name": "spi_duplex_ff: 0x0AD322 校验失败写为 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "spi_duplex_ff: cmd02 通过后无 0x02 重试",
+      "ok": true,
+      "detail": "retries=0"
+    },
+    {
+      "name": "spi_duplex_ff: B 进入 st=0x07 发送 0xFE",
+      "ok": true,
+      "detail": "st7_hits=1"
+    },
+    {
+      "name": "spi_duplex_pure: QEMU 双机运行无错误",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "spi_duplex_pure: 捕获完整 11 时钟 cmd02 窗口",
+      "ok": true,
+      "detail": "c02_idx=12 xfers=25"
+    },
+    {
+      "name": "spi_duplex_pure: Clock 0 MISO=0x01 (碰撞字节)",
+      "ok": true,
+      "detail": "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "spi_duplex_pure: Clock 1..9 MISO=00×9 (含 resp_len=00)",
+      "ok": true,
+      "detail": "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "spi_duplex_pure: Clock 10 MISO=0xFE (~0x01)",
+      "ok": true,
+      "detail": "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "spi_duplex_pure: A 命中 0x0AD316 校验门",
+      "ok": true,
+      "detail": "hits=2"
+    },
+    {
+      "name": "spi_duplex_pure: 0x0AD316 r0==0xFF (0x01+0xFE)",
+      "ok": true,
+      "detail": "0xff"
+    },
+    {
+      "name": "spi_duplex_pure: 0x0AD316 r1==0x0A (count=10)",
+      "ok": true,
+      "detail": "0xa"
+    },
+    {
+      "name": "spi_duplex_pure: 0x0AD316 r4==0xFE (原始末字节)",
+      "ok": true,
+      "detail": "0xfe"
+    },
+    {
+      "name": "spi_duplex_pure: 0x0AD316 r11==0x41848 / r12==0x41844",
+      "ok": true,
+      "detail": "r11=0x41848 r12=0x41844"
+    },
+    {
+      "name": "spi_duplex_pure: 首次碰撞重试后第 2 次自然通过（0x0AD322<=1）",
+      "ok": true,
+      "detail": "attempts=2 fail_writes=1"
+    },
+    {
+      "name": "spi_duplex_pure: cmd02 通过后无 0x02 重试",
+      "ok": true,
+      "detail": "retries=0"
+    },
+    {
+      "name": "spi_duplex_pure: B 进入 st=0x07 发送 0xFE",
+      "ok": true,
+      "detail": "st7_hits=1"
+    },
+    {
+      "name": "neg_no_any_rx: QEMU 双机运行无错误",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "neg_no_any_rx: 关闭 TX_ANY_RX 时无法完成 11 时钟 cmd02",
+      "ok": true,
+      "detail": "c02_idx=None"
+    },
+    {
+      "name": "neg_no_any_rx: 关闭 TX_ANY_RX 时 0x0AD316 0 命中",
+      "ok": true,
+      "detail": "hits=0"
+    }
+  ],
+  "infos": [
+    [
+      "spi_duplex_ff",
+      "attempts=1 spi_xfers=14 retries_after=0 st7=1"
+    ],
+    [
+      "spi_duplex_pure",
+      "attempts=2 spi_xfers=25 retries_after=0 st7=1"
+    ],
+    [
+      "neg_no_any_rx",
+      "xfers=9 reg_hits=0"
+    ]
+  ],
+  "static": {
+    "identities": {
+      "0x0": 255,
+      "0x1": 255,
+      "0x7": 255
+    }
+  },
+  "dynamic": {
+    "spi_duplex_ff": {
+      "label": "spi_duplex_ff",
+      "send_ff": true,
+      "tx_any_rx": true,
+      "error": null,
+      "spi_xfers": [
+        {
+          "t": 5.408,
+          "mosi": 2,
+          "miso": 1,
+          "next": 0
+        },
+        {
+          "t": 5.411,
+          "mosi": 6,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.414,
+          "mosi": 1,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.417,
+          "mosi": 17,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.42,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.423,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.427,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.43,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.433,
+          "mosi": 229,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.436,
+          "mosi": 0,
+          "miso": 0,
+          "next": 254
+        },
+        {
+          "t": 5.439,
+          "mosi": 0,
+          "miso": 254,
+          "next": 254
+        },
+        {
+          "t": 5.941,
+          "mosi": 0,
+          "miso": 1,
+          "next": 3
+        },
+        {
+          "t": 7.443,
+          "mosi": 0,
+          "miso": 0,
+          "next": 1
+        },
+        {
+          "t": 9.945,
+          "mosi": 0,
+          "miso": 1,
+          "next": 3
+        }
+      ],
+      "c02_attempts": 1,
+      "c02_idx": 0,
+      "c02_win": [
+        {
+          "t": 5.408,
+          "mosi": 2,
+          "miso": 1,
+          "next": 0
+        },
+        {
+          "t": 5.411,
+          "mosi": 6,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.414,
+          "mosi": 1,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.417,
+          "mosi": 17,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.42,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.423,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.427,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.43,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.433,
+          "mosi": 229,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.436,
+          "mosi": 0,
+          "miso": 0,
+          "next": 254
+        },
+        {
+          "t": 5.439,
+          "mosi": 0,
+          "miso": 254,
+          "next": 254
+        }
+      ],
+      "retries_after_c02": 0,
+      "regs": [
+        {
+          "pc": 709398,
+          "r0": 255,
+          "r1": 10,
+          "r4": 254,
+          "r8": 268362,
+          "r11": 268360,
+          "r12": 268356,
+          "raw": "FR: REG pc=0x000ad316 ps=0x00010004 r0=0x000000ff r1=0x0000000a r2=0x00046d90 r3=0x00000fff r4=0x000000fe r5=0x00000004 r6=0x00000000 r7=0x00000000 r8=0x0004184a r9=0x0004184c r10=0x00041a63 r11=0x00041848 r12=0x00041844 r13=0x00041952 r14=0x00046118 r15=0x00046114（第 1 次 steps=4758613989）"
+        }
+      ],
+      "fail_writes_0ad322": [],
+      "b_st7_fe": [
+        "D300-CTR5C: IPC TX byte #44 val=0xfe sent=1 st=0x07 sub=0x03 idx=0x00 cmd=0x06 c7c=0x01"
+      ],
+      "b_ipc_count": 54
+    },
+    "spi_duplex_pure": {
+      "label": "spi_duplex_pure",
+      "send_ff": false,
+      "tx_any_rx": true,
+      "error": null,
+      "spi_xfers": [
+        {
+          "t": 5.365,
+          "mosi": 2,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.368,
+          "mosi": 6,
+          "miso": 1,
+          "next": 0
+        },
+        {
+          "t": 5.371,
+          "mosi": 1,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.374,
+          "mosi": 17,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.426,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 5.429,
+          "mosi": 0,
+          "miso": 0,
+          "next": 1
+        },
+        {
+          "t": 5.432,
+          "mosi": 0,
+          "miso": 1,
+          "next": 3
+        },
+        {
+          "t": 5.435,
+          "mosi": 0,
+          "miso": 0,
+          "next": 1
+        },
+        {
+          "t": 5.487,
+          "mosi": 229,
+          "miso": 1,
+          "next": 1
+        },
+        {
+          "t": 5.49,
+          "mosi": 0,
+          "miso": 1,
+          "next": 1
+        },
+        {
+          "t": 5.493,
+          "mosi": 0,
+          "miso": 1,
+          "next": 3
+        },
+        {
+          "t": 5.496,
+          "mosi": 0,
+          "miso": 0,
+          "next": 1
+        },
+        {
+          "t": 7.497,
+          "mosi": 2,
+          "miso": 1,
+          "next": 0
+        },
+        {
+          "t": 7.5,
+          "mosi": 6,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.503,
+          "mosi": 1,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.507,
+          "mosi": 17,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.51,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.513,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.516,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.519,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.522,
+          "mosi": 229,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.525,
+          "mosi": 0,
+          "miso": 0,
+          "next": 254
+        },
+        {
+          "t": 7.529,
+          "mosi": 0,
+          "miso": 254,
+          "next": 254
+        },
+        {
+          "t": 8.03,
+          "mosi": 0,
+          "miso": 1,
+          "next": 3
+        },
+        {
+          "t": 10.031,
+          "mosi": 0,
+          "miso": 0,
+          "next": 1
+        }
+      ],
+      "c02_attempts": 2,
+      "c02_idx": 12,
+      "c02_win": [
+        {
+          "t": 7.497,
+          "mosi": 2,
+          "miso": 1,
+          "next": 0
+        },
+        {
+          "t": 7.5,
+          "mosi": 6,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.503,
+          "mosi": 1,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.507,
+          "mosi": 17,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.51,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.513,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.516,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.519,
+          "mosi": 0,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.522,
+          "mosi": 229,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.525,
+          "mosi": 0,
+          "miso": 0,
+          "next": 254
+        },
+        {
+          "t": 7.529,
+          "mosi": 0,
+          "miso": 254,
+          "next": 254
+        }
+      ],
+      "retries_after_c02": 0,
+      "regs": [
+        {
+          "pc": 709398,
+          "r0": 5,
+          "r1": 11,
+          "r4": 0,
+          "r8": 268362,
+          "r11": 268360,
+          "r12": 268356,
+          "raw": "FR: REG pc=0x000ad316 ps=0x00010004 r0=0x00000005 r1=0x0000000b r2=0x00046d90 r3=0x00000fff r4=0x00000000 r5=0x00000004 r6=0x00000000 r7=0x00000000 r8=0x0004184a r9=0x0004184c r10=0x00041a63 r11=0x00041848 r12=0x00041844 r13=0x00041952 r14=0x00046118 r15=0x00046114（第 1 次 steps=4798086288）"
+        },
+        {
+          "pc": 709398,
+          "r0": 255,
+          "r1": 10,
+          "r4": 254,
+          "r8": 268362,
+          "r11": 268360,
+          "r12": 268356,
+          "raw": "FR: REG pc=0x000ad316 ps=0x00010004 r0=0x000000ff r1=0x0000000a r2=0x00046d90 r3=0x00000fff r4=0x000000fe r5=0x00000004 r6=0x00000000 r7=0x00000000 r8=0x0004184a r9=0x0004184c r10=0x00041a63 r11=0x00041848 r12=0x00041844 r13=0x00041952 r14=0x00046118 r15=0x00046114（第 2 次 steps=4939176549）"
+        }
+      ],
+      "fail_writes_0ad322": [
+        {
+          "step": 4798086292,
+          "addr": 268886,
+          "size": 1,
+          "old": 32,
+          "new": 41,
+          "pc": 709410
+        }
+      ],
+      "b_st7_fe": [
+        "D300-CTR5C: IPC TX byte #110 val=0xfe sent=1 st=0x07 sub=0x03 idx=0x00 cmd=0x06 c7c=0x01"
+      ],
+      "b_ipc_count": 82
+    },
+    "neg_no_any_rx": {
+      "label": "neg_no_any_rx",
+      "send_ff": true,
+      "tx_any_rx": false,
+      "error": null,
+      "spi_xfers": [
+        {
+          "t": 5.361,
+          "mosi": 2,
+          "miso": 1,
+          "next": 0
+        },
+        {
+          "t": 7.864,
+          "mosi": 2,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.867,
+          "mosi": 6,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.87,
+          "mosi": 1,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.922,
+          "mosi": 17,
+          "miso": 0,
+          "next": 0
+        },
+        {
+          "t": 7.925,
+          "mosi": 0,
+          "miso": 0,
+          "next": 1
+        },
+        {
+          "t": 7.928,
+          "mosi": 0,
+          "miso": 1,
+          "next": 3
+        },
+        {
+          "t": 9.93,
+          "mosi": 2,
+          "miso": 0,
+          "next": 1
+        },
+        {
+          "t": 9.933,
+          "mosi": 6,
+          "miso": 1,
+          "next": 0
+        }
+      ],
+      "c02_attempts": 0,
+      "c02_idx": null,
+      "c02_win": [],
+      "retries_after_c02": -1,
+      "regs": [],
+      "fail_writes_0ad322": [],
+      "b_st7_fe": [],
+      "b_ipc_count": 37
+    }
+  }
+}
