@@ -1,0 +1,217 @@
+{
+ "meta": {
+  "probe": "probe_r44_a_bdyn.py",
+  "round": "44-A",
+  "note": "1 例自然启动 QEMU（B3000112.bin 原样）；不改 C/H"
+ },
+ "static": {
+  "site_40248": [
+   {
+    "pc": "0x00040248",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1342177540,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    }
+   },
+   {
+    "pc": "0x0004024E",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 127,
+     "ri": 1
+    }
+   },
+   {
+    "pc": "0x00040250",
+    "mn": "stb",
+    "vals": {
+     "op1": 1,
+     "op2": 6,
+     "rj": 0,
+     "ri": 1
+    }
+   },
+   {
+    "pc": "0x00040252",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1342177796,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    }
+   },
+   {
+    "pc": "0x00040258",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 9,
+     "ri": 1
+    }
+   },
+   {
+    "pc": "0x0004025A",
+    "mn": "stb",
+    "vals": {
+     "op1": 1,
+     "op2": 6,
+     "rj": 0,
+     "ri": 1
+    }
+   },
+   {
+    "pc": "0x0004025C",
+    "mn": "ldi:32",
+    "vals": {
+     "op1": 9,
+     "i32": 1342178052,
+     "op2": 15,
+     "op3": 8,
+     "ri": 0
+    }
+   },
+   {
+    "pc": "0x00040262",
+    "mn": "ldi:8",
+    "vals": {
+     "op1": 12,
+     "i8": 0,
+     "ri": 1
+    }
+   },
+   {
+    "pc": "0x00040264",
+    "mn": "stb",
+    "vals": {
+     "op1": 1,
+     "op2": 6,
+     "rj": 0,
+     "ri": 1
+    }
+   }
+  ]
+ },
+ "cases": [
+  {
+   "case": "r44a_natural",
+   "env_knobs": {
+    "D300_CF": "1",
+    "D300_CF_LOG": "1",
+    "D300_SER50_IRQ": "1",
+    "D300_DISPATCH": "1",
+    "D300_TIMER_TICK": "1",
+    "D300_TIMER_MS": "2",
+    "D300_TIMER_LVL": "0x12",
+    "D300_TIMER_MAX": "800",
+    "D300_FW_STAGE": "1",
+    "D300_FLASH": "1",
+    "D300_FLASH_LOG": "1",
+    "D300_FW_PEER": "1",
+    "D300_FW_PEER_LOG": "1",
+    "D300_FW_DEV": "1",
+    "D300_EXPEED": "1",
+    "D300_EXPEED_BUS_OTHER": "1",
+    "D300_COLD_RESET": "1",
+    "D300_COLD_RESET_LOG": "1",
+    "D300_DISP_DONE_IRQ": "1",
+    "D300_DISP_DONE_LOG": "1",
+    "D300_AUX_DESC_RAM": "1",
+    "D300_WATCH_LEN": "1"
+   },
+   "boot": {
+    "tick": 800,
+    "ok": true
+   },
+   "trace_total": 10855765,
+   "trace_truncated": false,
+   "trace_hits": {
+    "ldi32_50000104": 1,
+    "ldi8_7f": 1,
+    "stb_50000104": 1,
+    "cond_1204A6_btstl_u2": 1,
+    "set_1204AC_borl": 0,
+    "ldi32_9f58f4a4": 1,
+    "ldub_9f58f4a4": 1,
+    "set_14E6E2_borl": 1,
+    "cond_1751FE_btstl_u2": 1,
+    "cond_17ABA2_btsth_u4": 0,
+    "cond_17AC2E_btsth_u4": 0
+   },
+   "trace_first": {
+    "ldi32_50000104": 164,
+    "ldi8_7f": 165,
+    "stb_50000104": 166,
+    "ldi32_9f58f4a4": 220254,
+    "ldub_9f58f4a4": 220993,
+    "set_14E6E2_borl": 221007,
+    "cond_1204A6_btstl_u2": 257385,
+    "cond_1751FE_btstl_u2": 422181
+   },
+   "reglog_40250": [
+    {
+     "ps": 1048580,
+     "r0": 1342177540,
+     "r1": 127,
+     "r2": 0,
+     "r3": 0,
+     "r4": 0,
+     "r5": 0,
+     "r6": 0,
+     "r7": 0,
+     "r8": 0,
+     "r9": 0,
+     "r10": 0,
+     "r11": 0,
+     "r12": 0,
+     "r13": 0,
+     "r14": 0,
+     "r15": 33792
+    }
+   ],
+   "reglog_raw": [
+    "FR: REG pc=0x00040250 ps=0x00100004 r0=0x50000104 r1=0x0000007f r2=0x00000000 r3=0x00000000 r4=0x00000000 r5=0x00000000 r6=0x00000000 r7=0x00000000 r8=0x00000000 r9=0x00000000 r10=0x00000000 r11=0x00000000 r12=0x00000000 r13=0x00000000 r14=0x00000000 r15=0x00008400"
+   ],
+   "watch_writes": [
+    {
+     "step": 99170,
+     "addr": "0x9F58F4A4",
+     "size": 1,
+     "old": "00",
+     "new": "00",
+     "same": true,
+     "pc": "0x00040384"
+    },
+    {
+     "step": 220551,
+     "addr": "0x9F58F4A4",
+     "size": 1,
+     "old": "00",
+     "new": "01",
+     "same": false,
+     "pc": "0x0014E6B4"
+    }
+   ],
+   "watch_write_total": 2,
+   "post_reads": {
+    "ser104_byte": "7f",
+    "f4a4_byte_watchshadow": "01",
+    "gpio_7000000A": "0a"
+   }
+  }
+ ],
+ "summary": {
+  "pass": 7,
+  "fail": 0,
+  "infos": 5,
+  "static": 2,
+  "local_qemu_runs": 1,
+  "trace_limit": 15000000
+ }
+}
