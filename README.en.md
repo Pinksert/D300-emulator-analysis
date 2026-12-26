@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-26, Round 54) |
+| Area | Status (2026-12-27, Round 55) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **221 tools/probes: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **224 tools/probes: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -53,7 +53,9 @@ Three hard rules (effective since 2026-12-06):
 
 **Round 54 (2026-12-26)**: live QEMU byte-stream forensics located the `cmd 0x03+` breakpoint on the A side (`probe_r54_spi_clock.py` 12/12 PASS, report [`r54_spi_clock_advance.md`](results/analysis/r54_spi_clock_advance.md)) — passive mode extended to 30s still emits only 2 complete `cmd 0x02` frames before A stops clocking, while B keeps transmitting and A's timer runs normally; `D300_WATCH` over SDRAM breaks dual-CPU socket timing and is unusable here. `SpiDuplexBridge` gains default-off `watch_a`/`watch_b`/`spi_clock_ms` (post-cmd02 active clocking breaks A's stall via `TX_ANY_RX`, yet A still resends `0x02` with no `0x03`, confirming the trigger is not on the SPI line). Default `--spi-duplex` behavior unchanged; `gate_all.sh` 71/71 all-green.
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 54 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (A-side command-advance condition after `cmd 0x02`, `cmd 0x03+` response chain, `cmd 0x07`'s `r4=7` source, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–54 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+**Round 55 (2026-12-27)**: statically closed A's command-number state machine (`0x41A5C` bitmap-selected command / `0x41A5D` RX first byte / `0x41A5E` current TX command / command table `0x0E6908` / TX DMA `0x0AD658`), and switched to QEMU's built-in `reglog-on-pc=0x0ACF0C` **non-intrusive register sampling** (replacing R54's timing-breaking `D300_WATCH`) to observe the command number at frame-build time on real dual-CPU QEMU. After active clocking breaks A's stall, `[0x41A5E]` stays pinned at 2 (matching MOSI constantly `0x02` with no `0x03`), tying together R49's length-gate/check-gate retry causality and closing R54's first leftover — `cmd 0x02` resends are the deterministic result of "response not accepted by the length gate → RLT50 retry", not a clock-supply shortage. New `probe_r55_a_cmd_schedule.py` (**28 PASS / 0 FAIL**), report [`r55_a_cmd_schedule.md`](results/analysis/r55_a_cmd_schedule.md). No C/H change; `gate_all.sh` 71/71 all-green.
+
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 55 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (root cause of `[0x41848]` last-byte accumulation breaking the length gate, A `0xFF`/B `0xFE` checksum convention, `cmd 0x07`'s `r4=7` source, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–55 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 

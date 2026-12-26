@@ -463,7 +463,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | [r50_spi_duplex.md](r50_spi_duplex.md) | 43 PASS / 0 FAIL / 3 INFO | 3 例双机 QEMU（`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1`）：闭环 A↔B 为 1 字节全双工 SPI 移位寄存器（Clock 0 `A->02/B->01`、Clock 9 `A->00/B->[DA81]=00`、Clock 10 `A->00/B->~01=FE` → `0x01+0xFE=0xFF`）；`spi_duplex_ff` 首次、`spi_duplex_pure`（零合成字节）第 2 次自然命中 `0x0AD316 r0=0xFF` 且通过后零 `0x02` 重试；负对照 `neg_no_any_rx` `0x0AD316` 0 命中 |
 
-## Round 51–52 新增（2026-12-26）
+## Round 51–55 新增（2026-12-26 / 12-27）
 
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
@@ -471,4 +471,5 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r52_ipc_queue.md](r52_ipc_queue.md) | 24 PASS / 0 FAIL | 纯静态（0 例新 QEMU）：闭环 R50/R51 遗留 —— `0x12E6F8` 是全局通用入队原语（317 直接 call 边 / 170 调用方函数），项 = `0x9F58D508+r4*12`、+9 flags `0x80` 在队/`0x40` 重发；`0x12E674` 仅 1 调用边 `0x12DFFE`（属 `0x12DFA2`），按 `[DA82]` 出队、带 `0x40` 重入队否则 `0x9F58D858` 回调；状态机解释 `cmd 0x02` 后 0x01 重发；`cmd 0x07` 缓冲 `0x9F58D475`/函数 `0x12E8E2`，`r4=7` 运行期计算故归属需动态取证 |
 | [r53_spi_duplex_live.md](r53_spi_duplex_live.md) | R50 探针 43 PASS / --spi-duplex PASS / gate 71/71 | 真实双机 QEMU（WSL Debian `~/qemu/build-fr/qemu-system-fr`，含 `D300_A_UART3_TX_ANY_RX`）：纠正「本机无 QEMU/编译链」误判（漏查 Debian）；修复 `SpiDuplexBridge` 两处时序 bug（`serve_u3` spi 阶段未记录 `sr.xfers`、`serve_ctr` 第 8 字节就地切 phase 未转发给 A）；修复后 `--spi-duplex` 两种 B 固件均 `b_count=56 xfers=25 cmd02_windows=2`、MISO `01 00×9 FE`，与 R50 一致，闭环 R51/R52 动态遗留 |
 | [r54_spi_clock_advance.md](r54_spi_clock_advance.md) | 12 PASS / 0 FAIL | 真实双机 QEMU 无侵入字节流取证：`cmd 0x03+` 断点定位在 A 侧——被动模式延长到 30s 仍只发 2 次完整 `cmd 0x02` 帧（MOSI `02 06 01 11 00 00 00 00 E5 00 00`×2）后停拍，B 侧持续发字节但无 A 时钟；`D300_WATCH` 覆盖 SDRAM 破坏双机时序（B 停 c01）不可用于本场景；新增默认关 `watch_a/watch_b`、`spi_clock_ms`，主动补拍借 `TX_ANY_RX` 打破停拍（`auto_clocks=176`）但 A 仍以 `0x02` 重发、无 `0x03`，确认触发不在 SPI 线本身 |
+| [r55_a_cmd_schedule.md](r55_a_cmd_schedule.md) | 28 PASS / 0 FAIL | 静态闭环 A 侧命令号状态机 `0x41A5C` / `0x41A5D` / `0x41A5E` / 命令表 `0x0E6908` / TX DMA `0x0AD658`；改用 QEMU `reglog-on-pc=0x0ACF0C` 无侵入采样（替代破坏时序的 `D300_WATCH`）在真实双机观测组帧 `[0x41A5E]`：被动 `[1,2,2,1]`、主动补拍 `[1,2,2,2,2,2,2,2]` 稳定卡在 2，与 MOSI 恒 `0x02`、无 `0x03` 对应；串起 R49 长度门/校验门重试因果，闭环 R54 遗留第 1 项（`cmd 0x02` 重发=应答未获长度门验收→RLT50 重试，非时钟供给问题） |
 

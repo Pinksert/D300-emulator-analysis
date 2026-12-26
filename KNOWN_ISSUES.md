@@ -711,3 +711,11 @@
 - **桥接增强（默认关）**：`SpiDuplexBridge.__init__` 增 `watch_a`/`watch_b`/`spi_clock_ms`；主动补拍 `spi_clock_ms=30` 借 `TX_ANY_RX` 打破停拍（`auto_clocks=176`），但 A 仍以 `0x02` 重发、无 `0x03`，证明 `cmd 0x03+` 触发不在 SPI 线本身。
 - **验证**：`probe_r54_spi_clock.py` 12/12 PASS、`--spi-duplex`/`--spi-selftest` 回归通过、`audit_assertions.py` 223 探针 0 FAIL/75 WARN、`gate_all.sh` 71/71 全绿。报告 [r54_spi_clock_advance.md](results/analysis/r54_spi_clock_advance.md)。
 - **仍遗留**：A 侧 `cmd 0x02` 后为何持续重发 `0x02` 不推进 `0x03`；`cmd 0x07` 的 `r4=7` 入队来源。均为 A 侧命令调度链 × B 侧队列后续入队的交叉动态取证。
+
+## Round 55 补充记录（2026-12-27，A 侧命令调度链闭环 + `reglog-on-pc` 无侵入取证；未改 C/H）
+
+- **闭环 R54 遗留第 1 项**（`probe_r55_a_cmd_schedule.py` 28 PASS / 0 FAIL，报告 [r55_a_cmd_schedule.md](results/analysis/r55_a_cmd_schedule.md)）：静态闭环 A 侧命令号状态机 `0x41A5C`（位图 `0x3F8C6`×命令表 `0x0E6908` 选命令）/ `0x41A5D`（RX 首字节 `[0x41952]` 经 `0x0ACE90` 写入的下一命令）/ `0x41A5E`（当前 TX 命令号，`0x0ACEB0` 装载、0x0ACF04 组帧读取）/ 命令表 `0x0E6908`（idx=2 项 `06 00 0a 00` 对齐 cmd02 帧第 2 字节）/ TX DMA `0x0AD658 dmovh #150`。
+- **方法学**：改用 QEMU `-global fr-cpu.reglog-on-pc=0x0ACF0C`（只读打印 `r0..r15`，零内存覆盖、零时序扰动）替代 R54 会破坏双机时序的 `D300_WATCH`；采样 `r0=[0x41A5E]` 确认每次组帧命令号。
+- **动态因果**：真实双机被动 `[0x41A5E]=[1,2,2,1,1]`、主动补拍 `[1,2,2,2,2,2,2,2]`（稳定卡在 2，7/8），与 MOSI 恒 `0x02`、无 `0x03` 一一对应；位图 `[0x3F8C6]` 16 次仅 1 次 `0x04` 排除位图路径主导。串起 R49 长度门（`[0x41848]` 被末字节累加为 `0x0100` → 门限 264 vs 实际 10 → 跳过校验段 → RLT50 `0x0AD442` 置 `0x41A56|=0x0C` 重试），确认 `cmd 0x02` 重发是「应答未获长度门验收 → RLT50 重试」的确定性结果，而非 SPI 时钟供给不足；主动补拍只供时钟、不改验收判定。
+- **验证**：Windows 静态 16/16、WSL Debian 真实 QEMU 全量 28/28、`py_compile` OK、`--spi-selftest` 12/12、`--spi-duplex` 默认零改动、`audit_assertions.py` 224 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变、`gate_all.sh` 71/71 全绿。
+- **仍遗留**：`[0x41848]` 初值 2 被末字节累加致长度门失配的根因（现确认为阻断 `cmd 0x03+` 的直接原因）、A `0xFF`/B `0xFE` 校验约定、`cmd 0x07` 的 `r4=7` 入队来源。

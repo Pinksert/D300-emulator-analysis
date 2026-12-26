@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-26，Round 54） |
+| 维度 | 现状（2026-12-27，Round 55） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **221 个工具/探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **224 个工具/探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -53,7 +53,9 @@
 
 **Round 54（2026-12-26）**：真实 QEMU 无侵入字节流取证把 `cmd 0x03+` 断点定位到 A 侧（`probe_r54_spi_clock.py` 12/12 PASS，报告 [`r54_spi_clock_advance.md`](results/analysis/r54_spi_clock_advance.md)）——被动模式延长到 30s 仍只发 2 次完整 `cmd 0x02` 帧后停拍，B 侧持续发字节、A 定时器正常；`D300_WATCH` 覆盖 SDRAM 破坏双机时序不可用于本场景；给 `SpiDuplexBridge` 增默认关的 `watch_a`/`watch_b`/`spi_clock_ms`（首个 cmd02 后主动补拍借 `TX_ANY_RX` 打破停拍，但 A 仍以 `0x02` 重发、无 `0x03`，确认触发不在 SPI 线本身）。默认 `--spi-duplex` 行为零改动、`gate_all.sh` 71/71 全绿。
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 54 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（A 侧 `cmd 0x02` 后命令推进条件、`cmd 0x03+` 应答链、`cmd 0x07` 的 `r4=7` 来源、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–54 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
+**Round 55（2026-12-27）**：静态闭环 A 侧命令号状态机（`0x41A5C` 位图选命令 / `0x41A5D` RX 首字节 / `0x41A5E` 当前 TX 命令 / 命令表 `0x0E6908` / TX DMA `0x0AD658`），并改用 QEMU 自带 `reglog-on-pc=0x0ACF0C` **无侵入寄存器采样**（替代 R54 会破坏时序的 `D300_WATCH`）在真实双机上直接观测组帧命令号；主动补拍打破停拍后 `[0x41A5E]` 稳定卡在 2（与 MOSI 恒 `0x02`、无 `0x03` 一一对应），串起 R49 长度门/校验门重试因果，闭环 R54 遗留第 1 项——`cmd 0x02` 重发是「应答未获长度门验收 → RLT50 重试」的确定性结果而非时钟供给不足。新增 `probe_r55_a_cmd_schedule.py`（**28 PASS / 0 FAIL**），报告 [`r55_a_cmd_schedule.md`](results/analysis/r55_a_cmd_schedule.md)。未改 C/H、`gate_all.sh` 71/71 全绿。
+
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 55 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（`[0x41848]` 末字节累加致长度门失配的根因、A 侧 `0xFF`/B 侧 `0xFE` 校验约定、`cmd 0x07` 的 `r4=7` 来源、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–55 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
 
 ## 快速开始
 
