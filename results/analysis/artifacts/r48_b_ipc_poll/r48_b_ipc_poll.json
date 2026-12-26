@@ -1,0 +1,421 @@
+{
+  "round": "R48",
+  "pass": 59,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "映射:交接入口0x0EE162+0x40000=0x12E162",
+      "ok": true,
+      "detail": "0xEE162 -> 0x12E162"
+    },
+    {
+      "name": "映射:交接写点0x0EE16E+0x40000=0x12E16E",
+      "ok": true,
+      "detail": "0xEE16E -> 0x12E16E"
+    },
+    {
+      "name": "0x12E162 是函数入口(enter #8)",
+      "ok": true,
+      "detail": "('enter', 3840)"
+    },
+    {
+      "name": "0x12E16E 是 ldi:32 #0x9F58DA85 的 4 字节立即数起点，不是指令/call 边界",
+      "ok": true,
+      "detail": "imm=9f58da85 dec=('ldi:32', 40832)"
+    },
+    {
+      "name": "主循环 0x12DFBA call 0x12E0F8",
+      "ok": true,
+      "detail": "0x12e0f8"
+    },
+    {
+      "name": "主循环 0x12DFBE call:d 0x12E162",
+      "ok": true,
+      "detail": "0x12e162"
+    },
+    {
+      "name": "0x12DFC0 是 call:d 延迟槽 stb",
+      "ok": true,
+      "detail": "('stb', 5632)"
+    },
+    {
+      "name": "全镜像直接 call 0x12E162 唯一命中 0x12DFBE",
+      "ok": true,
+      "detail": "callers=['0x12DFBE']"
+    },
+    {
+      "name": "镜像内无指向 0x12E162/0x0EE162/0x12E16E/0x0EE16E 的 i32 字面量",
+      "ok": true,
+      "detail": "hits=0"
+    },
+    {
+      "name": "0x12E1A4 取 0x9F58DA84 (tx command byte)",
+      "ok": true,
+      "detail": "2673400452"
+    },
+    {
+      "name": "0x12E19A 置 st=1 常量路径",
+      "ok": true,
+      "detail": "('ldi:8', 49152)"
+    },
+    {
+      "name": "0x12E1AA 读 [DA84] 到 r13 (后续 dmovb 发 DR)",
+      "ok": true,
+      "detail": "('ldub', 1536)"
+    },
+    {
+      "name": "st 表 entry[1]=0x12F77A (cmd 首字节)",
+      "ok": true,
+      "detail": "0x12f77a"
+    },
+    {
+      "name": "st 表 entry[2]=0x12F798 (长度字节)",
+      "ok": true,
+      "detail": "0x12f798"
+    },
+    {
+      "name": "st 表 entry[13]=0x12FAEA (st=0x0d 收尾)",
+      "ok": true,
+      "detail": "0x12faea"
+    },
+    {
+      "name": "st 表 entry[20]=0x12FD9E (st=0x14 放行)",
+      "ok": true,
+      "detail": "0x12fd9e"
+    },
+    {
+      "name": "sub 表 entry[1]=0x12FE14 / entry[2]=0x12FE20 / entry[3]=0x12FE48",
+      "ok": true,
+      "detail": "['0x12fe14', '0x12fe20', '0x12fe48']"
+    },
+    {
+      "name": "st=1 handler 0x12F77A 先取 0x9F58DA83",
+      "ok": true,
+      "detail": "2673400451"
+    },
+    {
+      "name": "0x12F780 stb 把收到字节 r4 写入 DA83",
+      "ok": true,
+      "detail": "('stb', 5632)"
+    },
+    {
+      "name": "0x12F782 置 r0=0 清 st",
+      "ok": true,
+      "detail": "('ldi:8', 49152)"
+    },
+    {
+      "name": "0x12E106 取 DA84 地址到 r8",
+      "ok": true,
+      "detail": "2673400452"
+    },
+    {
+      "name": "0x12E0F8 三条 stb r8 写路径 (0x112/0x140/0x158)",
+      "ok": true,
+      "detail": "['stb', 'stb', 'stb']"
+    },
+    {
+      "name": "0x12E2EE 取 0x9F58DA7C (c7c)",
+      "ok": true,
+      "detail": "2673400444"
+    },
+    {
+      "name": "0x12E2F4 把 DA84 的值写入 c7c",
+      "ok": true,
+      "detail": "('stb', 5632)"
+    },
+    {
+      "name": "0x12E2F8 取 0x9F58DA7D (sum)",
+      "ok": true,
+      "detail": "2673400445"
+    },
+    {
+      "name": "0x12E2FE 把 DA83 的值写入 sum",
+      "ok": true,
+      "detail": "('stb', 5632)"
+    },
+    {
+      "name": "0x12F84E checksum 字节与 0xFF 比较",
+      "ok": true,
+      "detail": "('cmp', 43520)"
+    },
+    {
+      "name": "0x12F8A6..0x12F8C2 st=5/6 路径含 ~c7c 计算",
+      "ok": true,
+      "detail": "['ld', 'eor']"
+    },
+    {
+      "name": "ff_c02: QEMU 正常交互无错误",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "ff_c02: 初始 B->A 0x01",
+      "ok": true,
+      "detail": "01"
+    },
+    {
+      "name": "ff_c02: ACK 00 后收到 7 字节 cmd01 载荷",
+      "ok": true,
+      "detail": "03 31 31 31 68 00 00"
+    },
+    {
+      "name": "ff_c02: FF 后 B 发 00 01 (TX #22/#24)",
+      "ok": true,
+      "detail": "00 01"
+    },
+    {
+      "name": "ff_c02: cmd02 响应尾字节 0xFE",
+      "ok": true,
+      "detail": "00 00 00 00 00 00 00 00 00 fe"
+    },
+    {
+      "name": "ff_c02: cmd02 收到 10 字节 (9x00 + FE)",
+      "ok": true,
+      "detail": "len=10 hex=00 00 00 00 00 00 00 00 00 fe"
+    },
+    {
+      "name": "ff_c02: reglog 0x12DFBE 至少 2 次",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "name": "ff_c02: 第 1 次 0x12DFBE 在初始 TX 01 之前",
+      "ok": true,
+      "detail": "reg=[0, 12] first_tx=1"
+    },
+    {
+      "name": "ff_c02: 第 2 次 0x12DFBE 位于 FF 后 00 与 poll 01 之间",
+      "ok": true,
+      "detail": "tx00=11 reg=[0, 12] txpoll=13"
+    },
+    {
+      "name": "ff_c02: 0x12DFBE 采样 r0=0x13 / r8=0x62",
+      "ok": true,
+      "detail": "[('0x13', '0x62'), ('0x13', '0x62')]"
+    },
+    {
+      "name": "ff_c02: 两轮主循环间隔 >100k 步（阻塞等 A 字节）",
+      "ok": true,
+      "detail": "steps=[192365, 697079426]"
+    },
+    {
+      "name": "ff_c02: TX 字节总数 20 (1 + 7 + 2 + 10)",
+      "ok": true,
+      "detail": "count=20 vals=['0x1', '0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0', '0x0', '0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    },
+    {
+      "name": "ff_c02: 第 1 个 TX 为 0x01 st=1 sub=2",
+      "ok": true,
+      "detail": "{'val': 1, 'st': 1, 'sub': 2, 'c7c': 0}"
+    },
+    {
+      "name": "ff_c02: 第 2..8 个 TX 为 cmd01 载荷",
+      "ok": true,
+      "detail": "['0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0']"
+    },
+    {
+      "name": "ff_c02: FF 后第 1 个 TX = 0x00 st=0 sub=1 c7c=0x97",
+      "ok": true,
+      "detail": "{'val': 0, 'st': 0, 'sub': 1, 'c7c': 151}"
+    },
+    {
+      "name": "ff_c02: FF 后第 2 个 TX (poll 0x01) = 0x01 st=1 sub=2 c7c=0x97",
+      "ok": true,
+      "detail": "{'val': 1, 'st': 1, 'sub': 2, 'c7c': 151}"
+    },
+    {
+      "name": "ff_c02: cmd02 首字节 ACK = 0x00 st=2 sub=2 c7c=0x01",
+      "ok": true,
+      "detail": "{'val': 0, 'st': 2, 'sub': 2, 'c7c': 1}"
+    },
+    {
+      "name": "ff_c02: 最终 TX = 0xFE st=7 sub=3 c7c=0x01",
+      "ok": true,
+      "detail": "{'val': 254, 'st': 7, 'sub': 3, 'c7c': 1}"
+    },
+    {
+      "name": "ff_c02: watch DA83 0x00->0x02 (st=1 收到 cmd02)",
+      "ok": true,
+      "detail": "hits=1"
+    },
+    {
+      "name": "ff_c02: watch DA84 在 TX #24 前被写回 0x01",
+      "ok": true,
+      "detail": "hits=2"
+    },
+    {
+      "name": "ff_c02: watch c7c 0x97->0x01 由 0x12E2F4 写",
+      "ok": true,
+      "detail": "[('0x320069d5', '0x12e2f4')]"
+    },
+    {
+      "name": "ff_c02: watch sum 0x00->0x02 由 0x12E2FE 写",
+      "ok": true,
+      "detail": "[('0x320069d7', '0x12e2fe')]"
+    },
+    {
+      "name": "ff_c02: watch st=0x14 由 0x12E48E(0x12E546) 置位",
+      "ok": true,
+      "detail": "[('0x2a8828', '0x12e546')]"
+    },
+    {
+      "name": "ff_c02: watch st=0x14 由 0x12FD9E(0x12FDA6) 清 0",
+      "ok": true,
+      "detail": "[('0x298c9348', '0x12fda6')]"
+    },
+    {
+      "name": "ff_c02: watch 校验和累加到 0xFF (0x12F848)",
+      "ok": true,
+      "detail": "[('0x3224b3bb', '0x12f848')]"
+    },
+    {
+      "name": "ff_c02: watch 时序 st14清0/DA83=02/DA84=01 均早于 c7c=01",
+      "ok": true,
+      "detail": "st14clr=[697078600] da83=[838887447] da84=[697079423] c7c=[838887893]"
+    },
+    {
+      "name": "ff_c02: DA83=02 后 c7c 未被清零（全程保持 0x01）",
+      "ok": true,
+      "detail": "['0x01', '0x01']"
+    },
+    {
+      "name": "ff_ack: QEMU 正常交互无错误",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "ff_ack: FF 后 B 发 00 01",
+      "ok": true,
+      "detail": "00 01"
+    },
+    {
+      "name": "ff_ack: st=1 收到 00 后 B 继续发完整 cmd01 载荷",
+      "ok": true,
+      "detail": "03 31 31 31 68 00 00"
+    },
+    {
+      "name": "ff_ack: 0x00 ACK 触发的 TX 序列为续发 cmd01 载荷",
+      "ok": true,
+      "detail": "['0x1', '0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0', '0x0', '0x1', '0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0']"
+    }
+  ],
+  "infos": [
+    [
+      "ff_c02",
+      "TX 关键站=['[0] 0x01(st=01,c7c=00)', '[8] 0x00(st=00,c7c=97)', '[9] 0x01(st=01,c7c=97)', '[10] 0x00(st=02,c7c=01)', '[18] 0x00(st=05,c7c=01)', '[19] 0xfe(st=07,c7c=01)']"
+    ],
+    [
+      "ff_c02",
+      "reglog=[{'n': 1, 'steps': 192365, 'r0': '0x13', 'r8': '0x62'}, {'n': 2, 'steps': 697079426, 'r0': '0x13', 'r8': '0x62'}]"
+    ]
+  ],
+  "static": {
+    "direct_callers_0x12E162": [
+      "0x12DFBE"
+    ],
+    "raw_ptr_literals_to_tx162_family": 0,
+    "st_table_0_20": [
+      "0x12F778",
+      "0x12F77A",
+      "0x12F798",
+      "0x12F7DC",
+      "0x12F82C",
+      "0x12F888",
+      "0x12F8EC",
+      "0x12F952",
+      "0x12F968",
+      "0x12F9C0",
+      "0x12FA1C",
+      "0x12FA3E",
+      "0x12FA90",
+      "0x12FAEA",
+      "0x12FB22",
+      "0x12FB76",
+      "0x12FBC6",
+      "0x12FC52",
+      "0x12FCA6",
+      "0x12FCF6",
+      "0x12FD9E"
+    ],
+    "sub_table_0_3": [
+      "0x12FE12",
+      "0x12FE14",
+      "0x12FE20",
+      "0x12FE48"
+    ]
+  },
+  "dynamic": {
+    "ff_c02": {
+      "events": [
+        [
+          "B->A init",
+          "01"
+        ],
+        [
+          "A->B ack01",
+          "00"
+        ],
+        [
+          "B->A cmd01",
+          "03 31 31 31 68 00 00"
+        ],
+        [
+          "A->B ff",
+          "ff"
+        ],
+        [
+          "B->A after_ff",
+          "00 01"
+        ],
+        [
+          "A->B cmd02",
+          "02 06 01 11 00 00 00 00 e5 00"
+        ],
+        [
+          "B->A cmd02_resp",
+          "00 00 00 00 00 00 00 00 00 fe"
+        ]
+      ],
+      "tx_count": 20,
+      "rx_count": 12,
+      "reglog_count": 2,
+      "watch_rows": 66,
+      "error": null
+    },
+    "ff_ack": {
+      "events": [
+        [
+          "B->A init",
+          "01"
+        ],
+        [
+          "A->B ack01",
+          "00"
+        ],
+        [
+          "B->A cmd01",
+          "03 31 31 31 68 00 00"
+        ],
+        [
+          "A->B ff",
+          "ff"
+        ],
+        [
+          "B->A after_ff",
+          "00 01"
+        ],
+        [
+          "A->B ack_after_poll",
+          "00"
+        ],
+        [
+          "B->A after_ack",
+          "03 31 31 31 68 00 00"
+        ]
+      ],
+      "tx_count": 17,
+      "rx_count": 3,
+      "error": null
+    }
+  }
+}

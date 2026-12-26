@@ -444,3 +444,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r47_reconcile_static.md](r47_reconcile_static.md) | 242 PASS / 0 FAIL / 3 INFO / 2 STATIC | 纯静态+既有报告核对（0 例新 QEMU）：`0x120F44` 四条件返回逻辑冻结；D442 bit5 写者复核并纠正 R46（既有 `probe_d442_event22_chain.py` 28/28 自然链 `0x843E→0x15CD3A` 已闭环）；D453 直接字面量写者仅 `0x18C88C`/`0x18C890` 动 bit0，bit6 仍 OPEN；**定位 A106B=2 写者 `0x1644CA`**（`u16[0x9F5B4A98]==0x90F0`→2，否则 1）并补齐 A10EE `0x17D010=1`/`0x199042=0` 分支；`0x14E602` 更正为 flash 记录区编程包装（SDRAM `0x9F58C012`），不是校验算法 |
+
+## Round 48 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r48_b_ipc_poll.md](r48_b_ipc_poll.md) | 59 PASS / 0 FAIL / 2 INFO / 4 STATIC | 静态+2 例 B 侧 QEMU（`d300-b` byte-mode）：交接地址口径 `0x0EE162+0x40000=0x12E162`（入口）/`0x12E16E` 是 `ldi:32 #0x9F58DA85` 立即数起点；全镜像唯一直接 caller `0x12DFBE call:d 0x12E162`；`st=1 0x12F77A→DA83=0x02`，`0x12E1EC c7c←DA84/sum←DA83`；reglog 2 次 + watch 证实 `st=0x14` (`0x12E546`/`0x12FDA6`)→`DA84=0x01 @0x12E140`→`c7c 97→01 @0x12E2F4`→`sum 00→02 @0x12E2FE`→`sum 1A→FF @0x12F848`→最终 `0xFE`；FF 后回 `00` 续发 cmd01 载荷证明 `0x01` 是续帧 poll |
