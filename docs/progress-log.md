@@ -459,3 +459,16 @@
   - 动态 ff_ack：FF 后 `00 01` 回 `0x00` 时 B 续发 cmd01 载荷 `03 31 31 31 68 00 00`（17 TX 字节），证明 `st=1` 的 `0x01` 是续帧 poll 而非清 c7c。
 - 验证：新增 `probe_r48_b_ipc_poll.py`（**59 PASS / 0 FAIL / 2 INFO / 4 STATIC**，真实运行退出 0）`py_compile` 通过；`audit_assertions.py qemu-fr/tools` **219 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r48.log`，GATE_EXIT=0）；未改 C/H、未重建。
 - 遗留：`0x12E0F8` 三条 stb 路径为何主循环落 `0x01` 的队列消息语义（`0x12E636`/`0x124F4E`）；`st=0x14` 置位到 `0x12FDA6` 清 0 的内部触发事件；A 侧期望 checksum `0xFF`（c7c=0）与 B 本轮 `~0x01=0xFE` 的协议约定/真实双机互操作；`D300_FW_DEV=1` byte-mode 配方边界。前轮遗留继续挂账。
+
+## Round 49（2026-12-26）
+
+- A 侧 cmd02 应答接收链/长度门/校验门动态复核（未改 C/H、未重建；4 例双机 QEMU）：
+  - 静态：`0x0ACFF4` 初始化 `[0x41848]=2`；RX ISR `0x0AD28E` 装载 `0x4184C/0x41A63/0x4184A/0x41848/0x41844`；`0x0AD2DA..E2` 累加 `[0x41A63]`；`0x0AD2E4..F6` 在 `count==len` 时把末字节加到 `[0x4184C]` 与 `[0x41848]`；`0x0AD304..314` 长度门 `count==len+[0x41848]-1`；`0x0AD316..324` 校验门 `sum==0xFF` 通过，否则 `0x0AD322 borl #0x9`；`0x0AD442 borl #0xC` 为 RLT50 重试路径。
+  - 动态 natural：B 回 `00×9 FE`；watch `[0x41A63] 00→FE @0x0AD2E2`、`[0x41848] 0x0002→0x0100 @0x0AD2F6`；门限目标 264 vs 计数 10，`0x0AD316/0x0AD322` 0 命中；`0x41A56` 经 `0x0AD442` 4 次 `0x20→0x2C`；FE 后约 2.5s 发 `0x02` 重试 2 次（纠正 handover §23/26）。
+  - 动态 subst_ff：FE→FF 使 `[0x41848] 0x0002→0x0101`（目标 265），`0x0AD316/322` 仍 0 命中，仍 RLT50+`0x02` 重试 2 次。
+  - 动态 synth_fe：改末字节 FE→00 并追加 FE（11 字节），`[0x41848]` 保持 2，count=10 时 `0x0AD316 r0=0xFE`，`0x0AD322` 写 `0x41A56 0x20→0x29`，随后发 `0x02` 重试。
+  - 动态 synth_ff：改末字节 FE→00 并追加 FF（11 字节），count=10 时 `0x0AD316 r0=0xFF`，无失败写，A 发 `0x00` 并收 B 的 cmd01 载荷 `03 31 31 31 68 00 00`；无 `0x02` 重试。
+  - 方法学：255/256 个 0x00 补字节反事实因 `0x41952+count` 在 count=0x104/0x109 越界写 `0x41A56`/`0x41A5B` 污染 flag/state，已废弃；正式探针仅用 11 字节合成帧并断言门限 count=10 且 `[0x41848]` 未改写。
+- 验证：新增 `probe_r49_a_ipc_ack_gate.py`（**51 PASS / 0 FAIL / 4 INFO / 1 STATIC**，真实运行退出 0）且 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **220 个探针 0 FAIL / 75 既有 WARN**；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）71/71 全绿（gate_r49.log，GATE_EXIT=0）；未改 C/H、未重建。清理：已清理 ~/d300work 非保留临时目录/trace 与 /tmp/r49*、scripts/_exp_r49*、qemu-fr/tools/__pycache__；~/d300work 由 2.2G 降至 88M（保留 B3000112.bin、ctx_*.raw、gate_*.log），释放约 2.1G 内部空间（vhdx 未自动收缩）。
+- 遗留：`[0x41848]` 2→`0x0100/0x0101` 导致长度门 264/265 与 10 字节响应不符的协议/模型归因；长度门自增前 count 需第 11 字节而 B 仅 10 字节的口径差；A 期望 `0xFF` 与 B `~c7c=0xFE` 的协议约定/真实双机互操作；R48 及前轮遗留继续挂账。
+

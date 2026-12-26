@@ -450,3 +450,10 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r48_b_ipc_poll.md](r48_b_ipc_poll.md) | 59 PASS / 0 FAIL / 2 INFO / 4 STATIC | 静态+2 例 B 侧 QEMU（`d300-b` byte-mode）：交接地址口径 `0x0EE162+0x40000=0x12E162`（入口）/`0x12E16E` 是 `ldi:32 #0x9F58DA85` 立即数起点；全镜像唯一直接 caller `0x12DFBE call:d 0x12E162`；`st=1 0x12F77A→DA83=0x02`，`0x12E1EC c7c←DA84/sum←DA83`；reglog 2 次 + watch 证实 `st=0x14` (`0x12E546`/`0x12FDA6`)→`DA84=0x01 @0x12E140`→`c7c 97→01 @0x12E2F4`→`sum 00→02 @0x12E2FE`→`sum 1A→FF @0x12F848`→最终 `0xFE`；FF 后回 `00` 续发 cmd01 载荷证明 `0x01` 是续帧 poll |
+
+## Round 49 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r49_a_ipc_ack_gate.md](r49_a_ipc_ack_gate.md) | 51 PASS / 0 FAIL / 4 INFO / 1 STATIC | 4 例双机 QEMU（`d300-a`+`d300-b`）：A 侧 `[0x41848]` 初值 2、`0x0AD2E4..F6` 末字节同时累加 `0x4184C/0x41848`、长度门 `count==len+[0x41848]-1`、校验门 `sum==0xFF` 否则 `0x0AD322 |=0x09`；natural `00×9 FE` 使 `reg48 2→0x100`（目标 264 vs count10）跳过校验门、由 RLT50 `0x0AD442 |=0x0C` 触发 `0x02` 重试；subst_ff `2→0x101` 仍 0 命中；11 字节合成 `synth_fe` 命中 `r0=FE`→`0x20→0x29` 重试、`synth_ff` 命中 `r0=FF` 通过并收 cmd01 载荷；补字节反事实因 `0x41952+count` 越界写 `0x41A56`/`0x41A5B` 废弃 |
+
