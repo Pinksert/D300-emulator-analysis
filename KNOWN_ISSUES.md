@@ -686,3 +686,13 @@
 - **验证**：`--spi-selftest` 12/12 PASS（Windows/WSL Linux 双平台）、`py_compile` OK、WSL `proxy_selftest()` True、`audit_assertions.py` 221 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变。
 - **遗留（未闭环）**：本机无 `qemu-system-fr` 与 C 编译链，`--spi-duplex` 的真实双机动态验证（捕获 `cmd 0x03+`）须在已重编 QEMU 的环境执行；`0x12E6F8` 全部调用方与 `0x07` 入队条件仍待专题拆解。
 
+## Round 52 补充记录（2026-12-26，纯静态闭环 `0x12E6F8` 调用方与队列状态机；未改 C/H、未重建、0 例新 QEMU）
+
+- **闭环 R51 遗留第 2 项**（`probe_r52_ipc_queue.py` 24 PASS / 0 FAIL，报告 `r52_ipc_queue.md`）：
+  - `0x12E6F8` 是 B 侧**全局通用入队原语**（317 直接 call 边 / 170 调用方函数），非 IPC 专用；项 = `0x9F58D508+r4*12`，+9 flags `0x80` 在队 / `0x40` 重发 pending；已在队仅置 `0x40` 不覆盖命令。
+  - `0x12E674` 仅 1 调用边 `0x12DFFE`（属 `0x12DFA2`），按 `[0x9F58DA82]` 出队，带 `0x40` 重入队否则 `0x9F58D858` 回调。
+  - 「`cmd 0x02` 后继续发 `0x01`」由状态机确定性解释（0x01 项重复请求置 0xC0 → 0x02 碰撞获胜只消费 [DA82]=0x02 → 0x01 出队因 0x40 重入队保持 0x80）。
+  - `cmd 0x07`（缓冲 `0x9F58D475`、处理函数 `0x12E8E2`、r4=7）的 `r4` 为运行期计算，317 调用点邻近无 `ldi:8 #7,r4`，「哪个业务路径以 r4=7 入队」静态不可唯一归属，需动态取证。
+- **验证**：双平台 24/24 PASS、`py_compile` OK、`audit_assertions.py` 222 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。
+- **仍遗留**：`--spi-duplex` 真实双机动态验证（捕获 `cmd 0x03+`）与 `cmd 0x07` 的 `r4=7` 入队来源动态取证，待已重编 QEMU 环境。
+

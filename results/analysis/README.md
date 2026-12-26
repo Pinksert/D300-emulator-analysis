@@ -463,3 +463,10 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | [r50_spi_duplex.md](r50_spi_duplex.md) | 43 PASS / 0 FAIL / 3 INFO | 3 例双机 QEMU（`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1`）：闭环 A↔B 为 1 字节全双工 SPI 移位寄存器（Clock 0 `A->02/B->01`、Clock 9 `A->00/B->[DA81]=00`、Clock 10 `A->00/B->~01=FE` → `0x01+0xFE=0xFF`）；`spi_duplex_ff` 首次、`spi_duplex_pure`（零合成字节）第 2 次自然命中 `0x0AD316 r0=0xFF` 且通过后零 `0x02` 重试；负对照 `neg_no_any_rx` `0x0AD316` 0 命中 |
 
+## Round 51–52 新增（2026-12-26）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| （R51 无新报告，桥接合入 `d300_ab_bridge.py`：`SpiDuplexShiftRegister` + `SpiDuplexBridge`、`--spi-duplex`/`--spi-selftest` 12/12 PASS，见 `docs/progress-log.md`） | — | — |
+| [r52_ipc_queue.md](r52_ipc_queue.md) | 24 PASS / 0 FAIL | 纯静态（0 例新 QEMU）：闭环 R50/R51 遗留 —— `0x12E6F8` 是全局通用入队原语（317 直接 call 边 / 170 调用方函数），项 = `0x9F58D508+r4*12`、+9 flags `0x80` 在队/`0x40` 重发；`0x12E674` 仅 1 调用边 `0x12DFFE`（属 `0x12DFA2`），按 `[DA82]` 出队、带 `0x40` 重入队否则 `0x9F58D858` 回调；状态机解释 `cmd 0x02` 后 0x01 重发；`cmd 0x07` 缓冲 `0x9F58D475`/函数 `0x12E8E2`，`r4=7` 运行期计算故归属需动态取证 |
+

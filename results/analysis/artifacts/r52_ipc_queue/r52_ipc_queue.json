@@ -1,0 +1,163 @@
+{
+  "round": 52,
+  "pass": 24,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:0x12E6F8 被大量直接 call（>300 条边）",
+      true,
+      "317"
+    ],
+    [
+      "静态:0x12E6F8 调用方函数 >100 个（全局通用原语）",
+      true,
+      "170"
+    ],
+    [
+      "静态:0x12E674 仅 1 条直接调用边 0x12DFFE",
+      true,
+      "[['0x12dffe', '0x12dfa2']]"
+    ],
+    [
+      "静态:调度函数 0x12DFA2 上游为 0x1200FA",
+      true,
+      "[['0x1200fa', '0x12008e']]"
+    ],
+    [
+      "静态:0x12E6F8 以 r4*0xC 索引队列项 0x9F58D508",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E6F8 临界区 int #0x40 svc 0xCB/0xC9",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E6F8 项+9 btsth #0x8 判在队",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E6F8 已在队则 borh #0x4 置重发标记（0x12E740）",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E6F8 未在队则 call 0x124F5A 入队并唤醒 svc 0xD0",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E674 读当前获胜命令 [0x9F58DA82]",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E674 项+9 btsth #0x8 判在队 / btsth #0x4 判重发",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E674 带 0x40 则 call 0x124F5A 重新入队",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E674 无重发则 bandh #0x7 清项",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E674 回调表 0x9F58D858 + call r0",
+      true,
+      ""
+    ],
+    [
+      "静态:cmd 0x07 处理函数 0x12E8E2 引用缓冲 0x9F58D475",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E8E2 位域合并含 borl #0x8 / bandl #0x7",
+      true,
+      ""
+    ],
+    [
+      "静态:0x9F58D475 被多处引用（非孤立缓冲）",
+      true,
+      "79"
+    ],
+    [
+      "静态:317 个调用点邻近无 ldi:8 #7,r4（r4 运行期计算，证据边界）",
+      true,
+      "[]"
+    ],
+    [
+      "状态机:0x01 首次入队 -> enqueue(0x80)",
+      true,
+      ""
+    ],
+    [
+      "状态机:0x01 重复请求 -> mark_resend(0xC0)",
+      true,
+      ""
+    ],
+    [
+      "状态机:cmd 0x02 碰撞获胜时 0x01 项仍在队未被消费",
+      true,
+      ""
+    ],
+    [
+      "状态机:0x01 获胜出队因带 0x40 -> requeue（保持 0x80）",
+      true,
+      ""
+    ],
+    [
+      "状态机:此后 B 仍保有 0x01 项（解释 cmd 0x02 后续发 0x01）",
+      true,
+      ""
+    ],
+    [
+      "状态机:cmd 0x07 无重发标记获胜 -> dequeue 清除",
+      true,
+      ""
+    ]
+  ],
+  "infos": [
+    [
+      "cmd07_boundary",
+      "r4=7 由运行期计算，静态不能唯一确定哪个业务路径以 r4=7 入队；需动态取证"
+    ]
+  ],
+  "static": {
+    "enq_call_edges": 317,
+    "enq_caller_funcs": 170,
+    "deq_call_sites": [
+      [
+        "0x12dffe",
+        "0x12dfa2"
+      ]
+    ],
+    "sched_call_sites": [
+      [
+        "0x1200fa",
+        "0x12008e"
+      ]
+    ],
+    "cmd07_buf_refs": 79,
+    "enq_sites_with_ldi7_r4": [],
+    "queue_layout": {
+      "ctrl": "0x9f58d500",
+      "items_base": "0x9f58d508",
+      "item_size": 12,
+      "flags_offset": 9,
+      "flag_queued": "0x80",
+      "flag_resend": "0x40",
+      "winner": "0x9f58da82",
+      "dispatch_table": "0x9f58d858",
+      "cmd07_buf": "0x9f58d475"
+    }
+  },
+  "dynamic": {}
+}

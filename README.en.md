@@ -7,7 +7,7 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-26, Round 51) |
+| Area | Status (2026-12-26, Round 52) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
@@ -49,9 +49,9 @@ Three hard rules (effective since 2026-12-06):
 
 **Latest commit**: Round 50 (2026-12-26) — 1-byte full-duplex SPI shift register alignment and natural `cmd 0x02` pass on both firmwares: `qemu-fr/hw/fr/nikon_d300.c` adds a default-off switch `D300_A_UART3_TX_ANY_RX=1` (incrementally rebuilt), new `probe_r50_spi_duplex.py` (43 PASS / 0 FAIL / 3 INFO), report [`r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md). Closes all three R48/R49 leftovers: A↔B is a **1-byte full-duplex SPI shift register**, `cmd_b + (~cmd_b & 0xFF) == 0xFF` is by protocol design rather than a firmware defect; both `spi_duplex_ff` and `spi_duplex_pure` (zero synthetic bytes) hit A's check gate `0x0AD316`, then zero `0x02` retries and B enters `st=0x07`; negative control `neg_no_any_rx` shows 0 hits without the switch. Verification: `audit_assertions.py` 221 probes 0 FAIL / 75 existing WARN; `gate_all.sh` **71/71 all-green** (`gate_r50.log`).
 
-**Round 51 (2026-12-26)**: promoted the R50 1-byte full-duplex SPI shift-register bridge into a reusable component in `qemu-fr/tools/d300_ab_bridge.py` (`--spi-duplex` default off + `--spi-selftest` 12/12 PASS); continuous clocking after entering `spi` opens the path to `cmd 0x03+`. No C/H changes; dynamic dual-CPU verification awaits a rebuilt QEMU environment (none locally).
+**Round 52 (2026-12-26)**: statically closed the R50/R51 queue-caller leftover (`probe_r52_ipc_queue.py` 24/24 PASS, report [`r52_ipc_queue.md`](results/analysis/r52_ipc_queue.md)) — `0x12E6F8` is B's global generic enqueue primitive (317 direct call edges / 170 caller functions), `0x12E674` dequeues by `[DA82]` and re-enqueues on the `0x40` resend flag, and the state machine deterministically explains the `0x01` resend after `cmd 0x02`; `cmd 0x07`'s `r4=7` is computed at runtime, so its caller attribution needs dynamic tracing. Previously R51 promoted the 1-byte SPI shift-register bridge into `d300_ab_bridge.py` (`--spi-duplex`/`--spi-selftest` 12/12). Neither round changed C/H; dynamic dual-CPU verification awaits a rebuilt QEMU environment (none locally).
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 51 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "reviewing firmware behavior after protocol closure" (`cmd 0x01` payload interaction, B-side resend queue, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–51 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 52 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "reviewing firmware behavior after protocol closure" (`cmd 0x01` payload interaction, B-side resend queue, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–52 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 

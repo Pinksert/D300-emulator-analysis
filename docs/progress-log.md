@@ -490,3 +490,13 @@
 - 验证：`--spi-selftest` **12/12 PASS**（复现 11 时钟 MISO `01 00×9 FE` 与 cmd02 后持续 3 时钟移位；Windows 与 WSL Linux 双平台一致）；`py_compile` 通过；WSL `proxy_selftest()` True；`audit_assertions.py qemu-fr/tools` **221 探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；`audit_boundaries.py` `device_vars=180` / `undocumented_device=31` 不变。
 - 边界与遗留：本机无 `qemu-system-fr` 二进制与 C 编译链（WSL 仅 python3），故 `--spi-duplex` 的双机动态运行待在已重编 QEMU 的环境执行；`0x12E6F8` 全部调用方与 `0x07` 入队条件仍待拆解。
 
+## Round 52（2026-12-26）
+
+- 纯静态闭环 R50/R51 遗留（新增 `probe_r52_ipc_queue.py`、`results/analysis/r52_ipc_queue.md`，**24 PASS / 0 FAIL**，Windows 与 WSL Linux 双平台一致；未改 C/H、未重建、0 例新 QEMU）：
+  - 关键澄清：`0x12E6F8` 是 B 侧**全局通用入队原语**而非 IPC 专用——xref 权威口径 **317 条直接 call 边 / 170 个调用方函数**；参数 `r4`=队列项索引（项地址 `0x9F58D508 + r4*12`），项 +9 字节 flags `0x80`=在队 / `0x40`=重发 pending；已在队仅置 `0x40`（`0x12E740 borh #0x4`）不覆盖命令，否则 `call 0x124F5A` 入队并 svc `0xD0` 唤醒。
+  - `0x12E674` 仅 1 条直接调用边 `0x12DFFE`（属 `0x12DFA2`，上游 `0x1200FA`），按 `[0x9F58DA82]` 出队：带 `0x40` 则 `call 0x124F5A` 重新入队（不回调），否则 `bandh #0x7` 清项并经 `0x9F58D858` 表回调。
+  - 状态机纯函数复现解释「`cmd 0x02` 后继续发 `0x01`」：已在队的 `0x01` 项重复请求置 `0xC0`，`0x02` 碰撞获胜只消费 `[DA82]=0x02`，`0x01` 出队时因 `0x40` 重新入队保持 `0x80`。
+  - `cmd 0x07`：缓冲 `0x9F58D475`（79 处引用）、处理函数 `0x12E8E2`、队列项索引 `r4=7`；证据边界——317 个调用点邻近无 `ldi:8 #7,r4`，`r4` 运行期计算，归属需动态取证。
+- 验证：`probe_r52_ipc_queue.py` 24/24 PASS、`py_compile` OK、`audit_assertions.py` **222 探针 0 FAIL / 75 既有 WARN**（无新增 WARN）、`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变。
+- 遗留：`--spi-duplex` 真实双机动态验证（捕获 `cmd 0x03+`）与 `cmd 0x07` 的 `r4=7` 入队来源动态取证，均待已重编 QEMU 环境。
+
