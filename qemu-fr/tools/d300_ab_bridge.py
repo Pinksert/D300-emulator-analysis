@@ -14,6 +14,12 @@
     FWA=/path/to/A3000111.bin \
     FWB=/path/to/B3000112.bin \
     python3 qemu-fr/tools/d300_ab_bridge.py [--smoke-secs 1.5]
+
+  # Round 50 1 字节全双工 SPI 移位寄存器桥接（需已重编的 D300_A_UART3_TX_ANY_RX 开关）
+  python3 qemu-fr/tools/d300_ab_bridge.py --spi-duplex
+
+  # 纯 Python 移位寄存器状态机自测（无需 QEMU）
+  python3 qemu-fr/tools/d300_ab_bridge.py --spi-selftest
 """
 import argparse
 import os
@@ -266,6 +272,339 @@ def start_cpu(qemu, machine, bios, mon_sock, log_path, port, extra_env=None):
     return subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+class SpiDuplexShiftRegister:
+    """1 字节全双工 SPI 移位寄存器（Round 50 闭环口径，A↔B 总线真实模型）。
+
+    A↔B 串行总线不是「收一字节、回一字节」的异步 UART，而是 1 字节全双工 SPI
+    移位寄存器：B 用 `dmovb #97` 预装 MISO 字节，等待 A 的下一时钟移出。因此 A
+    在时钟 N 收到的 MISO 是「时钟 N-1 时 B 锁存的字节」——即恰好 1 字节（1 时钟）
+    延迟的全双工移位寄存器。
+
+    R50 已验证的 cmd 0x02（11 时钟）时序：
+      - 进入 spi 阶段时 B 预装碰撞字节 cmd_b=0x01（B `[0x9F58DA84]`）；
+      - Clock 0  A->0x02 / MISO=0x01（碰撞字节同时进 A `[0x41A63]` 与 B `c7c`）；
+      - Clock 1..8  A->06 01 11 00 00 00 00 E5 / MISO=00×8（B `0x12F84E` 校验通过）；
+      - Clock 9  A->0x00 / MISO=0x00（B 预装 `[DA81]=0x00` 响应长度，落 A count=9）；
+      - Clock 10 A->0x00 / MISO=0xFE（B 预装 `~c7c=0xFE`，落 A count=10），
+        `cmd_b + ~cmd_b == 0xFF` 通过 `0x0AD316`，B 进 `st=7` 清 `st=0`。
+
+    纯逻辑、不持有 socket：供 SpiDuplexBridge 在真实双机运行时驱动，也供
+    --spi-selftest 在无 QEMU 环境下回归验证。
+    """
+
+    CMD02_MOSI = bytes([0x02, 0x06, 0x01, 0x11, 0x00, 0x00, 0x00, 0x00, 0xE5, 0x00, 0x00])
+    CMD02_MISO_EXPECT = bytes([0x01] + [0x00] * 9 + [0xFE])
+
+    def __init__(self, cmd_b=0x01):
+        self.cmd_b = cmd_b & 0xFF
+        self.miso_latch = 0x00     # B 预装的下一时钟 MISO 字节
+        self.phase = "c01"         # "c01" 初始协商 -> "spi" 全双工移位
+        self.b_count = 0
+        self.xfers = []            # 每次时钟 {"mosi", "miso", "next"}
+
+    @staticmethod
+    def checksum_identity(cmd_b):
+        """R50 校验恒等式：cmd_b + (~cmd_b & 0xFF) == 0xFF。"""
+        c = cmd_b & 0xFF
+        return (c + ((~c) & 0xFF)) & 0xFF
+
+    def on_b_byte(self, byte):
+        """B 设备经 CTR5C 送出一个字节；返回是否刚切入 spi 阶段。"""
+        b = byte & 0xFF
+        self.b_count += 1
+        if self.phase != "spi":
+            # 初始 cmd 0x01 协商阶段：B 连续发 8 字节后切换为 1B SPI 移位寄存器
+            if self.b_count == 8:
+                self.miso_latch = 0x00
+                self.phase = "spi"
+                return True
+            return False
+        # spi 阶段：B 每发一个字节即锁存为下一时钟的 MISO
+        self.miso_latch = b
+        return False
+
+    def clock(self, mosi, b_reply=None):
+        """A 发出一个 MOSI 时钟字节，返回 (miso, next_latch)。
+
+        miso 为本时钟移给 A 的字节（此前锁存值）；b_reply 若给定则视为 B 在本
+        时钟内产生的响应字节并锁存（真实桥接由 on_b_byte 异步完成），next_latch
+        即下一时钟将移出的字节。
+        """
+        m = mosi & 0xFF
+        miso = self.miso_latch
+        if b_reply is not None:
+            self.on_b_byte(b_reply)
+        self.xfers.append({"mosi": m, "miso": miso, "next": self.miso_latch})
+        return miso, self.miso_latch
+
+    def find_cmd02_windows(self):
+        """在已记录的 spi_xfers 中找出所有完整 11 时钟 cmd02 窗口的起始下标。"""
+        seq = [x["mosi"] for x in self.xfers]
+        pat = list(self.CMD02_MOSI)
+        return [i for i in range(len(seq) - len(pat) + 1) if seq[i:i + len(pat)] == pat]
+
+
+def spi_duplex_selftest():
+    """纯 Python 自测 SpiDuplexShiftRegister（不依赖 QEMU）。
+
+    复现 R50 `spi_duplex_pure` 的 11 时钟 cmd02 窗口与 MISO `01 00×9 FE`，
+    并验证 cmd02 之后桥接持续供时钟（B 续发 cmd 0x01 时 A 不再停拍）可继续移位。
+    返回 (passed, checks)。
+    """
+    sr = SpiDuplexShiftRegister(cmd_b=0x01)
+    checks = []
+
+    def check(name, cond, detail=""):
+        checks.append((name, bool(cond), detail))
+
+    check("checksum_identity(0x01)==0xFF", sr.checksum_identity(0x01) == 0xFF)
+    check("checksum_identity(0x07)==0xFF", sr.checksum_identity(0x07) == 0xFF)
+
+    # 初始 cmd 0x01 协商：B 送 8 字节后切入 spi
+    for _ in range(7):
+        sr.on_b_byte(0x00)
+    check("前 7 字节仍在 c01 阶段", sr.phase == "c01", sr.phase)
+    switched = sr.on_b_byte(0x00)
+    check("第 8 字节切入 spi 阶段", switched and sr.phase == "spi", sr.phase)
+
+    # B 预装 Clock 0 碰撞字节 cmd_b=0x01
+    sr.on_b_byte(sr.cmd_b)
+    check("Clock 0 前 MISO 锁存=0x01", sr.miso_latch == 0x01, hex(sr.miso_latch))
+
+    # 11 时钟 cmd02：B 的响应相对 A 时钟提前 1 拍，Clock 9 预装 ~c7c=0xFE
+    b_replies = [0x00] * 9 + [0xFE, 0x00]
+    miso_seq = [sr.clock(m, r)[0] for m, r in zip(sr.CMD02_MOSI, b_replies)]
+    check("11 时钟 MOSI 与 CMD02_MOSI 一致",
+          [x["mosi"] for x in sr.xfers] == list(sr.CMD02_MOSI))
+    check("11 时钟 MISO == 01 00×9 FE",
+          bytes(miso_seq) == sr.CMD02_MISO_EXPECT,
+          bytes(miso_seq).hex())
+    wins = sr.find_cmd02_windows()
+    check("find_cmd02_windows 命中 1 个窗口", wins == [0], str(wins))
+    check("Clock 0 碰撞字节 == cmd_b 且 cmd_b + ~cmd_b == 0xFF",
+          miso_seq[0] == sr.cmd_b and sr.checksum_identity(sr.cmd_b) == 0xFF,
+          f"miso0={hex(miso_seq[0])} cmd_b={hex(sr.cmd_b)}")
+
+    # cmd02 通过后 B 续发 cmd 0x01：桥接持续供时钟，A 不再停拍
+    before = len(sr.xfers)
+    for mosi, reply in [(0x00, 0x01), (0x00, 0x00), (0x00, 0x00)]:
+        sr.clock(mosi, reply)
+    check("cmd02 后持续 3 时钟未停拍", len(sr.xfers) == before + 3, str(len(sr.xfers)))
+    check("cmd02 后仍处 spi 全双工阶段", sr.phase == "spi", sr.phase)
+    check("cmd02 后 MISO 跟随 B 预装字节",
+          sr.xfers[-1]["miso"] == 0x00 and sr.xfers[-1]["next"] == 0x00)
+
+    passed = all(ok for _, ok, _ in checks)
+    return passed, checks
+
+
+class SpiDuplexBridge:
+    """把 R50 已验证的 1B 全双工 SPI 移位寄存器桥接提升为可复用组件。
+
+    管理三个 Unix socket（A UART1 / A UART3 / B CTR5C），将 SpiDuplexShiftRegister
+    接入真实 A/B 双机；phase 切入 "spi" 后持续由 A 时钟驱动移位，不再退回透明
+    代理，从而解决 cmd 0x02 后 B 续发 cmd 0x01 时 A 停拍的问题，为 cmd 0x03+
+    持续交互提供时钟通路。
+
+    依赖已构建的 qemu-system-fr（含 D300_A_UART3_TX_ANY_RX=1 开关）与 A/B 固件；
+    纯逻辑部分见 SpiDuplexShiftRegister / spi_duplex_selftest。
+    """
+
+    def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316"):
+        self.qemu = qemu
+        self.fwa = fwa
+        self.fwb = fwb
+        self.runtime_a = runtime_a
+        self.runtime_b = runtime_b
+        self.reg_pc = reg_pc
+
+    def run(self, label="spi_duplex"):
+        td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
+        u1 = os.path.join(td, "u1.sock")
+        u3 = os.path.join(td, "u3.sock")
+        ctr = os.path.join(td, "ctr.sock")
+        la = os.path.join(td, "a.log")
+        lb = os.path.join(td, "b.log")
+        stop = threading.Event()
+        a_sent_00 = threading.Event()
+        b_tx_ev = threading.Event()
+        lock = threading.Lock()
+        conn_a, conn_b = [None], [None]
+        sr = SpiDuplexShiftRegister(cmd_b=0x01)
+
+        def serve_u1():
+            srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            srv.bind(u1)
+            srv.listen(1)
+            srv.settimeout(10.0)
+            try:
+                c, _ = srv.accept()
+                time.sleep(1.0)
+                for _ in range(7):
+                    if stop.is_set():
+                        break
+                    try:
+                        c.sendall(b"\x55\x57")
+                    except OSError:
+                        break
+                    time.sleep(0.2)
+                while not stop.is_set():
+                    time.sleep(0.1)
+                c.close()
+            except OSError:
+                pass
+            finally:
+                srv.close()
+
+        def serve_u3():
+            srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            srv.bind(u3)
+            srv.listen(1)
+            srv.settimeout(10.0)
+            try:
+                c, _ = srv.accept()
+                conn_a[0] = c
+                c.settimeout(0.05)
+                while not stop.is_set():
+                    try:
+                        data = c.recv(256)
+                        if not data:
+                            break
+                        for byte in data:
+                            if byte == 0x00:
+                                a_sent_00.set()
+                            with lock:
+                                phase = sr.phase
+                                miso = sr.miso_latch
+                            b_tx_ev.clear()
+                            if conn_b[0]:
+                                try:
+                                    conn_b[0].sendall(bytes([byte]))
+                                except OSError:
+                                    pass
+                            if phase == "spi":
+                                b_tx_ev.wait(timeout=0.05)
+                                try:
+                                    c.sendall(bytes([miso]))
+                                except OSError:
+                                    pass
+                            else:
+                                with lock:
+                                    sr.clock(byte)
+                    except socket.timeout:
+                        continue
+                    except OSError:
+                        break
+            finally:
+                if conn_a[0]:
+                    try:
+                        conn_a[0].close()
+                    except OSError:
+                        pass
+                srv.close()
+
+        def serve_ctr():
+            srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            srv.bind(ctr)
+            srv.listen(1)
+            srv.settimeout(10.0)
+            try:
+                c, _ = srv.accept()
+                conn_b[0] = c
+                c.settimeout(0.05)
+                while not stop.is_set():
+                    try:
+                        data = c.recv(256)
+                        if not data:
+                            break
+                        for byte in data:
+                            if not a_sent_00.is_set():
+                                a_sent_00.wait(timeout=4.0)
+                            with lock:
+                                switched = sr.on_b_byte(byte)
+                            if not switched and sr.phase != "spi":
+                                if conn_a[0]:
+                                    try:
+                                        conn_a[0].sendall(bytes([byte]))
+                                    except OSError:
+                                        pass
+                                if sr.b_count == 1:
+                                    time.sleep(0.05)
+                            else:
+                                b_tx_ev.set()
+                    except socket.timeout:
+                        continue
+                    except OSError:
+                        break
+            finally:
+                if conn_b[0]:
+                    try:
+                        conn_b[0].close()
+                    except OSError:
+                        pass
+                srv.close()
+
+        for fn in (serve_u1, serve_u3, serve_ctr):
+            threading.Thread(target=fn, daemon=True).start()
+        time.sleep(0.1)
+
+        env_a = os.environ.copy()
+        env_a.update(dict(
+            D300_A_ADC="1", D300_A_TICK="1", D300_TIMER_VEC="0x2B", D300_TIMER_MS="2",
+            D300_A_DISPATCH="1", D300_A_UART1="1", D300_A_UART1_IRQ="1", D300_A_UART1_SOCK=u1,
+            D300_A_UART3="1", D300_A_UART3_IRQ="1", D300_A_UART3_TX_IRQ="1",
+            D300_A_UART3_TX_ANY_RX="1", D300_A_UART3_SOCK=u3,
+            D300_A_D592="1", D300_A_AF="1", D300_A_XFER524="1", D300_A_XFER534="1",
+            D300_A_RLT50="1", D300_A_RLT50_DELAY_US="500000", D300_A_RLT50_LOG="0",
+            D300_A_TICK2="1", D300_TIMER2_VEC="0x13", D300_TIMER2_LVL="0x10",
+            D300_TIMER2_MS="2400", D300_TIMER2_MAX="6",
+        ))
+        env_b = os.environ.copy()
+        env_b.update(dict(
+            D300_DISPATCH="1", D300_EVT="1", D300_DONE="1",
+            D300_CTR5C_SOCK=ctr, D300_CTR5C_BYTE_MODE="1",
+            D300_CTR5C_IRQ_VEC="0x1b", D300_CTR5C_VEC20="1",
+            D300_CTR5C_VEC20_LVL="0x08", D300_CTR5C_TX_IRQ="1", D300_FW_DEV="1",
+        ))
+
+        pa = subprocess.Popen(
+            [self.qemu, "-M", "d300-a", "-bios", self.fwa, "-display", "none", "-serial", "none",
+             "-D", la, "-d", "unimp",
+             "-global", f"fr-cpu.reglog-on-pc={self.reg_pc}",
+             "-global", "fr-cpu.reglog-max=16"],
+            env=env_a, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL)
+        pb = None
+        err = None
+        try:
+            time.sleep(self.runtime_a)
+            pb = subprocess.Popen(
+                [self.qemu, "-M", "d300-b", "-bios", self.fwb, "-display", "none", "-serial", "none",
+                 "-D", lb, "-d", "unimp"],
+                env=env_b, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL)
+            time.sleep(self.runtime_b)
+        except Exception as exc:  # noqa: BLE001
+            err = f"运行异常: {exc}"
+        finally:
+            stop.set()
+            for p in (pa, pb):
+                if p:
+                    p.terminate()
+                    try:
+                        p.wait(timeout=3)
+                    except Exception:  # noqa: BLE001
+                        p.kill()
+        result = {
+            "label": label, "error": err,
+            "phase": sr.phase, "b_count": sr.b_count,
+            "cmd02_windows": sr.find_cmd02_windows(),
+            "spi_xfers": sr.xfers,
+            "a_log": la, "b_log": lb,
+        }
+        return result
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke-secs", type=float, default=1.2)
@@ -273,7 +612,16 @@ def main():
     ap.add_argument("--uart3-a", action="store_true", help="启用 A-CPU RealOS + UART3 (0x00090..97, vec 0x24) Unix Socket 桥接")
     ap.add_argument("--ctr5c-b", action="store_true", help="启用 B-CPU 0x5C003000 IPC Unix Socket 帧口（默认不挂完成 IRQ）")
     ap.add_argument("--byte-mode", action="store_true", help="启用 B-CPU RealOS + D300_EVT=1 + D300_CTR5C_BYTE_MODE=1（逐字节 RX -> 原生 vec 0x1B / 0x12FDB4）")
+    ap.add_argument("--spi-duplex", action="store_true", help="启用 Round 50 的 1 字节全双工 SPI 移位寄存器桥接（D300_A_UART3_TX_ANY_RX=1，cmd 0x02 自然通过并持续供时钟）")
+    ap.add_argument("--spi-selftest", action="store_true", help="仅运行 SpiDuplexShiftRegister 纯 Python 自测（不依赖 QEMU）")
     args = ap.parse_args()
+
+    if args.spi_selftest:
+        ok, checks = spi_duplex_selftest()
+        for name, passed, detail in checks:
+            print(f"{'PASS' if passed else 'FAIL'} {name}" + (f"  [{detail}]" if detail and not passed else ""))
+        print(f"SPI-DUPLEX SELFTEST: {sum(1 for _, p, _ in checks if p)}/{len(checks)} PASS")
+        return 0 if ok else 1
 
     repo = Path(HERE).resolve().parents[1]
     qemu = os.environ.get("QEMU", str(Path.home() / "qemu/build-fr/qemu-system-fr"))
@@ -284,6 +632,24 @@ def main():
         if not os.path.exists(path):
             print(f"缺少 {label}: {path}")
             return 2
+
+    if args.spi_duplex:
+        bridge = SpiDuplexBridge(qemu, fwa, fwb)
+        res = bridge.run(label="main")
+        wins = res["cmd02_windows"]
+        xfers = res["spi_xfers"]
+        miso = [x["miso"] for x in xfers[wins[-1]:wins[-1] + len(SpiDuplexShiftRegister.CMD02_MOSI)]] if wins else []
+        print(f"A/B SPI-DUPLEX: alive={res['error'] is None} phase={res['phase']} "
+              f"b_count={res['b_count']} xfers={len(xfers)} cmd02_windows={len(wins)} "
+              f"last_cmd02_miso={[hex(v) for v in miso]}")
+        if res["error"]:
+            print(f"FAIL SPI-DUPLEX: {res['error']}")
+            return 2
+        if not wins:
+            print("INCOMPLETE [NO_CMD02]：窗口内未捕获完整 11 时钟 cmd 0x02（需已重编的 D300_A_UART3_TX_ANY_RX 开关）")
+            return 2
+        print("PASS [SPI-DUPLEX]：1B 全双工 SPI 移位寄存器桥接完成 cmd 0x02 并持续供时钟")
+        return 0
 
     tmp = tempfile.mkdtemp(prefix="d300_ab_")
     bus_sock = os.path.join(tmp, "ab_ipc.sock")

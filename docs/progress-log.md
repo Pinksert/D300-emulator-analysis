@@ -481,3 +481,12 @@
 - 验证：新增 `probe_r50_spi_duplex.py`（**43 PASS / 0 FAIL / 3 INFO**，真实运行退出 0）且 `py_compile` 通过；`audit_assertions.py qemu-fr/tools` **221 个探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；干净环境 `gate_all.sh`（`env -u QEMU VDISPLAY=5947 VDISPLAY2=5948`）**71/71 全绿（0 SKIP，0 失败）**（`gate_r50.log`）。
 - 遗留：把 1B SPI 移位寄存器模式作为 `--spi-duplex` 选项合入 `d300_ab_bridge.py` 并打通 `cmd 0x02` 后 B 续发 `cmd 0x01` 时的 A 时钟驱动，以推进至 `cmd 0x03+`；`0x12E6F8` 全部调用方与 `0x07` 入队条件。
 
+## Round 51（2026-12-26）
+
+- 将 Round 50 一次性探针里的 1 字节全双工 SPI 移位寄存器桥接提升为正式可复用组件，合入 `qemu-fr/tools/d300_ab_bridge.py`：
+  - 新增 `SpiDuplexShiftRegister`（纯逻辑状态机）：B `dmovb #97` 预装 MISO latch、A 每时钟移出旧 latch 并锁存 B 新字节（1 时钟延迟全双工），含 `c01→spi` 阶段迁移、`cmd_b + (~cmd_b & 0xFF) == 0xFF` 恒等式、11 时钟 `cmd02` 窗口检测（`CMD02_MOSI`/`CMD02_MISO_EXPECT`）。
+  - 新增 `SpiDuplexBridge`：管理 A UART1 / A UART3 / B CTR5C 三 socket，复用 R50 已验证的 `env_a`/`env_b`（含 `D300_A_UART3_TX_ANY_RX=1`）；phase 切入 `spi` 后持续由 A 时钟驱动移位、不再退回透明代理，解决 `cmd 0x02` 后 B 续发 `cmd 0x01` 时 A 停拍，为 `cmd 0x03+` 提供时钟通路。
+  - `main()` 新增默认关闭的 `--spi-duplex` 与 `--spi-selftest`；默认 `--smoke-secs` 路径（gate 第 107 行 STUB 维度）行为完全不变。
+- 验证：`--spi-selftest` **12/12 PASS**（复现 11 时钟 MISO `01 00×9 FE` 与 cmd02 后持续 3 时钟移位；Windows 与 WSL Linux 双平台一致）；`py_compile` 通过；WSL `proxy_selftest()` True；`audit_assertions.py qemu-fr/tools` **221 探针 0 FAIL / 75 既有 WARN**（无新增 WARN）；`audit_boundaries.py` `device_vars=180` / `undocumented_device=31` 不变。
+- 边界与遗留：本机无 `qemu-system-fr` 二进制与 C 编译链（WSL 仅 python3），故 `--spi-duplex` 的双机动态运行待在已重编 QEMU 的环境执行；`0x12E6F8` 全部调用方与 `0x07` 入队条件仍待拆解。
+

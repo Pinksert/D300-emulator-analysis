@@ -7,12 +7,12 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-26，Round 50） |
+| 维度 | 现状（2026-12-26，Round 51） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
-| 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`），B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
+| 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **221 个工具/探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
@@ -49,7 +49,9 @@
 
 **最新提交**：Round 50（2026-12-26）——全双工 1 字节 SPI 移位寄存器对齐与双固件 `cmd 0x02` 自然通过：`qemu-fr/hw/fr/nikon_d300.c` 新增默认关闭开关 `D300_A_UART3_TX_ANY_RX=1`（已增量重编），新增 `probe_r50_spi_duplex.py`（43 PASS / 0 FAIL / 3 INFO），报告 [`r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md)。彻底闭合 R48/R49 三项遗留：A↔B 为 **1 字节全双工 SPI 移位寄存器**，`cmd_b + (~cmd_b & 0xFF) == 0xFF` 为协议设计而非固件缺陷；`spi_duplex_ff` 与 `spi_duplex_pure`（零合成字节）均命中 A 侧校验门 `0x0AD316`，通过后零 `0x02` 重试、B 进入 `st=0x07`；负对照 `neg_no_any_rx` 证实不开该开关时 `0x0AD316` 0 命中。验证：`audit_assertions.py` 221 探针 0 FAIL / 75 既有 WARN；`gate_all.sh` **71/71 全绿**（`gate_r50.log`）。
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 50 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「协议闭环后的固件行为复核」（`cmd 0x01` 载荷交互、B 侧重发队列、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–50 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
+**Round 51（2026-12-26）**：将 R50 的 1B 全双工 SPI 移位寄存器桥接提升为正式组件合入 `qemu-fr/tools/d300_ab_bridge.py`（`--spi-duplex` 默认关闭 + `--spi-selftest` 12/12 PASS），切入 spi 后持续供时钟打通 `cmd 0x03+` 通路；未改 C/H，本机无 QEMU 二进制故动态双机验证待重编环境执行。
+
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 51 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「协议闭环后的固件行为复核」（`cmd 0x01` 载荷交互、B 侧重发队列、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–51 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
 
 ## 快速开始
 
