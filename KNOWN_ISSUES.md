@@ -696,3 +696,10 @@
 - **验证**：双平台 24/24 PASS、`py_compile` OK、`audit_assertions.py` 222 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。
 - **仍遗留**：`--spi-duplex` 真实双机动态验证（捕获 `cmd 0x03+`）与 `cmd 0x07` 的 `r4=7` 入队来源动态取证，待已重编 QEMU 环境。
 
+
+## Round 53 补充记录（2026-12-26，WSL Debian 真实 QEMU 动态闭环 `--spi-duplex`；修复桥接时序 bug；未改 C/H）
+
+- **更正 R51/R52 的环境结论**：「本机无 `qemu-system-fr` 与 C 编译链（WSL 仅 python3）」有误——只查了 WSL Ubuntu，漏查 **WSL Debian**（gcc 14 / ninja 1.12.1 / glib 2.84.4；`/home/poohfch/qemu/build-fr/qemu-system-fr` 为 2026-12-26 21:50 构建、含 `D300_A_UART3_TX_ANY_RX`、`nikon_d300.c` 与仓库一致）。`probe_r50_spi_duplex.py` 与 `d300_ab_bridge.py` 默认 QEMU 路径均指向该二进制，故 R51 遗留的动态验证可本地直接执行，此前「待已重编 QEMU 环境」的表述作废。
+- **闭环 R51/R52 动态遗留**：真实双机复跑 R50 探针 **43 PASS / 0 FAIL / 3 INFO**；实跑 `--spi-duplex` 暴露并修复 `SpiDuplexBridge` 两处 bug（`serve_u3()` spi 阶段未记录 `sr.xfers`；`serve_ctr()` 第 8 字节就地切 phase 未先转发给 A），对齐 R50 `run_spi_case` 时序后，FWB=`B3000111.bin` 与 `B3000112.bin` 均 `b_count=56 xfers=25 cmd02_windows=2`、MISO `01 00×9 FE` → PASS，与 R50 一致。报告 [r53_spi_duplex_live.md](results/analysis/r53_spi_duplex_live.md)。
+- **验证**：`--spi-selftest` 12/12、py_compile OK、`audit_assertions.py` 222 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变、`gate_all.sh` **71/71 全绿**。
+- **仍遗留**：`cmd 0x03+` 真实固件应答链与 `cmd 0x07` 的 `r4=7` 入队来源，均须在真实 QEMU 上继续动态取证（时钟通路已打通）。

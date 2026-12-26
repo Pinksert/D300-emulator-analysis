@@ -469,4 +469,5 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | （R51 无新报告，桥接合入 `d300_ab_bridge.py`：`SpiDuplexShiftRegister` + `SpiDuplexBridge`、`--spi-duplex`/`--spi-selftest` 12/12 PASS，见 `docs/progress-log.md`） | — | — |
 | [r52_ipc_queue.md](r52_ipc_queue.md) | 24 PASS / 0 FAIL | 纯静态（0 例新 QEMU）：闭环 R50/R51 遗留 —— `0x12E6F8` 是全局通用入队原语（317 直接 call 边 / 170 调用方函数），项 = `0x9F58D508+r4*12`、+9 flags `0x80` 在队/`0x40` 重发；`0x12E674` 仅 1 调用边 `0x12DFFE`（属 `0x12DFA2`），按 `[DA82]` 出队、带 `0x40` 重入队否则 `0x9F58D858` 回调；状态机解释 `cmd 0x02` 后 0x01 重发；`cmd 0x07` 缓冲 `0x9F58D475`/函数 `0x12E8E2`，`r4=7` 运行期计算故归属需动态取证 |
+| [r53_spi_duplex_live.md](r53_spi_duplex_live.md) | R50 探针 43 PASS / --spi-duplex PASS / gate 71/71 | 真实双机 QEMU（WSL Debian `~/qemu/build-fr/qemu-system-fr`，含 `D300_A_UART3_TX_ANY_RX`）：纠正「本机无 QEMU/编译链」误判（漏查 Debian）；修复 `SpiDuplexBridge` 两处时序 bug（`serve_u3` spi 阶段未记录 `sr.xfers`、`serve_ctr` 第 8 字节就地切 phase 未转发给 A）；修复后 `--spi-duplex` 两种 B 固件均 `b_count=56 xfers=25 cmd02_windows=2`、MISO `01 00×9 FE`，与 R50 一致，闭环 R51/R52 动态遗留 |
 

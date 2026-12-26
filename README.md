@@ -7,7 +7,7 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-26，Round 52） |
+| 维度 | 现状（2026-12-26，Round 53） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
@@ -49,9 +49,9 @@
 
 **最新提交**：Round 50（2026-12-26）——全双工 1 字节 SPI 移位寄存器对齐与双固件 `cmd 0x02` 自然通过：`qemu-fr/hw/fr/nikon_d300.c` 新增默认关闭开关 `D300_A_UART3_TX_ANY_RX=1`（已增量重编），新增 `probe_r50_spi_duplex.py`（43 PASS / 0 FAIL / 3 INFO），报告 [`r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md)。彻底闭合 R48/R49 三项遗留：A↔B 为 **1 字节全双工 SPI 移位寄存器**，`cmd_b + (~cmd_b & 0xFF) == 0xFF` 为协议设计而非固件缺陷；`spi_duplex_ff` 与 `spi_duplex_pure`（零合成字节）均命中 A 侧校验门 `0x0AD316`，通过后零 `0x02` 重试、B 进入 `st=0x07`；负对照 `neg_no_any_rx` 证实不开该开关时 `0x0AD316` 0 命中。验证：`audit_assertions.py` 221 探针 0 FAIL / 75 既有 WARN；`gate_all.sh` **71/71 全绿**（`gate_r50.log`）。
 
-**Round 52（2026-12-26）**：纯静态闭环 R50/R51 遗留的队列调用方问题（`probe_r52_ipc_queue.py` 24/24 PASS，报告 [`r52_ipc_queue.md`](results/analysis/r52_ipc_queue.md)）——`0x12E6F8` 为 B 侧全局通用入队原语（317 直接 call 边 / 170 函数），`0x12E674` 按 `[DA82]` 出队并依 `0x40` 重发标记重入队，状态机确定性解释 `cmd 0x02` 后 `0x01` 重发；`cmd 0x07` 的 `r4=7` 为运行期计算，归属待动态取证。此前 R51 将 1B SPI 移位寄存器桥接合入 `d300_ab_bridge.py`（`--spi-duplex`/`--spi-selftest` 12/12）。两轮均未改 C/H，本机无 QEMU 二进制故动态双机验证待重编环境执行。
+**Round 53（2026-12-26）**：纠正「本机无 QEMU/编译链」误判（实为漏查 WSL Debian——含 gcc 14/ninja/glib 与 2026-12-26 21:50 构建的 `~/qemu/build-fr/qemu-system-fr`，`D300_A_UART3_TX_ANY_RX` 开关齐备、源码与仓库一致）；真实双机 QEMU 复跑 R50 探针 **43 PASS / 0 FAIL / 3 INFO**，并实跑 `--spi-duplex` 暴露后修复 `SpiDuplexBridge` 两处时序 bug（`serve_u3` spi 阶段未记录 `sr.xfers`、`serve_ctr` 第 8 字节就地切 phase 未转发给 A），两种 B 固件均 `b_count=56 xfers=25 cmd02_windows=2`、MISO `01 00×9 FE` → PASS，闭环 R51/R52 动态遗留。报告 [`r53_spi_duplex_live.md`](results/analysis/r53_spi_duplex_live.md)。此前 R52 纯静态闭环 `0x12E6F8` 调用方与队列状态机（`probe_r52_ipc_queue.py` 24/24 PASS）。三轮均未改 C/H、`gate_all.sh` 71/71 全绿。
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 52 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「协议闭环后的固件行为复核」（`cmd 0x01` 载荷交互、B 侧重发队列、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–52 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 53 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（`cmd 0x03+` 应答链、`cmd 0x07` 的 `r4=7` 来源、`cmd 0x01` 载荷交互、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–53 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
 
 ## 快速开始
 

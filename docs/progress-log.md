@@ -500,3 +500,11 @@
 - 验证：`probe_r52_ipc_queue.py` 24/24 PASS、`py_compile` OK、`audit_assertions.py` **222 探针 0 FAIL / 75 既有 WARN**（无新增 WARN）、`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变。
 - 遗留：`--spi-duplex` 真实双机动态验证（捕获 `cmd 0x03+`）与 `cmd 0x07` 的 `r4=7` 入队来源动态取证，均待已重编 QEMU 环境。
 
+## Round 53（2026-12-26）
+
+- **环境更正（纠正 R51/R52 遗留中的错误结论）**：此前记「本机无 `qemu-system-fr` 二进制与 C 编译链（WSL 仅 python3）」，根因是只查了 WSL Ubuntu、漏查 **WSL Debian**。Debian（用户 `poohfch`）具备 gcc 14 / make 4.4.1 / ninja 1.12.1 / glib-2.0 2.84.4 / pixman 0.44 / zlib 1.3.1，`/home/poohfch/qemu/build-fr/qemu-system-fr`（QEMU 8.2.0，2026-12-26 21:50 构建）含 `D300_A_UART3_TX_ANY_RX` 且 `hw/fr/nikon_d300.c` 与仓库逐字节一致；另有 `~/qemu-w1..w6` 共 7 套构建、`~/d300repo` 软链指向本仓库。R50 探针与 `d300_ab_bridge.py` 默认 QEMU 路径均指向此二进制，故本地可直接跑真实双机动态验证。
+- **基线复跑**：`probe_r50_spi_duplex.py` 在真实 QEMU 下 **43 PASS / 0 FAIL / 3 INFO**（`spi_duplex_ff` / `spi_duplex_pure` 命中 `0x0AD316 r0=0xFF`、`neg_no_any_rx` 0 命中），确认二进制/固件/开关全可用。
+- **闭环 R51/R52 动态遗留**：修复 `qemu-fr/tools/d300_ab_bridge.py` 中 `SpiDuplexBridge` 两处与 R50 时序不一致的 bug——(1) `serve_u3()` 切入 `spi` 后未把时钟传输记录进 `sr.xfers`、且非 spi 阶段多余 `sr.clock()`；(2) `serve_ctr()` 用 `on_b_byte()` 在第 8 字节就地切 phase，导致该字节未转发给 A、A 不发 cmd 0x02 时钟。修复对齐 R50 `run_spi_case`：spi 阶段记录 `{"mosi","miso","next"}`；第 8 字节先按切换前 c01 阶段转发给 A 再切 spi。`SpiDuplexShiftRegister` 纯逻辑与 `--spi-selftest` 不变，默认 `--smoke-secs` 路径零改动。
+- **动态验证**：`--spi-duplex` 在 FWB=`B3000111.bin` 与默认 `B3000112.bin` 两种固件下均 `alive=True phase=spi b_count=56 xfers=25 cmd02_windows=2 last_cmd02_miso=01 00×9 FE` → `PASS [SPI-DUPLEX]`，与 R50 `spi_duplex_pure` 完全一致，切入 spi 后持续供时钟。报告 [`r53_spi_duplex_live.md`](../results/analysis/r53_spi_duplex_live.md)。
+- **验证**：`probe_r50_spi_duplex.py` 43/43 PASS；`--spi-duplex` PASS（双固件）；`--spi-selftest` 12/12 PASS；`py_compile` OK；`audit_assertions.py` **222 探针 0 FAIL / 75 既有 WARN**（无新增）；`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变；`gate_all.sh` **71/71 全绿**（`gate_r53.log`）。
+- **仍遗留**：`cmd 0x03+` 真实固件应答链（已打通持续时钟，待延长运行时窗 + `D300_WATCH` 观测点取证）；`cmd 0x07` 的 `r4=7` 入队来源动态取证。

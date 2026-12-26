@@ -484,13 +484,15 @@ class SpiDuplexBridge:
                                     pass
                             if phase == "spi":
                                 b_tx_ev.wait(timeout=0.05)
+                                with lock:
+                                    next_miso = sr.miso_latch
+                                    sr.xfers.append({
+                                        "mosi": byte, "miso": miso, "next": next_miso,
+                                    })
                                 try:
                                     c.sendall(bytes([miso]))
                                 except OSError:
                                     pass
-                            else:
-                                with lock:
-                                    sr.clock(byte)
                     except socket.timeout:
                         continue
                     except OSError:
@@ -521,16 +523,26 @@ class SpiDuplexBridge:
                             if not a_sent_00.is_set():
                                 a_sent_00.wait(timeout=4.0)
                             with lock:
-                                switched = sr.on_b_byte(byte)
-                            if not switched and sr.phase != "spi":
+                                sr.b_count += 1
+                                n = sr.b_count
+                                was_spi = sr.phase == "spi"
+                            if not was_spi:
+                                # 与 R50 一致：先按切换前的 c01 阶段把该字节转发给 A，
+                                # 第 8 字节送达后才切入 spi（该字节正是 A 发起 cmd 0x02 的触发）。
                                 if conn_a[0]:
                                     try:
                                         conn_a[0].sendall(bytes([byte]))
                                     except OSError:
                                         pass
-                                if sr.b_count == 1:
+                                if n == 1:
                                     time.sleep(0.05)
+                                if n == 8:
+                                    with lock:
+                                        sr.miso_latch = 0x00
+                                        sr.phase = "spi"
                             else:
+                                with lock:
+                                    sr.miso_latch = byte & 0xFF
                                 b_tx_ev.set()
                     except socket.timeout:
                         continue
