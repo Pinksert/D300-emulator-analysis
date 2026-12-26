@@ -7,7 +7,7 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-26, Round 53) |
+| Area | Status (2026-12-26, Round 54) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
@@ -51,7 +51,9 @@ Three hard rules (effective since 2026-12-06):
 
 **Round 53 (2026-12-26)**: corrected the earlier "no local QEMU / toolchain" misjudgment (the WSL Ubuntu check missed **WSL Debian**, which has gcc 14 / ninja / glib and `~/qemu/build-fr/qemu-system-fr` built 2026-12-26 21:50 with `D300_A_UART3_TX_ANY_RX`, source matching the repo); re-ran `probe_r50_spi_duplex.py` on real dual-CPU QEMU (**43 PASS / 0 FAIL / 3 INFO**), then live-ran `--spi-duplex` to expose and fix two `SpiDuplexBridge` timing bugs (`serve_u3` failing to record `sr.xfers` in `spi` phase; `serve_ctr` switching phase at byte 8 before forwarding it to A). Both B firmwares now give `b_count=56 xfers=25 cmd02_windows=2` with MISO `01 00×9 FE` → PASS, closing the R51/R52 dynamic leftover. Report [`r53_spi_duplex_live.md`](results/analysis/r53_spi_duplex_live.md). Previously R52 statically closed the `0x12E6F8` caller / queue-state-machine question (`probe_r52_ipc_queue.py` 24/24 PASS). None of these rounds changed C/H; `gate_all.sh` 71/71 all-green.
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 53 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (`cmd 0x03+` response chain, `cmd 0x07`'s `r4=7` source, `cmd 0x01` payload interaction, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–53 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+**Round 54 (2026-12-26)**: live QEMU byte-stream forensics located the `cmd 0x03+` breakpoint on the A side (`probe_r54_spi_clock.py` 12/12 PASS, report [`r54_spi_clock_advance.md`](results/analysis/r54_spi_clock_advance.md)) — passive mode extended to 30s still emits only 2 complete `cmd 0x02` frames before A stops clocking, while B keeps transmitting and A's timer runs normally; `D300_WATCH` over SDRAM breaks dual-CPU socket timing and is unusable here. `SpiDuplexBridge` gains default-off `watch_a`/`watch_b`/`spi_clock_ms` (post-cmd02 active clocking breaks A's stall via `TX_ANY_RX`, yet A still resends `0x02` with no `0x03`, confirming the trigger is not on the SPI line). Default `--spi-duplex` behavior unchanged; `gate_all.sh` 71/71 all-green.
+
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 54 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (A-side command-advance condition after `cmd 0x02`, `cmd 0x03+` response chain, `cmd 0x07`'s `r4=7` source, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–54 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 

@@ -410,13 +410,22 @@ class SpiDuplexBridge:
     纯逻辑部分见 SpiDuplexShiftRegister / spi_duplex_selftest。
     """
 
-    def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316"):
+    def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316",
+                 watch_a=None, watch_b=None, spi_clock_ms=None):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
         self.runtime_a = runtime_a
         self.runtime_b = runtime_b
         self.reg_pc = reg_pc
+        # 可选 D300_WATCH* 观测点注入（默认 None，不改变默认运行路径）；
+        # 分别传给 A/B 两侧，便于给各自指定独立 D300_WATCH_LOG。
+        self.watch_a = dict(watch_a) if watch_a else None
+        self.watch_b = dict(watch_b) if watch_b else None
+        # 主动时钟节拍（毫秒）：默认 None = 仅被动响应 A 的时钟；
+        # 给定后 spi 阶段由桥接按节拍主动向 A 送当前 MISO latch，驱动
+        # D300_A_UART3_TX_ANY_RX=1 重新武装 A 的 TX，避免 A 停拍死锁。
+        self.spi_clock_ms = spi_clock_ms
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -431,6 +440,7 @@ class SpiDuplexBridge:
         lock = threading.Lock()
         conn_a, conn_b = [None], [None]
         sr = SpiDuplexShiftRegister(cmd_b=0x01)
+        auto_clocks = [0]  # 主动时钟模式下桥接主动送 MISO 的次数
 
         def serve_u1():
             srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -464,7 +474,7 @@ class SpiDuplexBridge:
             try:
                 c, _ = srv.accept()
                 conn_a[0] = c
-                c.settimeout(0.05)
+                c.settimeout((self.spi_clock_ms / 1000.0) if self.spi_clock_ms else 0.05)
                 while not stop.is_set():
                     try:
                         data = c.recv(256)
@@ -494,6 +504,21 @@ class SpiDuplexBridge:
                                 except OSError:
                                     pass
                     except socket.timeout:
+                        # 主动时钟模式：A 停拍时由桥接按节拍送当前 MISO latch，
+                        # 借 TX_ANY_RX 重新武装 A 的 UART3 TX，推进 cmd 0x03+。
+                        if self.spi_clock_ms:
+                            with lock:
+                                phase = sr.phase
+                                miso = sr.miso_latch
+                                xfer_n = len(sr.xfers)
+                            # 只在首个 11 时钟 cmd 0x02 窗口完成后才补拍，
+                            # 避免打乱已验证的 c01->spi 与 cmd 0x02 精确时序。
+                            if phase == "spi" and xfer_n >= len(SpiDuplexShiftRegister.CMD02_MOSI):
+                                try:
+                                    c.sendall(bytes([miso]))
+                                    auto_clocks[0] += 1
+                                except OSError:
+                                    break
                         continue
                     except OSError:
                         break
@@ -571,6 +596,8 @@ class SpiDuplexBridge:
             D300_A_TICK2="1", D300_TIMER2_VEC="0x13", D300_TIMER2_LVL="0x10",
             D300_TIMER2_MS="2400", D300_TIMER2_MAX="6",
         ))
+        if self.watch_a:
+            env_a.update(self.watch_a)
         env_b = os.environ.copy()
         env_b.update(dict(
             D300_DISPATCH="1", D300_EVT="1", D300_DONE="1",
@@ -578,6 +605,8 @@ class SpiDuplexBridge:
             D300_CTR5C_IRQ_VEC="0x1b", D300_CTR5C_VEC20="1",
             D300_CTR5C_VEC20_LVL="0x08", D300_CTR5C_TX_IRQ="1", D300_FW_DEV="1",
         ))
+        if self.watch_b:
+            env_b.update(self.watch_b)
 
         pa = subprocess.Popen(
             [self.qemu, "-M", "d300-a", "-bios", self.fwa, "-display", "none", "-serial", "none",
@@ -611,8 +640,10 @@ class SpiDuplexBridge:
             "label": label, "error": err,
             "phase": sr.phase, "b_count": sr.b_count,
             "cmd02_windows": sr.find_cmd02_windows(),
-            "spi_xfers": sr.xfers,
+            "spi_xfers": sr.xfers, "auto_clocks": auto_clocks[0],
             "a_log": la, "b_log": lb,
+            "watch_a_log": (self.watch_a or {}).get("D300_WATCH_LOG"),
+            "watch_b_log": (self.watch_b or {}).get("D300_WATCH_LOG"),
         }
         return result
 

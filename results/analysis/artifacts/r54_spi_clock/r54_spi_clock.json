@@ -1,0 +1,163 @@
+{
+  "round": 54,
+  "pass": 12,
+  "fail": 0,
+  "checks": [
+    [
+      "桥接:__init__ 支持 spi_clock_ms 主动补拍",
+      true,
+      ""
+    ],
+    [
+      "桥接:__init__ 支持 watch_a/watch_b 观测点注入",
+      true,
+      ""
+    ],
+    [
+      "状态机:CMD02_MOSI 为 11 字节 cmd 0x02 帧",
+      true,
+      ""
+    ],
+    [
+      "动态:被动模式切入 spi 且无异常",
+      true,
+      ""
+    ],
+    [
+      "动态:被动模式捕获 >=2 个 cmd02 窗口",
+      true,
+      "[0, 12]"
+    ],
+    [
+      "动态:被动模式 MOSI 含 >=2 次完整 cmd 0x02 帧",
+      true,
+      ""
+    ],
+    [
+      "动态:被动模式 A 未发出 cmd 0x03 首字节（0x03 不在 MOSI）",
+      true,
+      ""
+    ],
+    [
+      "动态:被动模式 cmd02 窗口 MISO 命中 01 00×9 FE",
+      true,
+      ""
+    ],
+    [
+      "动态:主动补拍模式无异常且切入 spi",
+      true,
+      ""
+    ],
+    [
+      "动态:主动补拍 auto_clocks > 0（A 停拍被打破）",
+      true,
+      "176"
+    ],
+    [
+      "动态:主动补拍下 MOSI 仍无 cmd 0x03 首字节",
+      true,
+      ""
+    ],
+    [
+      "动态:主动补拍下首个 11 时钟后 A 仍以 0x02 重发",
+      true,
+      ""
+    ]
+  ],
+  "infos": [],
+  "static": {
+    "cmd02_mosi": [
+      "0x2",
+      "0x6",
+      "0x1",
+      "0x11",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xe5",
+      "0x0",
+      "0x0"
+    ],
+    "bridge_params": [
+      "fwa",
+      "fwb",
+      "qemu",
+      "reg_pc",
+      "runtime_a",
+      "runtime_b",
+      "self",
+      "spi_clock_ms",
+      "watch_a",
+      "watch_b"
+    ]
+  },
+  "dynamic": {
+    "passive": {
+      "phase": "spi",
+      "b_count": 65,
+      "cmd02_windows": [
+        0,
+        12
+      ],
+      "xfers": 27,
+      "cmd02_frames": 2,
+      "mosi": [
+        2,
+        6,
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        229,
+        0,
+        0,
+        0,
+        2,
+        6,
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        229,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "active_clock": {
+      "phase": "spi",
+      "b_count": 39,
+      "cmd02_windows": [
+        0
+      ],
+      "xfers": 16,
+      "auto_clocks": 176,
+      "mosi": [
+        2,
+        6,
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        229,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  }
+}

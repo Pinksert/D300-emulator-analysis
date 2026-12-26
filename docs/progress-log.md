@@ -508,3 +508,12 @@
 - **动态验证**：`--spi-duplex` 在 FWB=`B3000111.bin` 与默认 `B3000112.bin` 两种固件下均 `alive=True phase=spi b_count=56 xfers=25 cmd02_windows=2 last_cmd02_miso=01 00×9 FE` → `PASS [SPI-DUPLEX]`，与 R50 `spi_duplex_pure` 完全一致，切入 spi 后持续供时钟。报告 [`r53_spi_duplex_live.md`](../results/analysis/r53_spi_duplex_live.md)。
 - **验证**：`probe_r50_spi_duplex.py` 43/43 PASS；`--spi-duplex` PASS（双固件）；`--spi-selftest` 12/12 PASS；`py_compile` OK；`audit_assertions.py` **222 探针 0 FAIL / 75 既有 WARN**（无新增）；`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变；`gate_all.sh` **71/71 全绿**（`gate_r53.log`）。
 - **仍遗留**：`cmd 0x03+` 真实固件应答链（已打通持续时钟，待延长运行时窗 + `D300_WATCH` 观测点取证）；`cmd 0x07` 的 `r4=7` 入队来源动态取证。
+
+## Round 54（2026-12-26）
+
+- **取证方法**：桥接 socket 层导出 100% MOSI/MISO 字节流（无侵入）；尝试 `D300_WATCH` 观测 B 侧 `[0x9F58DA82]`。
+- **`cmd 0x03+` 断点定位在 A 侧**：被动 `--spi-duplex` 延长到 14s/30s，A 侧 MOSI 只发 2 次完整 11 时钟 `cmd 0x02` 帧（`02 06 01 11 00 00 00 00 E5 00 00`，`cmd02_windows=[0,12]`）后停拍；B 侧仍持续 CTR5C TX（`c7c=0x97`、`st` 回 0x00）、A `vec=0x2B` 定时器正常，故断点在 A 侧协议状态而非时钟供给。
+- **`D300_WATCH` 使用边界**：`D300_WATCH=0x9F58DA82` 覆盖 SDRAM 变 MMIO 回调，拖慢 B 致 `phase=c01 b_count=1`，破坏双机 socket 时序；不作为本场景取证手段，保留为默认关可选注入。
+- **桥接增强（默认关、零回归）**：`d300_ab_bridge.py` 的 `SpiDuplexBridge.__init__` 新增 `watch_a`/`watch_b`（分侧 `D300_WATCH*` 注入）与 `spi_clock_ms`（首个 cmd02 窗口后按节拍主动送 MISO latch，借 `D300_A_UART3_TX_ANY_RX=1` 重新武装 A TX）；`run()` 返回值增 `auto_clocks`/`watch_a_log`/`watch_b_log`。实测 `spi_clock_ms=30` 下 `auto_clocks=176` 打破 A 停拍，但 A MOSI 仍以 `0x02` 重发、全程无 `0x03`，确认 `cmd 0x03+` 触发不在 SPI 线本身。
+- **验证**：新增 `probe_r54_spi_clock.py` **12/12 PASS**（真实 QEMU 被动+主动补拍两例）；`--spi-duplex` 默认路径回归 PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`--spi-selftest` 12/12；`audit_assertions.py` **223 探针 0 FAIL / 75 既有 WARN**（无新增）；`audit_boundaries.py` 口径不变；`gate_all.sh` **71/71 全绿**。报告 [`r54_spi_clock_advance.md`](../results/analysis/r54_spi_clock_advance.md)。
+- **仍遗留**：A 侧 `cmd 0x02` 通过后的命令推进条件（为何持续重发 `0x02` 不发 `0x03`）与 `cmd 0x07` 的 `r4=7` 入队来源，需对 A 侧命令调度链与 B 侧队列后续入队做交叉动态取证。
